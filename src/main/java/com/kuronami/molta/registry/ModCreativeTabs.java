@@ -73,6 +73,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CAST_IRON_ITEM_PIPE.get());
                         output.accept(ModItems.COPPER_VALVE.get());
                         output.accept(ModItems.PRESSURE_GAUGE.get());
+                        output.accept(ModItems.CAST_IRON_TANK.get());
                         output.accept(ModItems.STEAM_BUCKET.get());
                     })
                     .build());

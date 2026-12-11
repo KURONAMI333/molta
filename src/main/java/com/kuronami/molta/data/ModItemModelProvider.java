@@ -51,6 +51,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_item_pipe_core"));
         simpleBlockItem(ModBlocks.COPPER_VALVE.get());
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
+        simpleBlockItem(ModBlocks.CAST_IRON_TANK.get());
 
         basicItem(ModItems.STEAM_BUCKET.get());
 

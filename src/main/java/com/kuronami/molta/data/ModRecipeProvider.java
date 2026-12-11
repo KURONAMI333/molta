@@ -218,6 +218,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern(" N ")
                 .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
                 .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_TANK.get())
+                .define('I', ModItems.CAST_IRON_PLATE.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .pattern("III")
+                .pattern("LGL")
+                .pattern("LLL")
+                .unlockedBy(getHasName(ModBlocks.FORGED_GLASS.get()), has(ModBlocks.FORGED_GLASS.get()))
+                .save(output);
     }
 
     private static void nuggetRecipes(RecipeOutput output, ItemLike nugget, ItemLike ingot) {

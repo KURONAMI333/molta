@@ -21,6 +21,8 @@ public final class ModCapabilities {
                 (be, side) -> be.handler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.COPPER_VALVE.get(),
                 (be, side) -> be.handler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CAST_IRON_TANK.get(),
+                (be, side) -> be.getFluidHandler());
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> new SteamBucketHandler(stack), ModItems.STEAM_BUCKET.get());
     }

@@ -76,5 +76,6 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "黒鉄アイテムパイプ");
         add(ModBlocks.COPPER_VALVE.get(), "銅バルブ");
         add(ModBlocks.PRESSURE_GAUGE.get(), "圧力計");
+        add(ModBlocks.CAST_IRON_TANK.get(), "黒鉄タンク");
     }
 }

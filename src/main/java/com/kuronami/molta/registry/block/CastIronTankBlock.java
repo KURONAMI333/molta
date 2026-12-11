@@ -1,0 +1,197 @@
+package com.kuronami.molta.registry.block;
+
+import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModDataComponents;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
+
+import javax.annotation.Nullable;
+
+/**
+ * One block of the variable cuboid tank. Placing it restores any fluid saved
+ * on the item and tries to merge with connected neighbours; removing it
+ * dissolves the old structure and saves the broken block's fluid share on
+ * the dropped item (the loot table is empty, so exactly one item drops).
+ * The smithing hammer toggles the glass window side.
+ */
+public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable {
+    public static final MapCodec<CastIronTankBlock> CODEC = simpleCodec(CastIronTankBlock::new);
+    public static final BooleanProperty WINDOW = BooleanProperty.create("window");
+
+    /** Set by {@link #playerWillDestroy} for creative breaks, consumed in onRemove. */
+    private static final ThreadLocal<Boolean> SUPPRESS_NEXT_DROP = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    public CastIronTankBlock(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(WINDOW, true));
+    }
+
+    @Override
+    public MapCodec<CastIronTankBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(WINDOW);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new CastIronTankBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            BlockEntityType<T> type) {
+        if (level.isClientSide() || type != ModBlockEntities.CAST_IRON_TANK.get()) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> ((CastIronTankBlockEntity) be).serverTick();
+    }
+
+    @Override
+    public InteractionResult onHammerUse(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        if (!level.isClientSide()) {
+            BlockPos pos = ctx.getClickedPos();
+            BlockState state = level.getBlockState(pos);
+            level.setBlock(pos, state.setValue(WINDOW, !state.getValue(WINDOW)), Block.UPDATE_ALL);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {
+            return ItemInteractionResult.SUCCESS;
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hitResult) {
+        if (FluidUtil.interactWithFluidHandler(player, InteractionHand.MAIN_HAND, level, pos,
+                hitResult.getDirection())) {
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
+            ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide()) {
+            return;
+        }
+        SimpleFluidContent saved = stack.get(ModDataComponents.TANK_FLUID.get());
+        if (saved != null && !saved.isEmpty() && level.getBlockEntity(pos) instanceof CastIronTankBlockEntity tank) {
+            // onPlace may already have merged this block; then the fluid
+            // belongs to the resolved controller.
+            var controllerPos = tank.getControllerPos();
+            if (level.getBlockEntity(controllerPos) instanceof CastIronTankBlockEntity controller) {
+                FluidStack current = controller.getCombinedFluid();
+                FluidStack add = saved.copy();
+                if (current.isEmpty()) {
+                    controller.getFluidHandler().fill(add, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                } else if (current.isFluidEqual(add)) {
+                    add.setAmount(Math.min(add.getAmount(),
+                            controller.getCapacityMb() - current.getAmount()));
+                    if (add.getAmount() > 0) {
+                        controller.getFluidHandler().fill(add, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                    }
+                }
+            }
+        }
+        CastIronTankBlockEntity.tryMergeAt(level, pos);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (level instanceof ServerLevel serverLevel && !movedByPiston) {
+            serverLevel.scheduleTick(pos, this, 1);
+        }
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        super.tick(state, level, pos, random);
+        if (level.getBlockState(pos).is(this)) {
+            CastIronTankBlockEntity.tryMergeAt(level, pos);
+        }
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (player.isCreative()) {
+            SUPPRESS_NEXT_DROP.set(Boolean.TRUE);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!level.isClientSide() && !isMoving && state.is(this) && !newState.is(state.getBlock())) {
+            FluidStack brokenShare = CastIronTankBlockEntity.dissolveOnBreak(level, pos);
+            boolean suppressed = Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
+            SUPPRESS_NEXT_DROP.set(Boolean.FALSE);
+            if (!suppressed) {
+                ItemStack drop = new ItemStack(ModItems.CAST_IRON_TANK.get());
+                if (!brokenShare.isEmpty()) {
+                    drop.set(ModDataComponents.TANK_FLUID.get(), SimpleFluidContent.copyOf(brokenShare));
+                }
+                Block.popResource(level, pos, drop);
+            }
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof CastIronTankBlockEntity tank) {
+            int capacity = tank.getCapacityMb();
+            if (capacity <= 0) {
+                return 0;
+            }
+            double ratio = (double) tank.getFluidAmountMb() / (double) capacity;
+            return Math.max(0, Math.min(15, (int) Math.round(ratio * 15.0)));
+        }
+        return 0;
+    }
+}

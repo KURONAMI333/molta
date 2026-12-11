@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemPipeBlockEntity;
@@ -31,6 +32,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PressureGaugeBlockEntity>> PRESSURE_GAUGE =
             BLOCK_ENTITY_TYPES.register("pressure_gauge", () -> BlockEntityType.Builder
                     .of(PressureGaugeBlockEntity::new, ModBlocks.PRESSURE_GAUGE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastIronTankBlockEntity>> CAST_IRON_TANK =
+            BLOCK_ENTITY_TYPES.register("cast_iron_tank", () -> BlockEntityType.Builder
+                    .of(CastIronTankBlockEntity::new, ModBlocks.CAST_IRON_TANK.get()).build(null));
 
     private ModBlockEntities() {
     }

@@ -4,6 +4,7 @@
     "molta:cast_iron_fluid_pipe",
     "molta:cast_iron_item_pipe",
     "molta:copper_valve",
-    "molta:pressure_gauge"
+    "molta:pressure_gauge",
+    "molta:cast_iron_tank"
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "window=false": {
+      "model": "molta:block/cast_iron_tank_closed"
+    },
+    "window=true": {
+      "model": "molta:block/cast_iron_tank"
+    }
+  }
+}

@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -82,6 +83,8 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.CAST_IRON_ITEM_PIPE.get());
         dropSelf(ModBlocks.COPPER_VALVE.get());
         dropSelf(ModBlocks.PRESSURE_GAUGE.get());
+        // Tank drops are spawned by the block itself (fluid share on the item).
+        add(ModBlocks.CAST_IRON_TANK.get(), block -> LootTable.lootTable());
     }
 
     @Override

@@ -43,10 +43,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.STEAM_LANTERN.get());
         pickaxe.add(ModBlocks.WATER_INTAKE.get(), ModBlocks.CAST_IRON_FLUID_PIPE.get(),
                 ModBlocks.CAST_IRON_ITEM_PIPE.get(), ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get());
+        pickaxe.add(ModBlocks.CAST_IRON_TANK.get());
 
         this.tag(ModBlocks.PIPE_CONNECTABLE).add(ModBlocks.WATER_INTAKE.get(),
                 ModBlocks.CAST_IRON_FLUID_PIPE.get(), ModBlocks.CAST_IRON_ITEM_PIPE.get(),
-                ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get());
+                ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get(), ModBlocks.CAST_IRON_TANK.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());

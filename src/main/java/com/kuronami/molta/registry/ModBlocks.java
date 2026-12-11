@@ -3,6 +3,7 @@ package com.kuronami.molta.registry;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
 import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
+import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
 import com.kuronami.molta.registry.block.ForgedGlassBlock;
@@ -132,6 +133,10 @@ public final class ModBlocks {
 
     public static final DeferredBlock<PressureGaugeBlock> PRESSURE_GAUGE = BLOCKS.registerBlock(
             "pressure_gauge", PressureGaugeBlock::new, metalProps(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<CastIronTankBlock> CAST_IRON_TANK = BLOCKS.registerBlock(
+            "cast_iron_tank", CastIronTankBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.BLOCK,

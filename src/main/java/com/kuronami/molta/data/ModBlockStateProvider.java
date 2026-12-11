@@ -3,6 +3,7 @@ package com.kuronami.molta.data;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
@@ -96,6 +97,17 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(gaugeModel)
                         .rotationY((int) state.getValue(PressureGaugeBlock.FACING).toYRot())
+                        .build());
+
+        var tankWindowModel = models().cubeColumn("cast_iron_tank",
+                        modBlockTex("cast_iron_tank_side"), modBlockTex("cast_iron_tank_top"))
+                .renderType("cutout");
+        var tankClosedModel = models().cubeColumn("cast_iron_tank_closed",
+                        modBlockTex("cast_iron_tank_side_closed"), modBlockTex("cast_iron_tank_top"))
+                .renderType("cutout");
+        getVariantBuilder(ModBlocks.CAST_IRON_TANK.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(state.getValue(CastIronTankBlock.WINDOW) ? tankWindowModel : tankClosedModel)
                         .build());
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",

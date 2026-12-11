@@ -77,5 +77,6 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "Cast Iron Item Pipe");
         add(ModBlocks.COPPER_VALVE.get(), "Copper Valve");
         add(ModBlocks.PRESSURE_GAUGE.get(), "Pressure Gauge");
+        add(ModBlocks.CAST_IRON_TANK.get(), "Cast Iron Tank");
     }
 }
