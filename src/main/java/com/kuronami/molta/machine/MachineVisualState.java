@@ -1,0 +1,78 @@
+package com.kuronami.molta.machine;
+
+import java.util.Locale;
+
+/**
+ * Pure selection of the visual phase of a machine.
+ *
+ * <p>The machine is in one of four phases:
+ * <ul>
+ *   <li>{@link Phase#DEPLOY} - just placed, playing the deploy animation once</li>
+ *   <li>{@link Phase#IDLE} - placed, not processing</li>
+ *   <li>{@link Phase#WORK} - processing at stage 0</li>
+ *   <li>{@link Phase#OVERCLOCK} - processing at stage 1 or above</li>
+ * </ul>
+ *
+ * <p>The animation names are {@code animation.<machineId>.<phase>} with the phase in lower case:
+ * {@code deploy}, {@code idle}, {@code work}, {@code overclock}.
+ */
+public final class MachineVisualState {
+
+    private MachineVisualState() {
+    }
+
+    /** Visual phase of a machine. */
+    public enum Phase {
+        DEPLOY,
+        IDLE,
+        WORK,
+        OVERCLOCK
+    }
+
+    /**
+     * Selects the visual phase from the current runtime flags.
+     *
+     * @param deployFinished true when the one-shot deploy animation has completed
+     * @param active         true when the machine is currently processing
+     * @param stage          the boost stage, 0 or above (1 and above selects OVERCLOCK)
+     * @return the phase to render
+     */
+    public static Phase select(boolean deployFinished, boolean active, int stage) {
+        if (!deployFinished) {
+            return Phase.DEPLOY;
+        }
+        if (!active) {
+            return Phase.IDLE;
+        }
+        if (stage >= 1) {
+            return Phase.OVERCLOCK;
+        }
+        return Phase.WORK;
+    }
+
+    /**
+     * Default animation speed multiplier per stage: stage 0 = 1.0, 1 = 1.5, 2 = 2.25, 3 = 3.5.
+     *
+     * <p>This is a starting table, not a rule. If your machine's stages mean different speeds,
+     * supply your own multipliers where you register the animation controller, or change this
+     * table in your copy.
+     */
+    public static double speedForStage(int stage) {
+        return switch (Math.max(0, Math.min(3, stage))) {
+            case 0 -> 1.0;
+            case 1 -> 1.5;
+            case 2 -> 2.25;
+            case 3 -> 3.5;
+            default -> 1.0;
+        };
+    }
+
+    /**
+     * Returns the GeckoLib animation name for a machine and phase.
+     * Format: {@code animation.<machineId>.<phaseName>}
+     * where phaseName is {@code deploy}, {@code idle}, {@code work}, or {@code overclock}.
+     */
+    public static String animationName(String machineId, Phase phase) {
+        return "animation." + machineId + "." + phase.name().toLowerCase(Locale.ROOT);
+    }
+}

@@ -1,0 +1,10 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="molta_gametest"
+version="0.1.0"
+displayName="Molta GameTests"
+authors="KURONAMI"
+description="Development-only GameTest suite for Molta."

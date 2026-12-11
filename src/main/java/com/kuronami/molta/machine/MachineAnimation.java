@@ -1,0 +1,199 @@
+package com.kuronami.molta.machine;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.IntSupplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
+import software.bernie.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.util.RenderUtil;
+
+/**
+ * Per-instance animation controller for a machine block entity.
+ *
+ * <p>Manages the four visual phases (deploy/idle/work/overclock) with their corresponding
+ * animations. The deploy animation plays once and holds on the last frame; the other three
+ * loop. The work and overclock phases use the boost stage to scale their speed.
+ *
+ * <p>Animation names are built from the machine id passed to the constructor:
+ * {@code animation.<id>.deploy}, {@code animation.<id>.idle}, {@code animation.<id>.work},
+ * {@code animation.<id>.overclock}. Pass the block entity type's registry path (see
+ * {@link #machineIdOf(BlockEntity)}), or any stable id your animation file uses.
+ *
+ * <p>The deploy start tick is recorded on the first render call of a freshly placed machine.
+ * A machine read back from saved data or from a chunk receives {@link #markDeployed()} from its
+ * block entity, so the deploy animation plays on placement only and a reload goes straight to
+ * idle or work.
+ *
+ * <p>Usage: hold one instance in the block entity and delegate both GeckoLib hooks to it:
+ * <pre>{@code
+ * private final MachineAnimation<MyMachineBlockEntity> animation =
+ *         new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::stage);
+ *
+ * @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+ *     animation.registerControllers(controllers);
+ * }
+ * @Override public AnimatableInstanceCache getAnimatableInstanceCache() {
+ *     return animation.getCache();
+ * }
+ * }</pre>
+ */
+public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
+
+    /** Length of the one-shot deploy animation in ticks for a compact machine (1 second). */
+    public static final int DEPLOY_TICKS = 20;
+
+    /** Blend between idle, work and overclock so a speed change does not jump. */
+    private static final int PHASE_BLEND_TICKS = 3;
+
+    private final T owner;
+    private final AnimatableInstanceCache cache;
+    private final String machineId;
+    private final BooleanSupplier activeSupplier;
+    private final IntSupplier stageSupplier;
+    private final int deployTicks;
+
+    private long deployStartTick = -1L;
+    private boolean deployFinished = false;
+
+    /**
+     * Creates the animation holder for a machine block entity.
+     *
+     * @param owner           the animatable block entity
+     * @param machineId       id used in animation names, e.g. {@code my_machine}
+     * @param activeSupplier  true while the machine is processing
+     * @param stageSupplier   the boost stage (0 = normal speed, 1+ = boosted)
+     */
+    public MachineAnimation(T owner, String machineId, BooleanSupplier activeSupplier,
+            IntSupplier stageSupplier) {
+        this(owner, machineId, activeSupplier, stageSupplier, DEPLOY_TICKS);
+    }
+
+    /** Creates the animation holder with an explicit deploy duration in ticks. */
+    public MachineAnimation(T owner, String machineId, BooleanSupplier activeSupplier,
+            IntSupplier stageSupplier, int deployTicks) {
+        this.owner = owner;
+        this.machineId = machineId;
+        this.activeSupplier = activeSupplier;
+        this.stageSupplier = stageSupplier;
+        this.deployTicks = Math.max(1, deployTicks);
+        this.cache = GeckoLibUtil.createInstanceCache(owner);
+    }
+
+    /** The registry path of a block entity type, usable as the machine id. */
+    public static String machineIdOf(BlockEntity blockEntity) {
+        return machineIdOf(blockEntity.getType());
+    }
+
+    /** The registry path of a block entity type, usable as the machine id. */
+    public static String machineIdOf(BlockEntityType<?> type) {
+        return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).getPath();
+    }
+
+    /** Returns the GeckoLib instance cache for this animatable. */
+    public AnimatableInstanceCache getCache() {
+        return cache;
+    }
+
+    /** The machine id used in animation names (e.g. {@code my_machine}). */
+    public String machineId() {
+        return machineId;
+    }
+
+    /** Current visual state computed from the supplier functions. */
+    public MachineVisualState.Phase currentPhase() {
+        return MachineVisualState.select(deployFinished, activeSupplier.getAsBoolean(),
+                stageSupplier.getAsInt());
+    }
+
+    /** Whether the one-shot deploy animation has finished. */
+    public boolean isDeployFinished() {
+        return deployFinished;
+    }
+
+    /**
+     * Skips the one-shot deploy animation. Called when the block entity came from saved data or
+     * a chunk reload, where the deploy played at placement time long before.
+     */
+    public void markDeployed() {
+        this.deployFinished = true;
+        this.deployStartTick = 0L;
+    }
+
+    /** True when the machine is processing (for other client code). */
+    public boolean isActive() {
+        return activeSupplier.getAsBoolean();
+    }
+
+    /** The current boost stage (for other code that needs the speed multiplier). */
+    public int stage() {
+        return stageSupplier.getAsInt();
+    }
+
+    /** The animation name for the current phase, e.g. {@code animation.my_machine.work}. */
+    public String animationNameForCurrentPhase() {
+        return MachineVisualState.animationName(machineId, currentPhase());
+    }
+
+    /**
+     * Animation speed multiplier for the current phase: 1.0 for deploy and idle, the stage
+     * multiplier for work and overclock.
+     */
+    public double speedForCurrentPhase() {
+        MachineVisualState.Phase phase = currentPhase();
+        if (phase == MachineVisualState.Phase.WORK || phase == MachineVisualState.Phase.OVERCLOCK) {
+            return MachineVisualState.speedForStage(stageSupplier.getAsInt());
+        }
+        return 1.0;
+    }
+
+    /**
+     * Animation state handler called by GeckoLib each frame. Picks the animation for the
+     * current visual phase. The deploy animation holds its last frame; idle, work and overclock
+     * loop.
+     */
+    private PlayState handleAnimation(AnimationState<T> state) {
+        long currentTick = (long) RenderUtil.getCurrentTick();
+
+        // Record the deploy start tick on the first render pass.
+        if (deployStartTick < 0) {
+            deployStartTick = currentTick;
+        }
+
+        // The deploy animation has finished after deployTicks.
+        if (!deployFinished && currentTick >= deployStartTick + deployTicks) {
+            deployFinished = true;
+        }
+
+        String animName = animationNameForCurrentPhase();
+        if (currentPhase() == MachineVisualState.Phase.DEPLOY) {
+            // No blend into the deploy: blending started from the rest pose (the finished
+            // machine), so a fresh machine showed fully built, snapped to its stowed first frame
+            // and only then unfolded ("complete -> shrink -> unfold").
+            state.getController().transitionLength(0);
+            return state.setAndContinue(RawAnimation.begin().thenPlayAndHold(animName));
+        }
+        state.getController().transitionLength(PHASE_BLEND_TICKS);
+        return state.setAndContinue(RawAnimation.begin().thenLoop(animName));
+    }
+
+    /**
+     * Registers the animation controller with GeckoLib. Called from the block entity's
+     * {@code registerControllers}.
+     */
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        AnimationController<T> controller =
+                new AnimationController<>(owner, "machine", 0, this::handleAnimation);
+        controller.setAnimationSpeedHandler(animatable -> speedForCurrentPhase());
+        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
+        controllers.add(controller);
+    }
+}
