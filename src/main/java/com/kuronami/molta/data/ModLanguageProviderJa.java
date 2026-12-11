@@ -89,5 +89,44 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.HEAVY_BLAST_DOOR.get(), "重装甲大扉");
         add(ModBlocks.COPPER_BELLOWS.get(), "銅ふいご");
         add(ModBlocks.GAUGE_DIAL.get(), "計器ダイヤル");
+
+        add("jei.molta.crushing", "粉砕");
+        add("jei.molta.steam_smelting", "蒸気精錬");
+        add("jei.molta.rolling", "圧延");
+
+        add("config.jade.plugin_molta", "Molta");
+        add("config.jade.plugin_molta.title", "Molta");
+        add("tooltip.molta.water", "水: %s / %s");
+        add("tooltip.molta.steam", "蒸気: %s / %s");
+        add("tooltip.molta.bellows", "ふいご: %s");
+        add("tooltip.molta.progress", "進捗: %s");
+        add("tooltip.molta.size", "サイズ: %s x %s");
+        add("tooltip.molta.fluid", "流体: %s / %s");
+        add("tooltip.molta.door", "%s / %s");
+        add("tooltip.molta.open", "開");
+        add("tooltip.molta.closed", "閉");
+        add("tooltip.molta.auto", "自動");
+        add("tooltip.molta.manual", "手動");
+
+        add("advancements.molta.root.title", "モルタ");
+        add("advancements.molta.root.description", "黒鉄と蒸気");
+        add("advancements.molta.cast_iron.title", "黒鉄インゴット");
+        add("advancements.molta.cast_iron.description", "鉄と石炭");
+        add("advancements.molta.tin_and_lead.title", "錫と鉛");
+        add("advancements.molta.tin_and_lead.description", "錫の原石と鉛の原石");
+        add("advancements.molta.water_and_pipes.title", "吸水口");
+        add("advancements.molta.water_and_pipes.description", "水とパイプ");
+        add("advancements.molta.variable_tank.title", "黒鉄タンク");
+        add("advancements.molta.variable_tank.description", "可変タンク");
+        add("advancements.molta.first_boiler.title", "蒸気ボイラー");
+        add("advancements.molta.first_boiler.description", "最初の蒸気");
+        add("advancements.molta.steam_crusher.title", "蒸気粉砕機");
+        add("advancements.molta.steam_crusher.description", "粉砕");
+        add("advancements.molta.steam_furnace.title", "蒸気炉");
+        add("advancements.molta.steam_furnace.description", "蒸気精錬");
+        add("advancements.molta.steam_roller.title", "蒸気圧延機");
+        add("advancements.molta.steam_roller.description", "圧延");
+        add("advancements.molta.heavy_blast_door.title", "重装甲大扉");
+        add("advancements.molta.heavy_blast_door.description", "大扉");
     }
 }

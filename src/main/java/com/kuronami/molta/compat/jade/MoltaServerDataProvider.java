@@ -1,0 +1,104 @@
+package com.kuronami.molta.compat.jade;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
+import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
+import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IServerDataProvider;
+
+public class MoltaServerDataProvider implements IServerDataProvider<BlockAccessor> {
+
+    @Override
+    public ResourceLocation getUid() {
+        return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "server_data");
+    }
+
+    @Override
+    public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
+        Level level = accessor.getLevel();
+        BlockPos pos = accessor.getPosition();
+        BlockState state = accessor.getBlockState();
+        if (level == null || pos == null || state == null) {
+            return;
+        }
+        BlockEntity blockEntity = resolveController(level, pos, state);
+        if (blockEntity instanceof SteamBoilerBlockEntity boiler) {
+            tag.putString("kind", "boiler");
+            tag.putInt("water", boiler.getWaterAmount());
+            tag.putInt("water_capacity", SteamBoilerBlockEntity.WATER_CAPACITY_MB);
+            tag.putInt("steam", boiler.getSteamAmount());
+            tag.putInt("steam_capacity", SteamBoilerBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("bellows", boiler.getBellowsCount());
+        } else if (blockEntity instanceof SteamCrusherBlockEntity crusher) {
+            putProcessing(tag, "crusher", crusher);
+        } else if (blockEntity instanceof SteamFurnaceBlockEntity furnace) {
+            putProcessing(tag, "furnace", furnace);
+        } else if (blockEntity instanceof SteamRollerBlockEntity roller) {
+            putProcessing(tag, "roller", roller);
+        } else if (blockEntity instanceof AbstractSteamProcessingBlockEntity processing) {
+            tag.putString("kind", "processing");
+            tag.putInt("steam", processing.getSteamAmount());
+            tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("bellows", processing.getBellowsCount());
+            tag.putInt("progress_pct", 0);
+        } else if (blockEntity instanceof CastIronTankBlockEntity tank) {
+            tag.putString("kind", "tank");
+            tag.putInt("width", tank.getWidth());
+            tag.putInt("height", tank.getHeight());
+            tag.putInt("fluid", tank.getFluidAmountMb());
+            tag.putInt("capacity", tank.getCapacityMb());
+        } else if (blockEntity instanceof WaterIntakeBlockEntity intake) {
+            tag.putString("kind", "intake");
+            tag.putInt("fluid", intake.getFluidAmount());
+            tag.putInt("capacity", WaterIntakeBlockEntity.CAPACITY_MB);
+        } else if (blockEntity instanceof HeavyBlastDoorBlockEntity door) {
+            tag.putString("kind", "door");
+            tag.putBoolean("open", door.isOpen());
+            tag.putBoolean("auto", door.isAutoMode());
+        }
+    }
+
+    private static void putProcessing(CompoundTag tag, String kind,
+            AbstractSteamProcessingBlockEntity processing) {
+        tag.putString("kind", kind);
+        tag.putInt("steam", processing.getSteamAmount());
+        tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
+        tag.putInt("bellows", processing.getBellowsCount());
+        int progress = 0;
+        int effectiveTicks = 0;
+        if (processing instanceof SteamCrusherBlockEntity crusher) {
+            progress = crusher.getProgress();
+            effectiveTicks = crusher.getEffectiveTicks();
+        } else if (processing instanceof SteamFurnaceBlockEntity furnace) {
+            progress = furnace.getProgress();
+            effectiveTicks = furnace.getEffectiveTicks();
+        } else if (processing instanceof SteamRollerBlockEntity roller) {
+            progress = roller.getProgress();
+            effectiveTicks = roller.getEffectiveTicks();
+        }
+        tag.putInt("progress_pct", effectiveTicks > 0
+                ? Math.round(100.0F * progress / effectiveTicks) : 0);
+    }
+
+    private static BlockEntity resolveController(Level level, BlockPos pos, BlockState state) {
+        if (state.is(ModBlocks.MACHINE_PART.get()) || state.is(ModBlocks.BLAST_DOOR_PART.get())) {
+            BlockPos master = MachineFootprint.masterPos(pos, state);
+            return level.getBlockEntity(master);
+        }
+        return level.getBlockEntity(pos);
+    }
+}

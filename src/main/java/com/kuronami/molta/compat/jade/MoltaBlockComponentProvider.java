@@ -1,0 +1,55 @@
+package com.kuronami.molta.compat.jade;
+
+import com.kuronami.molta.Molta;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.ITooltip;
+import snownee.jade.api.config.IPluginConfig;
+
+public class MoltaBlockComponentProvider implements IBlockComponentProvider {
+
+    @Override
+    public ResourceLocation getUid() {
+        return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "components");
+    }
+
+    @Override
+    public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+        CompoundTag data = accessor.getServerData();
+        if (data == null || data.isEmpty() || !data.contains("kind")) {
+            return;
+        }
+        String kind = data.getString("kind");
+        if ("boiler".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.water",
+                    data.getInt("water"), data.getInt("water_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+        } else if ("crusher".equals(kind) || "furnace".equals(kind) || "roller".equals(kind)
+                || "processing".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+        } else if ("tank".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.size",
+                    data.getInt("width"), data.getInt("height")));
+            tooltip.add(Component.translatable("tooltip.molta.fluid",
+                    data.getInt("fluid"), data.getInt("capacity")));
+        } else if ("intake".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.water",
+                    data.getInt("fluid"), data.getInt("capacity")));
+        } else if ("door".equals(kind)) {
+            Component state = Component.translatable(data.getBoolean("open")
+                    ? "tooltip.molta.open" : "tooltip.molta.closed");
+            Component mode = Component.translatable(data.getBoolean("auto")
+                    ? "tooltip.molta.auto" : "tooltip.molta.manual");
+            tooltip.add(Component.translatable("tooltip.molta.door", state, mode));
+        }
+    }
+}

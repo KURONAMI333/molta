@@ -90,5 +90,44 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.HEAVY_BLAST_DOOR.get(), "Heavy Blast Door");
         add(ModBlocks.COPPER_BELLOWS.get(), "Copper Bellows");
         add(ModBlocks.GAUGE_DIAL.get(), "Gauge Dial");
+
+        add("jei.molta.crushing", "Crushing");
+        add("jei.molta.steam_smelting", "Steam Smelting");
+        add("jei.molta.rolling", "Rolling");
+
+        add("config.jade.plugin_molta", "Molta");
+        add("config.jade.plugin_molta.title", "Molta");
+        add("tooltip.molta.water", "Water: %s / %s");
+        add("tooltip.molta.steam", "Steam: %s / %s");
+        add("tooltip.molta.bellows", "Bellows: %s");
+        add("tooltip.molta.progress", "Progress: %s");
+        add("tooltip.molta.size", "Size: %s x %s");
+        add("tooltip.molta.fluid", "Fluid: %s / %s");
+        add("tooltip.molta.door", "%s / %s");
+        add("tooltip.molta.open", "Open");
+        add("tooltip.molta.closed", "Closed");
+        add("tooltip.molta.auto", "Auto");
+        add("tooltip.molta.manual", "Manual");
+
+        add("advancements.molta.root.title", "Molta");
+        add("advancements.molta.root.description", "Cast iron and steam");
+        add("advancements.molta.cast_iron.title", "Cast Iron Ingot");
+        add("advancements.molta.cast_iron.description", "Iron and coal");
+        add("advancements.molta.tin_and_lead.title", "Tin and Lead");
+        add("advancements.molta.tin_and_lead.description", "Raw tin and raw lead");
+        add("advancements.molta.water_and_pipes.title", "Water Intake");
+        add("advancements.molta.water_and_pipes.description", "Water and pipes");
+        add("advancements.molta.variable_tank.title", "Cast Iron Tank");
+        add("advancements.molta.variable_tank.description", "Variable tank");
+        add("advancements.molta.first_boiler.title", "Steam Boiler");
+        add("advancements.molta.first_boiler.description", "First steam");
+        add("advancements.molta.steam_crusher.title", "Steam Crusher");
+        add("advancements.molta.steam_crusher.description", "Crushing");
+        add("advancements.molta.steam_furnace.title", "Steam Furnace");
+        add("advancements.molta.steam_furnace.description", "Steam smelting");
+        add("advancements.molta.steam_roller.title", "Steam Roller");
+        add("advancements.molta.steam_roller.description", "Rolling");
+        add("advancements.molta.heavy_blast_door.title", "Heavy Blast Door");
+        add("advancements.molta.heavy_blast_door.description", "Blast door");
     }
 }

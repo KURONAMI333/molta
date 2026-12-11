@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/cast_iron",
+  "criteria": {
+    "has_water_and_pipes": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:water_intake"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.water_and_pipes.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:water_intake"
+    },
+    "title": {
+      "translate": "advancements.molta.water_and_pipes.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_water_and_pipes"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

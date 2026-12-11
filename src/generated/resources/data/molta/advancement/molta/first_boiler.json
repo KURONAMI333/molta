@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/water_and_pipes",
+  "criteria": {
+    "has_first_boiler": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:steam_boiler"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.first_boiler.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:steam_boiler"
+    },
+    "title": {
+      "translate": "advancements.molta.first_boiler.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_first_boiler"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

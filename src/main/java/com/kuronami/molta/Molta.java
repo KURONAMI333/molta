@@ -1,5 +1,6 @@
 package com.kuronami.molta;
 
+import com.kuronami.molta.data.ModAdvancementProvider;
 import com.kuronami.molta.data.ModBlockStateProvider;
 import com.kuronami.molta.data.ModBlockTagsProvider;
 import com.kuronami.molta.data.ModFluidTagsProvider;
@@ -72,6 +73,7 @@ public final class Molta {
                 new ModItemTagsProvider(output, lookup, blockTags.contentsGetter()));
 
         generator.addProvider(event.includeServer(), new ModRecipeProvider(output, lookup));
+        generator.addProvider(event.includeServer(), new ModAdvancementProvider(output, lookup));
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.<ResourceKey<LootTable>>of(),
                 List.of(new LootTableProvider.SubProviderEntry(ModLootTableProvider::new,
                         LootContextParamSets.BLOCK)), lookup));

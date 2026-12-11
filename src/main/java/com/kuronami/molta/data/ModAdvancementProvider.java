@@ -1,0 +1,61 @@
+package com.kuronami.molta.data;
+
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModItems;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.advancements.AdvancementProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.ItemLike;
+
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+
+public class ModAdvancementProvider extends AdvancementProvider {
+
+    public ModAdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries, List.of(ModAdvancementProvider::generate));
+    }
+
+    private static void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> saver) {
+        AdvancementHolder root = save(saver, null, ModItems.SMITHING_HAMMER.get(), "root",
+                ResourceLocation.withDefaultNamespace("textures/gui/advancements/backgrounds/stone.png"),
+                false, false);
+        AdvancementHolder castIron = save(saver, root, ModItems.CAST_IRON_INGOT.get(), "cast_iron",
+                null, true, true);
+        save(saver, root, ModItems.RAW_TIN.get(), "tin_and_lead", null, true, true);
+        AdvancementHolder waterAndPipes = save(saver, castIron, ModBlocks.WATER_INTAKE.get(),
+                "water_and_pipes", null, true, true);
+        save(saver, waterAndPipes, ModBlocks.CAST_IRON_TANK.get(), "variable_tank", null, true, true);
+        AdvancementHolder firstBoiler = save(saver, waterAndPipes, ModBlocks.STEAM_BOILER.get(),
+                "first_boiler", null, true, true);
+        save(saver, firstBoiler, ModBlocks.STEAM_CRUSHER.get(), "steam_crusher", null, true, true);
+        save(saver, firstBoiler, ModBlocks.STEAM_FURNACE.get(), "steam_furnace", null, true, true);
+        AdvancementHolder steamRoller = save(saver, firstBoiler, ModBlocks.STEAM_ROLLER.get(),
+                "steam_roller", null, true, true);
+        save(saver, steamRoller, ModBlocks.HEAVY_BLAST_DOOR.get(), "heavy_blast_door", null, true, true);
+    }
+
+    private static AdvancementHolder save(Consumer<AdvancementHolder> saver,
+            @Nullable AdvancementHolder parent, ItemLike icon, String name,
+            @Nullable ResourceLocation background, boolean showToast, boolean announce) {
+        var builder = Advancement.Builder.advancement();
+        if (parent != null) {
+            builder.parent(parent);
+        }
+        return builder.display(icon,
+                        Component.translatable("advancements.molta." + name + ".title"),
+                        Component.translatable("advancements.molta." + name + ".description"),
+                        background, AdvancementType.TASK, showToast, announce, false)
+                .addCriterion("has_" + name,
+                        InventoryChangeTrigger.TriggerInstance.hasItems(icon))
+                .save(saver, "molta:molta/" + name);
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/root",
+  "criteria": {
+    "has_cast_iron": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:cast_iron_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.cast_iron.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:cast_iron_ingot"
+    },
+    "title": {
+      "translate": "advancements.molta.cast_iron.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_cast_iron"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
