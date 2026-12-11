@@ -69,6 +69,19 @@ public class MoltaGimmicksGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void breakingLiftControllerRemovesCabin(GameTestHelper helper) {
+        placeLift(helper);
+        helper.runAfterDelay(10, () -> {
+            LiftCabinEntity cabin = findCabin(helper);
+            helper.assertTrue(cabin != null, "lift cabin did not spawn");
+            helper.getLevel().destroyBlock(helper.absolutePos(new BlockPos(2, 1, 2)), false);
+            helper.assertTrue(cabin.isRemoved() || findCabin(helper) == null,
+                    "lift cabin orphaned after controller break");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void camoPanelRejectsBlockEntityAndRetractsBfs(GameTestHelper helper) {
         for (int x = 1; x <= 4; x++) {
             helper.setBlock(new BlockPos(x, 1, 2), ModBlocks.CAMO_PISTON_PANEL.get());

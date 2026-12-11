@@ -12,7 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /** Steam charging stand renderer: GeckoLib model with glow layer and pipe sockets. */
 public class SteamChargingStandRenderer extends GeoBlockRenderer<SteamChargingStandBlockEntity> {
@@ -43,7 +42,6 @@ public class SteamChargingStandRenderer extends GeoBlockRenderer<SteamChargingSt
 
     public SteamChargingStandRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
-        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override

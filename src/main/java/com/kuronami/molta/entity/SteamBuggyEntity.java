@@ -218,8 +218,6 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
         super.positionRider(passenger, callback);
-        passenger.setYRot(getYRot());
-        passenger.setYHeadRot(getYRot());
     }
 
     @Override
@@ -250,6 +248,15 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
         if (isControlledByLocalInstance()) {
             controlMovement(driver, boosting);
+        }
+        if (!level().isClientSide && getControllingPassenger() == null && !isNoGravity() && !onGround()) {
+            Vec3 delta = getDeltaMovement();
+            double vy = Math.max(delta.y - 0.06D, -3.92D);
+            setDeltaMovement(delta.x, vy, delta.z);
+            move(MoverType.SELF, getDeltaMovement());
+            if (onGround()) {
+                setDeltaMovement(delta.x, 0.0D, delta.z);
+            }
         }
         updateWheelAngle();
     }
@@ -355,6 +362,10 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
 
         if (held.is(Items.COAL) || held.is(Items.CHARCOAL)) {
+            if (BuggyPhysicsLogic.addCoalToReserve(reserveMb)
+                    == BuggyPhysicsLogic.clampReserve(reserveMb)) {
+                return InteractionResult.PASS;
+            }
             if (!client) {
                 addCoalFuel();
                 if (!player.getAbilities().instabuild) {
@@ -365,7 +376,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
 
         if (held.is(ModItems.STEAM_BUCKET.get())) {
-            if (steamMb >= BuggyPhysicsLogic.BOILER_CAPACITY_MB) {
+            if (BuggyPhysicsLogic.BOILER_CAPACITY_MB - steamMb < BuggyPhysicsLogic.STEAM_BUCKET_MB) {
                 return InteractionResult.PASS;
             }
             if (!client) {
@@ -418,8 +429,12 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
      */
     @Override
     public void remove(RemovalReason reason) {
+        if (isRemoved()) {
+            return;
+        }
         if (!level().isClientSide && reason.shouldDestroy() && !isChestVehicleEmpty()) {
             Containers.dropContents(level(), this, this);
+            clearItemStacks();
         }
         super.remove(reason);
     }

@@ -118,8 +118,39 @@ public class ItemPipeBlockEntity extends BlockEntity {
         return moved;
     }
 
+    /**
+     * Offers {@code stack} to every NORMAL-connected inventory reachable
+     * through this pipe network (BFS over NORMAL pipe-pipe faces), excluding
+     * the neighbour on {@code fromSide} (the sender side, e.g. an item
+     * filter feeding this pipe). Simulates first into each destination in
+     * turn, then really inserts when {@code simulate} is false. Returns the
+     * remainder that no destination accepted.
+     *
+     * @param fromSide direction from this pipe toward the sender, or
+     *                 {@code null} to exclude no neighbour
+     */
+    public ItemStack pushIntoNetwork(ItemStack stack, @Nullable Direction fromSide, boolean simulate) {
+        if (stack.isEmpty() || level == null || !(level instanceof ServerLevel serverLevel)) {
+            return stack;
+        }
+        BlockPos excluded = fromSide == null ? null : worldPosition.relative(fromSide).immutable();
+        List<IItemHandler> destinations = collectDestinations(serverLevel, excluded);
+        ItemStack remainder = stack;
+        for (IItemHandler dest : destinations) {
+            remainder = ItemHandlerHelper.insertItem(dest, remainder, simulate);
+            if (remainder.isEmpty()) {
+                break;
+            }
+        }
+        return remainder;
+    }
+
     /** NORMAL-connected non-pipe inventories reachable through the pipe BFS. */
     private List<IItemHandler> collectDestinations(ServerLevel serverLevel) {
+        return collectDestinations(serverLevel, null);
+    }
+
+    private List<IItemHandler> collectDestinations(ServerLevel serverLevel, @Nullable BlockPos excludedPos) {
         List<IItemHandler> destinations = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
@@ -141,7 +172,7 @@ public class ItemPipeBlockEntity extends BlockEntity {
                     if (visited.add(neighborPos.immutable())) {
                         queue.add(neighborPos);
                     }
-                } else {
+                } else if (!neighborPos.equals(excludedPos)) {
                     IItemHandler handler = serverLevel.getCapability(
                             Capabilities.ItemHandler.BLOCK, neighborPos, dir.getOpposite());
                     if (handler != null) {

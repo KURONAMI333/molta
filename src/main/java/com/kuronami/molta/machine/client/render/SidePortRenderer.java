@@ -19,7 +19,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
  * Steam boiler renderer: GeckoLib model with glow layer, pipe sockets from the
@@ -53,7 +52,6 @@ public class SidePortRenderer extends GeoBlockRenderer<SidePortBlockEntity> {
 
     public SidePortRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
-        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override

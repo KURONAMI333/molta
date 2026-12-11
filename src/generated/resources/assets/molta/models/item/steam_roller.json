@@ -1,5 +1,5 @@
 {
-  "parent": "builtin/entity",
+  "parent": "minecraft:builtin/entity",
   "display": {
     "firstperson_lefthand": {
       "scale": [
@@ -13,6 +13,18 @@
         0.42,
         0.42,
         0.42
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "translation": [
+        0,
+        3,
+        0
       ]
     },
     "gui": {

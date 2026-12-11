@@ -185,6 +185,14 @@ public class SteamLiftControllerBlockEntity extends BlockEntity implements GeoBl
         return floors;
     }
 
+    /** Discards the cabin owned by this controller, if one is present. */
+    public void removeOwnedCabin() {
+        LiftCabinEntity cabin = findCabin();
+        if (cabin != null) {
+            cabin.discard();
+        }
+    }
+
     @Nullable
     private LiftCabinEntity findCabin() {
         AABB box = new AABB(worldPosition.getX() - 1.0, worldPosition.getY() - MAX_RAIL_SPAN - 1.0,

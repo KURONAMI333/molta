@@ -85,6 +85,16 @@ public class SteamLiftControllerBlock extends Block implements EntityBlock, IWre
         return net.minecraft.world.InteractionResult.SUCCESS;
     }
 
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!movedByPiston && !newState.is(state.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof SteamLiftControllerBlockEntity controller) {
+                controller.removeOwnedCabin();
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

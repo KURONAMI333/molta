@@ -1,7 +1,6 @@
 package com.kuronami.molta.network;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.client.SonarHighlightClient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -35,9 +34,10 @@ public final class ModNetworking {
         public static final StreamCodec<RegistryFriendlyByteBuf, SonarHighlightPayload> STREAM_CODEC =
                 StreamCodec.of(
                         (buf, payload) -> {
-                            buf.writeVarInt(Math.min(256, payload.positions().size()));
-                            for (BlockPos pos : payload.positions()) {
-                                BlockPos.STREAM_CODEC.encode(buf, pos);
+                            int count = Math.min(256, payload.positions().size());
+                            buf.writeVarInt(count);
+                            for (int i = 0; i < count; i++) {
+                                BlockPos.STREAM_CODEC.encode(buf, payload.positions().get(i));
                             }
                             buf.writeVarInt(payload.durationTicks());
                         },
@@ -88,11 +88,19 @@ public final class ModNetworking {
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(Molta.MODID);
         registrar.playToClient(SonarHighlightPayload.TYPE, SonarHighlightPayload.STREAM_CODEC,
-                (payload, context) -> SonarHighlightClient.accept(payload.positions(), payload.durationTicks()));
+                ModNetworking::handleSonarHighlight);
         registrar.playToServer(ToggleGogglesPayload.TYPE, ToggleGogglesPayload.STREAM_CODEC,
                 ModNetworking::handleToggleGoggles);
         registrar.playToServer(SteamDashPayload.TYPE, SteamDashPayload.STREAM_CODEC,
                 ModNetworking::handleSteamDash);
+    }
+
+    private static void handleSonarHighlight(SonarHighlightPayload payload, IPayloadContext context) {
+        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            return;
+        }
+        com.kuronami.molta.client.SonarHighlightClient.accept(
+                payload.positions(), payload.durationTicks());
     }
 
     private static void handleToggleGoggles(ToggleGogglesPayload payload, IPayloadContext context) {

@@ -162,6 +162,8 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .parent(new ModelFile.UncheckedModelFile("minecraft:builtin/entity"));
         builder.transforms().transform(ItemDisplayContext.GUI)
                 .scale(guiScale).translation(guiX, guiY, guiZ).end();
+        builder.transforms().transform(ItemDisplayContext.GROUND)
+                .scale(0.25f, 0.25f, 0.25f).translation(0f, 3f, 0f).end();
         float handScale = Math.min(guiScale, 0.5F);
         builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).scale(handScale).end();
         builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).scale(handScale).end();

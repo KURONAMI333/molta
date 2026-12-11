@@ -132,6 +132,23 @@ public class ItemFilterBlockEntity extends BlockEntity {
         }
         Direction facing = getBlockState().getValue(ItemFilterBlock.FACING);
         Direction inputSide = facing.getOpposite();
+        ItemStack bufferedForPipe = inventory.getStackInSlot(BUFFER_SLOT);
+        if (!bufferedForPipe.isEmpty()
+                && serverLevel.getBlockEntity(worldPosition.relative(facing)) instanceof ItemPipeBlockEntity pipe) {
+            // Inline relay: push straight into the pipe network so a
+            // downstream NORMAL inventory receives the item without the
+            // downstream pipe needing an EXTRACT face.
+            ItemStack simulated = pipe.pushIntoNetwork(bufferedForPipe.copy(), facing.getOpposite(), true);
+            int insertable = bufferedForPipe.getCount() - simulated.getCount();
+            if (insertable > 0) {
+                ItemStack extracted = inventory.extractItem(BUFFER_SLOT, insertable, false);
+                ItemStack left = pipe.pushIntoNetwork(extracted, facing.getOpposite(), false);
+                if (!left.isEmpty()) {
+                    inventory.setStackInSlot(BUFFER_SLOT, left);
+                }
+                setChanged();
+            }
+        }
         IItemHandler output = neighborHandler(facing, serverLevel);
         if (output != null) {
             ItemStack buffered = inventory.getStackInSlot(BUFFER_SLOT);

@@ -4,10 +4,12 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.AuxiliaryBurnerBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
 import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.block.MagmaBoilerBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.SidePortBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
@@ -25,11 +27,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -181,5 +186,77 @@ public class MoltaPowerAndLogisticsGameTests {
         helper.assertValueEqual(waterBlocked, 0,
                 "fluid filter passed water after its template changed to lava");
         helper.succeed();
+    }
+
+    private static boolean hasDroppedItem(GameTestHelper helper, BlockPos relPos, Item item) {
+        BlockPos abs = helper.absolutePos(relPos);
+        AABB box = new AABB(abs.getX() - 1.5, abs.getY() - 1.5, abs.getZ() - 1.5,
+                abs.getX() + 2.5, abs.getY() + 2.5, abs.getZ() + 2.5);
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, box)) {
+            if (entity.getItem().is(item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void filterAndBurnerDropContentsOnBreak(GameTestHelper helper) {
+        BlockPos itemFilterPos = new BlockPos(1, 2, 2);
+        BlockPos fluidFilterPos = new BlockPos(2, 2, 2);
+        BlockPos burnerPos = new BlockPos(3, 2, 2);
+        helper.setBlock(itemFilterPos, ModBlocks.ITEM_FILTER.get().defaultBlockState()
+                .setValue(ItemFilterBlock.FACING, Direction.EAST));
+        helper.setBlock(fluidFilterPos, ModBlocks.FLUID_FILTER.get().defaultBlockState()
+                .setValue(FluidFilterBlock.FACING, Direction.EAST));
+        helper.setBlock(burnerPos, ModBlocks.AUXILIARY_BURNER.get().defaultBlockState()
+                .setValue(AuxiliaryBurnerBlock.FACING, Direction.NORTH));
+        ItemFilterBlockEntity itemFilter = helper.getBlockEntity(itemFilterPos);
+        itemFilter.getInventory().setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 3));
+        FluidFilterBlockEntity fluidFilter = helper.getBlockEntity(fluidFilterPos);
+        fluidFilter.getInventory().setStackInSlot(0, new ItemStack(Items.WATER_BUCKET, 1));
+        AuxiliaryBurnerBlockEntity burner = helper.getBlockEntity(burnerPos);
+        burner.getInventory().setStackInSlot(0, new ItemStack(Items.COAL, 2));
+
+        helper.getLevel().destroyBlock(helper.absolutePos(itemFilterPos), false);
+        helper.getLevel().destroyBlock(helper.absolutePos(fluidFilterPos), false);
+        helper.getLevel().destroyBlock(helper.absolutePos(burnerPos), false);
+
+        helper.assertTrue(hasDroppedItem(helper, itemFilterPos, Items.COBBLESTONE),
+                "item filter contents vanished on break");
+        helper.assertTrue(hasDroppedItem(helper, fluidFilterPos, Items.WATER_BUCKET),
+                "fluid filter contents vanished on break");
+        helper.assertTrue(hasDroppedItem(helper, burnerPos, Items.COAL),
+                "auxiliary burner contents vanished on break");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void itemFilterPushesThroughBronzePipeToChest(GameTestHelper helper) {
+        BlockPos sourcePos = new BlockPos(1, 2, 2);
+        BlockPos filterPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 2, 2);
+        BlockPos destPos = new BlockPos(4, 2, 2);
+        helper.setBlock(destPos, Blocks.CHEST);
+        helper.setBlock(pipePos, ModBlocks.BRONZE_ITEM_PIPE.get().defaultBlockState()
+                .setValue(AbstractPipeBlock.WEST, PipeConnection.NORMAL)
+                .setValue(AbstractPipeBlock.EAST, PipeConnection.NORMAL));
+        helper.setBlock(filterPos, ModBlocks.ITEM_FILTER.get().defaultBlockState()
+                .setValue(ItemFilterBlock.FACING, Direction.EAST));
+        helper.setBlock(sourcePos, Blocks.CHEST);
+        ChestBlockEntity source = helper.getBlockEntity(sourcePos);
+        source.setItem(0, new ItemStack(Items.IRON_INGOT, 4));
+        ItemFilterBlockEntity filter = helper.getBlockEntity(filterPos);
+        filter.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 1));
+        helper.succeedWhen(() -> helper.assertBlockEntityData(destPos,
+                (ChestBlockEntity be) -> {
+                    for (int i = 0; i < be.getContainerSize(); i++) {
+                        if (be.getItem(i).is(Items.IRON_INGOT)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                },
+                () -> "item filter did not push iron_ingot through bronze pipe to chest"));
     }
 }
