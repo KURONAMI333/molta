@@ -4,7 +4,11 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
 import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
+import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
+import com.kuronami.molta.registry.block.GaugeDialBlock;
+import com.kuronami.molta.registry.block.MachinePartBlock;
+import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
 import com.kuronami.molta.registry.block.ForgedGlassBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
@@ -136,6 +140,23 @@ public final class ModBlocks {
 
     public static final DeferredBlock<CastIronTankBlock> CAST_IRON_TANK = BLOCKS.registerBlock(
             "cast_iron_tank", CastIronTankBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamBoilerBlock> STEAM_BOILER = BLOCKS.registerBlock(
+            "steam_boiler", SteamBoilerBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    /** Proxy cell block shared by multi-cell machines; never sold on its own. */
+    public static final DeferredBlock<MachinePartBlock> MACHINE_PART = BLOCKS.registerBlock(
+            "machine_part", MachinePartBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<CopperBellowsBlock> COPPER_BELLOWS = BLOCKS.registerBlock(
+            "copper_bellows", CopperBellowsBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<GaugeDialBlock> GAUGE_DIAL = BLOCKS.registerBlock(
+            "gauge_dial", GaugeDialBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(

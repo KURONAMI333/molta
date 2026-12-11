@@ -1,0 +1,54 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.copper_bellows.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.copper_bellows.work": {
+      "loop": true,
+      "animation_length": 0.9,
+      "bones": {
+        "paddle": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              0,
+              0,
+              -3
+            ],
+            "0.9": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "pleat": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.45": [
+              1.06,
+              1.06,
+              0.65
+            ],
+            "0.9": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

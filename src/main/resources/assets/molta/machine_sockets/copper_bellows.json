@@ -1,0 +1,19 @@
+{
+  "machine": "copper_bellows",
+  "socket_half_px": 4.0,
+  "cells": [
+    {
+      "right": 0,
+      "up": 0,
+      "back": 0,
+      "faces": {
+        "front": 0.0,
+        "back": 1.0,
+        "right": 3.0,
+        "left": 3.0,
+        "up": 3.0,
+        "down": 0.0
+      }
+    }
+  ]
+}

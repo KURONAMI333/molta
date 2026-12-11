@@ -2,10 +2,13 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.CopperBellowsBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
+import com.kuronami.molta.registry.blockentity.GaugeDialBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,6 +38,15 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastIronTankBlockEntity>> CAST_IRON_TANK =
             BLOCK_ENTITY_TYPES.register("cast_iron_tank", () -> BlockEntityType.Builder
                     .of(CastIronTankBlockEntity::new, ModBlocks.CAST_IRON_TANK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamBoilerBlockEntity>> STEAM_BOILER =
+            BLOCK_ENTITY_TYPES.register("steam_boiler", () -> BlockEntityType.Builder
+                    .of(SteamBoilerBlockEntity::new, ModBlocks.STEAM_BOILER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopperBellowsBlockEntity>> COPPER_BELLOWS =
+            BLOCK_ENTITY_TYPES.register("copper_bellows", () -> BlockEntityType.Builder
+                    .of(CopperBellowsBlockEntity::new, ModBlocks.COPPER_BELLOWS.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GaugeDialBlockEntity>> GAUGE_DIAL =
+            BLOCK_ENTITY_TYPES.register("gauge_dial", () -> BlockEntityType.Builder
+                    .of(GaugeDialBlockEntity::new, ModBlocks.GAUGE_DIAL.get()).build(null));
 
     private ModBlockEntities() {
     }

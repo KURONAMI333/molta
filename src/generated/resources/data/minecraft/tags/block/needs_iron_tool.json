@@ -12,6 +12,10 @@
     "molta:riveted_cast_iron_plate_stairs",
     "molta:riveted_cast_iron_plate_slab",
     "molta:riveted_cast_iron_plate_wall",
-    "molta:cast_iron_grate"
+    "molta:cast_iron_grate",
+    "molta:steam_boiler",
+    "molta:copper_bellows",
+    "molta:gauge_dial",
+    "molta:machine_part"
   ]
 }

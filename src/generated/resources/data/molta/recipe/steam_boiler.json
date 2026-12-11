@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:cast_iron_casing"
+    },
+    "C": {
+      "item": "molta:copper_plate"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    }
+  },
+  "pattern": [
+    "###",
+    "GCG",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_boiler"
+  }
+}

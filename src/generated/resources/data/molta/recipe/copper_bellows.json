@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "item": "molta:copper_plate"
+    }
+  },
+  "pattern": [
+    "P P",
+    " L ",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:copper_bellows"
+  }
+}

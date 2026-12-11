@@ -1,0 +1,86 @@
+package com.kuronami.molta.client;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.menu.IntSplitContainerData;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+
+import java.util.Locale;
+
+/**
+ * Base screen for steam machines: 176x166, title and inventory labels only,
+ * vertical fluid bars (sprite columns beside the main texture) with a numeric
+ * hover tooltip. No explanatory text.
+ */
+public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
+    protected static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/steam_boiler_gui.png");
+
+    protected static final int BAR_W = 10;
+    protected static final int BAR_H = 50;
+    protected static final int WATER_BAR_X = 16;
+    protected static final int WATER_BAR_Y = 18;
+    protected static final int WATER_U = 176;
+    protected static final int STEAM_BAR_X = 96;
+    protected static final int STEAM_BAR_Y = 18;
+    protected static final int STEAM_U = 188;
+
+    protected AbstractSteamMachineScreen(T menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
+        this.imageWidth = 176;
+        this.imageHeight = 166;
+    }
+
+    /** Synced fluid/burn values from the menu data. */
+    protected abstract IntSplitContainerData syncedData();
+
+    protected abstract int barCapacity(int barIndex);
+
+    @Override
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        guiGraphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+    }
+
+    /** Draws a vertical bar filled from the bottom by {@code amount}/{@code capacity}. */
+    protected void drawBar(GuiGraphics guiGraphics, int x, int y, int u, int amount, int capacity) {
+        if (capacity <= 0 || amount <= 0) {
+            return;
+        }
+        int fill = Math.max(0, Math.min(BAR_H, Math.round(BAR_H * (amount / (float) capacity))));
+        if (fill <= 0) {
+            return;
+        }
+        // Sprite column is BAR_H tall starting at v=0; take its bottom {@code fill} rows.
+        guiGraphics.blit(TEXTURE, x, y + BAR_H - fill, u, BAR_H - fill, BAR_W, fill, 256, 256);
+    }
+
+    protected void renderFluidBars(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        IntSplitContainerData data = syncedData();
+        if (data == null) {
+            return;
+        }
+        int water = data.value(0);
+        int steam = data.value(1);
+        drawBar(guiGraphics, leftPos + WATER_BAR_X, topPos + WATER_BAR_Y, WATER_U, water,
+                barCapacity(0));
+        drawBar(guiGraphics, leftPos + STEAM_BAR_X, topPos + STEAM_BAR_Y, STEAM_U, steam,
+                barCapacity(1));
+        if (mouseX >= leftPos + WATER_BAR_X && mouseX < leftPos + WATER_BAR_X + BAR_W
+                && mouseY >= topPos + WATER_BAR_Y && mouseY < topPos + WATER_BAR_Y + BAR_H) {
+            guiGraphics.renderTooltip(font, Component.literal(formatAmount(water, barCapacity(0))),
+                    mouseX, mouseY);
+        } else if (mouseX >= leftPos + STEAM_BAR_X && mouseX < leftPos + STEAM_BAR_X + BAR_W
+                && mouseY >= topPos + STEAM_BAR_Y && mouseY < topPos + STEAM_BAR_Y + BAR_H) {
+            guiGraphics.renderTooltip(font, Component.literal(formatAmount(steam, barCapacity(1))),
+                    mouseX, mouseY);
+        }
+    }
+
+    protected static String formatAmount(int amount, int capacity) {
+        return String.format(Locale.ROOT, "%,d / %,d mB", amount, capacity);
+    }
+}

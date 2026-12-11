@@ -17,6 +17,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.hammer_strike", "Hammer strikes");
         add("subtitles.molta.valve_turn", "Valve turns");
         add("subtitles.molta.steam_puff", "Steam puffs");
+        add("subtitles.molta.boiler_burn_loop", "Boiler burns");
+        add("subtitles.molta.steam_machine_loop", "Steam machine works");
         add("message.molta.machine_placement_blocked", "No room to place here");
         add("fluid.molta.steam", "Steam");
 
@@ -78,5 +80,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.COPPER_VALVE.get(), "Copper Valve");
         add(ModBlocks.PRESSURE_GAUGE.get(), "Pressure Gauge");
         add(ModBlocks.CAST_IRON_TANK.get(), "Cast Iron Tank");
+        add(ModBlocks.STEAM_BOILER.get(), "Steam Boiler");
+        add(ModBlocks.COPPER_BELLOWS.get(), "Copper Bellows");
+        add(ModBlocks.GAUGE_DIAL.get(), "Gauge Dial");
     }
 }

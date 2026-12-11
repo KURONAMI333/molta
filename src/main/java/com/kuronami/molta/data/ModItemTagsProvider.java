@@ -73,6 +73,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(hammerIngots).add(ModItems.CAST_IRON_INGOT.get(), ModItems.TIN_INGOT.get(), ModItems.LEAD_INGOT.get());
         this.tag(hammerIngots).add(Items.IRON_INGOT, Items.COPPER_INGOT, Items.GOLD_INGOT);
 
+        this.tag(ModItems.MACHINE_UPGRADE_MODULES);
+
         copy(cBlockTag("ores"), cTag("ores"));
         copy(cBlockTag("ores/tin"), cTag("ores/tin"));
         copy(cBlockTag("ores/lead"), cTag("ores/lead"));

@@ -83,6 +83,11 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.CAST_IRON_ITEM_PIPE.get());
         dropSelf(ModBlocks.COPPER_VALVE.get());
         dropSelf(ModBlocks.PRESSURE_GAUGE.get());
+        dropSelf(ModBlocks.STEAM_BOILER.get());
+        dropSelf(ModBlocks.COPPER_BELLOWS.get());
+        dropSelf(ModBlocks.GAUGE_DIAL.get());
+        // Machine parts drop nothing (the controller drops the machine).
+        add(ModBlocks.MACHINE_PART.get(), block -> LootTable.lootTable());
         // Tank drops are spawned by the block itself (fluid share on the item).
         add(ModBlocks.CAST_IRON_TANK.get(), block -> LootTable.lootTable());
     }

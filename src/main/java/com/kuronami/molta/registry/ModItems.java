@@ -40,6 +40,14 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COPPER_VALVE = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_VALVE);
     public static final DeferredItem<BlockItem> PRESSURE_GAUGE = ITEMS.registerSimpleBlockItem(ModBlocks.PRESSURE_GAUGE);
     public static final DeferredItem<BlockItem> CAST_IRON_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_TANK);
+    public static final DeferredItem<BlockItem> STEAM_BOILER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_BOILER);
+    public static final DeferredItem<BlockItem> COPPER_BELLOWS = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_BELLOWS);
+    public static final DeferredItem<BlockItem> GAUGE_DIAL = ITEMS.registerSimpleBlockItem(ModBlocks.GAUGE_DIAL);
+
+    /** GUI module slot whitelist: only items in this tag may enter a machine module slot. */
+    public static final net.minecraft.tags.TagKey<Item> MACHINE_UPGRADE_MODULES = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "machine_upgrade_modules"));
 
     public static final DeferredItem<SteamBucketItem> STEAM_BUCKET = ITEMS.registerItem("steam_bucket",
             props -> new SteamBucketItem(ModFluids.STEAM, props), new Item.Properties().stacksTo(1));

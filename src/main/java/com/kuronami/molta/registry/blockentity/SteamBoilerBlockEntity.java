@@ -1,0 +1,389 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.logic.SteamBalanceMath;
+import com.kuronami.molta.logic.UpgradeModifierCalc;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.block.SteamBoilerBlock;
+import com.kuronami.molta.registry.menu.SteamBoilerMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * T1 steam boiler: burns solid fuel to turn water (8 mB/t) into steam
+ * (40 mB/t, boosted +40% per facing copper bellows). Water tank is
+ * input-only from outside; steam tank is output-only.
+ */
+public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
+    public static final int WATER_CAPACITY_MB = 8000;
+    public static final int STEAM_CAPACITY_MB = 8000;
+    public static final int PUSH_MB_PER_TICK = 200;
+
+    private final ItemStackHandler inventory = new ItemStackHandler(4) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            if (slot == 0) {
+                return AbstractFurnaceBlockEntity.getFuel().containsKey(stack.getItem());
+            }
+            return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+
+    private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
+            stack -> stack.getFluid() == Fluids.WATER);
+    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+            stack -> stack.getFluid() == ModFluids.STEAM.get());
+    private final IFluidHandler externalHandler = new BoilerHandler();
+    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+            new EnumMap<>(Direction.class);
+
+    private int bellowsCount;
+
+    private final MachineAnimation<SteamBoilerBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> bellowsCount);
+
+    private int burnTime;
+    private int burnDuration;
+    private double burnDebt;
+    private double waterDebt;
+    private boolean active;
+    private boolean lastActiveSync;
+
+    public SteamBoilerBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.STEAM_BOILER.get(), pos, state);
+    }
+
+    public ItemStackHandler getInventory() {
+        return inventory;
+    }
+
+    public FluidTank getWaterTank() {
+        return waterTank;
+    }
+
+    public FluidTank getSteamTank() {
+        return steamTank;
+    }
+
+    public int getWaterAmount() {
+        return waterTank.getFluidAmount();
+    }
+
+    public int getSteamAmount() {
+        return steamTank.getFluidAmount();
+    }
+
+    public int getBurnTime() {
+        return burnTime;
+    }
+
+    public int getBurnDuration() {
+        return burnDuration;
+    }
+
+    public float getBurnFraction() {
+        return burnDuration > 0 ? (float) burnTime / (float) burnDuration : 0.0F;
+    }
+
+    public int getBellowsCount() {
+        return bellowsCount;
+    }
+
+    public IFluidHandler externalHandler() {
+        return externalHandler;
+    }
+
+    @Override
+    public boolean isActive() {
+        return active;
+    }
+
+    @Override
+    public float fillRatio() {
+        float water = WATER_CAPACITY_MB > 0 ? (float) waterTank.getFluidAmount() / WATER_CAPACITY_MB : 0.0F;
+        float steam = STEAM_CAPACITY_MB > 0 ? (float) steamTank.getFluidAmount() / STEAM_CAPACITY_MB : 0.0F;
+        return Math.max(0.0F, Math.min(1.0F, Math.max(water, steam)));
+    }
+
+    public void openMenu(Player player) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        MenuProvider provider = new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return getBlockState().getBlock().getName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player) {
+                return new SteamBoilerMenu(windowId, playerInventory, SteamBoilerBlockEntity.this);
+            }
+        };
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(provider, (RegistryFriendlyByteBuf buf) -> buf.writeBlockPos(worldPosition));
+        }
+    }
+
+    public void dropContents(Level level, BlockPos pos) {
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            ItemStack stack = inventory.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+            }
+        }
+    }
+
+    public void serverTick() {
+        if (level == null || !(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        Direction facing = getBlockState().getValue(SteamBoilerBlock.FACING);
+        bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
+        double mult = UpgradeModifierCalc.steamSpeedMult(bellowsCount, false);
+        int steamOut = (int) Math.round(SteamBalanceMath.BOILER_STEAM_PER_TICK * mult);
+
+        double waterNeed = steamOut / (double) SteamBalanceMath.WATER_TO_STEAM_RATIO;
+        int waterUse = (int) Math.floor(waterDebt + waterNeed);
+        boolean canProduce = steamOut > 0 && steamTank.getSpace() >= steamOut && waterTank.getFluidAmount() >= waterUse;
+
+        if (burnTime <= 0 && canProduce) {
+            tryIgnite();
+        }
+
+        if (burnTime > 0 && canProduce) {
+            burnDebt += mult;
+            int fuelUse = Math.min(burnTime, (int) Math.floor(burnDebt));
+            burnDebt -= fuelUse;
+            burnTime -= fuelUse;
+            if (waterUse > 0) {
+                waterTank.drain(waterUse, IFluidHandler.FluidAction.EXECUTE);
+            }
+            waterDebt = waterDebt + waterNeed - waterUse;
+            steamTank.fill(new FluidStack(ModFluids.STEAM.get(), steamOut), IFluidHandler.FluidAction.EXECUTE);
+            setChanged();
+        }
+
+        active = burnTime > 0 && canProduce;
+        pushSteam(serverLevel);
+
+        if (active != lastActiveSync) {
+            lastActiveSync = active;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    private void tryIgnite() {
+        ItemStack fuel = inventory.getStackInSlot(0);
+        if (fuel.isEmpty()) {
+            return;
+        }
+        Integer duration = AbstractFurnaceBlockEntity.getFuel().get(fuel.getItem());
+        if (duration == null || duration <= 0) {
+            return;
+        }
+        inventory.extractItem(0, 1, false);
+        burnTime = duration;
+        burnDuration = duration;
+        burnDebt = 0.0;
+        setChanged();
+    }
+
+    private void pushSteam(ServerLevel serverLevel) {
+        int remaining = Math.min(PUSH_MB_PER_TICK, steamTank.getFluidAmount());
+        if (remaining <= 0) {
+            return;
+        }
+        // Push from both controller cell (0,0,0) and upper proxy cell (0,1,0)
+        BlockPos[] cells = new BlockPos[] { worldPosition, worldPosition.above() };
+        for (BlockPos cell : cells) {
+            for (Direction dir : Direction.values()) {
+                if (remaining <= 0) {
+                    return;
+                }
+                BlockPos neighbor = cell.relative(dir);
+                if (neighbor.equals(worldPosition) || neighbor.equals(worldPosition.above())) {
+                    continue;
+                }
+                IFluidHandler dest = cell.equals(worldPosition)
+                        ? neighborHandler(dir, serverLevel)
+                        : serverLevel.getCapability(Capabilities.FluidHandler.BLOCK, neighbor, dir.getOpposite());
+                if (dest == null || dest == externalHandler) {
+                    continue;
+                }
+                FluidStack offer = new FluidStack(ModFluids.STEAM.get(), remaining);
+                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                if (accepted <= 0) {
+                    continue;
+                }
+                offer.setAmount(accepted);
+                int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                if (moved > 0) {
+                    steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    remaining -= moved;
+                    setChanged();
+                }
+            }
+        }
+    }
+
+    private IFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
+        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
+                d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+                        worldPosition.relative(d), d.getOpposite()));
+        return cache.getCapability();
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<SteamBoilerBlockEntity> animation() {
+        return animation;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("Inventory", inventory.serializeNBT(provider));
+        tag.put("WaterTank", waterTank.writeToNBT(provider, new CompoundTag()));
+        tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
+        tag.putInt("BurnTime", burnTime);
+        tag.putInt("BurnDuration", burnDuration);
+        tag.putDouble("BurnDebt", burnDebt);
+        tag.putDouble("WaterDebt", waterDebt);
+        tag.putInt("Bellows", bellowsCount);
+        tag.putBoolean("Active", active);
+        tag.putBoolean("Deployed", true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        if (tag.contains("Inventory")) {
+            inventory.deserializeNBT(provider, tag.getCompound("Inventory"));
+        }
+        if (tag.contains("WaterTank")) {
+            waterTank.readFromNBT(provider, tag.getCompound("WaterTank"));
+        }
+        if (tag.contains("SteamTank")) {
+            steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
+        }
+        burnTime = tag.getInt("BurnTime");
+        burnDuration = tag.getInt("BurnDuration");
+        burnDebt = tag.getDouble("BurnDebt");
+        waterDebt = tag.getDouble("WaterDebt");
+        bellowsCount = tag.getInt("Bellows");
+        active = tag.getBoolean("Active");
+        lastActiveSync = active;
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /**
+     * External two-tank view: tank 0 is the water input (fill-only from
+     * outside, never drained), tank 1 is the steam output (drain-only).
+     */
+    private final class BoilerHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 2;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return tank == 0 ? waterTank.getFluidInTank(0) : steamTank.getFluidInTank(0);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return tank == 0 ? WATER_CAPACITY_MB : STEAM_CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return tank == 0 ? waterTank.isFluidValid(0, stack) : steamTank.isFluidValid(0, stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (resource.getFluid() == Fluids.WATER) {
+                return waterTank.fill(resource, action);
+            }
+            return 0;
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty() || resource.getFluid() != ModFluids.STEAM.get()) {
+                return FluidStack.EMPTY;
+            }
+            return steamTank.drain(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return steamTank.drain(maxDrain, action);
+        }
+    }
+}

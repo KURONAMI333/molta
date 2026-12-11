@@ -4,7 +4,10 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
+import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
+import com.kuronami.molta.registry.block.GaugeDialBlock;
+import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import net.minecraft.core.Direction;
@@ -108,6 +111,30 @@ public class ModBlockStateProvider extends BlockStateProvider {
         getVariantBuilder(ModBlocks.CAST_IRON_TANK.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(state.getValue(CastIronTankBlock.WINDOW) ? tankWindowModel : tankClosedModel)
+                        .build());
+
+        var boilerModel = models().cubeAll("steam_boiler", modBlockTex("cast_iron_casing"));
+        getVariantBuilder(ModBlocks.STEAM_BOILER.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(boilerModel)
+                        .rotationY((int) state.getValue(SteamBoilerBlock.FACING).toYRot())
+                        .build());
+
+        var machinePartModel = models().cubeAll("machine_part", modBlockTex("cast_iron_casing"));
+        simpleBlock(ModBlocks.MACHINE_PART.get(), machinePartModel);
+
+        var bellowsModel = models().cubeAll("copper_bellows", modBlockTex("copper_bellows"));
+        getVariantBuilder(ModBlocks.COPPER_BELLOWS.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(bellowsModel)
+                        .rotationY((int) state.getValue(CopperBellowsBlock.FACING).toYRot())
+                        .build());
+
+        var gaugeDialModel = models().cubeAll("gauge_dial", modBlockTex("gauge_dial"));
+        getVariantBuilder(ModBlocks.GAUGE_DIAL.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(gaugeDialModel)
+                        .rotationY((int) state.getValue(GaugeDialBlock.FACING).toYRot())
                         .build());
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",

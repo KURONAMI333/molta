@@ -228,6 +228,38 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("LLL")
                 .unlockedBy(getHasName(ModBlocks.FORGED_GLASS.get()), has(ModBlocks.FORGED_GLASS.get()))
                 .save(output);
+
+        // Steam boiler: forged glass window over a cast-iron casing body.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_BOILER.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('C', ModItems.COPPER_PLATE.get())
+                .pattern("###")
+                .pattern("GCG")
+                .pattern("###")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Copper bellows: copper plates over leather.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.COPPER_BELLOWS.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .define('L', Items.LEATHER)
+                .pattern("P P")
+                .pattern(" L ")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
+                .save(output);
+
+        // Gauge dial: forged glass over a cast-iron plate.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.GAUGE_DIAL.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('N', ModItems.CAST_IRON_NUGGET.get())
+                .pattern(" G ")
+                .pattern("GNG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.FORGED_GLASS.get()), has(ModBlocks.FORGED_GLASS.get()))
+                .save(output);
     }
 
     private static void nuggetRecipes(RecipeOutput output, ItemLike nugget, ItemLike ingot) {

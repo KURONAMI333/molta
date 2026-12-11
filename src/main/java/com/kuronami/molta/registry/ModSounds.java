@@ -21,6 +21,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_PUFF =
             SOUND_EVENTS.register("steam_puff", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_puff")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOILER_BURN_LOOP =
+            SOUND_EVENTS.register("boiler_burn_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "boiler_burn_loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_MACHINE_LOOP =
+            SOUND_EVENTS.register("steam_machine_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_machine_loop")));
 
     private ModSounds() {
     }

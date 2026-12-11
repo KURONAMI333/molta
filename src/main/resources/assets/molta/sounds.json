@@ -21,5 +21,23 @@
       "molta:molta_steam_puff2",
       "molta:molta_steam_puff3"
     ]
+  },
+  "boiler_burn_loop": {
+    "subtitle": "subtitles.molta.boiler_burn_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_boiler_burn_loop1",
+        "stream": false
+      }
+    ]
+  },
+  "steam_machine_loop": {
+    "subtitle": "subtitles.molta.steam_machine_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_steam_machine_loop1",
+        "stream": false
+      }
+    ]
   }
 }

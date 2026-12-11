@@ -1,0 +1,38 @@
+package com.kuronami.molta.client;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.client.render.CopperBellowsRenderer;
+import com.kuronami.molta.machine.client.render.GaugeDialRenderer;
+import com.kuronami.molta.machine.client.render.MachinePlacementPreviewRenderer;
+import com.kuronami.molta.machine.client.render.SteamBoilerRenderer;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.block.SteamBoilerBlock;
+import com.kuronami.molta.registry.menu.ModMenus;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+@EventBusSubscriber(modid = Molta.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class MachineClient {
+
+    private MachineClient() {
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_BOILER.get(), SteamBoilerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COPPER_BELLOWS.get(), CopperBellowsRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.GAUGE_DIAL.get(), GaugeDialRenderer::new);
+        MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
+                SteamBoilerBlock.FOOTPRINT);
+    }
+
+    @SubscribeEvent
+    public static void registerMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.STEAM_BOILER.get(), SteamBoilerScreen::new);
+    }
+}

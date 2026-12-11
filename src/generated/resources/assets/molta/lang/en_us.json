@@ -5,6 +5,7 @@
   "block.molta.cast_iron_grate": "Cast Iron Grate",
   "block.molta.cast_iron_item_pipe": "Cast Iron Item Pipe",
   "block.molta.cast_iron_tank": "Cast Iron Tank",
+  "block.molta.copper_bellows": "Copper Bellows",
   "block.molta.copper_trimmed_deepslate_bricks": "Copper-Trimmed Deepslate Bricks",
   "block.molta.copper_trimmed_deepslate_bricks_slab": "Copper-Trimmed Deepslate Bricks Slab",
   "block.molta.copper_trimmed_deepslate_bricks_stairs": "Copper-Trimmed Deepslate Bricks Stairs",
@@ -14,6 +15,7 @@
   "block.molta.deepslate_lead_ore": "Deepslate Lead Ore",
   "block.molta.deepslate_tin_ore": "Deepslate Tin Ore",
   "block.molta.forged_glass": "Forged Glass",
+  "block.molta.gauge_dial": "Gauge Dial",
   "block.molta.lead_block": "Block of Lead",
   "block.molta.lead_ore": "Lead Ore",
   "block.molta.pressure_gauge": "Pressure Gauge",
@@ -23,6 +25,7 @@
   "block.molta.riveted_cast_iron_plate_slab": "Riveted Cast Iron Plate Slab",
   "block.molta.riveted_cast_iron_plate_stairs": "Riveted Cast Iron Plate Stairs",
   "block.molta.riveted_cast_iron_plate_wall": "Riveted Cast Iron Plate Wall",
+  "block.molta.steam_boiler": "Steam Boiler",
   "block.molta.steam_lantern": "Steam Lantern",
   "block.molta.tin_block": "Block of Tin",
   "block.molta.tin_ore": "Tin Ore",
@@ -59,7 +62,9 @@
   "item.molta.tin_plate": "Tin Plate",
   "itemGroup.molta.main": "Molta",
   "message.molta.machine_placement_blocked": "No room to place here",
+  "subtitles.molta.boiler_burn_loop": "Boiler burns",
   "subtitles.molta.hammer_strike": "Hammer strikes",
+  "subtitles.molta.steam_machine_loop": "Steam machine works",
   "subtitles.molta.steam_puff": "Steam puffs",
   "subtitles.molta.valve_turn": "Valve turns"
 }
