@@ -4,6 +4,7 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.client.render.AlloyMixerRenderer;
 import com.kuronami.molta.machine.client.render.CastingStamperRenderer;
 import com.kuronami.molta.machine.client.render.CopperBellowsRenderer;
+import com.kuronami.molta.machine.client.render.CopperPipeNozzleRenderer;
 import com.kuronami.molta.machine.client.render.CrucibleMelterRenderer;
 import com.kuronami.molta.machine.client.render.AuxiliaryBurnerRenderer;
 import com.kuronami.molta.machine.client.render.GaugeDialRenderer;
@@ -74,6 +75,7 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_ROLLER.get(), SteamRollerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_BLAST_DOOR.get(), HeavyBlastDoorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COPPER_BELLOWS.get(), CopperBellowsRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COPPER_PIPE_NOZZLE.get(), CopperPipeNozzleRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GAUGE_DIAL.get(), GaugeDialRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CRUCIBLE_MELTER.get(), CrucibleMelterRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ALLOY_MIXER.get(), AlloyMixerRenderer::new);

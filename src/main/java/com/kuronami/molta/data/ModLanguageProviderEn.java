@@ -92,6 +92,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.STEAM_BUCKET.get(), "Steam Bucket");
         add(ModItems.STEAM_BACKTANK.get(), "Steam Backtank");
         add(ModItems.STEAM_GRAPPLE.get(), "Steam Grapple");
+        add(ModItems.HANDHELD_NOZZLE.get(), "Handheld Nozzle");
         add(ModItems.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModEntities.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModEntities.LIFT_CABIN.get(), "Steam Lift Cabin");
@@ -224,6 +225,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), "Lift Call Button");
         add(ModBlocks.CAMO_PISTON_PANEL.get(), "Camouflage Piston Panel");
         add(ModBlocks.STEAM_WHISTLE.get(), "Steam Whistle");
+        add(ModBlocks.COPPER_PIPE_NOZZLE.get(), "Copper Pipe Nozzle");
         add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), "High Pressure Boiler");
         add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "High Pressure Boiler Vent");
         add(ModBlocks.DISTILLATION_ALEMBIC.get(), "Distillation Alembic");
@@ -312,5 +314,11 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.depleted", "Depleted");
         add("tooltip.molta.slots", "Slots: %s / %s");
         add("tooltip.molta.coolant", "Coolant: %s / %s");
+        add("tooltip.molta.nozzle", "Nozzle: %s");
+        add("tooltip.molta.nozzle_mode_blaze", "Blaze");
+        add("tooltip.molta.nozzle_mode_steam", "Steam");
+        add("tooltip.molta.nozzle_mode_superheated", "Superheated Steam");
+        add("tooltip.molta.nozzle_mode_growth", "Growth Mist");
+        add("tooltip.molta.nozzle_mode_healing", "Healing Mist");
     }
 }

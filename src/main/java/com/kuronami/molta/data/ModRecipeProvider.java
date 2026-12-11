@@ -533,6 +533,30 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
                 .save(output);
 
+        // Copper pipe nozzle: copper plate shell, tempered plates and a pipe core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.COPPER_PIPE_NOZZLE.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('C', ModItems.CINDER_GOLD_PLATE.get())
+                .define('F', ModBlocks.BRONZE_FLUID_PIPE.get())
+                .pattern("PTP")
+                .pattern("CFC")
+                .pattern("PTP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_FLUID_PIPE.get()), has(ModBlocks.BRONZE_FLUID_PIPE.get()))
+                .save(output);
+
+        // Handheld nozzle mirrors the placed nozzle.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.HANDHELD_NOZZLE.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('C', ModItems.CINDER_GOLD_PLATE.get())
+                .define('F', ModBlocks.BRONZE_FLUID_PIPE.get())
+                .pattern("PTP")
+                .pattern("CFC")
+                .pattern("PTP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_FLUID_PIPE.get()), has(ModBlocks.BRONZE_FLUID_PIPE.get()))
+                .save(output);
+
         // Bronze fluid pipe: bronze plate shell over a tin core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.BRONZE_FLUID_PIPE.get(), 8)
                 .define('P', ModItems.BRONZE_PLATE.get())

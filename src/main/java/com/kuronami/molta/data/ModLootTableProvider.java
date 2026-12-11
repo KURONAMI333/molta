@@ -123,6 +123,7 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
         dropSelf(ModBlocks.CAMO_PISTON_PANEL.get());
         dropSelf(ModBlocks.STEAM_WHISTLE.get());
+        dropSelf(ModBlocks.COPPER_PIPE_NOZZLE.get());
         dropSelf(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
         dropSelf(ModBlocks.BLACKSTEEL_CASING.get());
         dropSelf(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get());

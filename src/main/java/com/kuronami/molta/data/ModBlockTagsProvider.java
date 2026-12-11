@@ -60,7 +60,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.STEAM_CHARGING_STAND.get());
         pickaxe.add(ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_LIFT_RAIL.get(),
                 ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), ModBlocks.CAMO_PISTON_PANEL.get(),
-                ModBlocks.STEAM_WHISTLE.get());
+                ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         pickaxe.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
         pickaxe.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
@@ -85,6 +85,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.SIDE_PORT.get(), ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get(), ModBlocks.STEAM_CHARGING_STAND.get(),
                 ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_WHISTLE.get(),
+                ModBlocks.COPPER_PIPE_NOZZLE.get(),
                 ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(),
                 ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
@@ -123,7 +124,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
         needsIron.add(ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_LIFT_RAIL.get(),
                 ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), ModBlocks.CAMO_PISTON_PANEL.get(),
-                ModBlocks.STEAM_WHISTLE.get());
+                ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         needsIron.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
         needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
         needsIron.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());

@@ -10,6 +10,7 @@ import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperBellowsBlockEntity;
+import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.GaugeDialBlockEntity;
@@ -180,6 +181,11 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("cinder_gold_fluid_pipe", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.CinderGoldFluidPipeBlockEntity::new,
                             ModBlocks.CINDER_GOLD_FLUID_PIPE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopperPipeNozzleBlockEntity>> COPPER_PIPE_NOZZLE =
+            BLOCK_ENTITY_TYPES.register("copper_pipe_nozzle", () -> BlockEntityType.Builder
+                    .of(CopperPipeNozzleBlockEntity::new,
+                            ModBlocks.COPPER_PIPE_NOZZLE.get()).build(null));
 
     private ModBlockEntities() {
     }

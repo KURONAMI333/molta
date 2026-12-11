@@ -5,6 +5,7 @@ import com.kuronami.molta.item.DwarvenBootsItem;
 import com.kuronami.molta.item.DwarvenGogglesItem;
 import com.kuronami.molta.item.DwarvenGreavesItem;
 import com.kuronami.molta.item.GeoMachineBlockItem;
+import com.kuronami.molta.item.HandheldNozzleItem;
 import com.kuronami.molta.item.SeismicSonarHammerItem;
 import com.kuronami.molta.item.SteamBacktankItem;
 import com.kuronami.molta.item.SteamGrappleItem;
@@ -240,6 +241,11 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> STEAM_WHISTLE = ITEMS.registerItem("steam_whistle",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_WHISTLE.get(), "steam_whistle", props),
             new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> COPPER_PIPE_NOZZLE = ITEMS.registerItem("copper_pipe_nozzle",
+            props -> new GeoMachineBlockItem(ModBlocks.COPPER_PIPE_NOZZLE.get(), "copper_pipe_nozzle", props),
+            new Item.Properties());
+    public static final DeferredItem<HandheldNozzleItem> HANDHELD_NOZZLE = ITEMS.registerItem("handheld_nozzle",
+            HandheldNozzleItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<Item> RAW_TIN = plain("raw_tin");
     public static final DeferredItem<Item> RAW_LEAD = plain("raw_lead");

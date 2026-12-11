@@ -8,6 +8,7 @@ import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
+import com.kuronami.molta.registry.block.CopperPipeNozzleBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.GaugeDialBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
@@ -381,6 +382,10 @@ public final class ModBlocks {
             BLOCKS.registerBlock("cinder_gold_fluid_pipe",
                     com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<CopperPipeNozzleBlock> COPPER_PIPE_NOZZLE = BLOCKS.registerBlock(
+            "copper_pipe_nozzle", CopperPipeNozzleBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.BLOCK,

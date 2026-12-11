@@ -80,6 +80,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("side_port", 0.62F, 0F, -2.5F, 0F);
         geoMachineItem("steam_lift_controller", 0.62F, 0F, -2.5F, 0F);
         geoMachineItem("steam_whistle", 0.62F, 0F, 0F, 0F);
+        geoMachineItem("copper_pipe_nozzle", 0.62F, 0F, 0F, 0F);
         geoMachineItem("distillation_alembic", 0.38F, -2.5F, -2.5F, 0F);
         geoMachineItem("quenching_bath", 0.44F, -2.5F, -1F, 0F);
         geoMachineItem("metal_crystal_grower", 0.44F, 0F, -2.5F, 0F);
@@ -112,6 +113,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.DWARVEN_GREAVES.get());
         basicItem(ModItems.DWARVEN_BOOTS.get());
         handheldItem(ModItems.STEAM_GRAPPLE.get());
+        handheldItem(ModItems.HANDHELD_NOZZLE.get());
         handheldItem(ModItems.SEISMIC_SONAR_HAMMER.get());
 
         handheldItem(ModItems.SMITHING_HAMMER.get());

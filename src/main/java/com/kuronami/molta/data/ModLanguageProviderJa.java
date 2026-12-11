@@ -91,6 +91,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.STEAM_BUCKET.get(), "蒸気バケツ");
         add(ModItems.STEAM_BACKTANK.get(), "背負い蒸気タンク");
         add(ModItems.STEAM_GRAPPLE.get(), "蒸気グラップル");
+        add(ModItems.HANDHELD_NOZZLE.get(), "携帯ノズル");
         add(ModItems.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
         add(ModEntities.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
         add(ModEntities.LIFT_CABIN.get(), "蒸気リフトキャビン");
@@ -223,6 +224,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), "リフト呼び出しボタン");
         add(ModBlocks.CAMO_PISTON_PANEL.get(), "擬態ピストンパネル");
         add(ModBlocks.STEAM_WHISTLE.get(), "蒸気ホイッスル");
+        add(ModBlocks.COPPER_PIPE_NOZZLE.get(), "銅配管ノズル");
         add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), "高圧ボイラー");
         add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "高圧ボイラーベント");
         add(ModBlocks.DISTILLATION_ALEMBIC.get(), "蒸留器");
@@ -311,5 +313,11 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.depleted", "掘り尽くし");
         add("tooltip.molta.slots", "スロット: %s / %s");
         add("tooltip.molta.coolant", "冷却液: %s / %s");
+        add("tooltip.molta.nozzle", "ノズル: %s");
+        add("tooltip.molta.nozzle_mode_blaze", "ブレイズ");
+        add("tooltip.molta.nozzle_mode_steam", "蒸気");
+        add("tooltip.molta.nozzle_mode_superheated", "過熱蒸気");
+        add("tooltip.molta.nozzle_mode_growth", "成長ミスト");
+        add("tooltip.molta.nozzle_mode_healing", "回復ミスト");
     }
 }

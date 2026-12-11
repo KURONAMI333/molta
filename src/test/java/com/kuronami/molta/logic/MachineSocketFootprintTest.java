@@ -125,6 +125,11 @@ class MachineSocketFootprintTest {
     }
 
     @Test
+    void copperPipeNozzleSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0"), socketCells("copper_pipe_nozzle"));
+    }
+
+    @Test
     void distillationAlembicSocketCellsMatchFootprint() throws IOException {
         assertEquals(Set.of("0,0,0", "1,0,0", "0,1,0", "1,1,0"), socketCells("distillation_alembic"));
     }

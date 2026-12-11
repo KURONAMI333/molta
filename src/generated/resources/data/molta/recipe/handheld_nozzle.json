@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "molta:cinder_gold_plate"
+    },
+    "F": {
+      "item": "molta:bronze_fluid_pipe"
+    },
+    "P": {
+      "item": "molta:copper_plate"
+    },
+    "T": {
+      "item": "molta:tempered_blacksteel_plate"
+    }
+  },
+  "pattern": [
+    "PTP",
+    "CFC",
+    "PTP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:handheld_nozzle"
+  }
+}

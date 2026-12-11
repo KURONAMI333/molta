@@ -167,6 +167,23 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
         } else if ("cast_iron_vault".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.slots",
                     data.getInt("used"), data.getInt("total")));
+        } else if ("copper_pipe_nozzle".equals(kind)) {
+            String[] modes = {
+                    "tooltip.molta.nozzle_mode_blaze",
+                    "tooltip.molta.nozzle_mode_steam",
+                    "tooltip.molta.nozzle_mode_superheated",
+                    "tooltip.molta.nozzle_mode_growth",
+                    "tooltip.molta.nozzle_mode_healing"
+            };
+            int mode = data.getInt("mode");
+            Component modeName = mode >= 0 && mode < modes.length
+                    ? Component.translatable(modes[mode]) : Component.translatable("tooltip.molta.fluid",
+                            data.getInt("fluid"), data.getInt("capacity"));
+            tooltip.add(Component.translatable("tooltip.molta.nozzle", modeName));
+            if (mode >= 0 && mode < modes.length) {
+                tooltip.add(Component.translatable("tooltip.molta.fluid",
+                        data.getInt("fluid"), data.getInt("capacity")));
+            }
         } else if ("door".equals(kind)) {
             Component state = Component.translatable(data.getBoolean("open")
                     ? "tooltip.molta.open" : "tooltip.molta.closed");

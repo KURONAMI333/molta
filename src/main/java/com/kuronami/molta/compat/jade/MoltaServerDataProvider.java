@@ -36,6 +36,7 @@ import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
 import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
+import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -215,6 +216,12 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (blockEntity instanceof CamoPistonPanelBlockEntity) {
             tag.putString("kind", "camo");
             tag.putInt("retracted", state.getValue(CamoPistonPanelBlock.RETRACTED) ? 1 : 0);
+        } else if (blockEntity instanceof CopperPipeNozzleBlockEntity nozzle) {
+            tag.putString("kind", "copper_pipe_nozzle");
+            tag.putInt("mode", nozzle.getMode() == null ? -1 : nozzle.getMode().ordinal());
+            tag.putInt("fluid", nozzle.getFluidAmount());
+            tag.putInt("capacity", CopperPipeNozzleBlockEntity.CAPACITY_MB);
+            tag.putInt("active", nozzle.isActive() ? 1 : 0);
         } else if (blockEntity instanceof HeavyBlastDoorBlockEntity door) {
             tag.putString("kind", "door");
             tag.putBoolean("open", door.isOpen());

@@ -141,6 +141,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STEAM_LIFT_CALL_BUTTON.get());
                         output.accept(ModItems.CAMO_PISTON_PANEL.get());
                         output.accept(ModItems.STEAM_WHISTLE.get());
+                        output.accept(ModItems.COPPER_PIPE_NOZZLE.get());
+                        output.accept(ModItems.HANDHELD_NOZZLE.get());
                         output.accept(ModItems.HOT_STEEL_INGOT.get());
                         output.accept(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
                         output.accept(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get());
