@@ -230,7 +230,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .texture("pipe", normalTexture);
         coreModel.element()
                 .from(4, 4, 4).to(12, 12, 12)
-                .allFaces((dir, face) -> face.texture("#pipe"));
+                .allFaces((dir, face) -> face.texture("#pipe").uvs(0, 0, 16, 16));
 
         MultiPartBlockStateBuilder builder = getMultipartBuilder(block);
         if (windowTexture != null) {
@@ -241,7 +241,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     .texture("pipe", windowTexture);
             windowCoreModel.element()
                     .from(4, 4, 4).to(12, 12, 12)
-                    .allFaces((dir, face) -> face.texture("#pipe"));
+                    .allFaces((dir, face) -> face.texture("#pipe").uvs(0, 0, 16, 16));
             builder.part().modelFile(windowCoreModel).addModel()
                     .condition(CastIronFluidPipeBlock.WINDOWED, true).end();
             builder.part().modelFile(coreModel).addModel()
