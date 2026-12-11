@@ -32,6 +32,9 @@
     "molta:gauge_dial",
     "molta:machine_part",
     "molta:steam_crusher",
-    "molta:steam_furnace"
+    "molta:steam_furnace",
+    "molta:steam_roller",
+    "molta:heavy_blast_door",
+    "molta:blast_door_part"
   ]
 }

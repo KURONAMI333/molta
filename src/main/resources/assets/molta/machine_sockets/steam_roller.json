@@ -1,0 +1,30 @@
+{
+  "machine": "steam_roller",
+  "socket_half_px": 4.0,
+  "cells": [
+    {
+      "right": 0,
+      "up": 0,
+      "back": 0,
+      "faces": {
+        "front": 7.0,
+        "back": 2.0,
+        "left": 2.0,
+        "up": 3.0,
+        "down": 0.0
+      }
+    },
+    {
+      "right": 1,
+      "up": 0,
+      "back": 0,
+      "faces": {
+        "front": 6.0,
+        "back": 6.0,
+        "right": 2.0,
+        "up": 0.0,
+        "down": 0.0
+      }
+    }
+  ]
+}

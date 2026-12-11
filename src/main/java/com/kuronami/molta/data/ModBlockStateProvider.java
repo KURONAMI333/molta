@@ -7,9 +7,11 @@ import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.GaugeDialBlock;
+import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
+import com.kuronami.molta.registry.block.SteamRollerBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import net.minecraft.core.Direction;
@@ -136,8 +138,25 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(SteamFurnaceBlock.FACING).toYRot())
                         .build());
 
+        var rollerModel = models().cubeAll("steam_roller", modBlockTex("cast_iron_casing"));
+        getVariantBuilder(ModBlocks.STEAM_ROLLER.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(rollerModel)
+                        .rotationY((int) state.getValue(SteamRollerBlock.FACING).toYRot())
+                        .build());
+
+        var doorModel = models().cubeAll("heavy_blast_door", modBlockTex("cast_iron_casing"));
+        getVariantBuilder(ModBlocks.HEAVY_BLAST_DOOR.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(doorModel)
+                        .rotationY((int) state.getValue(HeavyBlastDoorBlock.FACING).toYRot())
+                        .build());
+
         var machinePartModel = models().cubeAll("machine_part", modBlockTex("cast_iron_casing"));
         simpleBlock(ModBlocks.MACHINE_PART.get(), machinePartModel);
+
+        var blastDoorPartModel = models().cubeAll("blast_door_part", modBlockTex("cast_iron_casing"));
+        simpleBlock(ModBlocks.BLAST_DOOR_PART.get(), blastDoorPartModel);
 
         var bellowsModel = models().cubeAll("copper_bellows", modBlockTex("copper_bellows"));
         getVariantBuilder(ModBlocks.COPPER_BELLOWS.get())

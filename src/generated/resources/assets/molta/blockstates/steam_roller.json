@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "molta:block/steam_roller",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "molta:block/steam_roller",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "molta:block/steam_roller"
+    },
+    "facing=west": {
+      "model": "molta:block/steam_roller",
+      "y": 90
+    }
+  }
+}

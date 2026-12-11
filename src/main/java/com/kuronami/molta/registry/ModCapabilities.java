@@ -7,6 +7,7 @@ import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -39,9 +40,13 @@ public final class ModCapabilities {
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_FURNACE.get(),
                 (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_ROLLER.get(),
+                (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_CRUSHER.get(),
                 (be, side) -> be.externalItemHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_FURNACE.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_ROLLER.get(),
                 (be, side) -> be.externalItemHandler());
         // Multi-cell proxy: expose the controller's handlers at part positions.
         event.registerBlock(Capabilities.FluidHandler.BLOCK,

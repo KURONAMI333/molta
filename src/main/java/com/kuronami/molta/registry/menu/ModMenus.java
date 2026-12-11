@@ -32,6 +32,13 @@ public final class ModMenus {
                         return new SteamFurnaceMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamRollerMenu>>
+            STEAM_ROLLER = MENUS.register("steam_roller", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamRollerMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

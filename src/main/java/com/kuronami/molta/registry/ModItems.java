@@ -43,6 +43,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> STEAM_BOILER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_BOILER);
     public static final DeferredItem<BlockItem> STEAM_CRUSHER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_CRUSHER);
     public static final DeferredItem<BlockItem> STEAM_FURNACE = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_FURNACE);
+    public static final DeferredItem<BlockItem> STEAM_ROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_ROLLER);
+    public static final DeferredItem<BlockItem> HEAVY_BLAST_DOOR = ITEMS.registerSimpleBlockItem(ModBlocks.HEAVY_BLAST_DOOR);
 
     public static final DeferredItem<Item> STEAM_SAVER_VALVE = ITEMS.registerItem("steam_saver_valve",
             Item::new, new Item.Properties().stacksTo(1));

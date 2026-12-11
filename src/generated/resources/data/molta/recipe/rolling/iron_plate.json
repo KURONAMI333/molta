@@ -1,0 +1,10 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "minecraft:iron_ingot"
+  },
+  "result": {
+    "count": 1,
+    "id": "molta:iron_plate"
+  }
+}

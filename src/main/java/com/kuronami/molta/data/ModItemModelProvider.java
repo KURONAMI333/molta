@@ -55,6 +55,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.STEAM_BOILER.get());
         simpleBlockItem(ModBlocks.STEAM_CRUSHER.get());
         simpleBlockItem(ModBlocks.STEAM_FURNACE.get());
+        simpleBlockItem(ModBlocks.STEAM_ROLLER.get());
+        simpleBlockItem(ModBlocks.HEAVY_BLAST_DOOR.get());
         simpleBlockItem(ModBlocks.COPPER_BELLOWS.get());
         simpleBlockItem(ModBlocks.GAUGE_DIAL.get());
 

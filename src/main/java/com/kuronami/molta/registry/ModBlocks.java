@@ -8,9 +8,12 @@ import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.GaugeDialBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
+import com.kuronami.molta.registry.block.BlastDoorPartBlock;
+import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
+import com.kuronami.molta.registry.block.SteamRollerBlock;
 import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
 import com.kuronami.molta.registry.block.ForgedGlassBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
@@ -154,6 +157,19 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SteamFurnaceBlock> STEAM_FURNACE = BLOCKS.registerBlock(
             "steam_furnace", SteamFurnaceBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamRollerBlock> STEAM_ROLLER = BLOCKS.registerBlock(
+            "steam_roller", SteamRollerBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<HeavyBlastDoorBlock> HEAVY_BLAST_DOOR = BLOCKS.registerBlock(
+            "heavy_blast_door", HeavyBlastDoorBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    /** Proxy cell block of the blast door; never sold on its own. */
+    public static final DeferredBlock<BlastDoorPartBlock> BLAST_DOOR_PART = BLOCKS.registerBlock(
+            "blast_door_part", BlastDoorPartBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     /** Proxy cell block shared by multi-cell machines; never sold on its own. */

@@ -19,6 +19,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.steam_puff", "Steam puffs");
         add("subtitles.molta.boiler_burn_loop", "Boiler burns");
         add("subtitles.molta.steam_machine_loop", "Steam machine works");
+        add("subtitles.molta.blast_door_slide", "Blast door slides");
         add("message.molta.machine_placement_blocked", "No room to place here");
         add("fluid.molta.steam", "Steam");
 
@@ -85,6 +86,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.STEAM_BOILER.get(), "Steam Boiler");
         add(ModBlocks.STEAM_CRUSHER.get(), "Steam Crusher");
         add(ModBlocks.STEAM_FURNACE.get(), "Steam Furnace");
+        add(ModBlocks.STEAM_ROLLER.get(), "Steam Roller");
+        add(ModBlocks.HEAVY_BLAST_DOOR.get(), "Heavy Blast Door");
         add(ModBlocks.COPPER_BELLOWS.get(), "Copper Bellows");
         add(ModBlocks.GAUGE_DIAL.get(), "Gauge Dial");
     }

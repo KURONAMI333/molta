@@ -27,6 +27,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_MACHINE_LOOP =
             SOUND_EVENTS.register("steam_machine_loop", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_machine_loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR_SLIDE =
+            SOUND_EVENTS.register("blast_door_slide", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "blast_door_slide")));
 
     private ModSounds() {
     }

@@ -3,16 +3,20 @@ package com.kuronami.molta.client;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.client.render.CopperBellowsRenderer;
 import com.kuronami.molta.machine.client.render.GaugeDialRenderer;
+import com.kuronami.molta.machine.client.render.HeavyBlastDoorRenderer;
 import com.kuronami.molta.machine.client.render.MachinePlacementPreviewRenderer;
 import com.kuronami.molta.machine.client.render.SteamBoilerRenderer;
 import com.kuronami.molta.machine.client.render.SteamCrusherRenderer;
 import com.kuronami.molta.machine.client.render.SteamFurnaceRenderer;
+import com.kuronami.molta.machine.client.render.SteamRollerRenderer;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
+import com.kuronami.molta.registry.block.SteamRollerBlock;
 import com.kuronami.molta.registry.menu.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,6 +35,8 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_BOILER.get(), SteamBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_CRUSHER.get(), SteamCrusherRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_FURNACE.get(), SteamFurnaceRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_ROLLER.get(), SteamRollerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_BLAST_DOOR.get(), HeavyBlastDoorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COPPER_BELLOWS.get(), CopperBellowsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GAUGE_DIAL.get(), GaugeDialRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
@@ -39,6 +45,10 @@ public final class MachineClient {
                 SteamCrusherBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_FURNACE.get(), ModBlocks.STEAM_FURNACE.get(),
                 SteamFurnaceBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.STEAM_ROLLER.get(), ModBlocks.STEAM_ROLLER.get(),
+                SteamRollerBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.HEAVY_BLAST_DOOR.get(), ModBlocks.HEAVY_BLAST_DOOR.get(),
+                HeavyBlastDoorBlock.FOOTPRINT);
     }
 
     @SubscribeEvent
@@ -46,5 +56,6 @@ public final class MachineClient {
         event.register(ModMenus.STEAM_BOILER.get(), SteamBoilerScreen::new);
         event.register(ModMenus.STEAM_CRUSHER.get(), SteamCrusherScreen::new);
         event.register(ModMenus.STEAM_FURNACE.get(), SteamFurnaceScreen::new);
+        event.register(ModMenus.STEAM_ROLLER.get(), SteamRollerScreen::new);
     }
 }

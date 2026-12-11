@@ -2,6 +2,7 @@ package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModItems;
@@ -311,8 +312,32 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.CAST_IRON_GEAR.get()), has(ModItems.CAST_IRON_GEAR.get()))
                 .save(output);
 
+        // Steam roller: casing body, forged-glass sides and a copper gear heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_ROLLER.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.COPPER_GEAR.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Heavy blast door: lead plates over cast-iron casing, gear at the heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.HEAVY_BLAST_DOOR.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('C', ModBlocks.CAST_IRON_CASING.get())
+                .define('R', ModItems.CAST_IRON_GEAR.get())
+                .pattern("LCL")
+                .pattern("LRL")
+                .pattern("LCL")
+                .unlockedBy(getHasName(ModItems.LEAD_PLATE.get()), has(ModItems.LEAD_PLATE.get()))
+                .save(output);
+
         buildCrushingRecipes(output);
         buildSteamSmeltingRecipes(output);
+        buildRollingRecipes(output);
     }
 
     private static void buildCrushingRecipes(RecipeOutput output) {
@@ -336,6 +361,29 @@ public class ModRecipeProvider extends RecipeProvider {
                 null, 0, 0.0F);
         crushing(output, "tin_ingot", ModItems.TIN_INGOT.get(), ModItems.TIN_DUST.get(), 1, null, 0, 0.0F);
         crushing(output, "lead_ingot", ModItems.LEAD_INGOT.get(), ModItems.LEAD_DUST.get(), 1, null, 0, 0.0F);
+    }
+
+    private static void buildRollingRecipes(RecipeOutput output) {
+        // Ingot -> plate, 1:1.
+        rolling(output, "cast_iron_plate", ModItems.CAST_IRON_INGOT.get(), 1, ModItems.CAST_IRON_PLATE.get(), 1);
+        rolling(output, "tin_plate", ModItems.TIN_INGOT.get(), 1, ModItems.TIN_PLATE.get(), 1);
+        rolling(output, "lead_plate", ModItems.LEAD_INGOT.get(), 1, ModItems.LEAD_PLATE.get(), 1);
+        rolling(output, "iron_plate", Items.IRON_INGOT, 1, ModItems.IRON_PLATE.get(), 1);
+        rolling(output, "copper_plate", Items.COPPER_INGOT, 1, ModItems.COPPER_PLATE.get(), 1);
+        rolling(output, "gold_plate", Items.GOLD_INGOT, 1, ModItems.GOLD_PLATE.get(), 1);
+        // Four plates -> one gear.
+        rolling(output, "cast_iron_gear", ModItems.CAST_IRON_PLATE.get(), 4, ModItems.CAST_IRON_GEAR.get(), 1);
+        rolling(output, "tin_gear", ModItems.TIN_PLATE.get(), 4, ModItems.TIN_GEAR.get(), 1);
+        rolling(output, "lead_gear", ModItems.LEAD_PLATE.get(), 4, ModItems.LEAD_GEAR.get(), 1);
+        rolling(output, "iron_gear", ModItems.IRON_PLATE.get(), 4, ModItems.IRON_GEAR.get(), 1);
+        rolling(output, "copper_gear", ModItems.COPPER_PLATE.get(), 4, ModItems.COPPER_GEAR.get(), 1);
+    }
+
+    private static void rolling(RecipeOutput output, String name, ItemLike input, int inputCount,
+            ItemLike result, int resultCount) {
+        RollingRecipe recipe = new RollingRecipe(
+                Ingredient.of(input), inputCount, new ItemStack(result, resultCount), 60);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "rolling/" + name), recipe, null);
     }
 
     private static void buildSteamSmeltingRecipes(RecipeOutput output) {

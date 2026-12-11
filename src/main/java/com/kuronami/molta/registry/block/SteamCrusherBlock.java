@@ -55,9 +55,15 @@ public class SteamCrusherBlock extends Block implements EntityBlock, IWrenchable
         builder.add(FACING);
     }
 
+    @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        Direction facing = ctx.getHorizontalDirection().getOpposite();
+        if (!FOOTPRINT.canPlace(ctx.getLevel(), ctx.getClickedPos(), facing, ctx)) {
+            MachinePlacementSupport.notifyBlocked(ctx.getLevel(), ctx.getPlayer());
+            return null;
+        }
+        return this.defaultBlockState().setValue(FACING, facing);
     }
 
     @Override
@@ -68,12 +74,10 @@ public class SteamCrusherBlock extends Block implements EntityBlock, IWrenchable
             return;
         }
         Direction facing = state.getValue(FACING);
-        if (!MachinePlacementSupport.blockedPositions(level, pos, facing, FOOTPRINT, null).isEmpty()) {
+        if (!FOOTPRINT.placeParts(level, pos, facing, ModBlocks.MACHINE_PART.get())) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             MachinePlacementSupport.notifyBlocked(level, placer instanceof Player player ? player : null);
-            return;
         }
-        FOOTPRINT.placeParts(level, pos, facing, ModBlocks.MACHINE_PART.get());
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -16,6 +17,8 @@ public final class ModRecipeSerializers {
             RECIPE_SERIALIZERS.register("crushing", CrushingRecipe.Serializer::new);
     public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SteamSmeltingRecipe>> STEAM_SMELTING =
             RECIPE_SERIALIZERS.register("steam_smelting", SteamSmeltingRecipe.Serializer::new);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RollingRecipe>> ROLLING =
+            RECIPE_SERIALIZERS.register("rolling", RollingRecipe.Serializer::new);
 
     private ModRecipeSerializers() {
     }

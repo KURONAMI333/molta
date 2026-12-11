@@ -18,6 +18,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.steam_puff", "蒸気の噴出音");
         add("subtitles.molta.boiler_burn_loop", "ボイラーの燃焼音");
         add("subtitles.molta.steam_machine_loop", "蒸気機械の作動音");
+        add("subtitles.molta.blast_door_slide", "大扉の開閉音");
         add("message.molta.machine_placement_blocked", "置く場所が塞がっています");
         add("fluid.molta.steam", "蒸気");
 
@@ -84,6 +85,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.STEAM_BOILER.get(), "蒸気ボイラー");
         add(ModBlocks.STEAM_CRUSHER.get(), "蒸気粉砕機");
         add(ModBlocks.STEAM_FURNACE.get(), "蒸気炉");
+        add(ModBlocks.STEAM_ROLLER.get(), "蒸気圧延機");
+        add(ModBlocks.HEAVY_BLAST_DOOR.get(), "重装甲大扉");
         add(ModBlocks.COPPER_BELLOWS.get(), "銅ふいご");
         add(ModBlocks.GAUGE_DIAL.get(), "計器ダイヤル");
     }

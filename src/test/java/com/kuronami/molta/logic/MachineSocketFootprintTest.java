@@ -15,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The steam boiler, crusher and furnace socket cells must match their Java
- * footprint: controller (0,0,0) plus the proxy cell above it (0,1,0).
+ * footprint: controller (0,0,0) plus the proxy cell above it (0,1,0). The
+ * steam roller adds the cell to its right (1,0,0); the heavy blast door spans
+ * right in [-1, 1] and up in [0, 2] (nine cells including the controller).
  * Parsed as text so the test stays free of Minecraft classes.
  */
 class MachineSocketFootprintTest {
@@ -36,6 +38,22 @@ class MachineSocketFootprintTest {
     @Test
     void furnaceSocketCellsMatchFootprint() throws IOException {
         assertEquals(Set.of("0,0,0", "0,1,0"), socketCells("steam_furnace"));
+    }
+
+    @Test
+    void rollerSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0", "1,0,0"), socketCells("steam_roller"));
+    }
+
+    @Test
+    void blastDoorSocketCellsMatchFootprint() throws IOException {
+        Set<String> expected = new LinkedHashSet<>();
+        for (int right = -1; right <= 1; right++) {
+            for (int up = 0; up <= 2; up++) {
+                expected.add(right + "," + up + ",0");
+            }
+        }
+        assertEquals(expected, socketCells("heavy_blast_door"));
     }
 
     private static Set<String> socketCells(String machine) throws IOException {

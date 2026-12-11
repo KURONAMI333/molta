@@ -1,0 +1,163 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_roller.deploy": {
+      "animation_length": 1.3,
+      "bones": {
+        "portal": {
+          "position": {
+            "0.0": [
+              0,
+              -6,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "engine_body": {
+          "position": {
+            "0.0": [
+              0,
+              -5,
+              0
+            ],
+            "0.4": [
+              0,
+              -5,
+              0
+            ],
+            "0.95": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              180,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_roller.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.steam_roller.work": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "roller_lower": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "roller_upper": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              -360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_roller.overclock": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "roller_lower": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "roller_upper": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              -360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

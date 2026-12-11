@@ -39,5 +39,12 @@
         "stream": false
       }
     ]
+  },
+  "blast_door_slide": {
+    "subtitle": "subtitles.molta.blast_door_slide",
+    "sounds": [
+      "molta:molta_blast_door_slide1",
+      "molta:molta_blast_door_slide2"
+    ]
   }
 }
