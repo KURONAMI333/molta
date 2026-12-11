@@ -33,7 +33,12 @@ import com.kuronami.molta.registry.block.SteamRollerBlock;
 import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
 import com.kuronami.molta.registry.block.ForgedGlassBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
+import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.SteamLanternBlock;
+import com.kuronami.molta.registry.block.SteamLiftCallButtonBlock;
+import com.kuronami.molta.registry.block.SteamLiftControllerBlock;
+import com.kuronami.molta.registry.block.SteamLiftRailBlock;
+import com.kuronami.molta.registry.block.SteamWhistleBlock;
 import com.kuronami.molta.registry.block.WaterIntakeBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
@@ -279,6 +284,26 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SteamChargingStandBlock> STEAM_CHARGING_STAND = BLOCKS.registerBlock(
             "steam_charging_stand", SteamChargingStandBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamLiftControllerBlock> STEAM_LIFT_CONTROLLER = BLOCKS.registerBlock(
+            "steam_lift_controller", SteamLiftControllerBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamLiftRailBlock> STEAM_LIFT_RAIL = BLOCKS.registerBlock(
+            "steam_lift_rail", SteamLiftRailBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamLiftCallButtonBlock> STEAM_LIFT_CALL_BUTTON = BLOCKS.registerBlock(
+            "steam_lift_call_button", SteamLiftCallButtonBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<CamoPistonPanelBlock> CAMO_PISTON_PANEL = BLOCKS.registerBlock(
+            "camo_piston_panel", CamoPistonPanelBlock::new,
+            metalProps(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<SteamWhistleBlock> STEAM_WHISTLE = BLOCKS.registerBlock(
+            "steam_whistle", SteamWhistleBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(

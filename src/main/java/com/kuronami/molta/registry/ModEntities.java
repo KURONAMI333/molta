@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.entity.LiftCabinEntity;
 import com.kuronami.molta.entity.SteamBuggyEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -19,6 +20,13 @@ public final class ModEntities {
                     .sized(1.5F, 1.1F)
                     .clientTrackingRange(10)
                     .build("steam_buggy"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<LiftCabinEntity>> LIFT_CABIN =
+            ENTITY_TYPES.register("steam_lift_cabin", () -> EntityType.Builder
+                    .<LiftCabinEntity>of(LiftCabinEntity::new, MobCategory.MISC)
+                    .sized(1.8F, 0.35F)
+                    .clientTrackingRange(10)
+                    .build("steam_lift_cabin"));
 
     private ModEntities() {
     }

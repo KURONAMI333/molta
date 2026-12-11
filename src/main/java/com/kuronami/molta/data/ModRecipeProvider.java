@@ -483,6 +483,54 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
                 .save(output);
 
+        // Steam lift (M2-W6): bronze frame, copper trim, tin fasteners.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModBlocks.STEAM_LIFT_CONTROLLER.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModItems.BRONZE_GEAR.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .pattern("BBB")
+                .pattern("PGP")
+                .pattern("BBB")
+                .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModBlocks.STEAM_LIFT_RAIL.get(), 4)
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('N', ModItems.TIN_NUGGET.get())
+                .pattern("PNP")
+                .pattern("PNP")
+                .pattern("PNP")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_PLATE.get()), has(ModItems.CAST_IRON_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_LIFT_CALL_BUTTON.get())
+                .define('C', ModItems.COPPER_PLATE.get())
+                .define('R', Items.REDSTONE)
+                .pattern("CCC")
+                .pattern("CRC")
+                .pattern("CCC")
+                .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAMO_PISTON_PANEL.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('S', Items.PISTON)
+                .pattern("PPP")
+                .pattern("PSP")
+                .pattern("PPP")
+                .unlockedBy(getHasName(Items.PISTON), has(Items.PISTON))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_WHISTLE.get())
+                .define('C', Items.COPPER_INGOT)
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .pattern(" C ")
+                .pattern("CBC")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
         // Bronze fluid pipe: bronze plate shell over a tin core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.BRONZE_FLUID_PIPE.get(), 8)
                 .define('P', ModItems.BRONZE_PLATE.get())

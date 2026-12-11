@@ -84,5 +84,11 @@
         "stream": false
       }
     ]
+  },
+  "whistle_blast": {
+    "subtitle": "subtitles.molta.whistle_blast",
+    "sounds": [
+      "molta:molta_whistle_blast1"
+    ]
   }
 }

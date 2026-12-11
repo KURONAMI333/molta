@@ -7,6 +7,7 @@ import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamLiftControllerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -81,6 +82,8 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.WASTE_HEAT_BOILER.get(),
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_CHARGING_STAND.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_LIFT_CONTROLLER.get(),
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.BRONZE_FLUID_PIPE.get(),
                 (be, side) -> be.handler(side));

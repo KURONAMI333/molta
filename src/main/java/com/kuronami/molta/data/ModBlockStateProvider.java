@@ -9,7 +9,9 @@ import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
 import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
+import com.kuronami.molta.registry.block.SteamLiftCallButtonBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -168,6 +170,34 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.STEAM_CHARGING_STAND.get(), emptyMachineModel("steam_charging_stand"));
         simpleBlock(ModBlocks.AUXILIARY_BURNER.get(), emptyMachineModel("auxiliary_burner"));
         simpleBlock(ModBlocks.SIDE_PORT.get(), emptyMachineModel("side_port"));
+        simpleBlock(ModBlocks.STEAM_LIFT_CONTROLLER.get(), emptyMachineModel("steam_lift_controller"));
+        simpleBlock(ModBlocks.STEAM_WHISTLE.get(), emptyMachineModel("steam_whistle"));
+
+        var railModel = models().getBuilder("steam_lift_rail")
+                .renderType("cutout")
+                .texture("particle", modBlockTex("steam_lift_rail"))
+                .texture("rail", modBlockTex("steam_lift_rail"))
+                .element().from(6, 0, 6).to(10, 16, 10)
+                .allFaces((dir, fb) -> fb.texture("#rail")).end();
+        simpleBlock(ModBlocks.STEAM_LIFT_RAIL.get(), railModel);
+
+        var callButtonModel = models().cubeAll("steam_lift_call_button",
+                modBlockTex("steam_lift_call_button"));
+        getVariantBuilder(ModBlocks.STEAM_LIFT_CALL_BUTTON.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(callButtonModel)
+                        .rotationY((int) state.getValue(SteamLiftCallButtonBlock.FACING).toYRot())
+                        .build());
+
+        var camoExtendedModel = models().cubeAll("camo_piston_panel",
+                modBlockTex("camo_piston_panel"));
+        var camoRetractedModel = models().getBuilder("camo_piston_panel_retracted")
+                .texture("particle", modBlockTex("camo_piston_panel"));
+        getVariantBuilder(ModBlocks.CAMO_PISTON_PANEL.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(state.getValue(CamoPistonPanelBlock.RETRACTED)
+                                ? camoRetractedModel : camoExtendedModel)
+                        .build());
         pipeBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), "bronze_fluid_pipe",
                 modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_extract"));
         pipeBlock(ModBlocks.BRONZE_ITEM_PIPE.get(), "bronze_item_pipe",

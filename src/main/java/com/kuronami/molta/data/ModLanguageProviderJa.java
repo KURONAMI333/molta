@@ -27,6 +27,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.sonar_ping", "ソナーの反響音");
         add("subtitles.molta.grapple_launch", "グラップルの発射音");
         add("subtitles.molta.buggy_engine_loop", "バギーエンジンの作動音");
+        add("subtitles.molta.whistle_blast", "蒸気ホイッスルの吹鳴");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "ゴーグル切替");
         add("key.molta.steam_dash", "蒸気ダッシュ");
@@ -83,6 +84,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.STEAM_GRAPPLE.get(), "蒸気グラップル");
         add(ModItems.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
         add(ModEntities.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
+        add(ModEntities.LIFT_CABIN.get(), "蒸気リフトキャビン");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "地質ソナーハンマー");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "ドワーフゴーグル");
         add(ModItems.DWARVEN_GREAVES.get(), "ドワーフレギンス");
@@ -189,6 +191,11 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.BRONZE_ITEM_PIPE.get(), "青銅アイテムパイプ");
         add(ModBlocks.ITEM_FILTER.get(), "アイテムフィルター");
         add(ModBlocks.FLUID_FILTER.get(), "流体フィルター");
+        add(ModBlocks.STEAM_LIFT_CONTROLLER.get(), "蒸気リフト制御盤");
+        add(ModBlocks.STEAM_LIFT_RAIL.get(), "蒸気リフトレール");
+        add(ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), "リフト呼び出しボタン");
+        add(ModBlocks.CAMO_PISTON_PANEL.get(), "擬態ピストンパネル");
+        add(ModBlocks.STEAM_WHISTLE.get(), "蒸気ホイッスル");
 
         add("jei.molta.crushing", "粉砕");
         add("jei.molta.steam_smelting", "蒸気精錬");
@@ -239,5 +246,23 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("advancements.molta.steam_roller.description", "圧延");
         add("advancements.molta.heavy_blast_door.title", "重装甲大扉");
         add("advancements.molta.heavy_blast_door.description", "大扉");
+        add("advancements.molta.crucible_melter.title", "溶融炉");
+        add("advancements.molta.crucible_melter.description", "溶解");
+        add("advancements.molta.bronze_alloy.title", "青銅合金");
+        add("advancements.molta.bronze_alloy.description", "青銅");
+        add("advancements.molta.magma_boiler.title", "溶岩ボイラー");
+        add("advancements.molta.magma_boiler.description", "溶岩ボイラー");
+        add("advancements.molta.ore_washer.title", "選鉱洗浄機");
+        add("advancements.molta.ore_washer.description", "選鉱");
+        add("advancements.molta.steam_backtank.title", "背負い蒸気タンク");
+        add("advancements.molta.steam_backtank.description", "背負い蒸気タンク");
+        add("advancements.molta.steam_buggy.title", "ドワーフ蒸気バギー");
+        add("advancements.molta.steam_buggy.description", "蒸気バギー");
+        add("advancements.molta.steam_lift.title", "蒸気リフト");
+        add("advancements.molta.steam_lift.description", "蒸気リフト");
+        add("tooltip.molta.retracted", "格納: %s");
+        add("tooltip.molta.whistle_mode", "ホイッスル: %s");
+        add("tooltip.molta.lift_height", "高さ: %s");
+        add("tooltip.molta.cooldown", "冷却: %s");
     }
 }

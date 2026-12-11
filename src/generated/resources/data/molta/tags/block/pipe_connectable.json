@@ -27,6 +27,8 @@
     "molta:bronze_item_pipe",
     "molta:item_filter",
     "molta:fluid_filter",
-    "molta:steam_charging_stand"
+    "molta:steam_charging_stand",
+    "molta:steam_lift_controller",
+    "molta:steam_whistle"
   ]
 }

@@ -28,6 +28,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.sonar_ping", "Sonar ping");
         add("subtitles.molta.grapple_launch", "Grapple launches");
         add("subtitles.molta.buggy_engine_loop", "Buggy engine runs");
+        add("subtitles.molta.whistle_blast", "Steam whistle blows");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "Toggle Goggles");
         add("key.molta.steam_dash", "Steam Dash");
@@ -84,6 +85,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.STEAM_GRAPPLE.get(), "Steam Grapple");
         add(ModItems.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModEntities.STEAM_BUGGY.get(), "Steam Buggy");
+        add(ModEntities.LIFT_CABIN.get(), "Steam Lift Cabin");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "Seismic Sonar Hammer");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Dwarven Goggles");
         add(ModItems.DWARVEN_GREAVES.get(), "Dwarven Greaves");
@@ -190,6 +192,11 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.BRONZE_ITEM_PIPE.get(), "Bronze Item Pipe");
         add(ModBlocks.ITEM_FILTER.get(), "Item Filter");
         add(ModBlocks.FLUID_FILTER.get(), "Fluid Filter");
+        add(ModBlocks.STEAM_LIFT_CONTROLLER.get(), "Steam Lift Controller");
+        add(ModBlocks.STEAM_LIFT_RAIL.get(), "Steam Lift Rail");
+        add(ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), "Lift Call Button");
+        add(ModBlocks.CAMO_PISTON_PANEL.get(), "Camouflage Piston Panel");
+        add(ModBlocks.STEAM_WHISTLE.get(), "Steam Whistle");
 
         add("jei.molta.crushing", "Crushing");
         add("jei.molta.steam_smelting", "Steam Smelting");
@@ -240,5 +247,23 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("advancements.molta.steam_roller.description", "Rolling");
         add("advancements.molta.heavy_blast_door.title", "Heavy Blast Door");
         add("advancements.molta.heavy_blast_door.description", "Blast door");
+        add("advancements.molta.crucible_melter.title", "Crucible Melter");
+        add("advancements.molta.crucible_melter.description", "Melting");
+        add("advancements.molta.bronze_alloy.title", "Bronze Alloy");
+        add("advancements.molta.bronze_alloy.description", "Bronze");
+        add("advancements.molta.magma_boiler.title", "Magma Boiler");
+        add("advancements.molta.magma_boiler.description", "Magma boiler");
+        add("advancements.molta.ore_washer.title", "Ore Washer");
+        add("advancements.molta.ore_washer.description", "Ore washing");
+        add("advancements.molta.steam_backtank.title", "Steam Backtank");
+        add("advancements.molta.steam_backtank.description", "Steam backtank");
+        add("advancements.molta.steam_buggy.title", "Steam Buggy");
+        add("advancements.molta.steam_buggy.description", "Steam buggy");
+        add("advancements.molta.steam_lift.title", "Steam Lift");
+        add("advancements.molta.steam_lift.description", "Steam lift");
+        add("tooltip.molta.retracted", "Retracted: %s");
+        add("tooltip.molta.whistle_mode", "Whistle: %s");
+        add("tooltip.molta.lift_height", "Height: %s");
+        add("tooltip.molta.cooldown", "Cooldown: %s");
     }
 }

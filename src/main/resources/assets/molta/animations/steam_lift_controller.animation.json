@@ -1,0 +1,69 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_lift_controller.deploy": {
+      "animation_length": 0.5,
+      "bones": {
+        "drum": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              180,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_lift_controller.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.steam_lift_controller.work": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "drum": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_lift_controller.overclock": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "drum": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

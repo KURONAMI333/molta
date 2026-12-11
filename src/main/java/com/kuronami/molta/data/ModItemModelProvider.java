@@ -76,6 +76,11 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("steam_charging_stand", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("auxiliary_burner", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("side_port", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_lift_controller", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_whistle", 0.65F, 0F, 0F, 0F);
+        simpleBlockItem(ModBlocks.STEAM_LIFT_RAIL.get());
+        simpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
+        simpleBlockItem(ModBlocks.CAMO_PISTON_PANEL.get());
         withExistingParent("bronze_fluid_pipe",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/bronze_fluid_pipe_core"));
         withExistingParent("bronze_item_pipe",

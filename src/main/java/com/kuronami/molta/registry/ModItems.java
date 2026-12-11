@@ -173,6 +173,16 @@ public final class ModItems {
     public static final DeferredItem<SteamBuggyItem> STEAM_BUGGY = ITEMS.registerItem("steam_buggy",
             SteamBuggyItem::new, new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_LIFT_CONTROLLER = ITEMS.registerItem("steam_lift_controller",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_LIFT_CONTROLLER.get(), "steam_lift_controller", props),
+            new Item.Properties());
+    public static final DeferredItem<BlockItem> STEAM_LIFT_RAIL = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LIFT_RAIL);
+    public static final DeferredItem<BlockItem> STEAM_LIFT_CALL_BUTTON = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON);
+    public static final DeferredItem<BlockItem> CAMO_PISTON_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.CAMO_PISTON_PANEL);
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_WHISTLE = ITEMS.registerItem("steam_whistle",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_WHISTLE.get(), "steam_whistle", props),
+            new Item.Properties());
+
     public static final DeferredItem<Item> RAW_TIN = plain("raw_tin");
     public static final DeferredItem<Item> RAW_LEAD = plain("raw_lead");
 

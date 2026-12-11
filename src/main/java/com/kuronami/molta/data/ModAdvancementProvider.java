@@ -41,6 +41,17 @@ public class ModAdvancementProvider extends AdvancementProvider {
         AdvancementHolder steamRoller = save(saver, firstBoiler, ModBlocks.STEAM_ROLLER.get(),
                 "steam_roller", null, true, true);
         save(saver, steamRoller, ModBlocks.HEAVY_BLAST_DOOR.get(), "heavy_blast_door", null, true, true);
+        AdvancementHolder melter = save(saver, firstBoiler, ModBlocks.CRUCIBLE_MELTER.get(),
+                "crucible_melter", null, true, true);
+        AdvancementHolder bronzeAlloy = save(saver, melter, ModItems.BRONZE_INGOT.get(),
+                "bronze_alloy", null, true, true);
+        save(saver, bronzeAlloy, ModBlocks.MAGMA_BOILER.get(), "magma_boiler", null, true, true);
+        save(saver, firstBoiler, ModBlocks.ORE_WASHER.get(), "ore_washer", null, true, true);
+        AdvancementHolder backtank = save(saver, bronzeAlloy, ModItems.STEAM_BACKTANK.get(),
+                "steam_backtank", null, true, true);
+        AdvancementHolder buggy = save(saver, backtank, ModItems.STEAM_BUGGY.get(),
+                "steam_buggy", null, true, true);
+        save(saver, buggy, ModBlocks.STEAM_LIFT_CONTROLLER.get(), "steam_lift", null, true, true);
     }
 
     private static AdvancementHolder save(Consumer<AdvancementHolder> saver,

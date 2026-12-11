@@ -20,7 +20,9 @@ import com.kuronami.molta.machine.client.render.SteamRollerRenderer;
 import com.kuronami.molta.machine.client.render.SteamAssemblerRenderer;
 import com.kuronami.molta.machine.client.render.OreWasherRenderer;
 import com.kuronami.molta.machine.client.render.SteamSawRenderer;
+import com.kuronami.molta.machine.client.render.SteamLiftControllerRenderer;
 import com.kuronami.molta.machine.client.render.SteamPumpRenderer;
+import com.kuronami.molta.machine.client.render.SteamWhistleRenderer;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModBlocks;
@@ -54,6 +56,7 @@ public final class MachineClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.STEAM_BUGGY.get(), SteamBuggyRenderer::new);
+        event.registerEntityRenderer(ModEntities.LIFT_CABIN.get(), LiftCabinRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_BOILER.get(), SteamBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_CRUSHER.get(), SteamCrusherRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_FURNACE.get(), SteamFurnaceRenderer::new);
@@ -73,6 +76,8 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.ORE_WASHER.get(), OreWasherRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_SAW.get(), SteamSawRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_PUMP.get(), SteamPumpRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_LIFT_CONTROLLER.get(), SteamLiftControllerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_WHISTLE.get(), SteamWhistleRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),

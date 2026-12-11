@@ -1,0 +1,86 @@
+package com.kuronami.molta.machine.client.render;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
+import com.kuronami.molta.registry.block.SteamWhistleBlock;
+import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoBlockRenderer;
+
+/**
+ * Steam whistle renderer: GeckoLib model plus pipe sockets.
+ */
+public class SteamWhistleRenderer extends GeoBlockRenderer<SteamWhistleBlockEntity> {
+    private static final ResourceLocation MODEL =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/steam_whistle.geo.json");
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/block/steam_whistle.png");
+    private static final ResourceLocation ANIM =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/steam_whistle.animation.json");
+    private static final MachinePipeDetector DETECTOR = new MoltaPipeDetector();
+
+    private static final GeoModel<SteamWhistleBlockEntity> GEO_MODEL = new GeoModel<>() {
+        @Override
+        public ResourceLocation getModelResource(SteamWhistleBlockEntity animatable) {
+            return MODEL;
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(SteamWhistleBlockEntity animatable) {
+            return TEXTURE;
+        }
+
+        @Override
+        public ResourceLocation getAnimationResource(SteamWhistleBlockEntity animatable) {
+            return ANIM;
+        }
+    };
+
+    public SteamWhistleRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
+        super(GEO_MODEL);
+    }
+
+    @Override
+    public void render(SteamWhistleBlockEntity animatable, float partialTick, PoseStack poseStack,
+            MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        renderSockets(animatable, poseStack, bufferSource);
+    }
+
+    private void renderSockets(SteamWhistleBlockEntity animatable, PoseStack poseStack,
+            MultiBufferSource bufferSource) {
+        Direction facing = animatable.getBlockState().getValue(SteamWhistleBlock.FACING);
+        poseStack.pushPose();
+        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "steam_whistle",
+                animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
+        poseStack.popPose();
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(SteamWhistleBlockEntity be) {
+        BlockPos pos = be.getBlockPos();
+        Direction facing = be.getBlockState().getValue(SteamWhistleBlock.FACING);
+        int minX = pos.getX();
+        int minY = pos.getY();
+        int minZ = pos.getZ();
+        int maxX = pos.getX();
+        int maxY = pos.getY();
+        int maxZ = pos.getZ();
+        for (Vec3i offset : SteamWhistleBlock.FOOTPRINT.worldOffsets(facing)) {
+            minX = Math.min(minX, pos.getX() + offset.getX());
+            minY = Math.min(minY, pos.getY() + offset.getY());
+            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+            maxX = Math.max(maxX, pos.getX() + offset.getX());
+            maxY = Math.max(maxY, pos.getY() + offset.getY());
+            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        }
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
+    }
+}

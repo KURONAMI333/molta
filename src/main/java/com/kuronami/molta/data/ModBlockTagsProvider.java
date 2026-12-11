@@ -58,6 +58,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(),
                 ModBlocks.AUXILIARY_BURNER.get(), ModBlocks.SIDE_PORT.get());
         pickaxe.add(ModBlocks.STEAM_CHARGING_STAND.get());
+        pickaxe.add(ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_LIFT_RAIL.get(),
+                ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), ModBlocks.CAMO_PISTON_PANEL.get(),
+                ModBlocks.STEAM_WHISTLE.get());
         pickaxe.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
         for (String metal : ModBlocks.METALS) {
@@ -74,7 +77,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get(),
                 ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(), ModBlocks.AUXILIARY_BURNER.get(),
                 ModBlocks.SIDE_PORT.get(), ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
-                ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get(), ModBlocks.STEAM_CHARGING_STAND.get());
+                ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get(), ModBlocks.STEAM_CHARGING_STAND.get(),
+                ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_WHISTLE.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
@@ -107,6 +111,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         needsIron.add(ModBlocks.STEAM_CHARGING_STAND.get());
         needsIron.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
+        needsIron.add(ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_LIFT_RAIL.get(),
+                ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), ModBlocks.CAMO_PISTON_PANEL.get(),
+                ModBlocks.STEAM_WHISTLE.get());
 
         this.tag(cTag("ores")).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(cTag("ores")).add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());

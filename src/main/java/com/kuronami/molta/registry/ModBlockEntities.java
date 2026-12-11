@@ -29,6 +29,9 @@ import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
+import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamLiftControllerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -128,6 +131,15 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamChargingStandBlockEntity>> STEAM_CHARGING_STAND =
             BLOCK_ENTITY_TYPES.register("steam_charging_stand", () -> BlockEntityType.Builder
                     .of(SteamChargingStandBlockEntity::new, ModBlocks.STEAM_CHARGING_STAND.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamLiftControllerBlockEntity>> STEAM_LIFT_CONTROLLER =
+            BLOCK_ENTITY_TYPES.register("steam_lift_controller", () -> BlockEntityType.Builder
+                    .of(SteamLiftControllerBlockEntity::new, ModBlocks.STEAM_LIFT_CONTROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CamoPistonPanelBlockEntity>> CAMO_PISTON_PANEL =
+            BLOCK_ENTITY_TYPES.register("camo_piston_panel", () -> BlockEntityType.Builder
+                    .of(CamoPistonPanelBlockEntity::new, ModBlocks.CAMO_PISTON_PANEL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamWhistleBlockEntity>> STEAM_WHISTLE =
+            BLOCK_ENTITY_TYPES.register("steam_whistle", () -> BlockEntityType.Builder
+                    .of(SteamWhistleBlockEntity::new, ModBlocks.STEAM_WHISTLE.get()).build(null));
 
     private ModBlockEntities() {
     }

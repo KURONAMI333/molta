@@ -40,6 +40,11 @@
     "molta:bronze_fluid_pipe",
     "molta:bronze_item_pipe",
     "molta:item_filter",
-    "molta:fluid_filter"
+    "molta:fluid_filter",
+    "molta:steam_lift_controller",
+    "molta:steam_lift_rail",
+    "molta:steam_lift_call_button",
+    "molta:camo_piston_panel",
+    "molta:steam_whistle"
   ]
 }

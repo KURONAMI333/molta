@@ -136,6 +136,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DWARVEN_GREAVES.get());
                         output.accept(ModItems.DWARVEN_BOOTS.get());
                         output.accept(ModItems.STEAM_BUGGY.get());
+                        output.accept(ModItems.STEAM_LIFT_CONTROLLER.get());
+                        output.accept(ModItems.STEAM_LIFT_RAIL.get());
+                        output.accept(ModItems.STEAM_LIFT_CALL_BUTTON.get());
+                        output.accept(ModItems.CAMO_PISTON_PANEL.get());
+                        output.accept(ModItems.STEAM_WHISTLE.get());
                     })
                     .build());
 

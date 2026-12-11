@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "retracted=false": {
+      "model": "molta:block/camo_piston_panel"
+    },
+    "retracted=true": {
+      "model": "molta:block/camo_piston_panel_retracted"
+    }
+  }
+}

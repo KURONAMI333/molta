@@ -24,6 +24,10 @@ import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
 import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamLiftControllerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
+import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
+import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -137,6 +141,20 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "intake");
             tag.putInt("fluid", intake.getFluidAmount());
             tag.putInt("capacity", WaterIntakeBlockEntity.CAPACITY_MB);
+        } else if (blockEntity instanceof SteamLiftControllerBlockEntity lift) {
+            tag.putString("kind", "lift");
+            tag.putInt("steam", lift.getSteamAmount());
+            tag.putInt("steam_capacity", SteamLiftControllerBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("height", (int) Math.round(lift.getTargetY()));
+            tag.putInt("moving", lift.isMovingNow() ? 1 : 0);
+        } else if (blockEntity instanceof SteamWhistleBlockEntity whistle) {
+            tag.putString("kind", "whistle");
+            tag.putInt("mode", whistle.getMode().ordinal());
+            tag.putInt("semitone", whistle.getSemitone());
+            tag.putInt("cooldown", whistle.getCooldownTicks());
+        } else if (blockEntity instanceof CamoPistonPanelBlockEntity) {
+            tag.putString("kind", "camo");
+            tag.putInt("retracted", state.getValue(CamoPistonPanelBlock.RETRACTED) ? 1 : 0);
         } else if (blockEntity instanceof HeavyBlastDoorBlockEntity door) {
             tag.putString("kind", "door");
             tag.putBoolean("open", door.isOpen());
