@@ -1,0 +1,10 @@
+{
+  "type": "molta:crushing",
+  "input": {
+    "item": "molta:cast_iron_ingot"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "molta:cast_iron_dust"
+  }
+}

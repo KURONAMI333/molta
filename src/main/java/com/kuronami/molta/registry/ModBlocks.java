@@ -9,6 +9,8 @@ import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.GaugeDialBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
+import com.kuronami.molta.registry.block.SteamCrusherBlock;
+import com.kuronami.molta.registry.block.SteamFurnaceBlock;
 import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
 import com.kuronami.molta.registry.block.ForgedGlassBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
@@ -144,6 +146,14 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SteamBoilerBlock> STEAM_BOILER = BLOCKS.registerBlock(
             "steam_boiler", SteamBoilerBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamCrusherBlock> STEAM_CRUSHER = BLOCKS.registerBlock(
+            "steam_crusher", SteamCrusherBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamFurnaceBlock> STEAM_FURNACE = BLOCKS.registerBlock(
+            "steam_furnace", SteamFurnaceBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     /** Proxy cell block shared by multi-cell machines; never sold on its own. */

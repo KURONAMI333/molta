@@ -16,6 +16,8 @@ import com.kuronami.molta.registry.ModCreativeTabs;
 import com.kuronami.molta.registry.ModDataComponents;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModRecipeSerializers;
+import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.menu.ModMenus;
 import com.mojang.logging.LogUtils;
@@ -46,6 +48,8 @@ public final class Molta {
         ModSounds.register(modEventBus);
         ModMenus.register(modEventBus);
         ModDataComponents.register(modEventBus);
+        ModRecipeTypes.register(modEventBus);
+        ModRecipeSerializers.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         modEventBus.addListener(this::gatherData);
         LOGGER.info("Molta initialized");

@@ -1,7 +1,7 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
-import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,8 +89,11 @@ public class MachinePartBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         BlockPos masterPos = MachineFootprint.masterPos(pos, state);
-        if (level.getBlockEntity(masterPos) instanceof SteamBoilerBlockEntity boiler) {
-            boiler.openMenu(player);
+        if (!level.isLoaded(masterPos)) {
+            return InteractionResult.PASS;
+        }
+        if (level.getBlockEntity(masterPos) instanceof IMoltaMachine machine) {
+            machine.openMenu(player);
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
@@ -100,8 +103,8 @@ public class MachinePartBlock extends Block {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!movedByPiston && !MachineFootprint.isCascadeSuppressed() && !newState.is(state.getBlock())) {
             BlockPos masterPos = MachineFootprint.masterPos(pos, state);
-            BlockState masterState = level.getBlockState(masterPos);
-            if (level.isLoaded(masterPos) && masterState.getBlock() instanceof SteamBoilerBlock) {
+            if (level.isLoaded(masterPos)
+                    && level.getBlockEntity(masterPos) instanceof IMoltaMachine) {
                 level.destroyBlock(masterPos, true);
             }
         }

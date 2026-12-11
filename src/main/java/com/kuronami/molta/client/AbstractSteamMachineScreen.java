@@ -40,9 +40,27 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
 
     protected abstract int barCapacity(int barIndex);
 
+    /** GUI texture for this screen. Defaults to the boiler texture. */
+    protected ResourceLocation guiTexture() {
+        return TEXTURE;
+    }
+
+    /** Steam bar position (defaults to the boiler layout). */
+    protected int steamBarX() {
+        return STEAM_BAR_X;
+    }
+
+    protected int steamBarY() {
+        return STEAM_BAR_Y;
+    }
+
+    protected int steamBarU() {
+        return STEAM_U;
+    }
+
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        guiGraphics.blit(guiTexture(), leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
     /** Draws a vertical bar filled from the bottom by {@code amount}/{@code capacity}. */
@@ -55,7 +73,17 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
             return;
         }
         // Sprite column is BAR_H tall starting at v=0; take its bottom {@code fill} rows.
-        guiGraphics.blit(TEXTURE, x, y + BAR_H - fill, u, BAR_H - fill, BAR_W, fill, 256, 256);
+        guiGraphics.blit(guiTexture(), x, y + BAR_H - fill, u, BAR_H - fill, BAR_W, fill, 256, 256);
+    }
+
+    /** Draws only the steam bar (processing machines have no water tank). */
+    protected void renderSteamBar(GuiGraphics guiGraphics, int mouseX, int mouseY, int steam, int capacity) {
+        drawBar(guiGraphics, leftPos + steamBarX(), topPos + steamBarY(), steamBarU(), steam, capacity);
+        if (mouseX >= leftPos + steamBarX() && mouseX < leftPos + steamBarX() + BAR_W
+                && mouseY >= topPos + steamBarY() && mouseY < topPos + steamBarY() + BAR_H) {
+            guiGraphics.renderTooltip(font, Component.literal(formatAmount(steam, capacity)),
+                    mouseX, mouseY);
+        }
     }
 
     protected void renderFluidBars(GuiGraphics guiGraphics, int mouseX, int mouseY) {
@@ -67,14 +95,14 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
         int steam = data.value(1);
         drawBar(guiGraphics, leftPos + WATER_BAR_X, topPos + WATER_BAR_Y, WATER_U, water,
                 barCapacity(0));
-        drawBar(guiGraphics, leftPos + STEAM_BAR_X, topPos + STEAM_BAR_Y, STEAM_U, steam,
+        drawBar(guiGraphics, leftPos + steamBarX(), topPos + steamBarY(), steamBarU(), steam,
                 barCapacity(1));
         if (mouseX >= leftPos + WATER_BAR_X && mouseX < leftPos + WATER_BAR_X + BAR_W
                 && mouseY >= topPos + WATER_BAR_Y && mouseY < topPos + WATER_BAR_Y + BAR_H) {
             guiGraphics.renderTooltip(font, Component.literal(formatAmount(water, barCapacity(0))),
                     mouseX, mouseY);
-        } else if (mouseX >= leftPos + STEAM_BAR_X && mouseX < leftPos + STEAM_BAR_X + BAR_W
-                && mouseY >= topPos + STEAM_BAR_Y && mouseY < topPos + STEAM_BAR_Y + BAR_H) {
+        } else if (mouseX >= leftPos + steamBarX() && mouseX < leftPos + steamBarX() + BAR_W
+                && mouseY >= topPos + steamBarY() && mouseY < topPos + steamBarY() + BAR_H) {
             guiGraphics.renderTooltip(font, Component.literal(formatAmount(steam, barCapacity(1))),
                     mouseX, mouseY);
         }

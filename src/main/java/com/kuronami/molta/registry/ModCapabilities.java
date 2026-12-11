@@ -2,17 +2,20 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.item.SteamBucketHandler;
+import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.items.IItemHandler;
 
 @EventBusSubscriber(modid = Molta.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class ModCapabilities {
@@ -32,28 +35,47 @@ public final class ModCapabilities {
                 (be, side) -> be.getFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_BOILER.get(),
                 (be, side) -> be.externalHandler());
-        // Multi-cell proxy: expose the controller's handler at part positions.
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_CRUSHER.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_FURNACE.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_CRUSHER.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_FURNACE.get(),
+                (be, side) -> be.externalItemHandler());
+        // Multi-cell proxy: expose the controller's handlers at part positions.
         event.registerBlock(Capabilities.FluidHandler.BLOCK,
-                (level, pos, state, be, side) -> machinePartHandler(level, pos, state),
+                (level, pos, state, be, side) -> machinePartFluidHandler(level, pos, state),
+                ModBlocks.MACHINE_PART.get());
+        event.registerBlock(Capabilities.ItemHandler.BLOCK,
+                (level, pos, state, be, side) -> machinePartItemHandler(level, pos, state),
                 ModBlocks.MACHINE_PART.get());
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> new SteamBucketHandler(stack), ModItems.STEAM_BUCKET.get());
     }
 
-    /**
-     * Controller fluid handler for a {@code machine_part} cell. Mandatory guard:
-     * an unloaded controller yields no capability (never a live BE from an
-     * unloaded chunk).
-     */
-    private static IFluidHandler machinePartHandler(Level level, BlockPos pos,
+    private static IFluidHandler machinePartFluidHandler(Level level, BlockPos pos,
             net.minecraft.world.level.block.state.BlockState state) {
         BlockPos masterPos = MachineFootprint.masterPos(pos, state);
         if (!level.isLoaded(masterPos)) {
             return null;
         }
         BlockEntity master = level.getBlockEntity(masterPos);
-        if (master instanceof SteamBoilerBlockEntity boiler) {
-            return boiler.externalHandler();
+        if (master instanceof IMoltaMachine machine) {
+            return machine.externalFluidHandler();
+        }
+        return null;
+    }
+
+    private static IItemHandler machinePartItemHandler(Level level, BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state) {
+        BlockPos masterPos = MachineFootprint.masterPos(pos, state);
+        if (!level.isLoaded(masterPos)) {
+            return null;
+        }
+        BlockEntity master = level.getBlockEntity(masterPos);
+        if (master instanceof IMoltaMachine machine) {
+            return machine.externalItemHandler();
         }
         return null;
     }

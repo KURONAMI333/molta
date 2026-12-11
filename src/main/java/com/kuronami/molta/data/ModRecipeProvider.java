@@ -1,8 +1,14 @@
 package com.kuronami.molta.data;
 
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.SteamSmeltingRecipe;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -260,6 +266,97 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("PPP")
                 .unlockedBy(getHasName(ModBlocks.FORGED_GLASS.get()), has(ModBlocks.FORGED_GLASS.get()))
                 .save(output);
+
+        // Steam crusher: casing body with an iron gear at its heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_CRUSHER.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.IRON_GEAR.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Steam furnace: casing body with a grate firebox window.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_FURNACE.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('F', ModBlocks.CAST_IRON_GRATE.get())
+                .pattern("###")
+                .pattern("GFG")
+                .pattern("###")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Steam saver valve module.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.STEAM_SAVER_VALVE.get())
+                .define('C', Items.COPPER_INGOT)
+                .define('G', ModItems.COPPER_GEAR.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern(" C ")
+                .pattern("GPG")
+                .pattern(" P ")
+                .unlockedBy(getHasName(ModItems.COPPER_GEAR.get()), has(ModItems.COPPER_GEAR.get()))
+                .save(output);
+
+        // Auto eject gear module.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.AUTO_EJECT_GEAR.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('G', ModItems.CAST_IRON_GEAR.get())
+                .pattern("P P")
+                .pattern(" G ")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_GEAR.get()), has(ModItems.CAST_IRON_GEAR.get()))
+                .save(output);
+
+        buildCrushingRecipes(output);
+        buildSteamSmeltingRecipes(output);
+    }
+
+    private static void buildCrushingRecipes(RecipeOutput output) {
+        crushing(output, "raw_iron", Items.RAW_IRON, ModItems.IRON_DUST.get(), 1,
+                ModItems.IRON_DUST.get(), 1, 0.5F);
+        crushing(output, "raw_copper", Items.RAW_COPPER, ModItems.COPPER_DUST.get(), 1,
+                ModItems.COPPER_DUST.get(), 1, 0.5F);
+        crushing(output, "raw_gold", Items.RAW_GOLD, ModItems.GOLD_DUST.get(), 1,
+                ModItems.GOLD_DUST.get(), 1, 0.5F);
+        crushing(output, "raw_tin", ModItems.RAW_TIN.get(), ModItems.TIN_DUST.get(), 1,
+                ModItems.TIN_DUST.get(), 1, 0.5F);
+        crushing(output, "raw_lead", ModItems.RAW_LEAD.get(), ModItems.LEAD_DUST.get(), 1,
+                ModItems.LEAD_DUST.get(), 1, 0.5F);
+        crushing(output, "cobblestone", Items.COBBLESTONE, Items.GRAVEL, 1, null, 0, 0.0F);
+        crushing(output, "gravel", Items.GRAVEL, Items.SAND, 1, null, 0, 0.0F);
+        crushing(output, "coal", Items.COAL, ModItems.COAL_DUST.get(), 1, null, 0, 0.0F);
+        crushing(output, "iron_ingot", Items.IRON_INGOT, ModItems.IRON_DUST.get(), 1, null, 0, 0.0F);
+        crushing(output, "copper_ingot", Items.COPPER_INGOT, ModItems.COPPER_DUST.get(), 1, null, 0, 0.0F);
+        crushing(output, "gold_ingot", Items.GOLD_INGOT, ModItems.GOLD_DUST.get(), 1, null, 0, 0.0F);
+        crushing(output, "cast_iron_ingot", ModItems.CAST_IRON_INGOT.get(), ModItems.CAST_IRON_DUST.get(), 1,
+                null, 0, 0.0F);
+        crushing(output, "tin_ingot", ModItems.TIN_INGOT.get(), ModItems.TIN_DUST.get(), 1, null, 0, 0.0F);
+        crushing(output, "lead_ingot", ModItems.LEAD_INGOT.get(), ModItems.LEAD_DUST.get(), 1, null, 0, 0.0F);
+    }
+
+    private static void buildSteamSmeltingRecipes(RecipeOutput output) {
+        SteamSmeltingRecipe recipe = new SteamSmeltingRecipe(
+                Ingredient.of(Items.IRON_INGOT), 2,
+                Ingredient.of(Items.COAL), 1,
+                new ItemStack(ModItems.CAST_IRON_INGOT.get(), 2), 80);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_smelting/cast_iron"), recipe, null);
+    }
+
+    private static void crushing(RecipeOutput output, String name, ItemLike input,
+            ItemLike primary, int primaryCount, @javax.annotation.Nullable ItemLike secondary,
+            int secondaryCount, float secondaryChance) {
+        ItemStack secondaryStack = secondary == null ? ItemStack.EMPTY : new ItemStack(secondary, secondaryCount);
+        CrushingRecipe recipe = new CrushingRecipe(
+                Ingredient.of(input),
+                new ItemStack(primary, primaryCount),
+                secondaryStack,
+                secondaryChance,
+                100);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "crushing/" + name), recipe, null);
     }
 
     private static void nuggetRecipes(RecipeOutput output, ItemLike nugget, ItemLike ingot) {

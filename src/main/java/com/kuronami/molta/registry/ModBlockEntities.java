@@ -9,6 +9,8 @@ import com.kuronami.molta.registry.blockentity.GaugeDialBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -41,6 +43,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamBoilerBlockEntity>> STEAM_BOILER =
             BLOCK_ENTITY_TYPES.register("steam_boiler", () -> BlockEntityType.Builder
                     .of(SteamBoilerBlockEntity::new, ModBlocks.STEAM_BOILER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamCrusherBlockEntity>> STEAM_CRUSHER =
+            BLOCK_ENTITY_TYPES.register("steam_crusher", () -> BlockEntityType.Builder
+                    .of(SteamCrusherBlockEntity::new, ModBlocks.STEAM_CRUSHER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamFurnaceBlockEntity>> STEAM_FURNACE =
+            BLOCK_ENTITY_TYPES.register("steam_furnace", () -> BlockEntityType.Builder
+                    .of(SteamFurnaceBlockEntity::new, ModBlocks.STEAM_FURNACE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopperBellowsBlockEntity>> COPPER_BELLOWS =
             BLOCK_ENTITY_TYPES.register("copper_bellows", () -> BlockEntityType.Builder
                     .of(CopperBellowsBlockEntity::new, ModBlocks.COPPER_BELLOWS.get()).build(null));

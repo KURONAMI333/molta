@@ -18,6 +18,20 @@ public final class ModMenus {
                         return new SteamBoilerMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamCrusherMenu>>
+            STEAM_CRUSHER = MENUS.register("steam_crusher", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamCrusherMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamFurnaceMenu>>
+            STEAM_FURNACE = MENUS.register("steam_furnace", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamFurnaceMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

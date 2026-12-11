@@ -1,0 +1,10 @@
+{
+  "type": "molta:crushing",
+  "input": {
+    "item": "minecraft:cobblestone"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "minecraft:gravel"
+  }
+}

@@ -1,0 +1,427 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.logic.UpgradeModifierCalc;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+
+import javax.annotation.Nullable;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Shared base for single-controller steam processing machines (crusher and
+ * furnace): one steam tank (fill-only from outside), an inventory whose
+ * module slots accept upgrade modules, bellows counting, steam-saver and
+ * auto-eject module checks, and output ejection every 10 ticks.
+ */
+public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity implements IMoltaMachine {
+    public static final int STEAM_CAPACITY_MB = 4000;
+    protected static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID,
+            ResourceLocation.fromNamespaceAndPath("c", "steam"));
+
+    protected final ItemStackHandler inventory;
+    protected final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+            stack -> isSteam(stack));
+    private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
+    private final IItemHandler externalItemHandler = new RestrictedItemHandler();
+    private final Map<String, BlockCapabilityCache<IItemHandler, Direction>> ejectCaches = new HashMap<>();
+
+    protected int bellowsCount;
+    protected boolean active;
+    private boolean lastActiveSync;
+    protected int tickCount;
+
+    protected AbstractSteamProcessingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
+            int inventorySlots) {
+        super(type, pos, state);
+        this.inventory = new ItemStackHandler(inventorySlots) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return AbstractSteamProcessingBlockEntity.this.isInventoryItemValid(slot, stack);
+            }
+
+            @Override
+            protected void onContentsChanged(int slot) {
+                setChanged();
+            }
+        };
+    }
+
+    protected abstract boolean isInventoryItemValid(int slot, ItemStack stack);
+
+    protected abstract boolean isInputSlot(int slot);
+
+    protected abstract boolean isOutputSlot(int slot);
+
+    protected abstract int[] outputSlots();
+
+    protected abstract int[] moduleSlots();
+
+    protected abstract MachineFootprint footprint();
+
+    protected abstract Direction machineFacing();
+
+    protected abstract void processTick();
+
+    public ItemStackHandler getInventory() {
+        return inventory;
+    }
+
+    public FluidTank getSteamTank() {
+        return steamTank;
+    }
+
+    public int getSteamAmount() {
+        return steamTank.getFluidAmount();
+    }
+
+    public int getBellowsCount() {
+        return bellowsCount;
+    }
+
+    @Override
+    public boolean isActive() {
+        return active;
+    }
+
+    protected void setActive(boolean value) {
+        this.active = value;
+    }
+
+    @Override
+    public float fillRatio() {
+        return Math.max(0.0F, Math.min(1.0F,
+                steamTank.getFluidAmount() / (float) STEAM_CAPACITY_MB));
+    }
+
+    @Override
+    public IFluidHandler externalFluidHandler() {
+        return externalFluidHandler;
+    }
+
+    @Override
+    public IItemHandler externalItemHandler() {
+        return externalItemHandler;
+    }
+
+    @Override
+    public void dropMachineContents(Level level, BlockPos pos) {
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            ItemStack stack = inventory.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        stack.copy());
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+                inventory.setStackInSlot(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    protected boolean hasSteamSaver() {
+        for (int slot : moduleSlots()) {
+            if (inventory.getStackInSlot(slot).is(ModItems.STEAM_SAVER_VALVE.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected boolean hasAutoEject() {
+        for (int slot : moduleSlots()) {
+            if (inventory.getStackInSlot(slot).is(ModItems.AUTO_EJECT_GEAR.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected int steamPerTickFor(int baseSteamPerTick) {
+        return UpgradeModifierCalc.effectiveSteamPerTick(baseSteamPerTick, bellowsCount, false,
+                hasSteamSaver(), false, 0);
+    }
+
+    protected int effectiveTicksFor(int baseTicks) {
+        return UpgradeModifierCalc.effectiveTicks(baseTicks,
+                UpgradeModifierCalc.totalSpeedMult(bellowsCount, false, false));
+    }
+
+    protected boolean consumeSteam(int amount) {
+        if (amount <= 0) {
+            return true;
+        }
+        if (steamTank.getFluidAmount() < amount) {
+            return false;
+        }
+        steamTank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+        setChanged();
+        return true;
+    }
+
+    /** True when the full {@code stack} fits into the output slots (merge-aware). */
+    protected boolean canFitInOutputs(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return true;
+        }
+        int needed = stack.getCount();
+        for (int slot : outputSlots()) {
+            ItemStack existing = inventory.getStackInSlot(slot);
+            if (existing.isEmpty()) {
+                needed -= Math.min(needed, inventory.getSlotLimit(slot));
+            } else if (ItemStack.isSameItemSameComponents(existing, stack)) {
+                int space = Math.min(existing.getMaxStackSize(), inventory.getSlotLimit(slot)) - existing.getCount();
+                if (space > 0) {
+                    needed -= Math.min(needed, space);
+                }
+            }
+            if (needed <= 0) {
+                return true;
+            }
+        }
+        return needed <= 0;
+    }
+
+    /** Inserts as much of {@code stack} as fits into the output slots; returns the remainder. */
+    protected ItemStack insertIntoOutputs(ItemStack stack) {
+        ItemStack remaining = stack.copy();
+        for (int slot : outputSlots()) {
+            if (remaining.isEmpty()) {
+                break;
+            }
+            remaining = inventory.insertItem(slot, remaining, false);
+        }
+        return remaining;
+    }
+
+    protected void consumeFromSlot(int slot, int count) {
+        if (count <= 0) {
+            return;
+        }
+        inventory.extractItem(slot, count, false);
+    }
+
+    /** Server tick template shared by every processing machine. */
+    public final void serverTick() {
+        if (level == null || !(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        tickCount++;
+        bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, machineFacing(), footprint());
+        if (hasAutoEject() && tickCount % 10 == 0) {
+            tryEjectOutputs(serverLevel);
+        }
+        processTick();
+        if (active != lastActiveSync) {
+            lastActiveSync = active;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+        setChanged();
+    }
+
+    protected void tryEjectOutputs(ServerLevel serverLevel) {
+        var cells = com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
+                worldPosition, machineFacing(), footprint());
+        var cellSet = new java.util.HashSet<>(cells);
+        for (int slot : outputSlots()) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = stack.copy();
+            for (BlockPos cell : cells) {
+                for (Direction dir : Direction.values()) {
+                    if (remaining.isEmpty()) {
+                        break;
+                    }
+                    BlockPos neighborPos = cell.relative(dir);
+                    if (cellSet.contains(neighborPos)) {
+                        continue;
+                    }
+                    String key = neighborPos.toString() + "|" + dir.getOpposite().getSerializedName();
+                    BlockCapabilityCache<IItemHandler, Direction> cache = ejectCaches.computeIfAbsent(key,
+                            k -> BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel,
+                                    neighborPos, dir.getOpposite()));
+                    IItemHandler dest = cache.getCapability();
+                    if (dest == null || dest == externalItemHandler) {
+                        continue;
+                    }
+                    for (int destSlot = 0; destSlot < dest.getSlots() && !remaining.isEmpty(); destSlot++) {
+                        ItemStack simRemainder = dest.insertItem(destSlot, remaining, true);
+                        int accepted = remaining.getCount() - simRemainder.getCount();
+                        if (accepted <= 0) {
+                            continue;
+                        }
+                        ItemStack offer = remaining.copy();
+                        offer.setCount(accepted);
+                        ItemStack execRemainder = dest.insertItem(destSlot, offer, false);
+                        int moved = accepted - execRemainder.getCount();
+                        if (moved > 0) {
+                            remaining = remaining.copy();
+                            remaining.shrink(moved);
+                            setChanged();
+                        }
+                    }
+                }
+                if (remaining.isEmpty()) {
+                    break;
+                }
+            }
+            inventory.setStackInSlot(slot, remaining);
+        }
+    }
+
+    protected static boolean isSteam(FluidStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Fluid fluid = stack.getFluid();
+        return fluid == ModFluids.STEAM.get() || fluid.is(STEAM_TAG);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("Inventory", inventory.serializeNBT(provider));
+        tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
+        tag.putInt("Bellows", bellowsCount);
+        tag.putBoolean("Active", active);
+        tag.putInt("TickCount", tickCount);
+        tag.putBoolean("Deployed", true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        if (tag.contains("Inventory")) {
+            inventory.deserializeNBT(provider, tag.getCompound("Inventory"));
+        }
+        if (tag.contains("SteamTank")) {
+            steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
+        }
+        bellowsCount = tag.getInt("Bellows");
+        active = tag.getBoolean("Active");
+        lastActiveSync = active;
+        tickCount = tag.getInt("TickCount");
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** Fill-only steam view: external machines can push steam in, never pull it out. */
+    private final class FillOnlyFluidHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return tank == 0 ? steamTank.getFluidInTank(0) : FluidStack.EMPTY;
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return STEAM_CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return tank == 0 && isSteam(stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (tankNotValid(resource)) {
+                return 0;
+            }
+            return steamTank.fill(resource, action);
+        }
+
+        private boolean tankNotValid(FluidStack resource) {
+            return resource.isEmpty() || !isSteam(resource);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+    }
+
+    /** External item view: insert into input slots only, extract from output slots only. */
+    private final class RestrictedItemHandler implements IItemHandler {
+        @Override
+        public int getSlots() {
+            return inventory.getSlots();
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return inventory.getStackInSlot(slot);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (!isInputSlot(slot) || !isInventoryItemValid(slot, stack)) {
+                return stack;
+            }
+            return inventory.insertItem(slot, stack, simulate);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (!isOutputSlot(slot)) {
+                return ItemStack.EMPTY;
+            }
+            return inventory.extractItem(slot, amount, simulate);
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return inventory.getSlotLimit(slot);
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return isInputSlot(slot) && isInventoryItemValid(slot, stack);
+        }
+    }
+}

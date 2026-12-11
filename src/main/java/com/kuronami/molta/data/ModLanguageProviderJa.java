@@ -50,6 +50,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.IRON_GEAR.get(), "鉄歯車");
         add(ModItems.COPPER_GEAR.get(), "銅歯車");
         add(ModItems.STEAM_BUCKET.get(), "蒸気バケツ");
+        add(ModItems.STEAM_SAVER_VALVE.get(), "省蒸気弁");
+        add(ModItems.AUTO_EJECT_GEAR.get(), "自動搬出ギア");
 
         add(ModBlocks.TIN_ORE.get(), "錫鉱石");
         add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "深層錫鉱石");
@@ -80,6 +82,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.PRESSURE_GAUGE.get(), "圧力計");
         add(ModBlocks.CAST_IRON_TANK.get(), "黒鉄タンク");
         add(ModBlocks.STEAM_BOILER.get(), "蒸気ボイラー");
+        add(ModBlocks.STEAM_CRUSHER.get(), "蒸気粉砕機");
+        add(ModBlocks.STEAM_FURNACE.get(), "蒸気炉");
         add(ModBlocks.COPPER_BELLOWS.get(), "銅ふいご");
         add(ModBlocks.GAUGE_DIAL.get(), "計器ダイヤル");
     }

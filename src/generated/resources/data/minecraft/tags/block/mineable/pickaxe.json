@@ -30,6 +30,8 @@
     "molta:steam_boiler",
     "molta:copper_bellows",
     "molta:gauge_dial",
-    "molta:machine_part"
+    "molta:machine_part",
+    "molta:steam_crusher",
+    "molta:steam_furnace"
   ]
 }

@@ -1,0 +1,135 @@
+package com.kuronami.molta.registry.block;
+
+import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.machine.MachinePlacementSupport;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+import javax.annotation.Nullable;
+
+/**
+ * Steam crusher controller (1x2x1): the block at the bottom owns the block
+ * entity; the cell above is a {@link MachinePartBlock} proxy.
+ */
+public class SteamCrusherBlock extends Block implements EntityBlock, IWrenchable {
+    public static final MapCodec<SteamCrusherBlock> CODEC = simpleCodec(SteamCrusherBlock::new);
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 0, 0, 1, 0, 0);
+
+    public SteamCrusherBlock(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    public MapCodec<SteamCrusherBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
+            ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide()) {
+            return;
+        }
+        Direction facing = state.getValue(FACING);
+        if (!MachinePlacementSupport.blockedPositions(level, pos, facing, FOOTPRINT, null).isEmpty()) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            MachinePlacementSupport.notifyBlocked(level, placer instanceof Player player ? player : null);
+            return;
+        }
+        FOOTPRINT.placeParts(level, pos, facing, ModBlocks.MACHINE_PART.get());
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hitResult) {
+        if (level.getBlockEntity(pos) instanceof SteamCrusherBlockEntity crusher) {
+            crusher.openMenu(player);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public InteractionResult onHammerUse(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(this)) {
+            return InteractionResult.PASS;
+        }
+        Direction oldFacing = state.getValue(FACING);
+        Direction newFacing = oldFacing.getClockWise();
+        BlockState rotated = state.setValue(FACING, newFacing);
+        boolean ok = FOOTPRINT.tryRotate(level, pos, oldFacing, rotated, newFacing, ModBlocks.MACHINE_PART.get());
+        return ok ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!movedByPiston && !MachineFootprint.isCascadeSuppressed() && !newState.is(state.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof SteamCrusherBlockEntity crusher) {
+                crusher.dropMachineContents(level, pos);
+            }
+            FOOTPRINT.removeParts(level, pos, state.getValue(FACING), ModBlocks.MACHINE_PART.get());
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SteamCrusherBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            BlockEntityType<T> type) {
+        if (level.isClientSide() || type != ModBlockEntities.STEAM_CRUSHER.get()) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> ((SteamCrusherBlockEntity) be).serverTick();
+    }
+
+    /** The machine interface view of a crusher at {@code pos}, if present. */
+    public static IMoltaMachine machineAt(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof IMoltaMachine machine ? machine : null;
+    }
+}

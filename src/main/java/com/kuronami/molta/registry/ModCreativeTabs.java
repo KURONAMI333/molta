@@ -75,6 +75,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.PRESSURE_GAUGE.get());
                         output.accept(ModItems.CAST_IRON_TANK.get());
                         output.accept(ModItems.STEAM_BOILER.get());
+                        output.accept(ModItems.STEAM_CRUSHER.get());
+                        output.accept(ModItems.STEAM_FURNACE.get());
+                        output.accept(ModItems.STEAM_SAVER_VALVE.get());
+                        output.accept(ModItems.AUTO_EJECT_GEAR.get());
                         output.accept(ModItems.COPPER_BELLOWS.get());
                         output.accept(ModItems.GAUGE_DIAL.get());
                         output.accept(ModItems.STEAM_BUCKET.get());

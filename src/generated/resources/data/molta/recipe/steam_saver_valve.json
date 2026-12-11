@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "molta:copper_gear"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    " C ",
+    "GPG",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_saver_valve"
+  }
+}

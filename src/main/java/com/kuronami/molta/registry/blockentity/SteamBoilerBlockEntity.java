@@ -143,6 +143,22 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         return Math.max(0.0F, Math.min(1.0F, Math.max(water, steam)));
     }
 
+    @Override
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler externalFluidHandler() {
+        return externalHandler;
+    }
+
+    @Override
+    public net.neoforged.neoforge.items.IItemHandler externalItemHandler() {
+        return null;
+    }
+
+    @Override
+    public void dropMachineContents(Level level, BlockPos pos) {
+        dropContents(level, pos);
+    }
+
+    @Override
     public void openMenu(Player player) {
         if (level == null || level.isClientSide) {
             return;

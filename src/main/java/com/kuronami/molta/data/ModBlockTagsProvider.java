@@ -46,11 +46,13 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.CAST_IRON_TANK.get());
         pickaxe.add(ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
                 ModBlocks.MACHINE_PART.get());
+        pickaxe.add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get());
 
         this.tag(ModBlocks.PIPE_CONNECTABLE).add(ModBlocks.WATER_INTAKE.get(),
                 ModBlocks.CAST_IRON_FLUID_PIPE.get(), ModBlocks.CAST_IRON_ITEM_PIPE.get(),
                 ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get(), ModBlocks.CAST_IRON_TANK.get(),
-                ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get());
+                ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
+                ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
@@ -69,6 +71,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         needsIron.add(ModBlocks.CAST_IRON_GRATE.get());
         needsIron.add(ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
                 ModBlocks.MACHINE_PART.get());
+        needsIron.add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get());
 
         this.tag(cTag("ores")).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(cTag("ores")).add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());

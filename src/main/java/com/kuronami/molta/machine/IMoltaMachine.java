@@ -4,8 +4,12 @@ import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import javax.annotation.Nullable;
 
 /**
  * Common view of a Molta machine for external parts (bellows boost, gauge
@@ -22,6 +26,26 @@ public interface IMoltaMachine {
 
     /** Primary fluid fill ratio in [0, 1] shown by a gauge dial. */
     float fillRatio();
+
+    /** Opens this machine's GUI for {@code player}. Default: no GUI. */
+    default void openMenu(Player player) {
+    }
+
+    /** Drops this machine's contents at {@code pos} when it is broken. Default: nothing. */
+    default void dropMachineContents(Level level, BlockPos pos) {
+    }
+
+    /** External fluid capability, or {@code null} when this machine exposes none. */
+    @Nullable
+    default IFluidHandler externalFluidHandler() {
+        return null;
+    }
+
+    /** External item capability, or {@code null} when this machine exposes none. */
+    @Nullable
+    default IItemHandler externalItemHandler() {
+        return null;
+    }
 
     /**
      * Counts copper bellows (up to {@link #MAX_BELLOWS}) whose front cell is one

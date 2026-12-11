@@ -8,6 +8,8 @@ import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.GaugeDialBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
+import com.kuronami.molta.registry.block.SteamCrusherBlock;
+import com.kuronami.molta.registry.block.SteamFurnaceBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import net.minecraft.core.Direction;
@@ -118,6 +120,20 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(boilerModel)
                         .rotationY((int) state.getValue(SteamBoilerBlock.FACING).toYRot())
+                        .build());
+
+        var crusherModel = models().cubeAll("steam_crusher", modBlockTex("cast_iron_casing"));
+        getVariantBuilder(ModBlocks.STEAM_CRUSHER.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(crusherModel)
+                        .rotationY((int) state.getValue(SteamCrusherBlock.FACING).toYRot())
+                        .build());
+
+        var furnaceModel = models().cubeAll("steam_furnace", modBlockTex("cast_iron_casing"));
+        getVariantBuilder(ModBlocks.STEAM_FURNACE.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(furnaceModel)
+                        .rotationY((int) state.getValue(SteamFurnaceBlock.FACING).toYRot())
                         .build());
 
         var machinePartModel = models().cubeAll("machine_part", modBlockTex("cast_iron_casing"));

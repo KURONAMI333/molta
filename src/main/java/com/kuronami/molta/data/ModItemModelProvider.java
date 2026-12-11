@@ -53,6 +53,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
         simpleBlockItem(ModBlocks.CAST_IRON_TANK.get());
         simpleBlockItem(ModBlocks.STEAM_BOILER.get());
+        simpleBlockItem(ModBlocks.STEAM_CRUSHER.get());
+        simpleBlockItem(ModBlocks.STEAM_FURNACE.get());
         simpleBlockItem(ModBlocks.COPPER_BELLOWS.get());
         simpleBlockItem(ModBlocks.GAUGE_DIAL.get());
 
@@ -87,5 +89,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.LEAD_GEAR.get());
         basicItem(ModItems.IRON_GEAR.get());
         basicItem(ModItems.COPPER_GEAR.get());
+        basicItem(ModItems.STEAM_SAVER_VALVE.get());
+        basicItem(ModItems.AUTO_EJECT_GEAR.get());
     }
 }

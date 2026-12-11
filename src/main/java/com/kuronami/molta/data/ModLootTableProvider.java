@@ -84,6 +84,8 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.COPPER_VALVE.get());
         dropSelf(ModBlocks.PRESSURE_GAUGE.get());
         dropSelf(ModBlocks.STEAM_BOILER.get());
+        dropSelf(ModBlocks.STEAM_CRUSHER.get());
+        dropSelf(ModBlocks.STEAM_FURNACE.get());
         dropSelf(ModBlocks.COPPER_BELLOWS.get());
         dropSelf(ModBlocks.GAUGE_DIAL.get());
         // Machine parts drop nothing (the controller drops the machine).

@@ -51,6 +51,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.IRON_GEAR.get(), "Iron Gear");
         add(ModItems.COPPER_GEAR.get(), "Copper Gear");
         add(ModItems.STEAM_BUCKET.get(), "Steam Bucket");
+        add(ModItems.STEAM_SAVER_VALVE.get(), "Steam Saver Valve");
+        add(ModItems.AUTO_EJECT_GEAR.get(), "Auto Eject Gear");
 
         add(ModBlocks.TIN_ORE.get(), "Tin Ore");
         add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "Deepslate Tin Ore");
@@ -81,6 +83,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.PRESSURE_GAUGE.get(), "Pressure Gauge");
         add(ModBlocks.CAST_IRON_TANK.get(), "Cast Iron Tank");
         add(ModBlocks.STEAM_BOILER.get(), "Steam Boiler");
+        add(ModBlocks.STEAM_CRUSHER.get(), "Steam Crusher");
+        add(ModBlocks.STEAM_FURNACE.get(), "Steam Furnace");
         add(ModBlocks.COPPER_BELLOWS.get(), "Copper Bellows");
         add(ModBlocks.GAUGE_DIAL.get(), "Gauge Dial");
     }
