@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_tempered_blacksteel_gear": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:tempered_blacksteel_gear"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:core_catalyst_injector"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tempered_blacksteel_gear"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:core_catalyst_injector"
+    ]
+  }
+}

@@ -207,6 +207,43 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(
                                 com.kuronami.molta.registry.block.HighPressureBoilerVentBlock.FACING).toYRot())
                         .build());
+        var coreControllerModel = models().cubeAll("magma_core_controller",
+                modBlockTex("magma_core_controller"));
+        getVariantBuilder(ModBlocks.MAGMA_CORE_CONTROLLER.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(coreControllerModel)
+                        .rotationY((int) state.getValue(
+                                com.kuronami.molta.registry.block.MagmaCoreControllerBlock.FACING).toYRot())
+                        .build());
+        for (String portName : java.util.List.of("magma_core_steam_port", "magma_core_fluid_port", "magma_core_forge_port")) {
+            var portModel = models().cubeAll(portName, modBlockTex(portName));
+            var portBlock = switch (portName) {
+                case "magma_core_steam_port" -> ModBlocks.MAGMA_CORE_STEAM_PORT.get();
+                case "magma_core_fluid_port" -> ModBlocks.MAGMA_CORE_FLUID_PORT.get();
+                default -> ModBlocks.MAGMA_CORE_FORGE_PORT.get();
+            };
+            getVariantBuilder(portBlock)
+                    .forAllStates(state -> ConfiguredModel.builder()
+                            .modelFile(portModel)
+                            .rotationY((int) state.getValue(
+                                    com.kuronami.molta.registry.block.MagmaCorePortBlock.FACING).toYRot())
+                            .build());
+        }
+        for (String cellName : java.util.List.of("core_rod", "core_reflector", "core_heat_pipe",
+                "core_exchanger", "core_coolant_duct", "core_catalyst_injector")) {
+            var cellModel = models().cubeAll(cellName, modBlockTex(cellName));
+            var cellBlock = switch (cellName) {
+                case "core_rod" -> ModBlocks.CORE_ROD.get();
+                case "core_reflector" -> ModBlocks.CORE_REFLECTOR.get();
+                case "core_heat_pipe" -> ModBlocks.CORE_HEAT_PIPE.get();
+                case "core_exchanger" -> ModBlocks.CORE_EXCHANGER.get();
+                case "core_coolant_duct" -> ModBlocks.CORE_COOLANT_DUCT.get();
+                default -> ModBlocks.CORE_CATALYST_INJECTOR.get();
+            };
+            simpleBlock(cellBlock, cellModel);
+        }
+        var coreAlloyBlockModel = models().cubeAll("core_alloy_block", modBlockTex("core_alloy_block"));
+        simpleBlock(ModBlocks.CORE_ALLOY_BLOCK.get(), coreAlloyBlockModel);
 
         var railModel = models().getBuilder("steam_lift_rail")
                 .renderType("cutout")

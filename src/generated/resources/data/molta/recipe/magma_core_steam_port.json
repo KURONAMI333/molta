@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:blacksteel_casing"
+    },
+    "F": {
+      "item": "molta:cast_iron_grate"
+    },
+    "P": {
+      "item": "molta:copper_plate"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BFB",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:magma_core_steam_port"
+  }
+}

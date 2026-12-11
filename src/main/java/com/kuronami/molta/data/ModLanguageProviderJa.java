@@ -235,6 +235,19 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.CAST_IRON_VAULT.get(), "黒鉄金庫");
         add(ModBlocks.STEAM_DYNAMO.get(), "蒸気ダイナモ");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "赤金流体パイプ");
+        add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "地殻溶融炉");
+        add(ModBlocks.MAGMA_CORE_STEAM_PORT.get(), "地殻溶融炉 蒸気ポート");
+        add(ModBlocks.MAGMA_CORE_FLUID_PORT.get(), "地殻溶融炉 流体ポート");
+        add(ModBlocks.MAGMA_CORE_FORGE_PORT.get(), "地殻溶融炉 鍛造ポート");
+        add(ModBlocks.CORE_ROD.get(), "炉心ロッド");
+        add(ModBlocks.CORE_REFLECTOR.get(), "炉心反射板");
+        add(ModBlocks.CORE_HEAT_PIPE.get(), "導熱管");
+        add(ModBlocks.CORE_EXCHANGER.get(), "熱交換器");
+        add(ModBlocks.CORE_COOLANT_DUCT.get(), "冷却ダクト");
+        add(ModBlocks.CORE_CATALYST_INJECTOR.get(), "触媒インジェクター");
+        add(ModBlocks.CORE_ALLOY_BLOCK.get(), "炉心合金ブロック");
+        add(ModItems.CORE_ALLOY_INGOT.get(), "炉心合金インゴット");
+        add(ModItems.CORE_ALLOY_PLATE.get(), "炉心合金プレート");
         add(ModItems.PRECISION_REGULATOR.get(), "精密調整器");
 
         add("jei.molta.crushing", "粉砕");
@@ -268,6 +281,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.output", "出力: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "モード: %s");
+        add("tooltip.molta.temperature", "%s K");
         add("tooltip.molta.fuel", "燃料: %s / %s");
 
         add("advancements.molta.root.title", "Molta");

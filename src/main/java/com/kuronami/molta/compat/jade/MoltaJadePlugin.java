@@ -21,6 +21,8 @@ import com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock;
 import com.kuronami.molta.registry.block.HighPressureBoilerVentBlock;
 import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
+import com.kuronami.molta.registry.block.MagmaCoreControllerBlock;
+import com.kuronami.molta.registry.block.MagmaCorePortBlock;
 import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -55,6 +57,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, HighPressureBoilerVentBlock.class);
         registration.registerBlockDataProvider(provider, DistillationAlembicBlock.class);
         registration.registerBlockDataProvider(provider, QuenchingBathBlock.class);
+        registration.registerBlockDataProvider(provider, MagmaCoreControllerBlock.class);
+        registration.registerBlockDataProvider(provider, MagmaCorePortBlock.class);
     }
 
     @Override
@@ -81,5 +85,7 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, HighPressureBoilerVentBlock.class);
         registration.registerBlockComponent(provider, DistillationAlembicBlock.class);
         registration.registerBlockComponent(provider, QuenchingBathBlock.class);
+        registration.registerBlockComponent(provider, MagmaCoreControllerBlock.class);
+        registration.registerBlockComponent(provider, MagmaCorePortBlock.class);
     }
 }

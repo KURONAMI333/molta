@@ -236,6 +236,19 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.CAST_IRON_VAULT.get(), "Cast Iron Vault");
         add(ModBlocks.STEAM_DYNAMO.get(), "Steam Dynamo");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "Cinder Gold Fluid Pipe");
+        add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "Magma Core");
+        add(ModBlocks.MAGMA_CORE_STEAM_PORT.get(), "Magma Core Steam Port");
+        add(ModBlocks.MAGMA_CORE_FLUID_PORT.get(), "Magma Core Fluid Port");
+        add(ModBlocks.MAGMA_CORE_FORGE_PORT.get(), "Magma Core Forge Port");
+        add(ModBlocks.CORE_ROD.get(), "Core Rod");
+        add(ModBlocks.CORE_REFLECTOR.get(), "Core Reflector");
+        add(ModBlocks.CORE_HEAT_PIPE.get(), "Core Heat Pipe");
+        add(ModBlocks.CORE_EXCHANGER.get(), "Core Exchanger");
+        add(ModBlocks.CORE_COOLANT_DUCT.get(), "Core Coolant Duct");
+        add(ModBlocks.CORE_CATALYST_INJECTOR.get(), "Core Catalyst Injector");
+        add(ModBlocks.CORE_ALLOY_BLOCK.get(), "Core Alloy Block");
+        add(ModItems.CORE_ALLOY_INGOT.get(), "Core Alloy Ingot");
+        add(ModItems.CORE_ALLOY_PLATE.get(), "Core Alloy Plate");
         add(ModItems.PRECISION_REGULATOR.get(), "Precision Regulator");
 
         add("jei.molta.crushing", "Crushing");
@@ -269,6 +282,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.output", "Output: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "Mode: %s");
+        add("tooltip.molta.temperature", "%s K");
         add("tooltip.molta.fuel", "Fuel: %s / %s");
 
         add("advancements.molta.root.title", "Molta");

@@ -7,6 +7,7 @@
     "molta:lead_block",
     "molta:bronze_block",
     "molta:cinder_gold_block",
-    "molta:tempered_blacksteel_block"
+    "molta:tempered_blacksteel_block",
+    "molta:core_alloy_block"
   ]
 }

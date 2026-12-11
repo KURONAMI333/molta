@@ -104,6 +104,19 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_PLATE.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_GEAR.get());
+        basicItem(ModItems.CORE_ALLOY_INGOT.get());
+        basicItem(ModItems.CORE_ALLOY_PLATE.get());
+        simpleBlockItem(ModBlocks.CORE_ALLOY_BLOCK.get());
+        simpleBlockItem(ModBlocks.MAGMA_CORE_CONTROLLER.get());
+        simpleBlockItem(ModBlocks.MAGMA_CORE_STEAM_PORT.get());
+        simpleBlockItem(ModBlocks.MAGMA_CORE_FLUID_PORT.get());
+        simpleBlockItem(ModBlocks.MAGMA_CORE_FORGE_PORT.get());
+        simpleBlockItem(ModBlocks.CORE_ROD.get());
+        simpleBlockItem(ModBlocks.CORE_REFLECTOR.get());
+        simpleBlockItem(ModBlocks.CORE_HEAT_PIPE.get());
+        simpleBlockItem(ModBlocks.CORE_EXCHANGER.get());
+        simpleBlockItem(ModBlocks.CORE_COOLANT_DUCT.get());
+        simpleBlockItem(ModBlocks.CORE_CATALYST_INJECTOR.get());
         for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
             basicItem(ModItems.distilledBucket(distilled).get());
         }

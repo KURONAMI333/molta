@@ -136,6 +136,16 @@ public final class ModCapabilities {
                 (be, side) -> be.getItemHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.COPPER_PIPE_NOZZLE.get(),
                 (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.MAGMA_CORE_CONTROLLER.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MAGMA_CORE_CONTROLLER.get(),
+                (be, side) -> null);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.MAGMA_CORE_STEAM_PORT.get(),
+                (be, side) -> be.steamHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.MAGMA_CORE_FLUID_PORT.get(),
+                (be, side) -> be.fluidHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MAGMA_CORE_FORGE_PORT.get(),
+                (be, side) -> be.itemHandler());
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> new SteamBucketHandler(stack), ModItems.STEAM_BUCKET.get());
         event.registerItem(Capabilities.FluidHandler.ITEM,

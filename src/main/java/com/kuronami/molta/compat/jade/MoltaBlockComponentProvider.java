@@ -164,6 +164,21 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
         } else if ("cooling_jacket".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.coolant",
                     data.getInt("coolant"), data.getInt("coolant_capacity")));
+        } else if ("magma_core".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.temperature",
+                    data.getInt("temperature")));
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.water",
+                    data.getInt("water"), data.getInt("water_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.fuel",
+                    data.getInt("blaze"), data.getInt("blaze_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.coolant",
+                    data.getInt("coolant"), data.getInt("coolant_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.fluid",
+                    data.getInt("catalyst"), data.getInt("catalyst_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
         } else if ("cast_iron_vault".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.slots",
                     data.getInt("used"), data.getInt("total")));

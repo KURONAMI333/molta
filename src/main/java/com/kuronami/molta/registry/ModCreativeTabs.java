@@ -156,6 +156,19 @@ public final class ModCreativeTabs {
                         }
                         output.accept(ModItems.HIGH_PRESSURE_BOILER_CONTROLLER.get());
                         output.accept(ModItems.HIGH_PRESSURE_BOILER_VENT.get());
+                        output.accept(ModItems.CORE_ALLOY_INGOT.get());
+                        output.accept(ModItems.CORE_ALLOY_PLATE.get());
+                        output.accept(ModItems.CORE_ALLOY_BLOCK.get());
+                        output.accept(ModItems.MAGMA_CORE_CONTROLLER.get());
+                        output.accept(ModItems.MAGMA_CORE_STEAM_PORT.get());
+                        output.accept(ModItems.MAGMA_CORE_FLUID_PORT.get());
+                        output.accept(ModItems.MAGMA_CORE_FORGE_PORT.get());
+                        output.accept(ModItems.CORE_ROD.get());
+                        output.accept(ModItems.CORE_REFLECTOR.get());
+                        output.accept(ModItems.CORE_HEAT_PIPE.get());
+                        output.accept(ModItems.CORE_EXCHANGER.get());
+                        output.accept(ModItems.CORE_COOLANT_DUCT.get());
+                        output.accept(ModItems.CORE_CATALYST_INJECTOR.get());
                         output.accept(ModItems.DISTILLATION_ALEMBIC.get());
                         output.accept(ModItems.QUENCHING_BATH.get());
                         output.accept(ModItems.METAL_CRYSTAL_GROWER.get());

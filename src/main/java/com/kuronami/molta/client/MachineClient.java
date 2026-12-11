@@ -163,5 +163,6 @@ public final class MachineClient {
         event.register(ModMenus.METAL_CRYSTAL_GROWER.get(), MetalCrystalGrowerScreen::new);
         event.register(ModMenus.SUBTERRANEAN_BORE.get(), SubterraneanBoreScreen::new);
         event.register(ModMenus.STEAM_DYNAMO.get(), SteamDynamoScreen::new);
+        event.register(ModMenus.MAGMA_CORE.get(), MagmaCoreScreen::new);
     }
 }

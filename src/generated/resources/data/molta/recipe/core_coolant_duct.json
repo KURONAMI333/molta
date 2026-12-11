@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": {
+      "item": "minecraft:packed_ice"
+    },
+    "L": {
+      "item": "molta:lead_plate"
+    }
+  },
+  "pattern": [
+    "LLL",
+    "LIL",
+    "LLL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:core_coolant_duct"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "values": [
+    "molta:core_rod",
+    "molta:core_reflector",
+    "molta:core_heat_pipe",
+    "molta:core_exchanger",
+    "molta:core_coolant_duct",
+    "molta:core_catalyst_injector"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "molta:block/magma_core_forge_port",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "molta:block/magma_core_forge_port",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "molta:block/magma_core_forge_port"
+    },
+    "facing=west": {
+      "model": "molta:block/magma_core_forge_port",
+      "y": 90
+    }
+  }
+}

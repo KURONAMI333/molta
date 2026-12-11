@@ -65,6 +65,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
         pickaxe.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
         pickaxe.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
+        pickaxe.add(ModBlocks.CORE_ALLOY_BLOCK.get());
+        pickaxe.add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),
+                ModBlocks.MAGMA_CORE_FLUID_PORT.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get());
+        pickaxe.add(ModBlocks.CORE_ROD.get(), ModBlocks.CORE_REFLECTOR.get(), ModBlocks.CORE_HEAT_PIPE.get(),
+                ModBlocks.CORE_EXCHANGER.get(), ModBlocks.CORE_COOLANT_DUCT.get(), ModBlocks.CORE_CATALYST_INJECTOR.get());
         pickaxe.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
         pickaxe.add(ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
@@ -127,6 +132,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         needsIron.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
         needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
+        needsIron.add(ModBlocks.CORE_ALLOY_BLOCK.get());
+        needsIron.add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),
+                ModBlocks.MAGMA_CORE_FLUID_PORT.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get());
+        needsIron.add(ModBlocks.CORE_ROD.get(), ModBlocks.CORE_REFLECTOR.get(), ModBlocks.CORE_HEAT_PIPE.get(),
+                ModBlocks.CORE_EXCHANGER.get(), ModBlocks.CORE_COOLANT_DUCT.get(), ModBlocks.CORE_CATALYST_INJECTOR.get());
         needsIron.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
         needsIron.add(ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
@@ -153,10 +163,24 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         this.tag(cTag("storage_blocks/cinder_gold")).add(ModBlocks.CINDER_GOLD_BLOCK.get());
         storage.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
         this.tag(cTag("storage_blocks/tempered_blacksteel")).add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
+        storage.add(ModBlocks.CORE_ALLOY_BLOCK.get());
+        this.tag(cTag("storage_blocks/core_alloy")).add(ModBlocks.CORE_ALLOY_BLOCK.get());
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath("create", "non_movable")))
                 .add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
-                        ModBlocks.SUBTERRANEAN_BORE.get());
+                        ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.MAGMA_CORE_CONTROLLER.get(),
+                        ModBlocks.MAGMA_CORE_STEAM_PORT.get(), ModBlocks.MAGMA_CORE_FLUID_PORT.get(),
+                        ModBlocks.MAGMA_CORE_FORGE_PORT.get());
+        this.tag(TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "magma_core_shell")))
+                .add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),
+                        ModBlocks.MAGMA_CORE_FLUID_PORT.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get(),
+                        ModBlocks.BLACKSTEEL_CASING.get(), ModBlocks.FORGED_GLASS.get());
+        this.tag(TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "magma_core_interior")))
+                .add(ModBlocks.CORE_ROD.get(), ModBlocks.CORE_REFLECTOR.get(), ModBlocks.CORE_HEAT_PIPE.get(),
+                        ModBlocks.CORE_EXCHANGER.get(), ModBlocks.CORE_COOLANT_DUCT.get(),
+                        ModBlocks.CORE_CATALYST_INJECTOR.get());
 
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "waste_heat_sources")))

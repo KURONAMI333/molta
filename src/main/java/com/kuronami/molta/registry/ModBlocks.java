@@ -387,6 +387,42 @@ public final class ModBlocks {
             "copper_pipe_nozzle", CopperPipeNozzleBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
+    public static final DeferredBlock<com.kuronami.molta.registry.block.MagmaCoreControllerBlock> MAGMA_CORE_CONTROLLER =
+            BLOCKS.registerBlock("magma_core_controller",
+                    com.kuronami.molta.registry.block.MagmaCoreControllerBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.MagmaCorePortBlock> MAGMA_CORE_STEAM_PORT =
+            BLOCKS.registerBlock("magma_core_steam_port",
+                    p -> new com.kuronami.molta.registry.block.MagmaCorePortBlock(p,
+                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.STEAM),
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.MagmaCorePortBlock> MAGMA_CORE_FLUID_PORT =
+            BLOCKS.registerBlock("magma_core_fluid_port",
+                    p -> new com.kuronami.molta.registry.block.MagmaCorePortBlock(p,
+                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FLUID),
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.MagmaCorePortBlock> MAGMA_CORE_FORGE_PORT =
+            BLOCKS.registerBlock("magma_core_forge_port",
+                    p -> new com.kuronami.molta.registry.block.MagmaCorePortBlock(p,
+                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FORGE),
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<Block> CORE_ROD = registerMetalBlock("core_rod", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> CORE_REFLECTOR = registerMetalBlock("core_reflector", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> CORE_HEAT_PIPE = registerMetalBlock("core_heat_pipe", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> CORE_EXCHANGER = registerMetalBlock("core_exchanger", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> CORE_COOLANT_DUCT = registerMetalBlock("core_coolant_duct", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> CORE_CATALYST_INJECTOR = registerMetalBlock("core_catalyst_injector", Blocks.IRON_BLOCK);
+
+    public static final DeferredBlock<Block> CORE_ALLOY_BLOCK = registerStorageBlock("core_alloy_block");
+
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.BLOCK,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "pipe_connectable"));

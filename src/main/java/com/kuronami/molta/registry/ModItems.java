@@ -195,6 +195,19 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> TEMPERED_BLACKSTEEL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK);
     public static final DeferredItem<BlockItem> BLACKSTEEL_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.BLACKSTEEL_CASING);
+    public static final DeferredItem<Item> CORE_ALLOY_INGOT = plain("core_alloy_ingot");
+    public static final DeferredItem<Item> CORE_ALLOY_PLATE = plain("core_alloy_plate");
+    public static final DeferredItem<BlockItem> CORE_ALLOY_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_ALLOY_BLOCK);
+    public static final DeferredItem<BlockItem> MAGMA_CORE_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_CONTROLLER);
+    public static final DeferredItem<BlockItem> MAGMA_CORE_STEAM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_STEAM_PORT);
+    public static final DeferredItem<BlockItem> MAGMA_CORE_FLUID_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_FLUID_PORT);
+    public static final DeferredItem<BlockItem> MAGMA_CORE_FORGE_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_FORGE_PORT);
+    public static final DeferredItem<BlockItem> CORE_ROD = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_ROD);
+    public static final DeferredItem<BlockItem> CORE_REFLECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_REFLECTOR);
+    public static final DeferredItem<BlockItem> CORE_HEAT_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_HEAT_PIPE);
+    public static final DeferredItem<BlockItem> CORE_EXCHANGER = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_EXCHANGER);
+    public static final DeferredItem<BlockItem> CORE_COOLANT_DUCT = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_COOLANT_DUCT);
+    public static final DeferredItem<BlockItem> CORE_CATALYST_INJECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_CATALYST_INJECTOR);
     public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER);
     public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_VENT = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_VENT);
 

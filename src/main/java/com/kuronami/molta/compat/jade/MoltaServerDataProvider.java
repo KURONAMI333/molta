@@ -35,6 +35,8 @@ import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
 import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
+import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
+import com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
@@ -182,6 +184,10 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "cooling_jacket");
             tag.putInt("coolant", jacket.getCoolantAmount());
             tag.putInt("coolant_capacity", jacket.getCoolantTank().getCapacity());
+        } else if (blockEntity instanceof MagmaCoreBlockEntity core) {
+            putMagmaCore(tag, core);
+        } else if (blockEntity instanceof MagmaCorePortBlockEntity port) {
+            putMagmaCore(tag, port.controller());
         } else if (blockEntity instanceof CastIronVaultBlockEntity vault) {
             tag.putString("kind", "cast_iron_vault");
             tag.putInt("used", vault.getUsedSlots());
@@ -227,6 +233,24 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putBoolean("open", door.isOpen());
             tag.putBoolean("auto", door.isAutoMode());
         }
+    }
+
+    private static void putMagmaCore(CompoundTag tag, MagmaCoreBlockEntity core) {
+        tag.putString("kind", "magma_core");
+        tag.putInt("state", core != null ? core.stateCode() : MagmaCoreBlockEntity.STATE_INVALID);
+        tag.putInt("water", core != null ? core.getWaterAmount() : 0);
+        tag.putInt("water_capacity", MagmaCoreBlockEntity.WATER_CAPACITY_MB);
+        tag.putInt("steam", core != null ? core.getSteamAmount() : 0);
+        tag.putInt("steam_capacity", MagmaCoreBlockEntity.STEAM_CAPACITY_MB);
+        tag.putInt("blaze", core != null ? core.getBlazeAmount() : 0);
+        tag.putInt("blaze_capacity", MagmaCoreBlockEntity.BLAZE_CAPACITY_MB);
+        tag.putInt("coolant", core != null ? core.getCoolantAmount() : 0);
+        tag.putInt("coolant_capacity", MagmaCoreBlockEntity.COOLANT_CAPACITY_MB);
+        tag.putInt("catalyst", core != null ? core.getCatalystAmount() : 0);
+        tag.putInt("catalyst_capacity", MagmaCoreBlockEntity.CATALYST_CAPACITY_MB);
+        tag.putInt("temperature", core != null ? core.getMaxTempK() : 300);
+        tag.putInt("progress_pct", core != null && core.getForgeDuration() > 0
+                ? Math.round(100.0F * core.getForgeProgress() / core.getForgeDuration()) : 0);
     }
 
     private static void putProcessing(CompoundTag tag, String kind,

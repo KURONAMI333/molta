@@ -186,6 +186,25 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("copper_pipe_nozzle", () -> BlockEntityType.Builder
                     .of(CopperPipeNozzleBlockEntity::new,
                             ModBlocks.COPPER_PIPE_NOZZLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity>> MAGMA_CORE_CONTROLLER =
+            BLOCK_ENTITY_TYPES.register("magma_core_controller", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity::new,
+                            ModBlocks.MAGMA_CORE_CONTROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity>> MAGMA_CORE_STEAM_PORT =
+            BLOCK_ENTITY_TYPES.register("magma_core_steam_port", () -> BlockEntityType.Builder
+                    .of((p, s) -> new com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity(p, s,
+                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.STEAM),
+                            ModBlocks.MAGMA_CORE_STEAM_PORT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity>> MAGMA_CORE_FLUID_PORT =
+            BLOCK_ENTITY_TYPES.register("magma_core_fluid_port", () -> BlockEntityType.Builder
+                    .of((p, s) -> new com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity(p, s,
+                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FLUID),
+                            ModBlocks.MAGMA_CORE_FLUID_PORT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity>> MAGMA_CORE_FORGE_PORT =
+            BLOCK_ENTITY_TYPES.register("magma_core_forge_port", () -> BlockEntityType.Builder
+                    .of((p, s) -> new com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity(p, s,
+                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FORGE),
+                            ModBlocks.MAGMA_CORE_FORGE_PORT.get()).build(null));
 
     private ModBlockEntities() {
     }

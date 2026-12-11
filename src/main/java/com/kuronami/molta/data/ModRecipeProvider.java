@@ -629,6 +629,8 @@ public class ModRecipeProvider extends RecipeProvider {
         nuggetRecipes(output, ModItems.CINDER_GOLD_NUGGET.get(), ModItems.CINDER_GOLD_INGOT.get());
         nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(),
                 RecipeCategory.MISC, ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
+        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.CORE_ALLOY_BLOCK.get(),
+                RecipeCategory.MISC, ModItems.CORE_ALLOY_INGOT.get());
         nuggetRecipes(output, ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
         oreSmelting(output, List.of(ModItems.BRONZE_DUST.get()),
                 RecipeCategory.MISC, ModItems.BRONZE_INGOT.get(), 0.1F, 200, "bronze_dust");
@@ -803,6 +805,94 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("BFB")
                 .pattern("PPP")
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Magma Core shell parts (tempered blacksteel only; never core_alloy).
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MAGMA_CORE_CONTROLLER.get())
+                .define('B', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('P', ModItems.TEMPERED_BLACKSTEEL_GEAR.get())
+                .pattern("BBB")
+                .pattern("GPG")
+                .pattern("BBB")
+                .unlockedBy(getHasName(ModBlocks.BLACKSTEEL_CASING.get()), has(ModBlocks.BLACKSTEEL_CASING.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MAGMA_CORE_STEAM_PORT.get())
+                .define('B', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('F', ModBlocks.CAST_IRON_GRATE.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .pattern("BBB")
+                .pattern("BFB")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BLACKSTEEL_CASING.get()), has(ModBlocks.BLACKSTEEL_CASING.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MAGMA_CORE_FLUID_PORT.get())
+                .define('B', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('C', ModItems.CINDER_GOLD_PLATE.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .pattern("BBB")
+                .pattern("BCB")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BLACKSTEEL_CASING.get()), has(ModBlocks.BLACKSTEEL_CASING.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MAGMA_CORE_FORGE_PORT.get())
+                .define('B', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('P', ModItems.PRECISION_REGULATOR.get())
+                .pattern("BBB")
+                .pattern("BTB")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BLACKSTEEL_CASING.get()), has(ModBlocks.BLACKSTEEL_CASING.get()))
+                .save(output);
+
+        // Magma Core interior cells (tempered blacksteel based).
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CORE_ROD.get())
+                .define('T', ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+                .define('C', ModItems.CINDER_GOLD_INGOT.get())
+                .pattern(" T ")
+                .pattern("TCT")
+                .pattern(" T ")
+                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()), has(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CORE_REFLECTOR.get())
+                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("TTT")
+                .pattern("PTP")
+                .pattern("TTT")
+                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_PLATE.get()), has(ModItems.TEMPERED_BLACKSTEEL_PLATE.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CORE_HEAT_PIPE.get())
+                .define('C', ModItems.COPPER_PLATE.get())
+                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .pattern(" C ")
+                .pattern("CTC")
+                .pattern(" C ")
+                .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CORE_EXCHANGER.get())
+                .define('C', ModItems.COPPER_PLATE.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .pattern("CCC")
+                .pattern("CLC")
+                .pattern("CCC")
+                .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CORE_COOLANT_DUCT.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('I', net.minecraft.world.item.Items.PACKED_ICE)
+                .pattern("LLL")
+                .pattern("LIL")
+                .pattern("LLL")
+                .unlockedBy(getHasName(ModItems.LEAD_PLATE.get()), has(ModItems.LEAD_PLATE.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CORE_CATALYST_INJECTOR.get())
+                .define('G', ModItems.TEMPERED_BLACKSTEEL_GEAR.get())
+                .define('C', ModItems.CINDER_GOLD_PLATE.get())
+                .pattern("CCC")
+                .pattern("CGC")
+                .pattern("CCC")
+                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_GEAR.get()), has(ModItems.TEMPERED_BLACKSTEEL_GEAR.get()))
                 .save(output);
 
         // Distillation alembic: bronze casing, forged glass, cinder-gold and copper plates.
@@ -1011,6 +1101,7 @@ public class ModRecipeProvider extends RecipeProvider {
         rolling(output, "cinder_gold_gear", ModItems.CINDER_GOLD_PLATE.get(), 4, ModItems.CINDER_GOLD_GEAR.get(), 1);
         rolling(output, "tempered_blacksteel_plate", ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), 1, ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), 1);
         rolling(output, "tempered_blacksteel_gear", ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), 4, ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), 1);
+        rolling(output, "core_alloy_plate", ModItems.CORE_ALLOY_INGOT.get(), 1, ModItems.CORE_ALLOY_PLATE.get(), 1);
     }
 
     private static void rolling(RecipeOutput output, String name, ItemLike input, int inputCount,
