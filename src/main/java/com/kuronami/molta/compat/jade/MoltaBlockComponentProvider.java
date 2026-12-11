@@ -134,6 +134,39 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     data.getInt("input"), data.getInt("input_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.output",
                     data.getInt("output"), data.getInt("output_capacity")));
+        } else if ("metal_crystal_grower".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+            tooltip.add(Component.translatable("tooltip.molta.input",
+                    data.getInt("input"), data.getInt("input_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.output",
+                    data.getInt("output"), data.getInt("output_capacity")));
+        } else if ("subterranean_bore".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+            if (data.getInt("depleted") == 1) {
+                tooltip.add(Component.translatable("tooltip.molta.depleted"));
+            } else {
+                tooltip.add(Component.translatable("tooltip.molta.remaining",
+                        data.getInt("remaining_pct")));
+            }
+        } else if ("steam_dynamo".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.energy",
+                    data.getInt("energy"), data.getInt("energy_capacity")));
+        } else if ("cooling_jacket".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.coolant",
+                    data.getInt("coolant"), data.getInt("coolant_capacity")));
+        } else if ("cast_iron_vault".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.slots",
+                    data.getInt("used"), data.getInt("total")));
         } else if ("door".equals(kind)) {
             Component state = Component.translatable(data.getBoolean("open")
                     ? "tooltip.molta.open" : "tooltip.molta.closed");

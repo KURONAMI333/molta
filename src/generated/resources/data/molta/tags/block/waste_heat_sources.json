@@ -11,6 +11,8 @@
     "molta:steam_saw",
     "molta:steam_pump",
     "molta:distillation_alembic",
-    "molta:quenching_bath"
+    "molta:quenching_bath",
+    "molta:metal_crystal_grower",
+    "molta:subterranean_bore"
   ]
 }

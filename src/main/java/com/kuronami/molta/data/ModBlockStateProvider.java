@@ -184,6 +184,12 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.STEAM_WHISTLE.get(), emptyMachineModel("steam_whistle"));
         simpleBlock(ModBlocks.DISTILLATION_ALEMBIC.get(), emptyMachineModel("distillation_alembic"));
         simpleBlock(ModBlocks.QUENCHING_BATH.get(), emptyMachineModel("quenching_bath"));
+        simpleBlock(ModBlocks.METAL_CRYSTAL_GROWER.get(), emptyMachineModel("metal_crystal_grower"));
+        simpleBlock(ModBlocks.COOLING_JACKET.get(), emptyMachineModel("cooling_jacket"));
+        simpleBlock(ModBlocks.SUBTERRANEAN_BORE.get(), emptyMachineModel("subterranean_bore"));
+        simpleBlock(ModBlocks.STEAM_DYNAMO.get(), emptyMachineModel("steam_dynamo"));
+        var vaultModel = models().cubeAll("cast_iron_vault", modBlockTex("cast_iron_vault"));
+        simpleBlock(ModBlocks.CAST_IRON_VAULT.get(), vaultModel);
         var hpControllerModel = models().cubeAll("high_pressure_boiler_controller",
                 modBlockTex("high_pressure_boiler_controller"));
         getVariantBuilder(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get())
@@ -232,6 +238,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         pipeBlock(ModBlocks.BRONZE_ITEM_PIPE.get(), "bronze_item_pipe",
                 modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe_extract"),
                 modBlockTex("bronze_item_pipe_flange"), null);
+        pipeBlock(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "cinder_gold_fluid_pipe",
+                modBlockTex("cinder_gold_fluid_pipe"), modBlockTex("cinder_gold_fluid_pipe_extract"),
+                modBlockTex("cinder_gold_fluid_pipe_flange"), modBlockTex("cinder_gold_fluid_pipe_window"));
         var itemFilterModel = models().cubeAll("item_filter", modBlockTex("item_filter"));
         getVariantBuilder(ModBlocks.ITEM_FILTER.get())
                 .forAllStates(state -> ConfiguredModel.builder()

@@ -66,6 +66,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
         pickaxe.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
         pickaxe.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
+        pickaxe.add(ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
+                ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
+                ModBlocks.CAST_IRON_VAULT.get(), ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         for (String metal : ModBlocks.METALS) {
             pickaxe.add(ModBlocks.moltenBlock(metal).get());
         }
@@ -82,7 +85,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.SIDE_PORT.get(), ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get(), ModBlocks.STEAM_CHARGING_STAND.get(),
                 ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_WHISTLE.get(),
-                ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
+                ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(),
+                ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
+                ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
+                ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
@@ -121,6 +127,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         needsIron.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
         needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
         needsIron.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
+        needsIron.add(ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
+                ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
+                ModBlocks.CAST_IRON_VAULT.get(), ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
 
         this.tag(cTag("ores")).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(cTag("ores")).add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());
@@ -145,7 +154,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         this.tag(cTag("storage_blocks/tempered_blacksteel")).add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath("create", "non_movable")))
-                .add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
+                .add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
+                        ModBlocks.SUBTERRANEAN_BORE.get());
 
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "waste_heat_sources")))
@@ -153,7 +163,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
                         ModBlocks.CASTING_STAMPER.get(), ModBlocks.STEAM_ASSEMBLER.get(),
                         ModBlocks.ORE_WASHER.get(), ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get(),
-                        ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
+                        ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(),
+                        ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.SUBTERRANEAN_BORE.get());
 
         this.tag(BlockTags.STAIRS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         this.tag(BlockTags.STAIRS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());

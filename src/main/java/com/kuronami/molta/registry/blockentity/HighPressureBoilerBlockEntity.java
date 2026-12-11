@@ -131,6 +131,30 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         return burnInitialMb > 0 ? (float) (burnMb / burnInitialMb) : 0.0F;
     }
 
+    /** True when a precision regulator module is fitted in a module slot (1-3). */
+    public boolean hasPrecisionRegulator() {
+        for (int slot = 1; slot <= 3; slot++) {
+            var key = BuiltInRegistries.ITEM.getKey(inventory.getStackInSlot(slot).getItem());
+            if (key != null && "precision_regulator".equals(key.getPath())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Comparator signal: burn fraction x15, only with a precision regulator. */
+    public int comparatorOutput() {
+        if (!hasPrecisionRegulator()) {
+            return 0;
+        }
+        float fraction = getBurnFraction();
+        if (fraction <= 0.0F) {
+            return 0;
+        }
+        int signal = (int) Math.round(15.0 * Math.min(1.0F, fraction));
+        return Math.max(0, Math.min(15, signal));
+    }
+
     /** Toggles normal/superheated mode, preserving the burned fraction of the current fuel. */
     public void toggleSuperheated() {
         boolean target = !superheated;

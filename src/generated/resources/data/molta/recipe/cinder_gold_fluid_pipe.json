@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "P": {
+      "item": "molta:cinder_gold_plate"
+    },
+    "T": {
+      "item": "molta:tin_nugget"
+    }
+  },
+  "pattern": [
+    "PPP",
+    " T ",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "molta:cinder_gold_fluid_pipe"
+  }
+}

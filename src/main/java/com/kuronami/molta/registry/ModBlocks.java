@@ -351,6 +351,37 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.QuenchingBathBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
+    public static final DeferredBlock<com.kuronami.molta.registry.block.MetalCrystalGrowerBlock> METAL_CRYSTAL_GROWER =
+            BLOCKS.registerBlock("metal_crystal_grower",
+                    com.kuronami.molta.registry.block.MetalCrystalGrowerBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.CoolingJacketBlock> COOLING_JACKET =
+            BLOCKS.registerBlock("cooling_jacket",
+                    com.kuronami.molta.registry.block.CoolingJacketBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SubterraneanBoreBlock> SUBTERRANEAN_BORE =
+            BLOCKS.registerBlock("subterranean_bore",
+                    com.kuronami.molta.registry.block.SubterraneanBoreBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.CastIronVaultBlock> CAST_IRON_VAULT =
+            BLOCKS.registerBlock("cast_iron_vault",
+                    com.kuronami.molta.registry.block.CastIronVaultBlock::new,
+                    metalProps(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamDynamoBlock> STEAM_DYNAMO =
+            BLOCKS.registerBlock("steam_dynamo",
+                    com.kuronami.molta.registry.block.SteamDynamoBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock> CINDER_GOLD_FLUID_PIPE =
+            BLOCKS.registerBlock("cinder_gold_fluid_pipe",
+                    com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.BLOCK,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "pipe_connectable"));

@@ -228,6 +228,13 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "High Pressure Boiler Vent");
         add(ModBlocks.DISTILLATION_ALEMBIC.get(), "Distillation Alembic");
         add(ModBlocks.QUENCHING_BATH.get(), "Quenching Bath");
+        add(ModBlocks.METAL_CRYSTAL_GROWER.get(), "Metal Crystal Grower");
+        add(ModBlocks.COOLING_JACKET.get(), "Cooling Jacket");
+        add(ModBlocks.SUBTERRANEAN_BORE.get(), "Subterranean Bore");
+        add(ModBlocks.CAST_IRON_VAULT.get(), "Cast Iron Vault");
+        add(ModBlocks.STEAM_DYNAMO.get(), "Steam Dynamo");
+        add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "Cinder Gold Fluid Pipe");
+        add(ModItems.PRECISION_REGULATOR.get(), "Precision Regulator");
 
         add("jei.molta.crushing", "Crushing");
         add("jei.molta.steam_smelting", "Steam Smelting");
@@ -300,5 +307,10 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.whistle_mode", "Whistle: %s");
         add("tooltip.molta.lift_height", "Height: %s");
         add("tooltip.molta.cooldown", "Cooldown: %s");
+        add("tooltip.molta.energy", "Energy: %s / %s");
+        add("tooltip.molta.remaining", "Remaining: %s%%");
+        add("tooltip.molta.depleted", "Depleted");
+        add("tooltip.molta.slots", "Slots: %s / %s");
+        add("tooltip.molta.coolant", "Coolant: %s / %s");
     }
 }

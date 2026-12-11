@@ -129,6 +129,11 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
         dropSelf(ModBlocks.DISTILLATION_ALEMBIC.get());
         dropSelf(ModBlocks.QUENCHING_BATH.get());
+        dropSelf(ModBlocks.METAL_CRYSTAL_GROWER.get());
+        dropSelf(ModBlocks.COOLING_JACKET.get());
+        dropSelf(ModBlocks.SUBTERRANEAN_BORE.get());
+        dropSelf(ModBlocks.STEAM_DYNAMO.get());
+        dropSelf(ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         // Molten fluid blocks use noLootTable() and need no generated table.
         // Machine parts drop nothing (the controller drops the machine).
         add(ModBlocks.MACHINE_PART.get(), block -> LootTable.lootTable());
@@ -136,6 +141,7 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         add(ModBlocks.BLAST_DOOR_PART.get(), block -> LootTable.lootTable());
         // Tank drops are spawned by the block itself (fluid share on the item).
         add(ModBlocks.CAST_IRON_TANK.get(), block -> LootTable.lootTable());
+        add(ModBlocks.CAST_IRON_VAULT.get(), block -> LootTable.lootTable());
     }
 
     @Override

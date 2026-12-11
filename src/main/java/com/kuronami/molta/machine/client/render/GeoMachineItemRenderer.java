@@ -28,17 +28,17 @@ public class GeoMachineItemRenderer extends GeoItemRenderer<GeoMachineBlockItem>
     public GeoMachineItemRenderer(GeoMachineBlockItem item) {
         super(modelFor(item.machineId()));
         switch (item.machineId()) {
-            case "steam_boiler", "steam_crusher", "steam_furnace" -> {
+            case "steam_boiler", "steam_crusher", "steam_furnace", "metal_crystal_grower" -> {
                 // 1x2x1 machines: half scale fits the 1-block item slot
                 this.itemScale = 0.5F;
                 this.yOffset = -0.51F;
             }
-            case "steam_roller", "distillation_alembic", "quenching_bath" -> {
+            case "steam_roller", "distillation_alembic", "quenching_bath", "steam_dynamo" -> {
                 // 2x1x1 machine, centered at origin: half scale fits the slot
                 this.itemScale = 0.5F;
                 this.yOffset = -0.25F;
             }
-            case "heavy_blast_door" -> {
+            case "heavy_blast_door", "subterranean_bore" -> {
                 // 3x3x1 door: third scale fits the slot
                 this.itemScale = 0.34F;
                 this.yOffset = -0.51F;

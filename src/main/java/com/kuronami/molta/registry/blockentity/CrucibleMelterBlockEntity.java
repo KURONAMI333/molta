@@ -155,8 +155,10 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         ItemStack input = inventory.getStackInSlot(0);
         if (input.isEmpty()) {
             currentRecipe = null;
-            progress = 0;
-            effectiveTicks = BASE_TICKS;
+            if (!retainProgressAcrossIdle()) {
+                progress = 0;
+                effectiveTicks = BASE_TICKS;
+            }
             setActive(false);
             return;
         }
@@ -164,8 +166,10 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
                 .getRecipeFor(ModRecipeTypes.MELTING.get(), new MeltingRecipeInput(input), level);
         if (found.isEmpty()) {
             currentRecipe = null;
-            progress = 0;
-            effectiveTicks = BASE_TICKS;
+            if (!retainProgressAcrossIdle()) {
+                progress = 0;
+                effectiveTicks = BASE_TICKS;
+            }
             setActive(false);
             return;
         }

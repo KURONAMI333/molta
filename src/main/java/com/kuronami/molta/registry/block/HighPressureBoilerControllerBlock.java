@@ -92,6 +92,19 @@ public class HighPressureBoilerControllerBlock extends Block implements EntityBl
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof HighPressureBoilerBlockEntity boiler) {
+            return boiler.comparatorOutput();
+        }
+        return 0;
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

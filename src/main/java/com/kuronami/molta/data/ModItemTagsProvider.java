@@ -99,7 +99,9 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
         this.tag(ModItems.MACHINE_UPGRADE_MODULES).add(ModItems.STEAM_SAVER_VALVE.get(),
                 ModItems.AUTO_EJECT_GEAR.get(), ModItems.BYPRODUCT_SIEVE.get(),
-                ModItems.OVERPRESSURE_CORE.get());
+                ModItems.OVERPRESSURE_CORE.get(), ModItems.PRECISION_REGULATOR.get());
+        this.tag(ModItems.CRYSTAL_GROWER_METALS).add(Items.IRON_INGOT, Items.COPPER_INGOT, Items.GOLD_INGOT,
+                ModItems.TIN_INGOT.get(), ModItems.LEAD_INGOT.get());
 
         copy(cBlockTag("ores"), cTag("ores"));
         copy(cBlockTag("ores/tin"), cTag("ores/tin"));

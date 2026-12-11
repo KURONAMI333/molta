@@ -1,0 +1,80 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cooling_jacket.deploy": {
+      "animation_length": 0.9,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.35": {
+          "effect": "molta:deploy_lock"
+        },
+        "0.75": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "body": {
+          "scale": {
+            "0.0": [
+              1,
+              0.15,
+              1
+            ],
+            "0.4": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.cooling_jacket.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.cooling_jacket.work": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "fan": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.cooling_jacket.overclock": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "fan": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

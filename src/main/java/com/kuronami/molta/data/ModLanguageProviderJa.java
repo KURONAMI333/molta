@@ -227,6 +227,13 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "高圧ボイラーベント");
         add(ModBlocks.DISTILLATION_ALEMBIC.get(), "蒸留器");
         add(ModBlocks.QUENCHING_BATH.get(), "焼入れ槽");
+        add(ModBlocks.METAL_CRYSTAL_GROWER.get(), "金属結晶成長機");
+        add(ModBlocks.COOLING_JACKET.get(), "冷却ジャケット");
+        add(ModBlocks.SUBTERRANEAN_BORE.get(), "地下掘削機");
+        add(ModBlocks.CAST_IRON_VAULT.get(), "黒鉄金庫");
+        add(ModBlocks.STEAM_DYNAMO.get(), "蒸気ダイナモ");
+        add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "赤金流体パイプ");
+        add(ModItems.PRECISION_REGULATOR.get(), "精密調整器");
 
         add("jei.molta.crushing", "粉砕");
         add("jei.molta.steam_smelting", "蒸気精錬");
@@ -299,5 +306,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.whistle_mode", "ホイッスル: %s");
         add("tooltip.molta.lift_height", "高さ: %s");
         add("tooltip.molta.cooldown", "冷却: %s");
+        add("tooltip.molta.energy", "エネルギー: %s / %s");
+        add("tooltip.molta.remaining", "残量: %s%%");
+        add("tooltip.molta.depleted", "掘り尽くし");
+        add("tooltip.molta.slots", "スロット: %s / %s");
+        add("tooltip.molta.coolant", "冷却液: %s / %s");
     }
 }

@@ -137,6 +137,27 @@ public final class ModMenus {
                         return new QuenchingBathMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<MetalCrystalGrowerMenu>>
+            METAL_CRYSTAL_GROWER = MENUS.register("metal_crystal_grower", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new MetalCrystalGrowerMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SubterraneanBoreMenu>>
+            SUBTERRANEAN_BORE = MENUS.register("subterranean_bore", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SubterraneanBoreMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamDynamoMenu>>
+            STEAM_DYNAMO = MENUS.register("steam_dynamo", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamDynamoMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

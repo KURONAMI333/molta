@@ -156,6 +156,30 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("quenching_bath", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity::new,
                             ModBlocks.QUENCHING_BATH.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity>> METAL_CRYSTAL_GROWER =
+            BLOCK_ENTITY_TYPES.register("metal_crystal_grower", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity::new,
+                            ModBlocks.METAL_CRYSTAL_GROWER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity>> COOLING_JACKET =
+            BLOCK_ENTITY_TYPES.register("cooling_jacket", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity::new,
+                            ModBlocks.COOLING_JACKET.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity>> SUBTERRANEAN_BORE =
+            BLOCK_ENTITY_TYPES.register("subterranean_bore", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity::new,
+                            ModBlocks.SUBTERRANEAN_BORE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity>> CAST_IRON_VAULT =
+            BLOCK_ENTITY_TYPES.register("cast_iron_vault", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity::new,
+                            ModBlocks.CAST_IRON_VAULT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity>> STEAM_DYNAMO =
+            BLOCK_ENTITY_TYPES.register("steam_dynamo", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity::new,
+                            ModBlocks.STEAM_DYNAMO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.CinderGoldFluidPipeBlockEntity>> CINDER_GOLD_FLUID_PIPE =
+            BLOCK_ENTITY_TYPES.register("cinder_gold_fluid_pipe", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.CinderGoldFluidPipeBlockEntity::new,
+                            ModBlocks.CINDER_GOLD_FLUID_PIPE.get()).build(null));
 
     private ModBlockEntities() {
     }

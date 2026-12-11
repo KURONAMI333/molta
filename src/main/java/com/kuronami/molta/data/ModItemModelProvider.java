@@ -82,11 +82,17 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("steam_whistle", 0.62F, 0F, 0F, 0F);
         geoMachineItem("distillation_alembic", 0.38F, -2.5F, -2.5F, 0F);
         geoMachineItem("quenching_bath", 0.44F, -2.5F, -1F, 0F);
+        geoMachineItem("metal_crystal_grower", 0.44F, 0F, -2.5F, 0F);
+        geoMachineItem("cooling_jacket", 0.62F, 0F, 0F, 0F);
+        geoMachineItem("subterranean_bore", 0.30F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_dynamo", 0.44F, -2.5F, -1F, 0F);
+        simpleBlockItem(ModBlocks.CAST_IRON_VAULT.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_RAIL.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
         simpleBlockItem(ModBlocks.CAMO_PISTON_PANEL.get());
         pipeItem("bronze_fluid_pipe");
         pipeItem("bronze_item_pipe");
+        pipeItem("cinder_gold_fluid_pipe");
         simpleBlockItem(ModBlocks.ITEM_FILTER.get());
         simpleBlockItem(ModBlocks.FLUID_FILTER.get());
 
@@ -152,6 +158,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.BRONZE_DUST.get());
         basicItem(ModItems.BRONZE_PLATE.get());
         basicItem(ModItems.BRONZE_GEAR.get());
+        basicItem(ModItems.PRECISION_REGULATOR.get());
         basicItem(ModItems.CINDER_GOLD_INGOT.get());
         basicItem(ModItems.CINDER_GOLD_NUGGET.get());
         basicItem(ModItems.CINDER_GOLD_DUST.get());

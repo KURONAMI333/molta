@@ -1,0 +1,221 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.block.CoolingJacketBlock;
+import com.kuronami.molta.registry.block.MachinePartBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+
+/**
+ * Cooling jacket: holds coolant and faces one machine cell. While that
+ * machine is active with an overpressure core fitted, the jacket drains
+ * {@link #COOLANT_PER_TICK} mB of coolant per tick (the machine then draws
+ * less steam); otherwise it draws nothing.
+ */
+public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEntity {
+    public static final int COOLANT_PER_TICK = 2;
+    public static final int TANK_CAPACITY_MB = 4000;
+
+    private final MachineAnimation<CoolingJacketBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this),
+                    this::isWorking, () -> 0);
+
+    private final FluidTank coolantTank = new FluidTank(TANK_CAPACITY_MB,
+            stack -> !stack.isEmpty() && stack.getFluid() == ModFluids.COOLANT_FLUID.get());
+    private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
+    private boolean working;
+
+    public CoolingJacketBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.COOLING_JACKET.get(), pos, state);
+    }
+
+    public boolean isWorking() {
+        return working;
+    }
+
+    public FluidTank getCoolantTank() {
+        return coolantTank;
+    }
+
+    public int getCoolantAmount() {
+        return coolantTank.getFluidAmount();
+    }
+
+    public IFluidHandler externalFluidHandler() {
+        return externalFluidHandler;
+    }
+
+    /** True while this jacket is actively cooling the given machine cell. */
+    public boolean isProvidingCoolingTo(BlockPos machinePos) {
+        if (!working || machinePos == null) {
+            return false;
+        }
+        Direction facing = getBlockState().getValue(CoolingJacketBlock.FACING);
+        return worldPosition.relative(facing).equals(machinePos);
+    }
+
+    public void serverTick() {
+        if (level == null || !(level instanceof ServerLevel)) {
+            return;
+        }
+        boolean now = computeAndDrain();
+        if (now != working) {
+            working = now;
+            setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** Recomputes the work state immediately (hammer rotation). */
+    public void refreshTarget() {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        boolean now = computeAndDrain();
+        if (now != working) {
+            working = now;
+            setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /**
+     * Drains coolant when the faced machine is active with overpressure.
+     *
+     * @return whether cooling is being provided this tick
+     */
+    private boolean computeAndDrain() {
+        if (coolantTank.getFluidAmount() < COOLANT_PER_TICK) {
+            return false;
+        }
+        if (!(resolveTargetMachine() instanceof AbstractSteamProcessingBlockEntity machine)
+                || !machine.isActive() || !machine.hasOverpressure()) {
+            return false;
+        }
+        FluidStack drained = coolantTank.drain(new FluidStack(ModFluids.COOLANT_FLUID.get(), COOLANT_PER_TICK),
+                IFluidHandler.FluidAction.EXECUTE);
+        if (!drained.isEmpty()) {
+            setChanged();
+        }
+        return true;
+    }
+
+    @Nullable
+    private IMoltaMachine resolveTargetMachine() {
+        Direction facing = getBlockState().getValue(CoolingJacketBlock.FACING);
+        BlockPos targetPos = worldPosition.relative(facing);
+        BlockEntity target = level.getBlockEntity(targetPos);
+        if (target == null && level.getBlockState(targetPos).getBlock() instanceof MachinePartBlock) {
+            BlockPos masterPos = MachineFootprint.masterPos(targetPos, level.getBlockState(targetPos));
+            if (level.isLoaded(masterPos)) {
+                target = level.getBlockEntity(masterPos);
+            }
+        }
+        return target instanceof IMoltaMachine machine ? machine : null;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<CoolingJacketBlockEntity> animation() {
+        return animation;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("CoolantTank", coolantTank.writeToNBT(provider, new CompoundTag()));
+        tag.putBoolean("Working", working);
+        tag.putBoolean("Deployed", true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        if (tag.contains("CoolantTank")) {
+            coolantTank.readFromNBT(provider, tag.getCompound("CoolantTank"));
+        }
+        working = tag.getBoolean("Working");
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** Fill-only coolant view: pipes can push coolant in, never pull it out. */
+    private final class FillOnlyFluidHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return tank == 0 ? coolantTank.getFluidInTank(0) : FluidStack.EMPTY;
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return TANK_CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return tank == 0 && !stack.isEmpty() && stack.getFluid() == ModFluids.COOLANT_FLUID.get();
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty() || resource.getFluid() != ModFluids.COOLANT_FLUID.get()) {
+                return 0;
+            }
+            return coolantTank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+    }
+}

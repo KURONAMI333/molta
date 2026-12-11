@@ -30,6 +30,11 @@ import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
 import com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity;
 import com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity;
+import com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
+import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
+import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import net.minecraft.core.BlockPos;
@@ -156,6 +161,30 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("input_capacity", QuenchingBathBlockEntity.TANK_CAPACITY_MB);
             tag.putInt("output", 0);
             tag.putInt("output_capacity", QuenchingBathBlockEntity.TANK_CAPACITY_MB);
+        } else if (blockEntity instanceof MetalCrystalGrowerBlockEntity grower) {
+            putProcessing(tag, "metal_crystal_grower", grower);
+            tag.putInt("input", grower.getCatalystOilAmount());
+            tag.putInt("input_capacity", grower.getCatalystOilTank().getCapacity());
+            tag.putInt("output", grower.getMoltenMetalAmount());
+            tag.putInt("output_capacity", grower.getMoltenMetalTank().getCapacity());
+        } else if (blockEntity instanceof SubterraneanBoreBlockEntity bore) {
+            putProcessing(tag, "subterranean_bore", bore);
+            tag.putInt("remaining_pct", bore.getRemainingPct());
+            tag.putInt("depleted", bore.isDepleted() ? 1 : 0);
+        } else if (blockEntity instanceof SteamDynamoBlockEntity dynamo) {
+            tag.putString("kind", "steam_dynamo");
+            tag.putInt("steam", dynamo.getSteamAmount());
+            tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("energy", dynamo.getEnergyAmount());
+            tag.putInt("energy_capacity", dynamo.getEnergyCapacity());
+        } else if (blockEntity instanceof CoolingJacketBlockEntity jacket) {
+            tag.putString("kind", "cooling_jacket");
+            tag.putInt("coolant", jacket.getCoolantAmount());
+            tag.putInt("coolant_capacity", jacket.getCoolantTank().getCapacity());
+        } else if (blockEntity instanceof CastIronVaultBlockEntity vault) {
+            tag.putString("kind", "cast_iron_vault");
+            tag.putInt("used", vault.getUsedSlots());
+            tag.putInt("total", vault.getTotalSlots());
         } else if (blockEntity instanceof AbstractSteamProcessingBlockEntity processing) {
             tag.putString("kind", "processing");
             tag.putInt("steam", processing.getSteamAmount());
@@ -234,6 +263,12 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (processing instanceof QuenchingBathBlockEntity bath) {
             progress = bath.getProgress();
             effectiveTicks = bath.getEffectiveTicks();
+        } else if (processing instanceof MetalCrystalGrowerBlockEntity grower) {
+            progress = grower.getProgress();
+            effectiveTicks = grower.getEffectiveTicks();
+        } else if (processing instanceof SubterraneanBoreBlockEntity bore) {
+            progress = bore.getProgress();
+            effectiveTicks = bore.getEffectiveTicks();
         }
         tag.putInt("progress_pct", effectiveTicks > 0
                 ? Math.round(100.0F * progress / effectiveTicks) : 0);

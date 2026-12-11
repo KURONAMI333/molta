@@ -1,6 +1,7 @@
 {
   "values": [
     "molta:high_pressure_boiler_controller",
-    "molta:high_pressure_boiler_vent"
+    "molta:high_pressure_boiler_vent",
+    "molta:subterranean_bore"
   ]
 }

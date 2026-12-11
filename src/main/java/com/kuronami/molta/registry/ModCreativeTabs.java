@@ -156,6 +156,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.HIGH_PRESSURE_BOILER_VENT.get());
                         output.accept(ModItems.DISTILLATION_ALEMBIC.get());
                         output.accept(ModItems.QUENCHING_BATH.get());
+                        output.accept(ModItems.METAL_CRYSTAL_GROWER.get());
+                        output.accept(ModItems.COOLING_JACKET.get());
+                        output.accept(ModItems.SUBTERRANEAN_BORE.get());
+                        output.accept(ModItems.CAST_IRON_VAULT.get());
+                        output.accept(ModItems.STEAM_DYNAMO.get());
+                        output.accept(ModItems.CINDER_GOLD_FLUID_PIPE.get());
+                        output.accept(ModItems.PRECISION_REGULATOR.get());
                     })
                     .build());
 

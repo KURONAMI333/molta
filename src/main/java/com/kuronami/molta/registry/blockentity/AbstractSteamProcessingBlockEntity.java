@@ -3,11 +3,14 @@ package com.kuronami.molta.registry.blockentity;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.block.CoolingJacketBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -91,6 +94,66 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     public abstract int baseSteamPerTick();
 
     protected boolean auxBurnerLit;
+
+    /** True while a cooling jacket faces one of this machine's cells with coolant. */
+    protected boolean coolingJacketActive;
+
+    /** Whether this machine accepts parallel chamber modules (grower overrides to false). */
+    public boolean allowsParallelChamber() {
+        return true;
+    }
+
+    /**
+     * Stacked parallel chamber count in the module slots (clamped to 3).
+     * The item is matched by registry path so a future item needs no
+     * code change here; machines that cannot parallelise report 0.
+     */
+    public int parallelCount() {
+        if (!allowsParallelChamber()) {
+            return 0;
+        }
+        int count = 0;
+        for (int slot : moduleSlots()) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (!stack.isEmpty()) {
+                var key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                if (key != null && "parallel_chamber".equals(key.getPath())) {
+                    count += stack.getCount();
+                }
+            }
+        }
+        return UpgradeModifierCalc.clampParallel(count);
+    }
+
+    /** True when a precision regulator module is fitted in a module slot. */
+    public boolean hasPrecisionRegulator() {
+        for (int slot : moduleSlots()) {
+            var key = BuiltInRegistries.ITEM.getKey(inventory.getStackInSlot(slot).getItem());
+            if (key != null && "precision_regulator".equals(key.getPath())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Comparator signal: exact progress ratio x15, only with a precision regulator. */
+    public int comparatorOutput() {
+        if (!hasPrecisionRegulator()) {
+            return 0;
+        }
+        int ticks = effectiveTicksValue();
+        int progress = progressValue();
+        if (ticks <= 0 || progress <= 0) {
+            return 0;
+        }
+        int signal = (int) Math.round(15.0 * Math.min(1.0, progress / (double) ticks));
+        return Math.max(0, Math.min(15, signal));
+    }
+
+    /** Whether progress is retained while the machine idles (precision regulator). */
+    protected boolean retainProgressAcrossIdle() {
+        return hasPrecisionRegulator();
+    }
 
     public boolean hasOverpressure() {
         for (int slot : moduleSlots()) {
@@ -218,7 +281,25 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     protected int steamPerTickFor(int baseSteamPerTick) {
         return UpgradeModifierCalc.effectiveSteamPerTick(baseSteamPerTick, bellowsCount, hasOverpressure(),
-                hasSteamSaver(), false, 0);
+                hasSteamSaver(), coolingJacketActive, parallelCount());
+    }
+
+    /** True when a cooling jacket faces a footprint cell and holds at least 2 mB coolant. */
+    private boolean scanCoolingJacket(ServerLevel serverLevel) {
+        for (BlockPos cell : com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
+                worldPosition, machineFacing(), footprint())) {
+            for (Direction dir : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
+                BlockPos neighborPos = cell.relative(dir);
+                BlockState neighbor = serverLevel.getBlockState(neighborPos);
+                if (neighbor.is(ModBlocks.COOLING_JACKET.get())
+                        && neighbor.getValue(CoolingJacketBlock.FACING) == dir.getOpposite()
+                        && serverLevel.getBlockEntity(neighborPos) instanceof CoolingJacketBlockEntity jacket
+                        && jacket.getCoolantAmount() >= CoolingJacketBlockEntity.COOLANT_PER_TICK) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     protected int effectiveTicksFor(int baseTicks) {
@@ -288,6 +369,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         tickCount++;
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, machineFacing(), footprint());
         auxBurnerLit = IMoltaMachine.hasLitAuxBurner(level, worldPosition, machineFacing(), footprint());
+        coolingJacketActive = scanCoolingJacket(serverLevel);
         int bellowsBefore = bellowsCount;
         boolean activeBefore = active;
         int steamBefore = steamTank.getFluidAmount();

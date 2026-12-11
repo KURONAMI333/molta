@@ -1,0 +1,102 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.metal_crystal_grower.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "chamber": {
+          "scale": {
+            "0.0": [
+              1,
+              0.1,
+              1
+            ],
+            "0.52": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "crystal": {
+          "scale": {
+            "0.0": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "0.52": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "0.95": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.metal_crystal_grower.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.metal_crystal_grower.work": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.metal_crystal_grower.overclock": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

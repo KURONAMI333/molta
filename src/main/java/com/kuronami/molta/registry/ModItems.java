@@ -203,6 +203,27 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> QUENCHING_BATH = ITEMS.registerItem("quenching_bath",
             props -> new GeoMachineBlockItem(ModBlocks.QUENCHING_BATH.get(), "quenching_bath", props),
             new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> METAL_CRYSTAL_GROWER = ITEMS.registerItem("metal_crystal_grower",
+            props -> new GeoMachineBlockItem(ModBlocks.METAL_CRYSTAL_GROWER.get(), "metal_crystal_grower", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> COOLING_JACKET = ITEMS.registerItem("cooling_jacket",
+            props -> new GeoMachineBlockItem(ModBlocks.COOLING_JACKET.get(), "cooling_jacket", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> SUBTERRANEAN_BORE = ITEMS.registerItem("subterranean_bore",
+            props -> new GeoMachineBlockItem(ModBlocks.SUBTERRANEAN_BORE.get(), "subterranean_bore", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_DYNAMO = ITEMS.registerItem("steam_dynamo",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_DYNAMO.get(), "steam_dynamo", props),
+            new Item.Properties());
+    public static final DeferredItem<BlockItem> CAST_IRON_VAULT = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_VAULT);
+    public static final DeferredItem<BlockItem> CINDER_GOLD_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CINDER_GOLD_FLUID_PIPE);
+    public static final DeferredItem<Item> PRECISION_REGULATOR = ITEMS.registerItem("precision_regulator",
+            Item::new, new Item.Properties().stacksTo(1));
+
+    /** Whitelist of ingot samples accepted by the metal crystal grower. */
+    public static final net.minecraft.tags.TagKey<Item> CRYSTAL_GROWER_METALS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "crystal_grower_metals"));
 
     public static final DeferredItem<SmithingHammerItem> SMITHING_HAMMER = ITEMS.registerItem("smithing_hammer",
             SmithingHammerItem::new, new Item.Properties().stacksTo(1));

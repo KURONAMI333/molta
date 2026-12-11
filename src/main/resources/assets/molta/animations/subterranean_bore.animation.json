@@ -1,0 +1,102 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.subterranean_bore.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "derrick": {
+          "scale": {
+            "0.0": [
+              1,
+              0.1,
+              1
+            ],
+            "0.52": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "auger": {
+          "position": {
+            "0.0": [
+              0,
+              10,
+              0
+            ],
+            "0.52": [
+              0,
+              10,
+              0
+            ],
+            "0.95": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.subterranean_bore.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.subterranean_bore.work": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "auger": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.subterranean_bore.overclock": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "auger": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

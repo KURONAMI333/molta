@@ -805,6 +805,84 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
+        // Metal crystal grower: bronze casing body with a bronze gear heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.METAL_CRYSTAL_GROWER.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.BRONZE_GEAR.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Cooling jacket: cast-iron casing around a lead plate core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.COOLING_JACKET.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("###")
+                .pattern("PLP")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Subterranean bore: bronze casing body with a bronze gear heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SUBTERRANEAN_BORE.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.BRONZE_GEAR.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Cast iron vault: cast-iron casing around a lead plate core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_VAULT.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("###")
+                .pattern("PLP")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Steam dynamo: bronze casing body with a copper gear heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_DYNAMO.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.COPPER_GEAR.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Cinder gold fluid pipe: cinder-gold plate shell over a tin core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), 8)
+                .define('P', ModItems.CINDER_GOLD_PLATE.get())
+                .define('T', ModItems.TIN_NUGGET.get())
+                .pattern("PPP")
+                .pattern(" T ")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.CINDER_GOLD_PLATE.get()), has(ModItems.CINDER_GOLD_PLATE.get()))
+                .save(output);
+
+        // Precision regulator: copper plates around a cast-iron gear.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.PRECISION_REGULATOR.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .define('G', ModItems.CAST_IRON_GEAR.get())
+                .pattern(" P ")
+                .pattern("PGP")
+                .pattern(" P ")
+                .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
+                .save(output);
+
         buildWashingRecipes(output);
         buildSawingRecipes(output);
         buildCrushingRecipes(output);

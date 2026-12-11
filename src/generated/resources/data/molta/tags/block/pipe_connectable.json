@@ -31,6 +31,11 @@
     "molta:steam_lift_controller",
     "molta:steam_whistle",
     "molta:distillation_alembic",
-    "molta:quenching_bath"
+    "molta:quenching_bath",
+    "molta:metal_crystal_grower",
+    "molta:cooling_jacket",
+    "molta:subterranean_bore",
+    "molta:steam_dynamo",
+    "molta:cinder_gold_fluid_pipe"
   ]
 }

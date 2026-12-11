@@ -40,6 +40,16 @@ class UpgradeModifierCalcTest {
     }
 
     @Test
+    void coolingJacketReducesSteamOnlyWithOverpressure() {
+        assertEquals(1.0, UpgradeModifierCalc.effMult(false, false, true));
+        assertEquals(0.85, UpgradeModifierCalc.effMult(false, true, true));
+        assertEquals(1.0, UpgradeModifierCalc.effMult(false, true, false));
+        int cooled = UpgradeModifierCalc.effectiveSteamPerTick(BASE_STEAM, 0, true, false, true, 0);
+        int uncooled = UpgradeModifierCalc.effectiveSteamPerTick(BASE_STEAM, 0, true, false, false, 0);
+        assertTrue(cooled < uncooled, "cooled " + cooled + " < uncooled " + uncooled);
+    }
+
+    @Test
     void everyCombinationKeepsSteamPerItemAtOrAboveSixtyPercent() {
         int baseTotal = BASE_STEAM * BASE_TICKS;
         double floor = 0.60 * baseTotal;

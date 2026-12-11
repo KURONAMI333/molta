@@ -129,6 +129,19 @@ public class CrucibleMelterBlock extends Block implements EntityBlock, IWrenchab
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof CrucibleMelterBlockEntity crucible) {
+            return crucible.comparatorOutput();
+        }
+        return 0;
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
