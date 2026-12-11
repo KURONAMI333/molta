@@ -6,5 +6,20 @@
       "molta:molta_hammer_strike2",
       "molta:molta_hammer_strike3"
     ]
+  },
+  "valve_turn": {
+    "subtitle": "subtitles.molta.valve_turn",
+    "sounds": [
+      "molta:molta_valve_turn1",
+      "molta:molta_valve_turn2"
+    ]
+  },
+  "steam_puff": {
+    "subtitle": "subtitles.molta.steam_puff",
+    "sounds": [
+      "molta:molta_steam_puff1",
+      "molta:molta_steam_puff2",
+      "molta:molta_steam_puff3"
+    ]
   }
 }

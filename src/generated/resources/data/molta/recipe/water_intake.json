@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "C": {
+      "item": "molta:cast_iron_casing"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "BCB",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:water_intake"
+  }
+}

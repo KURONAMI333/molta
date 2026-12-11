@@ -44,6 +44,16 @@ public class ModItemModelProvider extends ItemModelProvider {
                         ResourceLocation.fromNamespaceAndPath("minecraft", "item/generated"))
                 .texture("layer0", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "item/steam_lantern"));
 
+        simpleBlockItem(ModBlocks.WATER_INTAKE.get());
+        withExistingParent("cast_iron_fluid_pipe",
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_fluid_pipe_core"));
+        withExistingParent("cast_iron_item_pipe",
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_item_pipe_core"));
+        simpleBlockItem(ModBlocks.COPPER_VALVE.get());
+        simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
+
+        basicItem(ModItems.STEAM_BUCKET.get());
+
         handheldItem(ModItems.SMITHING_HAMMER.get());
 
         basicItem(ModItems.RAW_TIN.get());

@@ -1,0 +1,102 @@
+package com.kuronami.molta.registry.block;
+
+import com.kuronami.molta.api.IWrenchable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * A pipe block with one {@link PipeConnection} property per direction.
+ * The smithing hammer toggles the clicked face: NONE -> NORMAL, then
+ * NORMAL &lt;-&gt; EXTRACT.
+ */
+public abstract class AbstractPipeBlock extends Block implements IWrenchable {
+    public static final EnumProperty<PipeConnection> NORTH = EnumProperty.create("north", PipeConnection.class);
+    public static final EnumProperty<PipeConnection> SOUTH = EnumProperty.create("south", PipeConnection.class);
+    public static final EnumProperty<PipeConnection> EAST = EnumProperty.create("east", PipeConnection.class);
+    public static final EnumProperty<PipeConnection> WEST = EnumProperty.create("west", PipeConnection.class);
+    public static final EnumProperty<PipeConnection> UP = EnumProperty.create("up", PipeConnection.class);
+    public static final EnumProperty<PipeConnection> DOWN = EnumProperty.create("down", PipeConnection.class);
+
+    private static final Map<Direction, EnumProperty<PipeConnection>> BY_DIRECTION = buildProperties();
+
+    private static Map<Direction, EnumProperty<PipeConnection>> buildProperties() {
+        Map<Direction, EnumProperty<PipeConnection>> map = new EnumMap<>(Direction.class);
+        map.put(Direction.NORTH, NORTH);
+        map.put(Direction.SOUTH, SOUTH);
+        map.put(Direction.EAST, EAST);
+        map.put(Direction.WEST, WEST);
+        map.put(Direction.UP, UP);
+        map.put(Direction.DOWN, DOWN);
+        return map;
+    }
+
+    public static EnumProperty<PipeConnection> property(Direction direction) {
+        return BY_DIRECTION.get(direction);
+    }
+
+    protected AbstractPipeBlock(Properties properties) {
+        super(properties);
+        BlockState state = this.stateDefinition.any();
+        for (EnumProperty<PipeConnection> prop : BY_DIRECTION.values()) {
+            state = state.setValue(prop, PipeConnection.NONE);
+        }
+        this.registerDefaultState(state);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
+    }
+
+    @Override
+    public InteractionResult onHammerUse(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        Direction face = ctx.getClickedFace();
+        EnumProperty<PipeConnection> prop = property(face);
+        PipeConnection current = state.getValue(prop);
+        PipeConnection next = current == PipeConnection.NONE ? PipeConnection.NORMAL : current.toggled();
+        if (!level.isClientSide()) {
+            level.setBlock(pos, state.setValue(prop, next), Block.UPDATE_ALL);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Whether this pipe type auto-connects (NORMAL) toward the given neighbour block. */
+    protected abstract boolean autoConnectsTo(Block neighbor);
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+            BlockPos neighborPos, boolean movedByPiston) {
+        if (level.isClientSide()) {
+            return;
+        }
+        BlockState updated = state;
+        for (Direction dir : Direction.values()) {
+            EnumProperty<PipeConnection> prop = property(dir);
+            PipeConnection current = updated.getValue(prop);
+            if (current == PipeConnection.EXTRACT) {
+                continue;
+            }
+            Block neighbor = level.getBlockState(pos.relative(dir)).getBlock();
+            if (autoConnectsTo(neighbor)) {
+                updated = updated.setValue(prop, PipeConnection.NORMAL);
+            }
+        }
+        if (updated != state) {
+            level.setBlock(pos, updated, Block.UPDATE_ALL);
+        }
+        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+    }
+}

@@ -39,6 +39,11 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.DECORATIVE_CHIMNEY.get());
         items.add(ModItems.FORGED_GLASS.get());
         items.add(ModItems.STEAM_LANTERN.get());
+        items.add(ModItems.WATER_INTAKE.get());
+        items.add(ModItems.CAST_IRON_FLUID_PIPE.get());
+        items.add(ModItems.CAST_IRON_ITEM_PIPE.get());
+        items.add(ModItems.COPPER_VALVE.get());
+        items.add(ModItems.PRESSURE_GAUGE.get());
         return items;
     }
 
@@ -72,6 +77,11 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.DECORATIVE_CHIMNEY.get());
         dropSelf(ModBlocks.FORGED_GLASS.get());
         dropSelf(ModBlocks.STEAM_LANTERN.get());
+        dropSelf(ModBlocks.WATER_INTAKE.get());
+        dropSelf(ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        dropSelf(ModBlocks.CAST_IRON_ITEM_PIPE.get());
+        dropSelf(ModBlocks.COPPER_VALVE.get());
+        dropSelf(ModBlocks.PRESSURE_GAUGE.get());
     }
 
     @Override

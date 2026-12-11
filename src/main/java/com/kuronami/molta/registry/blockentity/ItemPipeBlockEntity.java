@@ -1,0 +1,155 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+import javax.annotation.Nullable;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Routes items from EXTRACT faces through the connected item-pipe network
+ * (BFS, at most {@link #MAX_NETWORK_NODES} pipes) into NORMAL-connected
+ * neighbouring inventories. Runs every 10 ticks and moves at most
+ * {@link #MAX_ITEMS_PER_RUN} items per run.
+ */
+public class ItemPipeBlockEntity extends BlockEntity {
+    public static final int MAX_NETWORK_NODES = 64;
+    public static final int MAX_ITEMS_PER_RUN = 8;
+    public static final int INTERVAL_TICKS = 10;
+
+    private final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> caches =
+            new EnumMap<>(Direction.class);
+
+    public ItemPipeBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.ITEM_PIPE.get(), pos, state);
+    }
+
+    public PipeConnection connection(Direction dir) {
+        return getBlockState().getValue(AbstractPipeBlock.property(dir));
+    }
+
+    public void serverTick() {
+        if (level == null || !(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (serverLevel.getGameTime() % INTERVAL_TICKS != 0) {
+            return;
+        }
+        int budget = MAX_ITEMS_PER_RUN;
+        for (Direction dir : Direction.values()) {
+            if (budget <= 0 || connection(dir) != PipeConnection.EXTRACT) {
+                continue;
+            }
+            IItemHandler source = handler(dir, serverLevel);
+            if (source == null) {
+                continue;
+            }
+            budget -= extractAndRoute(serverLevel, source, budget);
+        }
+    }
+
+    private int extractAndRoute(ServerLevel serverLevel, IItemHandler source, int budget) {
+        int moved = 0;
+        List<IItemHandler> destinations = collectDestinations(serverLevel);
+        if (destinations.isEmpty()) {
+            return 0;
+        }
+        for (int slot = 0; slot < source.getSlots() && moved < budget; slot++) {
+            ItemStack simulated = source.extractItem(slot, budget - moved, true);
+            if (simulated.isEmpty()) {
+                continue;
+            }
+            ItemStack remainder = simulated.copy();
+            for (IItemHandler dest : destinations) {
+                remainder = ItemHandlerHelper.insertItem(dest, remainder, true);
+                if (remainder.isEmpty()) {
+                    break;
+                }
+            }
+            int insertable = simulated.getCount() - remainder.getCount();
+            if (insertable <= 0) {
+                continue;
+            }
+            ItemStack extracted = source.extractItem(slot, insertable, false);
+            if (extracted.isEmpty()) {
+                continue;
+            }
+            ItemStack left = extracted;
+            for (IItemHandler dest : destinations) {
+                left = ItemHandlerHelper.insertItem(dest, left, false);
+                if (left.isEmpty()) {
+                    break;
+                }
+            }
+            if (!left.isEmpty()) {
+                ItemEntity entity = new ItemEntity(serverLevel,
+                        worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, left);
+                serverLevel.addFreshEntity(entity);
+            }
+            moved += extracted.getCount() - left.getCount();
+        }
+        return moved;
+    }
+
+    /** NORMAL-connected non-pipe inventories reachable through the pipe BFS. */
+    private List<IItemHandler> collectDestinations(ServerLevel serverLevel) {
+        List<IItemHandler> destinations = new ArrayList<>();
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        visited.add(worldPosition.immutable());
+        queue.add(worldPosition);
+        while (!queue.isEmpty() && visited.size() <= MAX_NETWORK_NODES) {
+            BlockPos pipePos = queue.poll();
+            BlockState pipeState = serverLevel.getBlockState(pipePos);
+            if (!(pipeState.getBlock() instanceof CastIronItemPipeBlock)) {
+                continue;
+            }
+            for (Direction dir : Direction.values()) {
+                if (pipeState.getValue(AbstractPipeBlock.property(dir)) != PipeConnection.NORMAL) {
+                    continue;
+                }
+                BlockPos neighborPos = pipePos.relative(dir);
+                BlockState neighborState = serverLevel.getBlockState(neighborPos);
+                if (neighborState.getBlock() instanceof CastIronItemPipeBlock) {
+                    if (visited.add(neighborPos.immutable())) {
+                        queue.add(neighborPos);
+                    }
+                } else {
+                    IItemHandler handler = serverLevel.getCapability(
+                            Capabilities.ItemHandler.BLOCK, neighborPos, dir.getOpposite());
+                    if (handler != null) {
+                        destinations.add(handler);
+                    }
+                }
+            }
+        }
+        return destinations;
+    }
+
+    private IItemHandler handler(Direction dir, ServerLevel serverLevel) {
+        BlockCapabilityCache<IItemHandler, Direction> cache = caches.computeIfAbsent(dir,
+                d -> BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel,
+                        worldPosition.relative(d), d.getOpposite()));
+        return cache.getCapability();
+    }
+}

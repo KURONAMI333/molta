@@ -1,9 +1,14 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
+import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
+import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
 import com.kuronami.molta.registry.block.ForgedGlassBlock;
+import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import com.kuronami.molta.registry.block.SteamLanternBlock;
+import com.kuronami.molta.registry.block.WaterIntakeBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -110,6 +115,27 @@ public final class ModBlocks {
                     .mapColor(MapColor.METAL)
                     .lightLevel(state -> 15)
                     .noOcclusion());
+
+    public static final DeferredBlock<WaterIntakeBlock> WATER_INTAKE = BLOCKS.registerBlock(
+            "water_intake", WaterIntakeBlock::new, metalProps(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<CastIronFluidPipeBlock> CAST_IRON_FLUID_PIPE = BLOCKS.registerBlock(
+            "cast_iron_fluid_pipe", CastIronFluidPipeBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<CastIronItemPipeBlock> CAST_IRON_ITEM_PIPE = BLOCKS.registerBlock(
+            "cast_iron_item_pipe", CastIronItemPipeBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<CopperValveBlock> COPPER_VALVE = BLOCKS.registerBlock(
+            "copper_valve", CopperValveBlock::new, metalProps(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<PressureGaugeBlock> PRESSURE_GAUGE = BLOCKS.registerBlock(
+            "pressure_gauge", PressureGaugeBlock::new, metalProps(Blocks.IRON_BLOCK));
+
+    public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "pipe_connectable"));
 
     private ModBlocks() {
     }

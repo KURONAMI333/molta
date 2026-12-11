@@ -15,7 +15,10 @@ public class ModLanguageProviderEn extends LanguageProvider {
     protected void addTranslations() {
         add("itemGroup.molta.main", "Molta");
         add("subtitles.molta.hammer_strike", "Hammer strikes");
+        add("subtitles.molta.valve_turn", "Valve turns");
+        add("subtitles.molta.steam_puff", "Steam puffs");
         add("message.molta.machine_placement_blocked", "No room to place here");
+        add("fluid.molta.steam", "Steam");
 
         add(ModItems.SMITHING_HAMMER.get(), "Smithing Hammer");
         add(ModItems.RAW_TIN.get(), "Raw Tin");
@@ -45,6 +48,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.LEAD_GEAR.get(), "Lead Gear");
         add(ModItems.IRON_GEAR.get(), "Iron Gear");
         add(ModItems.COPPER_GEAR.get(), "Copper Gear");
+        add(ModItems.STEAM_BUCKET.get(), "Steam Bucket");
 
         add(ModBlocks.TIN_ORE.get(), "Tin Ore");
         add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "Deepslate Tin Ore");
@@ -68,5 +72,10 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.DECORATIVE_CHIMNEY.get(), "Decorative Chimney");
         add(ModBlocks.FORGED_GLASS.get(), "Forged Glass");
         add(ModBlocks.STEAM_LANTERN.get(), "Steam Lantern");
+        add(ModBlocks.WATER_INTAKE.get(), "Water Intake");
+        add(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "Cast Iron Fluid Pipe");
+        add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "Cast Iron Item Pipe");
+        add(ModBlocks.COPPER_VALVE.get(), "Copper Valve");
+        add(ModBlocks.PRESSURE_GAUGE.get(), "Pressure Gauge");
     }
 }

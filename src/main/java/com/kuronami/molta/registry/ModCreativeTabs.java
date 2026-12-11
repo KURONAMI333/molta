@@ -68,6 +68,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DECORATIVE_CHIMNEY.get());
                         output.accept(ModItems.FORGED_GLASS.get());
                         output.accept(ModItems.STEAM_LANTERN.get());
+                        output.accept(ModItems.WATER_INTAKE.get());
+                        output.accept(ModItems.CAST_IRON_FLUID_PIPE.get());
+                        output.accept(ModItems.CAST_IRON_ITEM_PIPE.get());
+                        output.accept(ModItems.COPPER_VALVE.get());
+                        output.accept(ModItems.PRESSURE_GAUGE.get());
+                        output.accept(ModItems.STEAM_BUCKET.get());
                     })
                     .build());
 

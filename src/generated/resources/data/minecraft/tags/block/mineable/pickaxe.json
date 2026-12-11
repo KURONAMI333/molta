@@ -20,6 +20,11 @@
     "molta:copper_trimmed_deepslate_bricks_slab",
     "molta:copper_trimmed_deepslate_bricks_wall",
     "molta:decorative_chimney",
-    "molta:steam_lantern"
+    "molta:steam_lantern",
+    "molta:water_intake",
+    "molta:cast_iron_fluid_pipe",
+    "molta:cast_iron_item_pipe",
+    "molta:copper_valve",
+    "molta:pressure_gauge"
   ]
 }

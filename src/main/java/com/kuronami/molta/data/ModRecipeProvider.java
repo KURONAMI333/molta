@@ -170,6 +170,54 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern(" # ")
                 .unlockedBy(getHasName(ModBlocks.FORGED_GLASS.get()), has(ModBlocks.FORGED_GLASS.get()))
                 .save(output);
+
+        // Logistics: one plate-and-tin-nugget batch makes eight pipes, no glass.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_FLUID_PIPE.get(), 8)
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('T', ModItems.TIN_NUGGET.get())
+                .pattern("PPP")
+                .pattern(" T ")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_PLATE.get()), has(ModItems.CAST_IRON_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_ITEM_PIPE.get(), 8)
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('T', ModItems.TIN_NUGGET.get())
+                .pattern("P P")
+                .pattern(" T ")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_PLATE.get()), has(ModItems.CAST_IRON_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.WATER_INTAKE.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('C', ModBlocks.CAST_IRON_CASING.get())
+                .define('B', Items.IRON_BARS)
+                .pattern("PPP")
+                .pattern("BCB")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.COPPER_VALVE.get())
+                .define('C', Items.COPPER_INGOT)
+                .define('G', ModItems.COPPER_GEAR.get())
+                .pattern(" C ")
+                .pattern("CGC")
+                .pattern(" C ")
+                .unlockedBy(getHasName(ModItems.COPPER_GEAR.get()), has(ModItems.COPPER_GEAR.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.PRESSURE_GAUGE.get())
+                .define('G', Items.GLASS)
+                .define('C', ModItems.COPPER_PLATE.get())
+                .define('N', ModItems.CAST_IRON_NUGGET.get())
+                .pattern("G G")
+                .pattern(" C ")
+                .pattern(" N ")
+                .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
+                .save(output);
     }
 
     private static void nuggetRecipes(RecipeOutput output, ItemLike nugget, ItemLike ingot) {

@@ -2,6 +2,7 @@ package com.kuronami.molta;
 
 import com.kuronami.molta.data.ModBlockStateProvider;
 import com.kuronami.molta.data.ModBlockTagsProvider;
+import com.kuronami.molta.data.ModFluidTagsProvider;
 import com.kuronami.molta.data.ModItemModelProvider;
 import com.kuronami.molta.data.ModItemTagsProvider;
 import com.kuronami.molta.data.ModLanguageProviderEn;
@@ -9,9 +10,11 @@ import com.kuronami.molta.data.ModLanguageProviderJa;
 import com.kuronami.molta.data.ModLootTableProvider;
 import com.kuronami.molta.data.ModRecipeProvider;
 import com.kuronami.molta.data.MoltaBootstrap;
+import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModCreativeTabs;
 import com.kuronami.molta.registry.ModDataComponents;
+import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModSounds;
 import com.mojang.logging.LogUtils;
@@ -36,6 +39,8 @@ public final class Molta {
 
     public Molta(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.register(modEventBus);
+        ModFluids.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);
         ModSounds.register(modEventBus);
         ModDataComponents.register(modEventBus);
@@ -55,6 +60,8 @@ public final class Molta {
 
         var blockTags = new ModBlockTagsProvider(output, lookup, MODID, existingFileHelper);
         generator.addProvider(event.includeServer(), blockTags);
+        generator.addProvider(event.includeServer(),
+                new ModFluidTagsProvider(output, lookup, MODID, existingFileHelper));
         generator.addProvider(event.includeServer(),
                 new ModItemTagsProvider(output, lookup, blockTags.contentsGetter()));
 

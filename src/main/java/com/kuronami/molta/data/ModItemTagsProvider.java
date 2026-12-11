@@ -66,6 +66,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(cTag("gears/copper")).add(ModItems.COPPER_GEAR.get());
 
         this.tag(cTag("tools/wrench")).add(ModItems.SMITHING_HAMMER.get());
+        this.tag(cTag("buckets/steam")).add(ModItems.STEAM_BUCKET.get());
 
         var hammerIngots = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "hammer_plate_ingots"));

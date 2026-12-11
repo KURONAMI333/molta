@@ -2,12 +2,22 @@ package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.CopperValveBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.block.PressureGaugeBlock;
+import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LanternBlock;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
+import java.util.Set;
 
 public class ModBlockStateProvider extends BlockStateProvider {
     public ModBlockStateProvider(PackOutput output, String modid, ExistingFileHelper existingFileHelper) {
@@ -69,5 +79,83 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(state.getValue(LanternBlock.HANGING) ? hangingLanternModel : lanternModel)
                         .build());
+
+        var intakeModel = models().cubeColumn("water_intake",
+                modBlockTex("water_intake_side"), modBlockTex("water_intake_top"));
+        simpleBlock(ModBlocks.WATER_INTAKE.get(), intakeModel);
+
+        var valveModel = models().cubeAll("copper_valve", modBlockTex("copper_valve"));
+        getVariantBuilder(ModBlocks.COPPER_VALVE.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(valveModel)
+                        .rotationY((int) state.getValue(CopperValveBlock.FACING).toYRot())
+                        .build());
+
+        var gaugeModel = models().cubeAll("pressure_gauge", modBlockTex("pressure_gauge"));
+        getVariantBuilder(ModBlocks.PRESSURE_GAUGE.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(gaugeModel)
+                        .rotationY((int) state.getValue(PressureGaugeBlock.FACING).toYRot())
+                        .build());
+
+        pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",
+                modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"));
+        pipeBlock(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "cast_iron_item_pipe",
+                modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_extract"));
+    }
+
+    private void pipeBlock(Block block, String name, ResourceLocation normalTexture,
+            ResourceLocation extractTexture) {
+        var coreModel = models().withExistingParent(name + "_core",
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                .texture("pipe", normalTexture);
+        coreModel.element()
+                .from(5, 5, 5).to(11, 11, 11)
+                .allFaces((dir, face) -> face.texture("#pipe"));
+
+        MultiPartBlockStateBuilder builder = getMultipartBuilder(block)
+                .part().modelFile(coreModel).addModel().end();
+        for (Direction dir : Direction.values()) {
+            var normalArm = armModel(name + "_arm_" + dir.getSerializedName(), normalTexture, dir);
+            var extractArm = armModel(name + "_arm_extract_" + dir.getSerializedName(), extractTexture, dir);
+            builder.part().modelFile(normalArm).addModel()
+                    .condition(AbstractPipeBlock.property(dir), PipeConnection.NORMAL).end();
+            builder.part().modelFile(extractArm).addModel()
+                    .condition(AbstractPipeBlock.property(dir), PipeConnection.EXTRACT).end();
+        }
+    }
+
+    private ModelFile armModel(String modelName, ResourceLocation texture, Direction dir) {
+        float[] from = armFrom(dir);
+        float[] to = armTo(dir);
+        var model = models().withExistingParent(modelName,
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                .texture("pipe", texture);
+        model.element()
+                .from(from[0], from[1], from[2]).to(to[0], to[1], to[2])
+                .allFacesExcept((faceDir, face) -> face.texture("#pipe"), Set.of(dir.getOpposite()));
+        return model;
+    }
+
+    private static float[] armFrom(Direction dir) {
+        return switch (dir) {
+            case NORTH -> new float[] {5, 5, 0};
+            case SOUTH -> new float[] {5, 5, 11};
+            case WEST -> new float[] {0, 5, 5};
+            case EAST -> new float[] {11, 5, 5};
+            case DOWN -> new float[] {5, 0, 5};
+            case UP -> new float[] {5, 11, 5};
+        };
+    }
+
+    private static float[] armTo(Direction dir) {
+        return switch (dir) {
+            case NORTH -> new float[] {11, 11, 5};
+            case SOUTH -> new float[] {11, 11, 16};
+            case WEST -> new float[] {5, 11, 11};
+            case EAST -> new float[] {16, 11, 11};
+            case DOWN -> new float[] {11, 5, 11};
+            case UP -> new float[] {11, 16, 11};
+        };
     }
 }

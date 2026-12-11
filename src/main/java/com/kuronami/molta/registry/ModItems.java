@@ -2,6 +2,7 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.item.SmithingHammerItem;
+import com.kuronami.molta.item.SteamBucketItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -33,6 +34,14 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DECORATIVE_CHIMNEY = ITEMS.registerSimpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY);
     public static final DeferredItem<BlockItem> FORGED_GLASS = ITEMS.registerSimpleBlockItem(ModBlocks.FORGED_GLASS);
     public static final DeferredItem<BlockItem> STEAM_LANTERN = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LANTERN);
+    public static final DeferredItem<BlockItem> WATER_INTAKE = ITEMS.registerSimpleBlockItem(ModBlocks.WATER_INTAKE);
+    public static final DeferredItem<BlockItem> CAST_IRON_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_FLUID_PIPE);
+    public static final DeferredItem<BlockItem> CAST_IRON_ITEM_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_ITEM_PIPE);
+    public static final DeferredItem<BlockItem> COPPER_VALVE = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_VALVE);
+    public static final DeferredItem<BlockItem> PRESSURE_GAUGE = ITEMS.registerSimpleBlockItem(ModBlocks.PRESSURE_GAUGE);
+
+    public static final DeferredItem<SteamBucketItem> STEAM_BUCKET = ITEMS.registerItem("steam_bucket",
+            props -> new SteamBucketItem(ModFluids.STEAM, props), new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<SmithingHammerItem> SMITHING_HAMMER = ITEMS.registerItem("smithing_hammer",
             SmithingHammerItem::new, new Item.Properties().stacksTo(1));

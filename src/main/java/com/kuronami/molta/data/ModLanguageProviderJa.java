@@ -14,7 +14,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
     protected void addTranslations() {
         add("itemGroup.molta.main", "Molta");
         add("subtitles.molta.hammer_strike", "ハンマーの打撃音");
+        add("subtitles.molta.valve_turn", "バルブの回転音");
+        add("subtitles.molta.steam_puff", "蒸気の噴出音");
         add("message.molta.machine_placement_blocked", "置く場所が塞がっています");
+        add("fluid.molta.steam", "蒸気");
 
         add(ModItems.SMITHING_HAMMER.get(), "鍛冶ハンマー");
         add(ModItems.RAW_TIN.get(), "錫の原石");
@@ -44,6 +47,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.LEAD_GEAR.get(), "鉛歯車");
         add(ModItems.IRON_GEAR.get(), "鉄歯車");
         add(ModItems.COPPER_GEAR.get(), "銅歯車");
+        add(ModItems.STEAM_BUCKET.get(), "蒸気バケツ");
 
         add(ModBlocks.TIN_ORE.get(), "錫鉱石");
         add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "深層錫鉱石");
@@ -67,5 +71,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.DECORATIVE_CHIMNEY.get(), "装飾煙突");
         add(ModBlocks.FORGED_GLASS.get(), "鍛造ガラス");
         add(ModBlocks.STEAM_LANTERN.get(), "蒸気ランタン");
+        add(ModBlocks.WATER_INTAKE.get(), "吸水口");
+        add(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "黒鉄流体パイプ");
+        add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "黒鉄アイテムパイプ");
+        add(ModBlocks.COPPER_VALVE.get(), "銅バルブ");
+        add(ModBlocks.PRESSURE_GAUGE.get(), "圧力計");
     }
 }
