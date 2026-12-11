@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "molta:cinder_gold_dust"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_cinder_gold"
+  }
+}

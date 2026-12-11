@@ -50,12 +50,33 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LEAD_GEAR.get());
                         output.accept(ModItems.IRON_GEAR.get());
                         output.accept(ModItems.COPPER_GEAR.get());
+                        output.accept(ModItems.BRONZE_INGOT.get());
+                        output.accept(ModItems.BRONZE_NUGGET.get());
+                        output.accept(ModItems.BRONZE_DUST.get());
+                        output.accept(ModItems.BRONZE_PLATE.get());
+                        output.accept(ModItems.BRONZE_GEAR.get());
+                        output.accept(ModItems.CINDER_GOLD_INGOT.get());
+                        output.accept(ModItems.CINDER_GOLD_NUGGET.get());
+                        output.accept(ModItems.CINDER_GOLD_DUST.get());
+                        output.accept(ModItems.CINDER_GOLD_PLATE.get());
+                        output.accept(ModItems.CINDER_GOLD_GEAR.get());
+                        output.accept(ModItems.INGOT_CAST.get());
+                        output.accept(ModItems.PLATE_CAST.get());
+                        output.accept(ModItems.GEAR_CAST.get());
+                        output.accept(ModItems.ROD_CAST.get());
+                        output.accept(ModItems.NUGGET_CAST.get());
+                        for (String metal : ModBlocks.METALS) {
+                            output.accept(ModItems.moltenBucket(metal).get());
+                        }
                         output.accept(ModItems.RAW_TIN_BLOCK.get());
                         output.accept(ModItems.RAW_LEAD_BLOCK.get());
                         output.accept(ModItems.CAST_IRON_BLOCK.get());
                         output.accept(ModItems.TIN_BLOCK.get());
                         output.accept(ModItems.LEAD_BLOCK.get());
                         output.accept(ModItems.CAST_IRON_CASING.get());
+                        output.accept(ModItems.BRONZE_BLOCK.get());
+                        output.accept(ModItems.BRONZE_CASING.get());
+                        output.accept(ModItems.CINDER_GOLD_BLOCK.get());
                         output.accept(ModItems.RIVETED_CAST_IRON_PLATE.get());
                         output.accept(ModItems.RIVETED_CAST_IRON_PLATE_STAIRS.get());
                         output.accept(ModItems.RIVETED_CAST_IRON_PLATE_SLAB.get());
@@ -79,6 +100,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STEAM_FURNACE.get());
                         output.accept(ModItems.STEAM_ROLLER.get());
                         output.accept(ModItems.HEAVY_BLAST_DOOR.get());
+                        output.accept(ModItems.CRUCIBLE_MELTER.get());
+                        output.accept(ModItems.ALLOY_MIXER.get());
+                        output.accept(ModItems.CASTING_STAMPER.get());
                         output.accept(ModItems.STEAM_SAVER_VALVE.get());
                         output.accept(ModItems.AUTO_EJECT_GEAR.get());
                         output.accept(ModItems.COPPER_BELLOWS.get());

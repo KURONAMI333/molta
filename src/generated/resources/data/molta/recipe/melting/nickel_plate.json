@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:plates/nickel"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:plates/nickel"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_nickel"
+  }
+}

@@ -21,6 +21,12 @@
     "molta:steam_furnace",
     "molta:steam_roller",
     "molta:heavy_blast_door",
-    "molta:blast_door_part"
+    "molta:blast_door_part",
+    "molta:bronze_block",
+    "molta:bronze_casing",
+    "molta:cinder_gold_block",
+    "molta:crucible_melter",
+    "molta:alloy_mixer",
+    "molta:casting_stamper"
   ]
 }

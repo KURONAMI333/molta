@@ -22,6 +22,21 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.blast_door_slide", "Blast door slides");
         add("message.molta.machine_placement_blocked", "No room to place here");
         add("fluid.molta.steam", "Steam");
+        add("subtitles.molta.molten_pour", "Molten pouring");
+        add("subtitles.molta.stamper_clang", "Stamper clangs");
+        add("fluid.molta.molten_iron", "Molten Iron");
+        add("fluid.molta.molten_copper", "Molten Copper");
+        add("fluid.molta.molten_gold", "Molten Gold");
+        add("fluid.molta.molten_tin", "Molten Tin");
+        add("fluid.molta.molten_lead", "Molten Lead");
+        add("fluid.molta.molten_cast_iron", "Molten Cast Iron");
+        add("fluid.molta.molten_bronze", "Molten Bronze");
+        add("fluid.molta.molten_cinder_gold", "Molten Cinder Gold");
+        add("fluid.molta.molten_zinc", "Molten Zinc");
+        add("fluid.molta.molten_silver", "Molten Silver");
+        add("fluid.molta.molten_nickel", "Molten Nickel");
+        add("fluid.molta.molten_aluminum", "Molten Aluminum");
+        add("fluid.molta.molten_osmium", "Molten Osmium");
 
         add(ModItems.SMITHING_HAMMER.get(), "Smithing Hammer");
         add(ModItems.RAW_TIN.get(), "Raw Tin");
@@ -54,6 +69,34 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.STEAM_BUCKET.get(), "Steam Bucket");
         add(ModItems.STEAM_SAVER_VALVE.get(), "Steam Saver Valve");
         add(ModItems.AUTO_EJECT_GEAR.get(), "Auto Eject Gear");
+        add(ModItems.BRONZE_INGOT.get(), "Bronze Ingot");
+        add(ModItems.BRONZE_NUGGET.get(), "Bronze Nugget");
+        add(ModItems.BRONZE_DUST.get(), "Bronze Dust");
+        add(ModItems.BRONZE_PLATE.get(), "Bronze Plate");
+        add(ModItems.BRONZE_GEAR.get(), "Bronze Gear");
+        add(ModItems.CINDER_GOLD_INGOT.get(), "Cinder Gold Ingot");
+        add(ModItems.CINDER_GOLD_NUGGET.get(), "Cinder Gold Nugget");
+        add(ModItems.CINDER_GOLD_DUST.get(), "Cinder Gold Dust");
+        add(ModItems.CINDER_GOLD_PLATE.get(), "Cinder Gold Plate");
+        add(ModItems.CINDER_GOLD_GEAR.get(), "Cinder Gold Gear");
+        add(ModItems.INGOT_CAST.get(), "Ingot Cast");
+        add(ModItems.PLATE_CAST.get(), "Plate Cast");
+        add(ModItems.GEAR_CAST.get(), "Gear Cast");
+        add(ModItems.ROD_CAST.get(), "Rod Cast");
+        add(ModItems.NUGGET_CAST.get(), "Nugget Cast");
+        add(ModItems.moltenBucket("iron").get(), "Molten Iron Bucket");
+        add(ModItems.moltenBucket("copper").get(), "Molten Copper Bucket");
+        add(ModItems.moltenBucket("gold").get(), "Molten Gold Bucket");
+        add(ModItems.moltenBucket("tin").get(), "Molten Tin Bucket");
+        add(ModItems.moltenBucket("lead").get(), "Molten Lead Bucket");
+        add(ModItems.moltenBucket("cast_iron").get(), "Molten Cast Iron Bucket");
+        add(ModItems.moltenBucket("bronze").get(), "Molten Bronze Bucket");
+        add(ModItems.moltenBucket("cinder_gold").get(), "Molten Cinder Gold Bucket");
+        add(ModItems.moltenBucket("zinc").get(), "Molten Zinc Bucket");
+        add(ModItems.moltenBucket("silver").get(), "Molten Silver Bucket");
+        add(ModItems.moltenBucket("nickel").get(), "Molten Nickel Bucket");
+        add(ModItems.moltenBucket("aluminum").get(), "Molten Aluminum Bucket");
+        add(ModItems.moltenBucket("osmium").get(), "Molten Osmium Bucket");
 
         add(ModBlocks.TIN_ORE.get(), "Tin Ore");
         add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "Deepslate Tin Ore");
@@ -65,6 +108,22 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.TIN_BLOCK.get(), "Block of Tin");
         add(ModBlocks.LEAD_BLOCK.get(), "Block of Lead");
         add(ModBlocks.CAST_IRON_CASING.get(), "Cast Iron Casing");
+        add(ModBlocks.BRONZE_BLOCK.get(), "Block of Bronze");
+        add(ModBlocks.BRONZE_CASING.get(), "Bronze Casing");
+        add(ModBlocks.CINDER_GOLD_BLOCK.get(), "Block of Cinder Gold");
+        add(ModBlocks.moltenBlock("iron").get(), "Molten Iron");
+        add(ModBlocks.moltenBlock("copper").get(), "Molten Copper");
+        add(ModBlocks.moltenBlock("gold").get(), "Molten Gold");
+        add(ModBlocks.moltenBlock("tin").get(), "Molten Tin");
+        add(ModBlocks.moltenBlock("lead").get(), "Molten Lead");
+        add(ModBlocks.moltenBlock("cast_iron").get(), "Molten Cast Iron");
+        add(ModBlocks.moltenBlock("bronze").get(), "Molten Bronze");
+        add(ModBlocks.moltenBlock("cinder_gold").get(), "Molten Cinder Gold");
+        add(ModBlocks.moltenBlock("zinc").get(), "Molten Zinc");
+        add(ModBlocks.moltenBlock("silver").get(), "Molten Silver");
+        add(ModBlocks.moltenBlock("nickel").get(), "Molten Nickel");
+        add(ModBlocks.moltenBlock("aluminum").get(), "Molten Aluminum");
+        add(ModBlocks.moltenBlock("osmium").get(), "Molten Osmium");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), "Riveted Cast Iron Plate");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get(), "Riveted Cast Iron Plate Stairs");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), "Riveted Cast Iron Plate Slab");
@@ -92,10 +151,16 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.BLAST_DOOR_PART.get(), "Heavy Blast Door");
         add(ModBlocks.COPPER_BELLOWS.get(), "Copper Bellows");
         add(ModBlocks.GAUGE_DIAL.get(), "Gauge Dial");
+        add(ModBlocks.CRUCIBLE_MELTER.get(), "Crucible Melter");
+        add(ModBlocks.ALLOY_MIXER.get(), "Alloy Mixer");
+        add(ModBlocks.CASTING_STAMPER.get(), "Casting Stamper");
 
         add("jei.molta.crushing", "Crushing");
         add("jei.molta.steam_smelting", "Steam Smelting");
         add("jei.molta.rolling", "Rolling");
+        add("jei.molta.melting", "Melting");
+        add("jei.molta.alloying", "Alloying");
+        add("jei.molta.casting", "Casting");
 
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");
@@ -110,6 +175,10 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.closed", "Closed");
         add("tooltip.molta.auto", "Auto");
         add("tooltip.molta.manual", "Manual");
+        add("tooltip.molta.molten", "Molten: %s / %s");
+        add("tooltip.molta.molten_output", "Molten: %s / %s");
+        add("tooltip.molta.input_a", "A: %s / %s");
+        add("tooltip.molta.input_b", "B: %s / %s");
 
         add("advancements.molta.root.title", "Molta");
         add("advancements.molta.root.description", "Cast iron and steam");

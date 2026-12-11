@@ -39,6 +39,27 @@ public final class ModMenus {
                         return new SteamRollerMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<CrucibleMelterMenu>>
+            CRUCIBLE_MELTER = MENUS.register("crucible_melter", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new CrucibleMelterMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<AlloyMixerMenu>>
+            ALLOY_MIXER = MENUS.register("alloy_mixer", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new AlloyMixerMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<CastingStamperMenu>>
+            CASTING_STAMPER = MENUS.register("casting_stamper", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new CastingStamperMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

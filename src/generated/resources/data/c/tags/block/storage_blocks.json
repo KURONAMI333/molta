@@ -4,6 +4,8 @@
     "molta:raw_lead_block",
     "molta:cast_iron_block",
     "molta:tin_block",
-    "molta:lead_block"
+    "molta:lead_block",
+    "molta:bronze_block",
+    "molta:cinder_gold_block"
   ]
 }

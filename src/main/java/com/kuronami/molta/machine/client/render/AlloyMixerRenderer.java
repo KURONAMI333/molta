@@ -1,0 +1,97 @@
+package com.kuronami.molta.machine.client.render;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
+import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
+import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
+import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.block.AlloyMixerBlock;
+import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoBlockRenderer;
+
+/**
+ * Steam crusher renderer: GeckoLib model, pipe sockets, and the steam
+ * machine loop while active.
+ */
+public class AlloyMixerRenderer extends GeoBlockRenderer<AlloyMixerBlockEntity> {
+    private static final ResourceLocation MODEL =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/alloy_mixer.geo.json");
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/block/alloy_mixer.png");
+    private static final ResourceLocation ANIM =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/alloy_mixer.animation.json");
+    private static final MachinePipeDetector DETECTOR = new MoltaPipeDetector();
+
+    private static final GeoModel<AlloyMixerBlockEntity> GEO_MODEL = new GeoModel<>() {
+        @Override
+        public ResourceLocation getModelResource(AlloyMixerBlockEntity animatable) {
+            return MODEL;
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(AlloyMixerBlockEntity animatable) {
+            return TEXTURE;
+        }
+
+        @Override
+        public ResourceLocation getAnimationResource(AlloyMixerBlockEntity animatable) {
+            return ANIM;
+        }
+    };
+
+    public AlloyMixerRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
+        super(GEO_MODEL);
+    }
+
+    @Override
+    public void render(AlloyMixerBlockEntity animatable, float partialTick, PoseStack poseStack,
+            MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        renderSockets(animatable, poseStack, bufferSource);
+        updateLoopSound(animatable);
+    }
+
+    private void renderSockets(AlloyMixerBlockEntity animatable, PoseStack poseStack,
+            MultiBufferSource bufferSource) {
+        Direction facing = animatable.getBlockState().getValue(AlloyMixerBlock.FACING);
+        poseStack.pushPose();
+        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "alloy_mixer",
+                animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
+        poseStack.popPose();
+    }
+
+    private void updateLoopSound(AlloyMixerBlockEntity animatable) {
+        MachineLoopSounds.updateMachine(animatable,
+                MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
+                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+    }
+    @Override
+    public AABB getRenderBoundingBox(AlloyMixerBlockEntity be) {
+        BlockPos pos = be.getBlockPos();
+        Direction facing = be.getBlockState().getValue(AlloyMixerBlock.FACING);
+        int minX = pos.getX();
+        int minY = pos.getY();
+        int minZ = pos.getZ();
+        int maxX = pos.getX();
+        int maxY = pos.getY();
+        int maxZ = pos.getZ();
+        for (Vec3i offset : AlloyMixerBlock.FOOTPRINT.worldOffsets(facing)) {
+            minX = Math.min(minX, pos.getX() + offset.getX());
+            minY = Math.min(minY, pos.getY() + offset.getY());
+            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+            maxX = Math.max(maxX, pos.getX() + offset.getX());
+            maxY = Math.max(maxY, pos.getY() + offset.getY());
+            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        }
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
+    }
+
+}

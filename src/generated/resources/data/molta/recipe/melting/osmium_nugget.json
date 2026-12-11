@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuggets/osmium"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:nuggets/osmium"
+  },
+  "output": {
+    "amount": 16,
+    "id": "molta:molten_osmium"
+  }
+}

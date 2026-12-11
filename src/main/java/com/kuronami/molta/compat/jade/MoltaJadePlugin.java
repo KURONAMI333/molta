@@ -10,6 +10,9 @@ import com.kuronami.molta.registry.block.WaterIntakeBlock;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.BlastDoorPartBlock;
+import com.kuronami.molta.registry.block.AlloyMixerBlock;
+import com.kuronami.molta.registry.block.CastingStamperBlock;
+import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -33,6 +36,9 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, HeavyBlastDoorBlock.class);
         registration.registerBlockDataProvider(provider, MachinePartBlock.class);
         registration.registerBlockDataProvider(provider, BlastDoorPartBlock.class);
+        registration.registerBlockDataProvider(provider, CrucibleMelterBlock.class);
+        registration.registerBlockDataProvider(provider, AlloyMixerBlock.class);
+        registration.registerBlockDataProvider(provider, CastingStamperBlock.class);
     }
 
     @Override
@@ -48,5 +54,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, HeavyBlastDoorBlock.class);
         registration.registerBlockComponent(provider, MachinePartBlock.class);
         registration.registerBlockComponent(provider, BlastDoorPartBlock.class);
+        registration.registerBlockComponent(provider, CrucibleMelterBlock.class);
+        registration.registerBlockComponent(provider, AlloyMixerBlock.class);
+        registration.registerBlockComponent(provider, CastingStamperBlock.class);
     }
 }

@@ -46,5 +46,20 @@
       "molta:molta_blast_door_slide1",
       "molta:molta_blast_door_slide2"
     ]
+  },
+  "molten_pour": {
+    "subtitle": "subtitles.molta.molten_pour",
+    "sounds": [
+      "molta:molta_molten_pour1",
+      "molta:molta_molten_pour2"
+    ]
+  },
+  "stamper_clang": {
+    "subtitle": "subtitles.molta.stamper_clang",
+    "sounds": [
+      "molta:molta_stamper_clang1",
+      "molta:molta_stamper_clang2",
+      "molta:molta_stamper_clang3"
+    ]
   }
 }

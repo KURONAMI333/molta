@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "molta:cast_iron_dust"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_cast_iron"
+  }
+}

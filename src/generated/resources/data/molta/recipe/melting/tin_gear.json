@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "molta:tin_gear"
+  },
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_tin"
+  }
+}

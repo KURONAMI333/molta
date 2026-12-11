@@ -1,7 +1,10 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.recipe.AlloyingRecipe;
+import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
 import net.minecraft.core.registries.Registries;
@@ -23,6 +26,15 @@ public final class ModRecipeTypes {
     public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<RollingRecipe>> ROLLING =
             RECIPE_TYPES.register("rolling", () -> RecipeType.simple(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "rolling")));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<MeltingRecipe>> MELTING =
+            RECIPE_TYPES.register("melting", () -> RecipeType.simple(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "melting")));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<AlloyingRecipe>> ALLOYING =
+            RECIPE_TYPES.register("alloying", () -> RecipeType.simple(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alloying")));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<CastingRecipe>> CASTING =
+            RECIPE_TYPES.register("casting", () -> RecipeType.simple(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting")));
 
     private ModRecipeTypes() {
     }

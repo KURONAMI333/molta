@@ -90,6 +90,13 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.HEAVY_BLAST_DOOR.get());
         dropSelf(ModBlocks.COPPER_BELLOWS.get());
         dropSelf(ModBlocks.GAUGE_DIAL.get());
+        dropSelf(ModBlocks.BRONZE_BLOCK.get());
+        dropSelf(ModBlocks.BRONZE_CASING.get());
+        dropSelf(ModBlocks.CINDER_GOLD_BLOCK.get());
+        dropSelf(ModBlocks.CRUCIBLE_MELTER.get());
+        dropSelf(ModBlocks.ALLOY_MIXER.get());
+        dropSelf(ModBlocks.CASTING_STAMPER.get());
+        // Molten fluid blocks use noLootTable() and need no generated table.
         // Machine parts drop nothing (the controller drops the machine).
         add(ModBlocks.MACHINE_PART.get(), block -> LootTable.lootTable());
         // Blast door proxies drop nothing (the controller drops the door).

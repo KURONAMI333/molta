@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:gold_ingot"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_gold"
+  }
+}

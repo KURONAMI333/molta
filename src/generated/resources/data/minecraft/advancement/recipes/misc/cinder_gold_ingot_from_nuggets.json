@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_cinder_gold_nugget": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:cinder_gold_nugget"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:cinder_gold_ingot_from_nuggets"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cinder_gold_nugget"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:cinder_gold_ingot_from_nuggets"
+    ]
+  }
+}

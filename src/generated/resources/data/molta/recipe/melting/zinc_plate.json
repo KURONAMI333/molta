@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:plates/zinc"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:plates/zinc"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_zinc"
+  }
+}

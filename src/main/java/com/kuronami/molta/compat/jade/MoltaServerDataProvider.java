@@ -4,7 +4,10 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
+import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
+import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
@@ -49,6 +52,22 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             putProcessing(tag, "furnace", furnace);
         } else if (blockEntity instanceof SteamRollerBlockEntity roller) {
             putProcessing(tag, "roller", roller);
+        } else if (blockEntity instanceof CrucibleMelterBlockEntity melter) {
+            putProcessing(tag, "melter", melter);
+            tag.putInt("molten", melter.getOutputAmount());
+            tag.putInt("molten_capacity", melter.getOutputTank().getCapacity());
+        } else if (blockEntity instanceof AlloyMixerBlockEntity mixer) {
+            putProcessing(tag, "mixer", mixer);
+            tag.putInt("input_a", mixer.getInputAAmount());
+            tag.putInt("input_a_capacity", mixer.getInputA().getCapacity());
+            tag.putInt("input_b", mixer.getInputBAmount());
+            tag.putInt("input_b_capacity", mixer.getInputB().getCapacity());
+            tag.putInt("molten", mixer.getOutputAmount());
+            tag.putInt("molten_capacity", mixer.getOutputTank().getCapacity());
+        } else if (blockEntity instanceof CastingStamperBlockEntity stamper) {
+            putProcessing(tag, "stamper", stamper);
+            tag.putInt("molten", stamper.getMoltenAmount());
+            tag.putInt("molten_capacity", stamper.getMoltenTank().getCapacity());
         } else if (blockEntity instanceof AbstractSteamProcessingBlockEntity processing) {
             tag.putString("kind", "processing");
             tag.putInt("steam", processing.getSteamAmount());
@@ -89,6 +108,15 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (processing instanceof SteamRollerBlockEntity roller) {
             progress = roller.getProgress();
             effectiveTicks = roller.getEffectiveTicks();
+        } else if (processing instanceof CrucibleMelterBlockEntity melter) {
+            progress = melter.getProgress();
+            effectiveTicks = melter.getEffectiveTicks();
+        } else if (processing instanceof AlloyMixerBlockEntity mixer) {
+            progress = mixer.getProgress();
+            effectiveTicks = mixer.getEffectiveTicks();
+        } else if (processing instanceof CastingStamperBlockEntity stamper) {
+            progress = stamper.getProgress();
+            effectiveTicks = stamper.getEffectiveTicks();
         }
         tag.putInt("progress_pct", effectiveTicks > 0
                 ? Math.round(100.0F * progress / effectiveTicks) : 0);

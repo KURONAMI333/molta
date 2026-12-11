@@ -1,13 +1,20 @@
 package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.recipe.AlloyingRecipe;
+import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.data.PackOutput;
@@ -19,8 +26,14 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.common.extensions.IRecipeOutputExtension;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public class ModRecipeProvider extends RecipeProvider {
@@ -335,9 +348,116 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.LEAD_PLATE.get()), has(ModItems.LEAD_PLATE.get()))
                 .save(output);
 
+        // Bronze / cinder gold material cycle.
+        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.BRONZE_BLOCK.get(),
+                RecipeCategory.MISC, ModItems.BRONZE_INGOT.get());
+        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.CINDER_GOLD_BLOCK.get(),
+                RecipeCategory.MISC, ModItems.CINDER_GOLD_INGOT.get());
+        nuggetRecipes(output, ModItems.BRONZE_NUGGET.get(), ModItems.BRONZE_INGOT.get());
+        nuggetRecipes(output, ModItems.CINDER_GOLD_NUGGET.get(), ModItems.CINDER_GOLD_INGOT.get());
+        oreSmelting(output, List.of(ModItems.BRONZE_DUST.get()),
+                RecipeCategory.MISC, ModItems.BRONZE_INGOT.get(), 0.1F, 200, "bronze_dust");
+        oreSmelting(output, List.of(ModItems.CINDER_GOLD_DUST.get()),
+                RecipeCategory.MISC, ModItems.CINDER_GOLD_INGOT.get(), 0.1F, 200, "cinder_gold_dust");
+        hammerPlate(output, ModItems.BRONZE_INGOT.get(), ModItems.BRONZE_PLATE.get());
+        hammerPlate(output, ModItems.CINDER_GOLD_INGOT.get(), ModItems.CINDER_GOLD_PLATE.get());
+        gear(output, ModItems.BRONZE_PLATE.get(), ModItems.BRONZE_INGOT.get(), ModItems.BRONZE_GEAR.get());
+        gear(output, ModItems.CINDER_GOLD_PLATE.get(), ModItems.CINDER_GOLD_INGOT.get(), ModItems.CINDER_GOLD_GEAR.get());
+
+        // Bronze casing: nine bronze plates.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.BRONZE_CASING.get())
+                .define('#', ModItems.BRONZE_PLATE.get())
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
+        // Reusable foundry casts (never consumed by casting).
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.INGOT_CAST.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .pattern(" P ")
+                .pattern(" I ")
+                .pattern(" P ")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_PLATE.get()), has(ModItems.CAST_IRON_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PLATE_CAST.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("P P")
+                .pattern("PPP")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_PLATE.get()), has(ModItems.CAST_IRON_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.GEAR_CAST.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('G', ModItems.CAST_IRON_GEAR.get())
+                .pattern("P P")
+                .pattern(" G ")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_GEAR.get()), has(ModItems.CAST_IRON_GEAR.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ROD_CAST.get())
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .pattern(" I ")
+                .pattern(" I ")
+                .pattern(" I ")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.NUGGET_CAST.get())
+                .define('N', ModItems.CAST_IRON_NUGGET.get())
+                .pattern("N N")
+                .pattern(" N ")
+                .pattern("N N")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_NUGGET.get()), has(ModItems.CAST_IRON_NUGGET.get()))
+                .save(output);
+
+        // Foundry machines (T1 materials only).
+        // Crucible melter: casing body with a grate firepot at its heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CRUCIBLE_MELTER.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('F', ModBlocks.CAST_IRON_GRATE.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("###")
+                .pattern("GFG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Alloy mixer: casing body, cast-iron gear heart, lead plate base.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.ALLOY_MIXER.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.CAST_IRON_GEAR.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("LLL")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Casting stamper: casing body with a plate ram at its heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CASTING_STAMPER.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("###")
+                .pattern("GPG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
         buildCrushingRecipes(output);
         buildSteamSmeltingRecipes(output);
         buildRollingRecipes(output);
+        buildMeltingRecipes(output);
+        buildAlloyingRecipes(output);
+        buildCastingRecipes(output);
     }
 
     private static void buildCrushingRecipes(RecipeOutput output) {
@@ -361,6 +481,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 null, 0, 0.0F);
         crushing(output, "tin_ingot", ModItems.TIN_INGOT.get(), ModItems.TIN_DUST.get(), 1, null, 0, 0.0F);
         crushing(output, "lead_ingot", ModItems.LEAD_INGOT.get(), ModItems.LEAD_DUST.get(), 1, null, 0, 0.0F);
+        crushing(output, "bronze_ingot", ModItems.BRONZE_INGOT.get(), ModItems.BRONZE_DUST.get(), 1,
+                null, 0, 0.0F);
+        crushing(output, "cinder_gold_ingot", ModItems.CINDER_GOLD_INGOT.get(), ModItems.CINDER_GOLD_DUST.get(), 1,
+                null, 0, 0.0F);
     }
 
     private static void buildRollingRecipes(RecipeOutput output) {
@@ -371,12 +495,16 @@ public class ModRecipeProvider extends RecipeProvider {
         rolling(output, "iron_plate", Items.IRON_INGOT, 1, ModItems.IRON_PLATE.get(), 1);
         rolling(output, "copper_plate", Items.COPPER_INGOT, 1, ModItems.COPPER_PLATE.get(), 1);
         rolling(output, "gold_plate", Items.GOLD_INGOT, 1, ModItems.GOLD_PLATE.get(), 1);
+        rolling(output, "bronze_plate", ModItems.BRONZE_INGOT.get(), 1, ModItems.BRONZE_PLATE.get(), 1);
+        rolling(output, "cinder_gold_plate", ModItems.CINDER_GOLD_INGOT.get(), 1, ModItems.CINDER_GOLD_PLATE.get(), 1);
         // Four plates -> one gear.
         rolling(output, "cast_iron_gear", ModItems.CAST_IRON_PLATE.get(), 4, ModItems.CAST_IRON_GEAR.get(), 1);
         rolling(output, "tin_gear", ModItems.TIN_PLATE.get(), 4, ModItems.TIN_GEAR.get(), 1);
         rolling(output, "lead_gear", ModItems.LEAD_PLATE.get(), 4, ModItems.LEAD_GEAR.get(), 1);
         rolling(output, "iron_gear", ModItems.IRON_PLATE.get(), 4, ModItems.IRON_GEAR.get(), 1);
         rolling(output, "copper_gear", ModItems.COPPER_PLATE.get(), 4, ModItems.COPPER_GEAR.get(), 1);
+        rolling(output, "bronze_gear", ModItems.BRONZE_PLATE.get(), 4, ModItems.BRONZE_GEAR.get(), 1);
+        rolling(output, "cinder_gold_gear", ModItems.CINDER_GOLD_PLATE.get(), 4, ModItems.CINDER_GOLD_GEAR.get(), 1);
     }
 
     private static void rolling(RecipeOutput output, String name, ItemLike input, int inputCount,
@@ -435,5 +563,182 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("P P")
                 .unlockedBy(getHasName(plate), has(plate))
                 .save(output);
+    }
+
+    private static TagKey<Fluid> fluidTag(String path) {
+        return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", path));
+    }
+
+    private static TagKey<Item> itemTag(String path) {
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
+    }
+
+    private static void buildMeltingRecipes(RecipeOutput output) {
+        // Core metals: ingot/plate/dust 144, nugget 16, gear 576 (except gold), block 1296, raw 192.
+        melting(output, "iron_ingot", Ingredient.of(Items.IRON_INGOT), "iron", 144);
+        melting(output, "iron_plate", Ingredient.of(ModItems.IRON_PLATE.get()), "iron", 144);
+        melting(output, "iron_dust", Ingredient.of(ModItems.IRON_DUST.get()), "iron", 144);
+        melting(output, "iron_nugget", Ingredient.of(Items.IRON_NUGGET), "iron", 16);
+        melting(output, "iron_gear", Ingredient.of(ModItems.IRON_GEAR.get()), "iron", 576);
+        melting(output, "iron_block", Ingredient.of(Items.IRON_BLOCK), "iron", 1296);
+        melting(output, "raw_iron", Ingredient.of(Items.RAW_IRON), "iron", 192);
+
+        melting(output, "copper_ingot", Ingredient.of(Items.COPPER_INGOT), "copper", 144);
+        melting(output, "copper_plate", Ingredient.of(ModItems.COPPER_PLATE.get()), "copper", 144);
+        melting(output, "copper_dust", Ingredient.of(ModItems.COPPER_DUST.get()), "copper", 144);
+        melting(output, "copper_nugget", Ingredient.of(ModItems.COPPER_NUGGET.get()), "copper", 16);
+        melting(output, "copper_gear", Ingredient.of(ModItems.COPPER_GEAR.get()), "copper", 576);
+        melting(output, "copper_block", Ingredient.of(Items.COPPER_BLOCK), "copper", 1296);
+        melting(output, "raw_copper", Ingredient.of(Items.RAW_COPPER), "copper", 192);
+
+        melting(output, "gold_ingot", Ingredient.of(Items.GOLD_INGOT), "gold", 144);
+        melting(output, "gold_plate", Ingredient.of(ModItems.GOLD_PLATE.get()), "gold", 144);
+        melting(output, "gold_dust", Ingredient.of(ModItems.GOLD_DUST.get()), "gold", 144);
+        melting(output, "gold_nugget", Ingredient.of(Items.GOLD_NUGGET), "gold", 16);
+        melting(output, "gold_block", Ingredient.of(Items.GOLD_BLOCK), "gold", 1296);
+        melting(output, "raw_gold", Ingredient.of(Items.RAW_GOLD), "gold", 192);
+
+        melting(output, "tin_ingot", Ingredient.of(ModItems.TIN_INGOT.get()), "tin", 144);
+        melting(output, "tin_plate", Ingredient.of(ModItems.TIN_PLATE.get()), "tin", 144);
+        melting(output, "tin_dust", Ingredient.of(ModItems.TIN_DUST.get()), "tin", 144);
+        melting(output, "tin_nugget", Ingredient.of(ModItems.TIN_NUGGET.get()), "tin", 16);
+        melting(output, "tin_gear", Ingredient.of(ModItems.TIN_GEAR.get()), "tin", 576);
+        melting(output, "tin_block", Ingredient.of(ModBlocks.TIN_BLOCK.get()), "tin", 1296);
+        melting(output, "raw_tin", Ingredient.of(ModItems.RAW_TIN.get()), "tin", 192);
+
+        melting(output, "lead_ingot", Ingredient.of(ModItems.LEAD_INGOT.get()), "lead", 144);
+        melting(output, "lead_plate", Ingredient.of(ModItems.LEAD_PLATE.get()), "lead", 144);
+        melting(output, "lead_dust", Ingredient.of(ModItems.LEAD_DUST.get()), "lead", 144);
+        melting(output, "lead_nugget", Ingredient.of(ModItems.LEAD_NUGGET.get()), "lead", 16);
+        melting(output, "lead_gear", Ingredient.of(ModItems.LEAD_GEAR.get()), "lead", 576);
+        melting(output, "lead_block", Ingredient.of(ModBlocks.LEAD_BLOCK.get()), "lead", 1296);
+        melting(output, "raw_lead", Ingredient.of(ModItems.RAW_LEAD.get()), "lead", 192);
+
+        melting(output, "cast_iron_ingot", Ingredient.of(ModItems.CAST_IRON_INGOT.get()), "cast_iron", 144);
+        melting(output, "cast_iron_plate", Ingredient.of(ModItems.CAST_IRON_PLATE.get()), "cast_iron", 144);
+        melting(output, "cast_iron_dust", Ingredient.of(ModItems.CAST_IRON_DUST.get()), "cast_iron", 144);
+        melting(output, "cast_iron_nugget", Ingredient.of(ModItems.CAST_IRON_NUGGET.get()), "cast_iron", 16);
+        melting(output, "cast_iron_gear", Ingredient.of(ModItems.CAST_IRON_GEAR.get()), "cast_iron", 576);
+        melting(output, "cast_iron_block", Ingredient.of(ModBlocks.CAST_IRON_BLOCK.get()), "cast_iron", 1296);
+
+        melting(output, "bronze_ingot", Ingredient.of(ModItems.BRONZE_INGOT.get()), "bronze", 144);
+        melting(output, "bronze_plate", Ingredient.of(ModItems.BRONZE_PLATE.get()), "bronze", 144);
+        melting(output, "bronze_dust", Ingredient.of(ModItems.BRONZE_DUST.get()), "bronze", 144);
+        melting(output, "bronze_nugget", Ingredient.of(ModItems.BRONZE_NUGGET.get()), "bronze", 16);
+        melting(output, "bronze_gear", Ingredient.of(ModItems.BRONZE_GEAR.get()), "bronze", 576);
+        melting(output, "bronze_block", Ingredient.of(ModBlocks.BRONZE_BLOCK.get()), "bronze", 1296);
+
+        melting(output, "cinder_gold_ingot", Ingredient.of(ModItems.CINDER_GOLD_INGOT.get()), "cinder_gold", 144);
+        melting(output, "cinder_gold_plate", Ingredient.of(ModItems.CINDER_GOLD_PLATE.get()), "cinder_gold", 144);
+        melting(output, "cinder_gold_dust", Ingredient.of(ModItems.CINDER_GOLD_DUST.get()), "cinder_gold", 144);
+        melting(output, "cinder_gold_nugget", Ingredient.of(ModItems.CINDER_GOLD_NUGGET.get()), "cinder_gold", 16);
+        melting(output, "cinder_gold_gear", Ingredient.of(ModItems.CINDER_GOLD_GEAR.get()), "cinder_gold", 576);
+        melting(output, "cinder_gold_block", Ingredient.of(ModBlocks.CINDER_GOLD_BLOCK.get()), "cinder_gold", 1296);
+
+        // Compat metals: same six forms via common tags, only loaded while the tag is non-empty.
+        for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium")) {
+            meltingCompat(output, metal + "_ingot", Ingredient.of(itemTag("ingots/" + metal)), metal, 144,
+                    "ingots/" + metal);
+            meltingCompat(output, metal + "_plate", Ingredient.of(itemTag("plates/" + metal)), metal, 144,
+                    "plates/" + metal);
+            meltingCompat(output, metal + "_dust", Ingredient.of(itemTag("dusts/" + metal)), metal, 144,
+                    "dusts/" + metal);
+            meltingCompat(output, metal + "_nugget", Ingredient.of(itemTag("nuggets/" + metal)), metal, 16,
+                    "nuggets/" + metal);
+            meltingCompat(output, metal + "_gear", Ingredient.of(itemTag("gears/" + metal)), metal, 576,
+                    "gears/" + metal);
+            meltingCompat(output, metal + "_block", Ingredient.of(itemTag("storage_blocks/" + metal)), metal, 1296,
+                    "storage_blocks/" + metal);
+        }
+    }
+
+    private static void melting(RecipeOutput output, String name, Ingredient input, String metal, int amount) {
+        var recipe = new MeltingRecipe(input, new FluidStack(ModFluids.sourceFor(metal).get(), amount), 80);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "melting/" + name), recipe, null);
+    }
+
+    private static void meltingCompat(RecipeOutput output, String name, Ingredient input, String metal,
+            int amount, String guardPath) {
+        var recipe = new MeltingRecipe(input, new FluidStack(ModFluids.sourceFor(metal).get(), amount), 80);
+        var guard = new NotCondition(new TagEmptyCondition(
+                ResourceLocation.fromNamespaceAndPath("c", guardPath)));
+        ((IRecipeOutputExtension) output).accept(
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "melting/" + name), recipe, null, guard);
+    }
+
+    private static void buildAlloyingRecipes(RecipeOutput output) {
+        alloying(output, "bronze", fluidTag("molten_copper"), 108, fluidTag("molten_tin"), 36,
+                ModFluids.sourceFor("bronze").get(), 144);
+        alloying(output, "cinder_gold", fluidTag("molten_copper"), 72, fluidTag("molten_gold"), 72,
+                ModFluids.sourceFor("cinder_gold").get(), 144);
+    }
+
+    private static void alloying(RecipeOutput output, String name, TagKey<Fluid> inputA, int amountA,
+            TagKey<Fluid> inputB, int amountB, Fluid result, int resultAmount) {
+        var recipe = new AlloyingRecipe(inputA, amountA, inputB, amountB,
+                new FluidStack(result, resultAmount), 60);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alloying/" + name), recipe, null);
+    }
+
+    private static void buildCastingRecipes(RecipeOutput output) {
+        // Core metals: ingot/plate 144, nugget 16, gear 576 (except gold).
+        casting(output, "iron_ingot", "iron", 144, ModItems.INGOT_CAST.get(), Items.IRON_INGOT);
+        casting(output, "iron_plate", "iron", 144, ModItems.PLATE_CAST.get(), ModItems.IRON_PLATE.get());
+        casting(output, "iron_nugget", "iron", 16, ModItems.NUGGET_CAST.get(), Items.IRON_NUGGET);
+        casting(output, "iron_gear", "iron", 576, ModItems.GEAR_CAST.get(), ModItems.IRON_GEAR.get());
+
+        casting(output, "copper_ingot", "copper", 144, ModItems.INGOT_CAST.get(), Items.COPPER_INGOT);
+        casting(output, "copper_plate", "copper", 144, ModItems.PLATE_CAST.get(), ModItems.COPPER_PLATE.get());
+        casting(output, "copper_nugget", "copper", 16, ModItems.NUGGET_CAST.get(), ModItems.COPPER_NUGGET.get());
+        casting(output, "copper_gear", "copper", 576, ModItems.GEAR_CAST.get(), ModItems.COPPER_GEAR.get());
+
+        casting(output, "gold_ingot", "gold", 144, ModItems.INGOT_CAST.get(), Items.GOLD_INGOT);
+        casting(output, "gold_plate", "gold", 144, ModItems.PLATE_CAST.get(), ModItems.GOLD_PLATE.get());
+        casting(output, "gold_nugget", "gold", 16, ModItems.NUGGET_CAST.get(), Items.GOLD_NUGGET);
+
+        casting(output, "tin_ingot", "tin", 144, ModItems.INGOT_CAST.get(), ModItems.TIN_INGOT.get());
+        casting(output, "tin_plate", "tin", 144, ModItems.PLATE_CAST.get(), ModItems.TIN_PLATE.get());
+        casting(output, "tin_nugget", "tin", 16, ModItems.NUGGET_CAST.get(), ModItems.TIN_NUGGET.get());
+        casting(output, "tin_gear", "tin", 576, ModItems.GEAR_CAST.get(), ModItems.TIN_GEAR.get());
+
+        casting(output, "lead_ingot", "lead", 144, ModItems.INGOT_CAST.get(), ModItems.LEAD_INGOT.get());
+        casting(output, "lead_plate", "lead", 144, ModItems.PLATE_CAST.get(), ModItems.LEAD_PLATE.get());
+        casting(output, "lead_nugget", "lead", 16, ModItems.NUGGET_CAST.get(), ModItems.LEAD_NUGGET.get());
+        casting(output, "lead_gear", "lead", 576, ModItems.GEAR_CAST.get(), ModItems.LEAD_GEAR.get());
+
+        casting(output, "cast_iron_ingot", "cast_iron", 144, ModItems.INGOT_CAST.get(), ModItems.CAST_IRON_INGOT.get());
+        casting(output, "cast_iron_plate", "cast_iron", 144, ModItems.PLATE_CAST.get(), ModItems.CAST_IRON_PLATE.get());
+        casting(output, "cast_iron_nugget", "cast_iron", 16, ModItems.NUGGET_CAST.get(), ModItems.CAST_IRON_NUGGET.get());
+        casting(output, "cast_iron_gear", "cast_iron", 576, ModItems.GEAR_CAST.get(), ModItems.CAST_IRON_GEAR.get());
+
+        casting(output, "bronze_ingot", "bronze", 144, ModItems.INGOT_CAST.get(), ModItems.BRONZE_INGOT.get());
+        casting(output, "bronze_plate", "bronze", 144, ModItems.PLATE_CAST.get(), ModItems.BRONZE_PLATE.get());
+        casting(output, "bronze_nugget", "bronze", 16, ModItems.NUGGET_CAST.get(), ModItems.BRONZE_NUGGET.get());
+        casting(output, "bronze_gear", "bronze", 576, ModItems.GEAR_CAST.get(), ModItems.BRONZE_GEAR.get());
+
+        casting(output, "cinder_gold_ingot", "cinder_gold", 144, ModItems.INGOT_CAST.get(), ModItems.CINDER_GOLD_INGOT.get());
+        casting(output, "cinder_gold_plate", "cinder_gold", 144, ModItems.PLATE_CAST.get(), ModItems.CINDER_GOLD_PLATE.get());
+        casting(output, "cinder_gold_nugget", "cinder_gold", 16, ModItems.NUGGET_CAST.get(), ModItems.CINDER_GOLD_NUGGET.get());
+        casting(output, "cinder_gold_gear", "cinder_gold", 576, ModItems.GEAR_CAST.get(), ModItems.CINDER_GOLD_GEAR.get());
+
+        // Compat metals: ingot only, resolved from the common ingot tag.
+        for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium")) {
+            var guardTag = itemTag("ingots/" + metal);
+            var recipe = new CastingRecipe(fluidTag("molten_" + metal), 144,
+                    Ingredient.of(ModItems.INGOT_CAST.get()), ItemStack.EMPTY,
+                    Optional.of(guardTag), 80);
+            var guard = new NotCondition(new TagEmptyCondition(
+                    ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal)));
+            ((IRecipeOutputExtension) output).accept(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting/" + metal + "_ingot"),
+                    recipe, null, guard);
+        }
+    }
+
+    private static void casting(RecipeOutput output, String name, String metal, int amount,
+            ItemLike cast, ItemLike result) {
+        var recipe = new CastingRecipe(fluidTag("molten_" + metal), amount,
+                Ingredient.of(cast), new ItemStack(result), 80);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting/" + name), recipe, null);
     }
 }

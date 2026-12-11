@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/nickel"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:dusts/nickel"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_nickel"
+  }
+}

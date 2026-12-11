@@ -1,5 +1,6 @@
 package com.kuronami.molta.data;
 
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -26,5 +27,9 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(cTag("steam")).add(ModFluids.STEAM.get());
         this.tag(cTag("gaseous")).add(ModFluids.STEAM.get());
+        for (String metal : ModBlocks.METALS) {
+            this.tag(cTag("molten_" + metal)).add(ModFluids.sourceFor(metal).get(),
+                    ModFluids.flowingFor(metal).get());
+        }
     }
 }

@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "molta:bronze_gear"
+  },
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_bronze"
+  }
+}

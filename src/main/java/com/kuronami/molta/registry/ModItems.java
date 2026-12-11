@@ -13,6 +13,22 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Molta.MODID);
 
+    public static final java.util.Map<String, DeferredItem<net.minecraft.world.item.BucketItem>> MOLTEN_BUCKETS =
+            new java.util.LinkedHashMap<>();
+
+    static {
+        for (String metal : ModBlocks.METALS) {
+            MOLTEN_BUCKETS.put(metal, ITEMS.registerItem("molten_" + metal + "_bucket",
+                    props -> new net.minecraft.world.item.BucketItem(ModFluids.sourceFor(metal).get(),
+                            props.craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)),
+                    new Item.Properties()));
+        }
+    }
+
+    public static DeferredItem<net.minecraft.world.item.BucketItem> moltenBucket(String metal) {
+        return MOLTEN_BUCKETS.get(metal);
+    }
+
     public static final DeferredItem<BlockItem> TIN_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TIN_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_TIN_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_TIN_ORE);
     public static final DeferredItem<BlockItem> LEAD_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.LEAD_ORE);
@@ -23,6 +39,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TIN_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TIN_BLOCK);
     public static final DeferredItem<BlockItem> LEAD_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.LEAD_BLOCK);
     public static final DeferredItem<BlockItem> CAST_IRON_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_CASING);
+    public static final DeferredItem<BlockItem> BRONZE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.BRONZE_BLOCK);
+    public static final DeferredItem<BlockItem> BRONZE_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.BRONZE_CASING);
+    public static final DeferredItem<BlockItem> CINDER_GOLD_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.CINDER_GOLD_BLOCK);
     public static final DeferredItem<BlockItem> RIVETED_CAST_IRON_PLATE = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE);
     public static final DeferredItem<BlockItem> RIVETED_CAST_IRON_PLATE_STAIRS = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS);
     public static final DeferredItem<BlockItem> RIVETED_CAST_IRON_PLATE_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB);
@@ -55,6 +74,15 @@ public final class ModItems {
             new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> HEAVY_BLAST_DOOR = ITEMS.registerItem("heavy_blast_door",
             props -> new GeoMachineBlockItem(ModBlocks.HEAVY_BLAST_DOOR.get(), "heavy_blast_door", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> CRUCIBLE_MELTER = ITEMS.registerItem("crucible_melter",
+            props -> new GeoMachineBlockItem(ModBlocks.CRUCIBLE_MELTER.get(), "crucible_melter", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> ALLOY_MIXER = ITEMS.registerItem("alloy_mixer",
+            props -> new GeoMachineBlockItem(ModBlocks.ALLOY_MIXER.get(), "alloy_mixer", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> CASTING_STAMPER = ITEMS.registerItem("casting_stamper",
+            props -> new GeoMachineBlockItem(ModBlocks.CASTING_STAMPER.get(), "casting_stamper", props),
             new Item.Properties());
 
     public static final DeferredItem<Item> STEAM_SAVER_VALVE = ITEMS.registerItem("steam_saver_valve",
@@ -107,6 +135,24 @@ public final class ModItems {
     public static final DeferredItem<Item> GOLD_PLATE = plain("gold_plate");
 
     public static final DeferredItem<Item> CAST_IRON_GEAR = plain("cast_iron_gear");
+
+    public static final DeferredItem<Item> BRONZE_INGOT = plain("bronze_ingot");
+    public static final DeferredItem<Item> BRONZE_NUGGET = plain("bronze_nugget");
+    public static final DeferredItem<Item> BRONZE_DUST = plain("bronze_dust");
+    public static final DeferredItem<Item> BRONZE_PLATE = plain("bronze_plate");
+    public static final DeferredItem<Item> BRONZE_GEAR = plain("bronze_gear");
+
+    public static final DeferredItem<Item> CINDER_GOLD_INGOT = plain("cinder_gold_ingot");
+    public static final DeferredItem<Item> CINDER_GOLD_NUGGET = plain("cinder_gold_nugget");
+    public static final DeferredItem<Item> CINDER_GOLD_DUST = plain("cinder_gold_dust");
+    public static final DeferredItem<Item> CINDER_GOLD_PLATE = plain("cinder_gold_plate");
+    public static final DeferredItem<Item> CINDER_GOLD_GEAR = plain("cinder_gold_gear");
+
+    public static final DeferredItem<Item> INGOT_CAST = stacksOne("ingot_cast");
+    public static final DeferredItem<Item> PLATE_CAST = stacksOne("plate_cast");
+    public static final DeferredItem<Item> GEAR_CAST = stacksOne("gear_cast");
+    public static final DeferredItem<Item> ROD_CAST = stacksOne("rod_cast");
+    public static final DeferredItem<Item> NUGGET_CAST = stacksOne("nugget_cast");
     public static final DeferredItem<Item> TIN_GEAR = plain("tin_gear");
     public static final DeferredItem<Item> LEAD_GEAR = plain("lead_gear");
     public static final DeferredItem<Item> IRON_GEAR = plain("iron_gear");
@@ -117,6 +163,10 @@ public final class ModItems {
 
     private static DeferredItem<Item> plain(String name) {
         return ITEMS.registerItem(name, Item::new, new Item.Properties());
+    }
+
+    private static DeferredItem<Item> stacksOne(String name) {
+        return ITEMS.registerItem(name, Item::new, new Item.Properties().stacksTo(1));
     }
 
     public static void register(IEventBus modEventBus) {

@@ -1,7 +1,10 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.recipe.AlloyingRecipe;
+import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
 import net.minecraft.core.registries.Registries;
@@ -19,6 +22,12 @@ public final class ModRecipeSerializers {
             RECIPE_SERIALIZERS.register("steam_smelting", SteamSmeltingRecipe.Serializer::new);
     public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RollingRecipe>> ROLLING =
             RECIPE_SERIALIZERS.register("rolling", RollingRecipe.Serializer::new);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MeltingRecipe>> MELTING =
+            RECIPE_SERIALIZERS.register("melting", MeltingRecipe.Serializer::new);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AlloyingRecipe>> ALLOYING =
+            RECIPE_SERIALIZERS.register("alloying", AlloyingRecipe.Serializer::new);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CastingRecipe>> CASTING =
+            RECIPE_SERIALIZERS.register("casting", CastingRecipe.Serializer::new);
 
     private ModRecipeSerializers() {
     }

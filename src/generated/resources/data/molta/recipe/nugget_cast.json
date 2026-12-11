@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "molta:cast_iron_nugget"
+    }
+  },
+  "pattern": [
+    "N N",
+    " N ",
+    "N N"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:nugget_cast"
+  }
+}

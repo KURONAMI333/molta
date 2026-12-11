@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:cast_iron_casing"
+    },
+    "F": {
+      "item": "molta:cast_iron_grate"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    "###",
+    "GFG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:crucible_melter"
+  }
+}

@@ -35,6 +35,25 @@
     "molta:steam_furnace",
     "molta:steam_roller",
     "molta:heavy_blast_door",
-    "molta:blast_door_part"
+    "molta:blast_door_part",
+    "molta:bronze_block",
+    "molta:bronze_casing",
+    "molta:cinder_gold_block",
+    "molta:crucible_melter",
+    "molta:alloy_mixer",
+    "molta:casting_stamper",
+    "molta:molten_iron_block",
+    "molta:molten_copper_block",
+    "molta:molten_gold_block",
+    "molta:molten_tin_block",
+    "molta:molten_lead_block",
+    "molta:molten_cast_iron_block",
+    "molta:molten_bronze_block",
+    "molta:molten_cinder_gold_block",
+    "molta:molten_zinc_block",
+    "molta:molten_silver_block",
+    "molta:molten_nickel_block",
+    "molta:molten_aluminum_block",
+    "molta:molten_osmium_block"
   ]
 }

@@ -38,11 +38,15 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(cTag("ingots/cast_iron")).add(ModItems.CAST_IRON_INGOT.get());
         this.tag(cTag("ingots/tin")).add(ModItems.TIN_INGOT.get());
         this.tag(cTag("ingots/lead")).add(ModItems.LEAD_INGOT.get());
+        this.tag(cTag("ingots/bronze")).add(ModItems.BRONZE_INGOT.get());
+        this.tag(cTag("ingots/cinder_gold")).add(ModItems.CINDER_GOLD_INGOT.get());
 
         this.tag(cTag("nuggets/cast_iron")).add(ModItems.CAST_IRON_NUGGET.get());
         this.tag(cTag("nuggets/tin")).add(ModItems.TIN_NUGGET.get());
         this.tag(cTag("nuggets/lead")).add(ModItems.LEAD_NUGGET.get());
         this.tag(cTag("nuggets/copper")).add(ModItems.COPPER_NUGGET.get());
+        this.tag(cTag("nuggets/bronze")).add(ModItems.BRONZE_NUGGET.get());
+        this.tag(cTag("nuggets/cinder_gold")).add(ModItems.CINDER_GOLD_NUGGET.get());
 
         this.tag(cTag("dusts/cast_iron")).add(ModItems.CAST_IRON_DUST.get());
         this.tag(cTag("dusts/tin")).add(ModItems.TIN_DUST.get());
@@ -51,6 +55,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(cTag("dusts/copper")).add(ModItems.COPPER_DUST.get());
         this.tag(cTag("dusts/gold")).add(ModItems.GOLD_DUST.get());
         this.tag(cTag("dusts/coal")).add(ModItems.COAL_DUST.get());
+        this.tag(cTag("dusts/bronze")).add(ModItems.BRONZE_DUST.get());
+        this.tag(cTag("dusts/cinder_gold")).add(ModItems.CINDER_GOLD_DUST.get());
 
         this.tag(cTag("plates/cast_iron")).add(ModItems.CAST_IRON_PLATE.get());
         this.tag(cTag("plates/tin")).add(ModItems.TIN_PLATE.get());
@@ -58,19 +64,24 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(cTag("plates/iron")).add(ModItems.IRON_PLATE.get());
         this.tag(cTag("plates/copper")).add(ModItems.COPPER_PLATE.get());
         this.tag(cTag("plates/gold")).add(ModItems.GOLD_PLATE.get());
+        this.tag(cTag("plates/bronze")).add(ModItems.BRONZE_PLATE.get());
+        this.tag(cTag("plates/cinder_gold")).add(ModItems.CINDER_GOLD_PLATE.get());
 
         this.tag(cTag("gears/cast_iron")).add(ModItems.CAST_IRON_GEAR.get());
         this.tag(cTag("gears/tin")).add(ModItems.TIN_GEAR.get());
         this.tag(cTag("gears/lead")).add(ModItems.LEAD_GEAR.get());
         this.tag(cTag("gears/iron")).add(ModItems.IRON_GEAR.get());
         this.tag(cTag("gears/copper")).add(ModItems.COPPER_GEAR.get());
+        this.tag(cTag("gears/bronze")).add(ModItems.BRONZE_GEAR.get());
+        this.tag(cTag("gears/cinder_gold")).add(ModItems.CINDER_GOLD_GEAR.get());
 
         this.tag(cTag("tools/wrench")).add(ModItems.SMITHING_HAMMER.get());
         this.tag(cTag("buckets/steam")).add(ModItems.STEAM_BUCKET.get());
 
         var hammerIngots = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "hammer_plate_ingots"));
-        this.tag(hammerIngots).add(ModItems.CAST_IRON_INGOT.get(), ModItems.TIN_INGOT.get(), ModItems.LEAD_INGOT.get());
+        this.tag(hammerIngots).add(ModItems.CAST_IRON_INGOT.get(), ModItems.TIN_INGOT.get(), ModItems.LEAD_INGOT.get(),
+                ModItems.BRONZE_INGOT.get(), ModItems.CINDER_GOLD_INGOT.get());
         this.tag(hammerIngots).add(Items.IRON_INGOT, Items.COPPER_INGOT, Items.GOLD_INGOT);
 
         this.tag(ModItems.MACHINE_UPGRADE_MODULES).add(ModItems.STEAM_SAVER_VALVE.get(),
@@ -87,6 +98,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         copy(cBlockTag("storage_blocks/cast_iron"), cTag("storage_blocks/cast_iron"));
         copy(cBlockTag("storage_blocks/tin"), cTag("storage_blocks/tin"));
         copy(cBlockTag("storage_blocks/lead"), cTag("storage_blocks/lead"));
+        copy(cBlockTag("storage_blocks/bronze"), cTag("storage_blocks/bronze"));
+        copy(cBlockTag("storage_blocks/cinder_gold"), cTag("storage_blocks/cinder_gold"));
 
         this.tag(ItemTags.STAIRS).add(ModItems.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         this.tag(ItemTags.STAIRS).add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());

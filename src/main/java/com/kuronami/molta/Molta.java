@@ -42,8 +42,8 @@ public final class Molta {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Molta(IEventBus modEventBus, ModContainer modContainer) {
-        ModBlocks.register(modEventBus);
         ModFluids.register(modEventBus);
+        ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);
         ModSounds.register(modEventBus);

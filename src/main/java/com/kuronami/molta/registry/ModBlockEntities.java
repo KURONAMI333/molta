@@ -1,7 +1,10 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
+import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperBellowsBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
@@ -63,6 +66,15 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GaugeDialBlockEntity>> GAUGE_DIAL =
             BLOCK_ENTITY_TYPES.register("gauge_dial", () -> BlockEntityType.Builder
                     .of(GaugeDialBlockEntity::new, ModBlocks.GAUGE_DIAL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrucibleMelterBlockEntity>> CRUCIBLE_MELTER =
+            BLOCK_ENTITY_TYPES.register("crucible_melter", () -> BlockEntityType.Builder
+                    .of(CrucibleMelterBlockEntity::new, ModBlocks.CRUCIBLE_MELTER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlloyMixerBlockEntity>> ALLOY_MIXER =
+            BLOCK_ENTITY_TYPES.register("alloy_mixer", () -> BlockEntityType.Builder
+                    .of(AlloyMixerBlockEntity::new, ModBlocks.ALLOY_MIXER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastingStamperBlockEntity>> CASTING_STAMPER =
+            BLOCK_ENTITY_TYPES.register("casting_stamper", () -> BlockEntityType.Builder
+                    .of(CastingStamperBlockEntity::new, ModBlocks.CASTING_STAMPER.get()).build(null));
 
     private ModBlockEntities() {
     }

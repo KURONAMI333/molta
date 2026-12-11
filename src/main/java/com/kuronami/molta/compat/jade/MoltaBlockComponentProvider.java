@@ -36,6 +36,34 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+        } else if ("melter".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+            tooltip.add(Component.translatable("tooltip.molta.molten_output",
+                    data.getInt("molten"), data.getInt("molten_capacity")));
+        } else if ("mixer".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+            tooltip.add(Component.translatable("tooltip.molta.input_a",
+                    data.getInt("input_a"), data.getInt("input_a_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.input_b",
+                    data.getInt("input_b"), data.getInt("input_b_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.molten_output",
+                    data.getInt("molten"), data.getInt("molten_capacity")));
+        } else if ("stamper".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+            tooltip.add(Component.translatable("tooltip.molta.molten",
+                    data.getInt("molten"), data.getInt("molten_capacity")));
         } else if ("tank".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.size",
                     data.getInt("width"), data.getInt("height")));

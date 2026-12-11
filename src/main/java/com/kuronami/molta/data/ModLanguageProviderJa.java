@@ -21,6 +21,21 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.blast_door_slide", "大扉の開閉音");
         add("message.molta.machine_placement_blocked", "置く場所が塞がっています");
         add("fluid.molta.steam", "蒸気");
+        add("subtitles.molta.molten_pour", "溶融金属の注湯音");
+        add("subtitles.molta.stamper_clang", "スタンパーの打刻音");
+        add("fluid.molta.molten_iron", "溶融鉄");
+        add("fluid.molta.molten_copper", "溶融銅");
+        add("fluid.molta.molten_gold", "溶融金");
+        add("fluid.molta.molten_tin", "溶融錫");
+        add("fluid.molta.molten_lead", "溶融鉛");
+        add("fluid.molta.molten_cast_iron", "溶融黒鉄");
+        add("fluid.molta.molten_bronze", "溶融青銅");
+        add("fluid.molta.molten_cinder_gold", "溶融赤金");
+        add("fluid.molta.molten_zinc", "溶融亜鉛");
+        add("fluid.molta.molten_silver", "溶融銀");
+        add("fluid.molta.molten_nickel", "溶融ニッケル");
+        add("fluid.molta.molten_aluminum", "溶融アルミニウム");
+        add("fluid.molta.molten_osmium", "溶融オスミウム");
 
         add(ModItems.SMITHING_HAMMER.get(), "鍛冶ハンマー");
         add(ModItems.RAW_TIN.get(), "錫の原石");
@@ -53,6 +68,34 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.STEAM_BUCKET.get(), "蒸気バケツ");
         add(ModItems.STEAM_SAVER_VALVE.get(), "省蒸気弁");
         add(ModItems.AUTO_EJECT_GEAR.get(), "自動搬出ギア");
+        add(ModItems.BRONZE_INGOT.get(), "青銅インゴット");
+        add(ModItems.BRONZE_NUGGET.get(), "青銅粒");
+        add(ModItems.BRONZE_DUST.get(), "青銅粉");
+        add(ModItems.BRONZE_PLATE.get(), "青銅板");
+        add(ModItems.BRONZE_GEAR.get(), "青銅歯車");
+        add(ModItems.CINDER_GOLD_INGOT.get(), "赤金インゴット");
+        add(ModItems.CINDER_GOLD_NUGGET.get(), "赤金粒");
+        add(ModItems.CINDER_GOLD_DUST.get(), "赤金粉");
+        add(ModItems.CINDER_GOLD_PLATE.get(), "赤金板");
+        add(ModItems.CINDER_GOLD_GEAR.get(), "赤金歯車");
+        add(ModItems.INGOT_CAST.get(), "インゴット鋳型");
+        add(ModItems.PLATE_CAST.get(), "板鋳型");
+        add(ModItems.GEAR_CAST.get(), "歯車鋳型");
+        add(ModItems.ROD_CAST.get(), "棒鋳型");
+        add(ModItems.NUGGET_CAST.get(), "粒鋳型");
+        add(ModItems.moltenBucket("iron").get(), "溶融鉄バケツ");
+        add(ModItems.moltenBucket("copper").get(), "溶融銅バケツ");
+        add(ModItems.moltenBucket("gold").get(), "溶融金バケツ");
+        add(ModItems.moltenBucket("tin").get(), "溶融錫バケツ");
+        add(ModItems.moltenBucket("lead").get(), "溶融鉛バケツ");
+        add(ModItems.moltenBucket("cast_iron").get(), "溶融黒鉄バケツ");
+        add(ModItems.moltenBucket("bronze").get(), "溶融青銅バケツ");
+        add(ModItems.moltenBucket("cinder_gold").get(), "溶融赤金バケツ");
+        add(ModItems.moltenBucket("zinc").get(), "溶融亜鉛バケツ");
+        add(ModItems.moltenBucket("silver").get(), "溶融銀バケツ");
+        add(ModItems.moltenBucket("nickel").get(), "溶融ニッケルバケツ");
+        add(ModItems.moltenBucket("aluminum").get(), "溶融アルミニウムバケツ");
+        add(ModItems.moltenBucket("osmium").get(), "溶融オスミウムバケツ");
 
         add(ModBlocks.TIN_ORE.get(), "錫鉱石");
         add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "深層錫鉱石");
@@ -64,6 +107,22 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.TIN_BLOCK.get(), "錫ブロック");
         add(ModBlocks.LEAD_BLOCK.get(), "鉛ブロック");
         add(ModBlocks.CAST_IRON_CASING.get(), "黒鉄筐体");
+        add(ModBlocks.BRONZE_BLOCK.get(), "青銅ブロック");
+        add(ModBlocks.BRONZE_CASING.get(), "青銅筐体");
+        add(ModBlocks.CINDER_GOLD_BLOCK.get(), "赤金ブロック");
+        add(ModBlocks.moltenBlock("iron").get(), "溶融鉄");
+        add(ModBlocks.moltenBlock("copper").get(), "溶融銅");
+        add(ModBlocks.moltenBlock("gold").get(), "溶融金");
+        add(ModBlocks.moltenBlock("tin").get(), "溶融錫");
+        add(ModBlocks.moltenBlock("lead").get(), "溶融鉛");
+        add(ModBlocks.moltenBlock("cast_iron").get(), "溶融黒鉄");
+        add(ModBlocks.moltenBlock("bronze").get(), "溶融青銅");
+        add(ModBlocks.moltenBlock("cinder_gold").get(), "溶融赤金");
+        add(ModBlocks.moltenBlock("zinc").get(), "溶融亜鉛");
+        add(ModBlocks.moltenBlock("silver").get(), "溶融銀");
+        add(ModBlocks.moltenBlock("nickel").get(), "溶融ニッケル");
+        add(ModBlocks.moltenBlock("aluminum").get(), "溶融アルミニウム");
+        add(ModBlocks.moltenBlock("osmium").get(), "溶融オスミウム");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), "リベット黒鉄板");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get(), "リベット黒鉄板の階段");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), "リベット黒鉄板のハーフブロック");
@@ -91,10 +150,16 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.BLAST_DOOR_PART.get(), "重装甲大扉");
         add(ModBlocks.COPPER_BELLOWS.get(), "銅ふいご");
         add(ModBlocks.GAUGE_DIAL.get(), "計器ダイヤル");
+        add(ModBlocks.CRUCIBLE_MELTER.get(), "溶融炉");
+        add(ModBlocks.ALLOY_MIXER.get(), "合金ミキサー");
+        add(ModBlocks.CASTING_STAMPER.get(), "鋳造スタンパー");
 
         add("jei.molta.crushing", "粉砕");
         add("jei.molta.steam_smelting", "蒸気精錬");
         add("jei.molta.rolling", "圧延");
+        add("jei.molta.melting", "溶解");
+        add("jei.molta.alloying", "合金");
+        add("jei.molta.casting", "鋳造");
 
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");
@@ -109,6 +174,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.closed", "閉");
         add("tooltip.molta.auto", "自動");
         add("tooltip.molta.manual", "手動");
+        add("tooltip.molta.molten", "溶融金属: %s / %s");
+        add("tooltip.molta.molten_output", "溶融金属: %s / %s");
+        add("tooltip.molta.input_a", "A: %s / %s");
+        add("tooltip.molta.input_b", "B: %s / %s");
 
         add("advancements.molta.root.title", "Molta");
         add("advancements.molta.root.description", "黒鉄と蒸気");

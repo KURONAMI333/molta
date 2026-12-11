@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/aluminum"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:dusts/aluminum"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_aluminum"
+  }
+}

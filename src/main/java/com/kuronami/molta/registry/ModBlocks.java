@@ -1,7 +1,10 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.block.AlloyMixerBlock;
 import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
+import com.kuronami.molta.registry.block.CastingStamperBlock;
+import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
@@ -23,6 +26,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -35,6 +39,25 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Molta.MODID);
+
+    public static final java.util.List<String> METALS = java.util.List.of(
+            "iron", "copper", "gold", "tin", "lead", "cast_iron", "bronze", "cinder_gold",
+            "zinc", "silver", "nickel", "aluminum", "osmium");
+    public static final java.util.Map<String, DeferredBlock<LiquidBlock>> MOLTEN_BLOCKS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (String metal : METALS) {
+            MOLTEN_BLOCKS.put(metal, BLOCKS.registerBlock("molten_" + metal + "_block",
+                    props -> new LiquidBlock(ModFluids.sourceFor(metal).get(), props),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.LAVA)
+                            .noLootTable()
+                            .lightLevel(state -> 12)));
+        }
+    }
+
+    public static DeferredBlock<LiquidBlock> moltenBlock(String metal) {
+        return MOLTEN_BLOCKS.get(metal);
+    }
 
     public static final DeferredBlock<Block> TIN_ORE = BLOCKS.registerBlock("tin_ore",
             p -> new DropExperienceBlock(UniformInt.of(0, 1), p),
@@ -67,6 +90,10 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> LEAD_BLOCK = registerMetalBlock("lead_block", Blocks.IRON_BLOCK);
 
     public static final DeferredBlock<Block> CAST_IRON_CASING = registerMetalBlock("cast_iron_casing", Blocks.IRON_BLOCK);
+
+    public static final DeferredBlock<Block> BRONZE_BLOCK = registerStorageBlock("bronze_block");
+    public static final DeferredBlock<Block> BRONZE_CASING = registerStorageBlock("bronze_casing");
+    public static final DeferredBlock<Block> CINDER_GOLD_BLOCK = registerStorageBlock("cinder_gold_block");
 
     public static final DeferredBlock<Block> RIVETED_CAST_IRON_PLATE =
             registerMetalBlock("riveted_cast_iron_plate", Blocks.IRON_BLOCK);
@@ -163,6 +190,18 @@ public final class ModBlocks {
             "steam_roller", SteamRollerBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
+    public static final DeferredBlock<CrucibleMelterBlock> CRUCIBLE_MELTER = BLOCKS.registerBlock(
+            "crucible_melter", CrucibleMelterBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<AlloyMixerBlock> ALLOY_MIXER = BLOCKS.registerBlock(
+            "alloy_mixer", AlloyMixerBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<CastingStamperBlock> CASTING_STAMPER = BLOCKS.registerBlock(
+            "casting_stamper", CastingStamperBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
     public static final DeferredBlock<HeavyBlastDoorBlock> HEAVY_BLAST_DOOR = BLOCKS.registerBlock(
             "heavy_blast_door", HeavyBlastDoorBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
@@ -201,6 +240,11 @@ public final class ModBlocks {
 
     private static DeferredBlock<Block> registerMetalBlock(String name, Block base) {
         return BLOCKS.registerBlock(name, Block::new, metalProps(base));
+    }
+
+    private static DeferredBlock<Block> registerStorageBlock(String name) {
+        return BLOCKS.registerBlock(name, Block::new,
+                metalProps(Blocks.IRON_BLOCK).requiresCorrectToolForDrops());
     }
 
     public static void register(IEventBus modEventBus) {

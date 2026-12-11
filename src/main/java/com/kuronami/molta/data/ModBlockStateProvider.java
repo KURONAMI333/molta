@@ -2,6 +2,7 @@ package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
@@ -46,6 +47,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.TIN_BLOCK.get());
         simpleBlock(ModBlocks.LEAD_BLOCK.get());
         simpleBlock(ModBlocks.CAST_IRON_CASING.get());
+        simpleBlock(ModBlocks.BRONZE_BLOCK.get());
+        simpleBlock(ModBlocks.BRONZE_CASING.get());
+        simpleBlock(ModBlocks.CINDER_GOLD_BLOCK.get());
+        for (String metal : ModBlocks.METALS) {
+            var fluidModel = models().getBuilder("molten_" + metal + "_block")
+                    .texture("particle", modBlockTex("molten_metal_still"));
+            simpleBlock(ModBlocks.moltenBlock(metal).get(), fluidModel);
+        }
         simpleBlock(ModBlocks.RIVETED_CAST_IRON_PLATE.get());
 
         var grateModel = models().cubeAll("cast_iron_grate", modBlockTex("cast_iron_grate")).renderType("cutout");
@@ -140,6 +149,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.BLAST_DOOR_PART.get(), emptyMachineModel("blast_door_part"));
         simpleBlock(ModBlocks.COPPER_BELLOWS.get(), emptyMachineModel("copper_bellows"));
         simpleBlock(ModBlocks.GAUGE_DIAL.get(), emptyMachineModel("gauge_dial"));
+        simpleBlock(ModBlocks.CRUCIBLE_MELTER.get(), emptyMachineModel("crucible_melter"));
+        simpleBlock(ModBlocks.ALLOY_MIXER.get(), emptyMachineModel("alloy_mixer"));
+        simpleBlock(ModBlocks.CASTING_STAMPER.get(), emptyMachineModel("casting_stamper"));
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",
                 modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"));

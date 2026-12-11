@@ -30,6 +30,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR_SLIDE =
             SOUND_EVENTS.register("blast_door_slide", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "blast_door_slide")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLTEN_POUR =
+            SOUND_EVENTS.register("molten_pour", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "molten_pour")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAMPER_CLANG =
+            SOUND_EVENTS.register("stamper_clang", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "stamper_clang")));
 
     private ModSounds() {
     }

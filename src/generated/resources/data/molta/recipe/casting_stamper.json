@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:cast_iron_casing"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    "###",
+    "GPG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:casting_stamper"
+  }
+}

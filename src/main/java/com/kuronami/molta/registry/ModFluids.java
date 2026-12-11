@@ -2,16 +2,14 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/**
- * The {@code molta:steam} fluid. It exists only inside handlers and buckets:
- * no liquid block is registered, so it can never be placed in the world.
- */
 public final class ModFluids {
     public static final DeferredRegister<FluidType> FLUID_TYPES =
             DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES, Molta.MODID);
@@ -31,11 +29,109 @@ public final class ModFluids {
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> STEAM_FLOWING =
             FLUIDS.register("steam_flowing", () -> new BaseFlowingFluid.Flowing(steamProperties()));
 
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_IRON_TYPE = registerMetalType("iron", 1400);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_COPPER_TYPE = registerMetalType("copper", 1200);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_GOLD_TYPE = registerMetalType("gold", 1250);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_TIN_TYPE = registerMetalType("tin", 1200);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_LEAD_TYPE = registerMetalType("lead", 1200);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_CAST_IRON_TYPE = registerMetalType("cast_iron", 1450);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_BRONZE_TYPE = registerMetalType("bronze", 1350);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_CINDER_GOLD_TYPE = registerMetalType("cinder_gold", 1350);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_ZINC_TYPE = registerMetalType("zinc", 1200);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_SILVER_TYPE = registerMetalType("silver", 1250);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_NICKEL_TYPE = registerMetalType("nickel", 1450);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_ALUMINUM_TYPE = registerMetalType("aluminum", 1300);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_OSMIUM_TYPE = registerMetalType("osmium", 1500);
+
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_IRON = FLUIDS.register("molten_iron", () -> new BaseFlowingFluid.Source(moltenProperties("iron", MOLTEN_IRON_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_IRON_FLOWING = FLUIDS.register("molten_iron_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("iron", MOLTEN_IRON_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_COPPER = FLUIDS.register("molten_copper", () -> new BaseFlowingFluid.Source(moltenProperties("copper", MOLTEN_COPPER_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_COPPER_FLOWING = FLUIDS.register("molten_copper_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("copper", MOLTEN_COPPER_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_GOLD = FLUIDS.register("molten_gold", () -> new BaseFlowingFluid.Source(moltenProperties("gold", MOLTEN_GOLD_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_GOLD_FLOWING = FLUIDS.register("molten_gold_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("gold", MOLTEN_GOLD_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_TIN = FLUIDS.register("molten_tin", () -> new BaseFlowingFluid.Source(moltenProperties("tin", MOLTEN_TIN_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_TIN_FLOWING = FLUIDS.register("molten_tin_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("tin", MOLTEN_TIN_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_LEAD = FLUIDS.register("molten_lead", () -> new BaseFlowingFluid.Source(moltenProperties("lead", MOLTEN_LEAD_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_LEAD_FLOWING = FLUIDS.register("molten_lead_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("lead", MOLTEN_LEAD_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_CAST_IRON = FLUIDS.register("molten_cast_iron", () -> new BaseFlowingFluid.Source(moltenProperties("cast_iron", MOLTEN_CAST_IRON_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_CAST_IRON_FLOWING = FLUIDS.register("molten_cast_iron_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("cast_iron", MOLTEN_CAST_IRON_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_BRONZE = FLUIDS.register("molten_bronze", () -> new BaseFlowingFluid.Source(moltenProperties("bronze", MOLTEN_BRONZE_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_BRONZE_FLOWING = FLUIDS.register("molten_bronze_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("bronze", MOLTEN_BRONZE_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_CINDER_GOLD = FLUIDS.register("molten_cinder_gold", () -> new BaseFlowingFluid.Source(moltenProperties("cinder_gold", MOLTEN_CINDER_GOLD_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_CINDER_GOLD_FLOWING = FLUIDS.register("molten_cinder_gold_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("cinder_gold", MOLTEN_CINDER_GOLD_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_ZINC = FLUIDS.register("molten_zinc", () -> new BaseFlowingFluid.Source(moltenProperties("zinc", MOLTEN_ZINC_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_ZINC_FLOWING = FLUIDS.register("molten_zinc_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("zinc", MOLTEN_ZINC_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_SILVER = FLUIDS.register("molten_silver", () -> new BaseFlowingFluid.Source(moltenProperties("silver", MOLTEN_SILVER_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_SILVER_FLOWING = FLUIDS.register("molten_silver_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("silver", MOLTEN_SILVER_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_NICKEL = FLUIDS.register("molten_nickel", () -> new BaseFlowingFluid.Source(moltenProperties("nickel", MOLTEN_NICKEL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_NICKEL_FLOWING = FLUIDS.register("molten_nickel_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("nickel", MOLTEN_NICKEL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_ALUMINUM = FLUIDS.register("molten_aluminum", () -> new BaseFlowingFluid.Source(moltenProperties("aluminum", MOLTEN_ALUMINUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_ALUMINUM_FLOWING = FLUIDS.register("molten_aluminum_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("aluminum", MOLTEN_ALUMINUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_OSMIUM = FLUIDS.register("molten_osmium", () -> new BaseFlowingFluid.Source(moltenProperties("osmium", MOLTEN_OSMIUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_OSMIUM_FLOWING = FLUIDS.register("molten_osmium_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("osmium", MOLTEN_OSMIUM_TYPE)));
+
     private ModFluids() {
     }
 
+    private static DeferredHolder<FluidType, FluidType> registerMetalType(String metal, int temperature) {
+        return FLUID_TYPES.register("molten_" + metal,
+                () -> new FluidType(FluidType.Properties.create()
+                        .descriptionId("fluid." + Molta.MODID + ".molten_" + metal)
+                        .density(3000)
+                        .viscosity(4000)
+                        .temperature(temperature)
+                        .lightLevel(12)
+                        .canConvertToSource(false)
+                        .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                        .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
+    }
+
+    private static BaseFlowingFluid.Properties moltenProperties(String metal,
+            DeferredHolder<FluidType, FluidType> type) {
+        return new BaseFlowingFluid.Properties(type, sourceFor(metal), flowingFor(metal))
+                .block(() -> ModBlocks.moltenBlock(metal).get())
+                .bucket(() -> ModItems.moltenBucket(metal).get());
+    }
+
+    public static DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> sourceFor(String metal) {
+        return switch (metal) {
+            case "iron" -> MOLTEN_IRON;
+            case "copper" -> MOLTEN_COPPER;
+            case "gold" -> MOLTEN_GOLD;
+            case "tin" -> MOLTEN_TIN;
+            case "lead" -> MOLTEN_LEAD;
+            case "cast_iron" -> MOLTEN_CAST_IRON;
+            case "bronze" -> MOLTEN_BRONZE;
+            case "cinder_gold" -> MOLTEN_CINDER_GOLD;
+            case "zinc" -> MOLTEN_ZINC;
+            case "silver" -> MOLTEN_SILVER;
+            case "nickel" -> MOLTEN_NICKEL;
+            case "aluminum" -> MOLTEN_ALUMINUM;
+            case "osmium" -> MOLTEN_OSMIUM;
+            default -> throw new IllegalArgumentException(metal);
+        };
+    }
+
+    public static DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> flowingFor(String metal) {
+        return switch (metal) {
+            case "iron" -> MOLTEN_IRON_FLOWING;
+            case "copper" -> MOLTEN_COPPER_FLOWING;
+            case "gold" -> MOLTEN_GOLD_FLOWING;
+            case "tin" -> MOLTEN_TIN_FLOWING;
+            case "lead" -> MOLTEN_LEAD_FLOWING;
+            case "cast_iron" -> MOLTEN_CAST_IRON_FLOWING;
+            case "bronze" -> MOLTEN_BRONZE_FLOWING;
+            case "cinder_gold" -> MOLTEN_CINDER_GOLD_FLOWING;
+            case "zinc" -> MOLTEN_ZINC_FLOWING;
+            case "silver" -> MOLTEN_SILVER_FLOWING;
+            case "nickel" -> MOLTEN_NICKEL_FLOWING;
+            case "aluminum" -> MOLTEN_ALUMINUM_FLOWING;
+            case "osmium" -> MOLTEN_OSMIUM_FLOWING;
+            default -> throw new IllegalArgumentException(metal);
+        };
+    }
+
     private static BaseFlowingFluid.Properties steamProperties() {
-        // No block(...) on purpose: steam is never placed as a world fluid block.
         return new BaseFlowingFluid.Properties(STEAM_TYPE, STEAM, STEAM_FLOWING)
                 .bucket(() -> ModItems.STEAM_BUCKET.get());
     }

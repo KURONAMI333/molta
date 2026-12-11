@@ -11,6 +11,9 @@
     "molta:gauge_dial",
     "molta:steam_crusher",
     "molta:steam_furnace",
-    "molta:steam_roller"
+    "molta:steam_roller",
+    "molta:crucible_melter",
+    "molta:alloy_mixer",
+    "molta:casting_stamper"
   ]
 }

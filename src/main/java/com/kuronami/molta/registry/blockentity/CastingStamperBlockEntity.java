@@ -1,0 +1,306 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.recipe.CastingRecipe;
+import com.kuronami.molta.recipe.CastingRecipeInput;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.block.CastingStamperBlock;
+import com.kuronami.molta.registry.menu.CastingStamperMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+
+/**
+ * Casting stamper: consumes molten fluid (never the cast) to stamp one
+ * result item into the output slot at 16 mB/t steam. The molten tank is
+ * fill-only from outside.
+ */
+public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
+    public static final int BASE_STEAM_PER_TICK = 16;
+    public static final int BASE_TICKS = 80;
+    public static final int TANK_CAPACITY_MB = 4000;
+
+    private static final int[] OUTPUT_SLOTS = {1};
+    private static final int[] MODULE_SLOTS = {2, 3, 4};
+
+    private final MachineAnimation<CastingStamperBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+
+    private final FluidTank moltenTank = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
+    private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
+
+    private int progress;
+    private int effectiveTicks = BASE_TICKS;
+    @Nullable
+    private CastingRecipe currentRecipe;
+    @Nullable
+    private ItemStack currentResult;
+
+    public CastingStamperBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.CASTING_STAMPER.get(), pos, state, 5);
+    }
+
+    @Override
+    protected boolean isInventoryItemValid(int slot, ItemStack stack) {
+        if (slot >= 2) {
+            return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
+        }
+        return true;
+    }
+
+    @Override
+    protected boolean isInputSlot(int slot) {
+        return slot == 0;
+    }
+
+    @Override
+    protected boolean isOutputSlot(int slot) {
+        return slot == 1;
+    }
+
+    @Override
+    protected int[] outputSlots() {
+        return OUTPUT_SLOTS;
+    }
+
+    @Override
+    protected int[] moduleSlots() {
+        return MODULE_SLOTS;
+    }
+
+    @Override
+    protected MachineFootprint footprint() {
+        return CastingStamperBlock.FOOTPRINT;
+    }
+
+    @Override
+    protected Direction machineFacing() {
+        return getBlockState().getValue(CastingStamperBlock.FACING);
+    }
+
+    public int getProgress() {
+        return progress;
+    }
+
+    public int getEffectiveTicks() {
+        return effectiveTicks;
+    }
+
+    public FluidTank getMoltenTank() {
+        return moltenTank;
+    }
+
+    public int getMoltenAmount() {
+        return moltenTank.getFluidAmount();
+    }
+
+    @Override
+    protected int progressValue() {
+        return progress;
+    }
+
+    @Override
+    protected int effectiveTicksValue() {
+        return effectiveTicks;
+    }
+
+    @Override
+    public IFluidHandler externalFluidHandler() {
+        return combinedFluidHandler;
+    }
+
+    @Override
+    protected void processTick() {
+        if (level == null) {
+            setActive(false);
+            return;
+        }
+        ItemStack castStack = inventory.getStackInSlot(0);
+        FluidStack molten = moltenTank.getFluidInTank(0);
+        if (castStack.isEmpty() || molten.isEmpty()) {
+            currentRecipe = null;
+            currentResult = null;
+            progress = 0;
+            effectiveTicks = BASE_TICKS;
+            setActive(false);
+            return;
+        }
+        CastingRecipeInput recipeInput = new CastingRecipeInput(molten.copy(), castStack);
+        CastingRecipe found = null;
+        ItemStack foundResult = ItemStack.EMPTY;
+        for (RecipeHolder<CastingRecipe> holder : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CASTING.get())) {
+            CastingRecipe candidate = holder.value();
+            if (candidate.matches(recipeInput, level)) {
+                ItemStack resolved = candidate.resolveResult(level);
+                if (!resolved.isEmpty()) {
+                    found = candidate;
+                    foundResult = resolved;
+                    break;
+                }
+            }
+        }
+        if (found == null) {
+            currentRecipe = null;
+            currentResult = null;
+            progress = 0;
+            effectiveTicks = BASE_TICKS;
+            setActive(false);
+            return;
+        }
+        currentRecipe = found;
+        currentResult = foundResult;
+        effectiveTicks = effectiveTicksFor(found.getTicks());
+        if (!canFitInOutputs(foundResult)) {
+            setActive(false);
+            return;
+        }
+        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
+            setActive(false);
+            return;
+        }
+        progress++;
+        setActive(true);
+        if (progress >= effectiveTicks) {
+            ItemStack remainder = insertIntoOutputs(foundResult);
+            if (!remainder.isEmpty()) {
+                progress = effectiveTicks;
+                setActive(false);
+                return;
+            }
+            moltenTank.drain(new FluidStack(molten.getFluid(), found.getAmount()), IFluidHandler.FluidAction.EXECUTE);
+            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            progress = 0;
+            setChanged();
+        }
+    }
+
+    @Override
+    public void openMenu(Player player) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        MenuProvider provider = new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return getBlockState().getBlock().getName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player) {
+                return new CastingStamperMenu(windowId, playerInventory, CastingStamperBlockEntity.this);
+            }
+        };
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(provider, (RegistryFriendlyByteBuf buf) -> buf.writeBlockPos(worldPosition));
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<CastingStamperBlockEntity> animation() {
+        return animation;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.putInt("Progress", progress);
+        tag.putInt("EffectiveTicks", effectiveTicks);
+        tag.put("MoltenTank", moltenTank.writeToNBT(provider, new CompoundTag()));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        progress = tag.getInt("Progress");
+        effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
+        if (tag.contains("MoltenTank")) {
+            moltenTank.readFromNBT(provider, tag.getCompound("MoltenTank"));
+        }
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    /** Tank 0: steam (fill-only). Tank 1: molten input (fill-only, never drainable). */
+    private final class CombinedFluidHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 2;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            if (tank == 0) {
+                return steamTank.getFluidInTank(0);
+            }
+            return tank == 1 ? moltenTank.getFluidInTank(0) : FluidStack.EMPTY;
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return TANK_CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            if (tank == 0) {
+                return isSteam(stack);
+            }
+            return tank == 1 && !stack.isEmpty() && !isSteam(stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty()) {
+                return 0;
+            }
+            if (isSteam(resource)) {
+                return steamTank.fill(resource, action);
+            }
+            return moltenTank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+    }
+}

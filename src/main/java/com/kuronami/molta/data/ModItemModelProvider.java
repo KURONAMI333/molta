@@ -27,6 +27,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.TIN_BLOCK.get());
         simpleBlockItem(ModBlocks.LEAD_BLOCK.get());
         simpleBlockItem(ModBlocks.CAST_IRON_CASING.get());
+        simpleBlockItem(ModBlocks.BRONZE_BLOCK.get());
+        simpleBlockItem(ModBlocks.BRONZE_CASING.get());
+        simpleBlockItem(ModBlocks.CINDER_GOLD_BLOCK.get());
         simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE.get());
         simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get());
@@ -61,6 +64,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("heavy_blast_door", 0.26F, 0F, -3.5F, 0F);
         geoMachineItem("copper_bellows", 0.65F, 0F, 0F, 0F);
         geoMachineItem("gauge_dial", 0.65F, 0F, 0F, 0F);
+        geoMachineItem("crucible_melter", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("alloy_mixer", 0.26F, 0F, -2.0F, 0F);
+        geoMachineItem("casting_stamper", 0.42F, 0F, -2.5F, 0F);
 
         basicItem(ModItems.STEAM_BUCKET.get());
 
@@ -95,6 +101,24 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.COPPER_GEAR.get());
         basicItem(ModItems.STEAM_SAVER_VALVE.get());
         basicItem(ModItems.AUTO_EJECT_GEAR.get());
+        basicItem(ModItems.BRONZE_INGOT.get());
+        basicItem(ModItems.BRONZE_NUGGET.get());
+        basicItem(ModItems.BRONZE_DUST.get());
+        basicItem(ModItems.BRONZE_PLATE.get());
+        basicItem(ModItems.BRONZE_GEAR.get());
+        basicItem(ModItems.CINDER_GOLD_INGOT.get());
+        basicItem(ModItems.CINDER_GOLD_NUGGET.get());
+        basicItem(ModItems.CINDER_GOLD_DUST.get());
+        basicItem(ModItems.CINDER_GOLD_PLATE.get());
+        basicItem(ModItems.CINDER_GOLD_GEAR.get());
+        basicItem(ModItems.INGOT_CAST.get());
+        basicItem(ModItems.PLATE_CAST.get());
+        basicItem(ModItems.GEAR_CAST.get());
+        basicItem(ModItems.ROD_CAST.get());
+        basicItem(ModItems.NUGGET_CAST.get());
+        for (String metal : ModBlocks.METALS) {
+            basicItem(ModItems.moltenBucket(metal).get());
+        }
     }
 
     /** builtin/entity item model for a GeckoLib machine, with the GUI display transform. */

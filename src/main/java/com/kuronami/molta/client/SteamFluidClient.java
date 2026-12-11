@@ -28,5 +28,38 @@ public final class SteamFluidClient {
                 return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/steam_flow");
             }
         }, ModFluids.STEAM_TYPE.get());
+        registerMetal(event, ModFluids.MOLTEN_IRON_TYPE.get(), 0xFFEE7C42);
+        registerMetal(event, ModFluids.MOLTEN_COPPER_TYPE.get(), 0xFFF28C48);
+        registerMetal(event, ModFluids.MOLTEN_GOLD_TYPE.get(), 0xFFFFD64E);
+        registerMetal(event, ModFluids.MOLTEN_TIN_TYPE.get(), 0xFFD4E0E8);
+        registerMetal(event, ModFluids.MOLTEN_LEAD_TYPE.get(), 0xFF9298BC);
+        registerMetal(event, ModFluids.MOLTEN_CAST_IRON_TYPE.get(), 0xFF9C8680);
+        registerMetal(event, ModFluids.MOLTEN_BRONZE_TYPE.get(), 0xFFECA856);
+        registerMetal(event, ModFluids.MOLTEN_CINDER_GOLD_TYPE.get(), 0xFFFFA440);
+        registerMetal(event, ModFluids.MOLTEN_ZINC_TYPE.get(), 0xFFC0DACE);
+        registerMetal(event, ModFluids.MOLTEN_SILVER_TYPE.get(), 0xFFE4ECF6);
+        registerMetal(event, ModFluids.MOLTEN_NICKEL_TYPE.get(), 0xFFD6D2B6);
+        registerMetal(event, ModFluids.MOLTEN_ALUMINUM_TYPE.get(), 0xFFDEE6EE);
+        registerMetal(event, ModFluids.MOLTEN_OSMIUM_TYPE.get(), 0xFFA8CEEC);
+    }
+
+    private static void registerMetal(RegisterClientExtensionsEvent event,
+            net.neoforged.neoforge.fluids.FluidType type, int tint) {
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override
+            public ResourceLocation getStillTexture() {
+                return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/molten_metal_still");
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/molten_metal_flow");
+            }
+
+            @Override
+            public int getTintColor() {
+                return tint;
+            }
+        }, type);
     }
 }
