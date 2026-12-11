@@ -135,6 +135,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DWARVEN_GOGGLES_HELMET.get());
                         output.accept(ModItems.DWARVEN_GREAVES.get());
                         output.accept(ModItems.DWARVEN_BOOTS.get());
+                        output.accept(ModItems.STEAM_BUGGY.get());
                     })
                     .build());
 

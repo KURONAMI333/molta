@@ -1,6 +1,7 @@
 package com.kuronami.molta.data;
 
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -25,6 +26,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.stamper_clang", "スタンパーの打刻音");
         add("subtitles.molta.sonar_ping", "ソナーの反響音");
         add("subtitles.molta.grapple_launch", "グラップルの発射音");
+        add("subtitles.molta.buggy_engine_loop", "バギーエンジンの作動音");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "ゴーグル切替");
         add("key.molta.steam_dash", "蒸気ダッシュ");
@@ -79,6 +81,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.STEAM_BUCKET.get(), "蒸気バケツ");
         add(ModItems.STEAM_BACKTANK.get(), "背負い蒸気タンク");
         add(ModItems.STEAM_GRAPPLE.get(), "蒸気グラップル");
+        add(ModItems.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
+        add(ModEntities.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "地質ソナーハンマー");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "ドワーフゴーグル");
         add(ModItems.DWARVEN_GREAVES.get(), "ドワーフレギンス");

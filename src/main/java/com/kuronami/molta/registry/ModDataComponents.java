@@ -24,6 +24,11 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("steam_mb",
                     builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Supercharged state carried by a picked-up steam buggy item. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> BUGGY_SUPERCHARGED =
+            DATA_COMPONENTS.registerComponentType("buggy_supercharged",
+                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Night-vision toggle state stored on the dwarven goggles. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GOGGLES_NIGHT_VISION =
             DATA_COMPONENTS.registerComponentType("goggles_night_vision",

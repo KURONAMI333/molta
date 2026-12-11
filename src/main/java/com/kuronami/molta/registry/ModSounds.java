@@ -42,6 +42,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GRAPPLE_LAUNCH =
             SOUND_EVENTS.register("grapple_launch", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "grapple_launch")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> BUGGY_ENGINE_LOOP =
+            SOUND_EVENTS.register("buggy_engine_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "buggy_engine_loop")));
 
     private ModSounds() {
     }

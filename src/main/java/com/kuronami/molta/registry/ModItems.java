@@ -10,6 +10,7 @@ import com.kuronami.molta.item.SteamBacktankItem;
 import com.kuronami.molta.item.SteamGrappleItem;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBucketItem;
+import com.kuronami.molta.item.SteamBuggyItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -168,6 +169,9 @@ public final class ModItems {
 
     public static final DeferredItem<SmithingHammerItem> SMITHING_HAMMER = ITEMS.registerItem("smithing_hammer",
             SmithingHammerItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<SteamBuggyItem> STEAM_BUGGY = ITEMS.registerItem("steam_buggy",
+            SteamBuggyItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<Item> RAW_TIN = plain("raw_tin");
     public static final DeferredItem<Item> RAW_LEAD = plain("raw_lead");

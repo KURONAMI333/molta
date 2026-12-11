@@ -471,6 +471,18 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
                 .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModItems.STEAM_BUGGY.get())
+                .define('B', ModItems.BRONZE_GEAR.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('C', ModBlocks.BRONZE_CASING.get())
+                .define('T', Items.CHEST)
+                .define('G', ModItems.CINDER_GOLD_INGOT.get())
+                .pattern("BPB")
+                .pattern("CTC")
+                .pattern("PGP")
+                .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
+                .save(output);
+
         // Bronze fluid pipe: bronze plate shell over a tin core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.BRONZE_FLUID_PIPE.get(), 8)
                 .define('P', ModItems.BRONZE_PLATE.get())

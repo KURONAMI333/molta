@@ -2,6 +2,7 @@ package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -26,6 +27,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.stamper_clang", "Stamper clangs");
         add("subtitles.molta.sonar_ping", "Sonar ping");
         add("subtitles.molta.grapple_launch", "Grapple launches");
+        add("subtitles.molta.buggy_engine_loop", "Buggy engine runs");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "Toggle Goggles");
         add("key.molta.steam_dash", "Steam Dash");
@@ -80,6 +82,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.STEAM_BUCKET.get(), "Steam Bucket");
         add(ModItems.STEAM_BACKTANK.get(), "Steam Backtank");
         add(ModItems.STEAM_GRAPPLE.get(), "Steam Grapple");
+        add(ModItems.STEAM_BUGGY.get(), "Steam Buggy");
+        add(ModEntities.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "Seismic Sonar Hammer");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Dwarven Goggles");
         add(ModItems.DWARVEN_GREAVES.get(), "Dwarven Greaves");

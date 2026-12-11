@@ -85,6 +85,7 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         basicItem(ModItems.STEAM_BUCKET.get());
         basicItem(ModItems.STEAM_BACKTANK.get());
+        basicItem(ModItems.STEAM_BUGGY.get());
         basicItem(ModItems.DWARVEN_GOGGLES_HELMET.get());
         basicItem(ModItems.DWARVEN_GREAVES.get());
         basicItem(ModItems.DWARVEN_BOOTS.get());

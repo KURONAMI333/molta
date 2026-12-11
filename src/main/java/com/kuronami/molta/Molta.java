@@ -17,6 +17,7 @@ import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModCreativeTabs;
 import com.kuronami.molta.registry.ModArmorMaterials;
 import com.kuronami.molta.registry.ModDataComponents;
+import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModRecipeSerializers;
@@ -53,6 +54,7 @@ public final class Molta {
         ModSounds.register(modEventBus);
         ModMenus.register(modEventBus);
         ModDataComponents.register(modEventBus);
+        ModEntities.register(modEventBus);
         ModArmorMaterials.register(modEventBus);
         ModRecipeTypes.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);

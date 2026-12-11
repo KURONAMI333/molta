@@ -22,6 +22,7 @@ import com.kuronami.molta.machine.client.render.OreWasherRenderer;
 import com.kuronami.molta.machine.client.render.SteamSawRenderer;
 import com.kuronami.molta.machine.client.render.SteamPumpRenderer;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.AlloyMixerBlock;
@@ -52,6 +53,7 @@ public final class MachineClient {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.STEAM_BUGGY.get(), SteamBuggyRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_BOILER.get(), SteamBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_CRUSHER.get(), SteamCrusherRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_FURNACE.get(), SteamFurnaceRenderer::new);

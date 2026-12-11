@@ -75,5 +75,14 @@
       "molta:molta_grapple_launch1",
       "molta:molta_grapple_launch2"
     ]
+  },
+  "buggy_engine_loop": {
+    "subtitle": "subtitles.molta.buggy_engine_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_buggy_engine_loop1",
+        "stream": false
+      }
+    ]
   }
 }
