@@ -41,7 +41,7 @@ import javax.annotation.Nullable;
 public class SteamCrusherBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<SteamCrusherBlock> CODEC = simpleCodec(SteamCrusherBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 0, 0, 1, 0, 0);
+    public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 1, 0, 1, 0, 0);
 
     public SteamCrusherBlock(Properties properties) {
         super(properties);

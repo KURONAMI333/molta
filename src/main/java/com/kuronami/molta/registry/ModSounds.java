@@ -48,6 +48,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WHISTLE_BLAST =
             SOUND_EVENTS.register("whistle_blast", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "whistle_blast")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY_ANCHOR =
+            SOUND_EVENTS.register("deploy_anchor", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "deploy_anchor")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY_EXTEND =
+            SOUND_EVENTS.register("deploy_extend", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "deploy_extend")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY_LOCK =
+            SOUND_EVENTS.register("deploy_lock", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "deploy_lock")));
 
     private ModSounds() {
     }

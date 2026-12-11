@@ -2,7 +2,18 @@
   "multipart": [
     {
       "apply": {
+        "model": "molta:block/cast_iron_fluid_pipe_window_core"
+      },
+      "when": {
+        "windowed": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "molta:block/cast_iron_fluid_pipe_core"
+      },
+      "when": {
+        "windowed": "false"
       }
     },
     {

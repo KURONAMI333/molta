@@ -56,7 +56,12 @@ public class SteamFurnaceRenderer extends GeoBlockRenderer<SteamFurnaceBlockEnti
     @Override
     public void render(SteamFurnaceBlockEntity animatable, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        Direction facing = animatable.getBlockState().getValue(SteamFurnaceBlock.FACING);
+        Direction rightDir = facing.getClockWise();
+        poseStack.pushPose();
+        poseStack.translate(0.5 * rightDir.getStepX(), 0.0, 0.5 * rightDir.getStepZ());
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        poseStack.popPose();
         renderSockets(animatable, poseStack, bufferSource);
         updateLoopSound(animatable);
     }

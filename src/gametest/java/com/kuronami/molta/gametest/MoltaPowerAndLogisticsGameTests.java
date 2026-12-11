@@ -83,8 +83,10 @@ public class MoltaPowerAndLogisticsGameTests {
         BlockPos crusherPos = new BlockPos(3, 2, 2);
         helper.setBlock(crusherPos, ModBlocks.STEAM_CRUSHER.get().defaultBlockState()
                 .setValue(SteamCrusherBlock.FACING, Direction.NORTH));
-        helper.setBlock(crusherPos.above(),
-                MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), new Vec3i(0, 1, 0)));
+        for (Vec3i offset : SteamCrusherBlock.FOOTPRINT.worldOffsets(Direction.NORTH)) {
+            helper.setBlock(crusherPos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
         BlockPos wasteHeatPos = new BlockPos(2, 2, 2);
         helper.setBlock(wasteHeatPos, ModBlocks.WASTE_HEAT_BOILER.get().defaultBlockState()
                 .setValue(WasteHeatBoilerBlock.FACING, Direction.EAST));

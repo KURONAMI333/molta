@@ -10,12 +10,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 import javax.annotation.Nullable;
 
 /** Bronze fluid pipe: same multipart/extract behaviour as cast iron, 800 mB/t. */
 public class BronzeFluidPipeBlock extends CastIronFluidPipeBlock {
     public static final MapCodec<BronzeFluidPipeBlock> CODEC = simpleCodec(BronzeFluidPipeBlock::new);
+    /** Shares the cast iron pipe's {@code windowed} property (registered once in the superclass). */
+    public static final BooleanProperty WINDOWED = CastIronFluidPipeBlock.WINDOWED;
 
     public BronzeFluidPipeBlock(Properties properties) {
         super(properties);

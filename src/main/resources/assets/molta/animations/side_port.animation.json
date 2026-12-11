@@ -2,16 +2,39 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.side_port.deploy": {
-      "animation_length": 0.4,
+      "animation_length": 0.9,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.35": {
+          "effect": "molta:deploy_lock"
+        },
+        "0.75": {
+          "effect": "molta:steam_puff"
+        }
+      },
       "bones": {
         "body": {
+          "scale": {
+            "0.0": [
+              1,
+              0.1,
+              1
+            ],
+            "0.38": [
+              1,
+              1,
+              1
+            ]
+          },
           "position": {
             "0.0": [
               0,
               -1,
               0
             ],
-            "0.4": [
+            "0.38": [
               0,
               0,
               0

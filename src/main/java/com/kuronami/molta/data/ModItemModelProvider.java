@@ -50,41 +50,37 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .texture("layer0", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "item/steam_lantern"));
 
         simpleBlockItem(ModBlocks.WATER_INTAKE.get());
-        withExistingParent("cast_iron_fluid_pipe",
-                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_fluid_pipe_core"));
-        withExistingParent("cast_iron_item_pipe",
-                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_item_pipe_core"));
+        pipeItem("cast_iron_fluid_pipe");
+        pipeItem("cast_iron_item_pipe");
         simpleBlockItem(ModBlocks.COPPER_VALVE.get());
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
         simpleBlockItem(ModBlocks.CAST_IRON_TANK.get());
-        geoMachineItem("steam_boiler", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_crusher", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_furnace", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_roller", 0.42F, -2.5F, -1F, 0F);
-        geoMachineItem("heavy_blast_door", 0.26F, 0F, -3.5F, 0F);
-        geoMachineItem("copper_bellows", 0.65F, 0F, 0F, 0F);
-        geoMachineItem("gauge_dial", 0.65F, 0F, 0F, 0F);
-        geoMachineItem("crucible_melter", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("alloy_mixer", 0.26F, 0F, -2.0F, 0F);
-        geoMachineItem("casting_stamper", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_assembler", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("ore_washer", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_saw", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_pump", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("magma_boiler", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("waste_heat_boiler", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_charging_stand", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("auxiliary_burner", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("side_port", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_lift_controller", 0.42F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_whistle", 0.65F, 0F, 0F, 0F);
+        geoMachineItem("steam_boiler", 0.48F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_crusher", 0.40F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_furnace", 0.46F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_roller", 0.46F, -2.5F, -1F, 0F);
+        geoMachineItem("heavy_blast_door", 0.30F, 0F, -3.5F, 0F);
+        geoMachineItem("copper_bellows", 0.62F, 0F, 0F, 0F);
+        geoMachineItem("gauge_dial", 0.62F, 0F, 0F, 0F);
+        geoMachineItem("crucible_melter", 0.48F, 0F, -2.5F, 0F);
+        geoMachineItem("alloy_mixer", 0.40F, 0F, -2.0F, 0F);
+        geoMachineItem("casting_stamper", 0.48F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_assembler", 0.34F, 0F, -2.5F, 0F);
+        geoMachineItem("ore_washer", 0.46F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_saw", 0.46F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_pump", 0.48F, 0F, -2.5F, 0F);
+        geoMachineItem("magma_boiler", 0.40F, 0F, -2.5F, 0F);
+        geoMachineItem("waste_heat_boiler", 0.62F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_charging_stand", 0.62F, 0F, -2.5F, 0F);
+        geoMachineItem("auxiliary_burner", 0.62F, 0F, -2.5F, 0F);
+        geoMachineItem("side_port", 0.62F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_lift_controller", 0.62F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_whistle", 0.62F, 0F, 0F, 0F);
         simpleBlockItem(ModBlocks.STEAM_LIFT_RAIL.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
         simpleBlockItem(ModBlocks.CAMO_PISTON_PANEL.get());
-        withExistingParent("bronze_fluid_pipe",
-                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/bronze_fluid_pipe_core"));
-        withExistingParent("bronze_item_pipe",
-                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/bronze_item_pipe_core"));
+        pipeItem("bronze_fluid_pipe");
+        pipeItem("bronze_item_pipe");
         simpleBlockItem(ModBlocks.ITEM_FILTER.get());
         simpleBlockItem(ModBlocks.FLUID_FILTER.get());
 
@@ -169,5 +165,22 @@ public class ModItemModelProvider extends ItemModelProvider {
         builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).scale(handScale).end();
         builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).scale(handScale).end();
         builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).scale(handScale).end();
+    }
+
+    /** Flanged straight pipe item model (shaft plus a flange at each end). */
+    private void pipeItem(String name) {
+        var normal = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
+        var flange = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name + "_flange");
+        var builder = withExistingParent(name,
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                .texture("particle", normal)
+                .texture("pipe", normal)
+                .texture("flange", flange);
+        builder.element().from(4, 4, 1).to(12, 12, 15)
+                .allFaces((dir, fb) -> fb.texture("#pipe")).end();
+        builder.element().from(3.25F, 3.25F, 1).to(12.75F, 12.75F, 3)
+                .allFaces((dir, fb) -> fb.texture("#flange")).end();
+        builder.element().from(3.25F, 3.25F, 13).to(12.75F, 12.75F, 15)
+                .allFaces((dir, fb) -> fb.texture("#flange")).end();
     }
 }

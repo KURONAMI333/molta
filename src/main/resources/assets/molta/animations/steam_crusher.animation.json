@@ -2,35 +2,125 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.steam_crusher.deploy": {
-      "animation_length": 1.3,
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
       "bones": {
-        "crusher_bay": {
+        "base": {
           "position": {
             "0.0": [
               0,
-              -8,
+              -2,
               0
             ],
-            "0.6": [
+            "0.14": [
               0,
               0,
               0
             ]
           }
         },
-        "side_gear": {
+        "frame": {
+          "scale": {
+            "0.0": [
+              1,
+              0.05,
+              1
+            ],
+            "0.26": [
+              1,
+              0.05,
+              1
+            ],
+            "0.62": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "drum_front": {
+          "position": {
+            "0.0": [
+              0,
+              -10,
+              0
+            ],
+            "0.58": [
+              0,
+              -10,
+              0
+            ],
+            "0.84": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "drum_back": {
+          "position": {
+            "0.0": [
+              0,
+              -10,
+              0
+            ],
+            "0.58": [
+              0,
+              -10,
+              0
+            ],
+            "0.84": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hopper": {
+          "position": {
+            "0.0": [
+              0,
+              -16,
+              0
+            ],
+            "0.66": [
+              0,
+              -16,
+              0
+            ],
+            "0.94": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.6": [
+            "0.90": [
               0,
               0,
               0
             ],
-            "1.2": [
+            "1.28": [
               180,
               0,
               0
@@ -76,7 +166,7 @@
             ]
           }
         },
-        "side_gear": {
+        "flywheel": {
           "rotation": {
             "0.0": [
               0,
@@ -124,7 +214,7 @@
             ]
           }
         },
-        "side_gear": {
+        "flywheel": {
           "rotation": {
             "0.0": [
               0,

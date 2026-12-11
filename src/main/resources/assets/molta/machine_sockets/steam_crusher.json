@@ -8,9 +8,19 @@
       "back": 0,
       "faces": {
         "front": 1.0,
-        "back": 2.0,
+        "back": 1.0,
+        "left": 1.0,
+        "down": 0.0
+      }
+    },
+    {
+      "right": 1,
+      "up": 0,
+      "back": 0,
+      "faces": {
+        "front": 1.0,
+        "back": 1.0,
         "right": 1.0,
-        "left": 2.0,
         "down": 0.0
       }
     },
@@ -20,10 +30,20 @@
       "back": 0,
       "faces": {
         "front": 1.0,
-        "back": 2.0,
+        "back": 1.0,
+        "left": 1.0,
+        "up": 5.0
+      }
+    },
+    {
+      "right": 1,
+      "up": 1,
+      "back": 0,
+      "faces": {
+        "front": 1.0,
+        "back": 1.0,
         "right": 1.0,
-        "left": 0.0,
-        "up": 7.0
+        "up": 5.0
       }
     }
   ]

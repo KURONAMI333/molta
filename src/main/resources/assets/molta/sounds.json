@@ -90,5 +90,26 @@
     "sounds": [
       "molta:molta_whistle_blast1"
     ]
+  },
+  "deploy_anchor": {
+    "subtitle": "subtitles.molta.deploy_anchor",
+    "sounds": [
+      "molta:molta_deploy_anchor1",
+      "molta:molta_deploy_anchor2"
+    ]
+  },
+  "deploy_extend": {
+    "subtitle": "subtitles.molta.deploy_extend",
+    "sounds": [
+      "molta:molta_deploy_extend1",
+      "molta:molta_deploy_extend2"
+    ]
+  },
+  "deploy_lock": {
+    "subtitle": "subtitles.molta.deploy_lock",
+    "sounds": [
+      "molta:molta_deploy_lock1",
+      "molta:molta_deploy_lock2"
+    ]
   }
 }

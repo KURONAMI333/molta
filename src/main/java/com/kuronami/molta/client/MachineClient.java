@@ -78,6 +78,9 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_PUMP.get(), SteamPumpRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_LIFT_CONTROLLER.get(), SteamLiftControllerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_WHISTLE.get(), SteamWhistleRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeContentRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BRONZE_FLUID_PIPE.get(),
+                (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) FluidPipeContentRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),

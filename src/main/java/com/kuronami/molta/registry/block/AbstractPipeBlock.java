@@ -1,15 +1,21 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -66,11 +72,41 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         Direction face = ctx.getClickedFace();
         EnumProperty<PipeConnection> prop = property(face);
         PipeConnection current = state.getValue(prop);
+        boolean sneaking = ctx.getPlayer() != null && ctx.getPlayer().isShiftKeyDown();
+        if (state.hasProperty(CastIronFluidPipeBlock.WINDOWED)
+                && (sneaking || current == PipeConnection.NONE)) {
+            if (!level.isClientSide()) {
+                boolean windowed = state.getValue(CastIronFluidPipeBlock.WINDOWED);
+                level.setBlock(pos, state.setValue(CastIronFluidPipeBlock.WINDOWED, !windowed), Block.UPDATE_ALL);
+                level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+            return InteractionResult.SUCCESS;
+        }
         PipeConnection next = current == PipeConnection.NONE ? PipeConnection.NORMAL : current.toggled();
         if (!level.isClientSide()) {
             level.setBlock(pos, state.setValue(prop, next), Block.UPDATE_ALL);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        VoxelShape shape = Block.box(4.0, 4.0, 4.0, 12.0, 12.0, 12.0);
+        for (Direction dir : Direction.values()) {
+            if (state.getValue(property(dir)) == PipeConnection.NONE) {
+                continue;
+            }
+            VoxelShape arm = switch (dir) {
+                case NORTH -> Block.box(4.2, 4.2, 0.0, 11.8, 11.8, 4.0);
+                case SOUTH -> Block.box(4.2, 4.2, 12.0, 11.8, 11.8, 16.0);
+                case WEST -> Block.box(0.0, 4.2, 4.2, 4.0, 11.8, 11.8);
+                case EAST -> Block.box(12.0, 4.2, 4.2, 16.0, 11.8, 11.8);
+                case DOWN -> Block.box(4.2, 0.0, 4.2, 11.8, 4.0, 11.8);
+                case UP -> Block.box(4.2, 12.0, 4.2, 11.8, 16.0, 11.8);
+            };
+            shape = Shapes.or(shape, arm);
+        }
+        return shape;
     }
 
     /** Whether this pipe type auto-connects (NORMAL) toward the given neighbour block. */

@@ -2,38 +2,88 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.magma_boiler.deploy": {
-      "animation_length": 1.2,
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
       "bones": {
-        "drums": {
-          "position": {
+        "lower": {
+          "scale": {
             "0.0": [
-              0,
-              -6,
-              0
+              1,
+              0.12,
+              1
             ],
-            "0.6": [
-              0,
-              0,
-              0
+            "0.28": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "drums": {
+          "scale": {
+            "0.0": [
+              1,
+              0.05,
+              1
+            ],
+            "0.26": [
+              1,
+              0.05,
+              1
+            ],
+            "0.62": [
+              1,
+              1,
+              1
             ]
           }
         },
         "wheel": {
+          "position": {
+            "0.0": [
+              0,
+              -5,
+              0
+            ],
+            "0.66": [
+              0,
+              -5,
+              0
+            ],
+            "0.92": [
+              0,
+              0,
+              0
+            ]
+          },
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.6": [
+            "0.92": [
               0,
               0,
               0
             ],
-            "1.2": [
+            "1.26": [
               0,
-              0,
-              180
+              180,
+              0
             ]
           }
         }

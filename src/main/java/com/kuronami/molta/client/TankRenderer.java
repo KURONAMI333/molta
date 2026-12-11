@@ -3,13 +3,16 @@ package com.kuronami.molta.client;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -69,41 +72,43 @@ public class TankRenderer implements BlockEntityRenderer<CastIronTankBlockEntity
             return;
         }
 
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(texture));
+        TextureAtlasSprite sprite = Minecraft.getInstance()
+                .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(texture);
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
         PoseStack.Pose poseState = pose.last();
         int sideRed = (int) (red * 0.75F);
         int sideGreen = (int) (green * 0.75F);
         int sideBlue = (int) (blue * 0.75F);
 
         // Top surface.
-        quad(poseState, consumer, red, green, blue, alpha, 0.0F, 1.0F, 0.0F,
-                x0, surfaceY, z0, x1, surfaceY, z0, x1, surfaceY, z1, x0, surfaceY, z1,
-                width, depth);
+        quad(poseState, consumer, sprite, red, green, blue, alpha, 0.0F, 1.0F, 0.0F,
+                x0, surfaceY, z0, x1, surfaceY, z0, x1, surfaceY, z1, x0, surfaceY, z1);
         // North and south walls.
-        quad(poseState, consumer, sideRed, sideGreen, sideBlue, alpha, 0.0F, 0.0F, -1.0F,
-                x0, y0, z0, x0, surfaceY, z0, x1, surfaceY, z0, x1, y0, z0,
-                width, 1.0F);
-        quad(poseState, consumer, sideRed, sideGreen, sideBlue, alpha, 0.0F, 0.0F, 1.0F,
-                x0, y0, z1, x1, y0, z1, x1, surfaceY, z1, x0, surfaceY, z1,
-                width, 1.0F);
+        quad(poseState, consumer, sprite, sideRed, sideGreen, sideBlue, alpha, 0.0F, 0.0F, -1.0F,
+                x0, y0, z0, x0, surfaceY, z0, x1, surfaceY, z0, x1, y0, z0);
+        quad(poseState, consumer, sprite, sideRed, sideGreen, sideBlue, alpha, 0.0F, 0.0F, 1.0F,
+                x0, y0, z1, x1, y0, z1, x1, surfaceY, z1, x0, surfaceY, z1);
         // West and east walls.
-        quad(poseState, consumer, sideRed, sideGreen, sideBlue, alpha, -1.0F, 0.0F, 0.0F,
-                x0, y0, z0, x0, y0, z1, x0, surfaceY, z1, x0, surfaceY, z0,
-                depth, 1.0F);
-        quad(poseState, consumer, sideRed, sideGreen, sideBlue, alpha, 1.0F, 0.0F, 0.0F,
-                x1, y0, z1, x1, y0, z0, x1, surfaceY, z0, x1, surfaceY, z1,
-                depth, 1.0F);
+        quad(poseState, consumer, sprite, sideRed, sideGreen, sideBlue, alpha, -1.0F, 0.0F, 0.0F,
+                x0, y0, z0, x0, y0, z1, x0, surfaceY, z1, x0, surfaceY, z0);
+        quad(poseState, consumer, sprite, sideRed, sideGreen, sideBlue, alpha, 1.0F, 0.0F, 0.0F,
+                x1, y0, z1, x1, y0, z0, x1, surfaceY, z0, x1, surfaceY, z1);
     }
 
-    private void quad(PoseStack.Pose pose, VertexConsumer consumer, int red, int green, int blue, int alpha,
+    private void quad(PoseStack.Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite,
+            int red, int green, int blue, int alpha,
             float normalX, float normalY, float normalZ,
             float ax, float ay, float az, float bx, float by, float bz,
-            float cx, float cy, float cz, float dx, float dy, float dz,
-            float uMax, float vMax) {
-        vertex(pose, consumer, red, green, blue, alpha, normalX, normalY, normalZ, ax, ay, az, 0.0F, 0.0F);
-        vertex(pose, consumer, red, green, blue, alpha, normalX, normalY, normalZ, bx, by, bz, uMax, 0.0F);
-        vertex(pose, consumer, red, green, blue, alpha, normalX, normalY, normalZ, cx, cy, cz, uMax, vMax);
-        vertex(pose, consumer, red, green, blue, alpha, normalX, normalY, normalZ, dx, dy, dz, 0.0F, vMax);
+            float cx, float cy, float cz, float dx, float dy, float dz) {
+        float u0 = sprite.getU0();
+        float u1 = sprite.getU1();
+        float v0 = sprite.getV0();
+        float v1 = sprite.getV1();
+        vertex(pose, consumer, red, green, blue, alpha, normalX, normalY, normalZ, ax, ay, az, u0, v0);
+        vertex(pose, consumer, red, green, blue, alpha, normalX, normalY, normalZ, bx, by, bz, u1, v0);
+        vertex(pose, consumer, red, green, blue, alpha, normalX, normalY, normalZ, cx, cy, cz, u1, v1);
+        vertex(pose, consumer, red, green, blue, alpha, normalX, normalY, normalZ, dx, dy, dz, u0, v1);
     }
 
     private void vertex(PoseStack.Pose pose, VertexConsumer consumer, int red, int green, int blue, int alpha,

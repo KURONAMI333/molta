@@ -4,6 +4,7 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
@@ -162,9 +163,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.STEAM_PUMP.get(), emptyMachineModel("steam_pump"));
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",
-                modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"));
+                modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"),
+                modBlockTex("cast_iron_fluid_pipe_flange"), modBlockTex("cast_iron_fluid_pipe_window"));
         pipeBlock(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "cast_iron_item_pipe",
-                modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_extract"));
+                modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_extract"),
+                modBlockTex("cast_iron_item_pipe_flange"), null);
         simpleBlock(ModBlocks.MAGMA_BOILER.get(), emptyMachineModel("magma_boiler"));
         simpleBlock(ModBlocks.WASTE_HEAT_BOILER.get(), emptyMachineModel("waste_heat_boiler"));
         simpleBlock(ModBlocks.STEAM_CHARGING_STAND.get(), emptyMachineModel("steam_charging_stand"));
@@ -199,9 +202,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
                                 ? camoRetractedModel : camoExtendedModel)
                         .build());
         pipeBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), "bronze_fluid_pipe",
-                modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_extract"));
+                modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_extract"),
+                modBlockTex("bronze_fluid_pipe_flange"), modBlockTex("bronze_fluid_pipe_window"));
         pipeBlock(ModBlocks.BRONZE_ITEM_PIPE.get(), "bronze_item_pipe",
-                modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe_extract"));
+                modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe_extract"),
+                modBlockTex("bronze_item_pipe_flange"), null);
         var itemFilterModel = models().cubeAll("item_filter", modBlockTex("item_filter"));
         getVariantBuilder(ModBlocks.ITEM_FILTER.get())
                 .forAllStates(state -> ConfiguredModel.builder()
@@ -217,19 +222,38 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     private void pipeBlock(Block block, String name, ResourceLocation normalTexture,
-            ResourceLocation extractTexture) {
+            ResourceLocation extractTexture, ResourceLocation flangeTexture,
+            ResourceLocation windowTexture) {
         var coreModel = models().withExistingParent(name + "_core",
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                .texture("particle", normalTexture)
                 .texture("pipe", normalTexture);
         coreModel.element()
-                .from(5, 5, 5).to(11, 11, 11)
+                .from(4, 4, 4).to(12, 12, 12)
                 .allFaces((dir, face) -> face.texture("#pipe"));
 
-        MultiPartBlockStateBuilder builder = getMultipartBuilder(block)
-                .part().modelFile(coreModel).addModel().end();
+        MultiPartBlockStateBuilder builder = getMultipartBuilder(block);
+        if (windowTexture != null) {
+            var windowCoreModel = models().withExistingParent(name + "_window_core",
+                            ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                    .renderType("cutout")
+                    .texture("particle", normalTexture)
+                    .texture("pipe", windowTexture);
+            windowCoreModel.element()
+                    .from(4, 4, 4).to(12, 12, 12)
+                    .allFaces((dir, face) -> face.texture("#pipe"));
+            builder.part().modelFile(windowCoreModel).addModel()
+                    .condition(CastIronFluidPipeBlock.WINDOWED, true).end();
+            builder.part().modelFile(coreModel).addModel()
+                    .condition(CastIronFluidPipeBlock.WINDOWED, false).end();
+        } else {
+            builder.part().modelFile(coreModel).addModel().end();
+        }
         for (Direction dir : Direction.values()) {
-            var normalArm = armModel(name + "_arm_" + dir.getSerializedName(), normalTexture, dir);
-            var extractArm = armModel(name + "_arm_extract_" + dir.getSerializedName(), extractTexture, dir);
+            var normalArm = armModel(name + "_arm_" + dir.getSerializedName(), normalTexture,
+                    flangeTexture, dir);
+            var extractArm = armModel(name + "_arm_extract_" + dir.getSerializedName(), normalTexture,
+                    extractTexture, dir);
             builder.part().modelFile(normalArm).addModel()
                     .condition(AbstractPipeBlock.property(dir), PipeConnection.NORMAL).end();
             builder.part().modelFile(extractArm).addModel()
@@ -237,37 +261,67 @@ public class ModBlockStateProvider extends BlockStateProvider {
         }
     }
 
-    private ModelFile armModel(String modelName, ResourceLocation texture, Direction dir) {
-        float[] from = armFrom(dir);
-        float[] to = armTo(dir);
+    private ModelFile armModel(String modelName, ResourceLocation shaftTexture,
+            ResourceLocation flangeTexture, Direction dir) {
+        float[] shaftFrom = shaftFrom(dir);
+        float[] shaftTo = shaftTo(dir);
+        float[] flangeFrom = flangeFrom(dir);
+        float[] flangeTo = flangeTo(dir);
         var model = models().withExistingParent(modelName,
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
-                .texture("pipe", texture);
+                .texture("particle", shaftTexture)
+                .texture("pipe", shaftTexture)
+                .texture("flange", flangeTexture);
         model.element()
-                .from(from[0], from[1], from[2]).to(to[0], to[1], to[2])
+                .from(shaftFrom[0], shaftFrom[1], shaftFrom[2]).to(shaftTo[0], shaftTo[1], shaftTo[2])
                 .allFacesExcept((faceDir, face) -> face.texture("#pipe"), Set.of(dir.getOpposite()));
+        model.element()
+                .from(flangeFrom[0], flangeFrom[1], flangeFrom[2]).to(flangeTo[0], flangeTo[1], flangeTo[2])
+                .allFaces((faceDir, face) -> face.texture("#flange"));
         return model;
     }
 
-    private static float[] armFrom(Direction dir) {
+    private static float[] shaftFrom(Direction dir) {
         return switch (dir) {
-            case NORTH -> new float[] {5, 5, 0};
-            case SOUTH -> new float[] {5, 5, 11};
-            case WEST -> new float[] {0, 5, 5};
-            case EAST -> new float[] {11, 5, 5};
-            case DOWN -> new float[] {5, 0, 5};
-            case UP -> new float[] {5, 11, 5};
+            case NORTH -> new float[] {4.2F, 4.2F, 0.02F};
+            case SOUTH -> new float[] {4.2F, 4.2F, 12.0F};
+            case WEST -> new float[] {0.02F, 4.2F, 4.2F};
+            case EAST -> new float[] {12.0F, 4.2F, 4.2F};
+            case DOWN -> new float[] {4.2F, 0.02F, 4.2F};
+            case UP -> new float[] {4.2F, 12.0F, 4.2F};
         };
     }
 
-    private static float[] armTo(Direction dir) {
+    private static float[] shaftTo(Direction dir) {
         return switch (dir) {
-            case NORTH -> new float[] {11, 11, 5};
-            case SOUTH -> new float[] {11, 11, 16};
-            case WEST -> new float[] {5, 11, 11};
-            case EAST -> new float[] {16, 11, 11};
-            case DOWN -> new float[] {11, 5, 11};
-            case UP -> new float[] {11, 16, 11};
+            case NORTH -> new float[] {11.8F, 11.8F, 4.0F};
+            case SOUTH -> new float[] {11.8F, 11.8F, 15.98F};
+            case WEST -> new float[] {4.0F, 11.8F, 11.8F};
+            case EAST -> new float[] {15.98F, 11.8F, 11.8F};
+            case DOWN -> new float[] {11.8F, 4.0F, 11.8F};
+            case UP -> new float[] {11.8F, 15.98F, 11.8F};
+        };
+    }
+
+    private static float[] flangeFrom(Direction dir) {
+        return switch (dir) {
+            case NORTH -> new float[] {3.25F, 3.25F, 0.0F};
+            case SOUTH -> new float[] {3.25F, 3.25F, 14.5F};
+            case WEST -> new float[] {0.0F, 3.25F, 3.25F};
+            case EAST -> new float[] {14.5F, 3.25F, 3.25F};
+            case DOWN -> new float[] {3.25F, 0.0F, 3.25F};
+            case UP -> new float[] {3.25F, 14.5F, 3.25F};
+        };
+    }
+
+    private static float[] flangeTo(Direction dir) {
+        return switch (dir) {
+            case NORTH -> new float[] {12.75F, 12.75F, 1.5F};
+            case SOUTH -> new float[] {12.75F, 12.75F, 16.0F};
+            case WEST -> new float[] {1.5F, 12.75F, 12.75F};
+            case EAST -> new float[] {16.0F, 12.75F, 12.75F};
+            case DOWN -> new float[] {12.75F, 1.5F, 12.75F};
+            case UP -> new float[] {12.75F, 16.0F, 12.75F};
         };
     }
 }

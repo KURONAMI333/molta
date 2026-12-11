@@ -29,6 +29,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.grapple_launch", "Grapple launches");
         add("subtitles.molta.buggy_engine_loop", "Buggy engine runs");
         add("subtitles.molta.whistle_blast", "Steam whistle blows");
+        add("subtitles.molta.deploy_anchor", "Deploy anchor clanks");
+        add("subtitles.molta.deploy_extend", "Machine extends");
+        add("subtitles.molta.deploy_lock", "Deploy lock clicks");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "Toggle Goggles");
         add("key.molta.steam_dash", "Steam Dash");

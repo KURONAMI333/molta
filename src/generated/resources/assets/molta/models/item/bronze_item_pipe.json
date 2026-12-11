@@ -1,3 +1,106 @@
 {
-  "parent": "molta:block/bronze_item_pipe_core"
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#pipe"
+        },
+        "east": {
+          "texture": "#pipe"
+        },
+        "north": {
+          "texture": "#pipe"
+        },
+        "south": {
+          "texture": "#pipe"
+        },
+        "up": {
+          "texture": "#pipe"
+        },
+        "west": {
+          "texture": "#pipe"
+        }
+      },
+      "from": [
+        4,
+        4,
+        1
+      ],
+      "to": [
+        12,
+        12,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#flange"
+        },
+        "east": {
+          "texture": "#flange"
+        },
+        "north": {
+          "texture": "#flange"
+        },
+        "south": {
+          "texture": "#flange"
+        },
+        "up": {
+          "texture": "#flange"
+        },
+        "west": {
+          "texture": "#flange"
+        }
+      },
+      "from": [
+        3.25,
+        3.25,
+        1
+      ],
+      "to": [
+        12.75,
+        12.75,
+        3
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#flange"
+        },
+        "east": {
+          "texture": "#flange"
+        },
+        "north": {
+          "texture": "#flange"
+        },
+        "south": {
+          "texture": "#flange"
+        },
+        "up": {
+          "texture": "#flange"
+        },
+        "west": {
+          "texture": "#flange"
+        }
+      },
+      "from": [
+        3.25,
+        3.25,
+        13
+      ],
+      "to": [
+        12.75,
+        12.75,
+        15
+      ]
+    }
+  ],
+  "textures": {
+    "flange": "molta:block/bronze_item_pipe_flange",
+    "particle": "molta:block/bronze_item_pipe",
+    "pipe": "molta:block/bronze_item_pipe"
+  }
 }

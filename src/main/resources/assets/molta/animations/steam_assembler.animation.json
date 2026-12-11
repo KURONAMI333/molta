@@ -2,19 +2,69 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.steam_assembler.deploy": {
-      "animation_length": 1.0,
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
       "bones": {
+        "base": {
+          "scale": {
+            "0.0": [
+              1,
+              0.1,
+              1
+            ],
+            "0.34": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
         "carriage": {
           "position": {
             "0.0": [
               0,
-              4,
+              -6,
               0
             ],
-            "1.0": [
+            "0.32": [
+              0,
+              -6,
+              0
+            ],
+            "0.84": [
               0,
               0,
               0
+            ]
+          },
+          "scale": {
+            "0.0": [
+              0.85,
+              0.1,
+              0.85
+            ],
+            "0.32": [
+              0.85,
+              0.1,
+              0.85
+            ],
+            "0.84": [
+              1,
+              1,
+              1
             ]
           }
         }

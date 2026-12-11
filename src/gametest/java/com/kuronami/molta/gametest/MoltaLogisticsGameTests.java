@@ -2,7 +2,9 @@ package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
@@ -10,7 +12,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -103,5 +110,31 @@ public class MoltaLogisticsGameTests {
                     return false;
                 },
                 () -> "destination chest received no cobblestone"));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void fluidPipeWindowTogglesWithHammer(GameTestHelper helper) {
+        BlockPos pipePos = new BlockPos(2, 2, 2);
+        helper.setBlock(pipePos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.assertTrue(!helper.getBlockState(pipePos).getValue(CastIronFluidPipeBlock.WINDOWED),
+                "cast iron fluid pipe windowed by default");
+        var fakePlayer = FakePlayerFactory.getMinecraft(helper.getLevel());
+        var hammer = new ItemStack(ModItems.SMITHING_HAMMER.get());
+        // Click a face with no connection (NORTH is NONE): toggles the window.
+        BlockHitResult hit = new BlockHitResult(
+                Vec3.atCenterOf(helper.absolutePos(pipePos)).add(0, 0, -0.5),
+                Direction.NORTH, helper.absolutePos(pipePos), false);
+        var ctx = new UseOnContext(helper.getLevel(), fakePlayer, InteractionHand.MAIN_HAND, hammer, hit);
+        helper.assertTrue(((CastIronFluidPipeBlock) ModBlocks.CAST_IRON_FLUID_PIPE.get())
+                        .onHammerUse(ctx).consumesAction(),
+                "hammer use on unconnected face did not consume action");
+        helper.assertTrue(helper.getBlockState(pipePos).getValue(CastIronFluidPipeBlock.WINDOWED),
+                "hammer on unconnected face did not open the window");
+        helper.assertTrue(((CastIronFluidPipeBlock) ModBlocks.CAST_IRON_FLUID_PIPE.get())
+                        .onHammerUse(ctx).consumesAction(),
+                "second hammer use did not consume action");
+        helper.assertTrue(!helper.getBlockState(pipePos).getValue(CastIronFluidPipeBlock.WINDOWED),
+                "second hammer use did not close the window");
+        helper.succeed();
     }
 }

@@ -41,7 +41,7 @@ import javax.annotation.Nullable;
 public class SteamFurnaceBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<SteamFurnaceBlock> CODEC = simpleCodec(SteamFurnaceBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 0, 0, 1, 0, 0);
+    public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 1, 0, 0, 0, 0);
 
     public SteamFurnaceBlock(Properties properties) {
         super(properties);

@@ -3,16 +3,16 @@
   "display": {
     "firstperson_lefthand": {
       "scale": [
-        0.42,
-        0.42,
-        0.42
+        0.48,
+        0.48,
+        0.48
       ]
     },
     "firstperson_righthand": {
       "scale": [
-        0.42,
-        0.42,
-        0.42
+        0.48,
+        0.48,
+        0.48
       ]
     },
     "ground": {
@@ -29,9 +29,9 @@
     },
     "gui": {
       "scale": [
-        0.42,
-        0.42,
-        0.42
+        0.48,
+        0.48,
+        0.48
       ],
       "translation": [
         0,
@@ -41,16 +41,16 @@
     },
     "thirdperson_lefthand": {
       "scale": [
-        0.42,
-        0.42,
-        0.42
+        0.48,
+        0.48,
+        0.48
       ]
     },
     "thirdperson_righthand": {
       "scale": [
-        0.42,
-        0.42,
-        0.42
+        0.48,
+        0.48,
+        0.48
       ]
     }
   }

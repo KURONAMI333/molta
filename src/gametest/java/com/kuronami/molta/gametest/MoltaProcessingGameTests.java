@@ -28,15 +28,23 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class MoltaProcessingGameTests {
 
     private static void placeCrusher(GameTestHelper helper, BlockPos pos) {
+        Direction facing = Direction.EAST;
         helper.setBlock(pos, ModBlocks.STEAM_CRUSHER.get().defaultBlockState()
-                .setValue(SteamCrusherBlock.FACING, Direction.EAST));
-        helper.setBlock(pos.above(), MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), new Vec3i(0, 1, 0)));
+                .setValue(SteamCrusherBlock.FACING, facing));
+        for (Vec3i offset : SteamCrusherBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(pos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
     }
 
     private static void placeFurnace(GameTestHelper helper, BlockPos pos) {
+        Direction facing = Direction.EAST;
         helper.setBlock(pos, ModBlocks.STEAM_FURNACE.get().defaultBlockState()
-                .setValue(SteamFurnaceBlock.FACING, Direction.EAST));
-        helper.setBlock(pos.above(), MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), new Vec3i(0, 1, 0)));
+                .setValue(SteamFurnaceBlock.FACING, facing));
+        for (Vec3i offset : SteamFurnaceBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(pos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
     }
 
     private static boolean outputHas(SteamCrusherBlockEntity crusher, net.minecraft.world.item.Item item) {

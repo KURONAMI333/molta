@@ -10,9 +10,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -38,6 +43,9 @@ public class FluidPipeBlockEntity extends BlockEntity {
     private final FluidTank tank;
     private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
             new EnumMap<>(Direction.class);
+    private Fluid lastSyncedFluid;
+    private int lastSyncedAmount = -1;
+    private long lastSyncTick = -100L;
 
     public FluidPipeBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.FLUID_PIPE.get(), pos, state, MAX_FLOW_MB_PER_TICK);
@@ -107,6 +115,7 @@ public class FluidPipeBlockEntity extends BlockEntity {
 
         // Push out through NORMAL faces, sharing the remaining budget.
         if (tank.getFluidAmount() <= 0) {
+            maybeSyncClient(serverLevel);
             return;
         }
         int exits = 0;
@@ -116,6 +125,7 @@ public class FluidPipeBlockEntity extends BlockEntity {
             }
         }
         if (exits == 0) {
+            maybeSyncClient(serverLevel);
             return;
         }
         int remaining = Math.min(maxFlowMbPerTick, tank.getFluidAmount());
@@ -160,6 +170,41 @@ public class FluidPipeBlockEntity extends BlockEntity {
                 setChanged();
             }
         }
+        maybeSyncClient(serverLevel);
+    }
+
+    /** Sends the buffered fluid to clients when it changes enough, at most every 4 ticks. */
+    private void maybeSyncClient(ServerLevel serverLevel) {
+        FluidStack fluid = tank.getFluid();
+        Fluid current = fluid.isEmpty() ? null : fluid.getFluid();
+        int amount = fluid.getAmount();
+        boolean typeChanged = current != lastSyncedFluid;
+        boolean emptyChanged = (amount <= 0) != (lastSyncedAmount <= 0);
+        boolean amountChanged = Math.abs(amount - lastSyncedAmount) >= 50;
+        if (!typeChanged && !emptyChanged && !amountChanged) {
+            return;
+        }
+        long now = serverLevel.getGameTime();
+        if (now - lastSyncTick < 4L) {
+            return;
+        }
+        lastSyncedFluid = current;
+        lastSyncedAmount = amount;
+        lastSyncTick = now;
+        BlockState state = getBlockState();
+        serverLevel.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = super.getUpdateTag(provider);
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     private IFluidHandler handler(Direction dir, ServerLevel serverLevel) {

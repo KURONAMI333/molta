@@ -28,6 +28,9 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.grapple_launch", "グラップルの発射音");
         add("subtitles.molta.buggy_engine_loop", "バギーエンジンの作動音");
         add("subtitles.molta.whistle_blast", "蒸気ホイッスルの吹鳴");
+        add("subtitles.molta.deploy_anchor", "展開アンカーの当たる音");
+        add("subtitles.molta.deploy_extend", "機械が展開する音");
+        add("subtitles.molta.deploy_lock", "展開ロックが掛かる音");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "ゴーグル切替");
         add("key.molta.steam_dash", "蒸気ダッシュ");

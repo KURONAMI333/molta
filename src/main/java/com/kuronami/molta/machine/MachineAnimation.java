@@ -49,7 +49,7 @@ import software.bernie.geckolib.util.RenderUtil;
 public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
 
     /** Length of the one-shot deploy animation in ticks for a compact machine (1 second). */
-    public static final int DEPLOY_TICKS = 20;
+    public static final int DEPLOY_TICKS = 28;
 
     /** Blend between idle, work and overclock so a speed change does not jump. */
     private static final int PHASE_BLEND_TICKS = 3;

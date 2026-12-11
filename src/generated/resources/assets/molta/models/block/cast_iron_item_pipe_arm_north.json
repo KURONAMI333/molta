@@ -20,18 +20,52 @@
         }
       },
       "from": [
-        5,
-        5,
+        4.2,
+        4.2,
+        0.02
+      ],
+      "to": [
+        11.8,
+        11.8,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#flange"
+        },
+        "east": {
+          "texture": "#flange"
+        },
+        "north": {
+          "texture": "#flange"
+        },
+        "south": {
+          "texture": "#flange"
+        },
+        "up": {
+          "texture": "#flange"
+        },
+        "west": {
+          "texture": "#flange"
+        }
+      },
+      "from": [
+        3.25,
+        3.25,
         0
       ],
       "to": [
-        11,
-        11,
-        5
+        12.75,
+        12.75,
+        1.5
       ]
     }
   ],
   "textures": {
+    "flange": "molta:block/cast_iron_item_pipe_flange",
+    "particle": "molta:block/cast_iron_item_pipe",
     "pipe": "molta:block/cast_iron_item_pipe"
   }
 }
