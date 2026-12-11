@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.item.GeoMachineBlockItem;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBucketItem;
 import net.minecraft.world.item.BlockItem;
@@ -40,18 +41,32 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COPPER_VALVE = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_VALVE);
     public static final DeferredItem<BlockItem> PRESSURE_GAUGE = ITEMS.registerSimpleBlockItem(ModBlocks.PRESSURE_GAUGE);
     public static final DeferredItem<BlockItem> CAST_IRON_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_TANK);
-    public static final DeferredItem<BlockItem> STEAM_BOILER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_BOILER);
-    public static final DeferredItem<BlockItem> STEAM_CRUSHER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_CRUSHER);
-    public static final DeferredItem<BlockItem> STEAM_FURNACE = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_FURNACE);
-    public static final DeferredItem<BlockItem> STEAM_ROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_ROLLER);
-    public static final DeferredItem<BlockItem> HEAVY_BLAST_DOOR = ITEMS.registerSimpleBlockItem(ModBlocks.HEAVY_BLAST_DOOR);
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_BOILER = ITEMS.registerItem("steam_boiler",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_BOILER.get(), "steam_boiler", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_CRUSHER = ITEMS.registerItem("steam_crusher",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_CRUSHER.get(), "steam_crusher", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_FURNACE = ITEMS.registerItem("steam_furnace",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_FURNACE.get(), "steam_furnace", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_ROLLER = ITEMS.registerItem("steam_roller",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_ROLLER.get(), "steam_roller", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> HEAVY_BLAST_DOOR = ITEMS.registerItem("heavy_blast_door",
+            props -> new GeoMachineBlockItem(ModBlocks.HEAVY_BLAST_DOOR.get(), "heavy_blast_door", props),
+            new Item.Properties());
 
     public static final DeferredItem<Item> STEAM_SAVER_VALVE = ITEMS.registerItem("steam_saver_valve",
             Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> AUTO_EJECT_GEAR = ITEMS.registerItem("auto_eject_gear",
             Item::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<BlockItem> COPPER_BELLOWS = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_BELLOWS);
-    public static final DeferredItem<BlockItem> GAUGE_DIAL = ITEMS.registerSimpleBlockItem(ModBlocks.GAUGE_DIAL);
+    public static final DeferredItem<GeoMachineBlockItem> COPPER_BELLOWS = ITEMS.registerItem("copper_bellows",
+            props -> new GeoMachineBlockItem(ModBlocks.COPPER_BELLOWS.get(), "copper_bellows", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> GAUGE_DIAL = ITEMS.registerItem("gauge_dial",
+            props -> new GeoMachineBlockItem(ModBlocks.GAUGE_DIAL.get(), "gauge_dial", props),
+            new Item.Properties());
 
     /** GUI module slot whitelist: only items in this tag may enter a machine module slot. */
     public static final net.minecraft.tags.TagKey<Item> MACHINE_UPGRADE_MODULES = net.minecraft.tags.TagKey.create(

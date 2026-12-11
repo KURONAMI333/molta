@@ -1,3 +1,45 @@
 {
-  "parent": "molta:block/steam_furnace"
+  "parent": "builtin/entity",
+  "display": {
+    "firstperson_lefthand": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_righthand": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "gui": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ],
+      "translation": [
+        0,
+        -2.5,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    }
+  }
 }

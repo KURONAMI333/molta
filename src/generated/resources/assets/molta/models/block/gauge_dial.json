@@ -1,6 +1,5 @@
 {
-  "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "molta:block/gauge_dial"
+    "particle": "molta:block/cast_iron_casing"
   }
 }

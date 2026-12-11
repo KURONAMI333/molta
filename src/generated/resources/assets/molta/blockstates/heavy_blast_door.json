@@ -1,64 +1,7 @@
 {
   "variants": {
-    "auto_mode=false,facing=east,open=false": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 270
-    },
-    "auto_mode=false,facing=east,open=true": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 270
-    },
-    "auto_mode=false,facing=north,open=false": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 180
-    },
-    "auto_mode=false,facing=north,open=true": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 180
-    },
-    "auto_mode=false,facing=south,open=false": {
+    "": {
       "model": "molta:block/heavy_blast_door"
-    },
-    "auto_mode=false,facing=south,open=true": {
-      "model": "molta:block/heavy_blast_door"
-    },
-    "auto_mode=false,facing=west,open=false": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 90
-    },
-    "auto_mode=false,facing=west,open=true": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 90
-    },
-    "auto_mode=true,facing=east,open=false": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 270
-    },
-    "auto_mode=true,facing=east,open=true": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 270
-    },
-    "auto_mode=true,facing=north,open=false": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 180
-    },
-    "auto_mode=true,facing=north,open=true": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 180
-    },
-    "auto_mode=true,facing=south,open=false": {
-      "model": "molta:block/heavy_blast_door"
-    },
-    "auto_mode=true,facing=south,open=true": {
-      "model": "molta:block/heavy_blast_door"
-    },
-    "auto_mode=true,facing=west,open=false": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 90
-    },
-    "auto_mode=true,facing=west,open=true": {
-      "model": "molta:block/heavy_blast_door",
-      "y": 90
     }
   }
 }

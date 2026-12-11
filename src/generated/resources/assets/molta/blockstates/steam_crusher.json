@@ -1,19 +1,7 @@
 {
   "variants": {
-    "facing=east": {
-      "model": "molta:block/steam_crusher",
-      "y": 270
-    },
-    "facing=north": {
-      "model": "molta:block/steam_crusher",
-      "y": 180
-    },
-    "facing=south": {
+    "": {
       "model": "molta:block/steam_crusher"
-    },
-    "facing=west": {
-      "model": "molta:block/steam_crusher",
-      "y": 90
     }
   }
 }

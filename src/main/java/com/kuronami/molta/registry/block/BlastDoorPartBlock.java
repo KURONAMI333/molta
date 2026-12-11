@@ -13,6 +13,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -65,6 +66,11 @@ public class BlastDoorPartBlock extends Block implements IWrenchable {
                 .setValue(MachineFootprint.OFFSET_X, offset.getX() + MachineFootprint.HORIZONTAL_BIAS)
                 .setValue(MachineFootprint.OFFSET_Y, offset.getY())
                 .setValue(MachineFootprint.OFFSET_Z, offset.getZ() + MachineFootprint.HORIZONTAL_BIAS);
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
     }
 
     @Override

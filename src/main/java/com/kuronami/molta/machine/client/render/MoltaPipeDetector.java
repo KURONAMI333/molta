@@ -1,8 +1,8 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.registry.ModBlocks;
-import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +25,12 @@ public final class MoltaPipeDetector implements MachinePipeDetector {
 
     @Override
     public Optional<PipeKind> detect(BlockState neighborState, Direction towardMachine) {
-        if (!neighborState.is(ModBlocks.PIPE_CONNECTABLE)) {
+        if (!(neighborState.getBlock() instanceof AbstractPipeBlock)) {
+            return Optional.empty();
+        }
+        PipeConnection opposing = neighborState.getValue(
+                AbstractPipeBlock.property(towardMachine.getOpposite()));
+        if (opposing == PipeConnection.NONE) {
             return Optional.empty();
         }
         ResourceLocation texture = neighborState.getBlock() instanceof CastIronItemPipeBlock

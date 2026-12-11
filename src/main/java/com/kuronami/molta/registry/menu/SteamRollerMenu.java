@@ -8,6 +8,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
@@ -60,6 +61,14 @@ public class SteamRollerMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(roller.getInventory(), 3 + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
+        } else {
+            ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
+            addSlot(new SlotItemHandler(dummy, 0, 51, 35));
+            addSlot(new SlotItemHandler(dummy, 1, 109, 35));
+            addSlot(new SlotItemHandler(dummy, 2, 129, 35));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(dummy, 3 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -99,10 +108,10 @@ public class SteamRollerMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         BlockEntity be = roller;
-        if (be == null) {
+        if (be == null || be.isRemoved() || be.getLevel() == null) {
             return false;
         }
-        if (!player.level().isLoaded(be.getBlockPos())) {
+        if (be.getLevel().getBlockEntity(be.getBlockPos()) != be) {
             return false;
         }
         return player.distanceToSqr(

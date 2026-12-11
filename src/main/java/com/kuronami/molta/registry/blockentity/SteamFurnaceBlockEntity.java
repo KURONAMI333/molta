@@ -103,6 +103,16 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     @Override
+    protected int progressValue() {
+        return progress;
+    }
+
+    @Override
+    protected int effectiveTicksValue() {
+        return effectiveTicks;
+    }
+
+    @Override
     protected void processTick() {
         if (level == null) {
             setActive(false);

@@ -9,7 +9,10 @@ import com.kuronami.molta.registry.block.SteamRollerBlock;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
@@ -70,4 +73,25 @@ public class SteamRollerRenderer extends GeoBlockRenderer<SteamRollerBlockEntity
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
     }
+    @Override
+    public AABB getRenderBoundingBox(SteamRollerBlockEntity be) {
+        BlockPos pos = be.getBlockPos();
+        Direction facing = be.getBlockState().getValue(SteamRollerBlock.FACING);
+        int minX = pos.getX();
+        int minY = pos.getY();
+        int minZ = pos.getZ();
+        int maxX = pos.getX();
+        int maxY = pos.getY();
+        int maxZ = pos.getZ();
+        for (Vec3i offset : SteamRollerBlock.FOOTPRINT.worldOffsets(facing)) {
+            minX = Math.min(minX, pos.getX() + offset.getX());
+            minY = Math.min(minY, pos.getY() + offset.getY());
+            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+            maxX = Math.max(maxX, pos.getX() + offset.getX());
+            maxY = Math.max(maxY, pos.getY() + offset.getY());
+            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        }
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
+    }
+
 }

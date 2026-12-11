@@ -4,14 +4,7 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
-import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
-import com.kuronami.molta.registry.block.GaugeDialBlock;
-import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
-import com.kuronami.molta.registry.block.SteamBoilerBlock;
-import com.kuronami.molta.registry.block.SteamCrusherBlock;
-import com.kuronami.molta.registry.block.SteamFurnaceBlock;
-import com.kuronami.molta.registry.block.SteamRollerBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import net.minecraft.core.Direction;
@@ -34,6 +27,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     private static ResourceLocation modBlockTex(String name) {
         return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
+    }
+
+    /** Empty elementless model for GeckoLib-rendered blocks: particle texture only. */
+    private ModelFile emptyMachineModel(String name) {
+        return models().getBuilder(name).texture("particle", modBlockTex("cast_iron_casing"));
     }
 
     @Override
@@ -117,60 +115,15 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .modelFile(state.getValue(CastIronTankBlock.WINDOW) ? tankWindowModel : tankClosedModel)
                         .build());
 
-        var boilerModel = models().cubeAll("steam_boiler", modBlockTex("cast_iron_casing"));
-        getVariantBuilder(ModBlocks.STEAM_BOILER.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(boilerModel)
-                        .rotationY((int) state.getValue(SteamBoilerBlock.FACING).toYRot())
-                        .build());
-
-        var crusherModel = models().cubeAll("steam_crusher", modBlockTex("cast_iron_casing"));
-        getVariantBuilder(ModBlocks.STEAM_CRUSHER.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(crusherModel)
-                        .rotationY((int) state.getValue(SteamCrusherBlock.FACING).toYRot())
-                        .build());
-
-        var furnaceModel = models().cubeAll("steam_furnace", modBlockTex("cast_iron_casing"));
-        getVariantBuilder(ModBlocks.STEAM_FURNACE.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(furnaceModel)
-                        .rotationY((int) state.getValue(SteamFurnaceBlock.FACING).toYRot())
-                        .build());
-
-        var rollerModel = models().cubeAll("steam_roller", modBlockTex("cast_iron_casing"));
-        getVariantBuilder(ModBlocks.STEAM_ROLLER.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(rollerModel)
-                        .rotationY((int) state.getValue(SteamRollerBlock.FACING).toYRot())
-                        .build());
-
-        var doorModel = models().cubeAll("heavy_blast_door", modBlockTex("cast_iron_casing"));
-        getVariantBuilder(ModBlocks.HEAVY_BLAST_DOOR.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(doorModel)
-                        .rotationY((int) state.getValue(HeavyBlastDoorBlock.FACING).toYRot())
-                        .build());
-
-        var machinePartModel = models().cubeAll("machine_part", modBlockTex("cast_iron_casing"));
-        simpleBlock(ModBlocks.MACHINE_PART.get(), machinePartModel);
-
-        var blastDoorPartModel = models().cubeAll("blast_door_part", modBlockTex("cast_iron_casing"));
-        simpleBlock(ModBlocks.BLAST_DOOR_PART.get(), blastDoorPartModel);
-
-        var bellowsModel = models().cubeAll("copper_bellows", modBlockTex("copper_bellows"));
-        getVariantBuilder(ModBlocks.COPPER_BELLOWS.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(bellowsModel)
-                        .rotationY((int) state.getValue(CopperBellowsBlock.FACING).toYRot())
-                        .build());
-
-        var gaugeDialModel = models().cubeAll("gauge_dial", modBlockTex("gauge_dial"));
-        getVariantBuilder(ModBlocks.GAUGE_DIAL.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(gaugeDialModel)
-                        .rotationY((int) state.getValue(GaugeDialBlock.FACING).toYRot())
-                        .build());
+        simpleBlock(ModBlocks.STEAM_BOILER.get(), emptyMachineModel("steam_boiler"));
+        simpleBlock(ModBlocks.STEAM_CRUSHER.get(), emptyMachineModel("steam_crusher"));
+        simpleBlock(ModBlocks.STEAM_FURNACE.get(), emptyMachineModel("steam_furnace"));
+        simpleBlock(ModBlocks.STEAM_ROLLER.get(), emptyMachineModel("steam_roller"));
+        simpleBlock(ModBlocks.HEAVY_BLAST_DOOR.get(), emptyMachineModel("heavy_blast_door"));
+        simpleBlock(ModBlocks.MACHINE_PART.get(), emptyMachineModel("machine_part"));
+        simpleBlock(ModBlocks.BLAST_DOOR_PART.get(), emptyMachineModel("blast_door_part"));
+        simpleBlock(ModBlocks.COPPER_BELLOWS.get(), emptyMachineModel("copper_bellows"));
+        simpleBlock(ModBlocks.GAUGE_DIAL.get(), emptyMachineModel("gauge_dial"));
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",
                 modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"));

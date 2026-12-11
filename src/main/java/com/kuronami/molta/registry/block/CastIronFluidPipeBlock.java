@@ -4,6 +4,7 @@ import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
 
 import javax.annotation.Nullable;
 
@@ -31,6 +33,12 @@ public class CastIronFluidPipeBlock extends AbstractPipeBlock implements EntityB
         return neighbor instanceof CastIronFluidPipeBlock
                 || neighbor instanceof CopperValveBlock
                 || neighbor instanceof WaterIntakeBlock;
+    }
+
+    @Override
+    protected boolean isConnectionTarget(Level level, BlockPos neighborPos, Direction towardNeighbor) {
+        return level.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos,
+                towardNeighbor.getOpposite()) != null;
     }
 
     @Nullable

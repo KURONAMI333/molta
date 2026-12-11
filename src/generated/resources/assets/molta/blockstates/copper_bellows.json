@@ -1,19 +1,7 @@
 {
   "variants": {
-    "facing=east": {
-      "model": "molta:block/copper_bellows",
-      "y": 270
-    },
-    "facing=north": {
-      "model": "molta:block/copper_bellows",
-      "y": 180
-    },
-    "facing=south": {
+    "": {
       "model": "molta:block/copper_bellows"
-    },
-    "facing=west": {
-      "model": "molta:block/copper_bellows",
-      "y": 90
     }
   }
 }

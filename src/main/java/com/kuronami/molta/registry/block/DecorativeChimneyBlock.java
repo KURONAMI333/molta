@@ -19,10 +19,11 @@ import net.minecraft.world.phys.BlockHitResult;
 public class DecorativeChimneyBlock extends Block implements IWrenchable {
     public static final MapCodec<DecorativeChimneyBlock> CODEC = simpleCodec(DecorativeChimneyBlock::new);
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
+    public static final BooleanProperty POWERED = BooleanProperty.create("powered");
 
     public DecorativeChimneyBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(LIT, true));
+        this.registerDefaultState(this.stateDefinition.any().setValue(LIT, true).setValue(POWERED, false));
     }
 
     @Override
@@ -32,7 +33,7 @@ public class DecorativeChimneyBlock extends Block implements IWrenchable {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT);
+        builder.add(LIT, POWERED);
     }
 
     private void setLit(Level level, BlockPos pos, BlockState state, boolean lit) {
@@ -67,8 +68,14 @@ public class DecorativeChimneyBlock extends Block implements IWrenchable {
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
             BlockPos neighborPos, boolean movedByPiston) {
-        setLit(level, pos, state, !level.hasNeighborSignal(pos));
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        if (level.isClientSide()) {
+            return;
+        }
+        boolean powered = level.hasNeighborSignal(pos);
+        if (powered != state.getValue(POWERED)) {
+            level.setBlock(pos, state.setValue(POWERED, powered).setValue(LIT, !powered), Block.UPDATE_ALL);
+        }
     }
 
     @Override

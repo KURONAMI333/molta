@@ -7,6 +7,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
@@ -51,6 +52,12 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(boiler.getInventory(), 1 + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
+        } else {
+            ItemStackHandler dummy = new ItemStackHandler(4);
+            addSlot(new SlotItemHandler(dummy, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(dummy, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         }
         // Player inventory: hotbar row y=142, main rows y=84/102/120, x=8 + 18*i.
         for (int row = 0; row < 3; row++) {
@@ -93,10 +100,10 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         BlockEntity be = boiler;
-        if (be == null) {
+        if (be == null || be.isRemoved() || be.getLevel() == null) {
             return false;
         }
-        if (!player.level().isLoaded(be.getBlockPos())) {
+        if (be.getLevel().getBlockEntity(be.getBlockPos()) != be) {
             return false;
         }
         return player.distanceToSqr(

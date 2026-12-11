@@ -100,6 +100,16 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
     }
 
     @Override
+    protected int progressValue() {
+        return progress;
+    }
+
+    @Override
+    protected int effectiveTicksValue() {
+        return effectiveTicks;
+    }
+
+    @Override
     protected void processTick() {
         if (level == null) {
             setActive(false);

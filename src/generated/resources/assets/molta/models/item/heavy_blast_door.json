@@ -1,3 +1,45 @@
 {
-  "parent": "molta:block/heavy_blast_door"
+  "parent": "builtin/entity",
+  "display": {
+    "firstperson_lefthand": {
+      "scale": [
+        0.26,
+        0.26,
+        0.26
+      ]
+    },
+    "firstperson_righthand": {
+      "scale": [
+        0.26,
+        0.26,
+        0.26
+      ]
+    },
+    "gui": {
+      "scale": [
+        0.26,
+        0.26,
+        0.26
+      ],
+      "translation": [
+        0,
+        -3.5,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.26,
+        0.26,
+        0.26
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.26,
+        0.26,
+        0.26
+      ]
+    }
+  }
 }

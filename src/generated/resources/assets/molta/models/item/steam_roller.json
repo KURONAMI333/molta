@@ -1,3 +1,45 @@
 {
-  "parent": "molta:block/steam_roller"
+  "parent": "builtin/entity",
+  "display": {
+    "firstperson_lefthand": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_righthand": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "gui": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ],
+      "translation": [
+        -2.5,
+        -1,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    }
+  }
 }

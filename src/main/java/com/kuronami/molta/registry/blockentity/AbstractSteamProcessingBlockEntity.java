@@ -87,6 +87,25 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     protected abstract void processTick();
 
+    /** Progress snapshot hook for dirty checking; subclasses expose their counter. */
+    protected int progressValue() {
+        return 0;
+    }
+
+    /** Effective-ticks snapshot hook for dirty checking. */
+    protected int effectiveTicksValue() {
+        return 0;
+    }
+
+    private String inventorySnapshot() {
+        StringBuilder snapshot = new StringBuilder();
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            ItemStack stack = inventory.getStackInSlot(i);
+            snapshot.append(stack.getItem()).append(':').append(stack.getCount()).append(';');
+        }
+        return snapshot.toString();
+    }
+
     public ItemStackHandler getInventory() {
         return inventory;
     }
@@ -231,6 +250,12 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
         tickCount++;
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, machineFacing(), footprint());
+        int bellowsBefore = bellowsCount;
+        boolean activeBefore = active;
+        int steamBefore = steamTank.getFluidAmount();
+        int progressBefore = progressValue();
+        int effectiveTicksBefore = effectiveTicksValue();
+        String inventoryBefore = inventorySnapshot();
         if (hasAutoEject() && tickCount % 10 == 0) {
             tryEjectOutputs(serverLevel);
         }
@@ -239,7 +264,12 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             lastActiveSync = active;
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
-        setChanged();
+        if (active != activeBefore || bellowsCount != bellowsBefore
+                || steamTank.getFluidAmount() != steamBefore
+                || progressValue() != progressBefore || effectiveTicksValue() != effectiveTicksBefore
+                || !inventorySnapshot().equals(inventoryBefore)) {
+            setChanged();
+        }
     }
 
     protected void tryEjectOutputs(ServerLevel serverLevel) {

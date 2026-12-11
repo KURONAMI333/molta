@@ -5,6 +5,8 @@ import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
@@ -52,13 +54,13 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.COPPER_VALVE.get());
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
         simpleBlockItem(ModBlocks.CAST_IRON_TANK.get());
-        simpleBlockItem(ModBlocks.STEAM_BOILER.get());
-        simpleBlockItem(ModBlocks.STEAM_CRUSHER.get());
-        simpleBlockItem(ModBlocks.STEAM_FURNACE.get());
-        simpleBlockItem(ModBlocks.STEAM_ROLLER.get());
-        simpleBlockItem(ModBlocks.HEAVY_BLAST_DOOR.get());
-        simpleBlockItem(ModBlocks.COPPER_BELLOWS.get());
-        simpleBlockItem(ModBlocks.GAUGE_DIAL.get());
+        geoMachineItem("steam_boiler", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_crusher", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_furnace", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_roller", 0.42F, -2.5F, -1F, 0F);
+        geoMachineItem("heavy_blast_door", 0.26F, 0F, -3.5F, 0F);
+        geoMachineItem("copper_bellows", 0.65F, 0F, 0F, 0F);
+        geoMachineItem("gauge_dial", 0.65F, 0F, 0F, 0F);
 
         basicItem(ModItems.STEAM_BUCKET.get());
 
@@ -93,5 +95,18 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.COPPER_GEAR.get());
         basicItem(ModItems.STEAM_SAVER_VALVE.get());
         basicItem(ModItems.AUTO_EJECT_GEAR.get());
+    }
+
+    /** builtin/entity item model for a GeckoLib machine, with the GUI display transform. */
+    private void geoMachineItem(String name, float guiScale, float guiX, float guiY, float guiZ) {
+        var builder = getBuilder(name)
+                .parent(new ModelFile.UncheckedModelFile("minecraft:builtin/entity"));
+        builder.transforms().transform(ItemDisplayContext.GUI)
+                .scale(guiScale).translation(guiX, guiY, guiZ).end();
+        float handScale = Math.min(guiScale, 0.5F);
+        builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).scale(handScale).end();
+        builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).scale(handScale).end();
+        builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).scale(handScale).end();
+        builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).scale(handScale).end();
     }
 }

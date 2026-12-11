@@ -3,7 +3,9 @@ package com.kuronami.molta.gametest;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.item.SteamBucketHandler;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.GaugeDialBlock;
@@ -123,4 +125,36 @@ public class MoltaBoilerGameTests {
             });
         });
     }
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void lavaBucketBurnsFor3000TicksAndReturnsBucket(GameTestHelper helper) {
+        placeBoiler(helper);
+        SteamBoilerBlockEntity boiler = helper.getBlockEntity(BOILER);
+        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+        helper.runAfterDelay(5, () -> {
+            helper.assertValueEqual(boiler.getBurnDuration(), 3000,
+                    "lava bucket burn duration (expected 120000 mB / 40 mB per tick)");
+            helper.assertTrue(boiler.getInventory().getStackInSlot(0).is(Items.BUCKET),
+                    "slot 0 should hold the returned empty bucket, got "
+                            + boiler.getInventory().getStackInSlot(0));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void steamBucketDrainsOnce(GameTestHelper helper) {
+        SteamBucketHandler handler = new SteamBucketHandler(new ItemStack(ModItems.STEAM_BUCKET.get()));
+        helper.assertValueEqual(handler.getFluidInTank(0).getAmount(), 1000,
+                "fresh steam bucket should report 1000 mB");
+        FluidStack drained = handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        helper.assertValueEqual(drained.getAmount(), 1000, "first drain should yield the whole bucket");
+        helper.assertTrue(handler.getContainer().is(Items.BUCKET),
+                "container should become an empty bucket after draining, got " + handler.getContainer());
+        helper.assertTrue(handler.drain(1000, IFluidHandler.FluidAction.EXECUTE).isEmpty(),
+                "second drain from a consumed steam bucket must be empty");
+        helper.assertTrue(handler.getFluidInTank(0).isEmpty(),
+                "consumed steam bucket must report no fluid");
+        helper.succeed();
+    }
+
 }

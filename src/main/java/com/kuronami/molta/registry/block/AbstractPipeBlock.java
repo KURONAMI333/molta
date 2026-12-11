@@ -76,6 +76,16 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
     /** Whether this pipe type auto-connects (NORMAL) toward the given neighbour block. */
     protected abstract boolean autoConnectsTo(Block neighbor);
 
+    /**
+     * Whether the neighbour is a live endpoint for this pipe's medium
+     * (a block exposing the matching capability). A manually set NORMAL face
+     * toward such an endpoint (machine, tank, chest) is kept; a NORMAL face
+     * whose neighbour no longer qualifies is cleared.
+     */
+    protected boolean isConnectionTarget(Level level, BlockPos neighborPos, Direction towardNeighbor) {
+        return false;
+    }
+
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
             BlockPos neighborPos, boolean movedByPiston) {
@@ -89,9 +99,14 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
             if (current == PipeConnection.EXTRACT) {
                 continue;
             }
-            Block neighbor = level.getBlockState(pos.relative(dir)).getBlock();
+            BlockPos targetPos = pos.relative(dir);
+            BlockState neighborState = level.getBlockState(targetPos);
+            Block neighbor = neighborState.getBlock();
             if (autoConnectsTo(neighbor)) {
                 updated = updated.setValue(prop, PipeConnection.NORMAL);
+            } else if (current == PipeConnection.NORMAL
+                    && !isConnectionTarget(level, targetPos, dir)) {
+                updated = updated.setValue(prop, PipeConnection.NONE);
             }
         }
         if (updated != state) {

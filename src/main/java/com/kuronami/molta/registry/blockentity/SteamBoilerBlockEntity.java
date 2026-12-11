@@ -23,6 +23,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -183,9 +184,11 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         for (int i = 0; i < inventory.getSlots(); i++) {
             ItemStack stack = inventory.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        stack.copy());
                 entity.setDefaultPickUpDelay();
                 level.addFreshEntity(entity);
+                inventory.setStackInSlot(i, ItemStack.EMPTY);
             }
         }
     }
@@ -238,10 +241,24 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         if (duration == null || duration <= 0) {
             return;
         }
+        ItemStack remainder = fuel.getCraftingRemainingItem();
         inventory.extractItem(0, 1, false);
+        if (fuel.getItem() == Items.LAVA_BUCKET) {
+            duration = SteamBalanceMath.LAVA_BUCKET_STEAM_MB / SteamBalanceMath.BOILER_STEAM_PER_TICK;
+        }
         burnTime = duration;
         burnDuration = duration;
         burnDebt = 0.0;
+        if (!remainder.isEmpty()) {
+            if (inventory.getStackInSlot(0).isEmpty()) {
+                inventory.setStackInSlot(0, remainder);
+            } else if (level != null) {
+                ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
+                        worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, remainder.copy());
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+            }
+        }
         setChanged();
     }
 
