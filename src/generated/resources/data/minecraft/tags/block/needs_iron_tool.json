@@ -1,0 +1,17 @@
+{
+  "values": [
+    "molta:lead_ore",
+    "molta:deepslate_lead_ore",
+    "molta:raw_tin_block",
+    "molta:raw_lead_block",
+    "molta:cast_iron_block",
+    "molta:tin_block",
+    "molta:lead_block",
+    "molta:cast_iron_casing",
+    "molta:riveted_cast_iron_plate",
+    "molta:riveted_cast_iron_plate_stairs",
+    "molta:riveted_cast_iron_plate_slab",
+    "molta:riveted_cast_iron_plate_wall",
+    "molta:cast_iron_grate"
+  ]
+}

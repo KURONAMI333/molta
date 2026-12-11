@@ -1,0 +1,85 @@
+package com.kuronami.molta.data;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.ModBlocks;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
+import java.util.concurrent.CompletableFuture;
+
+public class ModBlockTagsProvider extends BlockTagsProvider {
+    public ModBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
+            String modId, ExistingFileHelper existingFileHelper) {
+        super(output, lookupProvider, modId, existingFileHelper);
+    }
+
+    private static TagKey<Block> cTag(String path) {
+        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", path));
+    }
+
+    @Override
+    protected void addTags(HolderLookup.Provider provider) {
+        var pickaxe = this.tag(BlockTags.MINEABLE_WITH_PICKAXE);
+        pickaxe.add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
+        pickaxe.add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());
+        pickaxe.add(ModBlocks.RAW_TIN_BLOCK.get(), ModBlocks.RAW_LEAD_BLOCK.get());
+        pickaxe.add(ModBlocks.CAST_IRON_BLOCK.get(), ModBlocks.TIN_BLOCK.get(), ModBlocks.LEAD_BLOCK.get());
+        pickaxe.add(ModBlocks.CAST_IRON_CASING.get());
+        pickaxe.add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
+        pickaxe.add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get());
+        pickaxe.add(ModBlocks.CAST_IRON_GRATE.get());
+        pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
+        pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+        pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
+        pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
+        pickaxe.add(ModBlocks.DECORATIVE_CHIMNEY.get());
+        pickaxe.add(ModBlocks.STEAM_LANTERN.get());
+
+        this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
+        this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
+        this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+        this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
+        this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
+        this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.DECORATIVE_CHIMNEY.get());
+
+        var needsIron = this.tag(BlockTags.NEEDS_IRON_TOOL);
+        needsIron.add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());
+        needsIron.add(ModBlocks.RAW_TIN_BLOCK.get(), ModBlocks.RAW_LEAD_BLOCK.get());
+        needsIron.add(ModBlocks.CAST_IRON_BLOCK.get(), ModBlocks.TIN_BLOCK.get(), ModBlocks.LEAD_BLOCK.get());
+        needsIron.add(ModBlocks.CAST_IRON_CASING.get());
+        needsIron.add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
+        needsIron.add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get());
+        needsIron.add(ModBlocks.CAST_IRON_GRATE.get());
+
+        this.tag(cTag("ores")).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
+        this.tag(cTag("ores")).add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());
+        this.tag(cTag("ores/tin")).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
+        this.tag(cTag("ores/lead")).add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());
+        this.tag(cTag("ores_in_ground/stone")).add(ModBlocks.TIN_ORE.get(), ModBlocks.LEAD_ORE.get());
+        this.tag(cTag("ores_in_ground/deepslate")).add(ModBlocks.DEEPSLATE_TIN_ORE.get(),
+                ModBlocks.DEEPSLATE_LEAD_ORE.get());
+
+        var storage = this.tag(cTag("storage_blocks"));
+        storage.add(ModBlocks.RAW_TIN_BLOCK.get(), ModBlocks.RAW_LEAD_BLOCK.get());
+        storage.add(ModBlocks.CAST_IRON_BLOCK.get(), ModBlocks.TIN_BLOCK.get(), ModBlocks.LEAD_BLOCK.get());
+        this.tag(cTag("storage_blocks/raw_tin")).add(ModBlocks.RAW_TIN_BLOCK.get());
+        this.tag(cTag("storage_blocks/raw_lead")).add(ModBlocks.RAW_LEAD_BLOCK.get());
+        this.tag(cTag("storage_blocks/cast_iron")).add(ModBlocks.CAST_IRON_BLOCK.get());
+        this.tag(cTag("storage_blocks/tin")).add(ModBlocks.TIN_BLOCK.get());
+        this.tag(cTag("storage_blocks/lead")).add(ModBlocks.LEAD_BLOCK.get());
+
+        this.tag(BlockTags.STAIRS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
+        this.tag(BlockTags.STAIRS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+        this.tag(BlockTags.SLABS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get());
+        this.tag(BlockTags.SLABS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
+        this.tag(BlockTags.WALLS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get());
+        this.tag(BlockTags.WALLS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
+    }
+}

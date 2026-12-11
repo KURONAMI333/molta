@@ -1,0 +1,80 @@
+package com.kuronami.molta.registry;
+
+import com.kuronami.molta.Molta;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModCreativeTabs {
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Molta.MODID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MOLTA_TAB =
+            CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.molta.main"))
+                    .icon(() -> new ItemStack(ModItems.SMITHING_HAMMER.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.SMITHING_HAMMER.get());
+                        output.accept(ModItems.TIN_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_TIN_ORE.get());
+                        output.accept(ModItems.LEAD_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_LEAD_ORE.get());
+                        output.accept(ModItems.RAW_TIN.get());
+                        output.accept(ModItems.RAW_LEAD.get());
+                        output.accept(ModItems.CAST_IRON_INGOT.get());
+                        output.accept(ModItems.TIN_INGOT.get());
+                        output.accept(ModItems.LEAD_INGOT.get());
+                        output.accept(ModItems.CAST_IRON_NUGGET.get());
+                        output.accept(ModItems.TIN_NUGGET.get());
+                        output.accept(ModItems.LEAD_NUGGET.get());
+                        output.accept(ModItems.COPPER_NUGGET.get());
+                        output.accept(ModItems.CAST_IRON_DUST.get());
+                        output.accept(ModItems.TIN_DUST.get());
+                        output.accept(ModItems.LEAD_DUST.get());
+                        output.accept(ModItems.IRON_DUST.get());
+                        output.accept(ModItems.COPPER_DUST.get());
+                        output.accept(ModItems.GOLD_DUST.get());
+                        output.accept(ModItems.COAL_DUST.get());
+                        output.accept(ModItems.CAST_IRON_PLATE.get());
+                        output.accept(ModItems.TIN_PLATE.get());
+                        output.accept(ModItems.LEAD_PLATE.get());
+                        output.accept(ModItems.IRON_PLATE.get());
+                        output.accept(ModItems.COPPER_PLATE.get());
+                        output.accept(ModItems.GOLD_PLATE.get());
+                        output.accept(ModItems.CAST_IRON_GEAR.get());
+                        output.accept(ModItems.TIN_GEAR.get());
+                        output.accept(ModItems.LEAD_GEAR.get());
+                        output.accept(ModItems.IRON_GEAR.get());
+                        output.accept(ModItems.COPPER_GEAR.get());
+                        output.accept(ModItems.RAW_TIN_BLOCK.get());
+                        output.accept(ModItems.RAW_LEAD_BLOCK.get());
+                        output.accept(ModItems.CAST_IRON_BLOCK.get());
+                        output.accept(ModItems.TIN_BLOCK.get());
+                        output.accept(ModItems.LEAD_BLOCK.get());
+                        output.accept(ModItems.CAST_IRON_CASING.get());
+                        output.accept(ModItems.RIVETED_CAST_IRON_PLATE.get());
+                        output.accept(ModItems.RIVETED_CAST_IRON_PLATE_STAIRS.get());
+                        output.accept(ModItems.RIVETED_CAST_IRON_PLATE_SLAB.get());
+                        output.accept(ModItems.RIVETED_CAST_IRON_PLATE_WALL.get());
+                        output.accept(ModItems.CAST_IRON_GRATE.get());
+                        output.accept(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
+                        output.accept(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+                        output.accept(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
+                        output.accept(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
+                        output.accept(ModItems.DECORATIVE_CHIMNEY.get());
+                        output.accept(ModItems.FORGED_GLASS.get());
+                        output.accept(ModItems.STEAM_LANTERN.get());
+                    })
+                    .build());
+
+    private ModCreativeTabs() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        CREATIVE_MODE_TABS.register(modEventBus);
+    }
+}

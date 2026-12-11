@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "group": "tin_dust",
+  "ingredient": {
+    "item": "molta:tin_dust"
+  },
+  "result": {
+    "count": 1,
+    "id": "molta:tin_ingot"
+  }
+}

@@ -1,0 +1,77 @@
+package com.kuronami.molta.data;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModItems;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
+public class ModItemModelProvider extends ItemModelProvider {
+    public ModItemModelProvider(PackOutput output, String modid, ExistingFileHelper existingFileHelper) {
+        super(output, modid, existingFileHelper);
+    }
+
+    @Override
+    protected void registerModels() {
+        simpleBlockItem(ModBlocks.TIN_ORE.get());
+        simpleBlockItem(ModBlocks.DEEPSLATE_TIN_ORE.get());
+        simpleBlockItem(ModBlocks.LEAD_ORE.get());
+        simpleBlockItem(ModBlocks.DEEPSLATE_LEAD_ORE.get());
+        simpleBlockItem(ModBlocks.RAW_TIN_BLOCK.get());
+        simpleBlockItem(ModBlocks.RAW_LEAD_BLOCK.get());
+        simpleBlockItem(ModBlocks.CAST_IRON_BLOCK.get());
+        simpleBlockItem(ModBlocks.TIN_BLOCK.get());
+        simpleBlockItem(ModBlocks.LEAD_BLOCK.get());
+        simpleBlockItem(ModBlocks.CAST_IRON_CASING.get());
+        simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE.get());
+        simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
+        simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get());
+        withExistingParent("riveted_cast_iron_plate_wall",
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/riveted_cast_iron_plate_wall_inventory"));
+        simpleBlockItem(ModBlocks.CAST_IRON_GRATE.get());
+        simpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
+        simpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+        simpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
+        withExistingParent("copper_trimmed_deepslate_bricks_wall",
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                        "block/copper_trimmed_deepslate_bricks_wall_inventory"));
+        simpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY.get());
+        simpleBlockItem(ModBlocks.FORGED_GLASS.get());
+
+        withExistingParent("steam_lantern",
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "item/generated"))
+                .texture("layer0", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "item/steam_lantern"));
+
+        handheldItem(ModItems.SMITHING_HAMMER.get());
+
+        basicItem(ModItems.RAW_TIN.get());
+        basicItem(ModItems.RAW_LEAD.get());
+        basicItem(ModItems.CAST_IRON_INGOT.get());
+        basicItem(ModItems.TIN_INGOT.get());
+        basicItem(ModItems.LEAD_INGOT.get());
+        basicItem(ModItems.CAST_IRON_NUGGET.get());
+        basicItem(ModItems.TIN_NUGGET.get());
+        basicItem(ModItems.LEAD_NUGGET.get());
+        basicItem(ModItems.COPPER_NUGGET.get());
+        basicItem(ModItems.CAST_IRON_DUST.get());
+        basicItem(ModItems.TIN_DUST.get());
+        basicItem(ModItems.LEAD_DUST.get());
+        basicItem(ModItems.IRON_DUST.get());
+        basicItem(ModItems.COPPER_DUST.get());
+        basicItem(ModItems.GOLD_DUST.get());
+        basicItem(ModItems.COAL_DUST.get());
+        basicItem(ModItems.CAST_IRON_PLATE.get());
+        basicItem(ModItems.TIN_PLATE.get());
+        basicItem(ModItems.LEAD_PLATE.get());
+        basicItem(ModItems.IRON_PLATE.get());
+        basicItem(ModItems.COPPER_PLATE.get());
+        basicItem(ModItems.GOLD_PLATE.get());
+        basicItem(ModItems.CAST_IRON_GEAR.get());
+        basicItem(ModItems.TIN_GEAR.get());
+        basicItem(ModItems.LEAD_GEAR.get());
+        basicItem(ModItems.IRON_GEAR.get());
+        basicItem(ModItems.COPPER_GEAR.get());
+    }
+}

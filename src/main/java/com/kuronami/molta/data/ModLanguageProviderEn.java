@@ -1,0 +1,72 @@
+package com.kuronami.molta.data;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModItems;
+import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.common.data.LanguageProvider;
+
+public class ModLanguageProviderEn extends LanguageProvider {
+    public ModLanguageProviderEn(PackOutput output, String modid, String locale) {
+        super(output, modid, locale);
+    }
+
+    @Override
+    protected void addTranslations() {
+        add("itemGroup.molta.main", "Molta");
+        add("subtitles.molta.hammer_strike", "Hammer strikes");
+        add("message.molta.machine_placement_blocked", "No room to place here");
+
+        add(ModItems.SMITHING_HAMMER.get(), "Smithing Hammer");
+        add(ModItems.RAW_TIN.get(), "Raw Tin");
+        add(ModItems.RAW_LEAD.get(), "Raw Lead");
+        add(ModItems.CAST_IRON_INGOT.get(), "Cast Iron Ingot");
+        add(ModItems.TIN_INGOT.get(), "Tin Ingot");
+        add(ModItems.LEAD_INGOT.get(), "Lead Ingot");
+        add(ModItems.CAST_IRON_NUGGET.get(), "Cast Iron Nugget");
+        add(ModItems.TIN_NUGGET.get(), "Tin Nugget");
+        add(ModItems.LEAD_NUGGET.get(), "Lead Nugget");
+        add(ModItems.COPPER_NUGGET.get(), "Copper Nugget");
+        add(ModItems.CAST_IRON_DUST.get(), "Cast Iron Dust");
+        add(ModItems.TIN_DUST.get(), "Tin Dust");
+        add(ModItems.LEAD_DUST.get(), "Lead Dust");
+        add(ModItems.IRON_DUST.get(), "Iron Dust");
+        add(ModItems.COPPER_DUST.get(), "Copper Dust");
+        add(ModItems.GOLD_DUST.get(), "Gold Dust");
+        add(ModItems.COAL_DUST.get(), "Coal Dust");
+        add(ModItems.CAST_IRON_PLATE.get(), "Cast Iron Plate");
+        add(ModItems.TIN_PLATE.get(), "Tin Plate");
+        add(ModItems.LEAD_PLATE.get(), "Lead Plate");
+        add(ModItems.IRON_PLATE.get(), "Iron Plate");
+        add(ModItems.COPPER_PLATE.get(), "Copper Plate");
+        add(ModItems.GOLD_PLATE.get(), "Gold Plate");
+        add(ModItems.CAST_IRON_GEAR.get(), "Cast Iron Gear");
+        add(ModItems.TIN_GEAR.get(), "Tin Gear");
+        add(ModItems.LEAD_GEAR.get(), "Lead Gear");
+        add(ModItems.IRON_GEAR.get(), "Iron Gear");
+        add(ModItems.COPPER_GEAR.get(), "Copper Gear");
+
+        add(ModBlocks.TIN_ORE.get(), "Tin Ore");
+        add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "Deepslate Tin Ore");
+        add(ModBlocks.LEAD_ORE.get(), "Lead Ore");
+        add(ModBlocks.DEEPSLATE_LEAD_ORE.get(), "Deepslate Lead Ore");
+        add(ModBlocks.RAW_TIN_BLOCK.get(), "Block of Raw Tin");
+        add(ModBlocks.RAW_LEAD_BLOCK.get(), "Block of Raw Lead");
+        add(ModBlocks.CAST_IRON_BLOCK.get(), "Block of Cast Iron");
+        add(ModBlocks.TIN_BLOCK.get(), "Block of Tin");
+        add(ModBlocks.LEAD_BLOCK.get(), "Block of Lead");
+        add(ModBlocks.CAST_IRON_CASING.get(), "Cast Iron Casing");
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), "Riveted Cast Iron Plate");
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get(), "Riveted Cast Iron Plate Stairs");
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), "Riveted Cast Iron Plate Slab");
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get(), "Riveted Cast Iron Plate Wall");
+        add(ModBlocks.CAST_IRON_GRATE.get(), "Cast Iron Grate");
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get(), "Copper-Trimmed Deepslate Bricks");
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get(), "Copper-Trimmed Deepslate Bricks Stairs");
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get(), "Copper-Trimmed Deepslate Bricks Slab");
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get(), "Copper-Trimmed Deepslate Bricks Wall");
+        add(ModBlocks.DECORATIVE_CHIMNEY.get(), "Decorative Chimney");
+        add(ModBlocks.FORGED_GLASS.get(), "Forged Glass");
+        add(ModBlocks.STEAM_LANTERN.get(), "Steam Lantern");
+    }
+}

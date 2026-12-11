@@ -1,0 +1,10 @@
+{
+  "hammer_strike": {
+    "subtitle": "subtitles.molta.hammer_strike",
+    "sounds": [
+      "molta:molta_hammer_strike1",
+      "molta:molta_hammer_strike2",
+      "molta:molta_hammer_strike3"
+    ]
+  }
+}

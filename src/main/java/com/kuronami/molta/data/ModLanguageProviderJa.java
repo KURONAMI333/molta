@@ -1,0 +1,71 @@
+package com.kuronami.molta.data;
+
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModItems;
+import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.common.data.LanguageProvider;
+
+public class ModLanguageProviderJa extends LanguageProvider {
+    public ModLanguageProviderJa(PackOutput output, String modid, String locale) {
+        super(output, modid, locale);
+    }
+
+    @Override
+    protected void addTranslations() {
+        add("itemGroup.molta.main", "Molta");
+        add("subtitles.molta.hammer_strike", "ハンマーの打撃音");
+        add("message.molta.machine_placement_blocked", "置く場所が塞がっています");
+
+        add(ModItems.SMITHING_HAMMER.get(), "鍛冶ハンマー");
+        add(ModItems.RAW_TIN.get(), "錫の原石");
+        add(ModItems.RAW_LEAD.get(), "鉛の原石");
+        add(ModItems.CAST_IRON_INGOT.get(), "黒鉄インゴット");
+        add(ModItems.TIN_INGOT.get(), "錫インゴット");
+        add(ModItems.LEAD_INGOT.get(), "鉛インゴット");
+        add(ModItems.CAST_IRON_NUGGET.get(), "黒鉄粒");
+        add(ModItems.TIN_NUGGET.get(), "錫粒");
+        add(ModItems.LEAD_NUGGET.get(), "鉛粒");
+        add(ModItems.COPPER_NUGGET.get(), "銅粒");
+        add(ModItems.CAST_IRON_DUST.get(), "黒鉄粉");
+        add(ModItems.TIN_DUST.get(), "錫粉");
+        add(ModItems.LEAD_DUST.get(), "鉛粉");
+        add(ModItems.IRON_DUST.get(), "鉄粉");
+        add(ModItems.COPPER_DUST.get(), "銅粉");
+        add(ModItems.GOLD_DUST.get(), "金粉");
+        add(ModItems.COAL_DUST.get(), "石炭粉");
+        add(ModItems.CAST_IRON_PLATE.get(), "黒鉄板");
+        add(ModItems.TIN_PLATE.get(), "錫板");
+        add(ModItems.LEAD_PLATE.get(), "鉛板");
+        add(ModItems.IRON_PLATE.get(), "鉄板");
+        add(ModItems.COPPER_PLATE.get(), "銅板");
+        add(ModItems.GOLD_PLATE.get(), "金板");
+        add(ModItems.CAST_IRON_GEAR.get(), "黒鉄歯車");
+        add(ModItems.TIN_GEAR.get(), "錫歯車");
+        add(ModItems.LEAD_GEAR.get(), "鉛歯車");
+        add(ModItems.IRON_GEAR.get(), "鉄歯車");
+        add(ModItems.COPPER_GEAR.get(), "銅歯車");
+
+        add(ModBlocks.TIN_ORE.get(), "錫鉱石");
+        add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "深層錫鉱石");
+        add(ModBlocks.LEAD_ORE.get(), "鉛鉱石");
+        add(ModBlocks.DEEPSLATE_LEAD_ORE.get(), "深層鉛鉱石");
+        add(ModBlocks.RAW_TIN_BLOCK.get(), "錫の原石ブロック");
+        add(ModBlocks.RAW_LEAD_BLOCK.get(), "鉛の原石ブロック");
+        add(ModBlocks.CAST_IRON_BLOCK.get(), "黒鉄ブロック");
+        add(ModBlocks.TIN_BLOCK.get(), "錫ブロック");
+        add(ModBlocks.LEAD_BLOCK.get(), "鉛ブロック");
+        add(ModBlocks.CAST_IRON_CASING.get(), "黒鉄筐体");
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), "リベット黒鉄板");
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get(), "リベット黒鉄板の階段");
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), "リベット黒鉄板のハーフブロック");
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get(), "リベット黒鉄板の塀");
+        add(ModBlocks.CAST_IRON_GRATE.get(), "黒鉄グレーチング");
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get(), "銅縁深層岩レンガ");
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get(), "銅縁深層岩レンガの階段");
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get(), "銅縁深層岩レンガのハーフブロック");
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get(), "銅縁深層岩レンガの塀");
+        add(ModBlocks.DECORATIVE_CHIMNEY.get(), "装飾煙突");
+        add(ModBlocks.FORGED_GLASS.get(), "鍛造ガラス");
+        add(ModBlocks.STEAM_LANTERN.get(), "蒸気ランタン");
+    }
+}

@@ -1,0 +1,83 @@
+package com.kuronami.molta.registry;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.item.SmithingHammerItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Molta.MODID);
+
+    public static final DeferredItem<BlockItem> TIN_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TIN_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_TIN_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_TIN_ORE);
+    public static final DeferredItem<BlockItem> LEAD_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.LEAD_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_LEAD_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_LEAD_ORE);
+    public static final DeferredItem<BlockItem> RAW_TIN_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.RAW_TIN_BLOCK);
+    public static final DeferredItem<BlockItem> RAW_LEAD_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.RAW_LEAD_BLOCK);
+    public static final DeferredItem<BlockItem> CAST_IRON_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_BLOCK);
+    public static final DeferredItem<BlockItem> TIN_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TIN_BLOCK);
+    public static final DeferredItem<BlockItem> LEAD_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.LEAD_BLOCK);
+    public static final DeferredItem<BlockItem> CAST_IRON_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_CASING);
+    public static final DeferredItem<BlockItem> RIVETED_CAST_IRON_PLATE = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE);
+    public static final DeferredItem<BlockItem> RIVETED_CAST_IRON_PLATE_STAIRS = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS);
+    public static final DeferredItem<BlockItem> RIVETED_CAST_IRON_PLATE_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB);
+    public static final DeferredItem<BlockItem> RIVETED_CAST_IRON_PLATE_WALL = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_WALL);
+    public static final DeferredItem<BlockItem> CAST_IRON_GRATE = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_GRATE);
+    public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS);
+    public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS);
+    public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB);
+    public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL);
+    public static final DeferredItem<BlockItem> DECORATIVE_CHIMNEY = ITEMS.registerSimpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY);
+    public static final DeferredItem<BlockItem> FORGED_GLASS = ITEMS.registerSimpleBlockItem(ModBlocks.FORGED_GLASS);
+    public static final DeferredItem<BlockItem> STEAM_LANTERN = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LANTERN);
+
+    public static final DeferredItem<SmithingHammerItem> SMITHING_HAMMER = ITEMS.registerItem("smithing_hammer",
+            SmithingHammerItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<Item> RAW_TIN = plain("raw_tin");
+    public static final DeferredItem<Item> RAW_LEAD = plain("raw_lead");
+
+    public static final DeferredItem<Item> CAST_IRON_INGOT = plain("cast_iron_ingot");
+    public static final DeferredItem<Item> TIN_INGOT = plain("tin_ingot");
+    public static final DeferredItem<Item> LEAD_INGOT = plain("lead_ingot");
+
+    public static final DeferredItem<Item> CAST_IRON_NUGGET = plain("cast_iron_nugget");
+    public static final DeferredItem<Item> TIN_NUGGET = plain("tin_nugget");
+    public static final DeferredItem<Item> LEAD_NUGGET = plain("lead_nugget");
+    public static final DeferredItem<Item> COPPER_NUGGET = plain("copper_nugget");
+
+    public static final DeferredItem<Item> CAST_IRON_DUST = plain("cast_iron_dust");
+    public static final DeferredItem<Item> TIN_DUST = plain("tin_dust");
+    public static final DeferredItem<Item> LEAD_DUST = plain("lead_dust");
+    public static final DeferredItem<Item> IRON_DUST = plain("iron_dust");
+    public static final DeferredItem<Item> COPPER_DUST = plain("copper_dust");
+    public static final DeferredItem<Item> GOLD_DUST = plain("gold_dust");
+    public static final DeferredItem<Item> COAL_DUST = plain("coal_dust");
+
+    public static final DeferredItem<Item> CAST_IRON_PLATE = plain("cast_iron_plate");
+    public static final DeferredItem<Item> TIN_PLATE = plain("tin_plate");
+    public static final DeferredItem<Item> LEAD_PLATE = plain("lead_plate");
+    public static final DeferredItem<Item> IRON_PLATE = plain("iron_plate");
+    public static final DeferredItem<Item> COPPER_PLATE = plain("copper_plate");
+    public static final DeferredItem<Item> GOLD_PLATE = plain("gold_plate");
+
+    public static final DeferredItem<Item> CAST_IRON_GEAR = plain("cast_iron_gear");
+    public static final DeferredItem<Item> TIN_GEAR = plain("tin_gear");
+    public static final DeferredItem<Item> LEAD_GEAR = plain("lead_gear");
+    public static final DeferredItem<Item> IRON_GEAR = plain("iron_gear");
+    public static final DeferredItem<Item> COPPER_GEAR = plain("copper_gear");
+
+    private ModItems() {
+    }
+
+    private static DeferredItem<Item> plain(String name) {
+        return ITEMS.registerItem(name, Item::new, new Item.Properties());
+    }
+
+    public static void register(IEventBus modEventBus) {
+        ITEMS.register(modEventBus);
+    }
+}

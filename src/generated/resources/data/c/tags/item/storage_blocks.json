@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:raw_tin_block",
+    "molta:raw_lead_block",
+    "molta:cast_iron_block",
+    "molta:tin_block",
+    "molta:lead_block"
+  ]
+}

@@ -1,0 +1,131 @@
+package com.kuronami.molta.registry;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
+import com.kuronami.molta.registry.block.ForgedGlassBlock;
+import com.kuronami.molta.registry.block.SteamLanternBlock;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Molta.MODID);
+
+    public static final DeferredBlock<Block> TIN_ORE = BLOCKS.registerBlock("tin_ore",
+            p -> new DropExperienceBlock(UniformInt.of(0, 1), p),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<Block> DEEPSLATE_TIN_ORE = BLOCKS.registerBlock("deepslate_tin_ore",
+            p -> new DropExperienceBlock(UniformInt.of(0, 1), p),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE)
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<Block> LEAD_ORE = BLOCKS.registerBlock("lead_ore",
+            p -> new DropExperienceBlock(UniformInt.of(0, 1), p),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<Block> DEEPSLATE_LEAD_ORE = BLOCKS.registerBlock("deepslate_lead_ore",
+            p -> new DropExperienceBlock(UniformInt.of(0, 1), p),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE)
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<Block> RAW_TIN_BLOCK = registerMetalBlock("raw_tin_block", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> RAW_LEAD_BLOCK = registerMetalBlock("raw_lead_block", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> CAST_IRON_BLOCK = registerMetalBlock("cast_iron_block", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> TIN_BLOCK = registerMetalBlock("tin_block", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> LEAD_BLOCK = registerMetalBlock("lead_block", Blocks.IRON_BLOCK);
+
+    public static final DeferredBlock<Block> CAST_IRON_CASING = registerMetalBlock("cast_iron_casing", Blocks.IRON_BLOCK);
+
+    public static final DeferredBlock<Block> RIVETED_CAST_IRON_PLATE =
+            registerMetalBlock("riveted_cast_iron_plate", Blocks.IRON_BLOCK);
+
+    public static final DeferredBlock<StairBlock> RIVETED_CAST_IRON_PLATE_STAIRS = BLOCKS.registerBlock(
+            "riveted_cast_iron_plate_stairs",
+            p -> new StairBlock(RIVETED_CAST_IRON_PLATE.get().defaultBlockState(), p),
+            metalProps(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<SlabBlock> RIVETED_CAST_IRON_PLATE_SLAB = BLOCKS.registerBlock(
+            "riveted_cast_iron_plate_slab", SlabBlock::new, metalProps(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<WallBlock> RIVETED_CAST_IRON_PLATE_WALL = BLOCKS.registerBlock(
+            "riveted_cast_iron_plate_wall", WallBlock::new, metalProps(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<Block> CAST_IRON_GRATE = BLOCKS.registerBlock("cast_iron_grate", Block::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    public static final DeferredBlock<Block> COPPER_TRIMMED_DEEPSLATE_BRICKS = BLOCKS.registerBlock(
+            "copper_trimmed_deepslate_bricks", Block::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS)
+                    .mapColor(MapColor.DEEPSLATE));
+
+    public static final DeferredBlock<StairBlock> COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS = BLOCKS.registerBlock(
+            "copper_trimmed_deepslate_bricks_stairs",
+            p -> new StairBlock(COPPER_TRIMMED_DEEPSLATE_BRICKS.get().defaultBlockState(), p),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_STAIRS)
+                    .mapColor(MapColor.DEEPSLATE));
+
+    public static final DeferredBlock<SlabBlock> COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB = BLOCKS.registerBlock(
+            "copper_trimmed_deepslate_bricks_slab", SlabBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_SLAB)
+                    .mapColor(MapColor.DEEPSLATE));
+
+    public static final DeferredBlock<WallBlock> COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL = BLOCKS.registerBlock(
+            "copper_trimmed_deepslate_bricks_wall", WallBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_WALL)
+                    .mapColor(MapColor.DEEPSLATE));
+
+    public static final DeferredBlock<DecorativeChimneyBlock> DECORATIVE_CHIMNEY = BLOCKS.registerBlock(
+            "decorative_chimney", DecorativeChimneyBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS)
+                    .mapColor(MapColor.STONE));
+
+    public static final DeferredBlock<ForgedGlassBlock> FORGED_GLASS = BLOCKS.registerBlock(
+            "forged_glass", ForgedGlassBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SteamLanternBlock> STEAM_LANTERN = BLOCKS.registerBlock(
+            "steam_lantern", SteamLanternBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN)
+                    .mapColor(MapColor.METAL)
+                    .lightLevel(state -> 15)
+                    .noOcclusion());
+
+    private ModBlocks() {
+    }
+
+    private static BlockBehaviour.Properties metalProps(Block base) {
+        return BlockBehaviour.Properties.ofFullCopy(base)
+                .mapColor(MapColor.METAL)
+                .sound(SoundType.METAL)
+                .strength(5.0F, 6.0F);
+    }
+
+    private static DeferredBlock<Block> registerMetalBlock(String name, Block base) {
+        return BLOCKS.registerBlock(name, Block::new, metalProps(base));
+    }
+
+    public static void register(IEventBus modEventBus) {
+        BLOCKS.register(modEventBus);
+    }
+}

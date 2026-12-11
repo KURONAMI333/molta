@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "molta:cast_iron_ingot"
+    },
+    {
+      "item": "molta:cast_iron_ingot"
+    },
+    {
+      "item": "molta:smithing_hammer"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:cast_iron_plate"
+  }
+}

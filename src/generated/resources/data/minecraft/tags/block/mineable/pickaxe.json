@@ -1,0 +1,25 @@
+{
+  "values": [
+    "molta:tin_ore",
+    "molta:deepslate_tin_ore",
+    "molta:lead_ore",
+    "molta:deepslate_lead_ore",
+    "molta:raw_tin_block",
+    "molta:raw_lead_block",
+    "molta:cast_iron_block",
+    "molta:tin_block",
+    "molta:lead_block",
+    "molta:cast_iron_casing",
+    "molta:riveted_cast_iron_plate",
+    "molta:riveted_cast_iron_plate_stairs",
+    "molta:riveted_cast_iron_plate_slab",
+    "molta:riveted_cast_iron_plate_wall",
+    "molta:cast_iron_grate",
+    "molta:copper_trimmed_deepslate_bricks",
+    "molta:copper_trimmed_deepslate_bricks_stairs",
+    "molta:copper_trimmed_deepslate_bricks_slab",
+    "molta:copper_trimmed_deepslate_bricks_wall",
+    "molta:decorative_chimney",
+    "molta:steam_lantern"
+  ]
+}

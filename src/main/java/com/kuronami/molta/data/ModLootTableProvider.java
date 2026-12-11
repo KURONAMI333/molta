@@ -1,0 +1,81 @@
+package com.kuronami.molta.data;
+
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModItems;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.block.Block;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public class ModLootTableProvider extends BlockLootSubProvider {
+    public ModLootTableProvider(HolderLookup.Provider registries) {
+        super(explosionResistantItems(), FeatureFlags.REGISTRY.allFlags(), registries);
+    }
+
+    private static Set<net.minecraft.world.item.Item> explosionResistantItems() {
+        Set<net.minecraft.world.item.Item> items = new HashSet<>();
+        items.add(ModItems.TIN_ORE.get());
+        items.add(ModItems.DEEPSLATE_TIN_ORE.get());
+        items.add(ModItems.LEAD_ORE.get());
+        items.add(ModItems.DEEPSLATE_LEAD_ORE.get());
+        items.add(ModItems.RAW_TIN_BLOCK.get());
+        items.add(ModItems.RAW_LEAD_BLOCK.get());
+        items.add(ModItems.CAST_IRON_BLOCK.get());
+        items.add(ModItems.TIN_BLOCK.get());
+        items.add(ModItems.LEAD_BLOCK.get());
+        items.add(ModItems.CAST_IRON_CASING.get());
+        items.add(ModItems.RIVETED_CAST_IRON_PLATE.get());
+        items.add(ModItems.RIVETED_CAST_IRON_PLATE_STAIRS.get());
+        items.add(ModItems.RIVETED_CAST_IRON_PLATE_SLAB.get());
+        items.add(ModItems.RIVETED_CAST_IRON_PLATE_WALL.get());
+        items.add(ModItems.CAST_IRON_GRATE.get());
+        items.add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
+        items.add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+        items.add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
+        items.add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
+        items.add(ModItems.DECORATIVE_CHIMNEY.get());
+        items.add(ModItems.FORGED_GLASS.get());
+        items.add(ModItems.STEAM_LANTERN.get());
+        return items;
+    }
+
+    @Override
+    protected void generate() {
+        add(ModBlocks.TIN_ORE.get(), block -> createOreDrop(ModBlocks.TIN_ORE.get(), ModItems.RAW_TIN.get()));
+        add(ModBlocks.DEEPSLATE_TIN_ORE.get(),
+                block -> createOreDrop(ModBlocks.DEEPSLATE_TIN_ORE.get(), ModItems.RAW_TIN.get()));
+        add(ModBlocks.LEAD_ORE.get(), block -> createOreDrop(ModBlocks.LEAD_ORE.get(), ModItems.RAW_LEAD.get()));
+        add(ModBlocks.DEEPSLATE_LEAD_ORE.get(),
+                block -> createOreDrop(ModBlocks.DEEPSLATE_LEAD_ORE.get(), ModItems.RAW_LEAD.get()));
+
+        add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(),
+                block -> createSlabItemTable(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get()));
+        add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get(),
+                block -> createSlabItemTable(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get()));
+
+        dropSelf(ModBlocks.RAW_TIN_BLOCK.get());
+        dropSelf(ModBlocks.RAW_LEAD_BLOCK.get());
+        dropSelf(ModBlocks.CAST_IRON_BLOCK.get());
+        dropSelf(ModBlocks.TIN_BLOCK.get());
+        dropSelf(ModBlocks.LEAD_BLOCK.get());
+        dropSelf(ModBlocks.CAST_IRON_CASING.get());
+        dropSelf(ModBlocks.RIVETED_CAST_IRON_PLATE.get());
+        dropSelf(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
+        dropSelf(ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get());
+        dropSelf(ModBlocks.CAST_IRON_GRATE.get());
+        dropSelf(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
+        dropSelf(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+        dropSelf(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
+        dropSelf(ModBlocks.DECORATIVE_CHIMNEY.get());
+        dropSelf(ModBlocks.FORGED_GLASS.get());
+        dropSelf(ModBlocks.STEAM_LANTERN.get());
+    }
+
+    @Override
+    protected Iterable<Block> getKnownBlocks() {
+        return ModBlocks.BLOCKS.getEntries().stream().map(holder -> (Block) holder.get()).toList();
+    }
+}

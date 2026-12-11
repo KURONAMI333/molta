@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_post",
+  "textures": {
+    "wall": "molta:block/copper_trimmed_deepslate_bricks"
+  }
+}
