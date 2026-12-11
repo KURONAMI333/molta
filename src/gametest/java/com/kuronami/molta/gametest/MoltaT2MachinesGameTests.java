@@ -1,0 +1,158 @@
+package com.kuronami.molta.gametest;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.block.OreWasherBlock;
+import com.kuronami.molta.registry.block.SteamAssemblerBlock;
+import com.kuronami.molta.registry.block.SteamPumpBlock;
+import com.kuronami.molta.registry.block.SteamSawBlock;
+import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+
+@GameTestHolder(Molta.MODID)
+@PrefixGameTestTemplate(false)
+public class MoltaT2MachinesGameTests {
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void steamAssemblerCraftsRecipeAutomatically(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        Direction facing = Direction.EAST;
+        helper.setBlock(pos, ModBlocks.STEAM_ASSEMBLER.get().defaultBlockState()
+                .setValue(SteamAssemblerBlock.FACING, facing));
+        for (Vec3i offset : SteamAssemblerBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(pos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+        SteamAssemblerBlockEntity assembler = helper.getBlockEntity(pos);
+        assembler.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        for (int slot = 0; slot < 9; slot++) {
+            assembler.getInventory().setStackInSlot(slot, new ItemStack(Items.IRON_INGOT, 1));
+        }
+        helper.succeedWhen(() -> helper.assertBlockEntityData(pos,
+                (SteamAssemblerBlockEntity be) -> be.getInventory().getStackInSlot(9).is(Items.IRON_BLOCK),
+                () -> "steam assembler did not craft iron block from 3x3 iron ingots"));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 700)
+    public static void oreWasherProducesWashedDustAndDoesNotLoop(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        Direction facing = Direction.EAST;
+        helper.setBlock(pos, ModBlocks.ORE_WASHER.get().defaultBlockState()
+                .setValue(OreWasherBlock.FACING, facing));
+        for (Vec3i offset : OreWasherBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(pos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+        OreWasherBlockEntity washer = helper.getBlockEntity(pos);
+        washer.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        washer.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+        washer.getInventory().setStackInSlot(0, new ItemStack(ModItems.IRON_DUST.get(), 1));
+
+        AtomicBoolean loopInserted = new AtomicBoolean(false);
+        AtomicLong insertedAt = new AtomicLong(0);
+        helper.succeedWhen(() -> {
+            if (!loopInserted.get()) {
+                helper.assertTrue(washer.getInventory().getStackInSlot(1).is(ModItems.WASHED_IRON_DUST.get()),
+                        "ore washer did not produce washed iron dust");
+                washer.getInventory().setStackInSlot(1, ItemStack.EMPTY);
+                washer.getInventory().setStackInSlot(2, ItemStack.EMPTY);
+                washer.getInventory().setStackInSlot(3, ItemStack.EMPTY);
+                washer.getInventory().setStackInSlot(0, new ItemStack(ModItems.WASHED_IRON_DUST.get(), 1));
+                insertedAt.set(helper.getLevel().getGameTime());
+                loopInserted.set(true);
+                helper.assertTrue(false, "waiting for no-loop window");
+            }
+            long elapsed = helper.getLevel().getGameTime() - insertedAt.get();
+            helper.assertTrue(elapsed >= 150, "no-loop window not elapsed yet");
+            helper.assertTrue(washer.getInventory().getStackInSlot(0).is(ModItems.WASHED_IRON_DUST.get()),
+                    "ore washer consumed washed iron dust (loop)");
+            helper.assertTrue(washer.getInventory().getStackInSlot(1).isEmpty(),
+                    "ore washer reprocessed washed iron dust (loop)");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void steamSawCutsLogToSixPlanks(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        Direction facing = Direction.EAST;
+        helper.setBlock(pos, ModBlocks.STEAM_SAW.get().defaultBlockState()
+                .setValue(SteamSawBlock.FACING, facing));
+        for (Vec3i offset : SteamSawBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(pos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+        SteamSawBlockEntity saw = helper.getBlockEntity(pos);
+        saw.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        saw.getInventory().setStackInSlot(0, new ItemStack(Items.OAK_LOG, 1));
+        helper.succeedWhen(() -> helper.assertBlockEntityData(pos,
+                (SteamSawBlockEntity be) -> be.getInventory().getStackInSlot(1).is(Items.OAK_PLANKS)
+                        && be.getInventory().getStackInSlot(1).getCount() >= 6,
+                () -> "steam saw did not cut oak log into six oak planks"));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void steamPumpKeepsInfiniteWaterAndReplacesLavaWithCobblestone(GameTestHelper helper) {
+        BlockPos waterPumpPos = new BlockPos(2, 3, 2);
+        BlockPos waterSource = new BlockPos(2, 2, 2);
+        Direction facing = Direction.EAST;
+        helper.setBlock(waterPumpPos, ModBlocks.STEAM_PUMP.get().defaultBlockState()
+                .setValue(SteamPumpBlock.FACING, facing));
+        for (Vec3i offset : SteamPumpBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(waterPumpPos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+        helper.setBlock(waterSource, Blocks.WATER);
+        helper.setBlock(waterSource.east(), Blocks.WATER);
+        helper.setBlock(waterSource.west(), Blocks.WATER);
+        helper.setBlock(waterSource.south(), Blocks.WATER);
+        helper.setBlock(waterSource.north(), Blocks.WATER);
+
+        BlockPos lavaPumpPos = new BlockPos(6, 3, 6);
+        BlockPos lavaSource = new BlockPos(6, 2, 6);
+        helper.setBlock(lavaPumpPos, ModBlocks.STEAM_PUMP.get().defaultBlockState()
+                .setValue(SteamPumpBlock.FACING, facing));
+        for (Vec3i offset : SteamPumpBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(lavaPumpPos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+        helper.setBlock(lavaSource, Blocks.LAVA);
+
+        SteamPumpBlockEntity waterPump = helper.getBlockEntity(waterPumpPos);
+        waterPump.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        SteamPumpBlockEntity lavaPump = helper.getBlockEntity(lavaPumpPos);
+        lavaPump.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(waterPump.getOutputAmount() >= 1000,
+                    "steam pump did not pump 1000 mB water");
+            helper.assertTrue(helper.getBlockState(waterSource).is(Blocks.WATER),
+                    "steam pump destroyed infinite water source");
+            helper.assertTrue(lavaPump.getOutputAmount() >= 1000,
+                    "steam pump did not pump 1000 mB lava");
+            helper.assertTrue(helper.getBlockState(lavaSource).is(Blocks.COBBLESTONE),
+                    "steam pump did not replace lava source with cobblestone");
+        });
+    }
+}

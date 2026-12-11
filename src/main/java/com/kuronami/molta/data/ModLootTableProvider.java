@@ -104,6 +104,10 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.CRUCIBLE_MELTER.get());
         dropSelf(ModBlocks.ALLOY_MIXER.get());
         dropSelf(ModBlocks.CASTING_STAMPER.get());
+        dropSelf(ModBlocks.STEAM_ASSEMBLER.get());
+        dropSelf(ModBlocks.ORE_WASHER.get());
+        dropSelf(ModBlocks.STEAM_SAW.get());
+        dropSelf(ModBlocks.STEAM_PUMP.get());
         dropSelf(ModBlocks.MAGMA_BOILER.get());
         dropSelf(ModBlocks.WASTE_HEAT_BOILER.get());
         dropSelf(ModBlocks.AUXILIARY_BURNER.get());

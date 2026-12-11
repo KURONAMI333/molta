@@ -56,6 +56,26 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     data.getInt("input_b"), data.getInt("input_b_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.molten_output",
                     data.getInt("molten"), data.getInt("molten_capacity")));
+        } else if ("assembler".equals(kind) || "saw".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+        } else if ("washer".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.water",
+                    data.getInt("water"), data.getInt("water_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+        } else if ("pump".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.fluid",
+                    data.getInt("pumped"), data.getInt("pumped_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
         } else if ("stamper".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.steam",
                     data.getInt("steam"), data.getInt("steam_capacity")));

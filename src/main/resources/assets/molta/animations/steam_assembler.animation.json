@@ -1,0 +1,99 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_assembler.deploy": {
+      "animation_length": 1.0,
+      "bones": {
+        "carriage": {
+          "position": {
+            "0.0": [
+              0,
+              4,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_assembler.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.steam_assembler.work": {
+      "loop": true,
+      "animation_length": 1.4,
+      "bones": {
+        "carriage": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              -4
+            ],
+            "0.35": [
+              0,
+              -3,
+              -4
+            ],
+            "0.7": [
+              0,
+              0,
+              4
+            ],
+            "1.05": [
+              0,
+              -3,
+              4
+            ],
+            "1.4": [
+              0,
+              0,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_assembler.overclock": {
+      "loop": true,
+      "animation_length": 1.4,
+      "bones": {
+        "carriage": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              -4
+            ],
+            "0.35": [
+              0,
+              -3,
+              -4
+            ],
+            "0.7": [
+              0,
+              0,
+              4
+            ],
+            "1.05": [
+              0,
+              -3,
+              4
+            ],
+            "1.4": [
+              0,
+              0,
+              -4
+            ]
+          }
+        }
+      }
+    }
+  }
+}

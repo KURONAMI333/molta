@@ -7,6 +7,8 @@ import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
+import com.kuronami.molta.recipe.WashingRecipe;
+import com.kuronami.molta.recipe.SawingRecipe;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
@@ -72,6 +74,22 @@ public class ModRecipeProvider extends RecipeProvider {
                 RecipeCategory.MISC, Items.COPPER_INGOT, 0.1F, 200, "copper_dust");
         oreSmelting(output, List.of(ModItems.GOLD_DUST.get()),
                 RecipeCategory.MISC, Items.GOLD_INGOT, 0.1F, 200, "gold_dust");
+        oreSmelting(output, List.of(ModItems.WASHED_IRON_DUST.get()),
+                RecipeCategory.MISC, Items.IRON_INGOT, 0.1F, 200, "washed_iron_dust");
+        oreSmelting(output, List.of(ModItems.WASHED_COPPER_DUST.get()),
+                RecipeCategory.MISC, Items.COPPER_INGOT, 0.1F, 200, "washed_copper_dust");
+        oreSmelting(output, List.of(ModItems.WASHED_GOLD_DUST.get()),
+                RecipeCategory.MISC, Items.GOLD_INGOT, 0.1F, 200, "washed_gold_dust");
+        oreSmelting(output, List.of(ModItems.WASHED_TIN_DUST.get()),
+                RecipeCategory.MISC, ModItems.TIN_INGOT.get(), 0.1F, 200, "washed_tin_dust");
+        oreSmelting(output, List.of(ModItems.WASHED_LEAD_DUST.get()),
+                RecipeCategory.MISC, ModItems.LEAD_INGOT.get(), 0.1F, 200, "washed_lead_dust");
+
+        // Sawdust: 4 -> paper.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.PAPER)
+                .requires(ModItems.SAWDUST.get(), 4)
+                .unlockedBy(getHasName(ModItems.SAWDUST.get()), has(ModItems.SAWDUST.get()))
+                .save(output, "paper_from_sawdust");
 
         // 9 <-> block storage.
         nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.CAST_IRON_BLOCK.get(),
@@ -556,12 +574,104 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
                 .save(output);
 
+        // T2 machines: bronze casing body.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_ASSEMBLER.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.BRONZE_GEAR.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.ORE_WASHER.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.BRONZE_GEAR.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_SAW.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.BRONZE_GEAR.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_PUMP.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.BRONZE_GEAR.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        buildWashingRecipes(output);
+        buildSawingRecipes(output);
         buildCrushingRecipes(output);
         buildSteamSmeltingRecipes(output);
         buildRollingRecipes(output);
         buildMeltingRecipes(output);
         buildAlloyingRecipes(output);
         buildCastingRecipes(output);
+    }
+
+    private static void washing(RecipeOutput output, String name, TagKey<Item> inputTag,
+            ItemLike primary, ItemLike bonusPrimary, ItemLike bonusByproduct) {
+        WashingRecipe recipe = new WashingRecipe(
+                Ingredient.of(inputTag),
+                new ItemStack(primary),
+                bonusPrimary == null ? ItemStack.EMPTY : new ItemStack(bonusPrimary, 2),
+                0.33F,
+                bonusByproduct == null ? ItemStack.EMPTY : new ItemStack(bonusByproduct, 2),
+                0.33F, 1000, 100);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washing/" + name), recipe, null);
+    }
+
+    private static void buildWashingRecipes(RecipeOutput output) {
+        washing(output, "iron", itemTag("dusts/iron"), ModItems.WASHED_IRON_DUST.get(),
+                Items.IRON_NUGGET, ModItems.TIN_NUGGET.get());
+        washing(output, "copper", itemTag("dusts/copper"), ModItems.WASHED_COPPER_DUST.get(),
+                ModItems.COPPER_NUGGET.get(), Items.GOLD_NUGGET);
+        washing(output, "gold", itemTag("dusts/gold"), ModItems.WASHED_GOLD_DUST.get(),
+                Items.GOLD_NUGGET, ModItems.COPPER_NUGGET.get());
+        washing(output, "tin", itemTag("dusts/tin"), ModItems.WASHED_TIN_DUST.get(),
+                ModItems.TIN_NUGGET.get(), ModItems.LEAD_NUGGET.get());
+        washing(output, "lead", itemTag("dusts/lead"), ModItems.WASHED_LEAD_DUST.get(),
+                ModItems.LEAD_NUGGET.get(), Items.IRON_NUGGET);
+    }
+
+    private static void sawing(RecipeOutput output, String name, ItemLike input, ItemLike outputItem) {
+        SawingRecipe recipe = new SawingRecipe(
+                Ingredient.of(input), new ItemStack(outputItem, 6),
+                new ItemStack(ModItems.SAWDUST.get()), 0.25F, 40);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "sawing/" + name), recipe, null);
+    }
+
+    private static void buildSawingRecipes(RecipeOutput output) {
+        sawing(output, "oak", Items.OAK_LOG, Items.OAK_PLANKS);
+        sawing(output, "spruce", Items.SPRUCE_LOG, Items.SPRUCE_PLANKS);
+        sawing(output, "birch", Items.BIRCH_LOG, Items.BIRCH_PLANKS);
+        sawing(output, "jungle", Items.JUNGLE_LOG, Items.JUNGLE_PLANKS);
+        sawing(output, "acacia", Items.ACACIA_LOG, Items.ACACIA_PLANKS);
+        sawing(output, "dark_oak", Items.DARK_OAK_LOG, Items.DARK_OAK_PLANKS);
+        sawing(output, "mangrove", Items.MANGROVE_LOG, Items.MANGROVE_PLANKS);
+        sawing(output, "cherry", Items.CHERRY_LOG, Items.CHERRY_PLANKS);
+        sawing(output, "crimson_stem", Items.CRIMSON_STEM, Items.CRIMSON_PLANKS);
+        sawing(output, "warped_stem", Items.WARPED_STEM, Items.WARPED_PLANKS);
     }
 
     private static void buildCrushingRecipes(RecipeOutput output) {
@@ -698,6 +808,11 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "gold_ingot", Ingredient.of(Items.GOLD_INGOT), "gold", 144);
         melting(output, "gold_plate", Ingredient.of(ModItems.GOLD_PLATE.get()), "gold", 144);
         melting(output, "gold_dust", Ingredient.of(ModItems.GOLD_DUST.get()), "gold", 144);
+        melting(output, "washed_iron_dust", Ingredient.of(ModItems.WASHED_IRON_DUST.get()), "iron", 144);
+        melting(output, "washed_copper_dust", Ingredient.of(ModItems.WASHED_COPPER_DUST.get()), "copper", 144);
+        melting(output, "washed_gold_dust", Ingredient.of(ModItems.WASHED_GOLD_DUST.get()), "gold", 144);
+        melting(output, "washed_tin_dust", Ingredient.of(ModItems.WASHED_TIN_DUST.get()), "tin", 144);
+        melting(output, "washed_lead_dust", Ingredient.of(ModItems.WASHED_LEAD_DUST.get()), "lead", 144);
         melting(output, "gold_nugget", Ingredient.of(Items.GOLD_NUGGET), "gold", 16);
         melting(output, "gold_block", Ingredient.of(Items.GOLD_BLOCK), "gold", 1296);
         melting(output, "raw_gold", Ingredient.of(Items.RAW_GOLD), "gold", 192);

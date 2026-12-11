@@ -5,6 +5,10 @@
     "molta:steam_roller",
     "molta:crucible_melter",
     "molta:alloy_mixer",
-    "molta:casting_stamper"
+    "molta:casting_stamper",
+    "molta:steam_assembler",
+    "molta:ore_washer",
+    "molta:steam_saw",
+    "molta:steam_pump"
   ]
 }

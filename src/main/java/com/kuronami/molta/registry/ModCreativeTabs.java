@@ -99,6 +99,16 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STEAM_CRUSHER.get());
                         output.accept(ModItems.STEAM_FURNACE.get());
                         output.accept(ModItems.STEAM_ROLLER.get());
+                        output.accept(ModItems.STEAM_ASSEMBLER.get());
+                        output.accept(ModItems.ORE_WASHER.get());
+                        output.accept(ModItems.STEAM_SAW.get());
+                        output.accept(ModItems.STEAM_PUMP.get());
+                        output.accept(ModItems.WASHED_IRON_DUST.get());
+                        output.accept(ModItems.WASHED_COPPER_DUST.get());
+                        output.accept(ModItems.WASHED_GOLD_DUST.get());
+                        output.accept(ModItems.WASHED_TIN_DUST.get());
+                        output.accept(ModItems.WASHED_LEAD_DUST.get());
+                        output.accept(ModItems.SAWDUST.get());
                         output.accept(ModItems.HEAVY_BLAST_DOOR.get());
                         output.accept(ModItems.CRUCIBLE_MELTER.get());
                         output.accept(ModItems.ALLOY_MIXER.get());

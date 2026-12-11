@@ -1,0 +1,241 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.recipe.SawingRecipe;
+import com.kuronami.molta.recipe.SawingRecipeInput;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.block.SteamSawBlock;
+import com.kuronami.molta.registry.menu.SteamSawMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.block.state.BlockState;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+import java.util.Optional;
+
+public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
+    public static final int BASE_STEAM_PER_TICK = 12;
+    public static final int BASE_TICKS = 40;
+
+    private static final int[] OUTPUT_SLOTS = {1, 2};
+    private static final int[] MODULE_SLOTS = {3, 4, 5};
+
+    private final MachineAnimation<SteamSawBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+
+    private int progress;
+    private int effectiveTicks = BASE_TICKS;
+
+    public SteamSawBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.STEAM_SAW.get(), pos, state, 6);
+    }
+
+    @Override
+    protected boolean isInventoryItemValid(int slot, ItemStack stack) {
+        if (slot >= 3) {
+            return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
+        }
+        return true;
+    }
+
+    @Override
+    protected boolean isInputSlot(int slot) {
+        return slot == 0;
+    }
+
+    @Override
+    protected boolean isOutputSlot(int slot) {
+        return slot == 1 || slot == 2;
+    }
+
+    @Override
+    protected int[] outputSlots() {
+        return OUTPUT_SLOTS;
+    }
+
+    @Override
+    protected int[] moduleSlots() {
+        return MODULE_SLOTS;
+    }
+
+    @Override
+    public int baseSteamPerTick() {
+        return BASE_STEAM_PER_TICK;
+    }
+
+    @Override
+    protected MachineFootprint footprint() {
+        return SteamSawBlock.FOOTPRINT;
+    }
+
+    @Override
+    protected Direction machineFacing() {
+        return getBlockState().getValue(SteamSawBlock.FACING);
+    }
+
+    public int getProgress() {
+        return progress;
+    }
+
+    public int getEffectiveTicks() {
+        return effectiveTicks;
+    }
+
+    @Override
+    protected int progressValue() {
+        return progress;
+    }
+
+    @Override
+    protected int effectiveTicksValue() {
+        return effectiveTicks;
+    }
+
+    @Override
+    protected void processTick() {
+        if (level == null) {
+            setActive(false);
+            return;
+        }
+        ItemStack input = inventory.getStackInSlot(0);
+        if (input.isEmpty()) {
+            progress = 0;
+            effectiveTicks = BASE_TICKS;
+            setActive(false);
+            return;
+        }
+        ItemStack primary;
+        ItemStack secondary = ItemStack.EMPTY;
+        float secondaryChance = 0.0F;
+        int recipeTicks = BASE_TICKS;
+        Optional<RecipeHolder<SawingRecipe>> sawing = level.getRecipeManager()
+                .getRecipeFor(ModRecipeTypes.SAWING.get(), new SawingRecipeInput(input), level);
+        if (sawing.isPresent()) {
+            SawingRecipe recipe = sawing.get().value();
+            primary = recipe.getOutput();
+            secondary = recipe.getSecondaryOutput();
+            secondaryChance = recipe.getSecondaryChance();
+            recipeTicks = recipe.getTicks();
+        } else {
+            var stonecutting = level.getRecipeManager()
+                    .getRecipeFor(RecipeType.STONECUTTING, new SingleRecipeInput(input), level);
+            if (stonecutting.isEmpty()) {
+                progress = 0;
+                effectiveTicks = BASE_TICKS;
+                setActive(false);
+                return;
+            }
+            primary = stonecutting.get().value().assemble(new SingleRecipeInput(input), level.registryAccess());
+            if (primary.isEmpty()) {
+                progress = 0;
+                effectiveTicks = BASE_TICKS;
+                setActive(false);
+                return;
+            }
+        }
+        effectiveTicks = effectiveTicksFor(recipeTicks);
+        if (!canFitInOutputs(primary)) {
+            setActive(false);
+            return;
+        }
+        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
+            setActive(false);
+            return;
+        }
+        progress++;
+        setActive(true);
+        if (progress >= effectiveTicks) {
+            ItemStack remainder = insertIntoOutputs(primary);
+            if (!remainder.isEmpty()) {
+                progress = effectiveTicks;
+                setActive(false);
+                return;
+            }
+            consumeFromSlot(0, 1);
+            float secChance = secondaryChance + (hasByproductSieve() ? 0.20F : 0.0F);
+            if (!secondary.isEmpty() && secChance > 0.0F
+                    && level.random.nextFloat() < Math.min(1.0F, secChance)) {
+                ItemStack secRemainder = insertIntoOutputs(secondary);
+                if (!secRemainder.isEmpty()) {
+                    ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
+                            worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, secRemainder);
+                    entity.setDefaultPickUpDelay();
+                    level.addFreshEntity(entity);
+                }
+            }
+            progress = 0;
+        }
+    }
+
+    @Override
+    public void openMenu(Player player) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        MenuProvider provider = new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return getBlockState().getBlock().getName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player) {
+                return new SteamSawMenu(windowId, playerInventory, SteamSawBlockEntity.this);
+            }
+        };
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(provider, (RegistryFriendlyByteBuf buf) -> buf.writeBlockPos(worldPosition));
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<SteamSawBlockEntity> animation() {
+        return animation;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.putInt("Progress", progress);
+        tag.putInt("EffectiveTicks", effectiveTicks);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        progress = tag.getInt("Progress");
+        effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+}

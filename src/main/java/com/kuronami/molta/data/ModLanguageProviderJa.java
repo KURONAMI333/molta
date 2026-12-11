@@ -53,6 +53,12 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.IRON_DUST.get(), "鉄粉");
         add(ModItems.COPPER_DUST.get(), "銅粉");
         add(ModItems.GOLD_DUST.get(), "金粉");
+        add(ModItems.WASHED_IRON_DUST.get(), "洗浄済み鉄粉");
+        add(ModItems.WASHED_COPPER_DUST.get(), "洗浄済み銅粉");
+        add(ModItems.WASHED_GOLD_DUST.get(), "洗浄済み金粉");
+        add(ModItems.WASHED_TIN_DUST.get(), "洗浄済み錫粉");
+        add(ModItems.WASHED_LEAD_DUST.get(), "洗浄済み鉛粉");
+        add(ModItems.SAWDUST.get(), "おがくず");
         add(ModItems.COAL_DUST.get(), "石炭粉");
         add(ModItems.CAST_IRON_PLATE.get(), "黒鉄板");
         add(ModItems.TIN_PLATE.get(), "錫板");
@@ -155,6 +161,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.CRUCIBLE_MELTER.get(), "溶融炉");
         add(ModBlocks.ALLOY_MIXER.get(), "合金ミキサー");
         add(ModBlocks.CASTING_STAMPER.get(), "鋳造スタンパー");
+        add(ModBlocks.STEAM_ASSEMBLER.get(), "蒸気組立機");
+        add(ModBlocks.ORE_WASHER.get(), "選鉱洗浄機");
+        add(ModBlocks.STEAM_SAW.get(), "蒸気鋸");
+        add(ModBlocks.STEAM_PUMP.get(), "蒸気ポンプ");
         add(ModBlocks.MAGMA_BOILER.get(), "溶岩ボイラー");
         add(ModBlocks.WASTE_HEAT_BOILER.get(), "排熱ボイラー");
         add(ModBlocks.AUXILIARY_BURNER.get(), "補助バーナー");
@@ -170,6 +180,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("jei.molta.melting", "溶解");
         add("jei.molta.alloying", "合金");
         add("jei.molta.casting", "鋳造");
+        add("jei.molta.washing", "洗浄");
+        add("jei.molta.sawing", "製材");
 
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");

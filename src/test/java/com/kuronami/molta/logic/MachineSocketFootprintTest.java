@@ -81,6 +81,34 @@ class MachineSocketFootprintTest {
     }
 
     @Test
+    void steamAssemblerSocketCellsMatchFootprint() throws IOException {
+        Set<String> expected = new LinkedHashSet<>();
+        for (int right = 0; right <= 1; right++) {
+            for (int up = 0; up <= 1; up++) {
+                for (int back = 0; back <= 1; back++) {
+                    expected.add(right + "," + up + "," + back);
+                }
+            }
+        }
+        assertEquals(expected, socketCells("steam_assembler"));
+    }
+
+    @Test
+    void oreWasherSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0", "1,0,0"), socketCells("ore_washer"));
+    }
+
+    @Test
+    void steamSawSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0", "1,0,0"), socketCells("steam_saw"));
+    }
+
+    @Test
+    void steamPumpSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0", "0,1,0"), socketCells("steam_pump"));
+    }
+
+    @Test
     void blastDoorSocketCellsMatchFootprint() throws IOException {
         Set<String> expected = new LinkedHashSet<>();
         for (int right = -1; right <= 1; right++) {

@@ -39,6 +39,34 @@ public final class ModMenus {
                         return new SteamRollerMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamAssemblerMenu>>
+            STEAM_ASSEMBLER = MENUS.register("steam_assembler", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamAssemblerMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<OreWasherMenu>>
+            ORE_WASHER = MENUS.register("ore_washer", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new OreWasherMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamSawMenu>>
+            STEAM_SAW = MENUS.register("steam_saw", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamSawMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamPumpMenu>>
+            STEAM_PUMP = MENUS.register("steam_pump", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamPumpMenu(windowId, playerInventory, pos);
+                    }));
+
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<CrucibleMelterMenu>>
             CRUCIBLE_MELTER = MENUS.register("crucible_melter", () -> IMenuTypeExtension.create(
                     (windowId, playerInventory, buf) -> {

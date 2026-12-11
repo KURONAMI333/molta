@@ -54,6 +54,12 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.IRON_DUST.get(), "Iron Dust");
         add(ModItems.COPPER_DUST.get(), "Copper Dust");
         add(ModItems.GOLD_DUST.get(), "Gold Dust");
+        add(ModItems.WASHED_IRON_DUST.get(), "Washed Iron Dust");
+        add(ModItems.WASHED_COPPER_DUST.get(), "Washed Copper Dust");
+        add(ModItems.WASHED_GOLD_DUST.get(), "Washed Gold Dust");
+        add(ModItems.WASHED_TIN_DUST.get(), "Washed Tin Dust");
+        add(ModItems.WASHED_LEAD_DUST.get(), "Washed Lead Dust");
+        add(ModItems.SAWDUST.get(), "Sawdust");
         add(ModItems.COAL_DUST.get(), "Coal Dust");
         add(ModItems.CAST_IRON_PLATE.get(), "Cast Iron Plate");
         add(ModItems.TIN_PLATE.get(), "Tin Plate");
@@ -156,6 +162,10 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.CRUCIBLE_MELTER.get(), "Crucible Melter");
         add(ModBlocks.ALLOY_MIXER.get(), "Alloy Mixer");
         add(ModBlocks.CASTING_STAMPER.get(), "Casting Stamper");
+        add(ModBlocks.STEAM_ASSEMBLER.get(), "Steam Assembler");
+        add(ModBlocks.ORE_WASHER.get(), "Ore Washer");
+        add(ModBlocks.STEAM_SAW.get(), "Steam Saw");
+        add(ModBlocks.STEAM_PUMP.get(), "Steam Pump");
         add(ModBlocks.MAGMA_BOILER.get(), "Magma Boiler");
         add(ModBlocks.WASTE_HEAT_BOILER.get(), "Waste Heat Boiler");
         add(ModBlocks.AUXILIARY_BURNER.get(), "Auxiliary Burner");
@@ -171,6 +181,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("jei.molta.melting", "Melting");
         add("jei.molta.alloying", "Alloying");
         add("jei.molta.casting", "Casting");
+        add("jei.molta.washing", "Washing");
+        add("jei.molta.sawing", "Sawing");
 
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");

@@ -22,6 +22,10 @@ import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
+import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
@@ -65,6 +69,18 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamRollerBlockEntity>> STEAM_ROLLER =
             BLOCK_ENTITY_TYPES.register("steam_roller", () -> BlockEntityType.Builder
                     .of(SteamRollerBlockEntity::new, ModBlocks.STEAM_ROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamAssemblerBlockEntity>> STEAM_ASSEMBLER =
+            BLOCK_ENTITY_TYPES.register("steam_assembler", () -> BlockEntityType.Builder
+                    .of(SteamAssemblerBlockEntity::new, ModBlocks.STEAM_ASSEMBLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OreWasherBlockEntity>> ORE_WASHER =
+            BLOCK_ENTITY_TYPES.register("ore_washer", () -> BlockEntityType.Builder
+                    .of(OreWasherBlockEntity::new, ModBlocks.ORE_WASHER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamSawBlockEntity>> STEAM_SAW =
+            BLOCK_ENTITY_TYPES.register("steam_saw", () -> BlockEntityType.Builder
+                    .of(SteamSawBlockEntity::new, ModBlocks.STEAM_SAW.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamPumpBlockEntity>> STEAM_PUMP =
+            BLOCK_ENTITY_TYPES.register("steam_pump", () -> BlockEntityType.Builder
+                    .of(SteamPumpBlockEntity::new, ModBlocks.STEAM_PUMP.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeavyBlastDoorBlockEntity>> HEAVY_BLAST_DOOR =
             BLOCK_ENTITY_TYPES.register("heavy_blast_door", () -> BlockEntityType.Builder
                     .of(HeavyBlastDoorBlockEntity::new, ModBlocks.HEAVY_BLAST_DOOR.get()).build(null));

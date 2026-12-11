@@ -1,0 +1,69 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ore_washer.deploy": {
+      "animation_length": 0.7,
+      "bones": {
+        "paddle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.7": [
+              180,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.ore_washer.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.ore_washer.work": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "paddle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.ore_washer.overclock": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "paddle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

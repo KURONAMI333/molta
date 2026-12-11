@@ -1,0 +1,69 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_saw.deploy": {
+      "animation_length": 0.6,
+      "bones": {
+        "blade": {
+          "position": {
+            "0.0": [
+              0,
+              -3,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_saw.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.steam_saw.work": {
+      "loop": true,
+      "animation_length": 0.35,
+      "bones": {
+        "blade": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_saw.overclock": {
+      "loop": true,
+      "animation_length": 0.35,
+      "bones": {
+        "blade": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

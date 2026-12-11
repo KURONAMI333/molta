@@ -67,6 +67,10 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("crucible_melter", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("alloy_mixer", 0.26F, 0F, -2.0F, 0F);
         geoMachineItem("casting_stamper", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_assembler", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("ore_washer", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_saw", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_pump", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("magma_boiler", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("waste_heat_boiler", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("auxiliary_burner", 0.42F, 0F, -2.5F, 0F);
@@ -98,6 +102,12 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.COPPER_DUST.get());
         basicItem(ModItems.GOLD_DUST.get());
         basicItem(ModItems.COAL_DUST.get());
+        basicItem(ModItems.WASHED_IRON_DUST.get());
+        basicItem(ModItems.WASHED_COPPER_DUST.get());
+        basicItem(ModItems.WASHED_GOLD_DUST.get());
+        basicItem(ModItems.WASHED_TIN_DUST.get());
+        basicItem(ModItems.WASHED_LEAD_DUST.get());
+        basicItem(ModItems.SAWDUST.get());
         basicItem(ModItems.CAST_IRON_PLATE.get());
         basicItem(ModItems.TIN_PLATE.get());
         basicItem(ModItems.LEAD_PLATE.get());

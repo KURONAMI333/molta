@@ -1,6 +1,7 @@
 package com.kuronami.molta;
 
 import com.kuronami.molta.data.ModAdvancementProvider;
+import com.kuronami.molta.data.ModDataMapProvider;
 import com.kuronami.molta.data.ModBlockStateProvider;
 import com.kuronami.molta.data.ModBlockTagsProvider;
 import com.kuronami.molta.data.ModFluidTagsProvider;
@@ -31,6 +32,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -53,7 +56,14 @@ public final class Molta {
         ModRecipeSerializers.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         modEventBus.addListener(this::gatherData);
+        NeoForge.EVENT_BUS.addListener(Molta::onFurnaceFuel);
         LOGGER.info("Molta initialized");
+    }
+
+    private static void onFurnaceFuel(FurnaceFuelBurnTimeEvent event) {
+        if (event.getItemStack().is(ModItems.SAWDUST.get())) {
+            event.setBurnTime(100);
+        }
     }
 
     private void gatherData(GatherDataEvent event) {
@@ -73,6 +83,7 @@ public final class Molta {
                 new ModItemTagsProvider(output, lookup, blockTags.contentsGetter()));
 
         generator.addProvider(event.includeServer(), new ModRecipeProvider(output, lookup));
+        generator.addProvider(event.includeServer(), new ModDataMapProvider(output, lookup));
         generator.addProvider(event.includeServer(), new ModAdvancementProvider(output, lookup));
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.<ResourceKey<LootTable>>of(),
                 List.of(new LootTableProvider.SubProviderEntry(ModLootTableProvider::new,

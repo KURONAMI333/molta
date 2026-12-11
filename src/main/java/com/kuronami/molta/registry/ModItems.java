@@ -72,6 +72,18 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> STEAM_ROLLER = ITEMS.registerItem("steam_roller",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_ROLLER.get(), "steam_roller", props),
             new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_ASSEMBLER = ITEMS.registerItem("steam_assembler",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_ASSEMBLER.get(), "steam_assembler", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> ORE_WASHER = ITEMS.registerItem("ore_washer",
+            props -> new GeoMachineBlockItem(ModBlocks.ORE_WASHER.get(), "ore_washer", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_SAW = ITEMS.registerItem("steam_saw",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_SAW.get(), "steam_saw", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_PUMP = ITEMS.registerItem("steam_pump",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_PUMP.get(), "steam_pump", props),
+            new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> HEAVY_BLAST_DOOR = ITEMS.registerItem("heavy_blast_door",
             props -> new GeoMachineBlockItem(ModBlocks.HEAVY_BLAST_DOOR.get(), "heavy_blast_door", props),
             new Item.Properties());
@@ -147,6 +159,12 @@ public final class ModItems {
     public static final DeferredItem<Item> COPPER_DUST = plain("copper_dust");
     public static final DeferredItem<Item> GOLD_DUST = plain("gold_dust");
     public static final DeferredItem<Item> COAL_DUST = plain("coal_dust");
+    public static final DeferredItem<Item> WASHED_IRON_DUST = plain("washed_iron_dust");
+    public static final DeferredItem<Item> WASHED_COPPER_DUST = plain("washed_copper_dust");
+    public static final DeferredItem<Item> WASHED_GOLD_DUST = plain("washed_gold_dust");
+    public static final DeferredItem<Item> WASHED_TIN_DUST = plain("washed_tin_dust");
+    public static final DeferredItem<Item> WASHED_LEAD_DUST = plain("washed_lead_dust");
+    public static final DeferredItem<Item> SAWDUST = plain("sawdust");
 
     public static final DeferredItem<Item> CAST_IRON_PLATE = plain("cast_iron_plate");
     public static final DeferredItem<Item> TIN_PLATE = plain("tin_plate");

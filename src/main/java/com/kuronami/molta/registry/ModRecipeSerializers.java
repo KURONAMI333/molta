@@ -7,6 +7,8 @@ import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
+import com.kuronami.molta.recipe.WashingRecipe;
+import com.kuronami.molta.recipe.SawingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.bus.api.IEventBus;
@@ -28,6 +30,10 @@ public final class ModRecipeSerializers {
             RECIPE_SERIALIZERS.register("alloying", AlloyingRecipe.Serializer::new);
     public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CastingRecipe>> CASTING =
             RECIPE_SERIALIZERS.register("casting", CastingRecipe.Serializer::new);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<WashingRecipe>> WASHING =
+            RECIPE_SERIALIZERS.register("washing", WashingRecipe.Serializer::new);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SawingRecipe>> SAWING =
+            RECIPE_SERIALIZERS.register("sawing", SawingRecipe.Serializer::new);
 
     private ModRecipeSerializers() {
     }

@@ -1,0 +1,20 @@
+{
+  "type": "molta:washing",
+  "bonus_byproduct_chance": 0.33,
+  "bonus_byproduct_nugget": {
+    "count": 2,
+    "id": "minecraft:gold_nugget"
+  },
+  "bonus_primary_chance": 0.33,
+  "bonus_primary_nugget": {
+    "count": 2,
+    "id": "molta:copper_nugget"
+  },
+  "input": {
+    "tag": "c:dusts/copper"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "molta:washed_copper_dust"
+  }
+}

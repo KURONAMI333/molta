@@ -7,12 +7,17 @@ import com.kuronami.molta.client.CrucibleMelterScreen;
 import com.kuronami.molta.client.SteamCrusherScreen;
 import com.kuronami.molta.client.SteamFurnaceScreen;
 import com.kuronami.molta.client.SteamRollerScreen;
+import com.kuronami.molta.client.SteamAssemblerScreen;
+import com.kuronami.molta.client.OreWasherScreen;
+import com.kuronami.molta.client.SteamSawScreen;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
+import com.kuronami.molta.recipe.WashingRecipe;
+import com.kuronami.molta.recipe.SawingRecipe;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import mezz.jei.api.IModPlugin;
@@ -50,6 +55,12 @@ public class MoltaJeiPlugin implements IModPlugin {
     public static final RecipeType<RecipeHolder<CastingRecipe>> CASTING_TYPE =
             RecipeType.createRecipeHolderType(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting"));
+    public static final RecipeType<RecipeHolder<WashingRecipe>> WASHING_TYPE =
+            RecipeType.createRecipeHolderType(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washing"));
+    public static final RecipeType<RecipeHolder<SawingRecipe>> SAWING_TYPE =
+            RecipeType.createRecipeHolderType(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "sawing"));
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -84,6 +95,14 @@ public class MoltaJeiPlugin implements IModPlugin {
                 new CastingCategory(CASTING_TYPE,
                         Component.translatable("jei.molta.casting"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.CASTING_STAMPER.get())),
+                        arrow),
+                new WashingCategory(WASHING_TYPE,
+                        Component.translatable("jei.molta.washing"),
+                        guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.ORE_WASHER.get())),
+                        arrow),
+                new SawingCategory(SAWING_TYPE,
+                        Component.translatable("jei.molta.sawing"),
+                        guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.STEAM_SAW.get())),
                         arrow));
     }
 
@@ -106,6 +125,10 @@ public class MoltaJeiPlugin implements IModPlugin {
                 recipeManager.getAllRecipesFor(ModRecipeTypes.ALLOYING.get()));
         registration.addRecipes(CASTING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.CASTING.get()));
+        registration.addRecipes(WASHING_TYPE,
+                recipeManager.getAllRecipesFor(ModRecipeTypes.WASHING.get()));
+        registration.addRecipes(SAWING_TYPE,
+                recipeManager.getAllRecipesFor(ModRecipeTypes.SAWING.get()));
     }
 
     @Override
@@ -117,6 +140,10 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipeCatalysts(ALLOYING_TYPE, ModBlocks.ALLOY_MIXER.get());
         registration.addRecipeCatalysts(CASTING_TYPE, ModBlocks.CASTING_STAMPER.get());
         registration.addRecipeCatalysts(RecipeTypes.SMELTING, ModBlocks.STEAM_FURNACE.get());
+        registration.addRecipeCatalysts(WASHING_TYPE, ModBlocks.ORE_WASHER.get());
+        registration.addRecipeCatalysts(SAWING_TYPE, ModBlocks.STEAM_SAW.get());
+        registration.addRecipeCatalysts(RecipeTypes.CRAFTING, ModBlocks.STEAM_ASSEMBLER.get());
+        registration.addRecipeCatalysts(RecipeTypes.STONECUTTING, ModBlocks.STEAM_SAW.get());
     }
 
     @Override
@@ -127,5 +154,8 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipeClickArea(CrucibleMelterScreen.class, 76, 35, 22, 16, MELTING_TYPE);
         registration.addRecipeClickArea(AlloyMixerScreen.class, 84, 35, 22, 16, ALLOYING_TYPE);
         registration.addRecipeClickArea(CastingStamperScreen.class, 84, 35, 22, 16, CASTING_TYPE);
+        registration.addRecipeClickArea(SteamAssemblerScreen.class, 95, 35, 23, 17, RecipeTypes.CRAFTING);
+        registration.addRecipeClickArea(OreWasherScreen.class, 73, 35, 23, 17, WASHING_TYPE);
+        registration.addRecipeClickArea(SteamSawScreen.class, 68, 35, 23, 17, SAWING_TYPE);
     }
 }

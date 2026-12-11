@@ -53,6 +53,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CINDER_GOLD_BLOCK.get());
         pickaxe.add(ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
                 ModBlocks.CASTING_STAMPER.get());
+        pickaxe.add(ModBlocks.STEAM_ASSEMBLER.get(), ModBlocks.ORE_WASHER.get(),
+                ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get());
         pickaxe.add(ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(),
                 ModBlocks.AUXILIARY_BURNER.get(), ModBlocks.SIDE_PORT.get());
         pickaxe.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
@@ -67,6 +69,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
                 ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get(), ModBlocks.STEAM_ROLLER.get(),
                 ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(), ModBlocks.CASTING_STAMPER.get(),
+                ModBlocks.STEAM_ASSEMBLER.get(), ModBlocks.ORE_WASHER.get(),
+                ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get(),
                 ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(), ModBlocks.AUXILIARY_BURNER.get(),
                 ModBlocks.SIDE_PORT.get(), ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
@@ -95,6 +99,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CINDER_GOLD_BLOCK.get());
         needsIron.add(ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
                 ModBlocks.CASTING_STAMPER.get());
+        needsIron.add(ModBlocks.STEAM_ASSEMBLER.get(), ModBlocks.ORE_WASHER.get(),
+                ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get());
         needsIron.add(ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(),
                 ModBlocks.AUXILIARY_BURNER.get(), ModBlocks.SIDE_PORT.get());
         needsIron.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
@@ -124,7 +130,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "waste_heat_sources")))
                 .add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get(), ModBlocks.STEAM_ROLLER.get(),
                         ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
-                        ModBlocks.CASTING_STAMPER.get());
+                        ModBlocks.CASTING_STAMPER.get(), ModBlocks.STEAM_ASSEMBLER.get(),
+                        ModBlocks.ORE_WASHER.get(), ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get());
 
         this.tag(BlockTags.STAIRS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         this.tag(BlockTags.STAIRS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());

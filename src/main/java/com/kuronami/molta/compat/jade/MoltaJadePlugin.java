@@ -13,6 +13,10 @@ import com.kuronami.molta.registry.block.BlastDoorPartBlock;
 import com.kuronami.molta.registry.block.AlloyMixerBlock;
 import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.block.CrucibleMelterBlock;
+import com.kuronami.molta.registry.block.SteamAssemblerBlock;
+import com.kuronami.molta.registry.block.OreWasherBlock;
+import com.kuronami.molta.registry.block.SteamSawBlock;
+import com.kuronami.molta.registry.block.SteamPumpBlock;
 import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -39,6 +43,10 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, CrucibleMelterBlock.class);
         registration.registerBlockDataProvider(provider, AlloyMixerBlock.class);
         registration.registerBlockDataProvider(provider, CastingStamperBlock.class);
+        registration.registerBlockDataProvider(provider, SteamAssemblerBlock.class);
+        registration.registerBlockDataProvider(provider, OreWasherBlock.class);
+        registration.registerBlockDataProvider(provider, SteamSawBlock.class);
+        registration.registerBlockDataProvider(provider, SteamPumpBlock.class);
     }
 
     @Override
@@ -57,5 +65,9 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, CrucibleMelterBlock.class);
         registration.registerBlockComponent(provider, AlloyMixerBlock.class);
         registration.registerBlockComponent(provider, CastingStamperBlock.class);
+        registration.registerBlockComponent(provider, SteamAssemblerBlock.class);
+        registration.registerBlockComponent(provider, OreWasherBlock.class);
+        registration.registerBlockComponent(provider, SteamSawBlock.class);
+        registration.registerBlockComponent(provider, SteamPumpBlock.class);
     }
 }

@@ -23,6 +23,10 @@ import com.kuronami.molta.registry.block.SidePortBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
+import com.kuronami.molta.registry.block.SteamAssemblerBlock;
+import com.kuronami.molta.registry.block.OreWasherBlock;
+import com.kuronami.molta.registry.block.SteamSawBlock;
+import com.kuronami.molta.registry.block.SteamPumpBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
 import com.kuronami.molta.registry.block.SteamRollerBlock;
 import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
@@ -196,6 +200,22 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SteamRollerBlock> STEAM_ROLLER = BLOCKS.registerBlock(
             "steam_roller", SteamRollerBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamAssemblerBlock> STEAM_ASSEMBLER = BLOCKS.registerBlock(
+            "steam_assembler", SteamAssemblerBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<OreWasherBlock> ORE_WASHER = BLOCKS.registerBlock(
+            "ore_washer", OreWasherBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamSawBlock> STEAM_SAW = BLOCKS.registerBlock(
+            "steam_saw", SteamSawBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamPumpBlock> STEAM_PUMP = BLOCKS.registerBlock(
+            "steam_pump", SteamPumpBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<CrucibleMelterBlock> CRUCIBLE_MELTER = BLOCKS.registerBlock(
