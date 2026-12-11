@@ -13,7 +13,15 @@ import com.kuronami.molta.registry.block.GaugeDialBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.BlastDoorPartBlock;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
+import com.kuronami.molta.registry.block.AuxiliaryBurnerBlock;
+import com.kuronami.molta.registry.block.BronzeFluidPipeBlock;
+import com.kuronami.molta.registry.block.BronzeItemPipeBlock;
+import com.kuronami.molta.registry.block.FluidFilterBlock;
+import com.kuronami.molta.registry.block.ItemFilterBlock;
+import com.kuronami.molta.registry.block.MagmaBoilerBlock;
+import com.kuronami.molta.registry.block.SidePortBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
+import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
 import com.kuronami.molta.registry.block.SteamRollerBlock;
@@ -215,6 +223,30 @@ public final class ModBlocks {
     public static final DeferredBlock<MachinePartBlock> MACHINE_PART = BLOCKS.registerBlock(
             "machine_part", MachinePartBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<MagmaBoilerBlock> MAGMA_BOILER = BLOCKS.registerBlock(
+            "magma_boiler", MagmaBoilerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<WasteHeatBoilerBlock> WASTE_HEAT_BOILER = BLOCKS.registerBlock(
+            "waste_heat_boiler", WasteHeatBoilerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<AuxiliaryBurnerBlock> AUXILIARY_BURNER = BLOCKS.registerBlock(
+            "auxiliary_burner", AuxiliaryBurnerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SidePortBlock> SIDE_PORT = BLOCKS.registerBlock(
+            "side_port", SidePortBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<BronzeFluidPipeBlock> BRONZE_FLUID_PIPE = BLOCKS.registerBlock(
+            "bronze_fluid_pipe", BronzeFluidPipeBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<BronzeItemPipeBlock> BRONZE_ITEM_PIPE = BLOCKS.registerBlock(
+            "bronze_item_pipe", BronzeItemPipeBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<ItemFilterBlock> ITEM_FILTER = BLOCKS.registerBlock(
+            "item_filter", ItemFilterBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<FluidFilterBlock> FLUID_FILTER = BLOCKS.registerBlock(
+            "fluid_filter", FluidFilterBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<CopperBellowsBlock> COPPER_BELLOWS = BLOCKS.registerBlock(
             "copper_bellows", CopperBellowsBlock::new,

@@ -85,6 +85,11 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     @Override
+    public int baseSteamPerTick() {
+        return BASE_STEAM_PER_TICK;
+    }
+
+        @Override
     protected MachineFootprint footprint() {
         return SteamFurnaceBlock.FOOTPRINT;
     }

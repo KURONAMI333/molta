@@ -11,6 +11,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -33,15 +34,26 @@ public class FluidPipeBlockEntity extends BlockEntity {
     public static final int CAPACITY_MB = 1000;
     public static final int MAX_FLOW_MB_PER_TICK = 200;
 
-    private final FluidTank tank = new FluidTank(CAPACITY_MB, stack -> {
-        FluidStack current = this.tank.getFluid();
-        return current.isEmpty() || current.isFluidEqual(stack);
-    });
+    protected final int maxFlowMbPerTick;
+    private final FluidTank tank;
     private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
             new EnumMap<>(Direction.class);
 
     public FluidPipeBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.FLUID_PIPE.get(), pos, state);
+        this(ModBlockEntities.FLUID_PIPE.get(), pos, state, MAX_FLOW_MB_PER_TICK);
+    }
+
+    protected FluidPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int maxFlowMbPerTick) {
+        super(type, pos, state);
+        this.maxFlowMbPerTick = maxFlowMbPerTick;
+        this.tank = new FluidTank(CAPACITY_MB, stack -> {
+            FluidStack current = currentFluid();
+            return current.isEmpty() || current.isFluidEqual(stack);
+        });
+    }
+
+    private FluidStack currentFluid() {
+        return tank == null ? FluidStack.EMPTY : tank.getFluid();
     }
 
     public FluidTank getTank() {
@@ -65,7 +77,7 @@ public class FluidPipeBlockEntity extends BlockEntity {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int budget = MAX_FLOW_MB_PER_TICK;
+        int budget = maxFlowMbPerTick;
 
         // Pull in through EXTRACT faces.
         for (Direction dir : Direction.values()) {
@@ -76,7 +88,7 @@ public class FluidPipeBlockEntity extends BlockEntity {
             if (source == null) {
                 continue;
             }
-            int want = Math.min(Math.min(budget, tank.getSpace()), MAX_FLOW_MB_PER_TICK);
+            int want = Math.min(budget, tank.getSpace());
             FluidStack simulated = source.drain(want, IFluidHandler.FluidAction.SIMULATE);
             if (simulated.isEmpty()) {
                 continue;
@@ -106,7 +118,7 @@ public class FluidPipeBlockEntity extends BlockEntity {
         if (exits == 0) {
             return;
         }
-        int remaining = Math.min(MAX_FLOW_MB_PER_TICK, tank.getFluidAmount());
+        int remaining = Math.min(maxFlowMbPerTick, tank.getFluidAmount());
         for (Direction dir : Direction.values()) {
             if (remaining <= 0 || connection(dir) != PipeConnection.NORMAL) {
                 continue;
@@ -213,7 +225,7 @@ public class FluidPipeBlockEntity extends BlockEntity {
                 return 0;
             }
             FluidStack capped = resource.copy();
-            capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
+            capped.setAmount(Math.min(maxFlowMbPerTick, capped.getAmount()));
             return tank.fill(capped, action);
         }
 
@@ -223,7 +235,7 @@ public class FluidPipeBlockEntity extends BlockEntity {
                 return FluidStack.EMPTY;
             }
             FluidStack capped = resource.copy();
-            capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
+            capped.setAmount(Math.min(maxFlowMbPerTick, capped.getAmount()));
             return tank.drain(capped, action);
         }
 
@@ -232,7 +244,7 @@ public class FluidPipeBlockEntity extends BlockEntity {
             if (!faceAllowsDrain()) {
                 return FluidStack.EMPTY;
             }
-            return tank.drain(Math.min(MAX_FLOW_MB_PER_TICK, maxDrain), action);
+            return tank.drain(Math.min(maxFlowMbPerTick, maxDrain), action);
         }
     }
 }

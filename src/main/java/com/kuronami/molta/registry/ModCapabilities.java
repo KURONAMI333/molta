@@ -60,6 +60,20 @@ public final class ModCapabilities {
                 (be, side) -> be.externalItemHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.CASTING_STAMPER.get(),
                 (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.MAGMA_BOILER.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.WASTE_HEAT_BOILER.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.BRONZE_FLUID_PIPE.get(),
+                (be, side) -> be.handler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.SIDE_PORT.get(),
+                (be, side) -> be.fluidHandler(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SIDE_PORT.get(),
+                (be, side) -> be.itemHandler(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ITEM_FILTER.get(),
+                (be, side) -> be.handler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.FLUID_FILTER.get(),
+                (be, side) -> be.handler(side));
         // Multi-cell proxy: expose the controller's handlers at part positions.
         event.registerBlock(Capabilities.FluidHandler.BLOCK,
                 (level, pos, state, be, side) -> machinePartFluidHandler(level, pos, state),

@@ -24,7 +24,7 @@ public class CastIronFluidPipeBlock extends AbstractPipeBlock implements EntityB
     }
 
     @Override
-    public MapCodec<CastIronFluidPipeBlock> codec() {
+    public MapCodec<? extends CastIronFluidPipeBlock> codec() {
         return CODEC;
     }
 
@@ -32,6 +32,8 @@ public class CastIronFluidPipeBlock extends AbstractPipeBlock implements EntityB
     protected boolean autoConnectsTo(Block neighbor) {
         return neighbor instanceof CastIronFluidPipeBlock
                 || neighbor instanceof CopperValveBlock
+                || neighbor instanceof FluidFilterBlock
+                || neighbor instanceof SidePortBlock
                 || neighbor instanceof WaterIntakeBlock;
     }
 

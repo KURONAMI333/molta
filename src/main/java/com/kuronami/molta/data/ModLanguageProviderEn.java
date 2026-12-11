@@ -68,6 +68,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.COPPER_GEAR.get(), "Copper Gear");
         add(ModItems.STEAM_BUCKET.get(), "Steam Bucket");
         add(ModItems.STEAM_SAVER_VALVE.get(), "Steam Saver Valve");
+        add(ModItems.BYPRODUCT_SIEVE.get(), "Byproduct Sieve");
+        add(ModItems.OVERPRESSURE_CORE.get(), "Overpressure Core");
         add(ModItems.AUTO_EJECT_GEAR.get(), "Auto Eject Gear");
         add(ModItems.BRONZE_INGOT.get(), "Bronze Ingot");
         add(ModItems.BRONZE_NUGGET.get(), "Bronze Nugget");
@@ -154,6 +156,14 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.CRUCIBLE_MELTER.get(), "Crucible Melter");
         add(ModBlocks.ALLOY_MIXER.get(), "Alloy Mixer");
         add(ModBlocks.CASTING_STAMPER.get(), "Casting Stamper");
+        add(ModBlocks.MAGMA_BOILER.get(), "Magma Boiler");
+        add(ModBlocks.WASTE_HEAT_BOILER.get(), "Waste Heat Boiler");
+        add(ModBlocks.AUXILIARY_BURNER.get(), "Auxiliary Burner");
+        add(ModBlocks.SIDE_PORT.get(), "Side Port");
+        add(ModBlocks.BRONZE_FLUID_PIPE.get(), "Bronze Fluid Pipe");
+        add(ModBlocks.BRONZE_ITEM_PIPE.get(), "Bronze Item Pipe");
+        add(ModBlocks.ITEM_FILTER.get(), "Item Filter");
+        add(ModBlocks.FLUID_FILTER.get(), "Fluid Filter");
 
         add("jei.molta.crushing", "Crushing");
         add("jei.molta.steam_smelting", "Steam Smelting");
@@ -179,6 +189,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.molten_output", "Molten: %s / %s");
         add("tooltip.molta.input_a", "A: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
+        add("tooltip.molta.mode", "Mode: %s");
+        add("tooltip.molta.fuel", "Fuel: %s / %s");
 
         add("advancements.molta.root.title", "Molta");
         add("advancements.molta.root.description", "Cast iron and steam");

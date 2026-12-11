@@ -27,6 +27,14 @@
     "molta:cinder_gold_block",
     "molta:crucible_melter",
     "molta:alloy_mixer",
-    "molta:casting_stamper"
+    "molta:casting_stamper",
+    "molta:magma_boiler",
+    "molta:waste_heat_boiler",
+    "molta:auxiliary_burner",
+    "molta:side_port",
+    "molta:bronze_fluid_pipe",
+    "molta:bronze_item_pipe",
+    "molta:item_filter",
+    "molta:fluid_filter"
   ]
 }

@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -37,11 +38,17 @@ public class ItemPipeBlockEntity extends BlockEntity {
     public static final int MAX_ITEMS_PER_RUN = 8;
     public static final int INTERVAL_TICKS = 10;
 
+    protected final int maxItemsPerRun;
     private final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> caches =
             new EnumMap<>(Direction.class);
 
     public ItemPipeBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.ITEM_PIPE.get(), pos, state);
+        this(ModBlockEntities.ITEM_PIPE.get(), pos, state, MAX_ITEMS_PER_RUN);
+    }
+
+    protected ItemPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int maxItemsPerRun) {
+        super(type, pos, state);
+        this.maxItemsPerRun = maxItemsPerRun;
     }
 
     public PipeConnection connection(Direction dir) {
@@ -55,7 +62,7 @@ public class ItemPipeBlockEntity extends BlockEntity {
         if (serverLevel.getGameTime() % INTERVAL_TICKS != 0) {
             return;
         }
-        int budget = MAX_ITEMS_PER_RUN;
+        int budget = maxItemsPerRun;
         for (Direction dir : Direction.values()) {
             if (budget <= 0 || connection(dir) != PipeConnection.EXTRACT) {
                 continue;

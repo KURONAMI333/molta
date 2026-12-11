@@ -82,6 +82,11 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
     }
 
     @Override
+    public int baseSteamPerTick() {
+        return BASE_STEAM_PER_TICK;
+    }
+
+        @Override
     protected MachineFootprint footprint() {
         return SteamRollerBlock.FOOTPRINT;
     }

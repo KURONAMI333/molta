@@ -325,6 +325,110 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.CAST_IRON_GEAR.get()), has(ModItems.CAST_IRON_GEAR.get()))
                 .save(output);
 
+        // Byproduct sieve module.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BYPRODUCT_SIEVE.get())
+                .define('P', ModItems.TIN_PLATE.get())
+                .define('G', ModItems.TIN_GEAR.get())
+                .pattern("P P")
+                .pattern(" G ")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.TIN_GEAR.get()), has(ModItems.TIN_GEAR.get()))
+                .save(output);
+
+        // Overpressure core module.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.OVERPRESSURE_CORE.get())
+                .define('P', ModItems.CINDER_GOLD_PLATE.get())
+                .define('G', ModItems.CINDER_GOLD_GEAR.get())
+                .pattern("P P")
+                .pattern(" G ")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.CINDER_GOLD_GEAR.get()), has(ModItems.CINDER_GOLD_GEAR.get()))
+                .save(output);
+
+        // Magma boiler: bronze casing with a lead-plated firebox.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MAGMA_BOILER.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('G', ModItems.CINDER_GOLD_GEAR.get())
+                .pattern("BBB")
+                .pattern("LGL")
+                .pattern("LLL")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Waste heat boiler: bronze casing with a copper core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.WASTE_HEAT_BOILER.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('C', ModItems.COPPER_PLATE.get())
+                .define('G', ModItems.COPPER_GEAR.get())
+                .pattern("BBB")
+                .pattern("CGC")
+                .pattern("BBB")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Auxiliary burner: grate over a cast-iron plate body.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.AUXILIARY_BURNER.get())
+                .define('F', ModBlocks.CAST_IRON_GRATE.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('G', ModItems.IRON_GEAR.get())
+                .pattern("FFF")
+                .pattern("PGP")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_GRATE.get()), has(ModBlocks.CAST_IRON_GRATE.get()))
+                .save(output);
+
+        // Side port: bronze plates around a cast-iron heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SIDE_PORT.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('N', ModItems.TIN_NUGGET.get())
+                .pattern("B B")
+                .pattern("NPN")
+                .pattern("B B")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
+        // Bronze fluid pipe: bronze plate shell over a tin core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.BRONZE_FLUID_PIPE.get(), 8)
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .define('T', ModItems.TIN_NUGGET.get())
+                .pattern("PPP")
+                .pattern(" T ")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
+        // Bronze item pipe: open bronze frame over a tin core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.BRONZE_ITEM_PIPE.get(), 8)
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .define('T', ModItems.TIN_NUGGET.get())
+                .pattern("P P")
+                .pattern(" T ")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
+        // Item filter: cast-iron frame around a tin gear.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.ITEM_FILTER.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('G', ModItems.TIN_GEAR.get())
+                .pattern("PPP")
+                .pattern("PGP")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.TIN_GEAR.get()), has(ModItems.TIN_GEAR.get()))
+                .save(output);
+
+        // Fluid filter: bronze frame around a copper gear.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.FLUID_FILTER.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .define('G', ModItems.COPPER_GEAR.get())
+                .pattern("PPP")
+                .pattern("PGP")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.COPPER_GEAR.get()), has(ModItems.COPPER_GEAR.get()))
+                .save(output);
+
         // Steam roller: casing body, forged-glass sides and a copper gear heart.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_ROLLER.get())
                 .define('#', ModBlocks.CAST_IRON_CASING.get())

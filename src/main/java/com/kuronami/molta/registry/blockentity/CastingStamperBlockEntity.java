@@ -93,6 +93,11 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
     }
 
     @Override
+    public int baseSteamPerTick() {
+        return BASE_STEAM_PER_TICK;
+    }
+
+        @Override
     protected MachineFootprint footprint() {
         return CastingStamperBlock.FOOTPRINT;
     }

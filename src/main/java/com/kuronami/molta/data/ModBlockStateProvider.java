@@ -6,6 +6,8 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
+import com.kuronami.molta.registry.block.FluidFilterBlock;
+import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import net.minecraft.core.Direction;
@@ -157,6 +159,26 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"));
         pipeBlock(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "cast_iron_item_pipe",
                 modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_extract"));
+        simpleBlock(ModBlocks.MAGMA_BOILER.get(), emptyMachineModel("magma_boiler"));
+        simpleBlock(ModBlocks.WASTE_HEAT_BOILER.get(), emptyMachineModel("waste_heat_boiler"));
+        simpleBlock(ModBlocks.AUXILIARY_BURNER.get(), emptyMachineModel("auxiliary_burner"));
+        simpleBlock(ModBlocks.SIDE_PORT.get(), emptyMachineModel("side_port"));
+        pipeBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), "bronze_fluid_pipe",
+                modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_extract"));
+        pipeBlock(ModBlocks.BRONZE_ITEM_PIPE.get(), "bronze_item_pipe",
+                modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe_extract"));
+        var itemFilterModel = models().cubeAll("item_filter", modBlockTex("item_filter"));
+        getVariantBuilder(ModBlocks.ITEM_FILTER.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(itemFilterModel)
+                        .rotationY((int) state.getValue(ItemFilterBlock.FACING).toYRot())
+                        .build());
+        var fluidFilterModel = models().cubeAll("fluid_filter", modBlockTex("fluid_filter"));
+        getVariantBuilder(ModBlocks.FLUID_FILTER.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(fluidFilterModel)
+                        .rotationY((int) state.getValue(FluidFilterBlock.FACING).toYRot())
+                        .build());
     }
 
     private void pipeBlock(Block block, String name, ResourceLocation normalTexture,

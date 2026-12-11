@@ -5,7 +5,11 @@ import com.kuronami.molta.machine.client.render.AlloyMixerRenderer;
 import com.kuronami.molta.machine.client.render.CastingStamperRenderer;
 import com.kuronami.molta.machine.client.render.CopperBellowsRenderer;
 import com.kuronami.molta.machine.client.render.CrucibleMelterRenderer;
+import com.kuronami.molta.machine.client.render.AuxiliaryBurnerRenderer;
 import com.kuronami.molta.machine.client.render.GaugeDialRenderer;
+import com.kuronami.molta.machine.client.render.MagmaBoilerRenderer;
+import com.kuronami.molta.machine.client.render.SidePortRenderer;
+import com.kuronami.molta.machine.client.render.WasteHeatBoilerRenderer;
 import com.kuronami.molta.machine.client.render.HeavyBlastDoorRenderer;
 import com.kuronami.molta.machine.client.render.MachinePlacementPreviewRenderer;
 import com.kuronami.molta.machine.client.render.SteamBoilerRenderer;
@@ -19,6 +23,7 @@ import com.kuronami.molta.registry.block.AlloyMixerBlock;
 import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
+import com.kuronami.molta.registry.block.MagmaBoilerBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
@@ -48,6 +53,10 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CRUCIBLE_MELTER.get(), CrucibleMelterRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ALLOY_MIXER.get(), AlloyMixerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CASTING_STAMPER.get(), CastingStamperRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MAGMA_BOILER.get(), MagmaBoilerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WASTE_HEAT_BOILER.get(), WasteHeatBoilerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.AUXILIARY_BURNER.get(), AuxiliaryBurnerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SIDE_PORT.get(), SidePortRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),
@@ -64,6 +73,8 @@ public final class MachineClient {
                 AlloyMixerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.CASTING_STAMPER.get(), ModBlocks.CASTING_STAMPER.get(),
                 CastingStamperBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.MAGMA_BOILER.get(), ModBlocks.MAGMA_BOILER.get(),
+                MagmaBoilerBlock.FOOTPRINT);
     }
 
     @SubscribeEvent
@@ -75,5 +86,9 @@ public final class MachineClient {
         event.register(ModMenus.CRUCIBLE_MELTER.get(), CrucibleMelterScreen::new);
         event.register(ModMenus.ALLOY_MIXER.get(), AlloyMixerScreen::new);
         event.register(ModMenus.CASTING_STAMPER.get(), CastingStamperScreen::new);
+        event.register(ModMenus.MAGMA_BOILER.get(), MagmaBoilerScreen::new);
+        event.register(ModMenus.AUXILIARY_BURNER.get(), AuxiliaryBurnerScreen::new);
+        event.register(ModMenus.ITEM_FILTER.get(), ItemFilterScreen::new);
+        event.register(ModMenus.FLUID_FILTER.get(), FluidFilterScreen::new);
     }
 }

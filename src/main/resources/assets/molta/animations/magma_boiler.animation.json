@@ -1,0 +1,126 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.magma_boiler.deploy": {
+      "animation_length": 1.2,
+      "bones": {
+        "drums": {
+          "position": {
+            "0.0": [
+              0,
+              -6,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              180
+            ]
+          }
+        }
+      }
+    },
+    "animation.magma_boiler.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.magma_boiler.work": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.6": [
+              0,
+              0,
+              360
+            ]
+          }
+        },
+        "drums": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              0.25,
+              0
+            ],
+            "1.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.magma_boiler.overclock": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.6": [
+              0,
+              0,
+              360
+            ]
+          }
+        },
+        "drums": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              0.25,
+              0
+            ],
+            "1.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

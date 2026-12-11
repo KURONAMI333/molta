@@ -88,6 +88,11 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
     }
 
     @Override
+    public int baseSteamPerTick() {
+        return BASE_STEAM_PER_TICK;
+    }
+
+        @Override
     protected MachineFootprint footprint() {
         return AlloyMixerBlock.FOOTPRINT;
     }

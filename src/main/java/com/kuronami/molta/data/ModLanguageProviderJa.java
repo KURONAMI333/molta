@@ -67,6 +67,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.COPPER_GEAR.get(), "銅歯車");
         add(ModItems.STEAM_BUCKET.get(), "蒸気バケツ");
         add(ModItems.STEAM_SAVER_VALVE.get(), "省蒸気弁");
+        add(ModItems.BYPRODUCT_SIEVE.get(), "副産物ふるい");
+        add(ModItems.OVERPRESSURE_CORE.get(), "過圧コア");
         add(ModItems.AUTO_EJECT_GEAR.get(), "自動搬出ギア");
         add(ModItems.BRONZE_INGOT.get(), "青銅インゴット");
         add(ModItems.BRONZE_NUGGET.get(), "青銅粒");
@@ -153,6 +155,14 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.CRUCIBLE_MELTER.get(), "溶融炉");
         add(ModBlocks.ALLOY_MIXER.get(), "合金ミキサー");
         add(ModBlocks.CASTING_STAMPER.get(), "鋳造スタンパー");
+        add(ModBlocks.MAGMA_BOILER.get(), "溶岩ボイラー");
+        add(ModBlocks.WASTE_HEAT_BOILER.get(), "排熱ボイラー");
+        add(ModBlocks.AUXILIARY_BURNER.get(), "補助バーナー");
+        add(ModBlocks.SIDE_PORT.get(), "増設ポート");
+        add(ModBlocks.BRONZE_FLUID_PIPE.get(), "青銅流体パイプ");
+        add(ModBlocks.BRONZE_ITEM_PIPE.get(), "青銅アイテムパイプ");
+        add(ModBlocks.ITEM_FILTER.get(), "アイテムフィルター");
+        add(ModBlocks.FLUID_FILTER.get(), "流体フィルター");
 
         add("jei.molta.crushing", "粉砕");
         add("jei.molta.steam_smelting", "蒸気精錬");
@@ -178,6 +188,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.molten_output", "溶融金属: %s / %s");
         add("tooltip.molta.input_a", "A: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
+        add("tooltip.molta.mode", "モード: %s");
+        add("tooltip.molta.fuel", "燃料: %s / %s");
 
         add("advancements.molta.root.title", "Molta");
         add("advancements.molta.root.description", "黒鉄と蒸気");

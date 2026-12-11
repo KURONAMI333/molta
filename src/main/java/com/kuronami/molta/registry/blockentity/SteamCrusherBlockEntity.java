@@ -86,6 +86,11 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     @Override
+    public int baseSteamPerTick() {
+        return BASE_STEAM_PER_TICK;
+    }
+
+        @Override
     protected MachineFootprint footprint() {
         return SteamCrusherBlock.FOOTPRINT;
     }
@@ -163,8 +168,9 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
             }
             consumeFromSlot(0, 1);
             ItemStack secondary = recipe.getSecondaryOutput();
-            if (!secondary.isEmpty() && recipe.getSecondaryChance() > 0.0F
-                    && level.random.nextFloat() < recipe.getSecondaryChance()) {
+            float secChance = recipe.getSecondaryChance() + (hasByproductSieve() ? 0.20F : 0.0F);
+            if (!secondary.isEmpty() && secChance > 0.0F
+                    && level.random.nextFloat() < Math.min(1.0F, secChance)) {
                 ItemStack secRemainder = insertIntoOutputs(secondary);
                 if (!secRemainder.isEmpty()) {
                     ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,

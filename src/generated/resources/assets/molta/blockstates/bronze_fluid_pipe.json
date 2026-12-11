@@ -1,0 +1,105 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_core"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_down"
+      },
+      "when": {
+        "down": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_extract_down"
+      },
+      "when": {
+        "down": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_up"
+      },
+      "when": {
+        "up": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_extract_up"
+      },
+      "when": {
+        "up": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_north"
+      },
+      "when": {
+        "north": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_extract_north"
+      },
+      "when": {
+        "north": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_south"
+      },
+      "when": {
+        "south": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_extract_south"
+      },
+      "when": {
+        "south": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_west"
+      },
+      "when": {
+        "west": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_extract_west"
+      },
+      "when": {
+        "west": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_east"
+      },
+      "when": {
+        "east": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_fluid_pipe_arm_extract_east"
+      },
+      "when": {
+        "east": "extract"
+      }
+    }
+  ]
+}

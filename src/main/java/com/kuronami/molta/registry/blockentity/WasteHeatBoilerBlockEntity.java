@@ -1,0 +1,311 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.logic.WasteHeatLogic;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
+    public static final int WATER_CAPACITY_MB = 4000;
+    public static final int STEAM_CAPACITY_MB = 4000;
+    public static final int PUSH_MB_PER_TICK = 200;
+
+    private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
+            stack -> stack.getFluid() == Fluids.WATER);
+    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+            stack -> stack.getFluid() == ModFluids.STEAM.get());
+    private final IFluidHandler externalHandler = new WasteHeatHandler();
+    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+            new EnumMap<>(Direction.class);
+
+    private final MachineAnimation<WasteHeatBoilerBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0);
+
+    private double waterDebt;
+    private boolean active;
+    private boolean lastActiveSync;
+    private int lastRecovered;
+
+    public WasteHeatBoilerBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.WASTE_HEAT_BOILER.get(), pos, state);
+    }
+
+    public FluidTank getWaterTank() {
+        return waterTank;
+    }
+
+    public FluidTank getSteamTank() {
+        return steamTank;
+    }
+
+    public int getWaterAmount() {
+        return waterTank.getFluidAmount();
+    }
+
+    public int getSteamAmount() {
+        return steamTank.getFluidAmount();
+    }
+
+    public int getLastRecoveredPerTick() {
+        return lastRecovered;
+    }
+
+    @Override
+    public boolean isActive() {
+        return active;
+    }
+
+    @Override
+    public float fillRatio() {
+        float water = (float) waterTank.getFluidAmount() / WATER_CAPACITY_MB;
+        float steam = (float) steamTank.getFluidAmount() / STEAM_CAPACITY_MB;
+        return Math.max(0.0F, Math.min(1.0F, Math.max(water, steam)));
+    }
+
+    @Override
+    public IFluidHandler externalFluidHandler() {
+        return externalHandler;
+    }
+
+    @Override
+    public void dropMachineContents(Level level, BlockPos pos) {
+    }
+
+    public void serverTick() {
+        if (level == null || !(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        int recovered = computeRecovery(serverLevel);
+        lastRecovered = recovered;
+        boolean producing = recovered > 0;
+        if (producing) {
+            double waterNeed = recovered / (double) com.kuronami.molta.logic.SteamBalanceMath.WATER_TO_STEAM_RATIO;
+            int waterUse = (int) Math.floor(waterDebt + waterNeed);
+            if (waterTank.getFluidAmount() < waterUse || steamTank.getSpace() < recovered) {
+                producing = false;
+            } else {
+                if (waterUse > 0) {
+                    waterTank.drain(waterUse, IFluidHandler.FluidAction.EXECUTE);
+                }
+                waterDebt = waterDebt + waterNeed - waterUse;
+                steamTank.fill(new FluidStack(ModFluids.STEAM.get(), recovered), IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+        active = producing;
+        pushSteam(serverLevel);
+        if (active != lastActiveSync) {
+            lastActiveSync = active;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+        if (producing) {
+            setChanged();
+        }
+    }
+
+    private int computeRecovery(ServerLevel serverLevel) {
+        Direction facing = getBlockState().getValue(WasteHeatBoilerBlock.FACING);
+        BlockPos targetPos = worldPosition.relative(facing);
+        BlockPos controllerPos = IMoltaMachine.controllerPosOf(serverLevel, targetPos);
+        if (controllerPos == null || !serverLevel.isLoaded(controllerPos)) {
+            return 0;
+        }
+        if (!(serverLevel.getBlockEntity(controllerPos) instanceof IMoltaMachine machine)
+                || !machine.isWasteHeatSource() || !machine.isActive()) {
+            return 0;
+        }
+        int consuming = machine.consumingSteamPerTick();
+        if (consuming <= 0) {
+            return 0;
+        }
+        List<BlockPos> group = findGroup(serverLevel, controllerPos);
+        int index = group.indexOf(worldPosition.immutable());
+        if (index < 0) {
+            index = 0;
+            group = List.of(worldPosition.immutable());
+        }
+        return WasteHeatLogic.shareForBoiler(true, consuming, index, group.size());
+    }
+
+    private List<BlockPos> findGroup(ServerLevel serverLevel, BlockPos controllerPos) {
+        Set<BlockPos> group = new HashSet<>();
+        BlockPos.betweenClosed(controllerPos.offset(-2, -2, -2), controllerPos.offset(2, 2, 2))
+                .forEach(p -> {
+                    BlockState st = serverLevel.getBlockState(p);
+                    if (st.is(com.kuronami.molta.registry.ModBlocks.WASTE_HEAT_BOILER.get())) {
+                        BlockPos t = p.relative(st.getValue(WasteHeatBoilerBlock.FACING));
+                        BlockPos c = IMoltaMachine.controllerPosOf(serverLevel, t);
+                        if (controllerPos.equals(c)) {
+                            group.add(p.immutable());
+                        }
+                    }
+                });
+        List<BlockPos> sorted = new ArrayList<>(group);
+        sorted.sort(Comparator.comparing(BlockPos::toString));
+        if (!sorted.contains(worldPosition.immutable())) {
+            sorted.add(worldPosition.immutable());
+            sorted.sort(Comparator.comparing(BlockPos::toString));
+        }
+        return sorted;
+    }
+
+    private void pushSteam(ServerLevel serverLevel) {
+        int remaining = Math.min(PUSH_MB_PER_TICK, steamTank.getFluidAmount());
+        if (remaining <= 0) {
+            return;
+        }
+        for (Direction dir : Direction.values()) {
+            if (remaining <= 0) {
+                return;
+            }
+            BlockPos neighbor = worldPosition.relative(dir);
+            IFluidHandler dest = neighborHandler(dir, serverLevel);
+            if (dest == null || dest == externalHandler) {
+                continue;
+            }
+            FluidStack offer = new FluidStack(ModFluids.STEAM.get(), remaining);
+            int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+            if (accepted <= 0) {
+                continue;
+            }
+            offer.setAmount(accepted);
+            int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+            if (moved > 0) {
+                steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                remaining -= moved;
+                setChanged();
+            }
+        }
+    }
+
+    private IFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
+        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
+                d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+                        worldPosition.relative(d), d.getOpposite()));
+        return cache.getCapability();
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<WasteHeatBoilerBlockEntity> animation() {
+        return animation;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("WaterTank", waterTank.writeToNBT(provider, new CompoundTag()));
+        tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
+        tag.putDouble("WaterDebt", waterDebt);
+        tag.putBoolean("Active", active);
+        tag.putBoolean("Deployed", true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        if (tag.contains("WaterTank")) {
+            waterTank.readFromNBT(provider, tag.getCompound("WaterTank"));
+        }
+        if (tag.contains("SteamTank")) {
+            steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
+        }
+        waterDebt = tag.getDouble("WaterDebt");
+        active = tag.getBoolean("Active");
+        lastActiveSync = active;
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    private final class WasteHeatHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 2;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return tank == 0 ? waterTank.getFluidInTank(0) : steamTank.getFluidInTank(0);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return tank == 0 ? WATER_CAPACITY_MB : STEAM_CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return tank == 0 ? waterTank.isFluidValid(0, stack) : steamTank.isFluidValid(0, stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (resource.getFluid() == Fluids.WATER) {
+                return waterTank.fill(resource, action);
+            }
+            return 0;
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty() || resource.getFluid() != ModFluids.STEAM.get()) {
+                return FluidStack.EMPTY;
+            }
+            return steamTank.drain(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return steamTank.drain(maxDrain, action);
+        }
+    }
+}

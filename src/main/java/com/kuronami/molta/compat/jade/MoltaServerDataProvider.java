@@ -8,7 +8,12 @@ import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
+import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
+import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
+import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
+import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
@@ -46,6 +51,29 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("steam", boiler.getSteamAmount());
             tag.putInt("steam_capacity", SteamBoilerBlockEntity.STEAM_CAPACITY_MB);
             tag.putInt("bellows", boiler.getBellowsCount());
+        } else if (blockEntity instanceof MagmaBoilerBlockEntity magma) {
+            tag.putString("kind", "boiler");
+            tag.putInt("water", magma.getWaterAmount());
+            tag.putInt("water_capacity", MagmaBoilerBlockEntity.WATER_CAPACITY_MB);
+            tag.putInt("steam", magma.getSteamAmount());
+            tag.putInt("steam_capacity", MagmaBoilerBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("bellows", magma.getBellowsCount());
+        } else if (blockEntity instanceof WasteHeatBoilerBlockEntity wasteHeat) {
+            tag.putString("kind", "waste_heat");
+            tag.putInt("water", wasteHeat.getWaterAmount());
+            tag.putInt("water_capacity", WasteHeatBoilerBlockEntity.WATER_CAPACITY_MB);
+            tag.putInt("steam", wasteHeat.getSteamAmount());
+            tag.putInt("steam_capacity", WasteHeatBoilerBlockEntity.STEAM_CAPACITY_MB);
+        } else if (blockEntity instanceof AuxiliaryBurnerBlockEntity aux) {
+            tag.putString("kind", "aux");
+            tag.putInt("progress_pct", aux.getBurnDuration() > 0
+                    ? Math.round(100.0F * aux.getBurnTime() / aux.getBurnDuration()) : 0);
+        } else if (blockEntity instanceof ItemFilterBlockEntity itemFilter) {
+            tag.putString("kind", "filter");
+            tag.putInt("mode", itemFilter.isWhitelist() ? 1 : 0);
+        } else if (blockEntity instanceof FluidFilterBlockEntity fluidFilter) {
+            tag.putString("kind", "filter");
+            tag.putInt("mode", fluidFilter.isWhitelist() ? 1 : 0);
         } else if (blockEntity instanceof SteamCrusherBlockEntity crusher) {
             putProcessing(tag, "crusher", crusher);
         } else if (blockEntity instanceof SteamFurnaceBlockEntity furnace) {

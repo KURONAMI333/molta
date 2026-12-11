@@ -2,14 +2,22 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
+import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
+import com.kuronami.molta.registry.blockentity.BronzeFluidPipeBlockEntity;
+import com.kuronami.molta.registry.blockentity.BronzeItemPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperBellowsBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.GaugeDialBlockEntity;
+import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemPipeBlockEntity;
+import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SidePortBlockEntity;
+import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
@@ -75,6 +83,31 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastingStamperBlockEntity>> CASTING_STAMPER =
             BLOCK_ENTITY_TYPES.register("casting_stamper", () -> BlockEntityType.Builder
                     .of(CastingStamperBlockEntity::new, ModBlocks.CASTING_STAMPER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MagmaBoilerBlockEntity>> MAGMA_BOILER =
+            BLOCK_ENTITY_TYPES.register("magma_boiler", () -> BlockEntityType.Builder
+                    .of(MagmaBoilerBlockEntity::new, ModBlocks.MAGMA_BOILER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WasteHeatBoilerBlockEntity>> WASTE_HEAT_BOILER =
+            BLOCK_ENTITY_TYPES.register("waste_heat_boiler", () -> BlockEntityType.Builder
+                    .of(WasteHeatBoilerBlockEntity::new, ModBlocks.WASTE_HEAT_BOILER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AuxiliaryBurnerBlockEntity>> AUXILIARY_BURNER =
+            BLOCK_ENTITY_TYPES.register("auxiliary_burner", () -> BlockEntityType.Builder
+                    .of(AuxiliaryBurnerBlockEntity::new, ModBlocks.AUXILIARY_BURNER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SidePortBlockEntity>> SIDE_PORT =
+            BLOCK_ENTITY_TYPES.register("side_port", () -> BlockEntityType.Builder
+                    .of(SidePortBlockEntity::new, ModBlocks.SIDE_PORT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BronzeFluidPipeBlockEntity>> BRONZE_FLUID_PIPE =
+            BLOCK_ENTITY_TYPES.register("bronze_fluid_pipe", () -> BlockEntityType.Builder
+                    .of(BronzeFluidPipeBlockEntity::new, ModBlocks.BRONZE_FLUID_PIPE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BronzeItemPipeBlockEntity>> BRONZE_ITEM_PIPE =
+            BLOCK_ENTITY_TYPES.register("bronze_item_pipe", () -> BlockEntityType.Builder
+                    .of(BronzeItemPipeBlockEntity::new, ModBlocks.BRONZE_ITEM_PIPE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemFilterBlockEntity>> ITEM_FILTER =
+            BLOCK_ENTITY_TYPES.register("item_filter", () -> BlockEntityType.Builder
+                    .of(ItemFilterBlockEntity::new, ModBlocks.ITEM_FILTER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidFilterBlockEntity>> FLUID_FILTER =
+            BLOCK_ENTITY_TYPES.register("fluid_filter", () -> BlockEntityType.Builder
+                    .of(FluidFilterBlockEntity::new, ModBlocks.FLUID_FILTER.get()).build(null));
 
     private ModBlockEntities() {
     }

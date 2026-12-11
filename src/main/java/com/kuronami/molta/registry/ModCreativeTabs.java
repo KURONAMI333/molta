@@ -103,7 +103,17 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CRUCIBLE_MELTER.get());
                         output.accept(ModItems.ALLOY_MIXER.get());
                         output.accept(ModItems.CASTING_STAMPER.get());
+                        output.accept(ModItems.MAGMA_BOILER.get());
+                        output.accept(ModItems.WASTE_HEAT_BOILER.get());
+                        output.accept(ModItems.AUXILIARY_BURNER.get());
+                        output.accept(ModItems.SIDE_PORT.get());
+                        output.accept(ModItems.BRONZE_FLUID_PIPE.get());
+                        output.accept(ModItems.BRONZE_ITEM_PIPE.get());
+                        output.accept(ModItems.ITEM_FILTER.get());
+                        output.accept(ModItems.FLUID_FILTER.get());
                         output.accept(ModItems.STEAM_SAVER_VALVE.get());
+                        output.accept(ModItems.BYPRODUCT_SIEVE.get());
+                        output.accept(ModItems.OVERPRESSURE_CORE.get());
                         output.accept(ModItems.AUTO_EJECT_GEAR.get());
                         output.accept(ModItems.COPPER_BELLOWS.get());
                         output.accept(ModItems.GAUGE_DIAL.get());

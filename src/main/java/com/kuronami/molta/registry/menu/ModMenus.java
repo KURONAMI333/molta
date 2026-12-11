@@ -60,6 +60,34 @@ public final class ModMenus {
                         return new CastingStamperMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<MagmaBoilerMenu>>
+            MAGMA_BOILER = MENUS.register("magma_boiler", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new MagmaBoilerMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<AuxiliaryBurnerMenu>>
+            AUXILIARY_BURNER = MENUS.register("auxiliary_burner", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new AuxiliaryBurnerMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<ItemFilterMenu>>
+            ITEM_FILTER = MENUS.register("item_filter", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new ItemFilterMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<FluidFilterMenu>>
+            FLUID_FILTER = MENUS.register("fluid_filter", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new FluidFilterMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

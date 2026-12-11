@@ -45,6 +45,14 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.CAST_IRON_ITEM_PIPE.get());
         items.add(ModItems.COPPER_VALVE.get());
         items.add(ModItems.PRESSURE_GAUGE.get());
+        items.add(ModItems.MAGMA_BOILER.get());
+        items.add(ModItems.WASTE_HEAT_BOILER.get());
+        items.add(ModItems.AUXILIARY_BURNER.get());
+        items.add(ModItems.SIDE_PORT.get());
+        items.add(ModItems.BRONZE_FLUID_PIPE.get());
+        items.add(ModItems.BRONZE_ITEM_PIPE.get());
+        items.add(ModItems.ITEM_FILTER.get());
+        items.add(ModItems.FLUID_FILTER.get());
         return items;
     }
 
@@ -96,6 +104,14 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.CRUCIBLE_MELTER.get());
         dropSelf(ModBlocks.ALLOY_MIXER.get());
         dropSelf(ModBlocks.CASTING_STAMPER.get());
+        dropSelf(ModBlocks.MAGMA_BOILER.get());
+        dropSelf(ModBlocks.WASTE_HEAT_BOILER.get());
+        dropSelf(ModBlocks.AUXILIARY_BURNER.get());
+        dropSelf(ModBlocks.SIDE_PORT.get());
+        dropSelf(ModBlocks.BRONZE_FLUID_PIPE.get());
+        dropSelf(ModBlocks.BRONZE_ITEM_PIPE.get());
+        dropSelf(ModBlocks.ITEM_FILTER.get());
+        dropSelf(ModBlocks.FLUID_FILTER.get());
         // Molten fluid blocks use noLootTable() and need no generated table.
         // Machine parts drop nothing (the controller drops the machine).
         add(ModBlocks.MACHINE_PART.get(), block -> LootTable.lootTable());

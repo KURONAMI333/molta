@@ -85,7 +85,28 @@ public final class ModItems {
             props -> new GeoMachineBlockItem(ModBlocks.CASTING_STAMPER.get(), "casting_stamper", props),
             new Item.Properties());
 
+    public static final DeferredItem<GeoMachineBlockItem> MAGMA_BOILER = ITEMS.registerItem("magma_boiler",
+            props -> new GeoMachineBlockItem(ModBlocks.MAGMA_BOILER.get(), "magma_boiler", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> WASTE_HEAT_BOILER = ITEMS.registerItem("waste_heat_boiler",
+            props -> new GeoMachineBlockItem(ModBlocks.WASTE_HEAT_BOILER.get(), "waste_heat_boiler", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> AUXILIARY_BURNER = ITEMS.registerItem("auxiliary_burner",
+            props -> new GeoMachineBlockItem(ModBlocks.AUXILIARY_BURNER.get(), "auxiliary_burner", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> SIDE_PORT = ITEMS.registerItem("side_port",
+            props -> new GeoMachineBlockItem(ModBlocks.SIDE_PORT.get(), "side_port", props),
+            new Item.Properties());
+    public static final DeferredItem<BlockItem> BRONZE_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.BRONZE_FLUID_PIPE);
+    public static final DeferredItem<BlockItem> BRONZE_ITEM_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.BRONZE_ITEM_PIPE);
+    public static final DeferredItem<BlockItem> ITEM_FILTER = ITEMS.registerSimpleBlockItem(ModBlocks.ITEM_FILTER);
+    public static final DeferredItem<BlockItem> FLUID_FILTER = ITEMS.registerSimpleBlockItem(ModBlocks.FLUID_FILTER);
+
     public static final DeferredItem<Item> STEAM_SAVER_VALVE = ITEMS.registerItem("steam_saver_valve",
+            Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BYPRODUCT_SIEVE = ITEMS.registerItem("byproduct_sieve",
+            Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> OVERPRESSURE_CORE = ITEMS.registerItem("overpressure_core",
             Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> AUTO_EJECT_GEAR = ITEMS.registerItem("auto_eject_gear",
             Item::new, new Item.Properties().stacksTo(1));

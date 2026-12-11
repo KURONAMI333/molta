@@ -199,7 +199,8 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         Direction facing = getBlockState().getValue(SteamBoilerBlock.FACING);
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
-        double mult = UpgradeModifierCalc.steamSpeedMult(bellowsCount, false);
+        boolean auxLit = IMoltaMachine.hasLitAuxBurner(level, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
+        double mult = UpgradeModifierCalc.steamSpeedMult(bellowsCount, false) * (auxLit ? 1.25 : 1.0);
         int steamOut = (int) Math.round(SteamBalanceMath.BOILER_STEAM_PER_TICK * mult);
 
         double waterNeed = steamOut / (double) SteamBalanceMath.WATER_TO_STEAM_RATIO;

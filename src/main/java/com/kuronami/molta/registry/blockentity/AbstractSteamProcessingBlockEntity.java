@@ -87,6 +87,43 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     protected abstract void processTick();
 
+    /** Base steam draw per tick (before bellows/overpressure/efficiency modifiers). */
+    public abstract int baseSteamPerTick();
+
+    protected boolean auxBurnerLit;
+
+    public boolean hasOverpressure() {
+        for (int slot : moduleSlots()) {
+            if (inventory.getStackInSlot(slot).is(ModItems.OVERPRESSURE_CORE.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean hasByproductSieve() {
+        for (int slot : moduleSlots()) {
+            if (inventory.getStackInSlot(slot).is(ModItems.BYPRODUCT_SIEVE.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isAuxBurnerLit() {
+        return auxBurnerLit;
+    }
+
+    @Override
+    public boolean isWasteHeatSource() {
+        return true;
+    }
+
+    @Override
+    public int consumingSteamPerTick() {
+        return active ? steamPerTickFor(baseSteamPerTick()) : 0;
+    }
+
     /** Progress snapshot hook for dirty checking; subclasses expose their counter. */
     protected int progressValue() {
         return 0;
@@ -180,13 +217,13 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     }
 
     protected int steamPerTickFor(int baseSteamPerTick) {
-        return UpgradeModifierCalc.effectiveSteamPerTick(baseSteamPerTick, bellowsCount, false,
+        return UpgradeModifierCalc.effectiveSteamPerTick(baseSteamPerTick, bellowsCount, hasOverpressure(),
                 hasSteamSaver(), false, 0);
     }
 
     protected int effectiveTicksFor(int baseTicks) {
         return UpgradeModifierCalc.effectiveTicks(baseTicks,
-                UpgradeModifierCalc.totalSpeedMult(bellowsCount, false, false));
+                UpgradeModifierCalc.totalSpeedMult(bellowsCount, hasOverpressure(), auxBurnerLit));
     }
 
     protected boolean consumeSteam(int amount) {
@@ -250,6 +287,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
         tickCount++;
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, machineFacing(), footprint());
+        auxBurnerLit = IMoltaMachine.hasLitAuxBurner(level, worldPosition, machineFacing(), footprint());
         int bellowsBefore = bellowsCount;
         boolean activeBefore = active;
         int steamBefore = steamTank.getFluidAmount();
@@ -340,6 +378,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         tag.putInt("Bellows", bellowsCount);
         tag.putBoolean("Active", active);
         tag.putInt("TickCount", tickCount);
+        tag.putBoolean("AuxBurnerLit", auxBurnerLit);
         tag.putBoolean("Deployed", true);
     }
 
@@ -356,6 +395,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         active = tag.getBoolean("Active");
         lastActiveSync = active;
         tickCount = tag.getInt("TickCount");
+        auxBurnerLit = tag.getBoolean("AuxBurnerLit");
     }
 
     @Override

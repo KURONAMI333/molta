@@ -24,13 +24,15 @@ public class CastIronItemPipeBlock extends AbstractPipeBlock implements EntityBl
     }
 
     @Override
-    public MapCodec<CastIronItemPipeBlock> codec() {
+    public MapCodec<? extends CastIronItemPipeBlock> codec() {
         return CODEC;
     }
 
     @Override
     protected boolean autoConnectsTo(Block neighbor) {
-        return neighbor instanceof CastIronItemPipeBlock;
+        return neighbor instanceof CastIronItemPipeBlock
+                || neighbor instanceof ItemFilterBlock
+                || neighbor instanceof SidePortBlock;
     }
 
     @Override

@@ -61,6 +61,26 @@ class MachineSocketFootprintTest {
     }
 
     @Test
+    void magmaBoilerSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0", "1,0,0", "0,1,0", "1,1,0"), socketCells("magma_boiler"));
+    }
+
+    @Test
+    void wasteHeatBoilerSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0"), socketCells("waste_heat_boiler"));
+    }
+
+    @Test
+    void auxiliaryBurnerSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0"), socketCells("auxiliary_burner"));
+    }
+
+    @Test
+    void sidePortSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0"), socketCells("side_port"));
+    }
+
+    @Test
     void blastDoorSocketCellsMatchFootprint() throws IOException {
         Set<String> expected = new LinkedHashSet<>();
         for (int right = -1; right <= 1; right++) {

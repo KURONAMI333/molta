@@ -1,7 +1,10 @@
 package com.kuronami.molta.machine;
 
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.block.AuxiliaryBurnerBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
+import com.kuronami.molta.registry.block.MachinePartBlock;
+import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -45,6 +48,52 @@ public interface IMoltaMachine {
     @Nullable
     default IItemHandler externalItemHandler() {
         return null;
+    }
+
+    /** True when this machine is a waste-heat source (steam consumers only, never boilers). */
+    default boolean isWasteHeatSource() {
+        return false;
+    }
+
+    /** Steam consumed per tick while active, or 0 when inactive / not a source. */
+    default int consumingSteamPerTick() {
+        return 0;
+    }
+
+    /** Resolves any machine cell (controller or part) to its controller position, or null. */
+    @Nullable
+    static BlockPos controllerPosOf(Level level, BlockPos pos) {
+        if (level == null || pos == null || !level.isLoaded(pos)) {
+            return null;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof MachinePartBlock) {
+            BlockPos master = MachineFootprint.masterPos(pos, state);
+            return level.isLoaded(master) ? master : null;
+        }
+        return pos;
+    }
+
+    /** True when a lit auxiliary burner faces any footprint cell of the machine. */
+    static boolean hasLitAuxBurner(Level level, BlockPos masterPos, Direction facing, MachineFootprint footprint) {
+        return countFacingAuxBurnerLit(level, masterPos, facing, footprint) > 0;
+    }
+
+    static int countFacingAuxBurnerLit(Level level, BlockPos masterPos, Direction facing, MachineFootprint footprint) {
+        int count = 0;
+        for (BlockPos cell : MachinePlacementSupport.occupiedPositions(masterPos, facing, footprint)) {
+            for (Direction dir : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
+                BlockPos neighborPos = cell.relative(dir);
+                BlockState neighbor = level.getBlockState(neighborPos);
+                if (neighbor.is(ModBlocks.AUXILIARY_BURNER.get())
+                        && neighbor.getValue(AuxiliaryBurnerBlock.FACING) == dir.getOpposite()
+                        && level.getBlockEntity(neighborPos) instanceof AuxiliaryBurnerBlockEntity burner
+                        && burner.isLit()) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     /**
