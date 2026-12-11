@@ -15,9 +15,19 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 public final class SteamBucketHandler implements IFluidHandlerItem {
     private ItemStack container;
     private boolean drained;
+    private final java.util.function.Supplier<? extends net.minecraft.world.level.material.Fluid> fluidSupplier;
+    private final net.minecraft.world.item.Item expectedItem;
 
     public SteamBucketHandler(ItemStack stack) {
+        this(stack, ModFluids.STEAM, ModItems.STEAM_BUCKET.get());
+    }
+
+    public SteamBucketHandler(ItemStack stack,
+            java.util.function.Supplier<? extends net.minecraft.world.level.material.Fluid> fluidSupplier,
+            net.minecraft.world.item.Item expectedItem) {
         this.container = stack;
+        this.fluidSupplier = fluidSupplier;
+        this.expectedItem = expectedItem;
     }
 
     @Override
@@ -26,11 +36,11 @@ public final class SteamBucketHandler implements IFluidHandlerItem {
     }
 
     private boolean isFull() {
-        return !drained && container.is(ModItems.STEAM_BUCKET.get());
+        return !drained && container.is(expectedItem);
     }
 
     private FluidStack fullStack() {
-        return new FluidStack(ModFluids.STEAM.get(), 1000);
+        return new FluidStack(fluidSupplier.get(), 1000);
     }
 
     @Override
@@ -50,7 +60,7 @@ public final class SteamBucketHandler implements IFluidHandlerItem {
 
     @Override
     public boolean isFluidValid(int tank, FluidStack stack) {
-        return tank == 0 && isFull() && stack.getFluid() == ModFluids.STEAM.get();
+        return tank == 0 && isFull() && stack.getFluid() == fluidSupplier.get();
     }
 
     @Override
@@ -60,7 +70,7 @@ public final class SteamBucketHandler implements IFluidHandlerItem {
 
     @Override
     public FluidStack drain(FluidStack resource, FluidAction action) {
-        if (!isFull() || resource.getFluid() != ModFluids.STEAM.get() || resource.getAmount() < 1000) {
+        if (!isFull() || resource.getFluid() != fluidSupplier.get() || resource.getAmount() < 1000) {
             return FluidStack.EMPTY;
         }
         if (action == FluidAction.EXECUTE) {

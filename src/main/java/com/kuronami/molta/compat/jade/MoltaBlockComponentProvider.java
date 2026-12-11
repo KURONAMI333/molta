@@ -118,6 +118,22 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
         } else if ("camo".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.retracted",
                     data.getInt("retracted")));
+        } else if ("high_pressure_boiler".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.water",
+                    data.getInt("water"), data.getInt("water_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.mode", data.getInt("mode")));
+        } else if ("distillation_alembic".equals(kind) || "quenching_bath".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+            tooltip.add(Component.translatable("tooltip.molta.input",
+                    data.getInt("input"), data.getInt("input_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.output",
+                    data.getInt("output"), data.getInt("output_capacity")));
         } else if ("door".equals(kind)) {
             Component state = Component.translatable(data.getBoolean("open")
                     ? "tooltip.molta.open" : "tooltip.molta.closed");

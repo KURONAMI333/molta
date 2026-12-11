@@ -116,6 +116,27 @@ public final class ModMenus {
                         return new FluidFilterMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<HighPressureBoilerMenu>>
+            HIGH_PRESSURE_BOILER = MENUS.register("high_pressure_boiler", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new HighPressureBoilerMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<DistillationAlembicMenu>>
+            DISTILLATION_ALEMBIC = MENUS.register("distillation_alembic", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new DistillationAlembicMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<QuenchingBathMenu>>
+            QUENCHING_BATH = MENUS.register("quenching_bath", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new QuenchingBathMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

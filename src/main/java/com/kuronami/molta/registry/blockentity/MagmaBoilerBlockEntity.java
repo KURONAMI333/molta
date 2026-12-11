@@ -68,7 +68,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.WATER);
     private final FluidTank fuelTank = new FluidTank(FUEL_CAPACITY_MB,
-            stack -> stack.getFluid() == Fluids.LAVA);
+            stack -> stack.getFluid() == Fluids.LAVA || stack.getFluid() == ModFluids.BLAZE_FUEL.get());
     private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get());
     private final IFluidHandler externalHandler = new MagmaHandler();
@@ -214,7 +214,9 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         int waterUse = (int) Math.floor(waterDebt + waterNeed);
         boolean hasSolid = !inventory.getStackInSlot(0).isEmpty()
                 && AbstractFurnaceBlockEntity.getFuel().containsKey(inventory.getStackInSlot(0).getItem());
-        double lavaNeed = steamOut / 120.0;
+        // Lava yields 120 steam per mB; blaze fuel yields 240 (1 mB per 2 ticks at base rate).
+        double steamPerMb = fuelTank.getFluidInTank(0).getFluid() == ModFluids.BLAZE_FUEL.get() ? 240.0 : 120.0;
+        double lavaNeed = steamOut / steamPerMb;
         int lavaUse = (int) Math.floor(lavaDebt + lavaNeed);
         boolean canProduce = steamOut > 0 && steamTank.getSpace() >= steamOut
                 && waterTank.getFluidAmount() >= waterUse
@@ -460,7 +462,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
             if (resource.getFluid() == Fluids.WATER) {
                 return waterTank.fill(resource, action);
             }
-            if (resource.getFluid() == Fluids.LAVA) {
+            if (resource.getFluid() == Fluids.LAVA || resource.getFluid() == ModFluids.BLAZE_FUEL.get()) {
                 return fuelTank.fill(resource, action);
             }
             return 0;

@@ -33,7 +33,7 @@ public class GeoMachineItemRenderer extends GeoItemRenderer<GeoMachineBlockItem>
                 this.itemScale = 0.5F;
                 this.yOffset = -0.51F;
             }
-            case "steam_roller" -> {
+            case "steam_roller", "distillation_alembic", "quenching_bath" -> {
                 // 2x1x1 machine, centered at origin: half scale fits the slot
                 this.itemScale = 0.5F;
                 this.yOffset = -0.25F;

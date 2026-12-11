@@ -28,6 +28,27 @@ public final class SteamFluidClient {
                 return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/steam_flow");
             }
         }, ModFluids.STEAM_TYPE.get());
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override
+            public ResourceLocation getStillTexture() {
+                return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/steam_still");
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/steam_flow");
+            }
+
+            @Override
+            public int getTintColor() {
+                return 0xE8FFE8C8;
+            }
+        }, ModFluids.SUPERHEATED_STEAM_TYPE.get());
+        registerDistilled(event, ModFluids.CATALYST_OIL_TYPE.get(), 0xFF5A4024);
+        registerDistilled(event, ModFluids.COOLANT_FLUID_TYPE.get(), 0xFF42C8E8);
+        registerDistilled(event, ModFluids.BLAZE_FUEL_TYPE.get(), 0xFFE86818);
+        registerDistilled(event, ModFluids.GROWTH_MIST_TYPE.get(), 0xFF58D46A);
+        registerDistilled(event, ModFluids.HEALING_MIST_TYPE.get(), 0xFFE868A8);
         registerMetal(event, ModFluids.MOLTEN_IRON_TYPE.get(), 0xFFEE7C42);
         registerMetal(event, ModFluids.MOLTEN_COPPER_TYPE.get(), 0xFFF28C48);
         registerMetal(event, ModFluids.MOLTEN_GOLD_TYPE.get(), 0xFFFFD64E);
@@ -41,6 +62,26 @@ public final class SteamFluidClient {
         registerMetal(event, ModFluids.MOLTEN_NICKEL_TYPE.get(), 0xFFD6D2B6);
         registerMetal(event, ModFluids.MOLTEN_ALUMINUM_TYPE.get(), 0xFFDEE6EE);
         registerMetal(event, ModFluids.MOLTEN_OSMIUM_TYPE.get(), 0xFFA8CEEC);
+    }
+
+    private static void registerDistilled(RegisterClientExtensionsEvent event,
+            net.neoforged.neoforge.fluids.FluidType type, int tint) {
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override
+            public ResourceLocation getStillTexture() {
+                return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/distilled_fluid_still");
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/distilled_fluid_flow");
+            }
+
+            @Override
+            public int getTintColor() {
+                return tint;
+            }
+        }, type);
     }
 
     private static void registerMetal(RegisterClientExtensionsEvent event,

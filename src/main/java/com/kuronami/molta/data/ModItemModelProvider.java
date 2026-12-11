@@ -30,6 +30,10 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.BRONZE_BLOCK.get());
         simpleBlockItem(ModBlocks.BRONZE_CASING.get());
         simpleBlockItem(ModBlocks.CINDER_GOLD_BLOCK.get());
+        simpleBlockItem(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
+        simpleBlockItem(ModBlocks.BLACKSTEEL_CASING.get());
+        simpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get());
+        simpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
         simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE.get());
         simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         simpleBlockItem(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get());
@@ -76,6 +80,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("side_port", 0.62F, 0F, -2.5F, 0F);
         geoMachineItem("steam_lift_controller", 0.62F, 0F, -2.5F, 0F);
         geoMachineItem("steam_whistle", 0.62F, 0F, 0F, 0F);
+        geoMachineItem("distillation_alembic", 0.38F, -2.5F, -2.5F, 0F);
+        geoMachineItem("quenching_bath", 0.44F, -2.5F, -1F, 0F);
         simpleBlockItem(ModBlocks.STEAM_LIFT_RAIL.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
         simpleBlockItem(ModBlocks.CAMO_PISTON_PANEL.get());
@@ -85,6 +91,15 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.FLUID_FILTER.get());
 
         basicItem(ModItems.STEAM_BUCKET.get());
+        basicItem(ModItems.SUPERHEATED_STEAM_BUCKET.get());
+        basicItem(ModItems.HOT_STEEL_INGOT.get());
+        basicItem(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
+        basicItem(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get());
+        basicItem(ModItems.TEMPERED_BLACKSTEEL_PLATE.get());
+        basicItem(ModItems.TEMPERED_BLACKSTEEL_GEAR.get());
+        for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
+            basicItem(ModItems.distilledBucket(distilled).get());
+        }
         basicItem(ModItems.STEAM_BACKTANK.get());
         basicItem(ModItems.STEAM_BUGGY.get());
         basicItem(ModItems.DWARVEN_GOGGLES_HELMET.get());

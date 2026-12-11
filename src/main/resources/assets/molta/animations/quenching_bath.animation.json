@@ -1,0 +1,112 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.quenching_bath.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "vat": {
+          "scale": {
+            "0.0": [
+              1,
+              0.15,
+              1
+            ],
+            "0.35": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "tongs": {
+          "position": {
+            "0.0": [
+              0,
+              -6,
+              0
+            ],
+            "0.40": [
+              0,
+              -6,
+              0
+            ],
+            "0.86": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.quenching_bath.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.quenching_bath.work": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "tongs": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              -3.0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.quenching_bath.overclock": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "tongs": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              -3.0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

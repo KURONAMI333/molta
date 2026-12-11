@@ -1,0 +1,18 @@
+{
+  "type": "molta:distilling",
+  "input_a": {
+    "item": "minecraft:blue_ice"
+  },
+  "input_b": {
+    "item": "minecraft:slime_ball"
+  },
+  "input_b_count": 1,
+  "input_fluid": {
+    "amount": 500,
+    "id": "minecraft:water"
+  },
+  "output_fluid": {
+    "amount": 500,
+    "id": "molta:coolant_fluid"
+  }
+}

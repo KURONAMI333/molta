@@ -48,6 +48,12 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("fluid.molta.molten_nickel", "Molten Nickel");
         add("fluid.molta.molten_aluminum", "Molten Aluminum");
         add("fluid.molta.molten_osmium", "Molten Osmium");
+        add("fluid.molta.superheated_steam", "Superheated Steam");
+        add("fluid.molta.catalyst_oil", "Catalyst Oil");
+        add("fluid.molta.coolant_fluid", "Coolant Fluid");
+        add("fluid.molta.blaze_fuel", "Blaze Fuel");
+        add("fluid.molta.growth_mist", "Growth Mist");
+        add("fluid.molta.healing_mist", "Healing Mist");
 
         add(ModItems.SMITHING_HAMMER.get(), "Smithing Hammer");
         add(ModItems.RAW_TIN.get(), "Raw Tin");
@@ -125,6 +131,17 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.moltenBucket("nickel").get(), "Molten Nickel Bucket");
         add(ModItems.moltenBucket("aluminum").get(), "Molten Aluminum Bucket");
         add(ModItems.moltenBucket("osmium").get(), "Molten Osmium Bucket");
+        add(ModItems.SUPERHEATED_STEAM_BUCKET.get(), "Superheated Steam Bucket");
+        add(ModItems.HOT_STEEL_INGOT.get(), "Hot Steel Ingot");
+        add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), "Tempered Blacksteel Ingot");
+        add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), "Tempered Blacksteel Nugget");
+        add(ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), "Tempered Blacksteel Plate");
+        add(ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), "Tempered Blacksteel Gear");
+        add(ModItems.distilledBucket("catalyst_oil").get(), "Catalyst Oil Bucket");
+        add(ModItems.distilledBucket("coolant_fluid").get(), "Coolant Fluid Bucket");
+        add(ModItems.distilledBucket("blaze_fuel").get(), "Blaze Fuel Bucket");
+        add(ModItems.distilledBucket("growth_mist").get(), "Growth Mist Bucket");
+        add(ModItems.distilledBucket("healing_mist").get(), "Healing Mist Bucket");
 
         add(ModBlocks.TIN_ORE.get(), "Tin Ore");
         add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "Deepslate Tin Ore");
@@ -152,6 +169,13 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.moltenBlock("nickel").get(), "Molten Nickel");
         add(ModBlocks.moltenBlock("aluminum").get(), "Molten Aluminum");
         add(ModBlocks.moltenBlock("osmium").get(), "Molten Osmium");
+        add(ModBlocks.distilledBlock("catalyst_oil").get(), "Catalyst Oil");
+        add(ModBlocks.distilledBlock("coolant_fluid").get(), "Coolant Fluid");
+        add(ModBlocks.distilledBlock("blaze_fuel").get(), "Blaze Fuel");
+        add(ModBlocks.distilledBlock("growth_mist").get(), "Growth Mist");
+        add(ModBlocks.distilledBlock("healing_mist").get(), "Healing Mist");
+        add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), "Tempered Blacksteel Block");
+        add(ModBlocks.BLACKSTEEL_CASING.get(), "Blacksteel Casing");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), "Riveted Cast Iron Plate");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get(), "Riveted Cast Iron Plate Stairs");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), "Riveted Cast Iron Plate Slab");
@@ -200,6 +224,10 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), "Lift Call Button");
         add(ModBlocks.CAMO_PISTON_PANEL.get(), "Camouflage Piston Panel");
         add(ModBlocks.STEAM_WHISTLE.get(), "Steam Whistle");
+        add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), "High Pressure Boiler");
+        add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "High Pressure Boiler Vent");
+        add(ModBlocks.DISTILLATION_ALEMBIC.get(), "Distillation Alembic");
+        add(ModBlocks.QUENCHING_BATH.get(), "Quenching Bath");
 
         add("jei.molta.crushing", "Crushing");
         add("jei.molta.steam_smelting", "Steam Smelting");
@@ -209,6 +237,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("jei.molta.casting", "Casting");
         add("jei.molta.washing", "Washing");
         add("jei.molta.sawing", "Sawing");
+        add("jei.molta.distilling", "Distilling");
+        add("jei.molta.quenching", "Quenching");
 
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");
@@ -226,6 +256,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.molten", "Molten: %s / %s");
         add("tooltip.molta.molten_output", "Molten: %s / %s");
         add("tooltip.molta.input_a", "A: %s / %s");
+        add("tooltip.molta.input", "Input: %s / %s");
+        add("tooltip.molta.output", "Output: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "Mode: %s");
         add("tooltip.molta.fuel", "Fuel: %s / %s");

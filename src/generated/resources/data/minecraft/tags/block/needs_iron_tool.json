@@ -45,6 +45,12 @@
     "molta:steam_lift_rail",
     "molta:steam_lift_call_button",
     "molta:camo_piston_panel",
-    "molta:steam_whistle"
+    "molta:steam_whistle",
+    "molta:tempered_blacksteel_block",
+    "molta:blacksteel_casing",
+    "molta:high_pressure_boiler_controller",
+    "molta:high_pressure_boiler_vent",
+    "molta:distillation_alembic",
+    "molta:quenching_bath"
   ]
 }

@@ -9,6 +9,8 @@ import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
 import com.kuronami.molta.recipe.WashingRecipe;
 import com.kuronami.molta.recipe.SawingRecipe;
+import com.kuronami.molta.recipe.DistillingRecipe;
+import com.kuronami.molta.recipe.QuenchingRecipe;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
@@ -601,6 +603,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 RecipeCategory.MISC, ModItems.CINDER_GOLD_INGOT.get());
         nuggetRecipes(output, ModItems.BRONZE_NUGGET.get(), ModItems.BRONZE_INGOT.get());
         nuggetRecipes(output, ModItems.CINDER_GOLD_NUGGET.get(), ModItems.CINDER_GOLD_INGOT.get());
+        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(),
+                RecipeCategory.MISC, ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
+        nuggetRecipes(output, ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
         oreSmelting(output, List.of(ModItems.BRONZE_DUST.get()),
                 RecipeCategory.MISC, ModItems.BRONZE_INGOT.get(), 0.1F, 200, "bronze_dust");
         oreSmelting(output, List.of(ModItems.CINDER_GOLD_DUST.get()),
@@ -743,6 +748,63 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
+        // Blacksteel casing: tempered plates around a lead plate core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.BLACKSTEEL_CASING.get())
+                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('C', ModBlocks.CAST_IRON_CASING.get())
+                .pattern("TTT")
+                .pattern("LCL")
+                .pattern("TTT")
+                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_PLATE.get()), has(ModItems.TEMPERED_BLACKSTEEL_PLATE.get()))
+                .save(output);
+
+        // High-pressure boiler controller: bronze casing with a forged-glass window.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("BBB")
+                .pattern("GPG")
+                .pattern("BBB")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // High-pressure boiler vent: bronze casing with a cast-iron grate.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.HIGH_PRESSURE_BOILER_VENT.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('F', ModBlocks.CAST_IRON_GRATE.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("BBB")
+                .pattern("BFB")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Distillation alembic: bronze casing, forged glass, cinder-gold and copper plates.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.DISTILLATION_ALEMBIC.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('C', ModItems.CINDER_GOLD_PLATE.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .pattern("BBB")
+                .pattern("GCG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Quenching bath: bronze casing, lead and cast-iron plates, cinder-gold gear.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.QUENCHING_BATH.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('G', ModItems.CINDER_GOLD_GEAR.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .pattern("BBB")
+                .pattern("LGL")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
         buildWashingRecipes(output);
         buildSawingRecipes(output);
         buildCrushingRecipes(output);
@@ -751,6 +813,8 @@ public class ModRecipeProvider extends RecipeProvider {
         buildMeltingRecipes(output);
         buildAlloyingRecipes(output);
         buildCastingRecipes(output);
+        buildDistillingRecipes(output);
+        buildQuenchingRecipes(output);
     }
 
     private static void washing(RecipeOutput output, String name, TagKey<Item> inputTag,
@@ -843,6 +907,8 @@ public class ModRecipeProvider extends RecipeProvider {
         rolling(output, "copper_gear", ModItems.COPPER_PLATE.get(), 4, ModItems.COPPER_GEAR.get(), 1);
         rolling(output, "bronze_gear", ModItems.BRONZE_PLATE.get(), 4, ModItems.BRONZE_GEAR.get(), 1);
         rolling(output, "cinder_gold_gear", ModItems.CINDER_GOLD_PLATE.get(), 4, ModItems.CINDER_GOLD_GEAR.get(), 1);
+        rolling(output, "tempered_blacksteel_plate", ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), 1, ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), 1);
+        rolling(output, "tempered_blacksteel_gear", ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), 4, ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), 1);
     }
 
     private static void rolling(RecipeOutput output, String name, ItemLike input, int inputCount,
@@ -858,6 +924,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 Ingredient.of(Items.COAL), 1,
                 new ItemStack(ModItems.CAST_IRON_INGOT.get(), 2), 80);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_smelting/cast_iron"), recipe, null);
+        SteamSmeltingRecipe hotSteel = new SteamSmeltingRecipe(
+                Ingredient.of(ModItems.CAST_IRON_INGOT.get()), 1,
+                Ingredient.of(ModItems.COAL_DUST.get()), 1,
+                new ItemStack(ModItems.HOT_STEEL_INGOT.get(), 1), 80);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_smelting/hot_steel"), hotSteel, null);
     }
 
     private static void crushing(RecipeOutput output, String name, ItemLike input,
@@ -871,6 +942,61 @@ public class ModRecipeProvider extends RecipeProvider {
                 secondaryChance,
                 100);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "crushing/" + name), recipe, null);
+    }
+
+    private static void distilling(RecipeOutput output, String name, Ingredient inputA, int inputACount,
+            Ingredient inputB, int inputBCount, FluidStack inputFluid, FluidStack outputFluid, int ticks) {
+        DistillingRecipe recipe = new DistillingRecipe(inputA, inputACount, inputB, inputBCount,
+                inputFluid, outputFluid, ticks);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "distilling/" + name), recipe, null);
+    }
+
+    private static void buildDistillingRecipes(RecipeOutput output) {
+        FluidStack water500 = new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500);
+        FluidStack catalyst250 = new FluidStack(ModFluids.CATALYST_OIL.get(), 250);
+        distilling(output, "catalyst_oil", Ingredient.of(Items.COAL), 2,
+                Ingredient.of(itemTag("seeds")), 4, water500,
+                new FluidStack(ModFluids.CATALYST_OIL.get(), 500), 120);
+        distilling(output, "coolant_fluid", Ingredient.of(Items.ICE), 2,
+                Ingredient.of(Items.LAPIS_LAZULI), 2, water500,
+                new FluidStack(ModFluids.COOLANT_FLUID.get(), 500), 120);
+        distilling(output, "coolant_fluid_alt", Ingredient.of(Items.BLUE_ICE), 1,
+                Ingredient.of(Items.SLIME_BALL), 1, water500,
+                new FluidStack(ModFluids.COOLANT_FLUID.get(), 500), 120);
+        distilling(output, "blaze_fuel", Ingredient.of(Items.BLAZE_POWDER), 1,
+                Ingredient.EMPTY, 0, catalyst250,
+                new FluidStack(ModFluids.BLAZE_FUEL.get(), 250), 120);
+        distilling(output, "blaze_fuel_alt", Ingredient.of(Items.MAGMA_CREAM), 1,
+                Ingredient.EMPTY, 0, catalyst250,
+                new FluidStack(ModFluids.BLAZE_FUEL.get(), 250), 120);
+        distilling(output, "growth_mist", Ingredient.of(Items.BONE_MEAL), 2,
+                Ingredient.of(Items.WHEAT), 2, water500,
+                new FluidStack(ModFluids.GROWTH_MIST.get(), 500), 120);
+        distilling(output, "growth_mist_alt", Ingredient.of(Items.SWEET_BERRIES), 2,
+                Ingredient.of(Items.WHEAT), 2, water500,
+                new FluidStack(ModFluids.GROWTH_MIST.get(), 500), 120);
+        distilling(output, "healing_mist", Ingredient.of(Items.GLISTERING_MELON_SLICE), 1,
+                Ingredient.of(Items.RED_MUSHROOM), 1, water500,
+                new FluidStack(ModFluids.HEALING_MIST.get(), 500), 120);
+        distilling(output, "healing_mist_alt", Ingredient.of(Items.GOLDEN_CARROT), 1,
+                Ingredient.of(Items.RED_MUSHROOM), 1, water500,
+                new FluidStack(ModFluids.HEALING_MIST.get(), 500), 120);
+    }
+
+    private static void quenching(RecipeOutput output, String name, FluidStack quenchFluid,
+            ItemStack result, int ticks) {
+        QuenchingRecipe recipe = new QuenchingRecipe(
+                Ingredient.of(ModItems.HOT_STEEL_INGOT.get()), 1, quenchFluid, result, ticks);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching/" + name), recipe, null);
+    }
+
+    private static void buildQuenchingRecipes(RecipeOutput output) {
+        quenching(output, "tempered_blacksteel_from_catalyst_oil",
+                new FluidStack(ModFluids.CATALYST_OIL.get(), 100),
+                new ItemStack(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), 1), 90);
+        quenching(output, "tempered_blacksteel_from_water",
+                new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
+                new ItemStack(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), 1), 180);
     }
 
     private static void nuggetRecipes(RecipeOutput output, ItemLike nugget, ItemLike ingot) {

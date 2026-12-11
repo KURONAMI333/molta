@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "C": {
+      "item": "molta:cinder_gold_plate"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    },
+    "P": {
+      "item": "molta:copper_plate"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "GCG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:distillation_alembic"
+  }
+}

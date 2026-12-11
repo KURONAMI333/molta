@@ -29,7 +29,11 @@ class RecipeDagValidatorTest {
             "minecraft:stone", "minecraft:cobblestone", "minecraft:glass", "minecraft:stick",
             "minecraft:deepslate_bricks", "minecraft:iron_bars", "minecraft:leather",
             "minecraft:stone_bricks", "minecraft:gravel", "minecraft:sand",
-            "minecraft:oak_planks", "minecraft:oak_log");
+            "minecraft:oak_planks", "minecraft:oak_log",
+            "minecraft:water", "minecraft:ice", "minecraft:blue_ice", "minecraft:lapis_lazuli",
+            "minecraft:blaze_powder", "minecraft:magma_cream", "minecraft:slime_ball",
+            "minecraft:bone_meal", "minecraft:wheat", "minecraft:sweet_berries", "minecraft:wheat_seeds",
+            "minecraft:glistering_melon_slice", "minecraft:red_mushroom", "minecraft:golden_carrot");
 
     private List<RecipeDagValidator.Recipe> loadRecipes() throws IOException {
         List<RecipeDagValidator.Recipe> recipes = new java.util.ArrayList<>();
@@ -49,6 +53,10 @@ class RecipeDagValidatorTest {
                 "rolling recipes missing from generated output");
         assertTrue(recipes.stream().anyMatch(r -> r.type().equals("molta:steam_smelting")),
                 "steam smelting recipes missing from generated output");
+        assertTrue(recipes.stream().anyMatch(r -> r.type().equals("molta:distilling")),
+                "distilling recipes missing from generated output");
+        assertTrue(recipes.stream().anyMatch(r -> r.type().equals("molta:quenching")),
+                "quenching recipes missing from generated output");
     }
 
     @Test
@@ -62,7 +70,9 @@ class RecipeDagValidatorTest {
     @Test
     void coreItemsAreReachableFromBaseResources() throws IOException {
         List<RecipeDagValidator.Recipe> recipes = loadRecipes();
-        Set<String> reached = RecipeDagValidator.reachableItems(recipes, BASE_ITEMS);
+        var tagMembers = new java.util.HashMap<>(RecipeDagValidator.DEFAULT_TAG_MEMBERS);
+        tagMembers.put("c:seeds", List.of("minecraft:wheat_seeds"));
+        Set<String> reached = RecipeDagValidator.reachableItems(recipes, BASE_ITEMS, tagMembers);
         List<String> targets = List.of(
                 "molta:smithing_hammer",
                 "molta:water_intake",
@@ -72,7 +82,17 @@ class RecipeDagValidatorTest {
                 "molta:steam_crusher",
                 "molta:steam_furnace",
                 "molta:steam_roller",
-                "molta:heavy_blast_door");
+                "molta:heavy_blast_door",
+                "molta:bronze_block", "molta:bronze_casing", "molta:bronze_plate", "molta:bronze_gear",
+                "molta:cinder_gold_ingot", "molta:cinder_gold_plate", "molta:cinder_gold_gear",
+                "molta:magma_boiler", "molta:steam_assembler",
+                "molta:hot_steel_ingot",
+                "molta:tempered_blacksteel_ingot", "molta:tempered_blacksteel_plate",
+                "molta:tempered_blacksteel_gear", "molta:tempered_blacksteel_block",
+                "molta:blacksteel_casing",
+                "molta:high_pressure_boiler_controller", "molta:high_pressure_boiler_vent",
+                "molta:distillation_alembic", "molta:quenching_bath",
+                "molta:catalyst_oil", "molta:blaze_fuel");
         for (String target : targets) {
             assertTrue(reached.contains(target), "unreachable from base resources: " + target);
         }

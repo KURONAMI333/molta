@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "molta:cast_iron_casing"
+    },
+    "L": {
+      "item": "molta:lead_plate"
+    },
+    "T": {
+      "item": "molta:tempered_blacksteel_plate"
+    }
+  },
+  "pattern": [
+    "TTT",
+    "LCL",
+    "TTT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:blacksteel_casing"
+  }
+}

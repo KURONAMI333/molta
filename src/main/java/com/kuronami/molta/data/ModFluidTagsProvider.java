@@ -26,7 +26,10 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(cTag("steam")).add(ModFluids.STEAM.get());
-        this.tag(cTag("gaseous")).add(ModFluids.STEAM.get());
+        this.tag(cTag("gaseous")).add(ModFluids.STEAM.get(), ModFluids.SUPERHEATED_STEAM.get());
+        this.tag(TagKey.create(Registries.FLUID,
+                ResourceLocation.fromNamespaceAndPath("molta", "superheated_steam")))
+                .add(ModFluids.SUPERHEATED_STEAM.get());
         for (String metal : ModBlocks.METALS) {
             this.tag(cTag("molten_" + metal)).add(ModFluids.sourceFor(metal).get(),
                     ModFluids.flowingFor(metal).get());

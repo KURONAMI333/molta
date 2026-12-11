@@ -1,0 +1,11 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "molta:tempered_blacksteel_plate"
+  },
+  "input_count": 4,
+  "result": {
+    "count": 1,
+    "id": "molta:tempered_blacksteel_gear"
+  }
+}

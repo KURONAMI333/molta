@@ -23,6 +23,8 @@ import com.kuronami.molta.machine.client.render.SteamSawRenderer;
 import com.kuronami.molta.machine.client.render.SteamLiftControllerRenderer;
 import com.kuronami.molta.machine.client.render.SteamPumpRenderer;
 import com.kuronami.molta.machine.client.render.SteamWhistleRenderer;
+import com.kuronami.molta.machine.client.render.DistillationAlembicRenderer;
+import com.kuronami.molta.machine.client.render.QuenchingBathRenderer;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModBlocks;
@@ -40,6 +42,8 @@ import com.kuronami.molta.registry.block.SteamAssemblerBlock;
 import com.kuronami.molta.registry.block.OreWasherBlock;
 import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.block.SteamPumpBlock;
+import com.kuronami.molta.registry.block.DistillationAlembicBlock;
+import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.menu.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -78,6 +82,8 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_PUMP.get(), SteamPumpRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_LIFT_CONTROLLER.get(), SteamLiftControllerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_WHISTLE.get(), SteamWhistleRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DISTILLATION_ALEMBIC.get(), DistillationAlembicRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.QUENCHING_BATH.get(), QuenchingBathRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeContentRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BRONZE_FLUID_PIPE.get(),
                 (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) FluidPipeContentRenderer::new);
@@ -107,6 +113,10 @@ public final class MachineClient {
                 SteamSawBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_PUMP.get(), ModBlocks.STEAM_PUMP.get(),
                 SteamPumpBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.DISTILLATION_ALEMBIC.get(), ModBlocks.DISTILLATION_ALEMBIC.get(),
+                DistillationAlembicBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.QUENCHING_BATH.get(), ModBlocks.QUENCHING_BATH.get(),
+                QuenchingBathBlock.FOOTPRINT);
     }
 
     @SubscribeEvent
@@ -126,5 +136,8 @@ public final class MachineClient {
         event.register(ModMenus.ORE_WASHER.get(), OreWasherScreen::new);
         event.register(ModMenus.STEAM_SAW.get(), SteamSawScreen::new);
         event.register(ModMenus.STEAM_PUMP.get(), SteamPumpScreen::new);
+        event.register(ModMenus.HIGH_PRESSURE_BOILER.get(), HighPressureBoilerScreen::new);
+        event.register(ModMenus.DISTILLATION_ALEMBIC.get(), DistillationAlembicScreen::new);
+        event.register(ModMenus.QUENCHING_BATH.get(), QuenchingBathScreen::new);
     }
 }

@@ -167,6 +167,43 @@ public final class ModItems {
     public static final DeferredItem<SteamBucketItem> STEAM_BUCKET = ITEMS.registerItem("steam_bucket",
             props -> new SteamBucketItem(ModFluids.STEAM, props), new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<SteamBucketItem> SUPERHEATED_STEAM_BUCKET = ITEMS.registerItem("superheated_steam_bucket",
+            props -> new SteamBucketItem(ModFluids.SUPERHEATED_STEAM, props), new Item.Properties().stacksTo(1));
+
+    public static final java.util.Map<String, DeferredItem<net.minecraft.world.item.BucketItem>> DISTILLED_BUCKETS =
+            new java.util.LinkedHashMap<>();
+
+    static {
+        for (String name : ModFluids.DISTILLED) {
+            DISTILLED_BUCKETS.put(name, ITEMS.registerItem(name + "_bucket",
+                    props -> new net.minecraft.world.item.BucketItem(ModFluids.sourceForDistilled(name).get(),
+                            props.craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)),
+                    new Item.Properties()));
+        }
+    }
+
+    public static DeferredItem<net.minecraft.world.item.BucketItem> distilledBucket(String name) {
+        return DISTILLED_BUCKETS.get(name);
+    }
+
+    public static final DeferredItem<Item> HOT_STEEL_INGOT = plain("hot_steel_ingot");
+    public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_INGOT = plain("tempered_blacksteel_ingot");
+    public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_NUGGET = plain("tempered_blacksteel_nugget");
+    public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_PLATE = plain("tempered_blacksteel_plate");
+    public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_GEAR = plain("tempered_blacksteel_gear");
+
+    public static final DeferredItem<BlockItem> TEMPERED_BLACKSTEEL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK);
+    public static final DeferredItem<BlockItem> BLACKSTEEL_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.BLACKSTEEL_CASING);
+    public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER);
+    public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_VENT = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_VENT);
+
+    public static final DeferredItem<GeoMachineBlockItem> DISTILLATION_ALEMBIC = ITEMS.registerItem("distillation_alembic",
+            props -> new GeoMachineBlockItem(ModBlocks.DISTILLATION_ALEMBIC.get(), "distillation_alembic", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> QUENCHING_BATH = ITEMS.registerItem("quenching_bath",
+            props -> new GeoMachineBlockItem(ModBlocks.QUENCHING_BATH.get(), "quenching_bath", props),
+            new Item.Properties());
+
     public static final DeferredItem<SmithingHammerItem> SMITHING_HAMMER = ITEMS.registerItem("smithing_hammer",
             SmithingHammerItem::new, new Item.Properties().stacksTo(1));
 

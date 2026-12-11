@@ -9,6 +9,8 @@ import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
 import com.kuronami.molta.recipe.WashingRecipe;
 import com.kuronami.molta.recipe.SawingRecipe;
+import com.kuronami.molta.recipe.DistillingRecipe;
+import com.kuronami.molta.recipe.QuenchingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -43,6 +45,12 @@ public final class ModRecipeTypes {
     public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<SawingRecipe>> SAWING =
             RECIPE_TYPES.register("sawing", () -> RecipeType.simple(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "sawing")));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<DistillingRecipe>> DISTILLING =
+            RECIPE_TYPES.register("distilling", () -> RecipeType.simple(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "distilling")));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<QuenchingRecipe>> QUENCHING =
+            RECIPE_TYPES.register("quenching", () -> RecipeType.simple(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching")));
 
     private ModRecipeTypes() {
     }

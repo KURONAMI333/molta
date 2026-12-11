@@ -47,6 +47,12 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("fluid.molta.molten_nickel", "溶融ニッケル");
         add("fluid.molta.molten_aluminum", "溶融アルミニウム");
         add("fluid.molta.molten_osmium", "溶融オスミウム");
+        add("fluid.molta.superheated_steam", "超熱蒸気");
+        add("fluid.molta.catalyst_oil", "触媒油");
+        add("fluid.molta.coolant_fluid", "冷却液");
+        add("fluid.molta.blaze_fuel", "ブレイズ燃料");
+        add("fluid.molta.growth_mist", "生育ミスト");
+        add("fluid.molta.healing_mist", "回復ミスト");
 
         add(ModItems.SMITHING_HAMMER.get(), "鍛冶ハンマー");
         add(ModItems.RAW_TIN.get(), "錫の原石");
@@ -124,6 +130,17 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.moltenBucket("nickel").get(), "溶融ニッケルバケツ");
         add(ModItems.moltenBucket("aluminum").get(), "溶融アルミニウムバケツ");
         add(ModItems.moltenBucket("osmium").get(), "溶融オスミウムバケツ");
+        add(ModItems.SUPERHEATED_STEAM_BUCKET.get(), "超熱蒸気バケツ");
+        add(ModItems.HOT_STEEL_INGOT.get(), "熱鋼インゴット");
+        add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), "焼戻し黒鋼インゴット");
+        add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), "焼戻し黒鋼ナゲット");
+        add(ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), "焼戻し黒鋼プレート");
+        add(ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), "焼戻し黒鋼ギア");
+        add(ModItems.distilledBucket("catalyst_oil").get(), "触媒油バケツ");
+        add(ModItems.distilledBucket("coolant_fluid").get(), "冷却液バケツ");
+        add(ModItems.distilledBucket("blaze_fuel").get(), "ブレイズ燃料バケツ");
+        add(ModItems.distilledBucket("growth_mist").get(), "生育ミストバケツ");
+        add(ModItems.distilledBucket("healing_mist").get(), "回復ミストバケツ");
 
         add(ModBlocks.TIN_ORE.get(), "錫鉱石");
         add(ModBlocks.DEEPSLATE_TIN_ORE.get(), "深層錫鉱石");
@@ -151,6 +168,13 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.moltenBlock("nickel").get(), "溶融ニッケル");
         add(ModBlocks.moltenBlock("aluminum").get(), "溶融アルミニウム");
         add(ModBlocks.moltenBlock("osmium").get(), "溶融オスミウム");
+        add(ModBlocks.distilledBlock("catalyst_oil").get(), "触媒油");
+        add(ModBlocks.distilledBlock("coolant_fluid").get(), "冷却液");
+        add(ModBlocks.distilledBlock("blaze_fuel").get(), "ブレイズ燃料");
+        add(ModBlocks.distilledBlock("growth_mist").get(), "生育ミスト");
+        add(ModBlocks.distilledBlock("healing_mist").get(), "回復ミスト");
+        add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), "焼戻し黒鋼ブロック");
+        add(ModBlocks.BLACKSTEEL_CASING.get(), "黒鋼ケーシング");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), "リベット黒鉄板");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get(), "リベット黒鉄板の階段");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), "リベット黒鉄板のハーフブロック");
@@ -199,6 +223,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), "リフト呼び出しボタン");
         add(ModBlocks.CAMO_PISTON_PANEL.get(), "擬態ピストンパネル");
         add(ModBlocks.STEAM_WHISTLE.get(), "蒸気ホイッスル");
+        add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), "高圧ボイラー");
+        add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "高圧ボイラーベント");
+        add(ModBlocks.DISTILLATION_ALEMBIC.get(), "蒸留器");
+        add(ModBlocks.QUENCHING_BATH.get(), "焼入れ槽");
 
         add("jei.molta.crushing", "粉砕");
         add("jei.molta.steam_smelting", "蒸気精錬");
@@ -208,6 +236,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("jei.molta.casting", "鋳造");
         add("jei.molta.washing", "洗浄");
         add("jei.molta.sawing", "製材");
+        add("jei.molta.distilling", "蒸留");
+        add("jei.molta.quenching", "焼入れ");
 
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");
@@ -225,6 +255,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.molten", "溶融金属: %s / %s");
         add("tooltip.molta.molten_output", "溶融金属: %s / %s");
         add("tooltip.molta.input_a", "A: %s / %s");
+        add("tooltip.molta.input", "入力: %s / %s");
+        add("tooltip.molta.output", "出力: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "モード: %s");
         add("tooltip.molta.fuel", "燃料: %s / %s");

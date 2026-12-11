@@ -1,0 +1,396 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.recipe.DistillingRecipe;
+import com.kuronami.molta.recipe.DistillingRecipeInput;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.block.DistillationAlembicBlock;
+import com.kuronami.molta.registry.menu.DistillationAlembicMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Distillation alembic: two item inputs plus a fluid tank input produce a
+ * fluid tank output at 48 mB/t of superheated steam. The input fluid tank is
+ * fill-only from outside (never drained); the output tank is drain-only and
+ * auto-pushes its fluid to adjacent handlers.
+ *
+ * <p>Inventory: slot 0/1 inputs, slots 2-4 upgrade modules.
+ */
+public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
+    public static final int BASE_STEAM_PER_TICK = 48;
+    public static final int BASE_TICKS = 120;
+    public static final int TANK_CAPACITY_MB = 4000;
+    public static final int PUSH_MB_PER_TICK = 200;
+
+    private static final int[] MODULE_SLOTS = {2, 3, 4};
+
+    private final MachineAnimation<DistillationAlembicBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+
+    private final FluidTank inputFluidTank = new FluidTank(TANK_CAPACITY_MB,
+            stack -> !stack.isEmpty() && !isSteam(stack) && stack.getFluid() != ModFluids.SUPERHEATED_STEAM.get());
+    private final FluidTank outputTank = new FluidTank(TANK_CAPACITY_MB, stack -> !stack.isEmpty());
+    private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
+    private final Map<String, BlockCapabilityCache<IFluidHandler, Direction>> pushCaches = new HashMap<>();
+
+    private int progress;
+    private int effectiveTicks = BASE_TICKS;
+
+    public DistillationAlembicBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.DISTILLATION_ALEMBIC.get(), pos, state, 5);
+    }
+
+    @Override
+    protected boolean isSteamTankFluid(FluidStack stack) {
+        return !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
+    }
+
+    @Override
+    protected boolean isInventoryItemValid(int slot, ItemStack stack) {
+        if (slot >= 2) {
+            return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
+        }
+        return true;
+    }
+
+    @Override
+    protected boolean isInputSlot(int slot) {
+        return slot == 0 || slot == 1;
+    }
+
+    @Override
+    protected boolean isOutputSlot(int slot) {
+        return false;
+    }
+
+    @Override
+    protected int[] outputSlots() {
+        return new int[0];
+    }
+
+    @Override
+    protected int[] moduleSlots() {
+        return MODULE_SLOTS;
+    }
+
+    @Override
+    public int baseSteamPerTick() {
+        return BASE_STEAM_PER_TICK;
+    }
+
+    @Override
+    protected MachineFootprint footprint() {
+        return DistillationAlembicBlock.FOOTPRINT;
+    }
+
+    @Override
+    protected Direction machineFacing() {
+        return getBlockState().getValue(DistillationAlembicBlock.FACING);
+    }
+
+    public int getProgress() {
+        return progress;
+    }
+
+    public int getEffectiveTicks() {
+        return effectiveTicks;
+    }
+
+    public FluidTank getInputFluidTank() {
+        return inputFluidTank;
+    }
+
+    public FluidTank getOutputTank() {
+        return outputTank;
+    }
+
+    public int getInputFluidAmount() {
+        return inputFluidTank.getFluidAmount();
+    }
+
+    public int getOutputAmount() {
+        return outputTank.getFluidAmount();
+    }
+
+    @Override
+    protected int progressValue() {
+        return progress;
+    }
+
+    @Override
+    protected int effectiveTicksValue() {
+        return effectiveTicks;
+    }
+
+    @Override
+    public IFluidHandler externalFluidHandler() {
+        return combinedFluidHandler;
+    }
+
+    private boolean canHoldOutput(FluidStack out) {
+        if (out.isEmpty()) {
+            return true;
+        }
+        FluidStack current = outputTank.getFluidInTank(0);
+        if (current.isEmpty()) {
+            return out.getAmount() <= TANK_CAPACITY_MB;
+        }
+        return current.isFluidEqual(out) && current.getAmount() + out.getAmount() <= TANK_CAPACITY_MB;
+    }
+
+    @Override
+    protected void processTick() {
+        if (level == null) {
+            setActive(false);
+            return;
+        }
+        pushOutputs(serverTickLevel());
+        ItemStack itemA = inventory.getStackInSlot(0);
+        ItemStack itemB = inventory.getStackInSlot(1);
+        DistillingRecipeInput recipeInput = new DistillingRecipeInput(
+                itemA.copy(), itemB.copy(), inputFluidTank.getFluidInTank(0).copy());
+        DistillingRecipe recipe = null;
+        for (RecipeHolder<DistillingRecipe> holder : level.getRecipeManager()
+                .getAllRecipesFor(ModRecipeTypes.DISTILLING.get())) {
+            if (holder.value().matches(recipeInput, level)) {
+                recipe = holder.value();
+                break;
+            }
+        }
+        if (recipe == null) {
+            progress = 0;
+            effectiveTicks = BASE_TICKS;
+            setActive(false);
+            return;
+        }
+        effectiveTicks = effectiveTicksFor(recipe.getTicks());
+        if (!canHoldOutput(recipe.getOutputFluid())) {
+            setActive(false);
+            return;
+        }
+        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
+            setActive(false);
+            return;
+        }
+        progress++;
+        setActive(true);
+        if (progress >= effectiveTicks) {
+            int filled = outputTank.fill(recipe.getOutputFluid(), IFluidHandler.FluidAction.EXECUTE);
+            if (filled < recipe.getOutputFluid().getAmount()) {
+                progress = effectiveTicks;
+                setActive(false);
+                return;
+            }
+            consumeFromSlot(0, recipe.getInputACount());
+            if (recipe.getInputBCount() > 0) {
+                consumeFromSlot(1, recipe.getInputBCount());
+            }
+            drainTank(inputFluidTank, recipe.getInputFluid().getAmount());
+            progress = 0;
+            setChanged();
+        }
+    }
+
+    private ServerLevel serverTickLevel() {
+        return level instanceof ServerLevel serverLevel ? serverLevel : null;
+    }
+
+    private void drainTank(FluidTank tank, int amount) {
+        if (amount > 0) {
+            tank.drain(new FluidStack(tank.getFluidInTank(0).getFluid(), amount), IFluidHandler.FluidAction.EXECUTE);
+        }
+    }
+
+    /** Pushes up to {@link #PUSH_MB_PER_TICK} mB of output fluid to adjacent fluid handlers. */
+    private void pushOutputs(@Nullable ServerLevel serverLevel) {
+        if (serverLevel == null || outputTank.getFluidAmount() <= 0) {
+            return;
+        }
+        int remaining = Math.min(PUSH_MB_PER_TICK, outputTank.getFluidAmount());
+        var cells = com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
+                worldPosition, machineFacing(), footprint());
+        var cellSet = new java.util.HashSet<>(cells);
+        for (BlockPos cell : cells) {
+            for (Direction dir : Direction.values()) {
+                if (remaining <= 0) {
+                    return;
+                }
+                BlockPos neighborPos = cell.relative(dir);
+                if (cellSet.contains(neighborPos)) {
+                    continue;
+                }
+                String key = neighborPos.toString() + "|" + dir.getOpposite().getSerializedName();
+                BlockCapabilityCache<IFluidHandler, Direction> cache = pushCaches.computeIfAbsent(key,
+                        k -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+                                neighborPos, dir.getOpposite()));
+                IFluidHandler dest = cache.getCapability();
+                if (dest == null || dest == combinedFluidHandler) {
+                    continue;
+                }
+                FluidStack offer = outputTank.getFluidInTank(0).copy();
+                offer.setAmount(remaining);
+                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                if (accepted <= 0) {
+                    continue;
+                }
+                offer.setAmount(accepted);
+                int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                if (moved > 0) {
+                    outputTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    remaining -= moved;
+                    setChanged();
+                }
+            }
+        }
+    }
+
+    @Override
+    public void openMenu(Player player) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        MenuProvider provider = new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return getBlockState().getBlock().getName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player) {
+                return new DistillationAlembicMenu(windowId, playerInventory, DistillationAlembicBlockEntity.this);
+            }
+        };
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(provider, (RegistryFriendlyByteBuf buf) -> buf.writeBlockPos(worldPosition));
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<DistillationAlembicBlockEntity> animation() {
+        return animation;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.putInt("Progress", progress);
+        tag.putInt("EffectiveTicks", effectiveTicks);
+        tag.put("InputFluidTank", inputFluidTank.writeToNBT(provider, new CompoundTag()));
+        tag.put("OutputTank", outputTank.writeToNBT(provider, new CompoundTag()));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        progress = tag.getInt("Progress");
+        effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
+        if (tag.contains("InputFluidTank")) {
+            inputFluidTank.readFromNBT(provider, tag.getCompound("InputFluidTank"));
+        }
+        if (tag.contains("OutputTank")) {
+            outputTank.readFromNBT(provider, tag.getCompound("OutputTank"));
+        }
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    /** Tank 0: superheated steam (fill-only). Tank 1: input fluid (fill-only). Tank 2: output (drain-only). */
+    private final class CombinedFluidHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 3;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return switch (tank) {
+                case 0 -> steamTank.getFluidInTank(0);
+                case 1 -> inputFluidTank.getFluidInTank(0);
+                case 2 -> outputTank.getFluidInTank(0);
+                default -> FluidStack.EMPTY;
+            };
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return tank == 0 ? STEAM_CAPACITY_MB : TANK_CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return switch (tank) {
+                case 0 -> isSteamTankFluid(stack);
+                case 1 -> !stack.isEmpty() && !isSteamTankFluid(stack) && stack.getFluid() != ModFluids.SUPERHEATED_STEAM.get()
+                        && !isSteam(stack);
+                default -> false;
+            };
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty()) {
+                return 0;
+            }
+            if (isSteamTankFluid(resource)) {
+                return steamTank.fill(resource, action);
+            }
+            if (isSteam(resource)) {
+                return 0;
+            }
+            return inputFluidTank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty() || isSteamTankFluid(resource) || isSteam(resource)) {
+                return FluidStack.EMPTY;
+            }
+            return outputTank.drain(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return outputTank.drain(maxDrain, action);
+        }
+    }
+}

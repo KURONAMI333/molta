@@ -102,8 +102,24 @@ public final class ModCapabilities {
         event.registerBlock(Capabilities.ItemHandler.BLOCK,
                 (level, pos, state, be, side) -> machinePartItemHandler(level, pos, state),
                 ModBlocks.MACHINE_PART.get());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.HIGH_PRESSURE_BOILER_VENT.get(),
+                (be, side) -> be.ventHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.DISTILLATION_ALEMBIC.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.DISTILLATION_ALEMBIC.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.QUENCHING_BATH.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.QUENCHING_BATH.get(),
+                (be, side) -> be.externalItemHandler());
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> new SteamBucketHandler(stack), ModItems.STEAM_BUCKET.get());
+        event.registerItem(Capabilities.FluidHandler.ITEM,
+                (stack, context) -> new SteamBucketHandler(stack, ModFluids.SUPERHEATED_STEAM,
+                        ModItems.SUPERHEATED_STEAM_BUCKET.get()),
+                ModItems.SUPERHEATED_STEAM_BUCKET.get());
     }
 
     private static IFluidHandler machinePartFluidHandler(Level level, BlockPos pos,

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "molta:block/high_pressure_boiler_vent",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "molta:block/high_pressure_boiler_vent",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "molta:block/high_pressure_boiler_vent"
+    },
+    "facing=west": {
+      "model": "molta:block/high_pressure_boiler_vent",
+      "y": 90
+    }
+  }
+}

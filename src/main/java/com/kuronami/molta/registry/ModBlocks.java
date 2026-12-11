@@ -77,6 +77,26 @@ public final class ModBlocks {
         return MOLTEN_BLOCKS.get(metal);
     }
 
+    public static final java.util.Map<String, DeferredBlock<LiquidBlock>> DISTILLED_BLOCKS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (String name : ModFluids.DISTILLED) {
+            BlockBehaviour.Properties props = BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
+                    .noLootTable();
+            if ("blaze_fuel".equals(name)) {
+                props = props.lightLevel(state -> 8);
+            }
+            final BlockBehaviour.Properties fluidProps = props;
+            DISTILLED_BLOCKS.put(name, BLOCKS.registerBlock(name + "_block",
+                    p -> new LiquidBlock(ModFluids.sourceForDistilled(name).get(), p),
+                    fluidProps));
+        }
+    }
+
+    public static DeferredBlock<LiquidBlock> distilledBlock(String name) {
+        return DISTILLED_BLOCKS.get(name);
+    }
+
     public static final DeferredBlock<Block> TIN_ORE = BLOCKS.registerBlock("tin_ore",
             p -> new DropExperienceBlock(UniformInt.of(0, 1), p),
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)
@@ -305,6 +325,31 @@ public final class ModBlocks {
     public static final DeferredBlock<SteamWhistleBlock> STEAM_WHISTLE = BLOCKS.registerBlock(
             "steam_whistle", SteamWhistleBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<Block> TEMPERED_BLACKSTEEL_BLOCK = registerStorageBlock("tempered_blacksteel_block");
+    public static final DeferredBlock<Block> BLACKSTEEL_CASING = registerMetalBlock("blacksteel_casing", Blocks.IRON_BLOCK);
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock> HIGH_PRESSURE_BOILER_CONTROLLER =
+            BLOCKS.registerBlock("high_pressure_boiler_controller",
+                    com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.HighPressureBoilerVentBlock> HIGH_PRESSURE_BOILER_VENT =
+            BLOCKS.registerBlock("high_pressure_boiler_vent",
+                    com.kuronami.molta.registry.block.HighPressureBoilerVentBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.DistillationAlembicBlock> DISTILLATION_ALEMBIC =
+            BLOCKS.registerBlock("distillation_alembic",
+                    com.kuronami.molta.registry.block.DistillationAlembicBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.QuenchingBathBlock> QUENCHING_BATH =
+            BLOCKS.registerBlock("quenching_bath",
+                    com.kuronami.molta.registry.block.QuenchingBathBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.BLOCK,

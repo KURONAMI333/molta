@@ -1,0 +1,121 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.distillation_alembic.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "base": {
+          "scale": {
+            "0.0": [
+              1,
+              0.12,
+              1
+            ],
+            "0.28": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "stills": {
+          "scale": {
+            "0.0": [
+              1,
+              0.05,
+              1
+            ],
+            "0.28": [
+              1,
+              0.05,
+              1
+            ],
+            "0.78": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "valve": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              360
+            ]
+          }
+        }
+      }
+    },
+    "animation.distillation_alembic.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.distillation_alembic.work": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "valve": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              360
+            ]
+          }
+        }
+      }
+    },
+    "animation.distillation_alembic.overclock": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "valve": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              360
+            ]
+          }
+        }
+      }
+    }
+  }
+}

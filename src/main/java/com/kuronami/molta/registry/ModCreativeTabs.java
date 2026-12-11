@@ -141,6 +141,21 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STEAM_LIFT_CALL_BUTTON.get());
                         output.accept(ModItems.CAMO_PISTON_PANEL.get());
                         output.accept(ModItems.STEAM_WHISTLE.get());
+                        output.accept(ModItems.HOT_STEEL_INGOT.get());
+                        output.accept(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
+                        output.accept(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get());
+                        output.accept(ModItems.TEMPERED_BLACKSTEEL_PLATE.get());
+                        output.accept(ModItems.TEMPERED_BLACKSTEEL_GEAR.get());
+                        output.accept(ModItems.TEMPERED_BLACKSTEEL_BLOCK.get());
+                        output.accept(ModItems.BLACKSTEEL_CASING.get());
+                        output.accept(ModItems.SUPERHEATED_STEAM_BUCKET.get());
+                        for (String distilled : ModFluids.DISTILLED) {
+                            output.accept(ModItems.distilledBucket(distilled).get());
+                        }
+                        output.accept(ModItems.HIGH_PRESSURE_BOILER_CONTROLLER.get());
+                        output.accept(ModItems.HIGH_PRESSURE_BOILER_VENT.get());
+                        output.accept(ModItems.DISTILLATION_ALEMBIC.get());
+                        output.accept(ModItems.QUENCHING_BATH.get());
                     })
                     .build());
 

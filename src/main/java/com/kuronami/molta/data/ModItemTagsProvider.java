@@ -84,6 +84,12 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
         this.tag(cTag("tools/wrench")).add(ModItems.SMITHING_HAMMER.get());
         this.tag(cTag("buckets/steam")).add(ModItems.STEAM_BUCKET.get());
+        this.tag(cTag("buckets/superheated_steam")).add(ModItems.SUPERHEATED_STEAM_BUCKET.get());
+        this.tag(cTag("ingots/hot_steel")).add(ModItems.HOT_STEEL_INGOT.get());
+        this.tag(cTag("ingots/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
+        this.tag(cTag("nuggets/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get());
+        this.tag(cTag("plates/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_PLATE.get());
+        this.tag(cTag("gears/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_GEAR.get());
 
         var hammerIngots = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "hammer_plate_ingots"));
@@ -108,6 +114,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         copy(cBlockTag("storage_blocks/lead"), cTag("storage_blocks/lead"));
         copy(cBlockTag("storage_blocks/bronze"), cTag("storage_blocks/bronze"));
         copy(cBlockTag("storage_blocks/cinder_gold"), cTag("storage_blocks/cinder_gold"));
+        copy(cBlockTag("storage_blocks/tempered_blacksteel"), cTag("storage_blocks/tempered_blacksteel"));
 
         this.tag(ItemTags.STAIRS).add(ModItems.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         this.tag(ItemTags.STAIRS).add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());

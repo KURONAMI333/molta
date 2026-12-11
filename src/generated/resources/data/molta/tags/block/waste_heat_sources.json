@@ -9,6 +9,8 @@
     "molta:steam_assembler",
     "molta:ore_washer",
     "molta:steam_saw",
-    "molta:steam_pump"
+    "molta:steam_pump",
+    "molta:distillation_alembic",
+    "molta:quenching_bath"
   ]
 }

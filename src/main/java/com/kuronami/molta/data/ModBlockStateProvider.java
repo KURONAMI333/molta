@@ -55,6 +55,13 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.BRONZE_BLOCK.get());
         simpleBlock(ModBlocks.BRONZE_CASING.get());
         simpleBlock(ModBlocks.CINDER_GOLD_BLOCK.get());
+        simpleBlock(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
+        simpleBlock(ModBlocks.BLACKSTEEL_CASING.get());
+        for (String distilled : ModFluids.DISTILLED) {
+            var distilledModel = models().getBuilder(distilled + "_block")
+                    .texture("particle", modBlockTex("distilled_fluid_still"));
+            simpleBlock(ModBlocks.distilledBlock(distilled).get(), distilledModel);
+        }
         for (String metal : ModBlocks.METALS) {
             var fluidModel = models().getBuilder("molten_" + metal + "_block")
                     .texture("particle", modBlockTex("molten_metal_still"));
@@ -175,6 +182,24 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.SIDE_PORT.get(), emptyMachineModel("side_port"));
         simpleBlock(ModBlocks.STEAM_LIFT_CONTROLLER.get(), emptyMachineModel("steam_lift_controller"));
         simpleBlock(ModBlocks.STEAM_WHISTLE.get(), emptyMachineModel("steam_whistle"));
+        simpleBlock(ModBlocks.DISTILLATION_ALEMBIC.get(), emptyMachineModel("distillation_alembic"));
+        simpleBlock(ModBlocks.QUENCHING_BATH.get(), emptyMachineModel("quenching_bath"));
+        var hpControllerModel = models().cubeAll("high_pressure_boiler_controller",
+                modBlockTex("high_pressure_boiler_controller"));
+        getVariantBuilder(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(hpControllerModel)
+                        .rotationY((int) state.getValue(
+                                com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock.FACING).toYRot())
+                        .build());
+        var hpVentModel = models().cubeAll("high_pressure_boiler_vent",
+                modBlockTex("high_pressure_boiler_vent"));
+        getVariantBuilder(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(hpVentModel)
+                        .rotationY((int) state.getValue(
+                                com.kuronami.molta.registry.block.HighPressureBoilerVentBlock.FACING).toYRot())
+                        .build());
 
         var railModel = models().getBuilder("steam_lift_rail")
                 .renderType("cutout")

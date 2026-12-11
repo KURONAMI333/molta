@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "G": {
+      "item": "molta:cinder_gold_gear"
+    },
+    "L": {
+      "item": "molta:lead_plate"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "LGL",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:quenching_bath"
+  }
+}

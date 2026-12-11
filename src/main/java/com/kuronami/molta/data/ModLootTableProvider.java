@@ -123,6 +123,12 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
         dropSelf(ModBlocks.CAMO_PISTON_PANEL.get());
         dropSelf(ModBlocks.STEAM_WHISTLE.get());
+        dropSelf(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
+        dropSelf(ModBlocks.BLACKSTEEL_CASING.get());
+        dropSelf(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get());
+        dropSelf(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
+        dropSelf(ModBlocks.DISTILLATION_ALEMBIC.get());
+        dropSelf(ModBlocks.QUENCHING_BATH.get());
         // Molten fluid blocks use noLootTable() and need no generated table.
         // Machine parts drop nothing (the controller drops the machine).
         add(ModBlocks.MACHINE_PART.get(), block -> LootTable.lootTable());

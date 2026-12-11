@@ -45,7 +45,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     protected final ItemStackHandler inventory;
     protected final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
-            stack -> isSteam(stack));
+            stack -> isSteamTankFluid(stack));
     private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
     private final IItemHandler externalItemHandler = new RestrictedItemHandler();
     private final Map<String, BlockCapabilityCache<IItemHandler, Direction>> ejectCaches = new HashMap<>();
@@ -370,6 +370,15 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         return fluid == ModFluids.STEAM.get() || fluid.is(STEAM_TAG);
     }
 
+    /**
+     * Which fluid the steam tank accepts. Defaults to ordinary steam;
+     * high-tier machines override this to accept only superheated steam.
+     * Only invoked after construction completes.
+     */
+    protected boolean isSteamTankFluid(FluidStack stack) {
+        return isSteam(stack);
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
@@ -430,7 +439,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            return tank == 0 && isSteam(stack);
+            return tank == 0 && isSteamTankFluid(stack);
         }
 
         @Override
@@ -442,7 +451,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
 
         private boolean tankNotValid(FluidStack resource) {
-            return resource.isEmpty() || !isSteam(resource);
+            return resource.isEmpty() || !isSteamTankFluid(resource);
         }
 
         @Override

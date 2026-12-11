@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "molta:block/blaze_fuel_block"
+    }
+  }
+}

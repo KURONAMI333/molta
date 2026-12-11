@@ -140,6 +140,22 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamWhistleBlockEntity>> STEAM_WHISTLE =
             BLOCK_ENTITY_TYPES.register("steam_whistle", () -> BlockEntityType.Builder
                     .of(SteamWhistleBlockEntity::new, ModBlocks.STEAM_WHISTLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity>> HIGH_PRESSURE_BOILER_CONTROLLER =
+            BLOCK_ENTITY_TYPES.register("high_pressure_boiler_controller", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity::new,
+                            ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity>> HIGH_PRESSURE_BOILER_VENT =
+            BLOCK_ENTITY_TYPES.register("high_pressure_boiler_vent", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity::new,
+                            ModBlocks.HIGH_PRESSURE_BOILER_VENT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity>> DISTILLATION_ALEMBIC =
+            BLOCK_ENTITY_TYPES.register("distillation_alembic", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity::new,
+                            ModBlocks.DISTILLATION_ALEMBIC.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity>> QUENCHING_BATH =
+            BLOCK_ENTITY_TYPES.register("quenching_bath", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity::new,
+                            ModBlocks.QUENCHING_BATH.get()).build(null));
 
     private ModBlockEntities() {
     }

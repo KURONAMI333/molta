@@ -29,6 +29,50 @@ public final class ModFluids {
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> STEAM_FLOWING =
             FLUIDS.register("steam_flowing", () -> new BaseFlowingFluid.Flowing(steamProperties()));
 
+    public static final DeferredHolder<FluidType, FluidType> SUPERHEATED_STEAM_TYPE = FLUID_TYPES.register("superheated_steam",
+            () -> new FluidType(FluidType.Properties.create()
+                    .descriptionId("fluid." + Molta.MODID + ".superheated_steam")
+                    .density(-1000)
+                    .temperature(780)
+                    .viscosity(400)
+                    .canConvertToSource(false)));
+
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> SUPERHEATED_STEAM =
+            FLUIDS.register("superheated_steam", () -> new BaseFlowingFluid.Source(superheatedSteamProperties()));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> SUPERHEATED_STEAM_FLOWING =
+            FLUIDS.register("superheated_steam_flowing", () -> new BaseFlowingFluid.Flowing(superheatedSteamProperties()));
+
+    /** Distilled fluids produced by the distillation alembic (placeable liquids). */
+    public static final java.util.List<String> DISTILLED = java.util.List.of(
+            "catalyst_oil", "coolant_fluid", "blaze_fuel", "growth_mist", "healing_mist");
+
+    public static final DeferredHolder<FluidType, FluidType> CATALYST_OIL_TYPE = registerDistilledType("catalyst_oil", 900, 310, 0);
+    public static final DeferredHolder<FluidType, FluidType> COOLANT_FLUID_TYPE = registerDistilledType("coolant_fluid", 1050, 265, 0);
+    public static final DeferredHolder<FluidType, FluidType> BLAZE_FUEL_TYPE = registerDistilledType("blaze_fuel", 850, 600, 8);
+    public static final DeferredHolder<FluidType, FluidType> GROWTH_MIST_TYPE = registerDistilledType("growth_mist", 950, 300, 0);
+    public static final DeferredHolder<FluidType, FluidType> HEALING_MIST_TYPE = registerDistilledType("healing_mist", 950, 300, 0);
+
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> CATALYST_OIL =
+            FLUIDS.register("catalyst_oil", () -> new BaseFlowingFluid.Source(distilledProperties("catalyst_oil", CATALYST_OIL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> CATALYST_OIL_FLOWING =
+            FLUIDS.register("catalyst_oil_flowing", () -> new BaseFlowingFluid.Flowing(distilledProperties("catalyst_oil", CATALYST_OIL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> COOLANT_FLUID =
+            FLUIDS.register("coolant_fluid", () -> new BaseFlowingFluid.Source(distilledProperties("coolant_fluid", COOLANT_FLUID_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> COOLANT_FLUID_FLOWING =
+            FLUIDS.register("coolant_fluid_flowing", () -> new BaseFlowingFluid.Flowing(distilledProperties("coolant_fluid", COOLANT_FLUID_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> BLAZE_FUEL =
+            FLUIDS.register("blaze_fuel", () -> new BaseFlowingFluid.Source(distilledProperties("blaze_fuel", BLAZE_FUEL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> BLAZE_FUEL_FLOWING =
+            FLUIDS.register("blaze_fuel_flowing", () -> new BaseFlowingFluid.Flowing(distilledProperties("blaze_fuel", BLAZE_FUEL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> GROWTH_MIST =
+            FLUIDS.register("growth_mist", () -> new BaseFlowingFluid.Source(distilledProperties("growth_mist", GROWTH_MIST_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> GROWTH_MIST_FLOWING =
+            FLUIDS.register("growth_mist_flowing", () -> new BaseFlowingFluid.Flowing(distilledProperties("growth_mist", GROWTH_MIST_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> HEALING_MIST =
+            FLUIDS.register("healing_mist", () -> new BaseFlowingFluid.Source(distilledProperties("healing_mist", HEALING_MIST_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> HEALING_MIST_FLOWING =
+            FLUIDS.register("healing_mist_flowing", () -> new BaseFlowingFluid.Flowing(distilledProperties("healing_mist", HEALING_MIST_TYPE)));
+
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_IRON_TYPE = registerMetalType("iron", 1400);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_COPPER_TYPE = registerMetalType("copper", 1200);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_GOLD_TYPE = registerMetalType("gold", 1250);
@@ -134,6 +178,55 @@ public final class ModFluids {
     private static BaseFlowingFluid.Properties steamProperties() {
         return new BaseFlowingFluid.Properties(STEAM_TYPE, STEAM, STEAM_FLOWING)
                 .bucket(() -> ModItems.STEAM_BUCKET.get());
+    }
+
+    private static BaseFlowingFluid.Properties superheatedSteamProperties() {
+        return new BaseFlowingFluid.Properties(SUPERHEATED_STEAM_TYPE, SUPERHEATED_STEAM, SUPERHEATED_STEAM_FLOWING)
+                .bucket(() -> ModItems.SUPERHEATED_STEAM_BUCKET.get());
+    }
+
+    private static DeferredHolder<FluidType, FluidType> registerDistilledType(String name, int density,
+            int temperature, int lightLevel) {
+        FluidType.Properties props = FluidType.Properties.create()
+                .descriptionId("fluid." + Molta.MODID + "." + name)
+                .density(density)
+                .temperature(temperature)
+                .canConvertToSource(false)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
+        if (lightLevel > 0) {
+            props.lightLevel(lightLevel);
+        }
+        return FLUID_TYPES.register(name, () -> new FluidType(props));
+    }
+
+    private static BaseFlowingFluid.Properties distilledProperties(String name,
+            DeferredHolder<FluidType, FluidType> type) {
+        return new BaseFlowingFluid.Properties(type, sourceForDistilled(name), flowingForDistilled(name))
+                .block(() -> ModBlocks.distilledBlock(name).get())
+                .bucket(() -> ModItems.distilledBucket(name).get());
+    }
+
+    public static DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> sourceForDistilled(String name) {
+        return switch (name) {
+            case "catalyst_oil" -> CATALYST_OIL;
+            case "coolant_fluid" -> COOLANT_FLUID;
+            case "blaze_fuel" -> BLAZE_FUEL;
+            case "growth_mist" -> GROWTH_MIST;
+            case "healing_mist" -> HEALING_MIST;
+            default -> throw new IllegalArgumentException(name);
+        };
+    }
+
+    public static DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> flowingForDistilled(String name) {
+        return switch (name) {
+            case "catalyst_oil" -> CATALYST_OIL_FLOWING;
+            case "coolant_fluid" -> COOLANT_FLUID_FLOWING;
+            case "blaze_fuel" -> BLAZE_FUEL_FLOWING;
+            case "growth_mist" -> GROWTH_MIST_FLOWING;
+            case "healing_mist" -> HEALING_MIST_FLOWING;
+            default -> throw new IllegalArgumentException(name);
+        };
     }
 
     public static void register(IEventBus modEventBus) {

@@ -26,6 +26,10 @@ import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamLiftControllerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
+import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
+import com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity;
+import com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity;
 import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import net.minecraft.core.BlockPos;
@@ -125,6 +129,33 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             putProcessing(tag, "stamper", stamper);
             tag.putInt("molten", stamper.getMoltenAmount());
             tag.putInt("molten_capacity", stamper.getMoltenTank().getCapacity());
+        } else if (blockEntity instanceof HighPressureBoilerBlockEntity hp) {
+            tag.putString("kind", "high_pressure_boiler");
+            tag.putInt("water", hp.getWaterAmount());
+            tag.putInt("water_capacity", HighPressureBoilerBlockEntity.WATER_CAPACITY_MB);
+            tag.putInt("steam", hp.getSteamAmount());
+            tag.putInt("steam_capacity", HighPressureBoilerBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("mode", hp.isSuperheated() ? 1 : 0);
+        } else if (blockEntity instanceof HighPressureBoilerVentBlockEntity vent) {
+            var ctrl = vent.controller();
+            tag.putString("kind", "high_pressure_boiler");
+            tag.putInt("water", ctrl != null ? ctrl.getWaterAmount() : 0);
+            tag.putInt("water_capacity", HighPressureBoilerBlockEntity.WATER_CAPACITY_MB);
+            tag.putInt("steam", ctrl != null ? ctrl.getSteamAmount() : 0);
+            tag.putInt("steam_capacity", HighPressureBoilerBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("mode", ctrl != null && ctrl.isSuperheated() ? 1 : 0);
+        } else if (blockEntity instanceof DistillationAlembicBlockEntity alembic) {
+            putProcessing(tag, "distillation_alembic", alembic);
+            tag.putInt("input", alembic.getInputFluidAmount());
+            tag.putInt("input_capacity", DistillationAlembicBlockEntity.TANK_CAPACITY_MB);
+            tag.putInt("output", alembic.getOutputAmount());
+            tag.putInt("output_capacity", DistillationAlembicBlockEntity.TANK_CAPACITY_MB);
+        } else if (blockEntity instanceof QuenchingBathBlockEntity bath) {
+            putProcessing(tag, "quenching_bath", bath);
+            tag.putInt("input", bath.getQuenchFluidAmount());
+            tag.putInt("input_capacity", QuenchingBathBlockEntity.TANK_CAPACITY_MB);
+            tag.putInt("output", 0);
+            tag.putInt("output_capacity", QuenchingBathBlockEntity.TANK_CAPACITY_MB);
         } else if (blockEntity instanceof AbstractSteamProcessingBlockEntity processing) {
             tag.putString("kind", "processing");
             tag.putInt("steam", processing.getSteamAmount());
@@ -197,6 +228,12 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (processing instanceof SteamSawBlockEntity saw) {
             progress = saw.getProgress();
             effectiveTicks = saw.getEffectiveTicks();
+        } else if (processing instanceof DistillationAlembicBlockEntity alembic) {
+            progress = alembic.getProgress();
+            effectiveTicks = alembic.getEffectiveTicks();
+        } else if (processing instanceof QuenchingBathBlockEntity bath) {
+            progress = bath.getProgress();
+            effectiveTicks = bath.getEffectiveTicks();
         }
         tag.putInt("progress_pct", effectiveTicks > 0
                 ? Math.round(100.0F * progress / effectiveTicks) : 0);

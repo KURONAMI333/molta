@@ -86,6 +86,17 @@ public final class RecipeDagValidator {
                     collectIngredientObject(map.get("secondary_ingredient"), inputs, tagInputs, inputCounts, 1);
                 }
             }
+            case "molta:distilling" -> {
+                collectIngredientObject(map.get("input_a"), inputs, tagInputs, inputCounts, 1);
+                if (asInt(map.get("input_b_count"), 0) > 0) {
+                    collectIngredientObject(map.get("input_b"), inputs, tagInputs, inputCounts, 1);
+                }
+                collectFluidId(map.get("input_fluid"), inputs, inputCounts);
+            }
+            case "molta:quenching" -> {
+                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
+                collectFluidId(map.get("quench_fluid"), inputs, inputCounts);
+            }
             case "molta:crushing" -> collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
             case "molta:rolling" -> collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
             case "minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking" ->
@@ -102,6 +113,9 @@ public final class RecipeDagValidator {
         collectOutput(map.get("primary_output"), outputs, outputCounts);
         if ("molta:crushing".equals(type)) {
             collectOutput(map.get("secondary_output"), outputs, outputCounts);
+        }
+        if ("molta:distilling".equals(type)) {
+            collectOutput(map.get("output_fluid"), outputs, outputCounts);
         }
         return new Recipe(fileName, type, Set.copyOf(inputs), Set.copyOf(tagInputs),
                 Set.copyOf(outputs), Map.copyOf(inputCounts), Map.copyOf(outputCounts));
@@ -181,6 +195,13 @@ public final class RecipeDagValidator {
             for (Object entry : list) {
                 collectIngredientObject(entry, inputs, tagInputs, inputCounts, multiplicity);
             }
+        }
+    }
+
+    private static void collectFluidId(Object node, Set<String> inputs, Map<String, Integer> inputCounts) {
+        if (node instanceof Map<?, ?> m && m.get("id") instanceof String id) {
+            inputs.add(id);
+            inputCounts.merge(id, 1, Integer::sum);
         }
     }
 

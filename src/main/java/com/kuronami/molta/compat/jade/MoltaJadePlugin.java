@@ -17,6 +17,10 @@ import com.kuronami.molta.registry.block.SteamAssemblerBlock;
 import com.kuronami.molta.registry.block.OreWasherBlock;
 import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.block.SteamPumpBlock;
+import com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock;
+import com.kuronami.molta.registry.block.HighPressureBoilerVentBlock;
+import com.kuronami.molta.registry.block.DistillationAlembicBlock;
+import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -47,6 +51,10 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, OreWasherBlock.class);
         registration.registerBlockDataProvider(provider, SteamSawBlock.class);
         registration.registerBlockDataProvider(provider, SteamPumpBlock.class);
+        registration.registerBlockDataProvider(provider, HighPressureBoilerControllerBlock.class);
+        registration.registerBlockDataProvider(provider, HighPressureBoilerVentBlock.class);
+        registration.registerBlockDataProvider(provider, DistillationAlembicBlock.class);
+        registration.registerBlockDataProvider(provider, QuenchingBathBlock.class);
     }
 
     @Override
@@ -69,5 +77,9 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, OreWasherBlock.class);
         registration.registerBlockComponent(provider, SteamSawBlock.class);
         registration.registerBlockComponent(provider, SteamPumpBlock.class);
+        registration.registerBlockComponent(provider, HighPressureBoilerControllerBlock.class);
+        registration.registerBlockComponent(provider, HighPressureBoilerVentBlock.class);
+        registration.registerBlockComponent(provider, DistillationAlembicBlock.class);
+        registration.registerBlockComponent(provider, QuenchingBathBlock.class);
     }
 }
