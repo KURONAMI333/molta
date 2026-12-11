@@ -1,0 +1,107 @@
+package com.kuronami.molta.gametest;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.item.SeismicSonarHammerItem;
+import com.kuronami.molta.item.SteamBacktankItem;
+import com.kuronami.molta.item.SteamGrappleItem;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(Molta.MODID)
+@PrefixGameTestTemplate(false)
+public class MoltaGearGameTests {
+
+    private static ItemStack wornTank(Player player, int steamMb) {
+        ItemStack tank = new ItemStack(ModItems.STEAM_BACKTANK.get());
+        SteamBacktankItem.setSteam(tank, steamMb);
+        player.setItemSlot(EquipmentSlot.CHEST, tank);
+        return tank;
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void chargingStandFillsBacktankAt200MbPerTick(GameTestHelper helper) {
+        BlockPos standPos = new BlockPos(2, 2, 2);
+        helper.setBlock(standPos, ModBlocks.STEAM_CHARGING_STAND.get());
+        SteamChargingStandBlockEntity stand = helper.getBlockEntity(standPos);
+        stand.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        ItemStack docked = new ItemStack(ModItems.STEAM_BACKTANK.get());
+        stand.setDocked(docked);
+        helper.runAfterDelay(10, () -> {
+            int steam = SteamBacktankItem.getSteam(stand.getDocked());
+            helper.assertValueEqual(steam, 2000,
+                    "docked backtank after 10 ticks at 200 mB/tick (expected 2000 mB)");
+            helper.assertTrue(steam <= 24_000, "backtank exceeded its 24,000 mB capacity");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void sonarHammerConsumes400MbAndEnforces15sCooldown(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack tank = wornTank(player, 1000);
+        ItemStack hammer = new ItemStack(ModItems.SEISMIC_SONAR_HAMMER.get());
+        player.getInventory().setItem(0, hammer);
+
+        InteractionResult first = ((SeismicSonarHammerItem) hammer.getItem())
+                .use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult();
+        helper.assertTrue(first == InteractionResult.SUCCESS, "first sonar ping did not succeed");
+        helper.assertValueEqual(SteamBacktankItem.getSteam(tank), 600,
+                "backtank steam after one sonar ping (expected 1000 - 400 = 600 mB)");
+        helper.assertTrue(player.getCooldowns().isOnCooldown(hammer.getItem()),
+                "sonar hammer is not on cooldown after a ping");
+
+        InteractionResult second = ((SeismicSonarHammerItem) hammer.getItem())
+                .use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult();
+        helper.assertTrue(second == InteractionResult.FAIL, "immediate sonar reuse did not fail");
+        helper.assertValueEqual(SteamBacktankItem.getSteam(tank), 600,
+                "backtank steam changed while the sonar hammer was on cooldown");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200, rotationSteps = 0)
+    public static void steamGrappleConsumes200MbAndSetsCooldown(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(6, 2, 2), Blocks.STONE);
+        helper.setBlock(new BlockPos(6, 3, 2), Blocks.STONE);
+        helper.setBlock(new BlockPos(6, 4, 2), Blocks.STONE);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 origin = helper.absoluteVec(new Vec3(1.5, 2.0, 2.5));
+        player.setPos(origin.x, origin.y, origin.z);
+        player.setYRot(-90.0F);
+        player.setYHeadRot(-90.0F);
+        player.setXRot(0.0F);
+
+        ItemStack tank = wornTank(player, 1000);
+        ItemStack grapple = new ItemStack(ModItems.STEAM_GRAPPLE.get());
+        player.getInventory().setItem(0, grapple);
+
+        InteractionResult result = ((SteamGrappleItem) grapple.getItem())
+                .use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult();
+        helper.assertTrue(result == InteractionResult.SUCCESS, "grapple shot at the wall did not succeed");
+        helper.assertValueEqual(SteamBacktankItem.getSteam(tank), 800,
+                "backtank steam after one grapple shot (expected 1000 - 200 = 800 mB)");
+        helper.assertTrue(player.getCooldowns().isOnCooldown(grapple.getItem()),
+                "grapple is not on cooldown after a shot");
+        Vec3 velocity = player.getDeltaMovement();
+        helper.assertTrue(velocity.x > 0.5,
+                "grapple did not pull the player toward the east wall (velocity=" + velocity + ")");
+        helper.succeed();
+    }
+}

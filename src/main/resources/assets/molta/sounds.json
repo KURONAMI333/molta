@@ -61,5 +61,19 @@
       "molta:molta_stamper_clang2",
       "molta:molta_stamper_clang3"
     ]
+  },
+  "sonar_ping": {
+    "subtitle": "subtitles.molta.sonar_ping",
+    "sounds": [
+      "molta:molta_sonar_ping1",
+      "molta:molta_sonar_ping2"
+    ]
+  },
+  "grapple_launch": {
+    "subtitle": "subtitles.molta.grapple_launch",
+    "sounds": [
+      "molta:molta_grapple_launch1",
+      "molta:molta_grapple_launch2"
+    ]
   }
 }

@@ -1,7 +1,9 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -16,6 +18,16 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("tank_fluid",
                     builder -> builder.persistent(SimpleFluidContent.CODEC)
                             .networkSynchronized(SimpleFluidContent.STREAM_CODEC));
+
+    /** Steam charge (mB) held by a steam backtank. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STEAM_MB =
+            DATA_COMPONENTS.registerComponentType("steam_mb",
+                    builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Night-vision toggle state stored on the dwarven goggles. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GOGGLES_NIGHT_VISION =
+            DATA_COMPONENTS.registerComponentType("goggles_night_vision",
+                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     private ModDataComponents() {
     }

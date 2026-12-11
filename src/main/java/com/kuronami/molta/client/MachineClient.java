@@ -13,6 +13,7 @@ import com.kuronami.molta.machine.client.render.WasteHeatBoilerRenderer;
 import com.kuronami.molta.machine.client.render.HeavyBlastDoorRenderer;
 import com.kuronami.molta.machine.client.render.MachinePlacementPreviewRenderer;
 import com.kuronami.molta.machine.client.render.SteamBoilerRenderer;
+import com.kuronami.molta.machine.client.render.SteamChargingStandRenderer;
 import com.kuronami.molta.machine.client.render.SteamCrusherRenderer;
 import com.kuronami.molta.machine.client.render.SteamFurnaceRenderer;
 import com.kuronami.molta.machine.client.render.SteamRollerRenderer;
@@ -63,6 +64,7 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CASTING_STAMPER.get(), CastingStamperRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MAGMA_BOILER.get(), MagmaBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WASTE_HEAT_BOILER.get(), WasteHeatBoilerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_CHARGING_STAND.get(), SteamChargingStandRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.AUXILIARY_BURNER.get(), AuxiliaryBurnerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SIDE_PORT.get(), SidePortRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_ASSEMBLER.get(), SteamAssemblerRenderer::new);

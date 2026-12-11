@@ -1,0 +1,79 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_charging_stand.deploy": {
+      "animation_length": 0.5,
+      "bones": {
+        "nozzle": {
+          "position": {
+            "0.0": [
+              0,
+              2,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_charging_stand.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.steam_charging_stand.work": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "nozzle": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              -1.0,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_charging_stand.overclock": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "nozzle": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              -1.0,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

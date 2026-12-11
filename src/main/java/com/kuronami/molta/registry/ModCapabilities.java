@@ -80,6 +80,8 @@ public final class ModCapabilities {
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.WASTE_HEAT_BOILER.get(),
                 (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_CHARGING_STAND.get(),
+                (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.BRONZE_FLUID_PIPE.get(),
                 (be, side) -> be.handler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.SIDE_PORT.get(),

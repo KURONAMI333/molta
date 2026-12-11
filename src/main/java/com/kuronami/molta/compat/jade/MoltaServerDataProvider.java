@@ -14,6 +14,7 @@ import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
@@ -68,6 +69,10 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("water_capacity", WasteHeatBoilerBlockEntity.WATER_CAPACITY_MB);
             tag.putInt("steam", wasteHeat.getSteamAmount());
             tag.putInt("steam_capacity", WasteHeatBoilerBlockEntity.STEAM_CAPACITY_MB);
+        } else if (blockEntity instanceof SteamChargingStandBlockEntity stand) {
+            tag.putString("kind", "charging_stand");
+            tag.putInt("steam", stand.getSteamAmount());
+            tag.putInt("steam_capacity", SteamChargingStandBlockEntity.STEAM_CAPACITY_MB);
         } else if (blockEntity instanceof AuxiliaryBurnerBlockEntity aux) {
             tag.putString("kind", "aux");
             tag.putInt("progress_pct", aux.getBurnDuration() > 0

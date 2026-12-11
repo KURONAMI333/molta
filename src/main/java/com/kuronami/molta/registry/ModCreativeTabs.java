@@ -128,6 +128,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COPPER_BELLOWS.get());
                         output.accept(ModItems.GAUGE_DIAL.get());
                         output.accept(ModItems.STEAM_BUCKET.get());
+                        output.accept(ModItems.STEAM_BACKTANK.get());
+                        output.accept(ModItems.STEAM_CHARGING_STAND.get());
+                        output.accept(ModItems.STEAM_GRAPPLE.get());
+                        output.accept(ModItems.SEISMIC_SONAR_HAMMER.get());
+                        output.accept(ModItems.DWARVEN_GOGGLES_HELMET.get());
+                        output.accept(ModItems.DWARVEN_GREAVES.get());
+                        output.accept(ModItems.DWARVEN_BOOTS.get());
                     })
                     .build());
 

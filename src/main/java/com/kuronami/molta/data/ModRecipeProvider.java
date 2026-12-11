@@ -407,6 +407,70 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
                 .save(output);
 
+        // Steam gear (M2-W4): backtank, charging stand, grapple, sonar hammer, dwarven armor.
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.STEAM_BACKTANK.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('G', ModItems.BRONZE_GEAR.get())
+                .pattern("B B")
+                .pattern("BGB")
+                .pattern("BBB")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_CHARGING_STAND.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModItems.BRONZE_GEAR.get())
+                .define('C', ModItems.COPPER_PLATE.get())
+                .pattern("BBB")
+                .pattern("BGB")
+                .pattern("CCC")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.STEAM_GRAPPLE.get())
+                .define('C', Items.COPPER_INGOT)
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('S', Items.STICK)
+                .pattern("C")
+                .pattern("B")
+                .pattern("S")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SEISMIC_SONAR_HAMMER.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('G', ModItems.CINDER_GOLD_GEAR.get())
+                .define('S', Items.STICK)
+                .pattern("BBB")
+                .pattern(" G ")
+                .pattern(" S ")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.DWARVEN_GOGGLES_HELMET.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .pattern("GGG")
+                .pattern("B B")
+                .unlockedBy(getHasName(ModBlocks.FORGED_GLASS.get()), has(ModBlocks.FORGED_GLASS.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.DWARVEN_GREAVES.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .pattern("BBB")
+                .pattern("B B")
+                .pattern("B B")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.DWARVEN_BOOTS.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('C', ModItems.CINDER_GOLD_PLATE.get())
+                .pattern("B B")
+                .pattern("CCC")
+                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .save(output);
+
         // Bronze fluid pipe: bronze plate shell over a tin core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.BRONZE_FLUID_PIPE.get(), 8)
                 .define('P', ModItems.BRONZE_PLATE.get())

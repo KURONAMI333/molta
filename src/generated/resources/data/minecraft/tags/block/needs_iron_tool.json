@@ -36,6 +36,7 @@
     "molta:waste_heat_boiler",
     "molta:auxiliary_burner",
     "molta:side_port",
+    "molta:steam_charging_stand",
     "molta:bronze_fluid_pipe",
     "molta:bronze_item_pipe",
     "molta:item_filter",

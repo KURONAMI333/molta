@@ -165,6 +165,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_extract"));
         simpleBlock(ModBlocks.MAGMA_BOILER.get(), emptyMachineModel("magma_boiler"));
         simpleBlock(ModBlocks.WASTE_HEAT_BOILER.get(), emptyMachineModel("waste_heat_boiler"));
+        simpleBlock(ModBlocks.STEAM_CHARGING_STAND.get(), emptyMachineModel("steam_charging_stand"));
         simpleBlock(ModBlocks.AUXILIARY_BURNER.get(), emptyMachineModel("auxiliary_burner"));
         simpleBlock(ModBlocks.SIDE_PORT.get(), emptyMachineModel("side_port"));
         pipeBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), "bronze_fluid_pipe",

@@ -57,6 +57,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get());
         pickaxe.add(ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(),
                 ModBlocks.AUXILIARY_BURNER.get(), ModBlocks.SIDE_PORT.get());
+        pickaxe.add(ModBlocks.STEAM_CHARGING_STAND.get());
         pickaxe.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
         for (String metal : ModBlocks.METALS) {
@@ -73,7 +74,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get(),
                 ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(), ModBlocks.AUXILIARY_BURNER.get(),
                 ModBlocks.SIDE_PORT.get(), ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
-                ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
+                ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get(), ModBlocks.STEAM_CHARGING_STAND.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
@@ -103,6 +104,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get());
         needsIron.add(ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(),
                 ModBlocks.AUXILIARY_BURNER.get(), ModBlocks.SIDE_PORT.get());
+        needsIron.add(ModBlocks.STEAM_CHARGING_STAND.get());
         needsIron.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
 

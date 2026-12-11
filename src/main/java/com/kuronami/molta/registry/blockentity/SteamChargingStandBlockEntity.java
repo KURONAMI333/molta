@@ -1,0 +1,244 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.item.SteamBacktankItem;
+import com.kuronami.molta.logic.SteamGearLogic;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluids;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+import java.util.List;
+
+/**
+ * Steam charging stand (1x1x1): a 4,000 mB steam buffer that fills a docked
+ * backtank — or the worn backtank of a player standing next to it — at
+ * {@link SteamGearLogic#CHARGE_RATE_MB_PER_TICK} mB per tick.
+ */
+public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
+    public static final int STEAM_CAPACITY_MB = 4000;
+
+    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+            stack -> stack.getFluid() == ModFluids.STEAM.get());
+    private final IFluidHandler externalHandler = new ChargingStandHandler();
+
+    private final MachineAnimation<SteamChargingStandBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0);
+
+    private ItemStack docked = ItemStack.EMPTY;
+    private boolean active;
+    private boolean lastActiveSync;
+
+    public SteamChargingStandBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.STEAM_CHARGING_STAND.get(), pos, state);
+    }
+
+    public FluidTank getSteamTank() {
+        return steamTank;
+    }
+
+    public int getSteamAmount() {
+        return steamTank.getFluidAmount();
+    }
+
+    public ItemStack getDocked() {
+        return docked;
+    }
+
+    public void setDocked(ItemStack stack) {
+        this.docked = stack == null ? ItemStack.EMPTY : stack;
+        setChanged();
+    }
+
+    public boolean hasDocked() {
+        return docked != null && !docked.isEmpty();
+    }
+
+    @Override
+    public boolean isActive() {
+        return active;
+    }
+
+    @Override
+    public float fillRatio() {
+        return Math.max(0.0F, Math.min(1.0F,
+                (float) steamTank.getFluidAmount() / STEAM_CAPACITY_MB));
+    }
+
+    @Override
+    public IFluidHandler externalFluidHandler() {
+        return externalHandler;
+    }
+
+    @Override
+    public void dropMachineContents(Level level, BlockPos pos) {
+        if (hasDocked()) {
+            ItemStack drop = docked.copy();
+            docked = ItemStack.EMPTY;
+            ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
+            entity.setDefaultPickUpDelay();
+            level.addFreshEntity(entity);
+        }
+    }
+
+    public void serverTick() {
+        if (level == null || !(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        boolean charging = false;
+        if (hasDocked() && docked.getItem() instanceof SteamBacktankItem) {
+            charging = chargeInto(docked);
+        } else {
+            // Player standing next to the stand gets their worn backtank filled.
+            List<Player> nearby = serverLevel.getEntitiesOfClass(Player.class,
+                    new net.minecraft.world.phys.AABB(worldPosition).inflate(1.5));
+            for (Player player : nearby) {
+                ItemStack worn = SteamBacktankItem.wornBacktank(player);
+                if (worn != null) {
+                    charging |= chargeInto(worn);
+                }
+            }
+        }
+        active = charging;
+        if (active != lastActiveSync) {
+            lastActiveSync = active;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    private boolean chargeInto(ItemStack backtank) {
+        int moved = SteamGearLogic.chargeAmount(steamTank.getFluidAmount(), SteamBacktankItem.getSteam(backtank));
+        if (moved <= 0) {
+            return false;
+        }
+        FluidStack drained = steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+        if (drained.isEmpty()) {
+            return false;
+        }
+        SteamBacktankItem.fillSteam(backtank, drained.getAmount());
+        setChanged();
+        return true;
+    }
+
+    /** Charges {@code player}'s worn backtank for one tick; returns steam moved. */
+    public int chargeWorn(Player player) {
+        ItemStack worn = SteamBacktankItem.wornBacktank(player);
+        if (worn == null) {
+            return 0;
+        }
+        int before = SteamBacktankItem.getSteam(worn);
+        return chargeInto(worn) ? SteamBacktankItem.getSteam(worn) - before : 0;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<SteamChargingStandBlockEntity> animation() {
+        return animation;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
+        if (hasDocked()) {
+            tag.put("Docked", docked.save(provider));
+        }
+        tag.putBoolean("Active", active);
+        tag.putBoolean("Deployed", true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        if (tag.contains("SteamTank")) {
+            steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
+        }
+        if (tag.contains("Docked")) {
+            docked = ItemStack.parse(provider, tag.getCompound("Docked")).orElse(ItemStack.EMPTY);
+        } else {
+            docked = ItemStack.EMPTY;
+        }
+        active = tag.getBoolean("Active");
+        lastActiveSync = active;
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    private final class ChargingStandHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return steamTank.getFluidInTank(0);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return STEAM_CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return steamTank.isFluidValid(0, stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return steamTank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty() || resource.getFluid() != ModFluids.STEAM.get()) {
+                return FluidStack.EMPTY;
+            }
+            return steamTank.drain(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return steamTank.drain(maxDrain, action);
+        }
+    }
+}

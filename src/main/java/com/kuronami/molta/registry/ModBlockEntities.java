@@ -21,6 +21,7 @@ import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
 import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
@@ -124,6 +125,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidFilterBlockEntity>> FLUID_FILTER =
             BLOCK_ENTITY_TYPES.register("fluid_filter", () -> BlockEntityType.Builder
                     .of(FluidFilterBlockEntity::new, ModBlocks.FLUID_FILTER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamChargingStandBlockEntity>> STEAM_CHARGING_STAND =
+            BLOCK_ENTITY_TYPES.register("steam_charging_stand", () -> BlockEntityType.Builder
+                    .of(SteamChargingStandBlockEntity::new, ModBlocks.STEAM_CHARGING_STAND.get()).build(null));
 
     private ModBlockEntities() {
     }

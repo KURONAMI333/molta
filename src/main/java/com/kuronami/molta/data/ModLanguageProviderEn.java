@@ -24,6 +24,11 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("fluid.molta.steam", "Steam");
         add("subtitles.molta.molten_pour", "Molten pouring");
         add("subtitles.molta.stamper_clang", "Stamper clangs");
+        add("subtitles.molta.sonar_ping", "Sonar ping");
+        add("subtitles.molta.grapple_launch", "Grapple launches");
+        add("key.categories.molta", "Molta");
+        add("key.molta.toggle_goggles", "Toggle Goggles");
+        add("key.molta.steam_dash", "Steam Dash");
         add("fluid.molta.molten_iron", "Molten Iron");
         add("fluid.molta.molten_copper", "Molten Copper");
         add("fluid.molta.molten_gold", "Molten Gold");
@@ -73,6 +78,12 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.IRON_GEAR.get(), "Iron Gear");
         add(ModItems.COPPER_GEAR.get(), "Copper Gear");
         add(ModItems.STEAM_BUCKET.get(), "Steam Bucket");
+        add(ModItems.STEAM_BACKTANK.get(), "Steam Backtank");
+        add(ModItems.STEAM_GRAPPLE.get(), "Steam Grapple");
+        add(ModItems.SEISMIC_SONAR_HAMMER.get(), "Seismic Sonar Hammer");
+        add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Dwarven Goggles");
+        add(ModItems.DWARVEN_GREAVES.get(), "Dwarven Greaves");
+        add(ModItems.DWARVEN_BOOTS.get(), "Dwarven Boots");
         add(ModItems.STEAM_SAVER_VALVE.get(), "Steam Saver Valve");
         add(ModItems.BYPRODUCT_SIEVE.get(), "Byproduct Sieve");
         add(ModItems.OVERPRESSURE_CORE.get(), "Overpressure Core");
@@ -168,6 +179,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.STEAM_PUMP.get(), "Steam Pump");
         add(ModBlocks.MAGMA_BOILER.get(), "Magma Boiler");
         add(ModBlocks.WASTE_HEAT_BOILER.get(), "Waste Heat Boiler");
+        add(ModBlocks.STEAM_CHARGING_STAND.get(), "Steam Charging Stand");
         add(ModBlocks.AUXILIARY_BURNER.get(), "Auxiliary Burner");
         add(ModBlocks.SIDE_PORT.get(), "Side Port");
         add(ModBlocks.BRONZE_FLUID_PIPE.get(), "Bronze Fluid Pipe");

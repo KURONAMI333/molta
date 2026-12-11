@@ -23,6 +23,11 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("fluid.molta.steam", "蒸気");
         add("subtitles.molta.molten_pour", "溶融金属の注湯音");
         add("subtitles.molta.stamper_clang", "スタンパーの打刻音");
+        add("subtitles.molta.sonar_ping", "ソナーの反響音");
+        add("subtitles.molta.grapple_launch", "グラップルの発射音");
+        add("key.categories.molta", "Molta");
+        add("key.molta.toggle_goggles", "ゴーグル切替");
+        add("key.molta.steam_dash", "蒸気ダッシュ");
         add("fluid.molta.molten_iron", "溶融鉄");
         add("fluid.molta.molten_copper", "溶融銅");
         add("fluid.molta.molten_gold", "溶融金");
@@ -72,6 +77,12 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.IRON_GEAR.get(), "鉄歯車");
         add(ModItems.COPPER_GEAR.get(), "銅歯車");
         add(ModItems.STEAM_BUCKET.get(), "蒸気バケツ");
+        add(ModItems.STEAM_BACKTANK.get(), "背負い蒸気タンク");
+        add(ModItems.STEAM_GRAPPLE.get(), "蒸気グラップル");
+        add(ModItems.SEISMIC_SONAR_HAMMER.get(), "地質ソナーハンマー");
+        add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "ドワーフゴーグル");
+        add(ModItems.DWARVEN_GREAVES.get(), "ドワーフレギンス");
+        add(ModItems.DWARVEN_BOOTS.get(), "ドワーフブーツ");
         add(ModItems.STEAM_SAVER_VALVE.get(), "省蒸気弁");
         add(ModItems.BYPRODUCT_SIEVE.get(), "副産物ふるい");
         add(ModItems.OVERPRESSURE_CORE.get(), "過圧コア");
@@ -167,6 +178,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.STEAM_PUMP.get(), "蒸気ポンプ");
         add(ModBlocks.MAGMA_BOILER.get(), "溶岩ボイラー");
         add(ModBlocks.WASTE_HEAT_BOILER.get(), "排熱ボイラー");
+        add(ModBlocks.STEAM_CHARGING_STAND.get(), "蒸気充填台");
         add(ModBlocks.AUXILIARY_BURNER.get(), "補助バーナー");
         add(ModBlocks.SIDE_PORT.get(), "増設ポート");
         add(ModBlocks.BRONZE_FLUID_PIPE.get(), "青銅流体パイプ");

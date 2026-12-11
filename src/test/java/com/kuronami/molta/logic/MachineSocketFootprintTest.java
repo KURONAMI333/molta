@@ -109,6 +109,11 @@ class MachineSocketFootprintTest {
     }
 
     @Test
+    void chargingStandSocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0"), socketCells("steam_charging_stand"));
+    }
+
+    @Test
     void blastDoorSocketCellsMatchFootprint() throws IOException {
         Set<String> expected = new LinkedHashSet<>();
         for (int right = -1; right <= 1; right++) {

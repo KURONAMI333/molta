@@ -47,6 +47,7 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.PRESSURE_GAUGE.get());
         items.add(ModItems.MAGMA_BOILER.get());
         items.add(ModItems.WASTE_HEAT_BOILER.get());
+        items.add(ModItems.STEAM_CHARGING_STAND.get());
         items.add(ModItems.AUXILIARY_BURNER.get());
         items.add(ModItems.SIDE_PORT.get());
         items.add(ModItems.BRONZE_FLUID_PIPE.get());
@@ -110,6 +111,7 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.STEAM_PUMP.get());
         dropSelf(ModBlocks.MAGMA_BOILER.get());
         dropSelf(ModBlocks.WASTE_HEAT_BOILER.get());
+        dropSelf(ModBlocks.STEAM_CHARGING_STAND.get());
         dropSelf(ModBlocks.AUXILIARY_BURNER.get());
         dropSelf(ModBlocks.SIDE_PORT.get());
         dropSelf(ModBlocks.BRONZE_FLUID_PIPE.get());

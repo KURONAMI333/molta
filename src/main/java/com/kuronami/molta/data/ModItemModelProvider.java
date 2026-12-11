@@ -73,6 +73,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("steam_pump", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("magma_boiler", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("waste_heat_boiler", 0.42F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_charging_stand", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("auxiliary_burner", 0.42F, 0F, -2.5F, 0F);
         geoMachineItem("side_port", 0.42F, 0F, -2.5F, 0F);
         withExistingParent("bronze_fluid_pipe",
@@ -83,6 +84,12 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.FLUID_FILTER.get());
 
         basicItem(ModItems.STEAM_BUCKET.get());
+        basicItem(ModItems.STEAM_BACKTANK.get());
+        basicItem(ModItems.DWARVEN_GOGGLES_HELMET.get());
+        basicItem(ModItems.DWARVEN_GREAVES.get());
+        basicItem(ModItems.DWARVEN_BOOTS.get());
+        handheldItem(ModItems.STEAM_GRAPPLE.get());
+        handheldItem(ModItems.SEISMIC_SONAR_HAMMER.get());
 
         handheldItem(ModItems.SMITHING_HAMMER.get());
 

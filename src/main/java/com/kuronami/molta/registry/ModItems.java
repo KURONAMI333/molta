@@ -1,7 +1,13 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.item.DwarvenBootsItem;
+import com.kuronami.molta.item.DwarvenGogglesItem;
+import com.kuronami.molta.item.DwarvenGreavesItem;
 import com.kuronami.molta.item.GeoMachineBlockItem;
+import com.kuronami.molta.item.SeismicSonarHammerItem;
+import com.kuronami.molta.item.SteamBacktankItem;
+import com.kuronami.molta.item.SteamGrappleItem;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBucketItem;
 import net.minecraft.world.item.BlockItem;
@@ -133,6 +139,29 @@ public final class ModItems {
     public static final net.minecraft.tags.TagKey<Item> MACHINE_UPGRADE_MODULES = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "machine_upgrade_modules"));
+
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_CHARGING_STAND = ITEMS.registerItem("steam_charging_stand",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_CHARGING_STAND.get(), "steam_charging_stand", props),
+            new Item.Properties());
+
+    public static final DeferredItem<SteamBacktankItem> STEAM_BACKTANK = ITEMS.registerItem("steam_backtank",
+            SteamBacktankItem::new, new Item.Properties().stacksTo(1).durability(240));
+
+    public static final DeferredItem<SteamGrappleItem> STEAM_GRAPPLE = ITEMS.registerItem("steam_grapple",
+            SteamGrappleItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<SeismicSonarHammerItem> SEISMIC_SONAR_HAMMER = ITEMS.registerItem("seismic_sonar_hammer",
+            SeismicSonarHammerItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<DwarvenGogglesItem> DWARVEN_GOGGLES_HELMET = ITEMS.registerItem("dwarven_goggles_helmet",
+            DwarvenGogglesItem::new, new Item.Properties().stacksTo(1).durability(165));
+
+    public static final DeferredItem<DwarvenGreavesItem> DWARVEN_GREAVES = ITEMS.registerItem("dwarven_greaves",
+            DwarvenGreavesItem::new, new Item.Properties().stacksTo(1).durability(225));
+
+    public static final DeferredItem<DwarvenBootsItem> DWARVEN_BOOTS = ITEMS.registerItem("dwarven_boots",
+            DwarvenBootsItem::new, new Item.Properties().stacksTo(1).durability(195)
+                    .attributes(DwarvenBootsItem.modifiers()));
 
     public static final DeferredItem<SteamBucketItem> STEAM_BUCKET = ITEMS.registerItem("steam_bucket",
             props -> new SteamBucketItem(ModFluids.STEAM, props), new Item.Properties().stacksTo(1));

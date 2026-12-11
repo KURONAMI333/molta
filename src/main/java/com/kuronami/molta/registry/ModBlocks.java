@@ -21,6 +21,7 @@ import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.block.MagmaBoilerBlock;
 import com.kuronami.molta.registry.block.SidePortBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
+import com.kuronami.molta.registry.block.SteamChargingStandBlock;
 import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamAssemblerBlock;
@@ -274,6 +275,10 @@ public final class ModBlocks {
 
     public static final DeferredBlock<GaugeDialBlock> GAUGE_DIAL = BLOCKS.registerBlock(
             "gauge_dial", GaugeDialBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamChargingStandBlock> STEAM_CHARGING_STAND = BLOCKS.registerBlock(
+            "steam_charging_stand", SteamChargingStandBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(

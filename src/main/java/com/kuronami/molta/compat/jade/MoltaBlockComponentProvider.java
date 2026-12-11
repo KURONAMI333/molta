@@ -89,6 +89,9 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     data.getInt("water"), data.getInt("water_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.steam",
                     data.getInt("steam"), data.getInt("steam_capacity")));
+        } else if ("charging_stand".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
         } else if ("aux".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));

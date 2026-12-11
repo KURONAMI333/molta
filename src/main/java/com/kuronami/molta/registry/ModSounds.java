@@ -36,6 +36,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STAMPER_CLANG =
             SOUND_EVENTS.register("stamper_clang", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "stamper_clang")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> SONAR_PING =
+            SOUND_EVENTS.register("sonar_ping", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "sonar_ping")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRAPPLE_LAUNCH =
+            SOUND_EVENTS.register("grapple_launch", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "grapple_launch")));
 
     private ModSounds() {
     }
