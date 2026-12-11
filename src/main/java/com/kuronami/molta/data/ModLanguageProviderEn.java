@@ -88,6 +88,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.STEAM_FURNACE.get(), "Steam Furnace");
         add(ModBlocks.STEAM_ROLLER.get(), "Steam Roller");
         add(ModBlocks.HEAVY_BLAST_DOOR.get(), "Heavy Blast Door");
+        add(ModBlocks.MACHINE_PART.get(), "Steam Machine");
+        add(ModBlocks.BLAST_DOOR_PART.get(), "Heavy Blast Door");
         add(ModBlocks.COPPER_BELLOWS.get(), "Copper Bellows");
         add(ModBlocks.GAUGE_DIAL.get(), "Gauge Dial");
 

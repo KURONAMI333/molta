@@ -87,6 +87,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.STEAM_FURNACE.get(), "蒸気炉");
         add(ModBlocks.STEAM_ROLLER.get(), "蒸気圧延機");
         add(ModBlocks.HEAVY_BLAST_DOOR.get(), "重装甲大扉");
+        add(ModBlocks.MACHINE_PART.get(), "蒸気機械");
+        add(ModBlocks.BLAST_DOOR_PART.get(), "重装甲大扉");
         add(ModBlocks.COPPER_BELLOWS.get(), "銅ふいご");
         add(ModBlocks.GAUGE_DIAL.get(), "計器ダイヤル");
 
@@ -108,7 +110,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.auto", "自動");
         add("tooltip.molta.manual", "手動");
 
-        add("advancements.molta.root.title", "モルタ");
+        add("advancements.molta.root.title", "Molta");
         add("advancements.molta.root.description", "黒鉄と蒸気");
         add("advancements.molta.cast_iron.title", "黒鉄インゴット");
         add("advancements.molta.cast_iron.description", "鉄と石炭");

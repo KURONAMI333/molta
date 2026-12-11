@@ -90,14 +90,30 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modBlockTex("water_intake_side"), modBlockTex("water_intake_top"));
         simpleBlock(ModBlocks.WATER_INTAKE.get(), intakeModel);
 
-        var valveModel = models().cubeAll("copper_valve", modBlockTex("copper_valve"));
+        var valveModel = models().getBuilder("copper_valve")
+                .renderType("cutout")
+                .texture("particle", modBlockTex("cast_iron_fluid_pipe"))
+                .texture("pipe", modBlockTex("cast_iron_fluid_pipe"))
+                .texture("wheel", modBlockTex("copper_valve"))
+                .element().from(5, 5, 0).to(11, 11, 16)
+                .allFaces((dir, fb) -> fb.texture("#pipe")).end()
+                .element().from(4, 11, 4).to(12, 13, 12)
+                .allFaces((dir, fb) -> fb.texture("#wheel")).end();
         getVariantBuilder(ModBlocks.COPPER_VALVE.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(valveModel)
                         .rotationY((int) state.getValue(CopperValveBlock.FACING).toYRot())
                         .build());
 
-        var gaugeModel = models().cubeAll("pressure_gauge", modBlockTex("pressure_gauge"));
+        var gaugeModel = models().getBuilder("pressure_gauge")
+                .renderType("cutout")
+                .texture("particle", modBlockTex("cast_iron_fluid_pipe"))
+                .texture("pipe", modBlockTex("cast_iron_fluid_pipe"))
+                .texture("dial", modBlockTex("pressure_gauge"))
+                .element().from(5, 0, 5).to(11, 5, 11)
+                .allFaces((dir, fb) -> fb.texture("#pipe")).end()
+                .element().from(4, 5, 6).to(12, 13, 10)
+                .allFaces((dir, fb) -> fb.texture("#dial")).end();
         getVariantBuilder(ModBlocks.PRESSURE_GAUGE.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(gaugeModel)

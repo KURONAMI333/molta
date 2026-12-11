@@ -138,10 +138,10 @@ public final class ModBlocks {
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<CopperValveBlock> COPPER_VALVE = BLOCKS.registerBlock(
-            "copper_valve", CopperValveBlock::new, metalProps(Blocks.IRON_BLOCK));
+            "copper_valve", CopperValveBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<PressureGaugeBlock> PRESSURE_GAUGE = BLOCKS.registerBlock(
-            "pressure_gauge", PressureGaugeBlock::new, metalProps(Blocks.IRON_BLOCK));
+            "pressure_gauge", PressureGaugeBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<CastIronTankBlock> CAST_IRON_TANK = BLOCKS.registerBlock(
             "cast_iron_tank", CastIronTankBlock::new,
