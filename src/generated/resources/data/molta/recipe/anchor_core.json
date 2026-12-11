@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:blacksteel_casing"
+    },
+    "G": {
+      "item": "molta:tempered_blacksteel_gear"
+    },
+    "P": {
+      "item": "molta:core_alloy_plate"
+    }
+  },
+  "pattern": [
+    "###",
+    "#G#",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:anchor_core"
+  }
+}

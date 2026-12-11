@@ -176,7 +176,9 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         MeltingRecipe recipe = found.get().value();
         currentRecipe = recipe;
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
-        if (!canHoldOutput(recipe.getOutput())) {
+        int batch = availableBatches(0, 1);
+        FluidStack batchOutput = scaledFluid(recipe.getOutput(), batch);
+        if (batch <= 0 || !canHoldOutput(batchOutput)) {
             setActive(false);
             return;
         }
@@ -187,13 +189,13 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            int filled = outputTank.fill(recipe.getOutput(), IFluidHandler.FluidAction.EXECUTE);
-            if (filled < recipe.getOutput().getAmount()) {
+            int filled = outputTank.fill(batchOutput, IFluidHandler.FluidAction.EXECUTE);
+            if (filled < batchOutput.getAmount()) {
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            consumeFromSlot(0, 1);
+            consumeFromSlot(0, batch);
             level.playSound(null, worldPosition, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             progress = 0;
             setChanged();

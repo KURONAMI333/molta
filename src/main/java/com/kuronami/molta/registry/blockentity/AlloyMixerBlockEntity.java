@@ -196,7 +196,15 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         currentRecipe = recipe;
         currentDrains = drains;
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
-        if (!canHoldOutput(recipe.getOutput())) {
+        int batch = batchSize();
+        if (currentDrains[0] > 0) {
+            batch = Math.min(batch, inputA.getFluidAmount() / currentDrains[0]);
+        }
+        if (currentDrains[1] > 0) {
+            batch = Math.min(batch, inputB.getFluidAmount() / currentDrains[1]);
+        }
+        FluidStack batchOutput = scaledFluid(recipe.getOutput(), batch);
+        if (batch <= 0 || !canHoldOutput(batchOutput)) {
             setActive(false);
             return;
         }
@@ -207,14 +215,14 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            int filled = outputTank.fill(recipe.getOutput(), IFluidHandler.FluidAction.EXECUTE);
-            if (filled < recipe.getOutput().getAmount()) {
+            int filled = outputTank.fill(batchOutput, IFluidHandler.FluidAction.EXECUTE);
+            if (filled < batchOutput.getAmount()) {
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            drainTank(inputA, currentDrains[0]);
-            drainTank(inputB, currentDrains[1]);
+            drainTank(inputA, currentDrains[0] * batch);
+            drainTank(inputB, currentDrains[1] * batch);
             progress = 0;
             setChanged();
         }

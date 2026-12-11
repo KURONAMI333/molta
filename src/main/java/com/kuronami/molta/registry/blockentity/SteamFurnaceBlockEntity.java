@@ -138,7 +138,9 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         if (steamFound.isPresent()) {
             SteamSmeltingRecipe recipe = steamFound.get().value();
             effectiveTicks = effectiveTicksFor(recipe.getTicks());
-            if (!canFitInOutputs(recipe.getResult())) {
+            int batch = Math.min(availableBatches(0, recipe.getPrimaryCount()),
+                    availableBatches(1, recipe.getSecondaryCount()));
+            if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
                 setActive(false);
                 return;
             }
@@ -149,14 +151,14 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
             progress++;
             setActive(true);
             if (progress >= effectiveTicks) {
-                ItemStack remainder = insertIntoOutputs(recipe.getResult());
+                ItemStack remainder = insertIntoOutputs(scaled(recipe.getResult(), batch));
                 if (!remainder.isEmpty()) {
                     progress = effectiveTicks;
                     setActive(false);
                     return;
                 }
-                consumeFromSlot(0, recipe.getPrimaryCount());
-                consumeFromSlot(1, recipe.getSecondaryCount());
+                consumeFromSlot(0, recipe.getPrimaryCount() * batch);
+                consumeFromSlot(1, recipe.getSecondaryCount() * batch);
                 progress = 0;
             }
             return;
@@ -174,7 +176,8 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         SmeltingRecipe vanilla = vanillaFound.get().value();
         effectiveTicks = effectiveTicksFor(VANILLA_FALLBACK_TICKS);
         ItemStack result = vanilla.assemble(new SingleRecipeInput(primary.copy()), level.registryAccess());
-        if (!canFitInOutputs(result)) {
+        int batch = availableBatches(0, 1);
+        if (batch <= 0 || !canFitInOutputs(scaled(result, batch))) {
             setActive(false);
             return;
         }
@@ -185,13 +188,13 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            ItemStack remainder = insertIntoOutputs(result);
+            ItemStack remainder = insertIntoOutputs(scaled(result, batch));
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            consumeFromSlot(0, 1);
+            consumeFromSlot(0, batch);
             progress = 0;
         }
     }

@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/distillation_alembic",
+  "criteria": {
+    "has_tempered_blacksteel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:tempered_blacksteel_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.tempered_blacksteel.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:tempered_blacksteel_ingot"
+    },
+    "title": {
+      "translate": "advancements.molta.tempered_blacksteel.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_tempered_blacksteel"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

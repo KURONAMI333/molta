@@ -159,11 +159,12 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
             waterConsumed = 0;
         }
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
-        if (!canFitInOutputs(recipe.getPrimaryOutput())) {
+        int batch = availableBatches(0, 1);
+        if (batch <= 0 || !canFitInOutputs(scaled(recipe.getPrimaryOutput(), batch))) {
             setActive(false);
             return;
         }
-        int waterTarget = (int) ((long) recipe.getWaterMb() * (progress + 1) / Math.max(1, recipe.getTicks()));
+        int waterTarget = (int) ((long) recipe.getWaterMb() * batch * (progress + 1) / Math.max(1, recipe.getTicks()));
         int waterDelta = Math.max(0, waterTarget - waterConsumed);
         if (waterTank.getFluidAmount() < waterDelta) {
             setActive(false);
@@ -181,18 +182,20 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            ItemStack remainder = insertIntoOutputs(recipe.getPrimaryOutput());
+            ItemStack remainder = insertIntoOutputs(scaled(recipe.getPrimaryOutput(), batch));
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            consumeFromSlot(0, 1);
+            consumeFromSlot(0, batch);
             float sieveBonus = hasByproductSieve() ? 0.20F : 0.0F;
-            rollBonus(recipe.getBonusPrimaryNugget(),
-                    Math.min(1.0F, recipe.getBonusPrimaryChance() + sieveBonus));
-            rollBonus(recipe.getBonusByproductNugget(),
-                    Math.min(1.0F, recipe.getBonusByproductChance() + sieveBonus));
+            for (int i = 0; i < batch; i++) {
+                rollBonus(recipe.getBonusPrimaryNugget(),
+                        Math.min(1.0F, recipe.getBonusPrimaryChance() + sieveBonus));
+                rollBonus(recipe.getBonusByproductNugget(),
+                        Math.min(1.0F, recipe.getBonusByproductChance() + sieveBonus));
+            }
             progress = 0;
             waterConsumed = 0;
         }

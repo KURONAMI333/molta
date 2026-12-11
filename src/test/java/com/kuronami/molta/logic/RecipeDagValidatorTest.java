@@ -33,7 +33,10 @@ class RecipeDagValidatorTest {
             "minecraft:water", "minecraft:ice", "minecraft:blue_ice", "minecraft:lapis_lazuli",
             "minecraft:blaze_powder", "minecraft:magma_cream", "minecraft:slime_ball",
             "minecraft:bone_meal", "minecraft:wheat", "minecraft:sweet_berries", "minecraft:wheat_seeds",
-            "minecraft:glistering_melon_slice", "minecraft:red_mushroom", "minecraft:golden_carrot");
+            "minecraft:glistering_melon_slice", "minecraft:red_mushroom", "minecraft:golden_carrot",
+            // Core alloy ingot has no crafting recipe; it is produced only by
+            // the magma core forge, so downstream progression starts from it.
+            "molta:core_alloy_ingot");
 
     private List<RecipeDagValidator.Recipe> loadRecipes() throws IOException {
         List<RecipeDagValidator.Recipe> recipes = new java.util.ArrayList<>();
@@ -92,7 +95,10 @@ class RecipeDagValidatorTest {
                 "molta:blacksteel_casing",
                 "molta:high_pressure_boiler_controller", "molta:high_pressure_boiler_vent",
                 "molta:distillation_alembic", "molta:quenching_bath",
-                "molta:catalyst_oil", "molta:blaze_fuel");
+                "molta:catalyst_oil", "molta:blaze_fuel",
+                "molta:core_alloy_plate", "molta:parallel_chamber", "molta:buggy_supercharger",
+                "molta:forged_glass", "molta:precision_regulator",
+                "molta:anchor_core", "molta:subterranean_relay", "molta:great_forge_press");
         for (String target : targets) {
             assertTrue(reached.contains(target), "unreachable from base resources: " + target);
         }

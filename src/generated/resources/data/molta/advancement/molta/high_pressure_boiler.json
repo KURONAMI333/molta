@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/bronze_alloy",
+  "criteria": {
+    "has_high_pressure_boiler": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:high_pressure_boiler_controller"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.high_pressure_boiler.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:high_pressure_boiler_controller"
+    },
+    "title": {
+      "translate": "advancements.molta.high_pressure_boiler.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_high_pressure_boiler"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

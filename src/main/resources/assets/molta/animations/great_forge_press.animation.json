@@ -1,0 +1,137 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.great_forge_press.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "frame": {
+          "scale": {
+            "0.0": [
+              1,
+              0.1,
+              1
+            ],
+            "0.5": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "platen": {
+          "position": {
+            "0.0": [
+              0,
+              6,
+              0
+            ],
+            "0.55": [
+              0,
+              6,
+              0
+            ],
+            "0.85": [
+              0,
+              -4.5,
+              0
+            ],
+            "1.15": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.great_forge_press.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.great_forge_press.work": {
+      "loop": true,
+      "animation_length": 1.1,
+      "bones": {
+        "platen": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              2,
+              0
+            ],
+            "0.68": [
+              0,
+              -5,
+              0
+            ],
+            "0.85": [
+              0,
+              -5,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.great_forge_press.overclock": {
+      "loop": true,
+      "animation_length": 1.1,
+      "bones": {
+        "platen": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              2,
+              0
+            ],
+            "0.68": [
+              0,
+              -5,
+              0
+            ],
+            "0.85": [
+              0,
+              -5,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

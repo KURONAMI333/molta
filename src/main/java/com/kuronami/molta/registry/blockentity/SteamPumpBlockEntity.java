@@ -81,7 +81,12 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
 
     @Override
     protected boolean isInventoryItemValid(int slot, ItemStack stack) {
-        return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
+        return stack.is(ModItems.MACHINE_UPGRADE_MODULES) && !isParallelChamber(stack);
+    }
+
+    @Override
+    public boolean allowsParallelChamber() {
+        return false;
     }
 
     @Override

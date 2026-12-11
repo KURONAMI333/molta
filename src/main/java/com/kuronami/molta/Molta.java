@@ -13,6 +13,7 @@ import com.kuronami.molta.data.ModLootTableProvider;
 import com.kuronami.molta.data.ModRecipeProvider;
 import com.kuronami.molta.data.MoltaBootstrap;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModCreativeTabs;
 import com.kuronami.molta.registry.ModArmorMaterials;
@@ -60,6 +61,7 @@ public final class Molta {
         ModRecipeSerializers.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         modEventBus.addListener(this::gatherData);
+        modEventBus.addListener(AnchorCoreBlockEntity::registerTicketController);
         NeoForge.EVENT_BUS.addListener(Molta::onFurnaceFuel);
         LOGGER.info("Molta initialized");
     }

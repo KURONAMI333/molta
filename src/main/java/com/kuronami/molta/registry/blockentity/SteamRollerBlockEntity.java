@@ -142,7 +142,8 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
         currentRecipe = holder;
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
 
-        if (!canFitInOutputs(recipe.getResult())) {
+        int batch = availableBatches(0, recipe.getInputCount());
+        if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
             setActive(false);
             return;
         }
@@ -154,13 +155,13 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            ItemStack remainder = insertIntoOutputs(recipe.getResult());
+            ItemStack remainder = insertIntoOutputs(scaled(recipe.getResult(), batch));
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            consumeFromSlot(0, recipe.getInputCount());
+            consumeFromSlot(0, recipe.getInputCount() * batch);
             progress = 0;
         }
     }

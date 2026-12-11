@@ -52,6 +52,19 @@ public class ModAdvancementProvider extends AdvancementProvider {
         AdvancementHolder buggy = save(saver, backtank, ModItems.STEAM_BUGGY.get(),
                 "steam_buggy", null, true, true);
         save(saver, buggy, ModBlocks.STEAM_LIFT_CONTROLLER.get(), "steam_lift", null, true, true);
+        AdvancementHolder highPressure = save(saver, bronzeAlloy, ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(),
+                "high_pressure_boiler", null, true, true);
+        AdvancementHolder alembic = save(saver, highPressure, ModBlocks.DISTILLATION_ALEMBIC.get(),
+                "distillation_alembic", null, true, true);
+        AdvancementHolder tempered = save(saver, alembic, ModItems.TEMPERED_BLACKSTEEL_INGOT.get(),
+                "tempered_blacksteel", null, true, true);
+        AdvancementHolder nozzle = save(saver, tempered, ModItems.COPPER_PIPE_NOZZLE.get(),
+                "copper_pipe_nozzle", null, true, true);
+        AdvancementHolder magmaCore = save(saver, nozzle, ModBlocks.MAGMA_CORE_CONTROLLER.get(),
+                "magma_core", null, true, true);
+        AdvancementHolder coreAlloy = save(saver, magmaCore, ModItems.CORE_ALLOY_INGOT.get(),
+                "core_alloy", null, true, true);
+        save(saver, coreAlloy, ModBlocks.GREAT_FORGE_PRESS.get(), "great_forge_press", null, true, true);
     }
 
     private static AdvancementHolder save(Consumer<AdvancementHolder> saver,

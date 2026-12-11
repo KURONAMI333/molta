@@ -1,0 +1,220 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluids;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
+import net.neoforged.neoforge.common.world.chunk.TicketController;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Anchor core: while fed superheated steam it force-loads the 3x3 chunk area
+ * around itself through the dedicated {@code molta:anchor_core} ticket
+ * controller. When the steam runs out it keeps its tickets for 200 ticks
+ * (hysteresis) before releasing them.
+ */
+public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine, GeoBlockEntity {
+    public static final int STEAM_CAPACITY_MB = 8000;
+    public static final int STEAM_PER_TICK = 60;
+    public static final int GRACE_TICKS = 200;
+
+    public static final TicketController TICKET_CONTROLLER = new TicketController(
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "anchor_core"),
+            (level, helper) -> helper.getBlockTickets().forEach((pos, chunks) -> {
+                if (!(level.getBlockEntity(pos) instanceof AnchorCoreBlockEntity)) {
+                    helper.removeAllTickets(pos);
+                }
+            }));
+
+    public static void registerTicketController(RegisterTicketControllersEvent event) {
+        event.register(TICKET_CONTROLLER);
+    }
+
+    private final MachineAnimation<AnchorCoreBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isForcingChunks, () -> 0);
+
+    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+            stack -> !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get());
+    private final IFluidHandler externalFluidHandler = new FillOnlySteamHandler();
+
+    private boolean forcingChunks;
+    private int graceTicks;
+    private final Set<Long> forcedChunks = new HashSet<>();
+
+    public AnchorCoreBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.ANCHOR_CORE.get(), pos, state);
+    }
+
+    public FluidTank getSteamTank() {
+        return steamTank;
+    }
+
+    public int getSteamAmount() {
+        return steamTank.getFluidAmount();
+    }
+
+    public boolean isForcingChunks() {
+        return forcingChunks;
+    }
+
+    public int getGraceTicks() {
+        return graceTicks;
+    }
+
+    public int getForcedChunkCount() {
+        return forcedChunks.size();
+    }
+
+    @Override
+    public boolean isActive() {
+        return forcingChunks;
+    }
+
+    @Override
+    public float fillRatio() {
+        return Math.max(0.0F, Math.min(1.0F, steamTank.getFluidAmount() / (float) STEAM_CAPACITY_MB));
+    }
+
+    @Override
+    public IFluidHandler externalFluidHandler() {
+        return externalFluidHandler;
+    }
+
+    public void serverTick() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (steamTank.getFluidAmount() >= STEAM_PER_TICK
+                && steamTank.drain(STEAM_PER_TICK, IFluidHandler.FluidAction.EXECUTE).getAmount() >= STEAM_PER_TICK) {
+            graceTicks = GRACE_TICKS;
+            if (!forcingChunks) {
+                forcingChunks = true;
+                applyTickets(serverLevel, true);
+            }
+            setChanged();
+            return;
+        }
+        if (forcingChunks) {
+            graceTicks--;
+            if (graceTicks <= 0) {
+                forcingChunks = false;
+                graceTicks = 0;
+                applyTickets(serverLevel, false);
+            }
+            setChanged();
+        }
+    }
+
+    private void applyTickets(ServerLevel serverLevel, boolean add) {
+        int centerX = worldPosition.getX() >> 4;
+        int centerZ = worldPosition.getZ() >> 4;
+        forcedChunks.clear();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int cx = centerX + dx;
+                int cz = centerZ + dz;
+                TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, cx, cz, add, true);
+                if (add) {
+                    forcedChunks.add(((long) cx << 32) | (cz & 0xFFFF_FFFFL));
+                }
+            }
+        }
+    }
+
+    /** Releases every held ticket immediately (block removal). */
+    public void releaseAllTickets() {
+        if (level instanceof ServerLevel serverLevel && forcingChunks) {
+            applyTickets(serverLevel, false);
+        }
+        forcingChunks = false;
+        graceTicks = 0;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
+        tag.putBoolean("Forcing", forcingChunks);
+        tag.putInt("GraceTicks", graceTicks);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
+        forcingChunks = tag.getBoolean("Forcing");
+        graceTicks = tag.getInt("GraceTicks");
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<AnchorCoreBlockEntity> animation() {
+        return animation;
+    }
+
+    /** Fill-only view of the superheated steam tank for pipes. */
+    private class FillOnlySteamHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return steamTank.getFluidInTank(tank);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return steamTank.getCapacity();
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return steamTank.isFluidValid(tank, stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return steamTank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+    }
+}

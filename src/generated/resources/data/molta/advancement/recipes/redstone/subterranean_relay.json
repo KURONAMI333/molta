@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_precision_regulator": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:precision_regulator"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:subterranean_relay"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_precision_regulator"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:subterranean_relay"
+    ]
+  }
+}

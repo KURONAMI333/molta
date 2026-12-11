@@ -165,6 +165,13 @@ public final class ModMenus {
                         return new MagmaCoreMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<GreatForgePressMenu>>
+            GREAT_FORGE_PRESS = MENUS.register("great_forge_press", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new GreatForgePressMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

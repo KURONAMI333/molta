@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:blacksteel_casing"
+    },
+    "G": {
+      "item": "molta:precision_regulator"
+    },
+    "P": {
+      "item": "molta:tempered_blacksteel_plate"
+    }
+  },
+  "pattern": [
+    "###",
+    "#G#",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:subterranean_relay"
+  }
+}

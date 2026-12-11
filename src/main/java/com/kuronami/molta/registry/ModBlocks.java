@@ -414,6 +414,22 @@ public final class ModBlocks {
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
+    public static final DeferredBlock<com.kuronami.molta.registry.block.AnchorCoreBlock> ANCHOR_CORE =
+            BLOCKS.registerBlock("anchor_core",
+                    com.kuronami.molta.registry.block.AnchorCoreBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SubterraneanRelayBlock> SUBTERRANEAN_RELAY =
+            BLOCKS.registerBlock("subterranean_relay",
+                    com.kuronami.molta.registry.block.SubterraneanRelayBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.GreatForgePressBlock> GREAT_FORGE_PRESS =
+            BLOCKS.registerBlock("great_forge_press",
+                    com.kuronami.molta.registry.block.GreatForgePressBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     public static final DeferredBlock<Block> CORE_ROD = registerMetalBlock("core_rod", Blocks.IRON_BLOCK);
     public static final DeferredBlock<Block> CORE_REFLECTOR = registerMetalBlock("core_reflector", Blocks.IRON_BLOCK);
     public static final DeferredBlock<Block> CORE_HEAT_PIPE = registerMetalBlock("core_heat_pipe", Blocks.IRON_BLOCK);

@@ -4,7 +4,9 @@ import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBuggyItem;
 import com.kuronami.molta.logic.BuggyPhysicsLogic;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.NonNullList;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -238,6 +240,19 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     // -- tick / movement -----------------------------------------------------
 
     @Override
+    public boolean fireImmune() {
+        return isSupercharged();
+    }
+
+    @Override
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (isSupercharged() && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         Player driver = getDriver();
@@ -251,7 +266,9 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
         if (!level().isClientSide && getControllingPassenger() == null && !isNoGravity() && !onGround()) {
             Vec3 delta = getDeltaMovement();
-            double vy = Math.max(delta.y - 0.06D, -3.92D);
+            double vy = isSupercharged() && isInLava()
+                    ? Math.max(delta.y, 0.0D)
+                    : Math.max(delta.y - 0.06D, -3.92D);
             setDeltaMovement(delta.x, vy, delta.z);
             move(MoverType.SELF, getDeltaMovement());
             if (onGround()) {
@@ -306,6 +323,8 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         double vy = delta.y;
         if (onGround()) {
             vy = 0.0;
+        } else if (isSupercharged() && isInLava()) {
+            vy = Math.max(vy, 0.0D);
         } else {
             vy -= 0.06;
         }
@@ -347,6 +366,17 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
+
+        if (held.is(ModItems.BUGGY_SUPERCHARGER.get()) && !isSupercharged()) {
+            if (!client) {
+                setSupercharged(true);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
 
         if (player.isShiftKeyDown()) {
             if (held.getItem() instanceof SmithingHammerItem) {

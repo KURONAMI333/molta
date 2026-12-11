@@ -1,0 +1,325 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.CrushingRecipeInput;
+import com.kuronami.molta.recipe.RollingRecipe;
+import com.kuronami.molta.recipe.RollingRecipeInput;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.block.GreatForgePressBlock;
+import com.kuronami.molta.registry.menu.GreatForgePressMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Great forge press: a large superheated-steam press that runs rolling and
+ * crushing recipes over up to eight input slots at once (one unit per slot
+ * per cycle), drawing 240 mB/t of superheated steam while working.
+ */
+public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
+    public static final int BASE_STEAM_PER_TICK = 240;
+    public static final int BASE_TICKS = 40;
+    public static final int INPUT_SLOTS = 8;
+    public static final int OUTPUT_SLOT = 8;
+    public static final int MODULE_START = 9;
+
+    private static final int[] OUTPUT_SLOTS = {OUTPUT_SLOT};
+    private static final int[] MODULE_SLOTS = {9, 10, 11};
+
+    private final MachineAnimation<GreatForgePressBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+
+    private int progress;
+    private int effectiveTicks = BASE_TICKS;
+
+    public GreatForgePressBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.GREAT_FORGE_PRESS.get(), pos, state, 12);
+    }
+
+    @Override
+    protected boolean isSteamTankFluid(FluidStack stack) {
+        return !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
+    }
+
+    @Override
+    protected boolean isInventoryItemValid(int slot, ItemStack stack) {
+        if (slot >= MODULE_START) {
+            return stack.is(ModItems.MACHINE_UPGRADE_MODULES) && !isParallelChamber(stack);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean allowsParallelChamber() {
+        return false;
+    }
+
+    @Override
+    protected boolean isInputSlot(int slot) {
+        return slot < INPUT_SLOTS;
+    }
+
+    @Override
+    protected boolean isOutputSlot(int slot) {
+        return slot == OUTPUT_SLOT;
+    }
+
+    @Override
+    protected int[] outputSlots() {
+        return OUTPUT_SLOTS;
+    }
+
+    @Override
+    protected int[] moduleSlots() {
+        return MODULE_SLOTS;
+    }
+
+    @Override
+    public int baseSteamPerTick() {
+        return BASE_STEAM_PER_TICK;
+    }
+
+    @Override
+    protected MachineFootprint footprint() {
+        return GreatForgePressBlock.FOOTPRINT;
+    }
+
+    @Override
+    protected Direction machineFacing() {
+        return getBlockState().getValue(GreatForgePressBlock.FACING);
+    }
+
+    public int getProgress() {
+        return progress;
+    }
+
+    public int getEffectiveTicks() {
+        return effectiveTicks;
+    }
+
+    @Override
+    protected int progressValue() {
+        return progress;
+    }
+
+    @Override
+    protected int effectiveTicksValue() {
+        return effectiveTicks;
+    }
+
+    /** Input slots holding at least {@code perSlot} of the anchor stack's item. */
+    private List<Integer> participatingSlots(ItemStack anchor, int perSlot) {
+        List<Integer> slots = new ArrayList<>();
+        for (int slot = 0; slot < INPUT_SLOTS; slot++) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (stack.getCount() >= perSlot && ItemStack.isSameItemSameComponents(stack, anchor)) {
+                slots.add(slot);
+            }
+        }
+        return slots;
+    }
+
+    @Override
+    protected void processTick() {
+        if (level == null) {
+            setActive(false);
+            return;
+        }
+        ItemStack anchor = ItemStack.EMPTY;
+        for (int slot = 0; slot < INPUT_SLOTS; slot++) {
+            if (!inventory.getStackInSlot(slot).isEmpty()) {
+                anchor = inventory.getStackInSlot(slot);
+                break;
+            }
+        }
+        if (anchor.isEmpty()) {
+            progress = 0;
+            effectiveTicks = BASE_TICKS;
+            setActive(false);
+            return;
+        }
+        Optional<RecipeHolder<RollingRecipe>> rolling = level.getRecipeManager()
+                .getRecipeFor(ModRecipeTypes.ROLLING.get(), new RollingRecipeInput(anchor), level);
+        if (rolling.isPresent()) {
+            processRolling(rolling.get().value());
+            return;
+        }
+        Optional<RecipeHolder<CrushingRecipe>> crushing = level.getRecipeManager()
+                .getRecipeFor(ModRecipeTypes.CRUSHING.get(), new CrushingRecipeInput(anchor), level);
+        if (crushing.isPresent()) {
+            processCrushing(crushing.get().value());
+            return;
+        }
+        progress = 0;
+        effectiveTicks = BASE_TICKS;
+        setActive(false);
+    }
+
+    private void processRolling(RollingRecipe recipe) {
+        int perSlot = Math.max(1, recipe.getInputCount());
+        List<Integer> slots = participatingSlots(inventory.getStackInSlot(firstFilledSlot()), perSlot);
+        if (slots.isEmpty()) {
+            progress = 0;
+            setActive(false);
+            return;
+        }
+        effectiveTicks = effectiveTicksFor(recipe.getTicks());
+        ItemStack batchOutput = recipe.getResult().copy();
+        batchOutput.setCount(batchOutput.getCount() * slots.size());
+        if (!canFitInOutputs(batchOutput)) {
+            setActive(false);
+            return;
+        }
+        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
+            setActive(false);
+            return;
+        }
+        progress++;
+        setActive(true);
+        if (progress >= effectiveTicks) {
+            ItemStack remainder = insertIntoOutputs(batchOutput);
+            if (!remainder.isEmpty()) {
+                progress = effectiveTicks;
+                setActive(false);
+                return;
+            }
+            for (int slot : slots) {
+                consumeFromSlot(slot, perSlot);
+            }
+            progress = 0;
+        }
+    }
+
+    private void processCrushing(CrushingRecipe recipe) {
+        List<Integer> slots = participatingSlots(inventory.getStackInSlot(firstFilledSlot()), 1);
+        if (slots.isEmpty()) {
+            progress = 0;
+            setActive(false);
+            return;
+        }
+        effectiveTicks = effectiveTicksFor(recipe.getTicks());
+        ItemStack batchOutput = recipe.getPrimaryOutput().copy();
+        batchOutput.setCount(batchOutput.getCount() * slots.size());
+        if (!canFitInOutputs(batchOutput)) {
+            setActive(false);
+            return;
+        }
+        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
+            setActive(false);
+            return;
+        }
+        progress++;
+        setActive(true);
+        if (progress >= effectiveTicks) {
+            ItemStack remainder = insertIntoOutputs(batchOutput);
+            if (!remainder.isEmpty()) {
+                progress = effectiveTicks;
+                setActive(false);
+                return;
+            }
+            for (int slot : slots) {
+                consumeFromSlot(slot, 1);
+                ItemStack secondary = recipe.getSecondaryOutput();
+                float secChance = recipe.getSecondaryChance() + (hasByproductSieve() ? 0.20F : 0.0F);
+                if (!secondary.isEmpty() && secChance > 0.0F
+                        && level.random.nextFloat() < Math.min(1.0F, secChance)) {
+                    ItemStack secRemainder = insertIntoOutputs(secondary);
+                    if (!secRemainder.isEmpty()) {
+                        ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
+                                worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, secRemainder);
+                        entity.setDefaultPickUpDelay();
+                        level.addFreshEntity(entity);
+                    }
+                }
+            }
+            progress = 0;
+        }
+    }
+
+    private int firstFilledSlot() {
+        for (int slot = 0; slot < INPUT_SLOTS; slot++) {
+            if (!inventory.getStackInSlot(slot).isEmpty()) {
+                return slot;
+            }
+        }
+        return 0;
+    }
+
+    @Override
+    public void openMenu(Player player) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        MenuProvider provider = new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return getBlockState().getBlock().getName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player) {
+                return new GreatForgePressMenu(windowId, playerInventory, GreatForgePressBlockEntity.this);
+            }
+        };
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(provider, (RegistryFriendlyByteBuf buf) -> buf.writeBlockPos(worldPosition));
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<GreatForgePressBlockEntity> animation() {
+        return animation;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.putInt("Progress", progress);
+        tag.putInt("EffectiveTicks", effectiveTicks);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        progress = tag.getInt("Progress");
+        effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+}

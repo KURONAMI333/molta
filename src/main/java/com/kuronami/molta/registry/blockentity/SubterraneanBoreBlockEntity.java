@@ -68,9 +68,14 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
     @Override
     protected boolean isInventoryItemValid(int slot, ItemStack stack) {
         if (slot >= 9) {
-            return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
+            return stack.is(ModItems.MACHINE_UPGRADE_MODULES) && !isParallelChamber(stack);
         }
         return true;
+    }
+
+    @Override
+    public boolean allowsParallelChamber() {
+        return false;
     }
 
     @Override

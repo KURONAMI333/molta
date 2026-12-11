@@ -178,6 +178,37 @@ class MachineSocketFootprintTest {
         assertEquals(expected, socketCells("subterranean_bore"));
     }
 
+    @Test
+    void anchorCoreSocketCellsMatchFootprint() throws IOException {
+        Set<String> expected = new LinkedHashSet<>();
+        for (int right = 0; right <= 1; right++) {
+            for (int up = 0; up <= 1; up++) {
+                for (int back = 0; back <= 1; back++) {
+                    expected.add(right + "," + up + "," + back);
+                }
+            }
+        }
+        assertEquals(expected, socketCells("anchor_core"));
+    }
+
+    @Test
+    void subterraneanRelaySocketCellsMatchFootprint() throws IOException {
+        assertEquals(Set.of("0,0,0", "0,1,0", "1,0,0", "1,1,0"), socketCells("subterranean_relay"));
+    }
+
+    @Test
+    void greatForgePressSocketCellsMatchFootprint() throws IOException {
+        Set<String> expected = new LinkedHashSet<>();
+        for (int right = -1; right <= 1; right++) {
+            for (int up = 0; up <= 1; up++) {
+                for (int back = -1; back <= 1; back++) {
+                    expected.add(right + "," + up + "," + back);
+                }
+            }
+        }
+        assertEquals(expected, socketCells("great_forge_press"));
+    }
+
     private static Set<String> socketCells(String machine) throws IOException {
         Path socketFile = Path.of("src/main/resources/assets/molta/machine_sockets/" + machine + ".json");
         assertTrue(Files.exists(socketFile), socketFile + " missing");

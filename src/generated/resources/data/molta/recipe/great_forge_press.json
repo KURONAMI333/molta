@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:blacksteel_casing"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    },
+    "P": {
+      "item": "molta:core_alloy_plate"
+    },
+    "R": {
+      "item": "molta:tempered_blacksteel_gear"
+    }
+  },
+  "pattern": [
+    "###",
+    "GRG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:great_forge_press"
+  }
+}

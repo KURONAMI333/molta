@@ -168,7 +168,8 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
             return;
         }
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
-        if (!canFitInOutputs(recipe.getResult())) {
+        int batch = availableBatches(0, Math.max(1, recipe.getInputCount()));
+        if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
             setActive(false);
             return;
         }
@@ -179,14 +180,14 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            ItemStack remainder = insertIntoOutputs(recipe.getResult());
+            ItemStack remainder = insertIntoOutputs(scaled(recipe.getResult(), batch));
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            consumeFromSlot(0, recipe.getInputCount());
-            drainTank(quenchFluidTank, recipe.getQuenchFluid().getAmount());
+            consumeFromSlot(0, recipe.getInputCount() * batch);
+            drainTank(quenchFluidTank, recipe.getQuenchFluid().getAmount() * batch);
             progress = 0;
             setChanged();
         }

@@ -48,7 +48,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.MACHINE_PART.get());
         pickaxe.add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get());
         pickaxe.add(ModBlocks.STEAM_ROLLER.get(), ModBlocks.HEAVY_BLAST_DOOR.get(),
-                ModBlocks.BLAST_DOOR_PART.get());
+                ModBlocks.BLAST_DOOR_PART.get(), ModBlocks.ANCHOR_CORE.get(), ModBlocks.SUBTERRANEAN_RELAY.get(),
+                ModBlocks.GREAT_FORGE_PRESS.get());
         pickaxe.add(ModBlocks.BRONZE_BLOCK.get(), ModBlocks.BRONZE_CASING.get(),
                 ModBlocks.CINDER_GOLD_BLOCK.get());
         pickaxe.add(ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
@@ -115,7 +116,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.MACHINE_PART.get());
         needsIron.add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get());
         needsIron.add(ModBlocks.STEAM_ROLLER.get(), ModBlocks.HEAVY_BLAST_DOOR.get(),
-                ModBlocks.BLAST_DOOR_PART.get());
+                ModBlocks.BLAST_DOOR_PART.get(), ModBlocks.ANCHOR_CORE.get(), ModBlocks.SUBTERRANEAN_RELAY.get(),
+                ModBlocks.GREAT_FORGE_PRESS.get());
         needsIron.add(ModBlocks.BRONZE_BLOCK.get(), ModBlocks.BRONZE_CASING.get(),
                 ModBlocks.CINDER_GOLD_BLOCK.get());
         needsIron.add(ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
@@ -170,7 +172,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
                         ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.MAGMA_CORE_CONTROLLER.get(),
                         ModBlocks.MAGMA_CORE_STEAM_PORT.get(), ModBlocks.MAGMA_CORE_FLUID_PORT.get(),
-                        ModBlocks.MAGMA_CORE_FORGE_PORT.get());
+                        ModBlocks.MAGMA_CORE_FORGE_PORT.get(), ModBlocks.GREAT_FORGE_PRESS.get());
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "magma_core_shell")))
                 .add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),

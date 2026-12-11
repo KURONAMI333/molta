@@ -365,6 +365,28 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.CINDER_GOLD_GEAR.get()), has(ModItems.CINDER_GOLD_GEAR.get()))
                 .save(output);
 
+        // Parallel chamber module: core alloy frame around a cinder gold heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.PARALLEL_CHAMBER.get())
+                .define('P', ModItems.CORE_ALLOY_PLATE.get())
+                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('G', ModItems.CINDER_GOLD_GEAR.get())
+                .pattern("TPT")
+                .pattern("PGP")
+                .pattern("TPT")
+                .unlockedBy(getHasName(ModItems.CORE_ALLOY_PLATE.get()), has(ModItems.CORE_ALLOY_PLATE.get()))
+                .save(output);
+
+        // Buggy supercharger: bronze housing around a core alloy heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BUGGY_SUPERCHARGER.get())
+                .define('C', ModBlocks.BRONZE_CASING.get())
+                .define('I', ModItems.CORE_ALLOY_INGOT.get())
+                .define('G', ModItems.CINDER_GOLD_GEAR.get())
+                .pattern("CCC")
+                .pattern("CIC")
+                .pattern(" G ")
+                .unlockedBy(getHasName(ModItems.CORE_ALLOY_INGOT.get()), has(ModItems.CORE_ALLOY_INGOT.get()))
+                .save(output);
+
         // Magma boiler: bronze casing with a lead-plated firebox.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MAGMA_BOILER.get())
                 .define('B', ModBlocks.BRONZE_CASING.get())
@@ -607,6 +629,40 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("GRG")
                 .pattern("PPP")
                 .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .save(output);
+
+        // Anchor core: blacksteel casing body anchored by a tempered gear heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.ANCHOR_CORE.get())
+                .define('#', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('G', ModItems.TEMPERED_BLACKSTEEL_GEAR.get())
+                .define('P', ModItems.CORE_ALLOY_PLATE.get())
+                .pattern("###")
+                .pattern("#G#")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.CORE_ALLOY_PLATE.get()), has(ModItems.CORE_ALLOY_PLATE.get()))
+                .save(output);
+
+        // Subterranean relay: blacksteel casing body regulated around a precision heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SUBTERRANEAN_RELAY.get())
+                .define('#', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('G', ModItems.PRECISION_REGULATOR.get())
+                .define('P', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .pattern("###")
+                .pattern("#G#")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.PRECISION_REGULATOR.get()), has(ModItems.PRECISION_REGULATOR.get()))
+                .save(output);
+
+        // Great forge press: blacksteel casing body, forged-glass sides and a tempered gear heart.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.GREAT_FORGE_PRESS.get())
+                .define('#', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('R', ModItems.TEMPERED_BLACKSTEEL_GEAR.get())
+                .define('P', ModItems.CORE_ALLOY_PLATE.get())
+                .pattern("###")
+                .pattern("GRG")
+                .pattern("PPP")
+                .unlockedBy(getHasName(ModItems.CORE_ALLOY_PLATE.get()), has(ModItems.CORE_ALLOY_PLATE.get()))
                 .save(output);
 
         // Heavy blast door: lead plates over cast-iron casing, gear at the heart.

@@ -32,6 +32,9 @@ import com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity;
 import com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity;
 import com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
+import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
+import com.kuronami.molta.registry.blockentity.SubterraneanRelayBlockEntity;
+import com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
 import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
@@ -198,6 +201,21 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
             tag.putInt("bellows", processing.getBellowsCount());
             tag.putInt("progress_pct", 0);
+        } else if (blockEntity instanceof AnchorCoreBlockEntity anchor) {
+            tag.putString("kind", "anchor");
+            tag.putInt("steam", anchor.getSteamAmount());
+            tag.putInt("steam_capacity", AnchorCoreBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("chunks", anchor.getForcedChunkCount());
+            tag.putInt("forcing", anchor.isForcingChunks() ? 1 : 0);
+        } else if (blockEntity instanceof SubterraneanRelayBlockEntity relay) {
+            tag.putString("kind", "relay");
+            tag.putInt("steam", relay.getSteamAmount());
+            tag.putInt("steam_capacity", SubterraneanRelayBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("linked", relay.isLinked() ? 1 : 0);
+            tag.putInt("fluid", relay.getFluidBuffer().getFluidAmount());
+            tag.putInt("fluid_capacity", SubterraneanRelayBlockEntity.BUFFER_CAPACITY_MB);
+        } else if (blockEntity instanceof GreatForgePressBlockEntity press) {
+            putProcessing(tag, "forge_press", press);
         } else if (blockEntity instanceof CastIronTankBlockEntity tank) {
             tag.putString("kind", "tank");
             tag.putInt("width", tank.getWidth());
@@ -300,6 +318,9 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (processing instanceof SubterraneanBoreBlockEntity bore) {
             progress = bore.getProgress();
             effectiveTicks = bore.getEffectiveTicks();
+        } else if (processing instanceof GreatForgePressBlockEntity press) {
+            progress = press.getProgress();
+            effectiveTicks = press.getEffectiveTicks();
         }
         tag.putInt("progress_pct", effectiveTicks > 0
                 ? Math.round(100.0F * progress / effectiveTicks) : 0);

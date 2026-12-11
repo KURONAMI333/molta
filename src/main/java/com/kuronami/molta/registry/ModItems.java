@@ -80,6 +80,15 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> STEAM_ROLLER = ITEMS.registerItem("steam_roller",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_ROLLER.get(), "steam_roller", props),
             new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> ANCHOR_CORE = ITEMS.registerItem("anchor_core",
+            props -> new GeoMachineBlockItem(ModBlocks.ANCHOR_CORE.get(), "anchor_core", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> SUBTERRANEAN_RELAY = ITEMS.registerItem("subterranean_relay",
+            props -> new GeoMachineBlockItem(ModBlocks.SUBTERRANEAN_RELAY.get(), "subterranean_relay", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> GREAT_FORGE_PRESS = ITEMS.registerItem("great_forge_press",
+            props -> new GeoMachineBlockItem(ModBlocks.GREAT_FORGE_PRESS.get(), "great_forge_press", props),
+            new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> STEAM_ASSEMBLER = ITEMS.registerItem("steam_assembler",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_ASSEMBLER.get(), "steam_assembler", props),
             new Item.Properties());
@@ -129,6 +138,10 @@ public final class ModItems {
     public static final DeferredItem<Item> OVERPRESSURE_CORE = ITEMS.registerItem("overpressure_core",
             Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> AUTO_EJECT_GEAR = ITEMS.registerItem("auto_eject_gear",
+            Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> PARALLEL_CHAMBER = ITEMS.registerItem("parallel_chamber",
+            Item::new, new Item.Properties().stacksTo(3));
+    public static final DeferredItem<Item> BUGGY_SUPERCHARGER = ITEMS.registerItem("buggy_supercharger",
             Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<GeoMachineBlockItem> COPPER_BELLOWS = ITEMS.registerItem("copper_bellows",
             props -> new GeoMachineBlockItem(ModBlocks.COPPER_BELLOWS.get(), "copper_bellows", props),

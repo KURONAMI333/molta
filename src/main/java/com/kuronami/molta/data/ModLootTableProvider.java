@@ -96,6 +96,9 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.STEAM_CRUSHER.get());
         dropSelf(ModBlocks.STEAM_FURNACE.get());
         dropSelf(ModBlocks.STEAM_ROLLER.get());
+        dropSelf(ModBlocks.ANCHOR_CORE.get());
+        dropSelf(ModBlocks.SUBTERRANEAN_RELAY.get());
+        dropSelf(ModBlocks.GREAT_FORGE_PRESS.get());
         dropSelf(ModBlocks.HEAVY_BLAST_DOOR.get());
         dropSelf(ModBlocks.COPPER_BELLOWS.get());
         dropSelf(ModBlocks.GAUGE_DIAL.get());

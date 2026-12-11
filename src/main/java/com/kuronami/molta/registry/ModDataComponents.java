@@ -34,6 +34,12 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("goggles_night_vision",
                     builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Subterranean relay link memorised on the smithing hammer ("dimension@x,y,z"). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> RELAY_STORED =
+            DATA_COMPONENTS.registerComponentType("relay_stored",
+                    builder -> builder.persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     private ModDataComponents() {
     }
 

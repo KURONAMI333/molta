@@ -149,7 +149,14 @@ public class SteamAssemblerBlockEntity extends AbstractSteamProcessingBlockEntit
         currentRecipe = holder;
         effectiveTicks = effectiveTicksFor(BASE_TICKS);
         ItemStack result = holder.value().assemble(input, level.registryAccess());
-        if (result.isEmpty() || !canFitInOutputs(result)) {
+        int batch = batchSize();
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = inventory.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                batch = Math.min(batch, stack.getCount());
+            }
+        }
+        if (result.isEmpty() || batch <= 0 || !canFitInOutputs(scaled(result, batch))) {
             setActive(false);
             return;
         }
@@ -160,7 +167,7 @@ public class SteamAssemblerBlockEntity extends AbstractSteamProcessingBlockEntit
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            ItemStack remainder = insertIntoOutputs(result);
+            ItemStack remainder = insertIntoOutputs(scaled(result, batch));
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
                 setActive(false);
@@ -173,9 +180,9 @@ public class SteamAssemblerBlockEntity extends AbstractSteamProcessingBlockEntit
                 }
                 ItemStack single = slotStack.copyWithCount(1);
                 ItemStack craftingRemainder = single.getItem().getCraftingRemainingItem(single);
-                consumeFromSlot(i, 1);
+                consumeFromSlot(i, batch);
                 if (!craftingRemainder.isEmpty()) {
-                    ItemStack left = insertIntoOutputs(craftingRemainder);
+                    ItemStack left = insertIntoOutputs(scaled(craftingRemainder, batch));
                     if (!left.isEmpty()) {
                         ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
                                 worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, left);

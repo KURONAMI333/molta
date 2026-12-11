@@ -179,7 +179,8 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         currentRecipe = found;
         currentResult = foundResult;
         effectiveTicks = effectiveTicksFor(found.getTicks());
-        if (!canFitInOutputs(foundResult)) {
+        int batch = Math.min(batchSize(), molten.getAmount() / Math.max(1, found.getAmount()));
+        if (batch <= 0 || !canFitInOutputs(scaled(foundResult, batch))) {
             setActive(false);
             return;
         }
@@ -190,13 +191,13 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            ItemStack remainder = insertIntoOutputs(foundResult);
+            ItemStack remainder = insertIntoOutputs(scaled(foundResult, batch));
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            moltenTank.drain(new FluidStack(molten.getFluid(), found.getAmount()), IFluidHandler.FluidAction.EXECUTE);
+            moltenTank.drain(new FluidStack(molten.getFluid(), found.getAmount() * batch), IFluidHandler.FluidAction.EXECUTE);
             level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             progress = 0;
             setChanged();

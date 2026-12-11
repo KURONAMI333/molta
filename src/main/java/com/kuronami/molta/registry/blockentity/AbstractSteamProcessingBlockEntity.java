@@ -125,6 +125,44 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         return UpgradeModifierCalc.clampParallel(count);
     }
 
+    /** Items processed per cycle: 1 plus the fitted parallel chamber count. */
+    public int batchSize() {
+        return UpgradeModifierCalc.batchSize(parallelCount());
+    }
+
+    /** A copy of {@code stack} scaled to {@code batch} repetitions (count multiplied). */
+    protected static ItemStack scaled(ItemStack stack, int batch) {
+        ItemStack copy = stack.copy();
+        if (!copy.isEmpty() && batch > 1) {
+            copy.setCount(copy.getCount() * batch);
+        }
+        return copy;
+    }
+
+    /** A copy of {@code stack} scaled to {@code batch} repetitions (amount multiplied). */
+    protected static FluidStack scaledFluid(FluidStack stack, int batch) {
+        FluidStack copy = stack.copy();
+        if (!copy.isEmpty() && batch > 1) {
+            copy.setAmount(copy.getAmount() * batch);
+        }
+        return copy;
+    }
+
+    /** True for the parallel chamber module item (matched by registry path). */
+    protected static boolean isParallelChamber(ItemStack stack) {
+        var key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return key != null && "parallel_chamber".equals(key.getPath());
+    }
+
+    /** Whole repetitions the given slot can supply at {@code perBatch} units each, capped by the batch size. */
+    protected int availableBatches(int slot, int perBatch) {
+        int requested = batchSize();
+        if (perBatch <= 0) {
+            return requested;
+        }
+        return Math.min(requested, inventory.getStackInSlot(slot).getCount() / perBatch);
+    }
+
     /** True when a precision regulator module is fitted in a module slot. */
     public boolean hasPrecisionRegulator() {
         for (int slot : moduleSlots()) {

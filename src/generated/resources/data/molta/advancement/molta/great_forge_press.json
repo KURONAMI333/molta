@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/core_alloy",
+  "criteria": {
+    "has_great_forge_press": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:great_forge_press"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.great_forge_press.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:great_forge_press"
+    },
+    "title": {
+      "translate": "advancements.molta.great_forge_press.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_great_forge_press"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -194,7 +194,16 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
             return;
         }
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
-        if (!canHoldOutput(recipe.getOutputFluid())) {
+        int batch = availableBatches(0, Math.max(1, recipe.getInputACount()));
+        if (recipe.getInputBCount() > 0) {
+            batch = Math.min(batch, availableBatches(1, recipe.getInputBCount()));
+        }
+        int fluidPer = recipe.getInputFluid().getAmount();
+        if (fluidPer > 0) {
+            batch = Math.min(batch, inputFluidTank.getFluidAmount() / fluidPer);
+        }
+        FluidStack batchOutput = scaledFluid(recipe.getOutputFluid(), batch);
+        if (batch <= 0 || !canHoldOutput(batchOutput)) {
             setActive(false);
             return;
         }
@@ -205,17 +214,17 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            int filled = outputTank.fill(recipe.getOutputFluid(), IFluidHandler.FluidAction.EXECUTE);
-            if (filled < recipe.getOutputFluid().getAmount()) {
+            int filled = outputTank.fill(batchOutput, IFluidHandler.FluidAction.EXECUTE);
+            if (filled < batchOutput.getAmount()) {
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            consumeFromSlot(0, recipe.getInputACount());
+            consumeFromSlot(0, recipe.getInputACount() * batch);
             if (recipe.getInputBCount() > 0) {
-                consumeFromSlot(1, recipe.getInputBCount());
+                consumeFromSlot(1, recipe.getInputBCount() * batch);
             }
-            drainTank(inputFluidTank, recipe.getInputFluid().getAmount());
+            drainTank(inputFluidTank, recipe.getInputFluid().getAmount() * batch);
             progress = 0;
             setChanged();
         }

@@ -18,6 +18,9 @@ import com.kuronami.molta.machine.client.render.SteamChargingStandRenderer;
 import com.kuronami.molta.machine.client.render.SteamCrusherRenderer;
 import com.kuronami.molta.machine.client.render.SteamFurnaceRenderer;
 import com.kuronami.molta.machine.client.render.SteamRollerRenderer;
+import com.kuronami.molta.machine.client.render.AnchorCoreRenderer;
+import com.kuronami.molta.machine.client.render.SubterraneanRelayRenderer;
+import com.kuronami.molta.machine.client.render.GreatForgePressRenderer;
 import com.kuronami.molta.machine.client.render.SteamAssemblerRenderer;
 import com.kuronami.molta.machine.client.render.OreWasherRenderer;
 import com.kuronami.molta.machine.client.render.SteamSawRenderer;
@@ -43,6 +46,9 @@ import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
 import com.kuronami.molta.registry.block.SteamRollerBlock;
+import com.kuronami.molta.registry.block.AnchorCoreBlock;
+import com.kuronami.molta.registry.block.SubterraneanRelayBlock;
+import com.kuronami.molta.registry.block.GreatForgePressBlock;
 import com.kuronami.molta.registry.block.SteamAssemblerBlock;
 import com.kuronami.molta.registry.block.OreWasherBlock;
 import com.kuronami.molta.registry.block.SteamSawBlock;
@@ -97,6 +103,9 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.COOLING_JACKET.get(), CoolingJacketRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_BORE.get(), SubterraneanBoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_DYNAMO.get(), SteamDynamoRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_CORE.get(), AnchorCoreRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_RELAY.get(), SubterraneanRelayRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.GREAT_FORGE_PRESS.get(), GreatForgePressRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeContentRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BRONZE_FLUID_PIPE.get(),
                 (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) FluidPipeContentRenderer::new);
@@ -138,6 +147,12 @@ public final class MachineClient {
                 SubterraneanBoreBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_DYNAMO.get(), ModBlocks.STEAM_DYNAMO.get(),
                 SteamDynamoBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.ANCHOR_CORE.get(), ModBlocks.ANCHOR_CORE.get(),
+                AnchorCoreBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.SUBTERRANEAN_RELAY.get(), ModBlocks.SUBTERRANEAN_RELAY.get(),
+                SubterraneanRelayBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.GREAT_FORGE_PRESS.get(), ModBlocks.GREAT_FORGE_PRESS.get(),
+                GreatForgePressBlock.FOOTPRINT);
     }
 
     @SubscribeEvent
@@ -164,5 +179,6 @@ public final class MachineClient {
         event.register(ModMenus.SUBTERRANEAN_BORE.get(), SubterraneanBoreScreen::new);
         event.register(ModMenus.STEAM_DYNAMO.get(), SteamDynamoScreen::new);
         event.register(ModMenus.MAGMA_CORE.get(), MagmaCoreScreen::new);
+        event.register(ModMenus.GREAT_FORGE_PRESS.get(), GreatForgePressScreen::new);
     }
 }

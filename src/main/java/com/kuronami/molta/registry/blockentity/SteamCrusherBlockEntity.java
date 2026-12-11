@@ -147,7 +147,8 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
 
         // Do not start (or finish) unless the primary output fits.
-        if (!canFitInOutputs(recipe.getPrimaryOutput())) {
+        int batch = availableBatches(0, 1);
+        if (batch <= 0 || !canFitInOutputs(scaled(recipe.getPrimaryOutput(), batch))) {
             setActive(false);
             return;
         }
@@ -159,24 +160,25 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            ItemStack remainder = insertIntoOutputs(recipe.getPrimaryOutput());
+            ItemStack remainder = insertIntoOutputs(scaled(recipe.getPrimaryOutput(), batch));
             if (!remainder.isEmpty()) {
                 // Outputs filled up mid-work; hold at the finish line.
                 progress = effectiveTicks;
                 setActive(false);
                 return;
             }
-            consumeFromSlot(0, 1);
+            consumeFromSlot(0, batch);
             ItemStack secondary = recipe.getSecondaryOutput();
             float secChance = recipe.getSecondaryChance() + (hasByproductSieve() ? 0.20F : 0.0F);
-            if (!secondary.isEmpty() && secChance > 0.0F
-                    && level.random.nextFloat() < Math.min(1.0F, secChance)) {
-                ItemStack secRemainder = insertIntoOutputs(secondary);
-                if (!secRemainder.isEmpty()) {
-                    ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
-                            worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, secRemainder);
-                    entity.setDefaultPickUpDelay();
-                    level.addFreshEntity(entity);
+            if (!secondary.isEmpty() && secChance > 0.0F) {
+                for (int i = 0; i < batch && level.random.nextFloat() < Math.min(1.0F, secChance); i++) {
+                    ItemStack secRemainder = insertIntoOutputs(secondary);
+                    if (!secRemainder.isEmpty()) {
+                        ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
+                                worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, secRemainder);
+                        entity.setDefaultPickUpDelay();
+                        level.addFreshEntity(entity);
+                    }
                 }
             }
             progress = 0;

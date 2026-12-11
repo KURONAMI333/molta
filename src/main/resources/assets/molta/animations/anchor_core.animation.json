@@ -1,0 +1,102 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.anchor_core.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "frame": {
+          "scale": {
+            "0.0": [
+              1,
+              0.1,
+              1
+            ],
+            "0.48": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "gyro": {
+          "scale": {
+            "0.0": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "0.48": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "0.95": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.anchor_core.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.anchor_core.work": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "gyro": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.anchor_core.overclock": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "gyro": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

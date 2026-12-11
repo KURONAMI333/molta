@@ -1,0 +1,209 @@
+package com.kuronami.molta.gametest;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.entity.SteamBuggyEntity;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModEntities;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.block.AnchorCoreBlock;
+import com.kuronami.molta.registry.block.GreatForgePressBlock;
+import com.kuronami.molta.registry.block.SteamCrusherBlock;
+import com.kuronami.molta.registry.block.SubterraneanRelayBlock;
+import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
+import com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
+import com.kuronami.molta.registry.blockentity.SubterraneanRelayBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(Molta.MODID)
+@PrefixGameTestTemplate(false)
+public class MoltaEndgameGameTests {
+
+    private static void placeParts(GameTestHelper helper, BlockPos pos, MachineFootprint footprint) {
+        for (Vec3i offset : footprint.worldOffsets(Direction.EAST)) {
+            helper.setBlock(pos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+    }
+
+    private static void placeAnchor(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.ANCHOR_CORE.get().defaultBlockState()
+                .setValue(AnchorCoreBlock.FACING, Direction.EAST));
+        placeParts(helper, pos, AnchorCoreBlock.FOOTPRINT);
+    }
+
+    private static void placeRelay(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.SUBTERRANEAN_RELAY.get().defaultBlockState()
+                .setValue(SubterraneanRelayBlock.FACING, Direction.EAST));
+        placeParts(helper, pos, SubterraneanRelayBlock.FOOTPRINT);
+    }
+
+    private static void placePress(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.GREAT_FORGE_PRESS.get().defaultBlockState()
+                .setValue(GreatForgePressBlock.FACING, Direction.EAST));
+        placeParts(helper, pos, GreatForgePressBlock.FOOTPRINT);
+    }
+
+    private static void placeCrusher(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.STEAM_CRUSHER.get().defaultBlockState()
+                .setValue(SteamCrusherBlock.FACING, Direction.EAST));
+        placeParts(helper, pos, SteamCrusherBlock.FOOTPRINT);
+    }
+
+    private static SteamBuggyEntity spawnBuggy(GameTestHelper helper, BlockPos relPos) {
+        SteamBuggyEntity buggy = ModEntities.STEAM_BUGGY.get().create(helper.getLevel());
+        BlockPos abs = helper.absolutePos(relPos);
+        buggy.moveTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5);
+        helper.getLevel().addFreshEntity(buggy);
+        return buggy;
+    }
+
+    private static int countItem(com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity be,
+            int fromSlot, int toSlot, net.minecraft.world.item.Item item) {
+        int total = 0;
+        for (int slot = fromSlot; slot <= toSlot; slot++) {
+            ItemStack stack = be.getInventory().getStackInSlot(slot);
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void anchorCoreForcesChunksAndHonorsHysteresis(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        placeAnchor(helper, pos);
+        AnchorCoreBlockEntity anchor = helper.getBlockEntity(pos);
+        anchor.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(anchor.isForcingChunks(), "anchor core is not forcing chunks");
+            helper.assertTrue(anchor.getForcedChunkCount() == 9,
+                    "expected 9 forced chunks, got " + anchor.getForcedChunkCount());
+            anchor.getSteamTank().drain(8000, IFluidHandler.FluidAction.EXECUTE);
+            helper.runAfterDelay(60, () -> {
+                helper.assertTrue(anchor.isForcingChunks(),
+                        "anchor core released chunks before the grace period expired");
+                helper.runAfterDelay(200, () -> {
+                    helper.assertTrue(!anchor.isForcingChunks(),
+                            "anchor core still forcing chunks after the grace period");
+                    helper.assertTrue(anchor.getForcedChunkCount() == 0,
+                            "forced chunks not released: " + anchor.getForcedChunkCount());
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void subterraneanRelayTransfersFluidAndItemsWhenLinked(GameTestHelper helper) {
+        BlockPos posA = new BlockPos(1, 2, 2);
+        BlockPos posB = new BlockPos(5, 2, 2);
+        placeRelay(helper, posA);
+        placeRelay(helper, posB);
+        SubterraneanRelayBlockEntity relayA = helper.getBlockEntity(posA);
+        SubterraneanRelayBlockEntity relayB = helper.getBlockEntity(posB);
+        relayA.setLinkedPos(helper.absolutePos(posB));
+        relayB.setLinkedPos(helper.absolutePos(posA));
+        relayA.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
+                IFluidHandler.FluidAction.EXECUTE);
+        relayA.getFluidBuffer().fill(new FluidStack(Fluids.WATER, 1000),
+                IFluidHandler.FluidAction.EXECUTE);
+        relayA.getItemBuffer().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 5));
+        helper.succeedWhen(() -> {
+            int items = 0;
+            for (int slot = 0; slot < relayB.getItemBuffer().getSlots(); slot++) {
+                ItemStack stack = relayB.getItemBuffer().getStackInSlot(slot);
+                if (stack.is(Items.IRON_INGOT)) {
+                    items += stack.getCount();
+                }
+            }
+            helper.assertTrue(items == 5,
+                    "partner relay did not receive the items: " + items
+                            + " fluid=" + relayB.getFluidBuffer().getFluidAmount());
+            helper.assertTrue(relayB.getFluidBuffer().getFluidAmount() > 0,
+                    "partner relay did not receive fluid: items=" + items);
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void greatForgePressBatchesEightAndParallelChamberRules(GameTestHelper helper) {
+        BlockPos pressPos = new BlockPos(3, 2, 3);
+        placePress(helper, pressPos);
+        GreatForgePressBlockEntity press = helper.getBlockEntity(pressPos);
+        for (int slot = 0; slot < GreatForgePressBlockEntity.INPUT_SLOTS; slot++) {
+            press.getInventory().setStackInSlot(slot, new ItemStack(Items.IRON_INGOT, 1));
+        }
+        ItemStack rejected = press.getInventory().insertItem(9,
+                new ItemStack(ModItems.PARALLEL_CHAMBER.get(), 1), false);
+        helper.assertTrue(rejected.getCount() == 1,
+                "great forge press accepted a parallel chamber");
+
+        BlockPos crusherPos = new BlockPos(6, 2, 1);
+        placeCrusher(helper, crusherPos);
+        SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
+        crusher.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 4));
+        ItemStack accepted = crusher.getInventory().insertItem(3,
+                new ItemStack(ModItems.PARALLEL_CHAMBER.get(), 3), false);
+        helper.assertTrue(accepted.isEmpty(), "steam crusher rejected a parallel chamber");
+
+        helper.succeedWhen(() -> {
+            if (press.getSteamAmount() < 2000) {
+                press.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                        IFluidHandler.FluidAction.EXECUTE);
+            }
+            if (crusher.getSteamAmount() < 2000) {
+                crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                        IFluidHandler.FluidAction.EXECUTE);
+            }
+            int plates = countItem(press, GreatForgePressBlockEntity.OUTPUT_SLOT,
+                    GreatForgePressBlockEntity.OUTPUT_SLOT, ModItems.IRON_PLATE.get());
+            helper.assertTrue(plates == 8,
+                    "press did not batch eight slots in one cycle: plates=" + plates
+                            + " steam=" + press.getSteamAmount()
+                            + " progress=" + press.getProgress() + "/" + press.getEffectiveTicks()
+                            + " active=" + press.isActive()
+                            + " slot0=" + press.getInventory().getStackInSlot(0)
+                            + " slot8=" + press.getInventory().getStackInSlot(8));
+            int dust = countItem(crusher, 1, 2, ModItems.IRON_DUST.get());
+            helper.assertTrue(dust == 4,
+                    "parallel chamber did not batch four units in one cycle: dust=" + dust
+                            + " input=" + crusher.getInventory().getStackInSlot(0));
+            helper.assertTrue(crusher.getInventory().getStackInSlot(0).isEmpty(),
+                    "crusher input was not fully consumed by the batch");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void buggySuperchargerUpgradesBuggy(GameTestHelper helper) {
+        SteamBuggyEntity buggy = spawnBuggy(helper, new BlockPos(2, 1, 2));
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND,
+                new ItemStack(ModItems.BUGGY_SUPERCHARGER.get(), 1));
+        var result = buggy.interact(player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.consumesAction(), "supercharger install did not consume the interaction");
+        helper.assertTrue(buggy.isSupercharged(), "buggy was not supercharged");
+        helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
+                "supercharger was not consumed from the hand");
+        helper.assertTrue(buggy.fireImmune(), "supercharged buggy is not fire immune");
+        helper.assertTrue(!buggy.hurt(helper.getLevel().damageSources().lava(), 4.0F),
+                "supercharged buggy took lava damage");
+        helper.succeed();
+    }
+}

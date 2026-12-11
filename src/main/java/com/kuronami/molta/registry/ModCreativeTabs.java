@@ -125,6 +125,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BYPRODUCT_SIEVE.get());
                         output.accept(ModItems.OVERPRESSURE_CORE.get());
                         output.accept(ModItems.AUTO_EJECT_GEAR.get());
+                        output.accept(ModItems.PARALLEL_CHAMBER.get());
+                        output.accept(ModItems.BUGGY_SUPERCHARGER.get());
                         output.accept(ModItems.COPPER_BELLOWS.get());
                         output.accept(ModItems.GAUGE_DIAL.get());
                         output.accept(ModItems.STEAM_BUCKET.get());
@@ -176,6 +178,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SUBTERRANEAN_BORE.get());
                         output.accept(ModItems.CAST_IRON_VAULT.get());
                         output.accept(ModItems.STEAM_DYNAMO.get());
+                        output.accept(ModItems.ANCHOR_CORE.get());
+                        output.accept(ModItems.SUBTERRANEAN_RELAY.get());
+                        output.accept(ModItems.GREAT_FORGE_PRESS.get());
                         output.accept(ModItems.CINDER_GOLD_FLUID_PIPE.get());
                         output.accept(ModItems.PRECISION_REGULATOR.get());
                     })

@@ -30,7 +30,7 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     data.getInt("steam"), data.getInt("steam_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
         } else if ("crusher".equals(kind) || "furnace".equals(kind) || "roller".equals(kind)
-                || "processing".equals(kind)) {
+                || "forge_press".equals(kind) || "processing".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.steam",
                     data.getInt("steam"), data.getInt("steam_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.progress",
@@ -199,6 +199,17 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                 tooltip.add(Component.translatable("tooltip.molta.fluid",
                         data.getInt("fluid"), data.getInt("capacity")));
             }
+        } else if ("anchor".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable("tooltip.molta.chunks", data.getInt("chunks")));
+        } else if ("relay".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
+            tooltip.add(Component.translatable(data.getInt("linked") == 1
+                    ? "tooltip.molta.linked" : "tooltip.molta.unlinked"));
+            tooltip.add(Component.translatable("tooltip.molta.fluid",
+                    data.getInt("fluid"), data.getInt("fluid_capacity")));
         } else if ("door".equals(kind)) {
             Component state = Component.translatable(data.getBoolean("open")
                     ? "tooltip.molta.open" : "tooltip.molta.closed");

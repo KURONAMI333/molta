@@ -206,6 +206,19 @@ public final class ModBlockEntities {
                             com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FORGE),
                             ModBlocks.MAGMA_CORE_FORGE_PORT.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity>> ANCHOR_CORE =
+            BLOCK_ENTITY_TYPES.register("anchor_core", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity::new,
+                            ModBlocks.ANCHOR_CORE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SubterraneanRelayBlockEntity>> SUBTERRANEAN_RELAY =
+            BLOCK_ENTITY_TYPES.register("subterranean_relay", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SubterraneanRelayBlockEntity::new,
+                            ModBlocks.SUBTERRANEAN_RELAY.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity>> GREAT_FORGE_PRESS =
+            BLOCK_ENTITY_TYPES.register("great_forge_press", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity::new,
+                            ModBlocks.GREAT_FORGE_PRESS.get()).build(null));
+
     private ModBlockEntities() {
     }
 

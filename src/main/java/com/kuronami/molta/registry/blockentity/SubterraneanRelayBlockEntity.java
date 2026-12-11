@@ -1,0 +1,321 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachinePlacementSupport;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.block.SubterraneanRelayBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Subterranean relay: one half of a hammer-paired underground link. While fed
+ * superheated steam and linked to a loaded partner relay, it forwards its
+ * fluid and item buffers to the partner; the receiving end pushes its buffers
+ * into neighbouring pipes and containers.
+ */
+public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaMachine, GeoBlockEntity {
+    public static final int STEAM_CAPACITY_MB = 8000;
+    public static final int STEAM_PER_TICK = 40;
+    public static final int BUFFER_CAPACITY_MB = 8000;
+    public static final int BUFFER_SLOTS = 9;
+
+    private final MachineAnimation<SubterraneanRelayBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0);
+
+    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+            stack -> !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get());
+    private final FluidTank fluidBuffer = new FluidTank(BUFFER_CAPACITY_MB);
+    private final ItemStackHandler itemBuffer = new ItemStackHandler(BUFFER_SLOTS) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private final IFluidHandler externalFluidHandler = new FillOnlyBufferHandler();
+
+    @Nullable
+    private BlockPos linkedPos;
+    private boolean active;
+
+    public SubterraneanRelayBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.SUBTERRANEAN_RELAY.get(), pos, state);
+    }
+
+    public FluidTank getSteamTank() {
+        return steamTank;
+    }
+
+    public int getSteamAmount() {
+        return steamTank.getFluidAmount();
+    }
+
+    public FluidTank getFluidBuffer() {
+        return fluidBuffer;
+    }
+
+    public ItemStackHandler getItemBuffer() {
+        return itemBuffer;
+    }
+
+    public IItemHandler getExternalItemHandler() {
+        return itemBuffer;
+    }
+
+    @Nullable
+    public BlockPos getLinkedPos() {
+        return linkedPos;
+    }
+
+    public boolean isLinked() {
+        return linkedPos != null;
+    }
+
+    public void setLinkedPos(@Nullable BlockPos linkedPos) {
+        this.linkedPos = linkedPos;
+        setChanged();
+    }
+
+    @Override
+    public boolean isActive() {
+        return active;
+    }
+
+    @Override
+    public float fillRatio() {
+        return Math.max(0.0F, Math.min(1.0F, steamTank.getFluidAmount() / (float) STEAM_CAPACITY_MB));
+    }
+
+    @Override
+    public IFluidHandler externalFluidHandler() {
+        return externalFluidHandler;
+    }
+
+    @Override
+    public IItemHandler externalItemHandler() {
+        return itemBuffer;
+    }
+
+    @Override
+    public void dropMachineContents(Level level, BlockPos pos) {
+        for (int i = 0; i < itemBuffer.getSlots(); i++) {
+            ItemStack stack = itemBuffer.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                net.minecraft.world.entity.item.ItemEntity entity = new net.minecraft.world.entity.item.ItemEntity(
+                        level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack.copy());
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+                itemBuffer.setStackInSlot(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    public void serverTick() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        active = false;
+        SubterraneanRelayBlockEntity partner = linkedPartner();
+        if (partner == null || steamTank.getFluidAmount() < STEAM_PER_TICK) {
+            return;
+        }
+        if (steamTank.drain(STEAM_PER_TICK, IFluidHandler.FluidAction.EXECUTE).getAmount() < STEAM_PER_TICK) {
+            return;
+        }
+        active = true;
+        transferTo(partner);
+        ejectToNeighbors();
+        setChanged();
+    }
+
+    @Nullable
+    private SubterraneanRelayBlockEntity linkedPartner() {
+        if (linkedPos == null || level == null || !level.isLoaded(linkedPos)) {
+            return null;
+        }
+        if (level.getBlockEntity(linkedPos) instanceof SubterraneanRelayBlockEntity partner
+                && !partner.worldPosition.equals(worldPosition)) {
+            return partner;
+        }
+        return null;
+    }
+
+    private void transferTo(SubterraneanRelayBlockEntity partner) {
+        FluidStack available = fluidBuffer.getFluid();
+        if (!available.isEmpty()) {
+            int accepted = partner.fluidBuffer.fill(available, IFluidHandler.FluidAction.SIMULATE);
+            if (accepted > 0) {
+                FluidStack moved = fluidBuffer.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+                partner.fluidBuffer.fill(moved, IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+        for (int slot = 0; slot < itemBuffer.getSlots(); slot++) {
+            ItemStack stack = itemBuffer.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = stack.copy();
+            for (int target = 0; target < partner.itemBuffer.getSlots() && !remaining.isEmpty(); target++) {
+                remaining = partner.itemBuffer.insertItem(target, remaining, false);
+            }
+            itemBuffer.setStackInSlot(slot, remaining);
+        }
+    }
+
+    private void ejectToNeighbors() {
+        if (level == null) {
+            return;
+        }
+        Direction facing = getBlockState().getValue(SubterraneanRelayBlock.FACING);
+        Set<BlockPos> ownCells = new HashSet<>(
+                MachinePlacementSupport.occupiedPositions(worldPosition, facing, SubterraneanRelayBlock.FOOTPRINT));
+        for (BlockPos cell : ownCells) {
+            for (Direction dir : Direction.values()) {
+                if (dir == Direction.UP || dir == Direction.DOWN) {
+                    continue;
+                }
+                BlockPos neighborPos = cell.relative(dir);
+                if (ownCells.contains(neighborPos)) {
+                    continue;
+                }
+                ejectFluidTo(neighborPos, dir.getOpposite());
+                ejectItemsTo(neighborPos, dir.getOpposite());
+            }
+        }
+    }
+
+    private void ejectFluidTo(BlockPos neighborPos, Direction side) {
+        FluidStack available = fluidBuffer.getFluid();
+        if (available.isEmpty()) {
+            return;
+        }
+        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos, side);
+        if (handler == null) {
+            return;
+        }
+        int accepted = handler.fill(available, IFluidHandler.FluidAction.SIMULATE);
+        if (accepted > 0) {
+            FluidStack moved = fluidBuffer.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+            handler.fill(moved, IFluidHandler.FluidAction.EXECUTE);
+        }
+    }
+
+    private void ejectItemsTo(BlockPos neighborPos, Direction side) {
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, neighborPos, side);
+        if (handler == null) {
+            return;
+        }
+        for (int slot = 0; slot < itemBuffer.getSlots(); slot++) {
+            ItemStack stack = itemBuffer.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = stack.copy();
+            for (int target = 0; target < handler.getSlots() && !remaining.isEmpty(); target++) {
+                remaining = handler.insertItem(target, remaining, false);
+            }
+            itemBuffer.setStackInSlot(slot, remaining);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
+        tag.put("FluidBuffer", fluidBuffer.writeToNBT(provider, new CompoundTag()));
+        tag.put("ItemBuffer", itemBuffer.serializeNBT(provider));
+        if (linkedPos != null) {
+            tag.putInt("LinkedX", linkedPos.getX());
+            tag.putInt("LinkedY", linkedPos.getY());
+            tag.putInt("LinkedZ", linkedPos.getZ());
+        }
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
+        fluidBuffer.readFromNBT(provider, tag.getCompound("FluidBuffer"));
+        if (tag.contains("ItemBuffer")) {
+            itemBuffer.deserializeNBT(provider, tag.getCompound("ItemBuffer"));
+        }
+        linkedPos = tag.contains("LinkedX")
+                ? new BlockPos(tag.getInt("LinkedX"), tag.getInt("LinkedY"), tag.getInt("LinkedZ"))
+                : null;
+        if (tag.contains("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    public MachineAnimation<SubterraneanRelayBlockEntity> animation() {
+        return animation;
+    }
+
+    /** Fill-only view of the transfer fluid buffer for pipes. */
+    private class FillOnlyBufferHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return fluidBuffer.getFluidInTank(tank);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return fluidBuffer.getCapacity();
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return fluidBuffer.isFluidValid(tank, stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return fluidBuffer.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+    }
+}

@@ -87,6 +87,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("cooling_jacket", 0.62F, 0F, 0F, 0F);
         geoMachineItem("subterranean_bore", 0.30F, 0F, -2.5F, 0F);
         geoMachineItem("steam_dynamo", 0.44F, -2.5F, -1F, 0F);
+        geoMachineItem("anchor_core", 0.44F, -2.5F, -1F, 0F);
+        geoMachineItem("subterranean_relay", 0.44F, -2.5F, -1F, 0F);
+        geoMachineItem("great_forge_press", 0.30F, 0F, -2.5F, 0F);
         simpleBlockItem(ModBlocks.CAST_IRON_VAULT.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_RAIL.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
@@ -168,6 +171,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.AUTO_EJECT_GEAR.get());
         basicItem(ModItems.BYPRODUCT_SIEVE.get());
         basicItem(ModItems.OVERPRESSURE_CORE.get());
+        basicItem(ModItems.PARALLEL_CHAMBER.get());
+        basicItem(ModItems.BUGGY_SUPERCHARGER.get());
         basicItem(ModItems.BRONZE_INGOT.get());
         basicItem(ModItems.BRONZE_NUGGET.get());
         basicItem(ModItems.BRONZE_DUST.get());
