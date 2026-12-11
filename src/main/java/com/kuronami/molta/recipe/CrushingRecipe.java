@@ -99,7 +99,7 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
         private final MapCodec<CrushingRecipe> codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(r -> r.input),
                 ItemStack.CODEC.fieldOf("primary_output").forGetter(r -> r.primaryOutput),
-                ItemStack.CODEC.optionalFieldOf("secondary_output", ItemStack.EMPTY).forGetter(r -> r.secondaryOutput),
+                ItemStack.OPTIONAL_CODEC.optionalFieldOf("secondary_output", ItemStack.EMPTY).forGetter(r -> r.secondaryOutput),
                 Codec.FLOAT.optionalFieldOf("secondary_chance", 0.0F).forGetter(r -> r.secondaryChance),
                 Codec.INT.optionalFieldOf("ticks", 100).forGetter(r -> r.ticks)
         ).apply(instance, CrushingRecipe::new));
@@ -107,7 +107,7 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
         private final StreamCodec<RegistryFriendlyByteBuf, CrushingRecipe> streamCodec = StreamCodec.composite(
                 Ingredient.CONTENTS_STREAM_CODEC, r -> r.input,
                 ItemStack.STREAM_CODEC, r -> r.primaryOutput,
-                ItemStack.STREAM_CODEC, r -> r.secondaryOutput,
+                ItemStack.OPTIONAL_STREAM_CODEC, r -> r.secondaryOutput,
                 ByteBufCodecs.FLOAT, r -> r.secondaryChance,
                 ByteBufCodecs.VAR_INT, r -> r.ticks,
                 CrushingRecipe::new);
