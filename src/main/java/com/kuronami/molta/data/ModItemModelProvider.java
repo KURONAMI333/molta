@@ -209,26 +209,36 @@ public class ModItemModelProvider extends ItemModelProvider {
         builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).scale(handScale).end();
     }
 
-    /** Seamless pipe item model (glass tube for fluid pipes, riveted conduit for item pipes). */
+    /** Create-style 1:1 texel-density pipe item model: [4..12] barrel with [3..13] hollow-bore end flanges. */
     private void pipeItem(String name) {
         boolean isFluid = name.endsWith("_fluid_pipe");
-        var particle = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
-        var tube = ResourceLocation.fromNamespaceAndPath(Molta.MODID,
-                "block/" + (isFluid ? name + "_tube" : name));
-        var cap = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
+        var barrel = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
+        var rim = ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                "block/" + (isFluid ? name + "_tube" : name + "_extract"));
         var builder = withExistingParent(name,
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
-                .texture("particle", particle)
-                .texture("tube", tube)
-                .texture("cap", cap);
-        var el = builder.element().from(4, 4, 1).to(12, 12, 15);
-        el.face(net.minecraft.core.Direction.EAST).texture("#tube").uvs(0, 0, 16, 16).end();
-        el.face(net.minecraft.core.Direction.WEST).texture("#tube").uvs(0, 0, 16, 16).end();
-        el.face(net.minecraft.core.Direction.UP).texture("#tube").uvs(0, 0, 16, 16)
+                .texture("particle", barrel)
+                .texture("barrel", barrel)
+                .texture("rim", rim);
+        // Center barrel (strictly between the two end flanges -> zero z-fighting)
+        var body = builder.element().from(4, 4, 2).to(12, 12, 14);
+        body.face(net.minecraft.core.Direction.EAST).texture("#barrel").uvs(4, 2, 12, 14)
                 .rotation(net.neoforged.neoforge.client.model.generators.ModelBuilder.FaceRotation.CLOCKWISE_90).end();
-        el.face(net.minecraft.core.Direction.DOWN).texture("#tube").uvs(0, 0, 16, 16)
+        body.face(net.minecraft.core.Direction.WEST).texture("#barrel").uvs(4, 2, 12, 14)
                 .rotation(net.neoforged.neoforge.client.model.generators.ModelBuilder.FaceRotation.CLOCKWISE_90).end();
-        el.face(net.minecraft.core.Direction.NORTH).texture("#cap").uvs(0, 0, 16, 16).end();
-        el.face(net.minecraft.core.Direction.SOUTH).texture("#cap").uvs(0, 0, 16, 16).end();
+        body.face(net.minecraft.core.Direction.UP).texture("#barrel").uvs(4, 2, 12, 14).end();
+        body.face(net.minecraft.core.Direction.DOWN).texture("#barrel").uvs(4, 2, 12, 14).end();
+        // Front & back proud [3..13] flanges with hollow dark bore
+        for (int z0 : new int[] {0, 14}) {
+            var flange = builder.element().from(3, 3, z0).to(13, 13, z0 + 2);
+            flange.face(net.minecraft.core.Direction.NORTH).texture("#rim").uvs(3, 3, 13, 13).end();
+            flange.face(net.minecraft.core.Direction.SOUTH).texture("#rim").uvs(3, 3, 13, 13).end();
+            flange.face(net.minecraft.core.Direction.EAST).texture("#rim").uvs(0, 3, 2, 13).end();
+            flange.face(net.minecraft.core.Direction.WEST).texture("#rim").uvs(0, 3, 2, 13).end();
+            flange.face(net.minecraft.core.Direction.UP).texture("#rim").uvs(0, 3, 2, 13)
+                    .rotation(net.neoforged.neoforge.client.model.generators.ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+            flange.face(net.minecraft.core.Direction.DOWN).texture("#rim").uvs(0, 3, 2, 13)
+                    .rotation(net.neoforged.neoforge.client.model.generators.ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+        }
     }
 }

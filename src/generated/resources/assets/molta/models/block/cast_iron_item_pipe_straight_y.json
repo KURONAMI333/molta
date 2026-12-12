@@ -4,44 +4,16 @@
     {
       "faces": {
         "east": {
-          "rotation": 90,
-          "texture": "#tube",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
+          "texture": "#barrel"
         },
         "north": {
-          "rotation": 90,
-          "texture": "#tube",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
+          "texture": "#barrel"
         },
         "south": {
-          "rotation": 90,
-          "texture": "#tube",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
+          "texture": "#barrel"
         },
         "west": {
-          "rotation": 90,
-          "texture": "#tube",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
+          "texture": "#barrel"
         }
       },
       "from": [
@@ -57,7 +29,7 @@
     }
   ],
   "textures": {
-    "particle": "molta:block/cast_iron_item_pipe",
-    "tube": "molta:block/cast_iron_item_pipe"
+    "barrel": "molta:block/cast_iron_item_pipe",
+    "particle": "molta:block/cast_iron_item_pipe"
   }
 }

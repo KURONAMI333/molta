@@ -4,40 +4,28 @@
     {
       "faces": {
         "down": {
-          "rotation": 90,
-          "texture": "#tube",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
+          "texture": "#barrel"
         },
         "east": {
-          "texture": "#tube",
+          "rotation": 90,
+          "texture": "#barrel",
           "uv": [
+            4.0,
             0.0,
-            0.0,
-            16.0,
+            12.0,
             16.0
           ]
         },
         "up": {
-          "rotation": 90,
-          "texture": "#tube",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
+          "texture": "#barrel"
         },
         "west": {
-          "texture": "#tube",
+          "rotation": 90,
+          "texture": "#barrel",
           "uv": [
+            4.0,
             0.0,
-            0.0,
-            16.0,
+            12.0,
             16.0
           ]
         }
@@ -55,7 +43,7 @@
     }
   ],
   "textures": {
-    "particle": "molta:block/cinder_gold_fluid_pipe",
-    "tube": "molta:block/cinder_gold_fluid_pipe_tube"
+    "barrel": "molta:block/cinder_gold_fluid_pipe",
+    "particle": "molta:block/cinder_gold_fluid_pipe"
   }
 }
