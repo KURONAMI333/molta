@@ -3,6 +3,7 @@ package com.kuronami.molta.data;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModItems;
+import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -60,37 +61,37 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
         withExistingParent("cast_iron_tank",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_tank_item"));
-        geoMachineItem("steam_boiler", 0.48F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_crusher", 0.40F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_furnace", 0.46F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_roller", 0.46F, -2.5F, -1F, 0F);
-        geoMachineItem("heavy_blast_door", 0.30F, 0F, -3.5F, 0F);
-        geoMachineItem("copper_bellows", 0.62F, 0F, 0F, 0F);
-        geoMachineItem("gauge_dial", 0.62F, 0F, 0F, 0F);
-        geoMachineItem("crucible_melter", 0.48F, 0F, -2.5F, 0F);
-        geoMachineItem("alloy_mixer", 0.40F, 0F, -2.0F, 0F);
-        geoMachineItem("casting_stamper", 0.48F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_assembler", 0.34F, 0F, -2.5F, 0F);
-        geoMachineItem("ore_washer", 0.46F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_saw", 0.46F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_pump", 0.48F, 0F, -2.5F, 0F);
-        geoMachineItem("magma_boiler", 0.40F, 0F, -2.5F, 0F);
-        geoMachineItem("waste_heat_boiler", 0.62F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_charging_stand", 0.62F, 0F, -2.5F, 0F);
-        geoMachineItem("auxiliary_burner", 0.62F, 0F, -2.5F, 0F);
-        geoMachineItem("side_port", 0.62F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_lift_controller", 0.62F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_whistle", 0.62F, 0F, 0F, 0F);
-        geoMachineItem("copper_pipe_nozzle", 0.62F, 0F, 0F, 0F);
-        geoMachineItem("distillation_alembic", 0.38F, -2.5F, -2.5F, 0F);
-        geoMachineItem("quenching_bath", 0.44F, -2.5F, -1F, 0F);
-        geoMachineItem("metal_crystal_grower", 0.44F, 0F, -2.5F, 0F);
-        geoMachineItem("cooling_jacket", 0.62F, 0F, 0F, 0F);
-        geoMachineItem("subterranean_bore", 0.30F, 0F, -2.5F, 0F);
-        geoMachineItem("steam_dynamo", 0.44F, -2.5F, -1F, 0F);
-        geoMachineItem("anchor_core", 0.44F, -2.5F, -1F, 0F);
-        geoMachineItem("subterranean_relay", 0.44F, -2.5F, -1F, 0F);
-        geoMachineItem("great_forge_press", 0.30F, 0F, -2.5F, 0F);
+        geoMachineItem("steam_boiler", 0.72F);
+        geoMachineItem("steam_crusher", 0.72F);
+        geoMachineItem("steam_furnace", 0.72F);
+        geoMachineItem("steam_roller", 0.72F);
+        geoMachineItem("heavy_blast_door", 0.72F);
+        geoMachineItem("copper_bellows", 0.66F);
+        geoMachineItem("gauge_dial", 0.66F);
+        geoMachineItem("crucible_melter", 0.72F);
+        geoMachineItem("alloy_mixer", 0.72F);
+        geoMachineItem("casting_stamper", 0.72F);
+        geoMachineItem("steam_assembler", 0.66F);
+        geoMachineItem("ore_washer", 0.72F);
+        geoMachineItem("steam_saw", 0.72F);
+        geoMachineItem("steam_pump", 0.72F);
+        geoMachineItem("magma_boiler", 0.72F);
+        geoMachineItem("waste_heat_boiler", 0.66F);
+        geoMachineItem("steam_charging_stand", 0.66F);
+        geoMachineItem("auxiliary_burner", 0.66F);
+        geoMachineItem("side_port", 0.66F);
+        geoMachineItem("steam_lift_controller", 0.66F);
+        geoMachineItem("steam_whistle", 0.66F);
+        geoMachineItem("copper_pipe_nozzle", 0.66F);
+        geoMachineItem("distillation_alembic", 0.72F);
+        geoMachineItem("quenching_bath", 0.72F);
+        geoMachineItem("metal_crystal_grower", 0.72F);
+        geoMachineItem("cooling_jacket", 0.66F);
+        geoMachineItem("subterranean_bore", 0.66F);
+        geoMachineItem("steam_dynamo", 0.72F);
+        geoMachineItem("anchor_core", 0.66F);
+        geoMachineItem("subterranean_relay", 0.72F);
+        geoMachineItem("great_forge_press", 0.66F);
         simpleBlockItem(ModBlocks.CAST_IRON_VAULT.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_RAIL.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
@@ -196,18 +197,24 @@ public class ModItemModelProvider extends ItemModelProvider {
     }
 
     /** builtin/entity item model for a GeckoLib machine, with the GUI display transform. */
-    private void geoMachineItem(String name, float guiScale, float guiX, float guiY, float guiZ) {
+    private void geoMachineItem(String name, float guiScale) {
         var builder = getBuilder(name)
-                .parent(new ModelFile.UncheckedModelFile("minecraft:builtin/entity"));
+                .parent(new ModelFile.UncheckedModelFile("minecraft:builtin/entity"))
+                .guiLight(BlockModel.GuiLight.FRONT);
         builder.transforms().transform(ItemDisplayContext.GUI)
-                .scale(guiScale).translation(guiX, guiY, guiZ).end();
+                .rotation(30F, 140F, 0F).translation(0F, 0F, 0F).scale(guiScale).end();
         builder.transforms().transform(ItemDisplayContext.GROUND)
-                .scale(0.25f, 0.25f, 0.25f).translation(0f, 3f, 0f).end();
-        float handScale = Math.min(guiScale, 0.5F);
-        builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).scale(handScale).end();
-        builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).scale(handScale).end();
-        builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).scale(handScale).end();
-        builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).scale(handScale).end();
+                .rotation(0F, 0F, 0F).translation(0F, 3F, 0F).scale(0.25F, 0.25F, 0.25F).end();
+        builder.transforms().transform(ItemDisplayContext.FIXED)
+                .rotation(0F, 180F, 0F).translation(0F, 0F, 0F).scale(0.50F, 0.50F, 0.50F).end();
+        builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                .rotation(75F, 45F, 0F).translation(0F, 2.5F, 0F).scale(0.375F, 0.375F, 0.375F).end();
+        builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                .rotation(75F, 45F, 0F).translation(0F, 2.5F, 0F).scale(0.375F, 0.375F, 0.375F).end();
+        builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                .rotation(0F, 135F, 0F).scale(0.40F, 0.40F, 0.40F).end();
+        builder.transforms().transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                .rotation(0F, 135F, 0F).scale(0.40F, 0.40F, 0.40F).end();
     }
 
     /** Create-style 1:1 texel-density pipe item model: [4..12] barrel with [3..13] hollow-bore end flanges. */

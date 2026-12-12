@@ -7,6 +7,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.object.GeoCube;
+import software.bernie.geckolib.cache.object.GeoQuad;
+import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 
@@ -22,31 +26,78 @@ public class GeoMachineItemRenderer extends GeoItemRenderer<GeoMachineBlockItem>
 
     private static final Map<String, GeoModel<GeoMachineBlockItem>> MODELS = new ConcurrentHashMap<>();
 
-    private final float itemScale;
-    private final float yOffset;
+    private record ModelBounds(float cx, float cy, float cz, float normScale) {}
+
+    private static final Map<String, ModelBounds> BOUNDS = new ConcurrentHashMap<>();
 
     public GeoMachineItemRenderer(GeoMachineBlockItem item) {
         super(modelFor(item.machineId()));
-        switch (item.machineId()) {
-            case "steam_boiler", "steam_crusher", "steam_furnace", "metal_crystal_grower" -> {
-                // 1x2x1 machines: half scale fits the 1-block item slot
-                this.itemScale = 0.5F;
-                this.yOffset = -0.51F;
+    }
+
+    private static ModelBounds computeBounds(BakedGeoModel model) {
+        float[] acc = {Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
+                Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
+                Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY};
+        int[] count = {0};
+        if (model != null && model.topLevelBones() != null) {
+            for (GeoBone bone : model.topLevelBones()) {
+                collectBoneBounds(bone, acc, count);
             }
-            case "steam_roller", "distillation_alembic", "quenching_bath", "steam_dynamo" -> {
-                // 2x1x1 machine, centered at origin: half scale fits the slot
-                this.itemScale = 0.5F;
-                this.yOffset = -0.25F;
+        }
+        if (count[0] == 0) {
+            return new ModelBounds(0.0F, 0.5F, 0.0F, 1.0F);
+        }
+        float minX = acc[0];
+        float maxX = acc[1];
+        float minY = acc[2];
+        float maxY = acc[3];
+        float minZ = acc[4];
+        float maxZ = acc[5];
+        float dx = maxX - minX;
+        float dy = maxY - minY;
+        float dz = maxZ - minZ;
+        float cx = (minX + maxX) * 0.5F;
+        float cy = (minY + maxY) * 0.5F;
+        float cz = (minZ + maxZ) * 0.5F;
+        float maxDim = Math.max(Math.max(dx, dy), Math.max(dz, 1.0F));
+        float normScale = 1.0F / maxDim;
+        return new ModelBounds(cx, cy, cz, normScale);
+    }
+
+    private static void collectBoneBounds(GeoBone bone, float[] acc, int[] count) {
+        if (bone == null) {
+            return;
+        }
+        if (bone.getCubes() != null) {
+            for (GeoCube cube : bone.getCubes()) {
+                if (cube == null || cube.quads() == null) {
+                    continue;
+                }
+                for (GeoQuad quad : cube.quads()) {
+                    if (quad == null || quad.vertices() == null) {
+                        continue;
+                    }
+                    for (GeoVertex vertex : quad.vertices()) {
+                        if (vertex == null || vertex.position() == null) {
+                            continue;
+                        }
+                        float x = vertex.position().x();
+                        float y = vertex.position().y();
+                        float z = vertex.position().z();
+                        acc[0] = Math.min(acc[0], x);
+                        acc[1] = Math.max(acc[1], x);
+                        acc[2] = Math.min(acc[2], y);
+                        acc[3] = Math.max(acc[3], y);
+                        acc[4] = Math.min(acc[4], z);
+                        acc[5] = Math.max(acc[5], z);
+                        count[0]++;
+                    }
+                }
             }
-            case "heavy_blast_door", "subterranean_bore" -> {
-                // 3x3x1 door: third scale fits the slot
-                this.itemScale = 0.34F;
-                this.yOffset = -0.51F;
-            }
-            default -> {
-                // 1x1x1 machines (copper bellows, gauge dial)
-                this.itemScale = 1.0F;
-                this.yOffset = -0.51F;
+        }
+        if (bone.getChildBones() != null) {
+            for (GeoBone child : bone.getChildBones()) {
+                collectBoneBounds(child, acc, count);
             }
         }
     }
@@ -82,10 +133,13 @@ public class GeoMachineItemRenderer extends GeoItemRenderer<GeoMachineBlockItem>
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick,
                 packedLight, packedOverlay, colour);
         if (!isReRender) {
-            poseStack.translate(0.0F, yOffset, 0.0F);
-            if (itemScale != 1.0F) {
-                poseStack.scale(itemScale, itemScale, itemScale);
+            ModelBounds bounds = BOUNDS.computeIfAbsent(animatable.machineId(), id -> computeBounds(model));
+            // Cancel GeoItemRenderer's +0.01 Y shift so pivot is exact item-space (0, 0, 0)
+            poseStack.translate(0.0F, -0.01F, 0.0F);
+            if (bounds.normScale() != 1.0F) {
+                poseStack.scale(bounds.normScale(), bounds.normScale(), bounds.normScale());
             }
+            poseStack.translate(-bounds.cx(), -bounds.cy(), -bounds.cz());
         }
     }
 }

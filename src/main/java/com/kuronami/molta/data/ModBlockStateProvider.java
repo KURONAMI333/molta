@@ -112,34 +112,117 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modBlockTex("water_intake_side"), modBlockTex("water_intake_top"));
         simpleBlock(ModBlocks.WATER_INTAKE.get(), intakeModel);
 
-        var valveModel = models().getBuilder("copper_valve")
-                .renderType("cutout")
+        var valveModel = models().withExistingParent("copper_valve", mcLoc("block/block"))
                 .texture("particle", modBlockTex("cast_iron_fluid_pipe"))
-                .texture("pipe", modBlockTex("cast_iron_fluid_pipe"))
-                .texture("wheel", modBlockTex("copper_valve"))
-                .element().from(5, 5, 0).to(11, 11, 16)
-                .allFaces((dir, fb) -> fb.texture("#pipe")).end()
-                .element().from(4, 11, 4).to(12, 13, 12)
-                .allFaces((dir, fb) -> fb.texture("#wheel")).end();
+                .texture("barrel", modBlockTex("cast_iron_fluid_pipe"))
+                .texture("rim", modBlockTex("cast_iron_fluid_pipe_tube"))
+                .texture("wheel", modBlockTex("copper_valve"));
+        var valveBody = valveModel.element().from(4, 4, 2).to(12, 12, 14);
+        valveBody.face(Direction.EAST).texture("#barrel").uvs(4, 2, 12, 14)
+                .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+        valveBody.face(Direction.WEST).texture("#barrel").uvs(4, 2, 12, 14)
+                .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+        valveBody.face(Direction.UP).texture("#barrel").uvs(4, 2, 12, 14).end();
+        valveBody.face(Direction.DOWN).texture("#barrel").uvs(4, 2, 12, 14).end();
+        for (int z0 : new int[] {0, 14}) {
+            var flange = valveModel.element().from(3, 3, z0).to(13, 13, z0 + 2);
+            flange.face(Direction.NORTH).texture("#rim").uvs(3, 3, 13, 13).end();
+            flange.face(Direction.SOUTH).texture("#rim").uvs(3, 3, 13, 13).end();
+            flange.face(Direction.EAST).texture("#rim").uvs(0, 3, 2, 13).end();
+            flange.face(Direction.WEST).texture("#rim").uvs(0, 3, 2, 13).end();
+            flange.face(Direction.UP).texture("#rim").uvs(0, 3, 2, 13)
+                    .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+            flange.face(Direction.DOWN).texture("#rim").uvs(0, 3, 2, 13)
+                    .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+        }
+        var valveShaft = valveModel.element().from(7, 12, 7).to(9, 14, 9);
+        valveShaft.face(Direction.NORTH).texture("#wheel").uvs(7, 12, 9, 14).end();
+        valveShaft.face(Direction.SOUTH).texture("#wheel").uvs(7, 12, 9, 14).end();
+        valveShaft.face(Direction.EAST).texture("#wheel").uvs(7, 12, 9, 14).end();
+        valveShaft.face(Direction.WEST).texture("#wheel").uvs(7, 12, 9, 14).end();
+        var wheelNorthRim = valveModel.element().from(4, 14, 4).to(12, 15, 6);
+        wheelNorthRim.face(Direction.NORTH).texture("#wheel").uvs(4, 4, 12, 5).end();
+        wheelNorthRim.face(Direction.SOUTH).texture("#wheel").uvs(4, 4, 12, 5).end();
+        wheelNorthRim.face(Direction.EAST).texture("#wheel").uvs(4, 4, 6, 5).end();
+        wheelNorthRim.face(Direction.WEST).texture("#wheel").uvs(4, 4, 6, 5).end();
+        wheelNorthRim.face(Direction.UP).texture("#wheel").uvs(4, 4, 12, 6).end();
+        wheelNorthRim.face(Direction.DOWN).texture("#wheel").uvs(4, 4, 12, 6).end();
+        var wheelSouthRim = valveModel.element().from(4, 14, 10).to(12, 15, 12);
+        wheelSouthRim.face(Direction.NORTH).texture("#wheel").uvs(4, 10, 12, 11).end();
+        wheelSouthRim.face(Direction.SOUTH).texture("#wheel").uvs(4, 10, 12, 11).end();
+        wheelSouthRim.face(Direction.EAST).texture("#wheel").uvs(10, 4, 12, 5).end();
+        wheelSouthRim.face(Direction.WEST).texture("#wheel").uvs(10, 4, 12, 5).end();
+        wheelSouthRim.face(Direction.UP).texture("#wheel").uvs(4, 10, 12, 12).end();
+        wheelSouthRim.face(Direction.DOWN).texture("#wheel").uvs(4, 10, 12, 12).end();
+        var wheelWestRim = valveModel.element().from(4, 14, 6).to(6, 15, 10);
+        wheelWestRim.face(Direction.UP).texture("#wheel").uvs(4, 6, 6, 10).end();
+        wheelWestRim.face(Direction.DOWN).texture("#wheel").uvs(4, 6, 6, 10).end();
+        wheelWestRim.face(Direction.EAST).texture("#wheel").uvs(6, 4, 10, 5).end();
+        wheelWestRim.face(Direction.WEST).texture("#wheel").uvs(6, 4, 10, 5).end();
+        var wheelEastRim = valveModel.element().from(10, 14, 6).to(12, 15, 10);
+        wheelEastRim.face(Direction.UP).texture("#wheel").uvs(10, 6, 12, 10).end();
+        wheelEastRim.face(Direction.DOWN).texture("#wheel").uvs(10, 6, 12, 10).end();
+        wheelEastRim.face(Direction.EAST).texture("#wheel").uvs(6, 4, 10, 5).end();
+        wheelEastRim.face(Direction.WEST).texture("#wheel").uvs(6, 4, 10, 5).end();
+        var wheelHub = valveModel.element().from(7, 14, 7).to(9, 15, 9);
+        wheelHub.face(Direction.UP).texture("#wheel").uvs(7, 7, 9, 9).end();
+        wheelHub.face(Direction.DOWN).texture("#wheel").uvs(7, 7, 9, 9).end();
+        var wheelSpokeNorth = valveModel.element().from(7, 14, 6).to(9, 15, 7);
+        wheelSpokeNorth.face(Direction.UP).texture("#wheel").uvs(7, 6, 9, 7).end();
+        wheelSpokeNorth.face(Direction.DOWN).texture("#wheel").uvs(7, 6, 9, 7).end();
+        wheelSpokeNorth.face(Direction.EAST).texture("#wheel").uvs(6, 4, 7, 5).end();
+        wheelSpokeNorth.face(Direction.WEST).texture("#wheel").uvs(6, 4, 7, 5).end();
+        var wheelSpokeSouth = valveModel.element().from(7, 14, 9).to(9, 15, 10);
+        wheelSpokeSouth.face(Direction.UP).texture("#wheel").uvs(7, 9, 9, 10).end();
+        wheelSpokeSouth.face(Direction.DOWN).texture("#wheel").uvs(7, 9, 9, 10).end();
+        wheelSpokeSouth.face(Direction.EAST).texture("#wheel").uvs(9, 4, 10, 5).end();
+        wheelSpokeSouth.face(Direction.WEST).texture("#wheel").uvs(9, 4, 10, 5).end();
+        var wheelSpokeWest = valveModel.element().from(6, 14, 7).to(7, 15, 9);
+        wheelSpokeWest.face(Direction.UP).texture("#wheel").uvs(6, 7, 7, 9).end();
+        wheelSpokeWest.face(Direction.DOWN).texture("#wheel").uvs(6, 7, 7, 9).end();
+        wheelSpokeWest.face(Direction.NORTH).texture("#wheel").uvs(6, 7, 7, 8).end();
+        wheelSpokeWest.face(Direction.SOUTH).texture("#wheel").uvs(6, 7, 7, 8).end();
+        var wheelSpokeEast = valveModel.element().from(9, 14, 7).to(10, 15, 9);
+        wheelSpokeEast.face(Direction.UP).texture("#wheel").uvs(9, 7, 10, 9).end();
+        wheelSpokeEast.face(Direction.DOWN).texture("#wheel").uvs(9, 7, 10, 9).end();
+        wheelSpokeEast.face(Direction.NORTH).texture("#wheel").uvs(9, 7, 10, 8).end();
+        wheelSpokeEast.face(Direction.SOUTH).texture("#wheel").uvs(9, 7, 10, 8).end();
         getVariantBuilder(ModBlocks.COPPER_VALVE.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(valveModel)
                         .rotationY((int) state.getValue(CopperValveBlock.FACING).toYRot())
                         .build());
 
-        var gaugeModel = models().getBuilder("pressure_gauge")
-                .renderType("cutout")
+        var gaugeModel = models().withExistingParent("pressure_gauge", mcLoc("block/block"))
                 .texture("particle", modBlockTex("cast_iron_fluid_pipe"))
                 .texture("pipe", modBlockTex("cast_iron_fluid_pipe"))
+                .texture("flange", modBlockTex("cast_iron_fluid_pipe_flange"))
+                .texture("casing", modBlockTex("cast_iron_casing"))
                 .texture("dial", modBlockTex("pressure_gauge"))
-                .element().from(5, 0, 5).to(11, 5, 11)
-                .allFaces((dir, fb) -> fb.texture("#pipe")).end()
-                .element().from(4, 5, 6).to(12, 13, 10)
-                .allFaces((dir, fb) -> fb.texture("#dial")).end();
+                .texture("rim", modBlockTex("copper_valve"));
+        var gaugeCollar = gaugeModel.element().from(5, 0, 5).to(11, 2, 11);
+        gaugeCollar.face(Direction.UP).texture("#flange").uvs(5, 5, 11, 11).end();
+        gaugeCollar.face(Direction.DOWN).texture("#flange").uvs(5, 5, 11, 11).end();
+        gaugeCollar.face(Direction.NORTH).texture("#flange").uvs(5, 14, 11, 16).end();
+        gaugeCollar.face(Direction.SOUTH).texture("#flange").uvs(5, 14, 11, 16).end();
+        gaugeCollar.face(Direction.EAST).texture("#flange").uvs(5, 14, 11, 16).end();
+        gaugeCollar.face(Direction.WEST).texture("#flange").uvs(5, 14, 11, 16).end();
+        var gaugeStem = gaugeModel.element().from(6, 2, 6).to(10, 4, 10);
+        gaugeStem.face(Direction.NORTH).texture("#pipe").uvs(6, 12, 10, 14).end();
+        gaugeStem.face(Direction.SOUTH).texture("#pipe").uvs(6, 12, 10, 14).end();
+        gaugeStem.face(Direction.EAST).texture("#pipe").uvs(6, 12, 10, 14).end();
+        gaugeStem.face(Direction.WEST).texture("#pipe").uvs(6, 12, 10, 14).end();
+        var gaugeDrum = gaugeModel.element().from(3, 4, 6).to(13, 14, 10);
+        gaugeDrum.face(Direction.NORTH).texture("#dial").uvs(3, 3, 13, 13).end();
+        gaugeDrum.face(Direction.SOUTH).texture("#casing").uvs(3, 3, 13, 13).end();
+        gaugeDrum.face(Direction.EAST).texture("#rim").uvs(6, 3, 10, 13).end();
+        gaugeDrum.face(Direction.WEST).texture("#rim").uvs(6, 3, 10, 13).end();
+        gaugeDrum.face(Direction.UP).texture("#rim").uvs(3, 6, 13, 10).end();
+        gaugeDrum.face(Direction.DOWN).texture("#rim").uvs(3, 6, 13, 10).end();
         getVariantBuilder(ModBlocks.PRESSURE_GAUGE.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(gaugeModel)
-                        .rotationY((int) state.getValue(PressureGaugeBlock.FACING).toYRot())
+                        .rotationY(((int) state.getValue(PressureGaugeBlock.FACING).toYRot() + 180) % 360)
                         .build());
 
         TankModelBuilder.build(models(), getVariantBuilder(ModBlocks.CAST_IRON_TANK.get()));
@@ -240,12 +323,16 @@ public class ModBlockStateProvider extends BlockStateProvider {
         var coreAlloyBlockModel = models().cubeAll("core_alloy_block", modBlockTex("core_alloy_block"));
         simpleBlock(ModBlocks.CORE_ALLOY_BLOCK.get(), coreAlloyBlockModel);
 
-        var railModel = models().getBuilder("steam_lift_rail")
-                .renderType("cutout")
+        var railModel = models().withExistingParent("steam_lift_rail", mcLoc("block/block"))
                 .texture("particle", modBlockTex("steam_lift_rail"))
-                .texture("rail", modBlockTex("steam_lift_rail"))
-                .element().from(6, 0, 6).to(10, 16, 10)
-                .allFaces((dir, fb) -> fb.texture("#rail")).end();
+                .texture("rail", modBlockTex("steam_lift_rail"));
+        var railElement = railModel.element().from(6, 0, 6).to(10, 16, 10);
+        railElement.face(Direction.NORTH).texture("#rail").uvs(6, 0, 10, 16).end();
+        railElement.face(Direction.SOUTH).texture("#rail").uvs(6, 0, 10, 16).end();
+        railElement.face(Direction.EAST).texture("#rail").uvs(6, 0, 10, 16).end();
+        railElement.face(Direction.WEST).texture("#rail").uvs(6, 0, 10, 16).end();
+        railElement.face(Direction.UP).texture("#rail").uvs(6, 6, 10, 10).end();
+        railElement.face(Direction.DOWN).texture("#rail").uvs(6, 6, 10, 10).end();
         simpleBlock(ModBlocks.STEAM_LIFT_RAIL.get(), railModel);
 
         var callButtonModel = models().cubeAll("steam_lift_call_button",

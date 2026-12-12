@@ -1,24 +1,25 @@
 {
+  "parent": "minecraft:block/block",
   "elements": [
     {
       "faces": {
         "down": {
-          "texture": "#pipe"
+          "texture": "#flange"
         },
         "east": {
-          "texture": "#pipe"
+          "texture": "#flange"
         },
         "north": {
-          "texture": "#pipe"
+          "texture": "#flange"
         },
         "south": {
-          "texture": "#pipe"
+          "texture": "#flange"
         },
         "up": {
-          "texture": "#pipe"
+          "texture": "#flange"
         },
         "west": {
-          "texture": "#pipe"
+          "texture": "#flange"
         }
       },
       "from": [
@@ -28,47 +29,99 @@
       ],
       "to": [
         11,
-        5,
+        2,
         11
       ]
     },
     {
       "faces": {
-        "down": {
-          "texture": "#dial"
-        },
         "east": {
-          "texture": "#dial"
+          "texture": "#pipe"
         },
         "north": {
-          "texture": "#dial"
+          "texture": "#pipe"
         },
         "south": {
-          "texture": "#dial"
-        },
-        "up": {
-          "texture": "#dial"
+          "texture": "#pipe"
         },
         "west": {
-          "texture": "#dial"
+          "texture": "#pipe"
         }
       },
       "from": [
-        4,
-        5,
+        6,
+        2,
         6
       ],
       "to": [
-        12,
+        10,
+        4,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#rim"
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [
+            6.0,
+            3.0,
+            10.0,
+            13.0
+          ]
+        },
+        "north": {
+          "texture": "#dial",
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ]
+        },
+        "south": {
+          "texture": "#casing",
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ]
+        },
+        "up": {
+          "texture": "#rim"
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            6.0,
+            3.0,
+            10.0,
+            13.0
+          ]
+        }
+      },
+      "from": [
+        3,
+        4,
+        6
+      ],
+      "to": [
         13,
+        14,
         10
       ]
     }
   ],
-  "render_type": "minecraft:cutout",
   "textures": {
+    "casing": "molta:block/cast_iron_casing",
     "dial": "molta:block/pressure_gauge",
+    "flange": "molta:block/cast_iron_fluid_pipe_flange",
     "particle": "molta:block/cast_iron_fluid_pipe",
-    "pipe": "molta:block/cast_iron_fluid_pipe"
+    "pipe": "molta:block/cast_iron_fluid_pipe",
+    "rim": "molta:block/copper_valve"
   }
 }
