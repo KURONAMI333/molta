@@ -61,20 +61,20 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
         withExistingParent("cast_iron_tank",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_tank_item"));
-        geoMachineItem("steam_boiler", 0.72F);
+        geoMachineItem("steam_boiler", 0.84F);
         geoMachineItem("steam_crusher", 0.72F);
         geoMachineItem("steam_furnace", 0.72F);
         geoMachineItem("steam_roller", 0.72F);
         geoMachineItem("heavy_blast_door", 0.72F);
         geoMachineItem("copper_bellows", 0.66F);
         geoMachineItem("gauge_dial", 0.66F);
-        geoMachineItem("crucible_melter", 0.72F);
+        geoMachineItem("crucible_melter", 0.84F);
         geoMachineItem("alloy_mixer", 0.72F);
-        geoMachineItem("casting_stamper", 0.72F);
+        geoMachineItem("casting_stamper", 0.84F);
         geoMachineItem("steam_assembler", 0.66F);
         geoMachineItem("ore_washer", 0.72F);
         geoMachineItem("steam_saw", 0.72F);
-        geoMachineItem("steam_pump", 0.72F);
+        geoMachineItem("steam_pump", 0.84F);
         geoMachineItem("magma_boiler", 0.72F);
         geoMachineItem("waste_heat_boiler", 0.66F);
         geoMachineItem("steam_charging_stand", 0.66F);
@@ -85,7 +85,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("copper_pipe_nozzle", 0.66F);
         geoMachineItem("distillation_alembic", 0.72F);
         geoMachineItem("quenching_bath", 0.72F);
-        geoMachineItem("metal_crystal_grower", 0.72F);
+        geoMachineItem("metal_crystal_grower", 0.84F);
         geoMachineItem("cooling_jacket", 0.66F);
         geoMachineItem("subterranean_bore", 0.66F);
         geoMachineItem("steam_dynamo", 0.72F);

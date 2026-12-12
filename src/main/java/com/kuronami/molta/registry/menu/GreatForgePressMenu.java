@@ -20,9 +20,9 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public class GreatForgePressMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 12;
     public static final int[][] INPUT_SLOTS = {
-            {35, 21}, {53, 21}, {71, 21}, {89, 21},
-            {35, 51}, {53, 51}, {71, 51}, {89, 51}};
-    public static final int OUTPUT_X = 134;
+            {31, 21}, {49, 21}, {67, 21}, {85, 21},
+            {31, 51}, {49, 51}, {67, 51}, {85, 51}};
+    public static final int OUTPUT_X = 129;
     public static final int OUTPUT_Y = 35;
     public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
 

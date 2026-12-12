@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 public class GreatForgePressScreen extends AbstractSteamMachineScreen<GreatForgePressMenu> {
     private static final ResourceLocation TEXTURE_PRESS =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/great_forge_press_gui.png");
-    private static final int ARROW_X = 112;
+    private static final int ARROW_X = 104;
     private static final int ARROW_Y = 40;
     private static final int ARROW_W = 22;
     private static final int ARROW_H = 7;

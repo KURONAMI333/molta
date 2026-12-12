@@ -37,11 +37,9 @@ public class ItemFilterMenu extends AbstractContainerMenu {
         this.filter = filter;
         ItemStackHandler inv = filter != null ? filter.getInventory() : new ItemStackHandler(10);
         for (int i = 0; i < 9; i++) {
-            int col = i % 3;
-            int row = i / 3;
-            addSlot(new SlotItemHandler(inv, i, 8 + col * 18, 36 + row * 18));
+            addSlot(new SlotItemHandler(inv, i, 8 + i * 18, 23));
         }
-        addSlot(new SlotItemHandler(inv, 9, 152, 36));
+        addSlot(new SlotItemHandler(inv, 9, 80, 47));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
