@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "north": {
+          "texture": "#closed",
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#closed"
+        }
+      },
+      "from": [
+        0,
+        4,
+        1.75
+      ],
+      "to": [
+        3,
+        16,
+        2.35
+      ]
+    }
+  ],
+  "textures": {
+    "base": "molta:block/cast_iron_tank_base",
+    "closed": "molta:block/cast_iron_tank_side_closed",
+    "copper": "molta:block/cast_iron_tank_copper_trim",
+    "frame": "molta:block/cast_iron_tank_side",
+    "particle": "molta:block/cast_iron_tank_side",
+    "pillar": "molta:block/cast_iron_tank_pillar",
+    "top": "molta:block/cast_iron_tank_top"
+  }
+}

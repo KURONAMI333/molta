@@ -45,6 +45,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
     private FluidStack fluid = FluidStack.EMPTY;
     private FluidStack overflow = FluidStack.EMPTY;
     private boolean dirty;
+    private boolean visualSynced;
     private int syncTicks;
     private final IFluidHandler handler = new TankHandler();
 
@@ -221,9 +222,16 @@ public class CastIronTankBlockEntity extends BlockEntity {
         }
     }
 
-    /** Server tick: client sync is thinned to every 8 ticks while dirty. */
+    /** Server tick: sync visual connectivity once on load, then thin client sync to every 8 ticks while dirty. */
     public void serverTick() {
-        if (level == null || level.isClientSide() || !isController() || !dirty) {
+        if (level == null || level.isClientSide() || !isController()) {
+            return;
+        }
+        if (!visualSynced) {
+            visualSynced = true;
+            syncPrismVisualStates(level, new Prism(toLogic(worldPosition), width, height));
+        }
+        if (!dirty) {
             return;
         }
         syncTicks++;
@@ -232,6 +240,42 @@ public class CastIronTankBlockEntity extends BlockEntity {
         }
         dirty = false;
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    /**
+     * Synchronises TOP/BOTTOM/NORTH/SOUTH/EAST/WEST visual properties for every
+     * block in a merged cuboid so only blocks belonging to the same structure
+     * join seamlessly.
+     */
+    private static void syncPrismVisualStates(Level level, Prism prism) {
+        int minX = prism.min().x();
+        int minY = prism.min().y();
+        int minZ = prism.min().z();
+        int maxX = minX + prism.width() - 1;
+        int maxY = minY + prism.height() - 1;
+        int maxZ = minZ + prism.width() - 1;
+        for (Pos3i logicPos : prism.blocks()) {
+            BlockPos blockPos = toBlockPos(logicPos);
+            if (!level.isLoaded(blockPos)) {
+                continue;
+            }
+            BlockState current = level.getBlockState(blockPos);
+            if (!(current.getBlock() instanceof CastIronTankBlock)) {
+                continue;
+            }
+            BlockState desired = current
+                    .setValue(CastIronTankBlock.TOP, logicPos.y() == maxY)
+                    .setValue(CastIronTankBlock.BOTTOM, logicPos.y() == minY)
+                    .setValue(CastIronTankBlock.NORTH, logicPos.z() > minZ)
+                    .setValue(CastIronTankBlock.SOUTH, logicPos.z() < maxZ)
+                    .setValue(CastIronTankBlock.WEST, logicPos.x() > minX)
+                    .setValue(CastIronTankBlock.EAST, logicPos.x() < maxX);
+            if (!desired.equals(current)) {
+                level.setBlock(blockPos, desired,
+                        net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                                | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -338,6 +382,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
             blockBe.markDirtyInternal(false);
             level.sendBlockUpdated(blockPos, blockBe.getBlockState(), blockBe.getBlockState(), 3);
         }
+        syncPrismVisualStates(level, prism);
         return true;
     }
 
@@ -445,6 +490,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
                 blockBe.markDirtyInternal(false);
                 level.sendBlockUpdated(blockPos, blockBe.getBlockState(), blockBe.getBlockState(), 3);
             }
+            syncPrismVisualStates(level, targetPrism);
         }
         return plan.brokenShareMb() <= 0 || total.isEmpty()
                 ? FluidStack.EMPTY : total.copyWithAmount(plan.brokenShareMb());

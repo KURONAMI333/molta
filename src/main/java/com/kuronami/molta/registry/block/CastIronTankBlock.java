@@ -7,7 +7,6 @@ import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -19,7 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -47,6 +45,10 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     public static final BooleanProperty WINDOW = BooleanProperty.create("window");
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
+    public static final BooleanProperty NORTH = BooleanProperty.create("north");
+    public static final BooleanProperty SOUTH = BooleanProperty.create("south");
+    public static final BooleanProperty EAST = BooleanProperty.create("east");
+    public static final BooleanProperty WEST = BooleanProperty.create("west");
 
     /** Set by {@link #playerWillDestroy} for creative breaks, consumed in onRemove. */
     private static final ThreadLocal<Boolean> SUPPRESS_NEXT_DROP = ThreadLocal.withInitial(() -> Boolean.FALSE);
@@ -56,7 +58,11 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(WINDOW, true)
                 .setValue(TOP, true)
-                .setValue(BOTTOM, true));
+                .setValue(BOTTOM, true)
+                .setValue(NORTH, false)
+                .setValue(SOUTH, false)
+                .setValue(EAST, false)
+                .setValue(WEST, false));
     }
 
     @Override
@@ -66,30 +72,12 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WINDOW, TOP, BOTTOM);
+        builder.add(WINDOW, TOP, BOTTOM, NORTH, SOUTH, EAST, WEST);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        Level level = ctx.getLevel();
-        BlockPos pos = ctx.getClickedPos();
-        boolean hasAbove = level.getBlockState(pos.above()).is(this);
-        boolean hasBelow = level.getBlockState(pos.below()).is(this);
-        return this.defaultBlockState()
-                .setValue(TOP, !hasAbove)
-                .setValue(BOTTOM, !hasBelow);
-    }
-
-    @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-            LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (direction == Direction.UP) {
-            return state.setValue(TOP, !neighborState.is(this));
-        }
-        if (direction == Direction.DOWN) {
-            return state.setValue(BOTTOM, !neighborState.is(this));
-        }
-        return state;
+        return this.defaultBlockState();
     }
 
     @Nullable

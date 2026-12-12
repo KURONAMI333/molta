@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "north": {
+          "texture": "#glass",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#glass",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        }
+      },
+      "from": [
+        3,
+        4,
+        14
+      ],
+      "to": [
+        13,
+        12,
+        14.25
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "molta:block/cast_iron_tank_base",
+    "closed": "molta:block/cast_iron_tank_side_closed",
+    "copper": "molta:block/cast_iron_tank_copper_trim",
+    "frame": "molta:block/cast_iron_tank_side",
+    "glass": "molta:block/cast_iron_tank_glass_single",
+    "particle": "molta:block/cast_iron_tank_side",
+    "pillar": "molta:block/cast_iron_tank_pillar",
+    "top": "molta:block/cast_iron_tank_top"
+  }
+}

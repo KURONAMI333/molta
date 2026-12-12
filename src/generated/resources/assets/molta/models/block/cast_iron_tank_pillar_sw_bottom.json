@@ -1,0 +1,160 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "east": {
+          "texture": "#pillar",
+          "uv": [
+            14.0,
+            1.25,
+            16.0,
+            12.0
+          ]
+        },
+        "north": {
+          "texture": "#pillar",
+          "uv": [
+            14.0,
+            1.25,
+            16.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#pillar",
+          "uv": [
+            0.0,
+            1.25,
+            2.0,
+            12.0
+          ]
+        },
+        "west": {
+          "texture": "#pillar",
+          "uv": [
+            0.0,
+            1.25,
+            2.0,
+            12.0
+          ]
+        }
+      },
+      "from": [
+        1,
+        4,
+        13
+      ],
+      "to": [
+        3,
+        14.75,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#copper"
+        },
+        "east": {
+          "texture": "#copper"
+        },
+        "north": {
+          "texture": "#copper"
+        },
+        "south": {
+          "texture": "#copper"
+        },
+        "up": {
+          "texture": "#copper"
+        },
+        "west": {
+          "texture": "#copper"
+        }
+      },
+      "from": [
+        0.5,
+        14.75,
+        13
+      ],
+      "to": [
+        3,
+        16,
+        15.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        1,
+        4,
+        11.5
+      ],
+      "to": [
+        1.7,
+        5.25,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        3,
+        4,
+        14.3
+      ],
+      "to": [
+        4.5,
+        5.25,
+        15
+      ]
+    }
+  ],
+  "textures": {
+    "base": "molta:block/cast_iron_tank_base",
+    "closed": "molta:block/cast_iron_tank_side_closed",
+    "copper": "molta:block/cast_iron_tank_copper_trim",
+    "frame": "molta:block/cast_iron_tank_side",
+    "particle": "molta:block/cast_iron_tank_side",
+    "pillar": "molta:block/cast_iron_tank_pillar",
+    "top": "molta:block/cast_iron_tank_top"
+  }
+}
