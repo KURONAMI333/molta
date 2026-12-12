@@ -4,22 +4,60 @@
     {
       "faces": {
         "down": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
         },
         "east": {
-          "texture": "#pipe"
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
         },
         "north": {
-          "texture": "#pipe"
+          "texture": "#cap",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
         },
         "south": {
-          "texture": "#pipe"
+          "texture": "#cap",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
         },
         "up": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
         },
         "west": {
-          "texture": "#pipe"
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
         }
       },
       "from": [
@@ -30,77 +68,14 @@
       "to": [
         12,
         12,
-        15
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#flange"
-        },
-        "east": {
-          "texture": "#flange"
-        },
-        "north": {
-          "texture": "#flange"
-        },
-        "south": {
-          "texture": "#flange"
-        },
-        "up": {
-          "texture": "#flange"
-        },
-        "west": {
-          "texture": "#flange"
-        }
-      },
-      "from": [
-        3.25,
-        3.25,
-        1
-      ],
-      "to": [
-        12.75,
-        12.75,
-        3
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#flange"
-        },
-        "east": {
-          "texture": "#flange"
-        },
-        "north": {
-          "texture": "#flange"
-        },
-        "south": {
-          "texture": "#flange"
-        },
-        "up": {
-          "texture": "#flange"
-        },
-        "west": {
-          "texture": "#flange"
-        }
-      },
-      "from": [
-        3.25,
-        3.25,
-        13
-      ],
-      "to": [
-        12.75,
-        12.75,
         15
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "flange": "molta:block/cinder_gold_fluid_pipe_flange",
+    "cap": "molta:block/cinder_gold_fluid_pipe_window",
     "particle": "molta:block/cinder_gold_fluid_pipe",
-    "pipe": "molta:block/cinder_gold_fluid_pipe"
+    "tube": "molta:block/cinder_gold_fluid_pipe_tube"
   }
 }

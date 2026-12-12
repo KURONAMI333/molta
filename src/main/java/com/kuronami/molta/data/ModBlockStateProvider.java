@@ -4,12 +4,12 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
-import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
 import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.block.PipeVisual;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import com.kuronami.molta.registry.block.SteamLiftCallButtonBlock;
@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LanternBlock;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -173,11 +174,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.STEAM_PUMP.get(), emptyMachineModel("steam_pump"));
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",
-                modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"),
-                modBlockTex("cast_iron_fluid_pipe_flange"), modBlockTex("cast_iron_fluid_pipe_window"));
+                modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_tube"),
+                modBlockTex("cast_iron_fluid_pipe_window"), modBlockTex("cast_iron_fluid_pipe_extract"), true);
         pipeBlock(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "cast_iron_item_pipe",
-                modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_extract"),
-                modBlockTex("cast_iron_item_pipe_flange"), null);
+                modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe"),
+                modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_extract"), false);
         simpleBlock(ModBlocks.MAGMA_BOILER.get(), emptyMachineModel("magma_boiler"));
         simpleBlock(ModBlocks.WASTE_HEAT_BOILER.get(), emptyMachineModel("waste_heat_boiler"));
         simpleBlock(ModBlocks.STEAM_CHARGING_STAND.get(), emptyMachineModel("steam_charging_stand"));
@@ -274,14 +275,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
                                 ? camoRetractedModel : camoExtendedModel)
                         .build());
         pipeBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), "bronze_fluid_pipe",
-                modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_extract"),
-                modBlockTex("bronze_fluid_pipe_flange"), modBlockTex("bronze_fluid_pipe_window"));
+                modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_tube"),
+                modBlockTex("bronze_fluid_pipe_window"), modBlockTex("bronze_fluid_pipe_extract"), true);
         pipeBlock(ModBlocks.BRONZE_ITEM_PIPE.get(), "bronze_item_pipe",
-                modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe_extract"),
-                modBlockTex("bronze_item_pipe_flange"), null);
+                modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe"),
+                modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe_extract"), false);
         pipeBlock(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "cinder_gold_fluid_pipe",
-                modBlockTex("cinder_gold_fluid_pipe"), modBlockTex("cinder_gold_fluid_pipe_extract"),
-                modBlockTex("cinder_gold_fluid_pipe_flange"), modBlockTex("cinder_gold_fluid_pipe_window"));
+                modBlockTex("cinder_gold_fluid_pipe"), modBlockTex("cinder_gold_fluid_pipe_tube"),
+                modBlockTex("cinder_gold_fluid_pipe_window"), modBlockTex("cinder_gold_fluid_pipe_extract"), true);
         var itemFilterModel = models().cubeAll("item_filter", modBlockTex("item_filter"));
         getVariantBuilder(ModBlocks.ITEM_FILTER.get())
                 .forAllStates(state -> ConfiguredModel.builder()
@@ -296,60 +297,136 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .build());
     }
 
-    private void pipeBlock(Block block, String name, ResourceLocation normalTexture,
-            ResourceLocation extractTexture, ResourceLocation flangeTexture,
-            ResourceLocation windowTexture) {
-        var coreModel = models().withExistingParent(name + "_core",
-                        ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
-                .texture("particle", normalTexture)
-                .texture("pipe", normalTexture);
-        coreModel.element()
-                .from(4, 4, 4).to(12, 12, 12)
-                .allFaces((dir, face) -> face.texture("#pipe").uvs(0, 0, 16, 16));
-
+    private void pipeBlock(Block block, String name, ResourceLocation particleTexture,
+            ResourceLocation tubeTexture, ResourceLocation capTexture,
+            ResourceLocation extractTexture, boolean glassCutout) {
         MultiPartBlockStateBuilder builder = getMultipartBuilder(block);
-        if (windowTexture != null) {
-            var windowCoreModel = models().withExistingParent(name + "_window_core",
-                            ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
-                    .renderType("cutout")
-                    .texture("particle", normalTexture)
-                    .texture("pipe", windowTexture);
-            windowCoreModel.element()
-                    .from(4, 4, 4).to(12, 12, 12)
-                    .allFaces((dir, face) -> face.texture("#pipe").uvs(0, 0, 16, 16));
-            builder.part().modelFile(windowCoreModel).addModel()
-                    .condition(CastIronFluidPipeBlock.WINDOWED, true).end();
-            builder.part().modelFile(coreModel).addModel()
-                    .condition(CastIronFluidPipeBlock.WINDOWED, false).end();
-        } else {
-            builder.part().modelFile(coreModel).addModel().end();
-        }
+
+        // 1. Seamless full-block straight runs (ZERO block-boundary dividers or internal walls).
+        var straightX = straightTubeModel(name + "_straight_x", particleTexture, tubeTexture,
+                Direction.Axis.X, glassCutout);
+        var straightY = straightTubeModel(name + "_straight_y", particleTexture, tubeTexture,
+                Direction.Axis.Y, glassCutout);
+        var straightZ = straightTubeModel(name + "_straight_z", particleTexture, tubeTexture,
+                Direction.Axis.Z, glassCutout);
+        builder.part().modelFile(straightX).addModel()
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_X).end();
+        builder.part().modelFile(straightY).addModel()
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_Y).end();
+        builder.part().modelFile(straightZ).addModel()
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_Z).end();
+
+        // 2. Joint / elbow / tee / end-cap: per-face core walls ONLY on closed (NONE) sides + seamless arms.
         for (Direction dir : Direction.values()) {
-            var normalArm = armModel(name + "_arm_" + dir.getSerializedName(), normalTexture,
-                    flangeTexture, dir);
-            var extractArm = armModel(name + "_arm_extract_" + dir.getSerializedName(), normalTexture,
-                    extractTexture, dir);
-            builder.part().modelFile(normalArm).addModel()
-                    .condition(AbstractPipeBlock.property(dir), PipeConnection.NORMAL).end();
-            builder.part().modelFile(extractArm).addModel()
+            var coreFace = coreFaceModel(name + "_core_" + dir.getSerializedName(),
+                    particleTexture, capTexture, dir, glassCutout);
+            builder.part().modelFile(coreFace).addModel()
+                    .condition(AbstractPipeBlock.SHAPE, PipeVisual.JOINT)
+                    .condition(AbstractPipeBlock.property(dir), PipeConnection.NONE).end();
+
+            var arm = seamlessArmModel(name + "_arm_" + dir.getSerializedName(),
+                    particleTexture, tubeTexture, dir, glassCutout);
+            builder.part().modelFile(arm).addModel()
+                    .condition(AbstractPipeBlock.SHAPE, PipeVisual.JOINT)
+                    .condition(AbstractPipeBlock.property(dir), PipeConnection.NORMAL, PipeConnection.EXTRACT).end();
+
+            // 3. Extract pump collar appears ONLY on EXTRACT faces (any shape).
+            var extractCollar = extractCollarModel(name + "_extract_collar_" + dir.getSerializedName(),
+                    particleTexture, extractTexture, dir);
+            builder.part().modelFile(extractCollar).addModel()
                     .condition(AbstractPipeBlock.property(dir), PipeConnection.EXTRACT).end();
         }
     }
 
-    private ModelFile armModel(String modelName, ResourceLocation shaftTexture,
-            ResourceLocation flangeTexture, Direction dir) {
-        float[] shaftFrom = shaftFrom(dir);
-        float[] shaftTo = shaftTo(dir);
+    private ModelFile straightTubeModel(String modelName, ResourceLocation particleTexture,
+            ResourceLocation tubeTexture, Direction.Axis axis, boolean glassCutout) {
+        var model = models().withExistingParent(modelName,
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                .texture("particle", particleTexture)
+                .texture("tube", tubeTexture);
+        if (glassCutout) {
+            model.renderType("cutout");
+        }
+        switch (axis) {
+            case X -> {
+                var el = model.element().from(0, 4, 4).to(16, 12, 12);
+                el.face(Direction.NORTH).texture("#tube").uvs(0, 0, 16, 16).end();
+                el.face(Direction.SOUTH).texture("#tube").uvs(0, 0, 16, 16).end();
+                el.face(Direction.UP).texture("#tube").uvs(0, 0, 16, 16).end();
+                el.face(Direction.DOWN).texture("#tube").uvs(0, 0, 16, 16).end();
+            }
+            case Z -> {
+                var el = model.element().from(4, 4, 0).to(12, 12, 16);
+                el.face(Direction.EAST).texture("#tube").uvs(0, 0, 16, 16).end();
+                el.face(Direction.WEST).texture("#tube").uvs(0, 0, 16, 16).end();
+                el.face(Direction.UP).texture("#tube").uvs(0, 0, 16, 16)
+                        .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+                el.face(Direction.DOWN).texture("#tube").uvs(0, 0, 16, 16)
+                        .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+            }
+            case Y -> {
+                var el = model.element().from(4, 0, 4).to(12, 16, 12);
+                el.face(Direction.NORTH).texture("#tube").uvs(0, 0, 16, 16)
+                        .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+                el.face(Direction.SOUTH).texture("#tube").uvs(0, 0, 16, 16)
+                        .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+                el.face(Direction.EAST).texture("#tube").uvs(0, 0, 16, 16)
+                        .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+                el.face(Direction.WEST).texture("#tube").uvs(0, 0, 16, 16)
+                        .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+            }
+        }
+        return model;
+    }
+
+    private ModelFile coreFaceModel(String modelName, ResourceLocation particleTexture,
+            ResourceLocation capTexture, Direction faceDir, boolean glassCutout) {
+        var model = models().withExistingParent(modelName,
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                .texture("particle", particleTexture)
+                .texture("cap", capTexture);
+        if (glassCutout) {
+            model.renderType("cutout");
+        }
+        model.element().from(4, 4, 4).to(12, 12, 12)
+                .face(faceDir).texture("#cap").uvs(0, 0, 16, 16).end();
+        return model;
+    }
+
+    private ModelFile seamlessArmModel(String modelName, ResourceLocation particleTexture,
+            ResourceLocation tubeTexture, Direction dir, boolean glassCutout) {
+        float[] from = shaftFrom(dir);
+        float[] to = shaftTo(dir);
+        var model = models().withExistingParent(modelName,
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                .texture("particle", particleTexture)
+                .texture("tube", tubeTexture);
+        if (glassCutout) {
+            model.renderType("cutout");
+        }
+        var el = model.element().from(from[0], from[1], from[2]).to(to[0], to[1], to[2]);
+        for (Direction faceDir : Direction.values()) {
+            if (faceDir == dir || faceDir == dir.getOpposite()) {
+                continue;
+            }
+            var fb = el.face(faceDir).texture("#tube").uvs(0, 0, 4, 16);
+            if (dir.getAxis() == Direction.Axis.Y
+                    || (dir.getAxis() == Direction.Axis.Z && faceDir.getAxis() == Direction.Axis.Y)) {
+                fb.rotation(ModelBuilder.FaceRotation.CLOCKWISE_90);
+            }
+            fb.end();
+        }
+        return model;
+    }
+
+    private ModelFile extractCollarModel(String modelName, ResourceLocation particleTexture,
+            ResourceLocation extractTexture, Direction dir) {
         float[] flangeFrom = flangeFrom(dir);
         float[] flangeTo = flangeTo(dir);
         var model = models().withExistingParent(modelName,
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
-                .texture("particle", shaftTexture)
-                .texture("pipe", shaftTexture)
-                .texture("flange", flangeTexture);
-        model.element()
-                .from(shaftFrom[0], shaftFrom[1], shaftFrom[2]).to(shaftTo[0], shaftTo[1], shaftTo[2])
-                .allFacesExcept((faceDir, face) -> face.texture("#pipe"), Set.of(dir.getOpposite()));
+                .texture("particle", particleTexture)
+                .texture("flange", extractTexture);
         model.element()
                 .from(flangeFrom[0], flangeFrom[1], flangeFrom[2]).to(flangeTo[0], flangeTo[1], flangeTo[2])
                 .allFaces((faceDir, face) -> face.texture("#flange"));
@@ -358,23 +435,23 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     private static float[] shaftFrom(Direction dir) {
         return switch (dir) {
-            case NORTH -> new float[] {4.2F, 4.2F, 0.02F};
-            case SOUTH -> new float[] {4.2F, 4.2F, 12.0F};
-            case WEST -> new float[] {0.02F, 4.2F, 4.2F};
-            case EAST -> new float[] {12.0F, 4.2F, 4.2F};
-            case DOWN -> new float[] {4.2F, 0.02F, 4.2F};
-            case UP -> new float[] {4.2F, 12.0F, 4.2F};
+            case NORTH -> new float[] {4.0F, 4.0F, 0.0F};
+            case SOUTH -> new float[] {4.0F, 4.0F, 12.0F};
+            case WEST -> new float[] {0.0F, 4.0F, 4.0F};
+            case EAST -> new float[] {12.0F, 4.0F, 4.0F};
+            case DOWN -> new float[] {4.0F, 0.0F, 4.0F};
+            case UP -> new float[] {4.0F, 12.0F, 4.0F};
         };
     }
 
     private static float[] shaftTo(Direction dir) {
         return switch (dir) {
-            case NORTH -> new float[] {11.8F, 11.8F, 4.0F};
-            case SOUTH -> new float[] {11.8F, 11.8F, 15.98F};
-            case WEST -> new float[] {4.0F, 11.8F, 11.8F};
-            case EAST -> new float[] {15.98F, 11.8F, 11.8F};
-            case DOWN -> new float[] {11.8F, 4.0F, 11.8F};
-            case UP -> new float[] {11.8F, 15.98F, 11.8F};
+            case NORTH -> new float[] {12.0F, 12.0F, 4.0F};
+            case SOUTH -> new float[] {12.0F, 12.0F, 16.0F};
+            case WEST -> new float[] {4.0F, 12.0F, 12.0F};
+            case EAST -> new float[] {16.0F, 12.0F, 12.0F};
+            case DOWN -> new float[] {12.0F, 4.0F, 12.0F};
+            case UP -> new float[] {12.0F, 16.0F, 12.0F};
         };
     }
 

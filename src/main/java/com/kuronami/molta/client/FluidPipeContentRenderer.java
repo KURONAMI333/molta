@@ -1,7 +1,6 @@
 package com.kuronami.molta.client;
 
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
-import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -49,11 +48,7 @@ public final class FluidPipeContentRenderer implements BlockEntityRenderer<Fluid
     public void render(FluidPipeBlockEntity pipe, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         BlockState state = pipe.getBlockState();
-        if (!state.hasProperty(CastIronFluidPipeBlock.WINDOWED)
-                || !state.getValue(CastIronFluidPipeBlock.WINDOWED)) {
-            return;
-        }
-        FluidStack stack = pipe.getTank().getFluid();
+        FluidStack stack = pipe.getRenderFluid();
         if (stack.isEmpty() || stack.getAmount() <= 0) {
             return;
         }

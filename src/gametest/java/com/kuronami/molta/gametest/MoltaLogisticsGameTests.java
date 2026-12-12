@@ -113,28 +113,44 @@ public class MoltaLogisticsGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void fluidPipeWindowTogglesWithHammer(GameTestHelper helper) {
-        BlockPos pipePos = new BlockPos(2, 2, 2);
-        helper.setBlock(pipePos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
-        helper.assertTrue(!helper.getBlockState(pipePos).getValue(CastIronFluidPipeBlock.WINDOWED),
-                "cast iron fluid pipe windowed by default");
+    public static void pipeComputesContinuousStraightAndJointShapes(GameTestHelper helper) {
+        BlockPos westPos = new BlockPos(1, 2, 2);
+        BlockPos midPos = new BlockPos(2, 2, 2);
+        BlockPos eastPos = new BlockPos(3, 2, 2);
+        BlockPos northPos = new BlockPos(2, 2, 1);
+
+        helper.setBlock(midPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.SHAPE)
+                        == com.kuronami.molta.registry.block.PipeVisual.JOINT,
+                "isolated fluid pipe should start as JOINT");
+
+        helper.setBlock(westPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.setBlock(eastPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.SHAPE)
+                        == com.kuronami.molta.registry.block.PipeVisual.STRAIGHT_X,
+                "E-W connected fluid pipe should become seamless STRAIGHT_X");
+
+        // Hammer on a connected face toggles NORMAL <-> EXTRACT while keeping STRAIGHT_X.
         var fakePlayer = FakePlayerFactory.getMinecraft(helper.getLevel());
         var hammer = new ItemStack(ModItems.SMITHING_HAMMER.get());
-        // Click a face with no connection (NORTH is NONE): toggles the window.
         BlockHitResult hit = new BlockHitResult(
-                Vec3.atCenterOf(helper.absolutePos(pipePos)).add(0, 0, -0.5),
-                Direction.NORTH, helper.absolutePos(pipePos), false);
+                Vec3.atCenterOf(helper.absolutePos(midPos)).add(0.5, 0, 0),
+                Direction.EAST, helper.absolutePos(midPos), false);
         var ctx = new UseOnContext(helper.getLevel(), fakePlayer, InteractionHand.MAIN_HAND, hammer, hit);
         helper.assertTrue(((CastIronFluidPipeBlock) ModBlocks.CAST_IRON_FLUID_PIPE.get())
                         .onHammerUse(ctx).consumesAction(),
-                "hammer use on unconnected face did not consume action");
-        helper.assertTrue(helper.getBlockState(pipePos).getValue(CastIronFluidPipeBlock.WINDOWED),
-                "hammer on unconnected face did not open the window");
-        helper.assertTrue(((CastIronFluidPipeBlock) ModBlocks.CAST_IRON_FLUID_PIPE.get())
-                        .onHammerUse(ctx).consumesAction(),
-                "second hammer use did not consume action");
-        helper.assertTrue(!helper.getBlockState(pipePos).getValue(CastIronFluidPipeBlock.WINDOWED),
-                "second hammer use did not close the window");
+                "hammer use on connected face did not consume action");
+        helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.EXTRACT,
+                "hammer did not toggle EAST to EXTRACT");
+        helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.SHAPE)
+                        == com.kuronami.molta.registry.block.PipeVisual.STRAIGHT_X,
+                "straight run with extract collar should remain STRAIGHT_X");
+
+        // Adding a branch north switches the middle block to JOINT.
+        helper.setBlock(northPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.SHAPE)
+                        == com.kuronami.molta.registry.block.PipeVisual.JOINT,
+                "T-junction pipe should switch to JOINT");
         helper.succeed();
     }
 }

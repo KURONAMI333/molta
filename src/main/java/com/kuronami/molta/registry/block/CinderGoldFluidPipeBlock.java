@@ -10,15 +10,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 import javax.annotation.Nullable;
 
-/** Cinder gold fluid pipe: same multipart/extract behaviour as cast iron, 2400 mB/t. */
+/** Cinder gold fluid pipe: same seamless glass multipart/extract behaviour as cast iron, 2400 mB/t. */
 public class CinderGoldFluidPipeBlock extends CastIronFluidPipeBlock {
     public static final MapCodec<CinderGoldFluidPipeBlock> CODEC = simpleCodec(CinderGoldFluidPipeBlock::new);
-    /** Shares the cast iron pipe's {@code windowed} property (registered once in the superclass). */
-    public static final BooleanProperty WINDOWED = CastIronFluidPipeBlock.WINDOWED;
 
     public CinderGoldFluidPipeBlock(Properties properties) {
         super(properties);

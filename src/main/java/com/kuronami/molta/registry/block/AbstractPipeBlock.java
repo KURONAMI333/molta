@@ -6,9 +6,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -21,9 +23,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A pipe block with one {@link PipeConnection} property per direction.
- * The smithing hammer toggles the clicked face: NONE -> NORMAL, then
- * NORMAL &lt;-&gt; EXTRACT.
+ * A seamless continuous pipe block with one {@link PipeConnection} per direction
+ * and a derived {@link PipeVisual} shape so straight runs render unbroken across
+ * block boundaries. The smithing hammer toggles a face between NORMAL and EXTRACT.
  */
 public abstract class AbstractPipeBlock extends Block implements IWrenchable {
     public static final EnumProperty<PipeConnection> NORTH = EnumProperty.create("north", PipeConnection.class);
@@ -32,6 +34,7 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
     public static final EnumProperty<PipeConnection> WEST = EnumProperty.create("west", PipeConnection.class);
     public static final EnumProperty<PipeConnection> UP = EnumProperty.create("up", PipeConnection.class);
     public static final EnumProperty<PipeConnection> DOWN = EnumProperty.create("down", PipeConnection.class);
+    public static final EnumProperty<PipeVisual> SHAPE = EnumProperty.create("shape", PipeVisual.class);
 
     private static final Map<Direction, EnumProperty<PipeConnection>> BY_DIRECTION = buildProperties();
 
@@ -50,9 +53,29 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         return BY_DIRECTION.get(direction);
     }
 
+    public static BlockState withComputedShape(BlockState state) {
+        boolean n = state.getValue(NORTH) != PipeConnection.NONE;
+        boolean s = state.getValue(SOUTH) != PipeConnection.NONE;
+        boolean e = state.getValue(EAST) != PipeConnection.NONE;
+        boolean w = state.getValue(WEST) != PipeConnection.NONE;
+        boolean u = state.getValue(UP) != PipeConnection.NONE;
+        boolean d = state.getValue(DOWN) != PipeConnection.NONE;
+        PipeVisual visual;
+        if (w && e && !n && !s && !u && !d) {
+            visual = PipeVisual.STRAIGHT_X;
+        } else if (n && s && !w && !e && !u && !d) {
+            visual = PipeVisual.STRAIGHT_Z;
+        } else if (u && d && !n && !s && !w && !e) {
+            visual = PipeVisual.STRAIGHT_Y;
+        } else {
+            visual = PipeVisual.JOINT;
+        }
+        return state.setValue(SHAPE, visual);
+    }
+
     protected AbstractPipeBlock(Properties properties) {
         super(properties);
-        BlockState state = this.stateDefinition.any();
+        BlockState state = this.stateDefinition.any().setValue(SHAPE, PipeVisual.JOINT);
         for (EnumProperty<PipeConnection> prop : BY_DIRECTION.values()) {
             state = state.setValue(prop, PipeConnection.NONE);
         }
@@ -61,7 +84,28 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, SHAPE);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        Level level = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
+        BlockState state = this.defaultBlockState();
+        for (Direction dir : Direction.values()) {
+            BlockPos targetPos = pos.relative(dir);
+            Block neighbor = level.getBlockState(targetPos).getBlock();
+            if (autoConnectsTo(neighbor) || isConnectionTarget(level, targetPos, dir)) {
+                state = state.setValue(property(dir), PipeConnection.NORMAL);
+            }
+        }
+        return withComputedShape(state);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+            LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return withComputedShape(state);
     }
 
     @Override
@@ -72,19 +116,10 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         Direction face = ctx.getClickedFace();
         EnumProperty<PipeConnection> prop = property(face);
         PipeConnection current = state.getValue(prop);
-        boolean sneaking = ctx.getPlayer() != null && ctx.getPlayer().isShiftKeyDown();
-        if (state.hasProperty(CastIronFluidPipeBlock.WINDOWED)
-                && (sneaking || current == PipeConnection.NONE)) {
-            if (!level.isClientSide()) {
-                boolean windowed = state.getValue(CastIronFluidPipeBlock.WINDOWED);
-                level.setBlock(pos, state.setValue(CastIronFluidPipeBlock.WINDOWED, !windowed), Block.UPDATE_ALL);
-                level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-            }
-            return InteractionResult.SUCCESS;
-        }
         PipeConnection next = current == PipeConnection.NONE ? PipeConnection.NORMAL : current.toggled();
         if (!level.isClientSide()) {
-            level.setBlock(pos, state.setValue(prop, next), Block.UPDATE_ALL);
+            level.setBlock(pos, withComputedShape(state.setValue(prop, next)), Block.UPDATE_ALL);
+            level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
         }
         return InteractionResult.SUCCESS;
     }
@@ -97,12 +132,12 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
                 continue;
             }
             VoxelShape arm = switch (dir) {
-                case NORTH -> Block.box(4.2, 4.2, 0.0, 11.8, 11.8, 4.0);
-                case SOUTH -> Block.box(4.2, 4.2, 12.0, 11.8, 11.8, 16.0);
-                case WEST -> Block.box(0.0, 4.2, 4.2, 4.0, 11.8, 11.8);
-                case EAST -> Block.box(12.0, 4.2, 4.2, 16.0, 11.8, 11.8);
-                case DOWN -> Block.box(4.2, 0.0, 4.2, 11.8, 4.0, 11.8);
-                case UP -> Block.box(4.2, 12.0, 4.2, 11.8, 16.0, 11.8);
+                case NORTH -> Block.box(4.0, 4.0, 0.0, 12.0, 12.0, 4.0);
+                case SOUTH -> Block.box(4.0, 4.0, 12.0, 12.0, 12.0, 16.0);
+                case WEST -> Block.box(0.0, 4.0, 4.0, 4.0, 12.0, 12.0);
+                case EAST -> Block.box(12.0, 4.0, 4.0, 16.0, 12.0, 12.0);
+                case DOWN -> Block.box(4.0, 0.0, 4.0, 12.0, 4.0, 12.0);
+                case UP -> Block.box(4.0, 12.0, 4.0, 12.0, 16.0, 12.0);
             };
             shape = Shapes.or(shape, arm);
         }
@@ -138,13 +173,13 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
             BlockPos targetPos = pos.relative(dir);
             BlockState neighborState = level.getBlockState(targetPos);
             Block neighbor = neighborState.getBlock();
-            if (autoConnectsTo(neighbor)) {
+            if (autoConnectsTo(neighbor) || isConnectionTarget(level, targetPos, dir)) {
                 updated = updated.setValue(prop, PipeConnection.NORMAL);
-            } else if (current == PipeConnection.NORMAL
-                    && !isConnectionTarget(level, targetPos, dir)) {
+            } else if (current == PipeConnection.NORMAL) {
                 updated = updated.setValue(prop, PipeConnection.NONE);
             }
         }
+        updated = withComputedShape(updated);
         if (updated != state) {
             level.setBlock(pos, updated, Block.UPDATE_ALL);
         }

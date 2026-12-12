@@ -197,11 +197,11 @@ public final class ModBlocks {
 
     public static final DeferredBlock<CastIronFluidPipeBlock> CAST_IRON_FLUID_PIPE = BLOCKS.registerBlock(
             "cast_iron_fluid_pipe", CastIronFluidPipeBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            metalProps(Blocks.IRON_BLOCK).noOcclusion().forceSolidOn());
 
     public static final DeferredBlock<CastIronItemPipeBlock> CAST_IRON_ITEM_PIPE = BLOCKS.registerBlock(
             "cast_iron_item_pipe", CastIronItemPipeBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            metalProps(Blocks.IRON_BLOCK).noOcclusion().forceSolidOn());
 
     public static final DeferredBlock<CopperValveBlock> COPPER_VALVE = BLOCKS.registerBlock(
             "copper_valve", CopperValveBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
@@ -284,10 +284,12 @@ public final class ModBlocks {
             "side_port", SidePortBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<BronzeFluidPipeBlock> BRONZE_FLUID_PIPE = BLOCKS.registerBlock(
-            "bronze_fluid_pipe", BronzeFluidPipeBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            "bronze_fluid_pipe", BronzeFluidPipeBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion().forceSolidOn());
 
     public static final DeferredBlock<BronzeItemPipeBlock> BRONZE_ITEM_PIPE = BLOCKS.registerBlock(
-            "bronze_item_pipe", BronzeItemPipeBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            "bronze_item_pipe", BronzeItemPipeBlock::new,
+            metalProps(Blocks.IRON_BLOCK).noOcclusion().forceSolidOn());
 
     public static final DeferredBlock<ItemFilterBlock> ITEM_FILTER = BLOCKS.registerBlock(
             "item_filter", ItemFilterBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
@@ -381,7 +383,7 @@ public final class ModBlocks {
     public static final DeferredBlock<com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock> CINDER_GOLD_FLUID_PIPE =
             BLOCKS.registerBlock("cinder_gold_fluid_pipe",
                     com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock::new,
-                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion().forceSolidOn());
 
     public static final DeferredBlock<CopperPipeNozzleBlock> COPPER_PIPE_NOZZLE = BLOCKS.registerBlock(
             "copper_pipe_nozzle", CopperPipeNozzleBlock::new,

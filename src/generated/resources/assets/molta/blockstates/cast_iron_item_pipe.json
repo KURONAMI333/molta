@@ -2,7 +2,35 @@
   "multipart": [
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_core"
+        "model": "molta:block/cast_iron_item_pipe_straight_x"
+      },
+      "when": {
+        "shape": "straight_x"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_item_pipe_straight_y"
+      },
+      "when": {
+        "shape": "straight_y"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_item_pipe_straight_z"
+      },
+      "when": {
+        "shape": "straight_z"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_item_pipe_core_down"
+      },
+      "when": {
+        "down": "none",
+        "shape": "joint"
       }
     },
     {
@@ -10,12 +38,13 @@
         "model": "molta:block/cast_iron_item_pipe_arm_down"
       },
       "when": {
-        "down": "normal"
+        "down": "normal|extract",
+        "shape": "joint"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_extract_down"
+        "model": "molta:block/cast_iron_item_pipe_extract_collar_down"
       },
       "when": {
         "down": "extract"
@@ -23,15 +52,25 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_up"
+        "model": "molta:block/cast_iron_item_pipe_core_up"
       },
       "when": {
-        "up": "normal"
+        "shape": "joint",
+        "up": "none"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_extract_up"
+        "model": "molta:block/cast_iron_item_pipe_arm_up"
+      },
+      "when": {
+        "shape": "joint",
+        "up": "normal|extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_item_pipe_extract_collar_up"
       },
       "when": {
         "up": "extract"
@@ -39,15 +78,25 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_north"
+        "model": "molta:block/cast_iron_item_pipe_core_north"
       },
       "when": {
-        "north": "normal"
+        "north": "none",
+        "shape": "joint"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_extract_north"
+        "model": "molta:block/cast_iron_item_pipe_arm_north"
+      },
+      "when": {
+        "north": "normal|extract",
+        "shape": "joint"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_item_pipe_extract_collar_north"
       },
       "when": {
         "north": "extract"
@@ -55,15 +104,25 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_south"
+        "model": "molta:block/cast_iron_item_pipe_core_south"
       },
       "when": {
-        "south": "normal"
+        "shape": "joint",
+        "south": "none"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_extract_south"
+        "model": "molta:block/cast_iron_item_pipe_arm_south"
+      },
+      "when": {
+        "shape": "joint",
+        "south": "normal|extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_item_pipe_extract_collar_south"
       },
       "when": {
         "south": "extract"
@@ -71,15 +130,25 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_west"
+        "model": "molta:block/cast_iron_item_pipe_core_west"
       },
       "when": {
-        "west": "normal"
+        "shape": "joint",
+        "west": "none"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_extract_west"
+        "model": "molta:block/cast_iron_item_pipe_arm_west"
+      },
+      "when": {
+        "shape": "joint",
+        "west": "normal|extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_item_pipe_extract_collar_west"
       },
       "when": {
         "west": "extract"
@@ -87,15 +156,25 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_east"
+        "model": "molta:block/cast_iron_item_pipe_core_east"
       },
       "when": {
-        "east": "normal"
+        "east": "none",
+        "shape": "joint"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_item_pipe_arm_extract_east"
+        "model": "molta:block/cast_iron_item_pipe_arm_east"
+      },
+      "when": {
+        "east": "normal|extract",
+        "shape": "joint"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_item_pipe_extract_collar_east"
       },
       "when": {
         "east": "extract"

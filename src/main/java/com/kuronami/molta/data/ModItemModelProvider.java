@@ -209,20 +209,30 @@ public class ModItemModelProvider extends ItemModelProvider {
         builder.transforms().transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).scale(handScale).end();
     }
 
-    /** Flanged straight pipe item model (shaft plus a flange at each end). */
+    /** Seamless pipe item model (glass tube for fluid pipes, riveted conduit for item pipes). */
     private void pipeItem(String name) {
-        var normal = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
-        var flange = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name + "_flange");
+        boolean isFluid = name.endsWith("_fluid_pipe");
+        var particle = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
+        var tube = ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                "block/" + (isFluid ? name + "_tube" : name));
+        var cap = ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                "block/" + (isFluid ? name + "_window" : name));
         var builder = withExistingParent(name,
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
-                .texture("particle", normal)
-                .texture("pipe", normal)
-                .texture("flange", flange);
-        builder.element().from(4, 4, 1).to(12, 12, 15)
-                .allFaces((dir, fb) -> fb.texture("#pipe")).end();
-        builder.element().from(3.25F, 3.25F, 1).to(12.75F, 12.75F, 3)
-                .allFaces((dir, fb) -> fb.texture("#flange")).end();
-        builder.element().from(3.25F, 3.25F, 13).to(12.75F, 12.75F, 15)
-                .allFaces((dir, fb) -> fb.texture("#flange")).end();
+                .texture("particle", particle)
+                .texture("tube", tube)
+                .texture("cap", cap);
+        if (isFluid) {
+            builder.renderType("cutout");
+        }
+        var el = builder.element().from(4, 4, 1).to(12, 12, 15);
+        el.face(net.minecraft.core.Direction.EAST).texture("#tube").uvs(0, 0, 16, 16).end();
+        el.face(net.minecraft.core.Direction.WEST).texture("#tube").uvs(0, 0, 16, 16).end();
+        el.face(net.minecraft.core.Direction.UP).texture("#tube").uvs(0, 0, 16, 16)
+                .rotation(net.neoforged.neoforge.client.model.generators.ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+        el.face(net.minecraft.core.Direction.DOWN).texture("#tube").uvs(0, 0, 16, 16)
+                .rotation(net.neoforged.neoforge.client.model.generators.ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+        el.face(net.minecraft.core.Direction.NORTH).texture("#cap").uvs(0, 0, 16, 16).end();
+        el.face(net.minecraft.core.Direction.SOUTH).texture("#cap").uvs(0, 0, 16, 16).end();
     }
 }

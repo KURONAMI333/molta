@@ -4,68 +4,59 @@
     {
       "faces": {
         "down": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "east": {
-          "texture": "#pipe"
-        },
-        "north": {
-          "texture": "#pipe"
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "up": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "west": {
-          "texture": "#pipe"
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         }
       },
       "from": [
-        4.2,
-        4.2,
-        0.02
-      ],
-      "to": [
-        11.8,
-        11.8,
-        4
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#flange"
-        },
-        "east": {
-          "texture": "#flange"
-        },
-        "north": {
-          "texture": "#flange"
-        },
-        "south": {
-          "texture": "#flange"
-        },
-        "up": {
-          "texture": "#flange"
-        },
-        "west": {
-          "texture": "#flange"
-        }
-      },
-      "from": [
-        3.25,
-        3.25,
+        4,
+        4,
         0
       ],
       "to": [
-        12.75,
-        12.75,
-        1.5
+        12,
+        12,
+        4
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "flange": "molta:block/cast_iron_fluid_pipe_flange",
     "particle": "molta:block/cast_iron_fluid_pipe",
-    "pipe": "molta:block/cast_iron_fluid_pipe"
+    "tube": "molta:block/cast_iron_fluid_pipe_tube"
   }
 }

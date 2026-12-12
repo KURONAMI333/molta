@@ -3,69 +3,62 @@
   "elements": [
     {
       "faces": {
-        "down": {
-          "texture": "#pipe"
-        },
         "east": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "north": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "south": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "west": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         }
       },
       "from": [
-        4.2,
-        0.02,
-        4.2
-      ],
-      "to": [
-        11.8,
         4,
-        11.8
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#flange"
-        },
-        "east": {
-          "texture": "#flange"
-        },
-        "north": {
-          "texture": "#flange"
-        },
-        "south": {
-          "texture": "#flange"
-        },
-        "up": {
-          "texture": "#flange"
-        },
-        "west": {
-          "texture": "#flange"
-        }
-      },
-      "from": [
-        3.25,
         0,
-        3.25
+        4
       ],
       "to": [
-        12.75,
-        1.5,
-        12.75
+        12,
+        4,
+        12
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "flange": "molta:block/cast_iron_fluid_pipe_flange",
     "particle": "molta:block/cast_iron_fluid_pipe",
-    "pipe": "molta:block/cast_iron_fluid_pipe"
+    "tube": "molta:block/cast_iron_fluid_pipe_tube"
   }
 }

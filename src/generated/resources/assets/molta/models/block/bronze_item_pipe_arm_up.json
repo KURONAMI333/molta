@@ -4,68 +4,60 @@
     {
       "faces": {
         "east": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "north": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "south": {
-          "texture": "#pipe"
-        },
-        "up": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         },
         "west": {
-          "texture": "#pipe"
+          "rotation": 90,
+          "texture": "#tube",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            16.0
+          ]
         }
       },
       "from": [
-        4.2,
+        4,
         12,
-        4.2
+        4
       ],
       "to": [
-        11.8,
-        15.98,
-        11.8
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#flange"
-        },
-        "east": {
-          "texture": "#flange"
-        },
-        "north": {
-          "texture": "#flange"
-        },
-        "south": {
-          "texture": "#flange"
-        },
-        "up": {
-          "texture": "#flange"
-        },
-        "west": {
-          "texture": "#flange"
-        }
-      },
-      "from": [
-        3.25,
-        14.5,
-        3.25
-      ],
-      "to": [
-        12.75,
+        12,
         16,
-        12.75
+        12
       ]
     }
   ],
   "textures": {
-    "flange": "molta:block/bronze_item_pipe_flange",
     "particle": "molta:block/bronze_item_pipe",
-    "pipe": "molta:block/bronze_item_pipe"
+    "tube": "molta:block/bronze_item_pipe"
   }
 }

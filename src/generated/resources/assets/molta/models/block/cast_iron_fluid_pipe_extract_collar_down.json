@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#flange"
+        },
+        "east": {
+          "texture": "#flange"
+        },
+        "north": {
+          "texture": "#flange"
+        },
+        "south": {
+          "texture": "#flange"
+        },
+        "up": {
+          "texture": "#flange"
+        },
+        "west": {
+          "texture": "#flange"
+        }
+      },
+      "from": [
+        3.25,
+        0,
+        3.25
+      ],
+      "to": [
+        12.75,
+        1.5,
+        12.75
+      ]
+    }
+  ],
+  "textures": {
+    "flange": "molta:block/cast_iron_fluid_pipe_extract",
+    "particle": "molta:block/cast_iron_fluid_pipe"
+  }
+}

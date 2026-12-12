@@ -46,6 +46,8 @@ public class FluidPipeBlockEntity extends BlockEntity {
     private Fluid lastSyncedFluid;
     private int lastSyncedAmount = -1;
     private long lastSyncTick = -100L;
+    private FluidStack visualFlowFluid = FluidStack.EMPTY;
+    private int visualFlowTicks = 0;
 
     public FluidPipeBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.FLUID_PIPE.get(), pos, state, MAX_FLOW_MB_PER_TICK);
@@ -72,6 +74,23 @@ public class FluidPipeBlockEntity extends BlockEntity {
         return tank.getFluidAmount();
     }
 
+    /** Fluid shown inside the transparent glass pipe (buffered or actively streaming). */
+    public FluidStack getRenderFluid() {
+        if (!tank.isEmpty()) {
+            return tank.getFluid();
+        }
+        return visualFlowFluid;
+    }
+
+    private void recordVisualFlow(FluidStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        int amount = Math.max(300, Math.min(CAPACITY_MB, stack.getAmount()));
+        this.visualFlowFluid = stack.copyWithAmount(amount);
+        this.visualFlowTicks = 12;
+    }
+
     public PipeConnection connection(Direction dir) {
         return getBlockState().getValue(AbstractPipeBlock.property(dir));
     }
@@ -84,6 +103,14 @@ public class FluidPipeBlockEntity extends BlockEntity {
     public void serverTick() {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return;
+        }
+        if (tank.getFluidAmount() > 0) {
+            recordVisualFlow(tank.getFluid());
+        } else if (visualFlowTicks > 0) {
+            visualFlowTicks--;
+            if (visualFlowTicks == 0) {
+                visualFlowFluid = FluidStack.EMPTY;
+            }
         }
         int budget = maxFlowMbPerTick;
 
@@ -173,9 +200,9 @@ public class FluidPipeBlockEntity extends BlockEntity {
         maybeSyncClient(serverLevel);
     }
 
-    /** Sends the buffered fluid to clients when it changes enough, at most every 4 ticks. */
+    /** Sends the rendered fluid to clients when it changes enough, at most every 4 ticks. */
     private void maybeSyncClient(ServerLevel serverLevel) {
-        FluidStack fluid = tank.getFluid();
+        FluidStack fluid = getRenderFluid();
         Fluid current = fluid.isEmpty() ? null : fluid.getFluid();
         int amount = fluid.getAmount();
         boolean typeChanged = current != lastSyncedFluid;
@@ -199,6 +226,9 @@ public class FluidPipeBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = super.getUpdateTag(provider);
         saveAdditional(tag, provider);
+        if (tank.isEmpty() && !visualFlowFluid.isEmpty()) {
+            tag.put("VisualFluid", visualFlowFluid.saveOptional(provider));
+        }
         return tag;
     }
 
@@ -225,6 +255,11 @@ public class FluidPipeBlockEntity extends BlockEntity {
         super.loadAdditional(tag, provider);
         if (tag.contains("Tank")) {
             tank.readFromNBT(provider, tag.getCompound("Tank"));
+        }
+        if (tag.contains("VisualFluid")) {
+            visualFlowFluid = FluidStack.parseOptional(provider, tag.getCompound("VisualFluid"));
+        } else {
+            visualFlowFluid = FluidStack.EMPTY;
         }
     }
 
@@ -271,7 +306,11 @@ public class FluidPipeBlockEntity extends BlockEntity {
             }
             FluidStack capped = resource.copy();
             capped.setAmount(Math.min(maxFlowMbPerTick, capped.getAmount()));
-            return tank.fill(capped, action);
+            int filled = tank.fill(capped, action);
+            if (action.execute() && filled > 0) {
+                recordVisualFlow(capped);
+            }
+            return filled;
         }
 
         @Override
