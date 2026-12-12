@@ -221,9 +221,6 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .texture("particle", particle)
                 .texture("tube", tube)
                 .texture("cap", cap);
-        if (isFluid) {
-            builder.renderType("cutout");
-        }
         var el = builder.element().from(4, 4, 1).to(12, 12, 15);
         el.face(net.minecraft.core.Direction.EAST).texture("#tube").uvs(0, 0, 16, 16).end();
         el.face(net.minecraft.core.Direction.WEST).texture("#tube").uvs(0, 0, 16, 16).end();

@@ -56,7 +56,6 @@
       ]
     }
   ],
-  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "molta:block/cinder_gold_fluid_pipe",
     "tube": "molta:block/cinder_gold_fluid_pipe_tube"

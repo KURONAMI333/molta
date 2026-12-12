@@ -175,7 +175,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",
                 modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_tube"),
-                modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"), true);
+                modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_extract"), false);
         pipeBlock(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "cast_iron_item_pipe",
                 modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe"),
                 modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_extract"), false);
@@ -276,13 +276,13 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .build());
         pipeBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), "bronze_fluid_pipe",
                 modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_tube"),
-                modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_extract"), true);
+                modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_extract"), false);
         pipeBlock(ModBlocks.BRONZE_ITEM_PIPE.get(), "bronze_item_pipe",
                 modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe"),
                 modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe_extract"), false);
         pipeBlock(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "cinder_gold_fluid_pipe",
                 modBlockTex("cinder_gold_fluid_pipe"), modBlockTex("cinder_gold_fluid_pipe_tube"),
-                modBlockTex("cinder_gold_fluid_pipe"), modBlockTex("cinder_gold_fluid_pipe_extract"), true);
+                modBlockTex("cinder_gold_fluid_pipe"), modBlockTex("cinder_gold_fluid_pipe_extract"), false);
         var itemFilterModel = models().cubeAll("item_filter", modBlockTex("item_filter"));
         getVariantBuilder(ModBlocks.ITEM_FILTER.get())
                 .forAllStates(state -> ConfiguredModel.builder()

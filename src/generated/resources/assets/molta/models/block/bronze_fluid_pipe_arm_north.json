@@ -54,7 +54,6 @@
       ]
     }
   ],
-  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "molta:block/bronze_fluid_pipe",
     "tube": "molta:block/bronze_fluid_pipe_tube"

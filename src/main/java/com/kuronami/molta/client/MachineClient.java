@@ -106,11 +106,6 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_CORE.get(), AnchorCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_RELAY.get(), SubterraneanRelayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GREAT_FORGE_PRESS.get(), GreatForgePressRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeContentRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.BRONZE_FLUID_PIPE.get(),
-                (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) FluidPipeContentRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get(),
-                (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) FluidPipeContentRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),
