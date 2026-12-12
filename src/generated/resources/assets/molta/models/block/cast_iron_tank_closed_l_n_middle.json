@@ -8,7 +8,7 @@
           "uv": [
             0.0,
             0.0,
-            3.0,
+            4.0,
             16.0
           ]
         },
@@ -19,22 +19,22 @@
       "from": [
         0,
         0,
-        1.75
+        2
       ],
       "to": [
-        3,
+        4,
         16,
-        2.35
+        3
       ]
     }
   ],
   "textures": {
     "base": "molta:block/cast_iron_tank_base",
     "closed": "molta:block/cast_iron_tank_side_closed",
-    "copper": "molta:block/cast_iron_tank_copper_trim",
-    "frame": "molta:block/cast_iron_tank_side",
-    "particle": "molta:block/cast_iron_tank_side",
-    "pillar": "molta:block/cast_iron_tank_pillar",
-    "top": "molta:block/cast_iron_tank_top"
+    "dark": "molta:block/cast_iron_tank_dark",
+    "frame": "molta:block/cast_iron_tank_frame",
+    "hat": "molta:block/cast_iron_tank_hat",
+    "particle": "molta:block/cast_iron_tank_frame",
+    "stud": "molta:block/cast_iron_tank_stud"
   }
 }

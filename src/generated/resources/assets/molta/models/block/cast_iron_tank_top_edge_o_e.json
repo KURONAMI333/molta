@@ -10,7 +10,13 @@
           "texture": "#frame"
         },
         "north": {
-          "texture": "#frame"
+          "texture": "#frame",
+          "uv": [
+            12.0,
+            2.0,
+            16.0,
+            5.0
+          ]
         },
         "south": {
           "texture": "#frame"
@@ -23,41 +29,47 @@
         }
       },
       "from": [
-        0,
-        12.75,
-        0
+        12,
+        11,
+        4
       ],
       "to": [
-        3,
-        14.5,
-        3
+        16,
+        14,
+        12
       ]
     },
     {
       "faces": {
         "up": {
-          "texture": "#top"
+          "texture": "#frame",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            4.0
+          ]
         }
       },
       "from": [
-        0,
-        14.5,
-        0
+        12,
+        14,
+        4
       ],
       "to": [
-        3,
-        15.5,
-        3
+        16,
+        16,
+        12
       ]
     }
   ],
   "textures": {
     "base": "molta:block/cast_iron_tank_base",
     "closed": "molta:block/cast_iron_tank_side_closed",
-    "copper": "molta:block/cast_iron_tank_copper_trim",
-    "frame": "molta:block/cast_iron_tank_side",
-    "particle": "molta:block/cast_iron_tank_side",
-    "pillar": "molta:block/cast_iron_tank_pillar",
-    "top": "molta:block/cast_iron_tank_top"
+    "dark": "molta:block/cast_iron_tank_dark",
+    "frame": "molta:block/cast_iron_tank_frame",
+    "hat": "molta:block/cast_iron_tank_hat",
+    "particle": "molta:block/cast_iron_tank_frame",
+    "stud": "molta:block/cast_iron_tank_stud"
   }
 }

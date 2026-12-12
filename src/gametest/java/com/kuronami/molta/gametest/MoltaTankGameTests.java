@@ -130,4 +130,41 @@ public class MoltaTankGameTests {
             helper.succeed();
         });
     }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void playerPlacementDefaultsTo1x2AndExtendsTo1x3(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(ModItems.CAST_IRON_TANK.get(), 4);
+        BlockPos base = new BlockPos(2, 1, 2);
+        BlockPos absBase = helper.absolutePos(base);
+        // Simulate BlockItem placing base block then calling setPlacedBy (shrinks 1 for upper + 1 by caller)
+        helper.setBlock(base, ModBlocks.CAST_IRON_TANK.get());
+        ModBlocks.CAST_IRON_TANK.get().setPlacedBy(helper.getLevel(), absBase,
+                helper.getBlockState(base), player, stack);
+        stack.shrink(1);
+        helper.assertTrue(stack.getCount() == 2,
+                "default 1x2 placement should consume 2 items, remaining=" + stack.getCount());
+        helper.assertBlockPresent(ModBlocks.CAST_IRON_TANK.get(), base.above());
+
+        // Extending on top of the 1x2 tank adds exactly 1 block -> 1x3
+        BlockPos third = base.above(2);
+        BlockPos absThird = helper.absolutePos(third);
+        helper.setBlock(third, ModBlocks.CAST_IRON_TANK.get());
+        ModBlocks.CAST_IRON_TANK.get().setPlacedBy(helper.getLevel(), absThird,
+                helper.getBlockState(third), player, stack);
+        stack.shrink(1);
+        helper.assertTrue(stack.getCount() == 1,
+                "extending to 1x3 should consume 1 item, remaining=" + stack.getCount());
+        helper.assertBlockNotPresent(ModBlocks.CAST_IRON_TANK.get(), base.above(3));
+
+        helper.runAfterDelay(10, () -> {
+            CastIronTankBlockEntity controller = tank(helper, base);
+            helper.assertTrue(controller.isController(), "base is not controller");
+            helper.assertTrue(controller.getWidth() == 1 && controller.getHeight() == 3,
+                    "expected 1x3 tank, got " + controller.getWidth() + "x" + controller.getHeight());
+            helper.assertTrue(controller.getCapacityMb() == 24000,
+                    "expected 24000 mB, got " + controller.getCapacityMb());
+            helper.succeed();
+        });
+    }
 }

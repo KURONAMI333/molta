@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            2.0,
+            2.0,
+            4.0,
+            5.0
+          ]
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        2,
+        11,
+        4
+      ],
+      "to": [
+        4,
+        14,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#stud",
+          "uv": [
+            9.0,
+            2.0,
+            12.0,
+            3.0
+          ]
+        },
+        "north": {
+          "texture": "#stud",
+          "uv": [
+            2.0,
+            0.0,
+            3.0,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#stud",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            2.0
+          ]
+        },
+        "up": {
+          "texture": "#stud",
+          "uv": [
+            9.0,
+            0.0,
+            12.0,
+            1.0
+          ]
+        },
+        "west": {
+          "texture": "#stud",
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            2.0
+          ]
+        }
+      },
+      "from": [
+        1,
+        11,
+        6
+      ],
+      "to": [
+        2,
+        13,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#hat",
+          "uv": [
+            4.0,
+            3.0,
+            12.0,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#hat"
+        }
+      },
+      "from": [
+        3,
+        14,
+        4
+      ],
+      "to": [
+        4,
+        16,
+        12
+      ]
+    }
+  ],
+  "textures": {
+    "base": "molta:block/cast_iron_tank_base",
+    "closed": "molta:block/cast_iron_tank_side_closed",
+    "dark": "molta:block/cast_iron_tank_dark",
+    "frame": "molta:block/cast_iron_tank_frame",
+    "hat": "molta:block/cast_iron_tank_hat",
+    "particle": "molta:block/cast_iron_tank_frame",
+    "stud": "molta:block/cast_iron_tank_stud"
+  }
+}

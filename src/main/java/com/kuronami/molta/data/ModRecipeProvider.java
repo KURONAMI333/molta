@@ -259,7 +259,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_TANK.get())
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_TANK.get(), 2)
                 .define('I', ModItems.CAST_IRON_PLATE.get())
                 .define('L', ModItems.LEAD_PLATE.get())
                 .define('G', ModBlocks.FORGED_GLASS.get())

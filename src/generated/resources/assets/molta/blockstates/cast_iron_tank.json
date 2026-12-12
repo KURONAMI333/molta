@@ -10,18 +10,6 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_boss"
-      },
-      "when": {
-        "east": "false",
-        "north": "false",
-        "south": "false",
-        "top": "true",
-        "west": "false"
-      }
-    },
-    {
-      "apply": {
         "model": "molta:block/cast_iron_tank_bot_core"
       },
       "when": {
@@ -30,7 +18,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_edge_closed"
+        "model": "molta:block/cast_iron_tank_top_edge_c_n"
       },
       "when": {
         "north": "false",
@@ -39,7 +27,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_edge_open"
+        "model": "molta:block/cast_iron_tank_top_edge_o_n"
       },
       "when": {
         "north": "true",
@@ -48,7 +36,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_edge_closed"
+        "model": "molta:block/cast_iron_tank_bot_edge_c_n"
       },
       "when": {
         "bottom": "true",
@@ -57,7 +45,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_edge_open"
+        "model": "molta:block/cast_iron_tank_bot_edge_o_n"
       },
       "when": {
         "bottom": "true",
@@ -346,8 +334,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_edge_closed",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_top_edge_c_e"
       },
       "when": {
         "east": "false",
@@ -356,8 +343,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_edge_open",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_top_edge_o_e"
       },
       "when": {
         "east": "true",
@@ -366,8 +352,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_edge_closed",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_bot_edge_c_e"
       },
       "when": {
         "bottom": "true",
@@ -376,8 +361,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_edge_open",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_bot_edge_o_e"
       },
       "when": {
         "bottom": "true",
@@ -666,8 +650,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_edge_closed",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_top_edge_c_s"
       },
       "when": {
         "south": "false",
@@ -676,8 +659,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_edge_open",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_top_edge_o_s"
       },
       "when": {
         "south": "true",
@@ -686,8 +668,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_edge_closed",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_bot_edge_c_s"
       },
       "when": {
         "bottom": "true",
@@ -696,8 +677,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_edge_open",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_bot_edge_o_s"
       },
       "when": {
         "bottom": "true",
@@ -986,8 +966,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_edge_closed",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_top_edge_c_w"
       },
       "when": {
         "top": "true",
@@ -996,8 +975,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_edge_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_top_edge_o_w"
       },
       "when": {
         "top": "true",
@@ -1006,8 +984,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_edge_closed",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_bot_edge_c_w"
       },
       "when": {
         "bottom": "true",
@@ -1016,8 +993,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_edge_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_bot_edge_o_w"
       },
       "when": {
         "bottom": "true",
@@ -1306,7 +1282,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_outer"
+        "model": "molta:block/cast_iron_tank_top_co_nw"
       },
       "when": {
         "north": "false",
@@ -1316,7 +1292,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_d1_open"
+        "model": "molta:block/cast_iron_tank_top_cd1_nw"
       },
       "when": {
         "north": "true",
@@ -1326,7 +1302,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_d2_open"
+        "model": "molta:block/cast_iron_tank_top_cd2_nw"
       },
       "when": {
         "north": "false",
@@ -1336,7 +1312,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_inner"
+        "model": "molta:block/cast_iron_tank_top_ci_nw"
       },
       "when": {
         "north": "true",
@@ -1346,7 +1322,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_outer"
+        "model": "molta:block/cast_iron_tank_bot_co_nw"
       },
       "when": {
         "bottom": "true",
@@ -1356,7 +1332,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_d1_open"
+        "model": "molta:block/cast_iron_tank_bot_cd1_nw"
       },
       "when": {
         "bottom": "true",
@@ -1366,7 +1342,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_d2_open"
+        "model": "molta:block/cast_iron_tank_bot_cd2_nw"
       },
       "when": {
         "bottom": "true",
@@ -1376,7 +1352,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_inner"
+        "model": "molta:block/cast_iron_tank_bot_ci_nw"
       },
       "when": {
         "bottom": "true",
@@ -1430,8 +1406,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_outer",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_top_co_ne"
       },
       "when": {
         "east": "false",
@@ -1441,8 +1416,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_d1_open",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_top_cd1_ne"
       },
       "when": {
         "east": "true",
@@ -1452,8 +1426,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_d2_open",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_top_cd2_ne"
       },
       "when": {
         "east": "false",
@@ -1463,8 +1436,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_inner",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_top_ci_ne"
       },
       "when": {
         "east": "true",
@@ -1474,8 +1446,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_outer",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_bot_co_ne"
       },
       "when": {
         "bottom": "true",
@@ -1485,8 +1456,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_d1_open",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_bot_cd1_ne"
       },
       "when": {
         "bottom": "true",
@@ -1496,8 +1466,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_d2_open",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_bot_cd2_ne"
       },
       "when": {
         "bottom": "true",
@@ -1507,8 +1476,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_inner",
-        "y": 90
+        "model": "molta:block/cast_iron_tank_bot_ci_ne"
       },
       "when": {
         "bottom": "true",
@@ -1562,8 +1530,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_outer",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_top_co_se"
       },
       "when": {
         "east": "false",
@@ -1573,8 +1540,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_d1_open",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_top_cd1_se"
       },
       "when": {
         "east": "false",
@@ -1584,8 +1550,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_d2_open",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_top_cd2_se"
       },
       "when": {
         "east": "true",
@@ -1595,8 +1560,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_inner",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_top_ci_se"
       },
       "when": {
         "east": "true",
@@ -1606,8 +1570,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_outer",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_bot_co_se"
       },
       "when": {
         "bottom": "true",
@@ -1617,8 +1580,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_d1_open",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_bot_cd1_se"
       },
       "when": {
         "bottom": "true",
@@ -1628,8 +1590,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_d2_open",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_bot_cd2_se"
       },
       "when": {
         "bottom": "true",
@@ -1639,8 +1600,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_inner",
-        "y": 180
+        "model": "molta:block/cast_iron_tank_bot_ci_se"
       },
       "when": {
         "bottom": "true",
@@ -1694,8 +1654,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_outer",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_top_co_sw"
       },
       "when": {
         "south": "false",
@@ -1705,8 +1664,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_d1_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_top_cd1_sw"
       },
       "when": {
         "south": "false",
@@ -1716,8 +1674,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_d2_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_top_cd2_sw"
       },
       "when": {
         "south": "true",
@@ -1727,8 +1684,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_top_corner_inner",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_top_ci_sw"
       },
       "when": {
         "south": "true",
@@ -1738,8 +1694,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_outer",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_bot_co_sw"
       },
       "when": {
         "bottom": "true",
@@ -1749,8 +1704,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_d1_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_bot_cd1_sw"
       },
       "when": {
         "bottom": "true",
@@ -1760,8 +1714,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_d2_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_bot_cd2_sw"
       },
       "when": {
         "bottom": "true",
@@ -1771,8 +1724,7 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_bot_corner_inner",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_bot_ci_sw"
       },
       "when": {
         "bottom": "true",

@@ -10,7 +10,13 @@
           "texture": "#frame"
         },
         "north": {
-          "texture": "#frame"
+          "texture": "#frame",
+          "uv": [
+            0.0,
+            11.0,
+            4.0,
+            14.0
+          ]
         },
         "south": {
           "texture": "#frame"
@@ -23,56 +29,62 @@
         }
       },
       "from": [
-        1,
-        1.5,
-        0
+        0,
+        2,
+        4
       ],
       "to": [
-        3,
-        3.25,
-        3
+        4,
+        5,
+        12
       ]
     },
     {
       "faces": {
         "down": {
-          "texture": "#copper"
+          "texture": "#dark"
         },
         "east": {
-          "texture": "#copper"
+          "texture": "#dark"
         },
         "north": {
-          "texture": "#copper"
+          "texture": "#dark",
+          "uv": [
+            0.0,
+            10.0,
+            4.0,
+            11.0
+          ]
         },
         "south": {
-          "texture": "#copper"
+          "texture": "#dark"
         },
         "up": {
-          "texture": "#copper"
+          "texture": "#dark"
         },
         "west": {
-          "texture": "#copper"
+          "texture": "#dark"
         }
       },
       "from": [
-        0.75,
-        3.25,
-        0
+        0,
+        5,
+        4
       ],
       "to": [
-        3,
         4,
-        3
+        6,
+        12
       ]
     }
   ],
   "textures": {
     "base": "molta:block/cast_iron_tank_base",
     "closed": "molta:block/cast_iron_tank_side_closed",
-    "copper": "molta:block/cast_iron_tank_copper_trim",
-    "frame": "molta:block/cast_iron_tank_side",
-    "particle": "molta:block/cast_iron_tank_side",
-    "pillar": "molta:block/cast_iron_tank_pillar",
-    "top": "molta:block/cast_iron_tank_top"
+    "dark": "molta:block/cast_iron_tank_dark",
+    "frame": "molta:block/cast_iron_tank_frame",
+    "hat": "molta:block/cast_iron_tank_hat",
+    "particle": "molta:block/cast_iron_tank_frame",
+    "stud": "molta:block/cast_iron_tank_stud"
   }
 }

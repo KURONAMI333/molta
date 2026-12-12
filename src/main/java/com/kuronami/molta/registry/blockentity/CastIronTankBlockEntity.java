@@ -294,7 +294,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
             return false;
         }
         CastIronTankBlockEntity placed = tankAt(level, pos);
-        if (placed == null || !placed.isController()) {
+        if (placed == null || !placed.isController() || placed.width > 1 || placed.height > 1) {
             return false;
         }
         Set<BlockPos> component = connectedComponent(level, pos);

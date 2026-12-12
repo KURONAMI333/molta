@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -27,6 +28,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
@@ -78,6 +81,15 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return this.defaultBlockState();
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        int x0 = state.getValue(WEST) ? 0 : 1;
+        int x1 = state.getValue(EAST) ? 16 : 15;
+        int z0 = state.getValue(NORTH) ? 0 : 1;
+        int z1 = state.getValue(SOUTH) ? 16 : 15;
+        return Block.box(x0, 0, z0, x1, 16, z1);
     }
 
     @Nullable
@@ -150,6 +162,19 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                         controller.getFluidHandler().fill(add, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
                     }
                 }
+            }
+        } else if (placer instanceof Player player && !level.getBlockState(pos.below()).is(this)) {
+            // Default 1x2 placement on non-tank ground: auto-stack a second segment when space
+            // and item count allow (extending above an existing tank adds +1 segment -> 1x3, 1x4...).
+            BlockPos above = pos.above();
+            boolean creative = player.getAbilities().instabuild;
+            if (level.getBlockState(above).canBeReplaced() && (creative || stack.getCount() >= 2)) {
+                level.setBlock(above, this.defaultBlockState(), Block.UPDATE_ALL);
+                if (!creative) {
+                    stack.shrink(1);
+                }
+                CastIronTankBlockEntity.tryMergeAt(level, above);
+                return;
             }
         }
         CastIronTankBlockEntity.tryMergeAt(level, pos);
