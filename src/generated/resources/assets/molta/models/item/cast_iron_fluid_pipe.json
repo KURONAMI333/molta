@@ -74,7 +74,7 @@
   ],
   "render_type": "minecraft:cutout",
   "textures": {
-    "cap": "molta:block/cast_iron_fluid_pipe_window",
+    "cap": "molta:block/cast_iron_fluid_pipe",
     "particle": "molta:block/cast_iron_fluid_pipe",
     "tube": "molta:block/cast_iron_fluid_pipe_tube"
   }

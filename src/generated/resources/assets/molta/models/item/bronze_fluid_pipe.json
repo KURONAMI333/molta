@@ -74,7 +74,7 @@
   ],
   "render_type": "minecraft:cutout",
   "textures": {
-    "cap": "molta:block/bronze_fluid_pipe_window",
+    "cap": "molta:block/bronze_fluid_pipe",
     "particle": "molta:block/bronze_fluid_pipe",
     "tube": "molta:block/bronze_fluid_pipe_tube"
   }

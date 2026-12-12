@@ -215,8 +215,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         var particle = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
         var tube = ResourceLocation.fromNamespaceAndPath(Molta.MODID,
                 "block/" + (isFluid ? name + "_tube" : name));
-        var cap = ResourceLocation.fromNamespaceAndPath(Molta.MODID,
-                "block/" + (isFluid ? name + "_window" : name));
+        var cap = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/" + name);
         var builder = withExistingParent(name,
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
                 .texture("particle", particle)
