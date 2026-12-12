@@ -25,7 +25,9 @@ import org.joml.Vector4f;
  * structure. Only the controller renders; parts return immediately.
  */
 public class TankRenderer implements BlockEntityRenderer<CastIronTankBlockEntity> {
-    private static final float MARGIN = 1.0F / 16.0F;
+    private static final float MARGIN = 1.15F / 16.0F;
+    private static final float BASE_MARGIN = 4.05F / 16.0F;
+    private static final float TOP_MARGIN = 3.05F / 16.0F;
     private static final int FULL_BRIGHT = 15728880;
 
     public TankRenderer(BlockEntityRendererProvider.Context context) {
@@ -64,8 +66,8 @@ public class TankRenderer implements BlockEntityRenderer<CastIronTankBlockEntity
         float x1 = width - MARGIN;
         float z0 = MARGIN;
         float z1 = depth - MARGIN;
-        float y0 = MARGIN;
-        float topInner = height - MARGIN;
+        float y0 = BASE_MARGIN;
+        float topInner = height - TOP_MARGIN;
         float fraction = (float) stack.getAmount() / (float) capacity;
         float surfaceY = y0 + Math.max(0.0F, Math.min(1.0F, fraction)) * (topInner - y0);
         if (surfaceY <= y0) {

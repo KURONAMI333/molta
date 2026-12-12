@@ -142,16 +142,31 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(PressureGaugeBlock.FACING).toYRot())
                         .build());
 
-        var tankWindowModel = models().cubeColumn("cast_iron_tank",
-                        modBlockTex("cast_iron_tank_side"), modBlockTex("cast_iron_tank_top"))
-                .renderType("cutout");
-        var tankClosedModel = models().cubeColumn("cast_iron_tank_closed",
-                        modBlockTex("cast_iron_tank_side_closed"), modBlockTex("cast_iron_tank_top"))
-                .renderType("cutout");
+        var tankSingle = buildTankModel("cast_iron_tank", true, true, true);
+        var tankTop = buildTankModel("cast_iron_tank_top", true, false, true);
+        var tankMiddle = buildTankModel("cast_iron_tank_middle", false, false, true);
+        var tankBottom = buildTankModel("cast_iron_tank_bottom", false, true, true);
+        var tankSingleClosed = buildTankModel("cast_iron_tank_closed", true, true, false);
+        var tankTopClosed = buildTankModel("cast_iron_tank_top_closed", true, false, false);
+        var tankMiddleClosed = buildTankModel("cast_iron_tank_middle_closed", false, false, false);
+        var tankBottomClosed = buildTankModel("cast_iron_tank_bottom_closed", false, true, false);
         getVariantBuilder(ModBlocks.CAST_IRON_TANK.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(state.getValue(CastIronTankBlock.WINDOW) ? tankWindowModel : tankClosedModel)
-                        .build());
+                .forAllStates(state -> {
+                    boolean win = state.getValue(CastIronTankBlock.WINDOW);
+                    boolean top = state.getValue(CastIronTankBlock.TOP);
+                    boolean bot = state.getValue(CastIronTankBlock.BOTTOM);
+                    ModelFile model;
+                    if (top && bot) {
+                        model = win ? tankSingle : tankSingleClosed;
+                    } else if (top) {
+                        model = win ? tankTop : tankTopClosed;
+                    } else if (bot) {
+                        model = win ? tankBottom : tankBottomClosed;
+                    } else {
+                        model = win ? tankMiddle : tankMiddleClosed;
+                    }
+                    return ConfiguredModel.builder().modelFile(model).build();
+                });
 
         simpleBlock(ModBlocks.STEAM_BOILER.get(), emptyMachineModel("steam_boiler"));
         simpleBlock(ModBlocks.STEAM_CRUSHER.get(), emptyMachineModel("steam_crusher"));
@@ -425,6 +440,86 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 fb.end();
             }
         }
+        return model;
+    }
+
+    /**
+     * Forged cast-iron multiblock tank with stepped 3D depth:
+     * - Heavy beveled crown (y=13..16 on top blocks) & copper-ported base (y=0..4 on bottom blocks)
+     * - 2x2 vertical cast-iron corner piers
+     * - Recessed (0.5px inset) continuous glass panes with ice-blue bevel & stepped corner gussets
+     */
+    private ModelFile buildTankModel(String modelName, boolean hasTop, boolean hasBottom, boolean windowed) {
+        String glassTexName = (hasTop && hasBottom) ? "cast_iron_tank_glass_single"
+                : hasTop ? "cast_iron_tank_glass_top"
+                : hasBottom ? "cast_iron_tank_glass_bottom"
+                : "cast_iron_tank_glass_middle";
+        var model = models().withExistingParent(modelName,
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
+                .texture("particle", modBlockTex("cast_iron_tank_side"))
+                .texture("frame", modBlockTex("cast_iron_tank_side"))
+                .texture("base", modBlockTex("cast_iron_tank_base"))
+                .texture("top", modBlockTex("cast_iron_tank_top"))
+                .texture("pane", modBlockTex(windowed ? glassTexName : "cast_iron_tank_side_closed"));
+        if (windowed) {
+            model.renderType("cutout");
+        }
+        int yMin = hasBottom ? 4 : 0;
+        int yMax = hasTop ? 13 : 16;
+
+        if (hasTop) {
+            var crown = model.element().from(0, 13, 0).to(16, 16, 16);
+            crown.face(Direction.UP).texture("#top").uvs(0, 0, 16, 16).end();
+            crown.face(Direction.DOWN).texture("#frame").uvs(0, 0, 16, 16).end();
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                crown.face(d).texture("#frame").uvs(0, 0, 16, 3).end();
+            }
+        }
+        if (hasBottom) {
+            var base = model.element().from(0, 0, 0).to(16, 4, 16);
+            base.face(Direction.DOWN).texture("#top").uvs(0, 0, 16, 16).end();
+            base.face(Direction.UP).texture("#frame").uvs(0, 0, 16, 16).end();
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                base.face(d).texture("#base").uvs(0, 12, 16, 16).end();
+            }
+        }
+
+        // 4 sturdy 2x2 cast-iron corner piers (exact 1:1 UV)
+        int[][] corners = {{0, 0}, {14, 0}, {0, 14}, {14, 14}};
+        for (int[] c : corners) {
+            var pier = model.element().from(c[0], yMin, c[1]).to(c[0] + 2, yMax, c[1] + 2);
+            int v0 = 16 - yMax;
+            int v1 = 16 - yMin;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                pier.face(d).texture("#frame").uvs(0, v0, 2, v1).end();
+            }
+            if (!hasTop) {
+                pier.face(Direction.UP).texture("#frame").uvs(0, 0, 2, 2).end();
+            }
+            if (!hasBottom) {
+                pier.face(Direction.DOWN).texture("#frame").uvs(0, 0, 2, 2).end();
+            }
+        }
+
+        // 4 recessed wall panes (0.5px inset inside the corner piers; zero coplanar overlap!)
+        int v0 = 16 - yMax;
+        int v1 = 16 - yMin;
+        var northPane = model.element().from(2, yMin, 0.5F).to(14, yMax, 1.0F);
+        northPane.face(Direction.NORTH).texture("#pane").uvs(2, v0, 14, v1).end();
+        northPane.face(Direction.SOUTH).texture("#pane").uvs(2, v0, 14, v1).end();
+
+        var southPane = model.element().from(2, yMin, 15.0F).to(14, yMax, 15.5F);
+        southPane.face(Direction.SOUTH).texture("#pane").uvs(2, v0, 14, v1).end();
+        southPane.face(Direction.NORTH).texture("#pane").uvs(2, v0, 14, v1).end();
+
+        var westPane = model.element().from(0.5F, yMin, 2).to(1.0F, yMax, 14);
+        westPane.face(Direction.WEST).texture("#pane").uvs(2, v0, 14, v1).end();
+        westPane.face(Direction.EAST).texture("#pane").uvs(2, v0, 14, v1).end();
+
+        var eastPane = model.element().from(15.0F, yMin, 2).to(15.5F, yMax, 14);
+        eastPane.face(Direction.EAST).texture("#pane").uvs(2, v0, 14, v1).end();
+        eastPane.face(Direction.WEST).texture("#pane").uvs(2, v0, 14, v1).end();
+
         return model;
     }
 

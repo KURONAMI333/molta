@@ -1,9 +1,27 @@
 {
   "variants": {
-    "window=false": {
+    "bottom=false,top=false,window=false": {
+      "model": "molta:block/cast_iron_tank_middle_closed"
+    },
+    "bottom=false,top=false,window=true": {
+      "model": "molta:block/cast_iron_tank_middle"
+    },
+    "bottom=false,top=true,window=false": {
+      "model": "molta:block/cast_iron_tank_top_closed"
+    },
+    "bottom=false,top=true,window=true": {
+      "model": "molta:block/cast_iron_tank_top"
+    },
+    "bottom=true,top=false,window=false": {
+      "model": "molta:block/cast_iron_tank_bottom_closed"
+    },
+    "bottom=true,top=false,window=true": {
+      "model": "molta:block/cast_iron_tank_bottom"
+    },
+    "bottom=true,top=true,window=false": {
       "model": "molta:block/cast_iron_tank_closed"
     },
-    "window=true": {
+    "bottom=true,top=true,window=true": {
       "model": "molta:block/cast_iron_tank"
     }
   }
