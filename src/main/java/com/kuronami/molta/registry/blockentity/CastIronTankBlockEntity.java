@@ -242,18 +242,16 @@ public class CastIronTankBlockEntity extends BlockEntity {
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
+    private static final Direction[] VERTICAL_DIRS = {Direction.UP, Direction.DOWN};
+
     /**
-     * Synchronises TOP/BOTTOM/NORTH/SOUTH/EAST/WEST visual properties for every
-     * block in a merged cuboid so only blocks belonging to the same structure
-     * join seamlessly.
+     * Synchronises TOP/BOTTOM visual properties for every block in a merged
+     * vertical column so stacked segments join seamlessly without horizontal
+     * connections.
      */
     private static void syncPrismVisualStates(Level level, Prism prism) {
-        int minX = prism.min().x();
         int minY = prism.min().y();
-        int minZ = prism.min().z();
-        int maxX = minX + prism.width() - 1;
         int maxY = minY + prism.height() - 1;
-        int maxZ = minZ + prism.width() - 1;
         for (Pos3i logicPos : prism.blocks()) {
             BlockPos blockPos = toBlockPos(logicPos);
             if (!level.isLoaded(blockPos)) {
@@ -265,11 +263,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
             }
             BlockState desired = current
                     .setValue(CastIronTankBlock.TOP, logicPos.y() == maxY)
-                    .setValue(CastIronTankBlock.BOTTOM, logicPos.y() == minY)
-                    .setValue(CastIronTankBlock.NORTH, logicPos.z() > minZ)
-                    .setValue(CastIronTankBlock.SOUTH, logicPos.z() < maxZ)
-                    .setValue(CastIronTankBlock.WEST, logicPos.x() > minX)
-                    .setValue(CastIronTankBlock.EAST, logicPos.x() < maxX);
+                    .setValue(CastIronTankBlock.BOTTOM, logicPos.y() == minY);
             if (!desired.equals(current)) {
                 level.setBlock(blockPos, desired,
                         net.minecraft.world.level.block.Block.UPDATE_CLIENTS
@@ -503,7 +497,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
         queue.add(start);
         while (!queue.isEmpty()) {
             BlockPos current = queue.poll();
-            for (Direction dir : Direction.values()) {
+            for (Direction dir : VERTICAL_DIRS) {
                 BlockPos next = current.relative(dir);
                 if (!seen.contains(next) && level.isLoaded(next) && tankAt(level, next) != null) {
                     seen.add(next);
@@ -526,7 +520,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
             unvisited.remove(start);
             while (!queue.isEmpty()) {
                 BlockPos current = queue.poll();
-                for (Direction dir : Direction.values()) {
+                for (Direction dir : VERTICAL_DIRS) {
                     BlockPos next = current.relative(dir);
                     if (unvisited.remove(next)) {
                         component.add(next);

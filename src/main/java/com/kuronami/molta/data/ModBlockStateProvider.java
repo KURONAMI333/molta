@@ -142,7 +142,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(PressureGaugeBlock.FACING).toYRot())
                         .build());
 
-        TankModelBuilder.build(models(), getMultipartBuilder(ModBlocks.CAST_IRON_TANK.get()));
+        TankModelBuilder.build(models(), getVariantBuilder(ModBlocks.CAST_IRON_TANK.get()));
 
         simpleBlock(ModBlocks.STEAM_BOILER.get(), emptyMachineModel("steam_boiler"));
         simpleBlock(ModBlocks.STEAM_CRUSHER.get(), emptyMachineModel("steam_crusher"));

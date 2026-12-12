@@ -28,30 +28,25 @@ public class MoltaTankGameTests {
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void mergedTankSharesOneCapacity(GameTestHelper helper) {
-        for (int dx = 0; dx < 2; dx++) {
-            for (int dy = 0; dy < 2; dy++) {
-                for (int dz = 0; dz < 2; dz++) {
-                    helper.setBlock(new BlockPos(1 + dx, 1 + dy, 1 + dz),
-                            ModBlocks.CAST_IRON_TANK.get());
-                }
-            }
+        for (int dy = 0; dy < 4; dy++) {
+            helper.setBlock(new BlockPos(1, 1 + dy, 1), ModBlocks.CAST_IRON_TANK.get());
         }
         helper.runAfterDelay(10, () -> {
             CastIronTankBlockEntity controller = tank(helper, new BlockPos(1, 1, 1));
-            helper.assertTrue(controller.isController(), "min corner is not the controller");
-            helper.assertTrue(controller.getWidth() == 2 && controller.getHeight() == 2,
-                    "merged tank is not 2x2");
-            CastIronTankBlockEntity part = tank(helper, new BlockPos(2, 2, 2));
-            helper.assertTrue(!part.isController(), "far part is unexpectedly a controller");
-            IFluidHandler handler = part.getFluidHandler();
-            helper.assertTrue(handler.getTankCapacity(0) == 64000,
-                    "merged capacity is not 64000: " + handler.getTankCapacity(0));
+            helper.assertTrue(controller.isController(), "bottom block is not the controller");
+            helper.assertTrue(controller.getWidth() == 1 && controller.getHeight() == 4,
+                    "merged tank is not 1x4");
+            CastIronTankBlockEntity topPart = tank(helper, new BlockPos(1, 4, 1));
+            helper.assertTrue(!topPart.isController(), "top part is unexpectedly a controller");
+            IFluidHandler handler = topPart.getFluidHandler();
+            helper.assertTrue(handler.getTankCapacity(0) == 32000,
+                    "merged capacity is not 32000: " + handler.getTankCapacity(0));
             int filled = handler.fill(new FluidStack(Fluids.WATER, 20000),
                     IFluidHandler.FluidAction.EXECUTE);
-            helper.assertTrue(filled == 20000, "fill through part accepted " + filled);
+            helper.assertTrue(filled == 20000, "fill through top part accepted " + filled);
             helper.assertTrue(controller.getFluidAmountMb() == 20000,
                     "controller amount is " + controller.getFluidAmountMb());
-            FluidStack drained = tank(helper, new BlockPos(1, 2, 2)).getFluidHandler()
+            FluidStack drained = tank(helper, new BlockPos(1, 3, 1)).getFluidHandler()
                     .drain(1000, IFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(drained.getAmount() == 1000, "drain through part took " + drained.getAmount());
             helper.assertTrue(controller.getFluidAmountMb() == 19000,
@@ -61,35 +56,23 @@ public class MoltaTankGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void nonPrismPlacementKeepsExistingTank(GameTestHelper helper) {
+    public static void horizontalAdjacentTanksStayIndependent(GameTestHelper helper) {
         helper.setBlock(new BlockPos(1, 1, 2), ModBlocks.CAST_IRON_TANK.get());
+        helper.setBlock(new BlockPos(1, 2, 2), ModBlocks.CAST_IRON_TANK.get());
         helper.setBlock(new BlockPos(2, 1, 2), ModBlocks.CAST_IRON_TANK.get());
-        helper.setBlock(new BlockPos(1, 1, 3), ModBlocks.CAST_IRON_TANK.get());
-        helper.setBlock(new BlockPos(2, 1, 3), ModBlocks.CAST_IRON_TANK.get());
+        helper.setBlock(new BlockPos(2, 2, 2), ModBlocks.CAST_IRON_TANK.get());
         helper.runAfterDelay(10, () -> {
-            CastIronTankBlockEntity controller = tank(helper, new BlockPos(1, 1, 2));
-            helper.assertTrue(controller.getWidth() == 2 && controller.getHeight() == 1,
-                    "2x2x1 base did not merge");
-            int filled = controller.getFluidHandler().fill(new FluidStack(Fluids.WATER, 32000),
-                    IFluidHandler.FluidAction.EXECUTE);
-            helper.assertTrue(filled == 32000, "base fill accepted " + filled);
-            helper.setBlock(new BlockPos(3, 1, 2), ModBlocks.CAST_IRON_TANK.get());
-            helper.runAfterDelay(10, () -> {
-                helper.assertTrue(controller.getWidth() == 2 && controller.getHeight() == 1,
-                        "existing tank changed after non-prism placement");
-                helper.assertTrue(controller.getFluidAmountMb() == 32000,
-                        "existing fluid changed to " + controller.getFluidAmountMb());
-                CastIronTankBlockEntity part = tank(helper, new BlockPos(2, 1, 3));
-                helper.assertTrue(part.getCapacityMb() == 32000,
-                        "existing capacity changed to " + part.getCapacityMb());
-                CastIronTankBlockEntity extra = tank(helper, new BlockPos(3, 1, 2));
-                helper.assertTrue(extra.isController(), "extra block is not independent");
-                helper.assertTrue(extra.getCapacityMb() == 8000,
-                        "extra capacity is " + extra.getCapacityMb());
-                helper.assertTrue(extra.getFluidAmountMb() == 0,
-                        "extra block holds fluid: " + extra.getFluidAmountMb());
-                helper.succeed();
-            });
+            CastIronTankBlockEntity left = tank(helper, new BlockPos(1, 1, 2));
+            CastIronTankBlockEntity right = tank(helper, new BlockPos(2, 1, 2));
+            helper.assertTrue(left.isController() && left.getWidth() == 1 && left.getHeight() == 2,
+                    "left column did not stay independent 1x2");
+            helper.assertTrue(right.isController() && right.getWidth() == 1 && right.getHeight() == 2,
+                    "right column did not stay independent 1x2");
+            left.getFluidHandler().fill(new FluidStack(Fluids.WATER, 10000), IFluidHandler.FluidAction.EXECUTE);
+            right.getFluidHandler().fill(new FluidStack(Fluids.LAVA, 6000), IFluidHandler.FluidAction.EXECUTE);
+            helper.assertTrue(left.getFluidAmountMb() == 10000 && right.getFluidAmountMb() == 6000,
+                    "side-by-side tanks did not keep independent fluids");
+            helper.succeed();
         });
     }
 

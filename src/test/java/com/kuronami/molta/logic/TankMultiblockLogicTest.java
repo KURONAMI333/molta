@@ -64,85 +64,54 @@ class TankMultiblockLogicTest {
     }
 
     @Test
-    void completingTwoByTwoByTwoFromAdjacentStructuresMerges() {
-        // Three independent 1x1 blocks around the missing corner, then the
-        // fourth block completes the 2x2 layer; stacking a second layer
-        // the same way yields 2x2x2.
-        Set<Pos3i> layer = prismBlocks(0, 0, 0, 2, 1);
-        Optional<MergePlan> plan = TankMultiblockLogic.planMerge(
-                p(0, 0, 0), null, 0, layerMinus(p(0, 0, 0)), null, 0);
-        assertTrue(plan.isPresent());
-        assertEquals(2, plan.get().prism().width());
-        assertEquals(1, plan.get().prism().height());
+    void horizontalAdjacentBlocksRefuseToMerge() {
+        // Vertical-only tank (MAX_WIDTH == 1): horizontal neighbours never merge.
+        Optional<MergePlan> beside = TankMultiblockLogic.planMerge(
+                p(1, 0, 0), null, 0, Set.of(p(0, 0, 0)), null, 0);
+        assertTrue(beside.isEmpty(), "horizontal adjacent block must not merge");
 
-        List<StructureInput> below = new ArrayList<>();
-        for (Pos3i block : layer) {
-            below.add(new StructureInput(Set.of(block), null, 0));
-        }
-        Optional<MergePlan> stacked = TankMultiblockLogic.planMergeAll(
-                p(1, 1, 1), null, 0, below);
-        assertFalse(stacked.isPresent(), "seven blocks without the top layer are not a prism");
-
-        List<StructureInput> allButLast = new ArrayList<>();
-        for (int x = 0; x < 2; x++) {
-            for (int y = 0; y < 2; y++) {
-                for (int z = 0; z < 2; z++) {
-                    if (x == 1 && y == 1 && z == 1) {
-                        continue;
-                    }
-                    allButLast.add(new StructureInput(Set.of(p(x, y, z)), null, 0));
-                }
-            }
-        }
-        Optional<MergePlan> full = TankMultiblockLogic.planMergeAll(p(1, 1, 1), null, 0, allButLast);
-        assertTrue(full.isPresent());
-        assertEquals(p(0, 0, 0), full.get().prism().min());
-        assertEquals(2, full.get().prism().width());
-        assertEquals(2, full.get().prism().height());
-        assertEquals(64000, full.get().prism().capacityMb());
-        assertEquals(8, full.get().prism().blockCount());
-    }
-
-    private static Set<Pos3i> layerMinus(Pos3i corner) {
-        Set<Pos3i> layer = prismBlocks(0, 0, 0, 2, 1);
-        layer.remove(corner);
-        return layer;
+        List<StructureInput> twoByTwo = List.of(
+                new StructureInput(Set.of(p(0, 0, 0)), null, 0),
+                new StructureInput(Set.of(p(1, 0, 0)), null, 0),
+                new StructureInput(Set.of(p(0, 0, 1)), null, 0));
+        assertTrue(TankMultiblockLogic.planMergeAll(p(1, 0, 1), null, 0, twoByTwo).isEmpty(),
+                "2x2 footprint must not merge");
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 2, 2)).isEmpty());
     }
 
     @Test
-    void maxSizeThreeByThreeBySixteenIsValid() {
-        Set<Pos3i> all = prismBlocks(-5, 60, 3, 3, 16);
+    void maxSizeOneBySixteenIsValid() {
+        Set<Pos3i> all = prismBlocks(-5, 60, 3, 1, 16);
         Optional<Prism> prism = TankMultiblockLogic.prismOf(all);
         assertTrue(prism.isPresent());
         assertEquals(p(-5, 60, 3), prism.get().min());
-        assertEquals(144, prism.get().blockCount());
-        assertEquals(1152000, prism.get().capacityMb());
+        assertEquals(16, prism.get().blockCount());
+        assertEquals(128000, prism.get().capacityMb());
 
         Set<Pos3i> minusLast = new LinkedHashSet<>(all);
-        minusLast.remove(p(-3, 75, 5));
+        minusLast.remove(p(-5, 75, 3));
         Optional<MergePlan> plan = TankMultiblockLogic.planMerge(
-                p(-3, 75, 5), null, 0, minusLast, "molta:steam", 1000000);
+                p(-5, 75, 3), null, 0, minusLast, "molta:steam", 100000);
         assertTrue(plan.isPresent());
-        assertEquals(3, plan.get().prism().width());
+        assertEquals(1, plan.get().prism().width());
         assertEquals(16, plan.get().prism().height());
-        assertEquals(1000000, plan.get().totalAmountMb());
+        assertEquals(100000, plan.get().totalAmountMb());
     }
 
     @Test
     void lShapeDoesNotMerge() {
-        Set<Pos3i> existing = Set.of(p(0, 0, 0), p(1, 0, 0));
-        assertTrue(TankMultiblockLogic.planMerge(p(0, 0, 1), null, 0, existing, null, 0).isEmpty());
-        assertTrue(TankMultiblockLogic.planMerge(p(2, 0, 0), null, 0,
-                Set.of(p(0, 0, 0), p(1, 0, 0), p(0, 0, 1)), null, 0).isEmpty(),
-                "an L beside the new block is not a prism");
+        Set<Pos3i> existing = Set.of(p(0, 0, 0), p(0, 1, 0));
+        assertTrue(TankMultiblockLogic.planMerge(p(1, 0, 0), null, 0, existing, null, 0).isEmpty());
+        assertTrue(TankMultiblockLogic.planMerge(p(0, 0, 1), null, 0, existing, null, 0).isEmpty(),
+                "a horizontal branch beside a vertical column must not merge");
     }
 
     @Test
-    void addingBesideFlatTwoByTwoLeavesExistingAlone() {
-        Set<Pos3i> existing = prismBlocks(0, 0, 0, 2, 1);
-        Optional<MergePlan> plan = TankMultiblockLogic.planMerge(p(2, 0, 0), null, 0, existing, null, 0);
+    void addingBesideColumnLeavesExistingAlone() {
+        Set<Pos3i> existing = prismBlocks(0, 0, 0, 1, 3);
+        Optional<MergePlan> plan = TankMultiblockLogic.planMerge(p(1, 0, 0), null, 0, existing, null, 0);
         assertTrue(plan.isEmpty());
-        assertEquals(Set.of(p(0, 0, 0), p(1, 0, 0), p(0, 0, 1), p(1, 0, 1)), existing);
+        assertEquals(Set.of(p(0, 0, 0), p(0, 1, 0), p(0, 2, 0)), existing);
     }
 
     @Test
@@ -174,24 +143,20 @@ class TankMultiblockLogicTest {
 
     @Test
     void exceedingMaxSizeRefusesAndKeepsExisting() {
-        Set<Pos3i> maxed = prismBlocks(0, 0, 0, 3, 16);
-        assertTrue(TankMultiblockLogic.planMerge(p(3, 0, 0), null, 0, maxed, null, 0).isEmpty());
-        assertTrue(TankMultiblockLogic.planMerge(p(0, 16, 0), null, 0, maxed, null, 0).isEmpty());
-        assertEquals(144, maxed.size());
-
         Set<Pos3i> tall = prismBlocks(0, 0, 0, 1, 16);
+        assertTrue(TankMultiblockLogic.planMerge(p(1, 0, 0), null, 0, tall, null, 0).isEmpty());
         assertTrue(TankMultiblockLogic.planMerge(p(0, 16, 0), null, 0, tall, null, 0).isEmpty(),
                 "height 17 must not merge");
+        assertEquals(16, tall.size());
     }
 
     @Test
     void tooWideRefuses() {
-        Set<Pos3i> wide = prismBlocks(0, 0, 0, 3, 1);
-        assertTrue(TankMultiblockLogic.planMerge(p(3, 0, 0), null, 0, wide, null, 0).isEmpty());
-        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 4, 1)).isEmpty());
-        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 3, 17)).isEmpty());
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 2, 1)).isEmpty());
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 3, 1)).isEmpty());
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 1, 17)).isEmpty());
         assertFalse(TankMultiblockLogic.isValidSize(0, 1));
-        assertFalse(TankMultiblockLogic.isValidSize(4, 1));
+        assertFalse(TankMultiblockLogic.isValidSize(2, 1));
         assertFalse(TankMultiblockLogic.isValidSize(1, 17));
     }
 

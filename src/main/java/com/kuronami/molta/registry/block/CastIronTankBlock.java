@@ -48,10 +48,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     public static final BooleanProperty WINDOW = BooleanProperty.create("window");
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
-    public static final BooleanProperty NORTH = BooleanProperty.create("north");
-    public static final BooleanProperty SOUTH = BooleanProperty.create("south");
-    public static final BooleanProperty EAST = BooleanProperty.create("east");
-    public static final BooleanProperty WEST = BooleanProperty.create("west");
+    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
     /** Set by {@link #playerWillDestroy} for creative breaks, consumed in onRemove. */
     private static final ThreadLocal<Boolean> SUPPRESS_NEXT_DROP = ThreadLocal.withInitial(() -> Boolean.FALSE);
@@ -61,11 +58,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(WINDOW, true)
                 .setValue(TOP, true)
-                .setValue(BOTTOM, true)
-                .setValue(NORTH, false)
-                .setValue(SOUTH, false)
-                .setValue(EAST, false)
-                .setValue(WEST, false));
+                .setValue(BOTTOM, true));
     }
 
     @Override
@@ -75,7 +68,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WINDOW, TOP, BOTTOM, NORTH, SOUTH, EAST, WEST);
+        builder.add(WINDOW, TOP, BOTTOM);
     }
 
     @Override
@@ -85,11 +78,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int x0 = state.getValue(WEST) ? 0 : 1;
-        int x1 = state.getValue(EAST) ? 16 : 15;
-        int z0 = state.getValue(NORTH) ? 0 : 1;
-        int z1 = state.getValue(SOUTH) ? 16 : 15;
-        return Block.box(x0, 0, z0, x1, 16, z1);
+        return SHAPE;
     }
 
     @Nullable

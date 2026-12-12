@@ -28,7 +28,7 @@ import java.util.Set;
  */
 public final class TankMultiblockLogic {
     public static final int PER_BLOCK_MB = 8000;
-    public static final int MAX_WIDTH = 3;
+    public static final int MAX_WIDTH = 1;
     public static final int MAX_HEIGHT = 16;
 
     private static final Comparator<Pos3i> SCAN_ORDER = Comparator
