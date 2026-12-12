@@ -433,13 +433,10 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         }
         formed = false;
         suspended = sawUnloaded;
-        if (!suspended) {
-            solverState = null;
-            origin = null;
-            extX = 0;
-            extY = 0;
-            extZ = 0;
-        }
+        // Keep solverState (heat, fuel, overheat, scram cooldown) and the last
+        // known origin/extents so a rebuilt shell resumes from the preserved
+        // simulation instead of restarting cold; adopt() remaps it if the
+        // interior layout changed.
         return false;
     }
 
@@ -582,10 +579,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
                 solverState.scramCooldownTicks = tag.getInt("ScramCooldownTicks");
             }
         }
-        if (!formed) {
-            solverState = null;
-            origin = null;
-        }
+        // solverState/origin are kept even when unformed so heat and the
+        // scram cooldown survive a save/load while the shell is broken.
     }
 
     @Override

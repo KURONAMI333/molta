@@ -308,7 +308,7 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
             return true;
         }
         if (entity instanceof Player) {
-            return source == null || entity == source || entity.isAlliedTo(source);
+            return true;
         }
         if (entity instanceof TamableAnimal tamable && tamable.isTame()) {
             return true;
@@ -360,12 +360,18 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
             }
             ItemStack result = assembled.copy();
             int wanted = input.getCount() * result.getCount();
-            result.setCount(Math.min(wanted, result.getMaxStackSize()));
-            ItemEntity melted = new ItemEntity(server, itemEntity.getX(), itemEntity.getY(),
-                    itemEntity.getZ(), result);
-            melted.setDeltaMovement(itemEntity.getDeltaMovement());
-            melted.setDefaultPickUpDelay();
-            server.addFreshEntity(melted);
+            int remaining = wanted;
+            while (remaining > 0) {
+                int count = Math.min(remaining, result.getMaxStackSize());
+                ItemStack drop = result.copy();
+                drop.setCount(count);
+                ItemEntity melted = new ItemEntity(server, itemEntity.getX(), itemEntity.getY(),
+                        itemEntity.getZ(), drop);
+                melted.setDeltaMovement(itemEntity.getDeltaMovement());
+                melted.setDefaultPickUpDelay();
+                server.addFreshEntity(melted);
+                remaining -= count;
+            }
             itemEntity.discard();
         }
     }

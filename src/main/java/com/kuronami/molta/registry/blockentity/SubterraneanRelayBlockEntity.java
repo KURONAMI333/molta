@@ -94,6 +94,9 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
     public void setLinkedPos(@Nullable BlockPos linkedPos) {
         this.linkedPos = linkedPos;
         setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     @Override
@@ -134,18 +137,28 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         if (level == null || level.isClientSide) {
             return;
         }
-        active = false;
         SubterraneanRelayBlockEntity partner = linkedPartner();
         if (partner == null || steamTank.getFluidAmount() < STEAM_PER_TICK) {
+            syncActive(false);
             return;
         }
         if (steamTank.drain(STEAM_PER_TICK, IFluidHandler.FluidAction.EXECUTE).getAmount() < STEAM_PER_TICK) {
+            syncActive(false);
             return;
         }
-        active = true;
         transferTo(partner);
         ejectToNeighbors();
+        syncActive(true);
         setChanged();
+    }
+
+    private void syncActive(boolean now) {
+        if (now != active) {
+            active = now;
+            if (level != null) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            }
+        }
     }
 
     @Nullable
@@ -205,6 +218,9 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
     }
 
     private void ejectFluidTo(BlockPos neighborPos, Direction side) {
+        if (level == null || !level.isLoaded(neighborPos)) {
+            return;
+        }
         FluidStack available = fluidBuffer.getFluid();
         if (available.isEmpty()) {
             return;
@@ -221,6 +237,9 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
     }
 
     private void ejectItemsTo(BlockPos neighborPos, Direction side) {
+        if (level == null || !level.isLoaded(neighborPos)) {
+            return;
+        }
         IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, neighborPos, side);
         if (handler == null) {
             return;
@@ -249,6 +268,8 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
             tag.putInt("LinkedY", linkedPos.getY());
             tag.putInt("LinkedZ", linkedPos.getZ());
         }
+        tag.putBoolean("Active", active);
+        tag.putBoolean("Deployed", true);
     }
 
     @Override
@@ -262,9 +283,23 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         linkedPos = tag.contains("LinkedX")
                 ? new BlockPos(tag.getInt("LinkedX"), tag.getInt("LinkedY"), tag.getInt("LinkedZ"))
                 : null;
+        active = tag.getBoolean("Active");
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

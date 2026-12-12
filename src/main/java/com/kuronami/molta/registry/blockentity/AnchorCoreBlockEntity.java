@@ -107,6 +107,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
             if (!forcingChunks) {
                 forcingChunks = true;
                 applyTickets(serverLevel, true);
+                serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
             }
             setChanged();
             return;
@@ -117,6 +118,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
                 forcingChunks = false;
                 graceTicks = 0;
                 applyTickets(serverLevel, false);
+                serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
             }
             setChanged();
         }
@@ -153,6 +155,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
         tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
         tag.putBoolean("Forcing", forcingChunks);
         tag.putInt("GraceTicks", graceTicks);
+        tag.putBoolean("Deployed", true);
     }
 
     @Override
@@ -164,6 +167,19 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @javax.annotation.Nullable
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

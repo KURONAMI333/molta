@@ -169,6 +169,10 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         }
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
         int batch = availableBatches(0, Math.max(1, recipe.getInputCount()));
+        int quenchPerBatch = recipe.getQuenchFluid().getAmount();
+        if (quenchPerBatch > 0) {
+            batch = Math.min(batch, quenchFluidTank.getFluidAmount() / quenchPerBatch);
+        }
         if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
             setActive(false);
             return;

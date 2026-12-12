@@ -16,6 +16,9 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
 @GameTestHolder(Molta.MODID)
 @PrefixGameTestTemplate(false)
 public class MoltaMagmaCoreGameTests {
@@ -124,6 +127,50 @@ public class MoltaMagmaCoreGameTests {
             helper.assertTrue(helper.getBlockState(CONTROLLER_POS)
                             .is(ModBlocks.MAGMA_CORE_CONTROLLER.get()),
                     "magma core controller was destroyed");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 900)
+    public static void magmaCoreShellBreakPreservesHeatAndScramCooldown(GameTestHelper helper) {
+        MagmaCoreBlockEntity core = buildCore(helper, false);
+        fillFuelAndWater(core);
+        BlockPos shellPos = ORIGIN.offset(2, 0, 0);
+        AtomicBoolean broken = new AtomicBoolean(false);
+        AtomicBoolean restored = new AtomicBoolean(false);
+        AtomicInteger waitTicks = new AtomicInteger(0);
+        AtomicInteger recordedHeat = new AtomicInteger(0);
+        AtomicInteger recordedScram = new AtomicInteger(0);
+        helper.succeedWhen(() -> {
+            if (!broken.get()) {
+                helper.assertTrue(core.isValidStructure() && core.getSteamAmount() > 0,
+                        "magma core did not heat up before shell break: state=" + core.stateCode()
+                                + " heat=" + core.getMaxRodHeat());
+                recordedHeat.set(core.getMaxRodHeat());
+                recordedScram.set(core.getSolverState() != null
+                        ? core.getSolverState().scramCooldownTicks : 0);
+                helper.destroyBlock(shellPos);
+                broken.set(true);
+                helper.assertTrue(false, "shell broken; waiting to restore");
+            }
+            if (!restored.get()) {
+                if (waitTicks.incrementAndGet() < 15) {
+                    helper.assertTrue(false, "waiting with shell broken");
+                }
+                helper.setBlock(shellPos, ModBlocks.BLACKSTEEL_CASING.get());
+                restored.set(true);
+                helper.assertTrue(false, "shell restored; waiting for reformation");
+            }
+            helper.assertTrue(core.isValidStructure(),
+                    "magma core did not reform after shell restore: state=" + core.stateCode());
+            helper.assertTrue(recordedHeat.get() > 0
+                            && core.getMaxRodHeat() >= recordedHeat.get(),
+                    "rod heat was reset by shell break: recorded=" + recordedHeat.get()
+                            + " now=" + core.getMaxRodHeat());
+            helper.assertTrue(core.getSolverState() != null
+                            && core.getSolverState().scramCooldownTicks >= recordedScram.get(),
+                    "scram cooldown was not preserved: recorded=" + recordedScram.get()
+                            + " now=" + (core.getSolverState() == null
+                            ? -1 : core.getSolverState().scramCooldownTicks));
         });
     }
 }

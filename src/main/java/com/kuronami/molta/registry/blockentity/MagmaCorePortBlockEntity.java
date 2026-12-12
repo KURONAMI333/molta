@@ -50,6 +50,7 @@ public class MagmaCorePortBlockEntity extends BlockEntity {
 
     @Nullable
     private BlockPos controllerPos;
+    private long lastScanGameTime = Long.MIN_VALUE;
     private int tickCount;
 
     public MagmaCorePortBlockEntity(BlockPos pos, BlockState state, Kind kind) {
@@ -96,9 +97,11 @@ public class MagmaCorePortBlockEntity extends BlockEntity {
     @Nullable
     private MagmaCoreBlockEntity resolveController(ServerLevel serverLevel) {
         MagmaCoreBlockEntity cached = controller();
-        if (cached != null && tickCount % 20 != 0) {
+        long now = serverLevel.getGameTime();
+        if (lastScanGameTime != Long.MIN_VALUE && now - lastScanGameTime < 20) {
             return cached;
         }
+        lastScanGameTime = now;
         MagmaCoreBlockEntity best = null;
         int bestDist = Integer.MAX_VALUE;
         for (int dx = -SCAN_RADIUS; dx <= SCAN_RADIUS; dx++) {

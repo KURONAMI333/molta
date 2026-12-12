@@ -175,7 +175,10 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
             consumeFromSlot(0, batch);
             float secChance = secondaryChance + (hasByproductSieve() ? 0.20F : 0.0F);
             if (!secondary.isEmpty() && secChance > 0.0F) {
-                for (int i = 0; i < batch && level.random.nextFloat() < Math.min(1.0F, secChance); i++) {
+                for (int i = 0; i < batch; i++) {
+                    if (level.random.nextFloat() >= Math.min(1.0F, secChance)) {
+                        continue;
+                    }
                     ItemStack secRemainder = insertIntoOutputs(secondary);
                     if (!secRemainder.isEmpty()) {
                         ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,

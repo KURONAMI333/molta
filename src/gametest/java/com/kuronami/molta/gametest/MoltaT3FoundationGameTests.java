@@ -176,6 +176,36 @@ public class MoltaT3FoundationGameTests {
                 () -> "quenching bath did not temper hot steel"));
     }
 
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void quenchingBathBatchRespectsAvailableQuenchFluid(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        placeQuench(helper, pos);
+        QuenchingBathBlockEntity bath = helper.getBlockEntity(pos);
+        bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+        ItemStack rejected = bath.getInventory().insertItem(2,
+                new ItemStack(ModItems.PARALLEL_CHAMBER.get(), 3), false);
+        helper.assertTrue(rejected.isEmpty(),
+                "quenching bath rejected parallel chambers: " + rejected);
+        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.HOT_STEEL_INGOT.get(), 4));
+        bath.getQuenchFluidTank().fill(new FluidStack(ModFluids.sourceForDistilled("catalyst_oil").get(), 100),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.succeedWhen(() -> {
+            // Parallel steam draw exceeds one tankful; keep the bath supplied.
+            bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    IFluidHandler.FluidAction.EXECUTE);
+            helper.assertTrue(bath.getInventory().getStackInSlot(1).is(ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+                            && bath.getInventory().getStackInSlot(1).getCount() == 1,
+                    "expected exactly one tempered ingot: output="
+                            + bath.getInventory().getStackInSlot(1));
+            helper.assertTrue(bath.getInventory().getStackInSlot(0).getCount() == 3,
+                    "expected three hot steel remaining: input="
+                            + bath.getInventory().getStackInSlot(0));
+            helper.assertTrue(bath.getQuenchFluidTank().getFluidAmount() == 0,
+                    "quench fluid not fully consumed: " + bath.getQuenchFluidTank().getFluidAmount());
+        });
+    }
+
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
     public static void distilledFluidsDoNotFormInfiniteSource(GameTestHelper helper) {
         for (String name : ModFluids.DISTILLED) {

@@ -233,7 +233,7 @@ public class CastIronVaultBlockEntity extends BlockEntity {
             if (free < 0) {
                 break;
             }
-            int moved = Math.min(64, remaining.getCount());
+            int moved = Math.min(Math.min(64, remaining.getMaxStackSize()), remaining.getCount());
             if (!simulate) {
                 ItemStack placed = remaining.copy();
                 placed.setCount(moved);
@@ -502,7 +502,10 @@ public class CastIronVaultBlockEntity extends BlockEntity {
         }
         excess.addAll(pool);
         // The broken controller keeps nothing; its BE is being removed anyway.
-        controller.clearStacksInternal();
+        // A surviving controller must keep the stacks redistributed into it above.
+        if (brokenPos.equals(controllerPos)) {
+            controller.clearStacksInternal();
+        }
         return excess;
     }
 
@@ -614,7 +617,7 @@ public class CastIronVaultBlockEntity extends BlockEntity {
             }
             ItemStack existing = stacks.get(slot);
             if (existing.isEmpty()) {
-                int moved = Math.min(64, stack.getCount());
+                int moved = Math.min(Math.min(64, stack.getMaxStackSize()), stack.getCount());
                 if (!simulate) {
                     ItemStack placed = stack.copy();
                     placed.setCount(moved);
@@ -668,7 +671,11 @@ public class CastIronVaultBlockEntity extends BlockEntity {
 
         @Override
         public int getSlotLimit(int slot) {
-            return 64;
+            if (slot < 0 || slot >= stacks.size()) {
+                return 64;
+            }
+            ItemStack existing = stacks.get(slot);
+            return existing.isEmpty() ? 64 : Math.min(64, existing.getMaxStackSize());
         }
 
         @Override

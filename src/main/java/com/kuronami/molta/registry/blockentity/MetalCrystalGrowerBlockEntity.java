@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -90,7 +91,7 @@ public class MetalCrystalGrowerBlockEntity extends AbstractSteamProcessingBlockE
 
     @Nullable
     private static String moltenMetalOf(@Nullable net.minecraft.resources.ResourceLocation fluidId) {
-        if (fluidId == null) {
+        if (fluidId == null || !Molta.MODID.equals(fluidId.getNamespace())) {
             return null;
         }
         String path = fluidId.getPath();

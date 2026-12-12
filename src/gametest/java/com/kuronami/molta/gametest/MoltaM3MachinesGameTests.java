@@ -19,6 +19,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -157,6 +159,58 @@ public class MoltaM3MachinesGameTests {
                 }
             }
             helper.assertTrue(found, "inserted iron not found in vault");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void vaultBreakNonControllerPreservesControllerItems(GameTestHelper helper) {
+        BlockPos[] positions = {
+                new BlockPos(1, 1, 1), new BlockPos(2, 1, 1),
+                new BlockPos(1, 1, 2), new BlockPos(2, 1, 2)
+        };
+        for (BlockPos pos : positions) {
+            helper.setBlock(pos, ModBlocks.CAST_IRON_VAULT.get());
+        }
+        helper.runAfterDelay(10, () -> {
+            CastIronVaultBlockEntity controller = helper.getBlockEntity(new BlockPos(1, 1, 1));
+            helper.assertTrue(controller.isController(), "min corner is not the vault controller");
+            int inserted = 0;
+            for (int slot = 0; slot < 25; slot++) {
+                ItemStack remainder = controller.getItemHandler().insertItem(slot,
+                        new ItemStack(Items.IRON_INGOT, 64), false);
+                helper.assertTrue(remainder.isEmpty(),
+                        "vault insert left remainder at slot " + slot + ": " + remainder);
+                inserted += 64;
+            }
+            BlockPos brokenPos = new BlockPos(2, 1, 2);
+            helper.destroyBlock(brokenPos);
+            int preserved = 0;
+            for (BlockPos pos : positions) {
+                if (pos.equals(brokenPos)) {
+                    continue;
+                }
+                CastIronVaultBlockEntity be = helper.getBlockEntity(pos);
+                if (be == null || !be.isController()) {
+                    continue;
+                }
+                for (int slot = 0; slot < be.getItemHandler().getSlots(); slot++) {
+                    ItemStack stack = be.getItemHandler().getStackInSlot(slot);
+                    if (stack.is(Items.IRON_INGOT)) {
+                        preserved += stack.getCount();
+                    }
+                }
+            }
+            BlockPos absBroken = helper.absolutePos(brokenPos);
+            for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new AABB(absBroken).inflate(2.5))) {
+                if (entity.getItem().is(Items.IRON_INGOT)) {
+                    preserved += entity.getItem().getCount();
+                }
+            }
+            helper.assertTrue(preserved == inserted,
+                    "vault contents not conserved after non-controller break: preserved=" + preserved
+                            + " inserted=" + inserted);
             helper.succeed();
         });
     }

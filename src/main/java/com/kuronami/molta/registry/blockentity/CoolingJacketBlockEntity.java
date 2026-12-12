@@ -121,6 +121,9 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
     private IMoltaMachine resolveTargetMachine() {
         Direction facing = getBlockState().getValue(CoolingJacketBlock.FACING);
         BlockPos targetPos = worldPosition.relative(facing);
+        if (level == null || !level.isLoaded(targetPos)) {
+            return null;
+        }
         BlockEntity target = level.getBlockEntity(targetPos);
         if (target == null && level.getBlockState(targetPos).getBlock() instanceof MachinePartBlock) {
             BlockPos masterPos = MachineFootprint.masterPos(targetPos, level.getBlockState(targetPos));
