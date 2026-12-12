@@ -26,11 +26,11 @@ import software.bernie.geckolib.renderer.GeoBlockRenderer;
  */
 public class SidePortRenderer extends GeoBlockRenderer<SidePortBlockEntity> {
     private static final ResourceLocation MODEL =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/steam_boiler.geo.json");
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/side_port.geo.json");
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/block/side_port.png");
     private static final ResourceLocation ANIM =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/steam_boiler.animation.json");
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/side_port.animation.json");
     private static final MachinePipeDetector DETECTOR = new MoltaPipeDetector();
 
     private static final GeoModel<SidePortBlockEntity> GEO_MODEL = new GeoModel<>() {

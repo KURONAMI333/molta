@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
@@ -10,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -23,6 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
@@ -43,6 +47,13 @@ public class CopperPipeNozzleBlock extends Block implements EntityBlock, IWrench
     @Override
     public MapCodec<CopperPipeNozzleBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        Direction facing = state.getValue(FACING);
+        Direction horizontal = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
+        return GeoVoxelShapeLoader.geoControllerShape("copper_pipe_nozzle", horizontal);
     }
 
     @Override

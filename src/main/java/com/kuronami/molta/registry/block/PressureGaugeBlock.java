@@ -1,11 +1,13 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -16,6 +18,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
@@ -31,6 +35,12 @@ public class PressureGaugeBlock extends Block implements EntityBlock {
     @Override
     public MapCodec<PressureGaugeBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        int yRot = ((int) state.getValue(FACING).toYRot() + 180) % 360;
+        return GeoVoxelShapeLoader.blockModelShape("pressure_gauge", yRot);
     }
 
     @Override

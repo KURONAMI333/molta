@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +32,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
@@ -52,6 +56,11 @@ public class MagmaBoilerBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     public MapCodec<MagmaBoilerBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return GeoVoxelShapeLoader.geoControllerShape("magma_boiler", state.getValue(FACING));
     }
 
     @Override

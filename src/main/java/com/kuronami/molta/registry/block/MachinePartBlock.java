@@ -1,21 +1,28 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
@@ -39,6 +46,28 @@ public class MachinePartBlock extends Block {
     @Override
     public MapCodec<MachinePartBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        BlockPos masterPos = MachineFootprint.masterPos(pos, state);
+        BlockState masterState = level.getBlockState(masterPos);
+        if (!masterState.hasProperty(HorizontalDirectionalBlock.FACING)) {
+            return Shapes.block();
+        }
+        var masterKey = BuiltInRegistries.BLOCK.getKey(masterState.getBlock());
+        if (masterKey == null) {
+            return Shapes.block();
+        }
+        Direction facing = masterState.getValue(HorizontalDirectionalBlock.FACING);
+        String machineId = masterKey.getPath();
+        Vec3i worldOff = worldOffset(state);
+        Direction rightDir = facing.getClockWise();
+        Direction backDir = facing.getOpposite();
+        int right = worldOff.getX() * rightDir.getStepX() + worldOff.getZ() * rightDir.getStepZ();
+        int up = worldOff.getY();
+        int back = worldOff.getX() * backDir.getStepX() + worldOff.getZ() * backDir.getStepZ();
+        return GeoVoxelShapeLoader.geoCellShape(machineId, facing, right, up, back);
     }
 
     @Override

@@ -27,11 +27,11 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
  */
 public class AuxiliaryBurnerRenderer extends GeoBlockRenderer<AuxiliaryBurnerBlockEntity> {
     private static final ResourceLocation MODEL =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/steam_boiler.geo.json");
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/auxiliary_burner.geo.json");
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/block/auxiliary_burner.png");
     private static final ResourceLocation ANIM =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/steam_boiler.animation.json");
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/auxiliary_burner.animation.json");
     private static final MachinePipeDetector DETECTOR = new MoltaPipeDetector();
 
     private static final GeoModel<AuxiliaryBurnerBlockEntity> GEO_MODEL = new GeoModel<>() {

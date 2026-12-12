@@ -26,11 +26,11 @@ import software.bernie.geckolib.renderer.GeoBlockRenderer;
  */
 public class WasteHeatBoilerRenderer extends GeoBlockRenderer<WasteHeatBoilerBlockEntity> {
     private static final ResourceLocation MODEL =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/steam_boiler.geo.json");
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/waste_heat_boiler.geo.json");
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/block/waste_heat_boiler.png");
     private static final ResourceLocation ANIM =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/steam_boiler.animation.json");
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/waste_heat_boiler.animation.json");
     private static final MachinePipeDetector DETECTOR = new MoltaPipeDetector();
 
     private static final GeoModel<WasteHeatBoilerBlockEntity> GEO_MODEL = new GeoModel<>() {
