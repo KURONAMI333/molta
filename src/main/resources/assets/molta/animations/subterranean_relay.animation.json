@@ -2,15 +2,15 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.subterranean_relay.deploy": {
-      "animation_length": 1.35,
+      "animation_length": 1.3,
       "sound_effects": {
         "0.04": {
           "effect": "molta:deploy_anchor"
         },
-        "0.32": {
+        "0.34": {
           "effect": "molta:deploy_extend"
         },
-        "0.82": {
+        "0.84": {
           "effect": "molta:deploy_lock"
         },
         "1.12": {
@@ -18,35 +18,30 @@
         }
       },
       "bones": {
-        "body": {
-          "scale": {
+        "dish_l": {
+          "rotation": {
             "0.0": [
-              1,
-              0.1,
-              1
+              0,
+              0,
+              0
             ],
-            "0.5": [
-              1,
-              1,
-              1
+            "1.3": [
+              0,
+              360,
+              0
             ]
           }
         },
-        "beacon": {
-          "position": {
+        "dish_r": {
+          "rotation": {
             "0.0": [
               0,
-              -6,
+              0,
               0
             ],
-            "0.5": [
+            "1.3": [
               0,
-              -6,
-              0
-            ],
-            "0.95": [
-              0,
-              0,
+              -360,
               0
             ]
           }
@@ -55,29 +50,138 @@
     },
     "animation.subterranean_relay.idle": {
       "loop": true,
-      "animation_length": 2.0,
-      "bones": {}
+      "animation_length": 2.4,
+      "bones": {
+        "dish_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.4": [
+              0,
+              180,
+              0
+            ]
+          }
+        },
+        "dish_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.4": [
+              0,
+              -180,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -24
+            ],
+            "1.2": [
+              0,
+              0,
+              -16
+            ],
+            "2.4": [
+              0,
+              0,
+              -24
+            ]
+          }
+        }
+      }
     },
     "animation.subterranean_relay.work": {
       "loop": true,
-      "animation_length": 1.2,
+      "animation_length": 0.96,
       "bones": {
-        "beacon": {
+        "dish_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.96": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "dish_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.96": [
+              0,
+              -360,
+              0
+            ]
+          }
+        },
+        "pulse_rod": {
           "position": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.6": [
+            "0.48": [
               0,
-              0.8,
+              -3.0,
               0
             ],
-            "1.2": [
+            "0.96": [
               0,
               0,
               0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.96": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              14
+            ],
+            "0.48": [
+              0,
+              0,
+              36
+            ],
+            "0.96": [
+              0,
+              0,
+              14
             ]
           }
         }
@@ -85,24 +189,85 @@
     },
     "animation.subterranean_relay.overclock": {
       "loop": true,
-      "animation_length": 1.2,
+      "animation_length": 0.48,
       "bones": {
-        "beacon": {
+        "dish_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.48": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "dish_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.48": [
+              0,
+              -360,
+              0
+            ]
+          }
+        },
+        "pulse_rod": {
           "position": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.6": [
+            "0.24": [
               0,
-              0.8,
+              -3.0,
               0
             ],
-            "1.2": [
+            "0.48": [
               0,
               0,
               0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.48": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              26
+            ],
+            "0.24": [
+              0,
+              0,
+              44
+            ],
+            "0.48": [
+              0,
+              0,
+              26
             ]
           }
         }

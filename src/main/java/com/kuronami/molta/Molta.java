@@ -1,5 +1,6 @@
 package com.kuronami.molta;
 
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.data.ModAdvancementProvider;
 import com.kuronami.molta.entity.SteamAutomatonEntity;
 import com.kuronami.molta.data.ModBiomeTagsProvider;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -53,6 +55,7 @@ public final class Molta {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Molta(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.SERVER, MoltaConfig.spec());
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);

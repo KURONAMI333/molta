@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.SubterraneanBoreLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -158,7 +159,8 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
         seed ^= (long) worldPosition.getX() * 0x9E3779B97F4A7C15L;
         seed ^= (long) worldPosition.getZ() * 0xC2B2AE3D27D4EB4FL;
         seed ^= (long) worldPosition.getY() * 0x165667B19E3779F9L;
-        totalReserves = SubterraneanBoreLogic.initialReserves(seed);
+        totalReserves = SubterraneanBoreLogic.initialReserves(seed,
+                MoltaConfig.subterraneanBoreMinYield(), MoltaConfig.subterraneanBoreMaxYield());
         extracted = 0L;
         initialized = true;
         setChanged();

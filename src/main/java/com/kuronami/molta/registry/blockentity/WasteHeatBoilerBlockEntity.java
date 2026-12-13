@@ -103,7 +103,7 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int recovered = computeRecovery(serverLevel);
+        int recovered = com.kuronami.molta.config.MoltaConfig.scaleBoilerOutput(computeRecovery(serverLevel));
         lastRecovered = recovered;
         boolean producing = recovered > 0;
         if (producing) {

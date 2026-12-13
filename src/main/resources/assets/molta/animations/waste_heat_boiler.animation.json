@@ -2,66 +2,47 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.waste_heat_boiler.deploy": {
-      "animation_length": 0.9,
+      "animation_length": 1.1,
       "sound_effects": {
         "0.04": {
           "effect": "molta:deploy_anchor"
         },
-        "0.35": {
+        "0.34": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.84": {
           "effect": "molta:deploy_lock"
         },
-        "0.75": {
+        "1.12": {
           "effect": "molta:steam_puff"
         }
       },
       "bones": {
-        "body": {
-          "scale": {
+        "top_impeller": {
+          "rotation": {
             "0.0": [
-              1,
-              0.1,
-              1
+              0,
+              0,
+              0
             ],
-            "0.34": [
-              1,
-              1,
-              1
+            "1.1": [
+              0,
+              360,
+              0
             ]
           }
         },
-        "vent": {
-          "position": {
+        "side_wheel": {
+          "rotation": {
             "0.0": [
               0,
-              -6,
-              0
-            ],
-            "0.32": [
-              0,
-              -6,
-              0
-            ],
-            "0.84": [
-              0,
               0,
               0
-            ]
-          },
-          "scale": {
-            "0.0": [
-              0.85,
-              0.1,
-              0.85
             ],
-            "0.32": [
-              0.85,
-              0.1,
-              0.85
-            ],
-            "0.84": [
-              1,
-              1,
-              1
+            "1.1": [
+              180,
+              0,
+              0
             ]
           }
         }
@@ -69,24 +50,91 @@
     },
     "animation.waste_heat_boiler.idle": {
       "loop": true,
-      "animation_length": 2.0,
-      "bones": {}
-    },
-    "animation.waste_heat_boiler.work": {
-      "loop": true,
-      "animation_length": 1.6,
+      "animation_length": 2.4,
       "bones": {
-        "vent": {
+        "top_impeller": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "1.6": [
+            "2.4": [
+              0,
+              90,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -24
+            ],
+            "1.2": [
+              0,
+              0,
+              -18
+            ],
+            "2.4": [
+              0,
+              0,
+              -24
+            ]
+          }
+        }
+      }
+    },
+    "animation.waste_heat_boiler.work": {
+      "loop": true,
+      "animation_length": 0.9,
+      "bones": {
+        "top_impeller": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
               0,
               360,
               0
+            ]
+          }
+        },
+        "side_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              10
+            ],
+            "0.45": [
+              0,
+              0,
+              32
+            ],
+            "0.9": [
+              0,
+              0,
+              10
             ]
           }
         }
@@ -94,19 +142,52 @@
     },
     "animation.waste_heat_boiler.overclock": {
       "loop": true,
-      "animation_length": 1.6,
+      "animation_length": 0.45,
       "bones": {
-        "vent": {
+        "top_impeller": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "1.6": [
+            "0.45": [
               0,
               360,
               0
+            ]
+          }
+        },
+        "side_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              22
+            ],
+            "0.22": [
+              0,
+              0,
+              42
+            ],
+            "0.45": [
+              0,
+              0,
+              22
             ]
           }
         }

@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -45,8 +46,8 @@ import java.util.Map;
 public class SteamDynamoBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
     public static final int ENERGY_CAPACITY_FE = 64000;
     public static final int MAX_MB_PER_TICK = 240;
-    public static final int FE_PER_MB_STEAM = 1;
-    public static final int FE_PER_MB_SUPERHEATED = 2;
+    public static final int FE_PER_MB_STEAM = MoltaConfig.DEFAULT_FE_PER_MB_STEAM;
+    public static final int FE_PER_MB_SUPERHEATED = MoltaConfig.DEFAULT_FE_PER_MB_SUPERHEATED;
 
     private static final int[] NO_SLOTS = {};
     private static final int[] MODULE_SLOTS = {0, 1, 2};
@@ -167,9 +168,9 @@ public class SteamDynamoBlockEntity extends AbstractSteamProcessingBlockEntity i
         }
         int rate;
         if (fluid.getFluid() == ModFluids.SUPERHEATED_STEAM.get()) {
-            rate = FE_PER_MB_SUPERHEATED;
+            rate = MoltaConfig.steamDynamoFePerMbSuperheated();
         } else if (fluid.getFluid() == ModFluids.STEAM.get()) {
-            rate = FE_PER_MB_STEAM;
+            rate = MoltaConfig.steamDynamoFePerMbSteam();
         } else {
             return false;
         }

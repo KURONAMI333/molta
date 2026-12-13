@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.MagmaCoreSolver;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -339,7 +340,16 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
                 waterTank.getFluidAmount() > 0,
                 coolantTank.getFluidAmount() > 0,
                 catalystTank.getFluidAmount() > 0);
+        boolean scramEnabled = MoltaConfig.magmaCoreScramEnabled();
+        if (!scramEnabled) {
+            solverState.overheatTicks = 0;
+            solverState.scramCooldownTicks = 0;
+        }
         MagmaCoreSolver.TickStats stats = MagmaCoreSolver.tick(solverState, inputs);
+        if (!scramEnabled) {
+            solverState.overheatTicks = 0;
+            solverState.scramCooldownTicks = 0;
+        }
         lastBonus = stats.catalystBonusCount();
         lastSteamMilliPerTick = stats.steamMilli();
 

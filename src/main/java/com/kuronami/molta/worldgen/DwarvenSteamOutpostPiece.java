@@ -1,6 +1,7 @@
 package com.kuronami.molta.worldgen;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.entity.SteamAutomatonEntity;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModStructures;
@@ -116,7 +117,8 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
                 AUTOMATON_LOCAL_POS, this.placeSettings.getMirror(),
                 this.placeSettings.getRotation(), this.placeSettings.getRotationPivot())
                 .offset(this.templatePosition);
-        if (box.isInside(spawnPos)
+        if (MoltaConfig.dwarvenOutpostAutomatonEnabled()
+                && box.isInside(spawnPos)
                 && level.getBlockState(spawnPos).isAir()
                 && level.getBlockState(spawnPos.above()).isAir()) {
             SteamAutomatonEntity automaton = new SteamAutomatonEntity(

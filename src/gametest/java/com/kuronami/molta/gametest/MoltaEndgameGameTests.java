@@ -206,4 +206,30 @@ public class MoltaEndgameGameTests {
                 "supercharged buggy took lava damage");
         helper.succeed();
     }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 40)
+    public static void serverConfigSpecDefaultsMatchConstants(GameTestHelper helper) {
+        var spec = com.kuronami.molta.config.MoltaConfig.spec();
+        helper.assertTrue(spec != null, "MoltaConfig.spec() was null");
+        helper.assertTrue(spec.isLoaded(), "MoltaConfig SERVER spec did not load on server");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamBoilerOutputPercent() == 100,
+                "default boiler output percent mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamDynamoFePerMbSteam() == 1,
+                "default steam dynamo FE/mB mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamDynamoFePerMbSuperheated() == 2,
+                "default superheated dynamo FE/mB mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.anchorCoreEnabled(),
+                "default anchorCoreEnabled mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.anchorCoreChunkRadius() == 1,
+                "default anchorCoreChunkRadius mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.subterraneanBoreMinYield() == 4000,
+                "default bore min yield mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.subterraneanBoreMaxYield() == 8000,
+                "default bore max yield mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.magmaCoreScramEnabled(),
+                "default magmaCoreScramEnabled mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.dwarvenOutpostAutomatonEnabled(),
+                "default dwarvenOutpostAutomatonEnabled mismatch");
+        helper.succeed();
+    }
 }

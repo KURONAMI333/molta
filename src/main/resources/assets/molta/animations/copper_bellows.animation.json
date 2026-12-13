@@ -3,48 +3,96 @@
   "animations": {
     "animation.copper_bellows.idle": {
       "loop": true,
-      "animation_length": 2.0,
-      "bones": {}
-    },
-    "animation.copper_bellows.work": {
-      "loop": true,
-      "animation_length": 0.9,
+      "animation_length": 2.4,
       "bones": {
-        "paddle": {
-          "position": {
+        "top_board": {
+          "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.45": [
+            "1.2": [
+              3,
               0,
-              0,
-              -3
+              0
             ],
-            "0.9": [
+            "2.4": [
               0,
               0,
               0
             ]
           }
         },
-        "pleat": {
+        "crank_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.4": [
+              0,
+              0,
+              90
+            ]
+          }
+        }
+      }
+    },
+    "animation.copper_bellows.work": {
+      "loop": true,
+      "animation_length": 0.9,
+      "bones": {
+        "top_board": {
+          "rotation": {
+            "0.0": [
+              14,
+              0,
+              0
+            ],
+            "0.45": [
+              -10,
+              0,
+              0
+            ],
+            "0.9": [
+              14,
+              0,
+              0
+            ]
+          }
+        },
+        "pleats": {
           "scale": {
             "0.0": [
               1,
-              1,
+              1.18,
               1
             ],
             "0.45": [
-              1.06,
-              1.06,
-              0.65
+              1,
+              0.72,
+              1
             ],
             "0.9": [
               1,
-              1,
+              1.18,
               1
+            ]
+          }
+        },
+        "crank_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              360
             ]
           }
         }

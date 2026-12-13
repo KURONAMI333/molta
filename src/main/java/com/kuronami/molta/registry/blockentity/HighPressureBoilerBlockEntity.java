@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.HighPressureBoilerLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -163,7 +164,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             int oldTotal = HighPressureBoilerLogic.totalSteamPerCoal(superheated);
             int newTotal = HighPressureBoilerLogic.totalSteamPerCoal(target);
             burnMb = burnMb * newTotal / oldTotal;
-            burnInitialMb = newTotal;
+            burnInitialMb = MoltaConfig.scaleBoilerOutput(newTotal);
         }
         superheated = target;
         setChanged();
@@ -240,8 +241,8 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         }
         boolean produced = false;
         if (structureHeight > 0) {
-            int steamOut = HighPressureBoilerLogic.steamPerTick(structureHeight, superheated);
-            int waterNeed = HighPressureBoilerLogic.waterPerTick(structureHeight);
+            int steamOut = MoltaConfig.scaleBoilerOutput(HighPressureBoilerLogic.steamPerTick(structureHeight, superheated));
+            int waterNeed = MoltaConfig.scaleBoilerOutput(HighPressureBoilerLogic.waterPerTick(structureHeight));
             Fluid modeFluid = superheated ? ModFluids.SUPERHEATED_STEAM.get() : ModFluids.STEAM.get();
             FluidStack currentSteam = steamTank.getFluidInTank(0);
             boolean tankFluidOk = currentSteam.isEmpty() || currentSteam.getFluid() == modeFluid;
@@ -278,7 +279,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         }
         ItemStack remainder = fuel.getCraftingRemainingItem();
         inventory.extractItem(0, 1, false);
-        burnInitialMb = HighPressureBoilerLogic.totalSteamPerCoal(superheated);
+        burnInitialMb = MoltaConfig.scaleBoilerOutput(HighPressureBoilerLogic.totalSteamPerCoal(superheated));
         burnMb = burnInitialMb;
         if (!remainder.isEmpty()) {
             if (inventory.getStackInSlot(0).isEmpty()) {

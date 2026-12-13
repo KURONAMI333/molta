@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -56,6 +57,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
 
     private boolean forcingChunks;
     private int graceTicks;
+    private int appliedRadius = -1;
     private final Set<Long> forcedChunks = new HashSet<>();
 
     public AnchorCoreBlockEntity(BlockPos pos, BlockState state) {
@@ -101,6 +103,16 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
+        if (!MoltaConfig.anchorCoreEnabled()) {
+            if (forcingChunks || appliedRadius >= 0 || !forcedChunks.isEmpty()) {
+                forcingChunks = false;
+                graceTicks = 0;
+                applyTickets(serverLevel, false);
+                serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+                setChanged();
+            }
+            return;
+        }
         if (steamTank.getFluidAmount() >= STEAM_PER_TICK
                 && steamTank.drain(STEAM_PER_TICK, IFluidHandler.FluidAction.EXECUTE).getAmount() >= STEAM_PER_TICK) {
             graceTicks = GRACE_TICKS;
@@ -108,11 +120,16 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
                 forcingChunks = true;
                 applyTickets(serverLevel, true);
                 serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            } else if (forcedChunks.isEmpty() || appliedRadius != MoltaConfig.anchorCoreChunkRadius()) {
+                applyTickets(serverLevel, true);
             }
             setChanged();
             return;
         }
         if (forcingChunks) {
+            if (forcedChunks.isEmpty() || appliedRadius != MoltaConfig.anchorCoreChunkRadius()) {
+                applyTickets(serverLevel, true);
+            }
             graceTicks--;
             if (graceTicks <= 0) {
                 forcingChunks = false;
@@ -127,17 +144,50 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
     private void applyTickets(ServerLevel serverLevel, boolean add) {
         int centerX = worldPosition.getX() >> 4;
         int centerZ = worldPosition.getZ() >> 4;
-        forcedChunks.clear();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                int cx = centerX + dx;
-                int cz = centerZ + dz;
-                TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, cx, cz, add, true);
-                if (add) {
-                    forcedChunks.add(((long) cx << 32) | (cz & 0xFFFF_FFFFL));
+        if (!add) {
+            if (forcedChunks.isEmpty()) {
+                int knownRadius = Math.max(appliedRadius, 3);
+                for (int dx = -knownRadius; dx <= knownRadius; dx++) {
+                    for (int dz = -knownRadius; dz <= knownRadius; dz++) {
+                        TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, centerX + dx, centerZ + dz, false, true);
+                    }
+                }
+            } else {
+                for (long packed : forcedChunks) {
+                    int cx = (int) (packed >> 32);
+                    int cz = (int) packed;
+                    TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, cx, cz, false, true);
                 }
             }
+            forcedChunks.clear();
+            appliedRadius = -1;
+            return;
         }
+        if (forcedChunks.isEmpty()) {
+            int staleRadius = Math.max(appliedRadius, 3);
+            for (int dx = -staleRadius; dx <= staleRadius; dx++) {
+                for (int dz = -staleRadius; dz <= staleRadius; dz++) {
+                    TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, centerX + dx, centerZ + dz, false, true);
+                }
+            }
+        } else {
+            for (long packed : forcedChunks) {
+                int cx = (int) (packed >> 32);
+                int cz = (int) packed;
+                TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, cx, cz, false, true);
+            }
+            forcedChunks.clear();
+        }
+        int radius = MoltaConfig.anchorCoreChunkRadius();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                int cx = centerX + dx;
+                int cz = centerZ + dz;
+                TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, cx, cz, true, true);
+                forcedChunks.add(((long) cx << 32) | (cz & 0xFFFF_FFFFL));
+            }
+        }
+        appliedRadius = radius;
     }
 
     /** Releases every held ticket immediately (block removal). */
@@ -155,6 +205,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
         tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
         tag.putBoolean("Forcing", forcingChunks);
         tag.putInt("GraceTicks", graceTicks);
+        tag.putInt("AppliedRadius", appliedRadius);
         tag.putBoolean("Deployed", true);
     }
 
@@ -164,6 +215,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
         steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
         forcingChunks = tag.getBoolean("Forcing");
         graceTicks = tag.getInt("GraceTicks");
+        appliedRadius = tag.contains("AppliedRadius") ? tag.getInt("AppliedRadius") : -1;
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }

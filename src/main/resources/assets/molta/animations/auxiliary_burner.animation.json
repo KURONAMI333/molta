@@ -2,66 +2,52 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.auxiliary_burner.deploy": {
-      "animation_length": 0.9,
+      "animation_length": 1.1,
       "sound_effects": {
         "0.04": {
           "effect": "molta:deploy_anchor"
         },
-        "0.35": {
+        "0.34": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.84": {
           "effect": "molta:deploy_lock"
         },
-        "0.75": {
+        "1.12": {
           "effect": "molta:steam_puff"
         }
       },
       "bones": {
-        "body": {
-          "scale": {
+        "draft_fan": {
+          "rotation": {
             "0.0": [
-              1,
-              0.1,
-              1
+              0,
+              0,
+              0
             ],
-            "0.34": [
-              1,
-              1,
-              1
+            "1.1": [
+              180,
+              0,
+              0
             ]
           }
         },
         "damper": {
-          "position": {
+          "rotation": {
             "0.0": [
               0,
-              -6,
-              0
-            ],
-            "0.32": [
-              0,
-              -6,
-              0
-            ],
-            "0.84": [
-              0,
               0,
               0
-            ]
-          },
-          "scale": {
-            "0.0": [
-              0.85,
-              0.1,
-              0.85
             ],
-            "0.32": [
-              0.85,
-              0.1,
-              0.85
+            "0.6": [
+              -22,
+              0,
+              0
             ],
-            "0.84": [
-              1,
-              1,
-              1
+            "1.1": [
+              0,
+              0,
+              0
             ]
           }
         }
@@ -70,12 +56,41 @@
     "animation.auxiliary_burner.idle": {
       "loop": true,
       "animation_length": 2.0,
-      "bones": {}
+      "bones": {
+        "draft_fan": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      }
     },
     "animation.auxiliary_burner.work": {
       "loop": true,
-      "animation_length": 1.0,
+      "animation_length": 0.8,
       "bones": {
+        "draft_fan": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
         "damper": {
           "rotation": {
             "0.0": [
@@ -83,12 +98,36 @@
               0,
               0
             ],
-            "0.5": [
-              18,
+            "0.4": [
+              -20,
               0,
               0
             ],
-            "1.0": [
+            "0.8": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "relief_cap": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -22,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
               0,
               0,
               0
@@ -99,8 +138,22 @@
     },
     "animation.auxiliary_burner.overclock": {
       "loop": true,
-      "animation_length": 1.0,
+      "animation_length": 0.4,
       "bones": {
+        "draft_fan": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
         "damper": {
           "rotation": {
             "0.0": [
@@ -108,12 +161,36 @@
               0,
               0
             ],
-            "0.5": [
-              18,
+            "0.2": [
+              -28,
               0,
               0
             ],
-            "1.0": [
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "relief_cap": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -30,
+              0,
+              0
+            ],
+            "0.25": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
               0,
               0,
               0

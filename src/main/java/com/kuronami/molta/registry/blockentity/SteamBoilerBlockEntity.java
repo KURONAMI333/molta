@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.SteamBalanceMath;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
@@ -202,7 +203,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
         boolean auxLit = IMoltaMachine.hasLitAuxBurner(level, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
         double mult = UpgradeModifierCalc.steamSpeedMult(bellowsCount, false) * (auxLit ? 1.25 : 1.0);
-        int steamOut = (int) Math.round(SteamBalanceMath.BOILER_STEAM_PER_TICK * mult);
+        int steamOut = MoltaConfig.scaleBoilerOutput((int) Math.round(SteamBalanceMath.BOILER_STEAM_PER_TICK * mult));
 
         double waterNeed = steamOut / (double) SteamBalanceMath.WATER_TO_STEAM_RATIO;
         int waterUse = (int) Math.floor(waterDebt + waterNeed);

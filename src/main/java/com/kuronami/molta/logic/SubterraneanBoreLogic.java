@@ -31,8 +31,14 @@ public final class SubterraneanBoreLogic {
 
     /** Deterministic initial reserves in [4000, 8000] for a position seed. */
     public static int initialReserves(long seed) {
-        int span = MAX_RESERVES - MIN_RESERVES + 1;
-        return MIN_RESERVES + (int) Math.floorMod(seed, span);
+        return initialReserves(seed, MIN_RESERVES, MAX_RESERVES);
+    }
+
+    /** Deterministic initial reserves in [minYield, max(minYield, maxYield)] for a position seed. */
+    public static int initialReserves(long seed, int minYield, int maxYield) {
+        int max = Math.max(minYield, maxYield);
+        int span = max - minYield + 1;
+        return minYield + (int) Math.floorMod(seed, span);
     }
 
     /** Deterministic output item id for extraction number {@code extractedIndex} (0-based). */

@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.SteamBalanceMath;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
@@ -209,15 +210,16 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, facing, MagmaBoilerBlock.FOOTPRINT);
         auxLit = IMoltaMachine.hasLitAuxBurner(level, worldPosition, facing, MagmaBoilerBlock.FOOTPRINT);
         double mult = UpgradeModifierCalc.steamSpeedMult(bellowsCount, false) * (auxLit ? 1.25 : 1.0);
-        int steamOut = (int) Math.round(BASE_STEAM_PER_TICK * mult);
+        int baseSteam = (int) Math.round(BASE_STEAM_PER_TICK * mult);
+        int steamOut = MoltaConfig.scaleBoilerOutput(baseSteam);
 
         double waterNeed = steamOut / (double) SteamBalanceMath.WATER_TO_STEAM_RATIO;
         int waterUse = (int) Math.floor(waterDebt + waterNeed);
         boolean hasSolid = !inventory.getStackInSlot(0).isEmpty()
                 && AbstractFurnaceBlockEntity.getFuel().containsKey(inventory.getStackInSlot(0).getItem());
-        // Lava yields 120 steam per mB; blaze fuel yields 240 (1 mB per 2 ticks at base rate).
+        // Lava yields 120 base steam per mB; blaze fuel yields 240 (1 mB per 2 ticks at base rate).
         double steamPerMb = fuelTank.getFluidInTank(0).getFluid() == ModFluids.BLAZE_FUEL.get() ? 240.0 : 120.0;
-        double lavaNeed = steamOut / steamPerMb;
+        double lavaNeed = baseSteam / steamPerMb;
         int lavaUse = (int) Math.floor(lavaDebt + lavaNeed);
         boolean canProduce = steamOut > 0 && steamTank.getSpace() >= steamOut
                 && waterTank.getFluidAmount() >= waterUse
@@ -297,7 +299,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public int steamOutPerTick() {
         double mult = UpgradeModifierCalc.steamSpeedMult(bellowsCount, false) * (auxLit ? 1.25 : 1.0);
-        return (int) Math.round(BASE_STEAM_PER_TICK * mult);
+        return MoltaConfig.scaleBoilerOutput((int) Math.round(BASE_STEAM_PER_TICK * mult));
     }
 
     private void pushSteam(ServerLevel serverLevel) {
