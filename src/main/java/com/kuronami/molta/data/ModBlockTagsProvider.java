@@ -41,6 +41,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
         pickaxe.add(ModBlocks.DECORATIVE_CHIMNEY.get());
         pickaxe.add(ModBlocks.STEAM_LANTERN.get());
+        pickaxe.add(ModBlocks.FORGED_PILLAR.get(), ModBlocks.EMBER_GRATE.get(),
+                ModBlocks.GILDED_FORGE_TILES.get(), ModBlocks.GILDED_FORGE_TILES_STAIRS.get(),
+                ModBlocks.GILDED_FORGE_TILES_SLAB.get(), ModBlocks.BRASS_SCONCE.get(),
+                ModBlocks.STEAM_VENT_GRATE.get(), ModBlocks.CARVED_DWARVEN_KEYSTONE.get());
         pickaxe.add(ModBlocks.WATER_INTAKE.get(), ModBlocks.CAST_IRON_FLUID_PIPE.get(),
                 ModBlocks.CAST_IRON_ITEM_PIPE.get(), ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get());
         pickaxe.add(ModBlocks.CAST_IRON_TANK.get());
@@ -195,8 +199,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
         this.tag(BlockTags.STAIRS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         this.tag(BlockTags.STAIRS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+        this.tag(BlockTags.STAIRS).add(ModBlocks.GILDED_FORGE_TILES_STAIRS.get());
         this.tag(BlockTags.SLABS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get());
         this.tag(BlockTags.SLABS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
+        this.tag(BlockTags.SLABS).add(ModBlocks.GILDED_FORGE_TILES_SLAB.get());
         this.tag(BlockTags.WALLS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get());
         this.tag(BlockTags.WALLS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
     }

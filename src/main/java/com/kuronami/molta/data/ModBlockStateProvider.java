@@ -1,6 +1,7 @@
 package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
@@ -11,6 +12,7 @@ import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PipeVisual;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
+import com.kuronami.molta.registry.block.BrassSconceBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import com.kuronami.molta.registry.block.SteamLiftCallButtonBlock;
 import net.minecraft.core.Direction;
@@ -106,6 +108,37 @@ public class ModBlockStateProvider extends BlockStateProvider {
         getVariantBuilder(ModBlocks.STEAM_LANTERN.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(state.getValue(LanternBlock.HANGING) ? hangingLanternModel : lanternModel)
+                        .build());
+
+        axisBlock(ModBlocks.FORGED_PILLAR.get(), modBlockTex("forged_pillar_side"), modBlockTex("forged_pillar_top"));
+        simpleBlock(ModBlocks.EMBER_GRATE.get());
+        simpleBlock(ModBlocks.GILDED_FORGE_TILES.get());
+        stairsBlock(ModBlocks.GILDED_FORGE_TILES_STAIRS.get(), modBlockTex("gilded_forge_tiles"));
+        slabBlock(ModBlocks.GILDED_FORGE_TILES_SLAB.get(), modBlockTex("gilded_forge_tiles"),
+                modBlockTex("gilded_forge_tiles"));
+        simpleBlock(ModBlocks.STEAM_VENT_GRATE.get());
+        simpleBlock(ModBlocks.CARVED_DWARVEN_KEYSTONE.get());
+
+        var sconceFloorModel = buildBrassSconceModel("brass_sconce", new int[][] {
+                {4, 0, 4, 12, 2, 12, 1},
+                {6, 2, 6, 10, 4, 10, 1},
+                {4, 4, 4, 12, 5, 12, 2},
+                {5, 5, 5, 11, 11, 11, 0},
+                {4, 11, 4, 12, 12, 12, 2},
+                {6, 12, 6, 10, 13, 10, 1},
+        });
+        var sconceWallModel = buildBrassSconceModel("brass_sconce_wall", new int[][] {
+                {4, 2, 14, 12, 14, 16, 1},
+                {7, 12, 10, 9, 13, 14, 1},
+                {4, 11, 5, 12, 12, 13, 2},
+                {5, 4, 6, 11, 11, 12, 0},
+                {4, 3, 5, 12, 4, 13, 2},
+                {7, 2, 8, 9, 3, 9, 1},
+        });
+        getVariantBuilder(ModBlocks.BRASS_SCONCE.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(state.getValue(BrassSconceBlock.WALL) ? sconceWallModel : sconceFloorModel)
+                        .rotationY(GeoVoxelShapeLoader.facingToGeoYRot(state.getValue(BrassSconceBlock.FACING)))
                         .build());
 
         var intakeModel = models().cubeColumn("water_intake",
@@ -288,6 +321,40 @@ public class ModBlockStateProvider extends BlockStateProvider {
      *   plus flush [13..16] x [4..12] arms connecting seamlessly into neighbouring straight runs
      * - EXTRACT faces: proud [3..13] x 2px collared flange with distinct copper/verdigris accent
      */
+    /**
+     * Brass sconce model: stacked elements (base/stem/caps/core) with integer
+     * 1:1 UVs. Texture slots: 0 = brass_sconce, 1 = cast_iron_casing, 2 = bronze_block.
+     * Boxes are {x0,y0,z0,x1,y1,z1,textureSlot} in block pixels.
+     */
+    private ModelFile buildBrassSconceModel(String name, int[][] boxes) {
+        var model = models().withExistingParent(name, mcLoc("block/block"))
+                .texture("particle", modBlockTex("brass_sconce"))
+                .texture("sconce", modBlockTex("brass_sconce"))
+                .texture("iron", modBlockTex("cast_iron_casing"))
+                .texture("bronze", modBlockTex("bronze_block"));
+        String[] texVars = {"#sconce", "#iron", "#bronze"};
+        for (int[] box : boxes) {
+            int dx = box[3] - box[0];
+            int dy = box[4] - box[1];
+            int dz = box[5] - box[2];
+            String texVar = texVars[box[6]];
+            model.element().from(box[0], box[1], box[2]).to(box[3], box[4], box[5])
+                    .allFaces((dir, face) -> {
+                        float w = switch (dir.getAxis()) {
+                            case X -> dz;
+                            case Y -> dx;
+                            case Z -> dx;
+                        };
+                        float h = switch (dir.getAxis()) {
+                            case X, Z -> dy;
+                            case Y -> dz;
+                        };
+                        face.texture(texVar).uvs(0, 0, w, h);
+                    });
+        }
+        return model;
+    }
+
     private ModelFile buildCopperValveModel(String name, boolean open) {
         var model = models().withExistingParent(name, mcLoc("block/block"))
                 .texture("particle", modBlockTex("cast_iron_fluid_pipe"))

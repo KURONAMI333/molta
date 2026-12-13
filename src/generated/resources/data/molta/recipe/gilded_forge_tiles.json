@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "T": {
+      "item": "minecraft:deepslate_tiles"
+    }
+  },
+  "pattern": [
+    "TTT",
+    "TCT",
+    "GTG"
+  ],
+  "result": {
+    "count": 8,
+    "id": "molta:gilded_forge_tiles"
+  }
+}

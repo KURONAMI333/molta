@@ -62,6 +62,14 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DECORATIVE_CHIMNEY = ITEMS.registerSimpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY);
     public static final DeferredItem<BlockItem> FORGED_GLASS = ITEMS.registerSimpleBlockItem(ModBlocks.FORGED_GLASS);
     public static final DeferredItem<BlockItem> STEAM_LANTERN = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LANTERN);
+    public static final DeferredItem<BlockItem> FORGED_PILLAR = ITEMS.registerSimpleBlockItem(ModBlocks.FORGED_PILLAR);
+    public static final DeferredItem<BlockItem> EMBER_GRATE = ITEMS.registerSimpleBlockItem(ModBlocks.EMBER_GRATE);
+    public static final DeferredItem<BlockItem> GILDED_FORGE_TILES = ITEMS.registerSimpleBlockItem(ModBlocks.GILDED_FORGE_TILES);
+    public static final DeferredItem<BlockItem> GILDED_FORGE_TILES_STAIRS = ITEMS.registerSimpleBlockItem(ModBlocks.GILDED_FORGE_TILES_STAIRS);
+    public static final DeferredItem<BlockItem> GILDED_FORGE_TILES_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.GILDED_FORGE_TILES_SLAB);
+    public static final DeferredItem<BlockItem> BRASS_SCONCE = ITEMS.registerSimpleBlockItem(ModBlocks.BRASS_SCONCE);
+    public static final DeferredItem<BlockItem> STEAM_VENT_GRATE = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_VENT_GRATE);
+    public static final DeferredItem<BlockItem> CARVED_DWARVEN_KEYSTONE = ITEMS.registerSimpleBlockItem(ModBlocks.CARVED_DWARVEN_KEYSTONE);
     public static final DeferredItem<BlockItem> WATER_INTAKE = ITEMS.registerSimpleBlockItem(ModBlocks.WATER_INTAKE);
     public static final DeferredItem<BlockItem> CAST_IRON_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_FLUID_PIPE);
     public static final DeferredItem<BlockItem> CAST_IRON_ITEM_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_ITEM_PIPE);

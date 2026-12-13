@@ -40,6 +40,14 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.DECORATIVE_CHIMNEY.get());
         items.add(ModItems.FORGED_GLASS.get());
         items.add(ModItems.STEAM_LANTERN.get());
+        items.add(ModItems.FORGED_PILLAR.get());
+        items.add(ModItems.EMBER_GRATE.get());
+        items.add(ModItems.GILDED_FORGE_TILES.get());
+        items.add(ModItems.GILDED_FORGE_TILES_STAIRS.get());
+        items.add(ModItems.GILDED_FORGE_TILES_SLAB.get());
+        items.add(ModItems.BRASS_SCONCE.get());
+        items.add(ModItems.STEAM_VENT_GRATE.get());
+        items.add(ModItems.CARVED_DWARVEN_KEYSTONE.get());
         items.add(ModItems.WATER_INTAKE.get());
         items.add(ModItems.CAST_IRON_FLUID_PIPE.get());
         items.add(ModItems.CAST_IRON_ITEM_PIPE.get());
@@ -70,6 +78,8 @@ public class ModLootTableProvider extends BlockLootSubProvider {
                 block -> createSlabItemTable(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get()));
         add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get(),
                 block -> createSlabItemTable(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get()));
+        add(ModBlocks.GILDED_FORGE_TILES_SLAB.get(),
+                block -> createSlabItemTable(ModBlocks.GILDED_FORGE_TILES_SLAB.get()));
 
         dropSelf(ModBlocks.RAW_TIN_BLOCK.get());
         dropSelf(ModBlocks.RAW_LEAD_BLOCK.get());
@@ -87,6 +97,13 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.DECORATIVE_CHIMNEY.get());
         dropSelf(ModBlocks.FORGED_GLASS.get());
         dropSelf(ModBlocks.STEAM_LANTERN.get());
+        dropSelf(ModBlocks.FORGED_PILLAR.get());
+        dropSelf(ModBlocks.EMBER_GRATE.get());
+        dropSelf(ModBlocks.GILDED_FORGE_TILES.get());
+        dropSelf(ModBlocks.GILDED_FORGE_TILES_STAIRS.get());
+        dropSelf(ModBlocks.BRASS_SCONCE.get());
+        dropSelf(ModBlocks.STEAM_VENT_GRATE.get());
+        dropSelf(ModBlocks.CARVED_DWARVEN_KEYSTONE.get());
         dropSelf(ModBlocks.WATER_INTAKE.get());
         dropSelf(ModBlocks.CAST_IRON_FLUID_PIPE.get());
         dropSelf(ModBlocks.CAST_IRON_ITEM_PIPE.get());

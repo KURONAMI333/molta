@@ -48,6 +48,14 @@ public class ModItemModelProvider extends ItemModelProvider {
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID,
                         "block/copper_trimmed_deepslate_bricks_wall_inventory"));
         simpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY.get());
+        simpleBlockItem(ModBlocks.FORGED_PILLAR.get());
+        simpleBlockItem(ModBlocks.EMBER_GRATE.get());
+        simpleBlockItem(ModBlocks.GILDED_FORGE_TILES.get());
+        simpleBlockItem(ModBlocks.GILDED_FORGE_TILES_STAIRS.get());
+        simpleBlockItem(ModBlocks.GILDED_FORGE_TILES_SLAB.get());
+        simpleBlockItem(ModBlocks.BRASS_SCONCE.get());
+        simpleBlockItem(ModBlocks.STEAM_VENT_GRATE.get());
+        simpleBlockItem(ModBlocks.CARVED_DWARVEN_KEYSTONE.get());
         simpleBlockItem(ModBlocks.FORGED_GLASS.get());
 
         withExistingParent("steam_lantern",

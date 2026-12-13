@@ -110,6 +110,14 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DECORATIVE_CHIMNEY.get());
                         output.accept(ModItems.FORGED_GLASS.get());
                         output.accept(ModItems.STEAM_LANTERN.get());
+                        output.accept(ModItems.FORGED_PILLAR.get());
+                        output.accept(ModItems.EMBER_GRATE.get());
+                        output.accept(ModItems.GILDED_FORGE_TILES.get());
+                        output.accept(ModItems.GILDED_FORGE_TILES_STAIRS.get());
+                        output.accept(ModItems.GILDED_FORGE_TILES_SLAB.get());
+                        output.accept(ModItems.BRASS_SCONCE.get());
+                        output.accept(ModItems.STEAM_VENT_GRATE.get());
+                        output.accept(ModItems.CARVED_DWARVEN_KEYSTONE.get());
                         output.accept(ModItems.WATER_INTAKE.get());
                         output.accept(ModItems.CAST_IRON_FLUID_PIPE.get());
                         output.accept(ModItems.BRONZE_FLUID_PIPE.get());

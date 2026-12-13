@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "molta:gilded_forge_tiles"
+  },
+  "result": {
+    "count": 1,
+    "id": "molta:gilded_forge_tiles_stairs"
+  }
+}

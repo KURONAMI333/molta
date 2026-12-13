@@ -36,6 +36,9 @@ import com.kuronami.molta.registry.block.ForgedGlassBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.SteamLanternBlock;
+import com.kuronami.molta.registry.block.BrassSconceBlock;
+import com.kuronami.molta.registry.block.EmberGrateBlock;
+import com.kuronami.molta.registry.block.SteamVentGrateBlock;
 import com.kuronami.molta.registry.block.SteamLiftCallButtonBlock;
 import com.kuronami.molta.registry.block.SteamLiftControllerBlock;
 import com.kuronami.molta.registry.block.SteamLiftRailBlock;
@@ -47,6 +50,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -192,6 +196,47 @@ public final class ModBlocks {
                     .mapColor(MapColor.METAL)
                     .lightLevel(state -> 15)
                     .noOcclusion());
+
+    public static final DeferredBlock<RotatedPillarBlock> FORGED_PILLAR = BLOCKS.registerBlock(
+            "forged_pillar", RotatedPillarBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS)
+                    .mapColor(MapColor.DEEPSLATE));
+
+    public static final DeferredBlock<EmberGrateBlock> EMBER_GRATE = BLOCKS.registerBlock(
+            "ember_grate", EmberGrateBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
+                    .lightLevel(state -> 12));
+
+    public static final DeferredBlock<Block> GILDED_FORGE_TILES = BLOCKS.registerBlock(
+            "gilded_forge_tiles", Block::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
+                    .mapColor(MapColor.DEEPSLATE));
+
+    public static final DeferredBlock<StairBlock> GILDED_FORGE_TILES_STAIRS = BLOCKS.registerBlock(
+            "gilded_forge_tiles_stairs",
+            p -> new StairBlock(GILDED_FORGE_TILES.get().defaultBlockState(), p),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILE_STAIRS)
+                    .mapColor(MapColor.DEEPSLATE));
+
+    public static final DeferredBlock<SlabBlock> GILDED_FORGE_TILES_SLAB = BLOCKS.registerBlock(
+            "gilded_forge_tiles_slab", SlabBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILE_SLAB)
+                    .mapColor(MapColor.DEEPSLATE));
+
+    public static final DeferredBlock<BrassSconceBlock> BRASS_SCONCE = BLOCKS.registerBlock(
+            "brass_sconce", BrassSconceBlock::new,
+            metalProps(Blocks.IRON_BLOCK)
+                    .lightLevel(state -> 14)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SteamVentGrateBlock> STEAM_VENT_GRATE = BLOCKS.registerBlock(
+            "steam_vent_grate", SteamVentGrateBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK));
+
+    public static final DeferredBlock<Block> CARVED_DWARVEN_KEYSTONE = BLOCKS.registerBlock(
+            "carved_dwarven_keystone", Block::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS)
+                    .mapColor(MapColor.DEEPSLATE));
 
     public static final DeferredBlock<WaterIntakeBlock> WATER_INTAKE = BLOCKS.registerBlock(
             "water_intake", WaterIntakeBlock::new, metalProps(Blocks.IRON_BLOCK));

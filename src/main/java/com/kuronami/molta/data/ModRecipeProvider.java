@@ -211,6 +211,79 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.FORGED_GLASS.get()), has(ModBlocks.FORGED_GLASS.get()))
                 .save(output);
 
+        // Dwarven forge architecture (Pillar 2).
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.FORGED_PILLAR.get(), 4)
+                .define('B', Items.DEEPSLATE_BRICKS)
+                .define('C', Items.COPPER_INGOT)
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .pattern("BB")
+                .pattern("CI")
+                .unlockedBy(getHasName(Items.DEEPSLATE_BRICKS), has(Items.DEEPSLATE_BRICKS))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.EMBER_GRATE.get(), 4)
+                .define('G', ModBlocks.CAST_IRON_GRATE.get())
+                .define('M', Items.MAGMA_BLOCK)
+                .define('C', Items.COPPER_INGOT)
+                .pattern("GCG")
+                .pattern("GMG")
+                .pattern("GCG")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_GRATE.get()), has(ModBlocks.CAST_IRON_GRATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.GILDED_FORGE_TILES.get(), 8)
+                .define('T', Items.DEEPSLATE_TILES)
+                .define('C', Items.COPPER_INGOT)
+                .define('G', Items.GOLD_NUGGET)
+                .pattern("TTT")
+                .pattern("TCT")
+                .pattern("GTG")
+                .unlockedBy(getHasName(Items.DEEPSLATE_TILES), has(Items.DEEPSLATE_TILES))
+                .save(output);
+
+        stairBuilder(ModBlocks.GILDED_FORGE_TILES_STAIRS.get(),
+                        net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.GILDED_FORGE_TILES.get()))
+                .unlockedBy(getHasName(ModBlocks.GILDED_FORGE_TILES.get()),
+                        has(ModBlocks.GILDED_FORGE_TILES.get()))
+                .save(output);
+        slab(output, RecipeCategory.BUILDING_BLOCKS, ModBlocks.GILDED_FORGE_TILES_SLAB.get(),
+                ModBlocks.GILDED_FORGE_TILES.get());
+        stonecutterResultFromBase(output, RecipeCategory.BUILDING_BLOCKS,
+                ModBlocks.GILDED_FORGE_TILES_STAIRS.get(), ModBlocks.GILDED_FORGE_TILES.get());
+        stonecutterResultFromBase(output, RecipeCategory.BUILDING_BLOCKS,
+                ModBlocks.GILDED_FORGE_TILES_SLAB.get(), ModBlocks.GILDED_FORGE_TILES.get());
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.BRASS_SCONCE.get(), 4)
+                .define('C', Items.COPPER_INGOT)
+                .define('N', ModItems.CAST_IRON_NUGGET.get())
+                .define('T', Items.TORCH)
+                .pattern(" C ")
+                .pattern("NTN")
+                .pattern(" N ")
+                .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.STEAM_VENT_GRATE.get(), 4)
+                .define('G', ModBlocks.CAST_IRON_GRATE.get())
+                .define('C', Items.COPPER_INGOT)
+                .pattern("GGG")
+                .pattern("C C")
+                .pattern("GGG")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_GRATE.get()), has(ModBlocks.CAST_IRON_GRATE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), 4)
+                .define('K', ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get())
+                .define('C', Items.COPPER_INGOT)
+                .pattern("KKK")
+                .pattern("KCK")
+                .pattern("KKK")
+                .unlockedBy(getHasName(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get()),
+                        has(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get()))
+                .save(output);
+        stonecutterResultFromBase(output, RecipeCategory.BUILDING_BLOCKS,
+                ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
+
         // Logistics: one plate-and-tin-nugget batch makes eight pipes, no glass.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_FLUID_PIPE.get(), 8)
                 .define('P', ModItems.CAST_IRON_PLATE.get())

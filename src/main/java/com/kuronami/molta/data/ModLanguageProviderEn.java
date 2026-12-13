@@ -199,6 +199,14 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.DECORATIVE_CHIMNEY.get(), "Decorative Chimney");
         add(ModBlocks.FORGED_GLASS.get(), "Forged Glass");
         add(ModBlocks.STEAM_LANTERN.get(), "Steam Lantern");
+        add(ModBlocks.FORGED_PILLAR.get(), "Forged Pillar");
+        add(ModBlocks.EMBER_GRATE.get(), "Ember Grate");
+        add(ModBlocks.GILDED_FORGE_TILES.get(), "Gilded Forge Tiles");
+        add(ModBlocks.GILDED_FORGE_TILES_STAIRS.get(), "Gilded Forge Tile Stairs");
+        add(ModBlocks.GILDED_FORGE_TILES_SLAB.get(), "Gilded Forge Tile Slab");
+        add(ModBlocks.BRASS_SCONCE.get(), "Brass Sconce");
+        add(ModBlocks.STEAM_VENT_GRATE.get(), "Steam Vent Grate");
+        add(ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), "Carved Dwarven Keystone");
         add(ModBlocks.WATER_INTAKE.get(), "Water Intake");
         add(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "Cast Iron Fluid Pipe");
         add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "Cast Iron Item Pipe");

@@ -198,6 +198,14 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.DECORATIVE_CHIMNEY.get(), "装飾煙突");
         add(ModBlocks.FORGED_GLASS.get(), "鍛造ガラス");
         add(ModBlocks.STEAM_LANTERN.get(), "蒸気ランタン");
+        add(ModBlocks.FORGED_PILLAR.get(), "鍛造柱");
+        add(ModBlocks.EMBER_GRATE.get(), "熾火の格子");
+        add(ModBlocks.GILDED_FORGE_TILES.get(), "金銅象嵌の鍛冶タイル");
+        add(ModBlocks.GILDED_FORGE_TILES_STAIRS.get(), "金銅象嵌の鍛冶タイルの階段");
+        add(ModBlocks.GILDED_FORGE_TILES_SLAB.get(), "金銅象嵌の鍛冶タイルのハーフブロック");
+        add(ModBlocks.BRASS_SCONCE.get(), "真鍮の壁掛け灯");
+        add(ModBlocks.STEAM_VENT_GRATE.get(), "蒸気排気格子");
+        add(ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), "彫紋のドワーフ要石");
         add(ModBlocks.WATER_INTAKE.get(), "吸水口");
         add(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "黒鉄流体パイプ");
         add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "黒鉄アイテムパイプ");

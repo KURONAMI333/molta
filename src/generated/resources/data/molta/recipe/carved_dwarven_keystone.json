@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "K": {
+      "item": "molta:copper_trimmed_deepslate_bricks"
+    }
+  },
+  "pattern": [
+    "KKK",
+    "KCK",
+    "KKK"
+  ],
+  "result": {
+    "count": 4,
+    "id": "molta:carved_dwarven_keystone"
+  }
+}
