@@ -5,6 +5,7 @@ import com.kuronami.molta.item.SteamBuggyItem;
 import com.kuronami.molta.logic.BuggyPhysicsLogic;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModSounds;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.NonNullList;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.nbt.CompoundTag;
@@ -276,6 +277,26 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             }
         }
         updateWheelAngle();
+        tickClientExhaust();
+    }
+
+    private void tickClientExhaust() {
+        if (!level().isClientSide() || tickCount % 3 != 0) {
+            return;
+        }
+        boolean moving = getDeltaMovement().horizontalDistanceSqr() > 1.0E-6;
+        if (!moving && !isLit()) {
+            return;
+        }
+        Vec3 rear = position().add(getLookAngle().scale(-0.7));
+        double x = rear.x;
+        double y = getY() + 1.0;
+        double z = rear.z;
+        level().addParticle(ParticleTypes.CLOUD, x, y, z, 0.0, 0.04, 0.0);
+        if (isBoosting() || isSupercharged()) {
+            level().addParticle(ParticleTypes.FLAME, x, y, z, 0.0, 0.05, 0.0);
+            level().addParticle(ParticleTypes.SMOKE, x, y + 0.1, z, 0.0, 0.04, 0.0);
+        }
     }
 
     private void tickServerSteam(@Nullable Player driver, boolean boosting) {

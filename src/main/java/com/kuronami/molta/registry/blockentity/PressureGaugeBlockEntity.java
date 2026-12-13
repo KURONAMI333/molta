@@ -1,6 +1,8 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.block.PressureGaugeBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +32,11 @@ public class PressureGaugeBlockEntity extends BlockEntity {
             return;
         }
         int computed = computeSignal(serverLevel);
+        int dialLevel = computed == 0 ? 0 : Math.min(4, 1 + (computed - 1) / 4);
+        BlockState gaugeState = getBlockState();
+        if (gaugeState.getValue(PressureGaugeBlock.LEVEL) != dialLevel) {
+            serverLevel.setBlock(worldPosition, gaugeState.setValue(PressureGaugeBlock.LEVEL, dialLevel), Block.UPDATE_CLIENTS);
+        }
         if (computed != signal) {
             signal = computed;
             serverLevel.updateNeighborsAt(worldPosition, getBlockState().getBlock());

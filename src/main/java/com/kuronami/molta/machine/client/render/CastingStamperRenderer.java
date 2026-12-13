@@ -8,6 +8,7 @@ import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.kuronami.molta.client.MachineFluidRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,6 +57,10 @@ public class CastingStamperRenderer extends GeoBlockRenderer<CastingStamperBlock
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
+        MachineFluidRenderer.renderFluidBoxRotated(poseStack, bufferSource,
+                animatable.getMoltenTank().getFluidInTank(0), CastingStamperBlockEntity.TANK_CAPACITY_MB,
+                4.5F / 16.0F, 10.0F / 16.0F, 11.5F / 16.0F, 4.5F / 16.0F, 11.5F / 16.0F, 11.0F / 16.0F, packedLight,
+                animatable.getBlockState().getValue(CastingStamperBlock.FACING));
         updateLoopSound(animatable);
     }
 

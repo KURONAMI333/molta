@@ -2,6 +2,8 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.registry.block.AuxiliaryBurnerBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.menu.AuxiliaryBurnerMenu;
@@ -130,6 +132,7 @@ public class AuxiliaryBurnerBlockEntity extends BlockEntity implements GeoBlockE
         active = burnTime > 0;
         if (active != lastActiveSync) {
             lastActiveSync = active;
+            com.kuronami.molta.machine.MachineAtmosphere.syncLitState(serverLevel, worldPosition, getBlockState(), active);
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }

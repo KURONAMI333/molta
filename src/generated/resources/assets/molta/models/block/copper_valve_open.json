@@ -197,6 +197,59 @@
     },
     {
       "faces": {
+        "east": {
+          "texture": "#extract",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            7.0
+          ]
+        },
+        "north": {
+          "texture": "#extract",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            7.0
+          ]
+        },
+        "south": {
+          "texture": "#extract",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            7.0
+          ]
+        },
+        "up": {
+          "texture": "#extract"
+        },
+        "west": {
+          "texture": "#extract",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            7.0
+          ]
+        }
+      },
+      "from": [
+        6,
+        12,
+        6
+      ],
+      "to": [
+        10,
+        13,
+        10
+      ]
+    },
+    {
+      "faces": {
         "down": {
           "texture": "#wheel",
           "uv": [
@@ -582,6 +635,7 @@
   ],
   "textures": {
     "barrel": "molta:block/cast_iron_fluid_pipe",
+    "extract": "molta:block/bronze_fluid_pipe_extract",
     "particle": "molta:block/cast_iron_fluid_pipe",
     "rim": "molta:block/cast_iron_fluid_pipe_tube",
     "wheel": "molta:block/copper_valve"

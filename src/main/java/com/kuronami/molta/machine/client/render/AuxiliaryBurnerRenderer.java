@@ -61,6 +61,7 @@ public class AuxiliaryBurnerRenderer extends GeoBlockRenderer<AuxiliaryBurnerBlo
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
+        updateLoopSound(animatable);
     }
 
     private void renderSockets(AuxiliaryBurnerBlockEntity animatable, PoseStack poseStack,
@@ -70,6 +71,12 @@ public class AuxiliaryBurnerRenderer extends GeoBlockRenderer<AuxiliaryBurnerBlo
         MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "auxiliary_burner",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
+    }
+
+    private void updateLoopSound(AuxiliaryBurnerBlockEntity animatable) {
+        MachineLoopSounds.updateMachine(animatable,
+                MachineLoopSelection.of(animatable.isActive(), 0),
+                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.35F), null);
     }
 
     @Override

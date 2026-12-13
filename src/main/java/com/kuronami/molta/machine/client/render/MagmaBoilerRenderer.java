@@ -66,6 +66,7 @@ public class MagmaBoilerRenderer extends GeoBlockRenderer<MagmaBoilerBlockEntity
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         poseStack.popPose();
         renderSockets(animatable, poseStack, bufferSource);
+        updateLoopSound(animatable);
     }
 
     private void renderSockets(MagmaBoilerBlockEntity animatable, PoseStack poseStack,
@@ -75,6 +76,12 @@ public class MagmaBoilerRenderer extends GeoBlockRenderer<MagmaBoilerBlockEntity
         MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "magma_boiler",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
+    }
+
+    private void updateLoopSound(MagmaBoilerBlockEntity animatable) {
+        MachineLoopSounds.updateMachine(animatable,
+                MachineLoopSelection.of(animatable.isActive(), 0),
+                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.35F), null);
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.menu.SteamBoilerMenu;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -229,6 +230,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
         if (active != lastActiveSync) {
             lastActiveSync = active;
+            com.kuronami.molta.machine.MachineAtmosphere.syncLitState(serverLevel, worldPosition, getBlockState(), active);
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }

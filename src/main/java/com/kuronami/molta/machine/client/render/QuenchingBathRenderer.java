@@ -8,6 +8,7 @@ import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.kuronami.molta.client.MachineFluidRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,6 +62,10 @@ public class QuenchingBathRenderer extends GeoBlockRenderer<QuenchingBathBlockEn
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         poseStack.popPose();
         renderSockets(animatable, poseStack, bufferSource);
+        MachineFluidRenderer.renderFluidBoxRotated(poseStack, bufferSource,
+                animatable.getQuenchFluidTank().getFluidInTank(0), QuenchingBathBlockEntity.TANK_CAPACITY_MB,
+                4.0F / 16.0F, 8.0F / 16.0F, 11.0F / 16.0F, 4.0F / 16.0F, 28.0F / 16.0F, 12.0F / 16.0F, packedLight,
+                facing);
         updateLoopSound(animatable);
     }
 

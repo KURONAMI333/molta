@@ -41,6 +41,7 @@ import com.kuronami.molta.registry.block.SteamLiftControllerBlock;
 import com.kuronami.molta.registry.block.SteamLiftRailBlock;
 import com.kuronami.molta.registry.block.SteamWhistleBlock;
 import com.kuronami.molta.registry.block.WaterIntakeBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -215,7 +216,7 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SteamBoilerBlock> STEAM_BOILER = BLOCKS.registerBlock(
             "steam_boiler", SteamBoilerBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0));
 
     public static final DeferredBlock<SteamCrusherBlock> STEAM_CRUSHER = BLOCKS.registerBlock(
             "steam_crusher", SteamCrusherBlock::new,
@@ -223,7 +224,7 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SteamFurnaceBlock> STEAM_FURNACE = BLOCKS.registerBlock(
             "steam_furnace", SteamFurnaceBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0));
 
     public static final DeferredBlock<SteamRollerBlock> STEAM_ROLLER = BLOCKS.registerBlock(
             "steam_roller", SteamRollerBlock::new,
@@ -247,7 +248,7 @@ public final class ModBlocks {
 
     public static final DeferredBlock<CrucibleMelterBlock> CRUCIBLE_MELTER = BLOCKS.registerBlock(
             "crucible_melter", CrucibleMelterBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0));
 
     public static final DeferredBlock<AlloyMixerBlock> ALLOY_MIXER = BLOCKS.registerBlock(
             "alloy_mixer", AlloyMixerBlock::new,
@@ -272,13 +273,13 @@ public final class ModBlocks {
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<MagmaBoilerBlock> MAGMA_BOILER = BLOCKS.registerBlock(
-            "magma_boiler", MagmaBoilerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            "magma_boiler", MagmaBoilerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 14 : 0));
 
     public static final DeferredBlock<WasteHeatBoilerBlock> WASTE_HEAT_BOILER = BLOCKS.registerBlock(
             "waste_heat_boiler", WasteHeatBoilerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<AuxiliaryBurnerBlock> AUXILIARY_BURNER = BLOCKS.registerBlock(
-            "auxiliary_burner", AuxiliaryBurnerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            "auxiliary_burner", AuxiliaryBurnerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0));
 
     public static final DeferredBlock<SidePortBlock> SIDE_PORT = BLOCKS.registerBlock(
             "side_port", SidePortBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
@@ -336,7 +337,8 @@ public final class ModBlocks {
             BLOCKS.registerBlock("high_pressure_boiler_controller",
                     com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
-                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                            .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 14 : 0));
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.HighPressureBoilerVentBlock> HIGH_PRESSURE_BOILER_VENT =
             BLOCKS.registerBlock("high_pressure_boiler_vent",
@@ -393,7 +395,8 @@ public final class ModBlocks {
             BLOCKS.registerBlock("magma_core_controller",
                     com.kuronami.molta.registry.block.MagmaCoreControllerBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
-                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                            .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0));
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.MagmaCorePortBlock> MAGMA_CORE_STEAM_PORT =
             BLOCKS.registerBlock("magma_core_steam_port",

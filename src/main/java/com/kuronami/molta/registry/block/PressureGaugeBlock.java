@@ -4,6 +4,7 @@ import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -26,10 +27,11 @@ import javax.annotation.Nullable;
 public class PressureGaugeBlock extends Block implements EntityBlock {
     public static final MapCodec<PressureGaugeBlock> CODEC = simpleCodec(PressureGaugeBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 4);
 
     public PressureGaugeBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LEVEL, 0));
     }
 
     @Override
@@ -45,7 +47,7 @@ public class PressureGaugeBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LEVEL);
     }
 
     @Nullable

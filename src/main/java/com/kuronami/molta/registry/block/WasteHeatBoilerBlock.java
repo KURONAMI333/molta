@@ -5,6 +5,8 @@ import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import com.mojang.serialization.MapCodec;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -98,6 +100,12 @@ public class WasteHeatBoilerBlock extends Block implements EntityBlock, IWrencha
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new WasteHeatBoilerBlockEntity(pos, state);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        boolean active = level.getBlockEntity(pos) instanceof WasteHeatBoilerBlockEntity be && be.isActive();
+        MachineAtmosphere.animateSteamMachine(level, pos, random, active, 1.15);
     }
 
     @Nullable

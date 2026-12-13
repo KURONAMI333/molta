@@ -12,6 +12,9 @@ import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.block.GreatForgePressBlock;
 import com.kuronami.molta.registry.menu.GreatForgePressMenu;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import com.kuronami.molta.registry.ModSounds;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -212,6 +215,8 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             for (int slot : slots) {
                 consumeFromSlot(slot, perSlot);
             }
+            MachineAtmosphere.burstStampImpact(level, worldPosition);
+            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 0.75F);
             progress = 0;
         }
     }
@@ -259,6 +264,8 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
                 }
             }
             progress = 0;
+            MachineAtmosphere.burstStampImpact(level, worldPosition);
+            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 0.75F);
         }
     }
 

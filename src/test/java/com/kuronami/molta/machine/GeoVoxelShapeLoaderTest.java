@@ -143,12 +143,16 @@ class GeoVoxelShapeLoaderTest {
     @Test
     void blockModelsLoadWithExpectedElementCounts() {
         assertEquals(3, GeoVoxelShapeLoader.loadBlockModelBoxes("pressure_gauge").size());
-        assertEquals(13, GeoVoxelShapeLoader.loadBlockModelBoxes("copper_valve").size());
+        assertEquals(14, GeoVoxelShapeLoader.loadBlockModelBoxes("copper_valve_open").size());
+        assertEquals(14, GeoVoxelShapeLoader.loadBlockModelBoxes("copper_valve_closed").size());
+        for (int level = 0; level <= 4; level++) {
+            assertEquals(3, GeoVoxelShapeLoader.loadBlockModelBoxes("pressure_gauge_" + level).size());
+        }
     }
 
     @Test
     void blockModelRotationsStayInCellAndPreserveVolume() {
-        for (String modelName : List.of("pressure_gauge", "copper_valve")) {
+        for (String modelName : List.of("pressure_gauge", "pressure_gauge_0", "pressure_gauge_4", "copper_valve_open", "copper_valve_closed")) {
             List<BoxPx> boxes = GeoVoxelShapeLoader.loadBlockModelBoxes(modelName);
             assertFalse(boxes.isEmpty(), modelName + ": model did not load");
             double expectedVolume = volume(boxes);

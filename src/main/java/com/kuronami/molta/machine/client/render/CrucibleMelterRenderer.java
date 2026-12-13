@@ -8,6 +8,7 @@ import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.kuronami.molta.client.MachineFluidRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,6 +59,9 @@ public class CrucibleMelterRenderer extends GeoBlockRenderer<CrucibleMelterBlock
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
+        MachineFluidRenderer.renderFluidBox(poseStack, bufferSource,
+                animatable.getOutputTank().getFluidInTank(0), CrucibleMelterBlockEntity.TANK_CAPACITY_MB,
+                4.2F / 16.0F, 28.5F / 16.0F, 30.2F / 16.0F, 4.2F / 16.0F, 11.8F / 16.0F, 11.8F / 16.0F, packedLight);
         updateLoopSound(animatable);
     }
 

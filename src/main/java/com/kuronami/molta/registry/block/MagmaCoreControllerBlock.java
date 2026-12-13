@@ -3,6 +3,10 @@ package com.kuronami.molta.registry.block;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
 import com.mojang.serialization.MapCodec;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -33,10 +37,11 @@ public class MagmaCoreControllerBlock extends Block implements EntityBlock {
     public static final MapCodec<MagmaCoreControllerBlock> CODEC =
             simpleCodec(MagmaCoreControllerBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     public MagmaCoreControllerBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
     @Override
@@ -46,7 +51,7 @@ public class MagmaCoreControllerBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LIT);
     }
 
     @Override
@@ -102,6 +107,12 @@ public class MagmaCoreControllerBlock extends Block implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new MagmaCoreBlockEntity(pos, state);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        MachineAtmosphere.animateFirebox(level, pos, state.getValue(FACING), random,
+                state.getValue(LIT), 2.50);
     }
 
     @Nullable

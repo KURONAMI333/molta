@@ -51,7 +51,7 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int yRot = (int) state.getValue(FACING).toYRot();
-        return GeoVoxelShapeLoader.blockModelShape("copper_valve", yRot);
+        return GeoVoxelShapeLoader.blockModelShape(state.getValue(OPEN) ? "copper_valve_open" : "copper_valve_closed", yRot);
     }
 
     @Override

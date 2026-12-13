@@ -9,6 +9,10 @@ import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.mojang.serialization.MapCodec;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -45,11 +49,12 @@ import javax.annotation.Nullable;
 public class SteamFurnaceBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<SteamFurnaceBlock> CODEC = simpleCodec(SteamFurnaceBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 1, 0, 0, 0, 0);
 
     public SteamFurnaceBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
     @Override
@@ -64,7 +69,7 @@ public class SteamFurnaceBlock extends Block implements EntityBlock, IWrenchable
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LIT);
     }
 
     @Override
@@ -147,6 +152,12 @@ public class SteamFurnaceBlock extends Block implements EntityBlock, IWrenchable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new SteamFurnaceBlockEntity(pos, state);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        MachineAtmosphere.animateFirebox(level, pos, state.getValue(FACING), random,
+                state.getValue(LIT), 1.10);
     }
 
     @Nullable

@@ -7,6 +7,8 @@ import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.CoolingJacketBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -418,6 +420,8 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             tryEjectOutputs(serverLevel);
         }
         processTick();
+        syncLitState(serverLevel);
+        syncMachineFluids(serverLevel);
         if (active != lastActiveSync) {
             lastActiveSync = active;
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -538,6 +542,15 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     @Override
     public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
         return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** Mirrors {@link #active} into the block's LIT state property when the block defines one. */
+    protected void syncLitState(ServerLevel serverLevel) {
+        com.kuronami.molta.machine.MachineAtmosphere.syncLitState(serverLevel, worldPosition, getBlockState(), active);
+    }
+
+    /** Hook for subclasses to push tank changes to clients; default no-op. */
+    protected void syncMachineFluids(ServerLevel serverLevel) {
     }
 
     /** Fill-only steam view: external machines can push steam in, never pull it out. */

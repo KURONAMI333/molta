@@ -5,6 +5,8 @@ import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.CopperBellowsBlockEntity;
 import com.mojang.serialization.MapCodec;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -100,6 +102,12 @@ public class CopperBellowsBlock extends Block implements EntityBlock, IWrenchabl
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new CopperBellowsBlockEntity(pos, state);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        boolean working = level.getBlockEntity(pos) instanceof CopperBellowsBlockEntity be && be.isWorking();
+        MachineAtmosphere.animateBellows(level, pos, state.getValue(FACING), random, working);
     }
 
     @Nullable

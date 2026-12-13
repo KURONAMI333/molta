@@ -10,6 +10,9 @@ import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.menu.CastingStamperMenu;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -51,6 +54,8 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
 
     private final FluidTank moltenTank = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
+    private Fluid lastSyncedFluid;
+    private int lastSyncedAmount = -1;
     private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
 
     private int progress;
@@ -199,6 +204,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
             }
             moltenTank.drain(new FluidStack(molten.getFluid(), found.getAmount() * batch), IFluidHandler.FluidAction.EXECUTE);
             level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            MachineAtmosphere.burstStampImpact(level, worldPosition);
             progress = 0;
             setChanged();
         }
@@ -239,6 +245,22 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         return animation;
     }
 
+    private static final int FLUID_SYNC_STEP_MB = 125;
+
+    @Override
+    protected void syncMachineFluids(ServerLevel serverLevel) {
+        FluidStack current = moltenTank.getFluidInTank(0);
+        Fluid fluid = current.isEmpty() ? null : current.getFluid();
+        int amount = current.getAmount();
+        boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
+        if (fluid != lastSyncedFluid || emptyFlipped
+                || Math.abs(amount - lastSyncedAmount) >= FLUID_SYNC_STEP_MB) {
+            lastSyncedFluid = fluid;
+            lastSyncedAmount = amount;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
@@ -255,6 +277,9 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         if (tag.contains("MoltenTank")) {
             moltenTank.readFromNBT(provider, tag.getCompound("MoltenTank"));
         }
+        FluidStack loaded = moltenTank.getFluidInTank(0);
+        lastSyncedFluid = loaded.isEmpty() ? null : loaded.getFluid();
+        lastSyncedAmount = loaded.getAmount();
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }

@@ -2,6 +2,7 @@ package com.kuronami.molta.item;
 
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.machine.MachineAtmosphere;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -35,6 +36,7 @@ public class SmithingHammerItem extends Item {
             InteractionResult result = wrenchable.onHammerUse(ctx);
             if (result.consumesAction() && !level.isClientSide()) {
                 level.playSound(null, pos, ModSounds.HAMMER_STRIKE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                MachineAtmosphere.burstHammerSpark(level, pos);
             }
             return result;
         }

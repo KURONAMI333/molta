@@ -57,7 +57,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleBlockItem(ModBlocks.WATER_INTAKE.get());
         pipeItem("cast_iron_fluid_pipe");
         pipeItem("cast_iron_item_pipe");
-        simpleBlockItem(ModBlocks.COPPER_VALVE.get());
+        withExistingParent("copper_valve", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/copper_valve_open"));
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
         withExistingParent("cast_iron_tank",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_tank_item"));

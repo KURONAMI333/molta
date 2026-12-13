@@ -8,6 +8,9 @@ import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
 import com.mojang.serialization.MapCodec;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -159,6 +162,12 @@ public class SteamDynamoBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new SteamDynamoBlockEntity(pos, state);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        boolean active = level.getBlockEntity(pos) instanceof AbstractSteamProcessingBlockEntity be && be.isActive();
+        MachineAtmosphere.animateDynamo(level, pos, random, active);
     }
 
     @Nullable

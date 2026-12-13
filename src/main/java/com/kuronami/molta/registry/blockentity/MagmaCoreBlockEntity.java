@@ -6,6 +6,8 @@ import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.menu.MagmaCoreMenu;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -302,6 +304,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         }
         if (!formed || suspended || solverState == null) {
             active = false;
+            syncLitState(serverLevel);
             return;
         }
 
@@ -343,7 +346,12 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
 
         forgeTick();
         active = stats.fuelMb() > 0 || stats.steamMilli() > 0 || forgeProgress > 0;
+        syncLitState(serverLevel);
         setChanged();
+    }
+
+    private void syncLitState(ServerLevel serverLevel) {
+        com.kuronami.molta.machine.MachineAtmosphere.syncLitState(serverLevel, worldPosition, getBlockState(), active);
     }
 
     private int drain(FluidTank tank, int amountMb) {

@@ -9,6 +9,9 @@ import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
 import com.mojang.serialization.MapCodec;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -147,6 +150,12 @@ public class SteamAssemblerBlock extends Block implements EntityBlock, IWrenchab
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new SteamAssemblerBlockEntity(pos, state);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        boolean active = level.getBlockEntity(pos) instanceof AbstractSteamProcessingBlockEntity be && be.isActive();
+        MachineAtmosphere.animateSteamMachine(level, pos, random, active, 1.15);
     }
 
     @Nullable

@@ -7,6 +7,7 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock;
 import com.kuronami.molta.registry.menu.HighPressureBoilerMenu;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -262,6 +263,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         pushSteam(serverLevel);
         if (active != lastActiveSync) {
             lastActiveSync = active;
+            com.kuronami.molta.machine.MachineAtmosphere.syncLitState(serverLevel, worldPosition, getBlockState(), active);
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }

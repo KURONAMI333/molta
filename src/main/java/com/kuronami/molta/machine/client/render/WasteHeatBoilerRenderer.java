@@ -59,6 +59,7 @@ public class WasteHeatBoilerRenderer extends GeoBlockRenderer<WasteHeatBoilerBlo
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
+        updateLoopSound(animatable);
     }
 
     private void renderSockets(WasteHeatBoilerBlockEntity animatable, PoseStack poseStack,
@@ -68,6 +69,12 @@ public class WasteHeatBoilerRenderer extends GeoBlockRenderer<WasteHeatBoilerBlo
         MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "waste_heat_boiler",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
+    }
+
+    private void updateLoopSound(WasteHeatBoilerBlockEntity animatable) {
+        MachineLoopSounds.updateMachine(animatable,
+                MachineLoopSelection.of(animatable.isActive(), 0),
+                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.35F), null);
     }
 
     @Override

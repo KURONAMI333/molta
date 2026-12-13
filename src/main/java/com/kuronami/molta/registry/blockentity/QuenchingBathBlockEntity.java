@@ -10,6 +10,9 @@ import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.menu.QuenchingBathMenu;
+import com.kuronami.molta.machine.MachineAtmosphere;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -50,6 +53,8 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
 
     private final FluidTank quenchFluidTank = new FluidTank(TANK_CAPACITY_MB,
             stack -> !stack.isEmpty() && !isSteam(stack) && stack.getFluid() != ModFluids.SUPERHEATED_STEAM.get());
+    private Fluid lastSyncedFluid;
+    private int lastSyncedAmount = -1;
     private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
 
     private int progress;
@@ -192,6 +197,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
             }
             consumeFromSlot(0, recipe.getInputCount() * batch);
             drainTank(quenchFluidTank, recipe.getQuenchFluid().getAmount() * batch);
+            MachineAtmosphere.burstQuenchSteam(level, worldPosition);
             progress = 0;
             setChanged();
         }
@@ -238,6 +244,22 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         return animation;
     }
 
+    private static final int FLUID_SYNC_STEP_MB = 125;
+
+    @Override
+    protected void syncMachineFluids(ServerLevel serverLevel) {
+        FluidStack current = quenchFluidTank.getFluidInTank(0);
+        Fluid fluid = current.isEmpty() ? null : current.getFluid();
+        int amount = current.getAmount();
+        boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
+        if (fluid != lastSyncedFluid || emptyFlipped
+                || Math.abs(amount - lastSyncedAmount) >= FLUID_SYNC_STEP_MB) {
+            lastSyncedFluid = fluid;
+            lastSyncedAmount = amount;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
@@ -254,6 +276,9 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         if (tag.contains("QuenchFluidTank")) {
             quenchFluidTank.readFromNBT(provider, tag.getCompound("QuenchFluidTank"));
         }
+        FluidStack loaded = quenchFluidTank.getFluidInTank(0);
+        lastSyncedFluid = loaded.isEmpty() ? null : loaded.getFluid();
+        lastSyncedAmount = loaded.getAmount();
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }
