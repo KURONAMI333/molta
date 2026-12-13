@@ -9,8 +9,8 @@
       "faces": {
         "front": 7.0,
         "back": 2.0,
-        "left": 2.0,
-        "up": 3.0,
+        "left": 1.0,
+        "up": 4.0,
         "down": 0.0
       }
     },
@@ -19,9 +19,9 @@
       "up": 0,
       "back": 0,
       "faces": {
-        "front": 6.0,
-        "back": 6.0,
-        "right": 2.0,
+        "front": 7.0,
+        "back": 7.0,
+        "right": 1.0,
         "up": 0.0,
         "down": 0.0
       }

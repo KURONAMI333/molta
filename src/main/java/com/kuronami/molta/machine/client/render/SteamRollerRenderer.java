@@ -67,7 +67,7 @@ public class SteamRollerRenderer extends GeoBlockRenderer<SteamRollerBlockEntity
             workpiece = animatable.getInventory().getStackInSlot(1);
         }
         MachineItemRenderer.renderFlatWorkpiece(poseStack, bufferSource, workpiece,
-                animatable.getLevel(), 8.0F / 16.0F, 8.4F / 16.0F, 8.0F / 16.0F, 0.44F,
+                animatable.getLevel(), 24.0F / 16.0F, 8.4F / 16.0F, 8.0F / 16.0F, 0.44F,
                 facing, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
         updateLoopSound(animatable);
