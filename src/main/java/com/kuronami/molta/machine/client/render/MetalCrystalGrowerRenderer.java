@@ -6,6 +6,8 @@ import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.MetalCrystalGrowerBlock;
+import com.kuronami.molta.client.MachineFluidRenderer;
+import com.kuronami.molta.client.MachineItemRenderer;
 import com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,10 +18,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
  * Metal crystal grower renderer: GeckoLib model, pipe sockets, and the steam
- * machine loop while active. No glow layer (no glowmask texture).
+ * machine loop while active.
  */
 public class MetalCrystalGrowerRenderer extends GeoBlockRenderer<MetalCrystalGrowerBlockEntity> {
     private static final ResourceLocation MODEL =
@@ -49,12 +52,24 @@ public class MetalCrystalGrowerRenderer extends GeoBlockRenderer<MetalCrystalGro
 
     public MetalCrystalGrowerRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override
     public void render(MetalCrystalGrowerBlockEntity animatable, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        Direction facing = animatable.getBlockState().getValue(MetalCrystalGrowerBlock.FACING);
+        MachineFluidRenderer.renderFluidBoxRotated(poseStack, bufferSource,
+                animatable.getMoltenMetalTank().getFluidInTank(0), MetalCrystalGrowerBlockEntity.TANK_CAPACITY_MB,
+                4.5F / 16.0F, 11.0F / 16.0F, 13.8F / 16.0F, 4.5F / 16.0F, 11.5F / 16.0F, 11.5F / 16.0F, packedLight,
+                facing);
+        float timeTicks = animatable.getLevel() != null
+                ? animatable.getLevel().getGameTime() + partialTick : partialTick;
+        MachineItemRenderer.renderFloatingWorkpiece(poseStack, bufferSource,
+                animatable.getInventory().getStackInSlot(0), animatable.getLevel(),
+                8.0F / 16.0F, 14.6F / 16.0F, 5.0F / 16.0F, 0.38F, timeTicks,
+                facing, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
         updateLoopSound(animatable);
     }
@@ -71,7 +86,7 @@ public class MetalCrystalGrowerRenderer extends GeoBlockRenderer<MetalCrystalGro
     private void updateLoopSound(MetalCrystalGrowerBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.ALEMBIC_BUBBLE_LOOP.get(), 0.30F), null);
     }
 
     @Override

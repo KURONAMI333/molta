@@ -6,8 +6,10 @@ import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SteamRollerBlock;
+import com.kuronami.molta.client.MachineItemRenderer;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,6 +62,13 @@ public class SteamRollerRenderer extends GeoBlockRenderer<SteamRollerBlockEntity
         poseStack.translate(0.5 * rightDir.getStepX(), 0.0, 0.5 * rightDir.getStepZ());
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         poseStack.popPose();
+        ItemStack workpiece = animatable.getInventory().getStackInSlot(0);
+        if (workpiece.isEmpty()) {
+            workpiece = animatable.getInventory().getStackInSlot(1);
+        }
+        MachineItemRenderer.renderFlatWorkpiece(poseStack, bufferSource, workpiece,
+                animatable.getLevel(), 8.0F / 16.0F, 8.4F / 16.0F, 8.0F / 16.0F, 0.44F,
+                facing, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
         updateLoopSound(animatable);
     }

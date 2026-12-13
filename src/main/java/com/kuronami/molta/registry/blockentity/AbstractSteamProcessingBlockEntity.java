@@ -422,6 +422,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         processTick();
         syncLitState(serverLevel);
         syncMachineFluids(serverLevel);
+        syncDisplayItem(serverLevel);
         if (active != lastActiveSync) {
             lastActiveSync = active;
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -529,6 +530,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         lastActiveSync = active;
         tickCount = tag.getInt("TickCount");
         auxBurnerLit = tag.getBoolean("AuxBurnerLit");
+        initSyncedDisplay(getDisplayStack());
     }
 
     @Override
@@ -551,6 +553,37 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     /** Hook for subclasses to push tank changes to clients; default no-op. */
     protected void syncMachineFluids(ServerLevel serverLevel) {
+    }
+
+    private ItemStack lastSyncedDisplay = ItemStack.EMPTY;
+
+    /** The stack shown inside the machine (default: first inventory slot). */
+    protected ItemStack getDisplayStack() {
+        return inventory.getSlots() > 0 ? inventory.getStackInSlot(0) : ItemStack.EMPTY;
+    }
+
+    /** Pushes a display-item change to clients; item type/component changes only, never count. */
+    protected void syncDisplayStack(ServerLevel serverLevel, @Nullable ItemStack current) {
+        ItemStack stack = current == null ? ItemStack.EMPTY : current;
+        boolean bothEmpty = stack.isEmpty() && lastSyncedDisplay.isEmpty();
+        if (bothEmpty) {
+            return;
+        }
+        if (stack.isEmpty() != lastSyncedDisplay.isEmpty()
+                || !ItemStack.isSameItemSameComponents(stack, lastSyncedDisplay)) {
+            lastSyncedDisplay = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** Syncs {@link #getDisplayStack()} to clients when it changed. */
+    protected void syncDisplayItem(ServerLevel serverLevel) {
+        syncDisplayStack(serverLevel, getDisplayStack());
+    }
+
+    /** Seeds the synced display snapshot after loading (see {@code loadAdditional}). */
+    protected void initSyncedDisplay(@Nullable ItemStack current) {
+        lastSyncedDisplay = (current == null || current.isEmpty()) ? ItemStack.EMPTY : current.copyWithCount(1);
     }
 
     /** Fill-only steam view: external machines can push steam in, never pull it out. */

@@ -244,6 +244,12 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         return animation;
     }
 
+    @Override
+    protected ItemStack getDisplayStack() {
+        ItemStack in = inventory.getStackInSlot(0);
+        return in.isEmpty() ? inventory.getStackInSlot(1) : in;
+    }
+
     private static final int FLUID_SYNC_STEP_MB = 125;
 
     @Override

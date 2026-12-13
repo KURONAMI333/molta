@@ -1,12 +1,14 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachineAtmosphere;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.RollingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SteamRollerBlock;
 import com.kuronami.molta.registry.menu.SteamRollerMenu;
 import net.minecraft.core.BlockPos;
@@ -16,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -162,6 +165,8 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
                 return;
             }
             consumeFromSlot(0, recipe.getInputCount() * batch);
+            level.playSound(null, worldPosition, ModSounds.ROLLER_PRESS_THUD.get(), SoundSource.BLOCKS, 0.60F, 1.0F);
+            MachineAtmosphere.burstHammerSpark(level, worldPosition);
             progress = 0;
         }
     }
@@ -206,6 +211,12 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
         super.saveAdditional(tag, provider);
         tag.putInt("Progress", progress);
         tag.putInt("EffectiveTicks", effectiveTicks);
+    }
+
+    @Override
+    protected ItemStack getDisplayStack() {
+        ItemStack in = inventory.getStackInSlot(0);
+        return in.isEmpty() ? inventory.getStackInSlot(1) : in;
     }
 
     @Override

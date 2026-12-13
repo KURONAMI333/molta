@@ -6,8 +6,10 @@ import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.GreatForgePressBlock;
+import com.kuronami.molta.client.MachineItemRenderer;
 import com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,6 +57,20 @@ public class GreatForgePressRenderer extends GeoBlockRenderer<GreatForgePressBlo
     public void render(GreatForgePressBlockEntity animatable, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        ItemStack workpiece = ItemStack.EMPTY;
+        for (int slot = 0; slot < GreatForgePressBlockEntity.INPUT_SLOTS; slot++) {
+            ItemStack candidate = animatable.getInventory().getStackInSlot(slot);
+            if (!candidate.isEmpty()) {
+                workpiece = candidate;
+                break;
+            }
+        }
+        if (workpiece.isEmpty()) {
+            workpiece = animatable.getInventory().getStackInSlot(GreatForgePressBlockEntity.OUTPUT_SLOT);
+        }
+        MachineItemRenderer.renderFlatWorkpiece(poseStack, bufferSource, workpiece,
+                animatable.getLevel(), 8.0F / 16.0F, 9.35F / 16.0F, 8.0F / 16.0F, 0.80F,
+                animatable.getBlockState().getValue(GreatForgePressBlock.FACING), packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
         updateLoopSound(animatable);
     }

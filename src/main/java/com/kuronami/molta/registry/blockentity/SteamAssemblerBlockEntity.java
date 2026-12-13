@@ -4,6 +4,7 @@ import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SteamAssemblerBlock;
 import com.kuronami.molta.registry.menu.SteamAssemblerMenu;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -173,6 +175,7 @@ public class SteamAssemblerBlockEntity extends AbstractSteamProcessingBlockEntit
                 setActive(false);
                 return;
             }
+            level.playSound(null, worldPosition, ModSounds.ROLLER_PRESS_THUD.get(), SoundSource.BLOCKS, 0.45F, 1.15F);
             for (int i = 0; i < 9; i++) {
                 ItemStack slotStack = inventory.getStackInSlot(i);
                 if (slotStack.isEmpty()) {

@@ -9,6 +9,8 @@ import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.kuronami.molta.client.MachineFluidRenderer;
+import com.kuronami.molta.client.MachineItemRenderer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,6 +63,13 @@ public class CastingStamperRenderer extends GeoBlockRenderer<CastingStamperBlock
                 animatable.getMoltenTank().getFluidInTank(0), CastingStamperBlockEntity.TANK_CAPACITY_MB,
                 4.5F / 16.0F, 10.0F / 16.0F, 11.5F / 16.0F, 4.5F / 16.0F, 11.5F / 16.0F, 11.0F / 16.0F, packedLight,
                 animatable.getBlockState().getValue(CastingStamperBlock.FACING));
+        ItemStack workpiece = animatable.getInventory().getStackInSlot(1);
+        if (workpiece.isEmpty()) {
+            workpiece = animatable.getInventory().getStackInSlot(0);
+        }
+        MachineItemRenderer.renderFlatWorkpiece(poseStack, bufferSource, workpiece,
+                animatable.getLevel(), 8.0F / 16.0F, 10.25F / 16.0F, 7.8F / 16.0F, 0.50F,
+                animatable.getBlockState().getValue(CastingStamperBlock.FACING), packedLight, packedOverlay);
         updateLoopSound(animatable);
     }
 

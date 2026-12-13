@@ -31,6 +31,14 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.deploy_anchor", "展開アンカーの当たる音");
         add("subtitles.molta.deploy_extend", "機械が展開する音");
         add("subtitles.molta.deploy_lock", "展開ロックが掛かる音");
+        add("subtitles.molta.crusher_grind_loop", "粉砕機の稼働音");
+        add("subtitles.molta.saw_spin_loop", "蒸気ノコギリの回転音");
+        add("subtitles.molta.washer_slosh_loop", "鉱石洗浄機の水音");
+        add("subtitles.molta.alembic_bubble_loop", "蒸留釜の沸騰音");
+        add("subtitles.molta.dynamo_hum_loop", "蒸気ダイナモの稼働音");
+        add("subtitles.molta.alloy_churn_loop", "合金ミキサーの撹拌音");
+        add("subtitles.molta.bellows_puff", "銅ふいごの送風音");
+        add("subtitles.molta.roller_press_thud", "圧延プレスの打撃音");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "ゴーグル切替");
         add("key.molta.steam_dash", "蒸気ダッシュ");

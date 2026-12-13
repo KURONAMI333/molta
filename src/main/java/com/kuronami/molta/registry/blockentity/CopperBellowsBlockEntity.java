@@ -3,6 +3,7 @@ package com.kuronami.molta.registry.blockentity;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
@@ -30,6 +32,7 @@ import javax.annotation.Nullable;
 public class CopperBellowsBlockEntity extends BlockEntity implements GeoBlockEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private boolean working;
+    private int puffCounter;
 
     public CopperBellowsBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.COPPER_BELLOWS.get(), pos, state);
@@ -48,6 +51,16 @@ public class CopperBellowsBlockEntity extends BlockEntity implements GeoBlockEnt
             working = now;
             setChanged();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+        if (working) {
+            puffCounter++;
+            if (puffCounter >= 36) {
+                puffCounter = 0;
+                float pitch = 0.95F + level.random.nextFloat() * 0.10F;
+                level.playSound(null, worldPosition, ModSounds.BELLOWS_PUFF.get(), SoundSource.BLOCKS, 0.35F, pitch);
+            }
+        } else {
+            puffCounter = 0;
         }
     }
 

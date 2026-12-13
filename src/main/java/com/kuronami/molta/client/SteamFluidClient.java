@@ -44,7 +44,7 @@ public final class SteamFluidClient {
                 return 0xE8FFE8C8;
             }
         }, ModFluids.SUPERHEATED_STEAM_TYPE.get());
-        registerDistilled(event, ModFluids.CATALYST_OIL_TYPE.get(), 0xFF5A4024);
+        registerDistilled(event, ModFluids.CATALYST_OIL_TYPE.get(), 0xFF7B4CD8);
         registerDistilled(event, ModFluids.COOLANT_FLUID_TYPE.get(), 0xFF42C8E8);
         registerDistilled(event, ModFluids.BLAZE_FUEL_TYPE.get(), 0xFFE86818);
         registerDistilled(event, ModFluids.GROWTH_MIST_TYPE.get(), 0xFF58D46A);

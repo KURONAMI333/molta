@@ -7,6 +7,7 @@ import com.kuronami.molta.recipe.SawingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.menu.SteamSawMenu;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -173,6 +175,7 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
                 return;
             }
             consumeFromSlot(0, batch);
+            level.playSound(null, worldPosition, ModSounds.ROLLER_PRESS_THUD.get(), SoundSource.BLOCKS, 0.40F, 1.35F);
             float secChance = secondaryChance + (hasByproductSieve() ? 0.20F : 0.0F);
             if (!secondary.isEmpty() && secChance > 0.0F) {
                 for (int i = 0; i < batch; i++) {
@@ -225,6 +228,12 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
 
     public MachineAnimation<SteamSawBlockEntity> animation() {
         return animation;
+    }
+
+    @Override
+    protected ItemStack getDisplayStack() {
+        ItemStack in = inventory.getStackInSlot(0);
+        return in.isEmpty() ? inventory.getStackInSlot(1) : in;
     }
 
     @Override

@@ -57,6 +57,30 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY_LOCK =
             SOUND_EVENTS.register("deploy_lock", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "deploy_lock")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUSHER_GRIND_LOOP =
+            SOUND_EVENTS.register("crusher_grind_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "crusher_grind_loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAW_SPIN_LOOP =
+            SOUND_EVENTS.register("saw_spin_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "saw_spin_loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> WASHER_SLOSH_LOOP =
+            SOUND_EVENTS.register("washer_slosh_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washer_slosh_loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALEMBIC_BUBBLE_LOOP =
+            SOUND_EVENTS.register("alembic_bubble_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alembic_bubble_loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DYNAMO_HUM_LOOP =
+            SOUND_EVENTS.register("dynamo_hum_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "dynamo_hum_loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALLOY_CHURN_LOOP =
+            SOUND_EVENTS.register("alloy_churn_loop", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alloy_churn_loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> BELLOWS_PUFF =
+            SOUND_EVENTS.register("bellows_puff", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "bellows_puff")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROLLER_PRESS_THUD =
+            SOUND_EVENTS.register("roller_press_thud", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "roller_press_thud")));
 
     private ModSounds() {
     }

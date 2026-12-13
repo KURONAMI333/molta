@@ -6,6 +6,7 @@ import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.AlloyMixerBlock;
+import com.kuronami.molta.client.MachineFluidRenderer;
 import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,6 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
  * Steam crusher renderer: GeckoLib model, pipe sockets, and the steam
@@ -49,6 +51,7 @@ public class AlloyMixerRenderer extends GeoBlockRenderer<AlloyMixerBlockEntity> 
 
     public AlloyMixerRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override
@@ -60,6 +63,10 @@ public class AlloyMixerRenderer extends GeoBlockRenderer<AlloyMixerBlockEntity> 
         poseStack.translate(0.5 * rightDir.getStepX(), 0.0, 0.5 * rightDir.getStepZ());
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         poseStack.popPose();
+        MachineFluidRenderer.renderFluidBoxRotated(poseStack, bufferSource,
+                animatable.displayFluid(), AlloyMixerBlockEntity.TANK_CAPACITY_MB,
+                6.5F / 16.0F, 28.0F / 16.0F, 29.6F / 16.0F, 3.5F / 16.0F, 25.5F / 16.0F, 12.5F / 16.0F, packedLight,
+                facing);
         renderSockets(animatable, poseStack, bufferSource);
         updateLoopSound(animatable);
     }
@@ -76,7 +83,7 @@ public class AlloyMixerRenderer extends GeoBlockRenderer<AlloyMixerBlockEntity> 
     private void updateLoopSound(AlloyMixerBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.ALLOY_CHURN_LOOP.get(), 0.33F), null);
     }
     @Override
     public AABB getRenderBoundingBox(AlloyMixerBlockEntity be) {

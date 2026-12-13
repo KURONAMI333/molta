@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
  * Subterranean relay renderer: GeckoLib model, pipe sockets, and the steam
@@ -49,6 +50,7 @@ public class SubterraneanRelayRenderer extends GeoBlockRenderer<SubterraneanRela
 
     public SubterraneanRelayRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override
@@ -76,7 +78,7 @@ public class SubterraneanRelayRenderer extends GeoBlockRenderer<SubterraneanRela
     private void updateLoopSound(SubterraneanRelayBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getSteamAmount() > 0 ? 1 : 0),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.DYNAMO_HUM_LOOP.get(), 0.36F), null);
     }
 
     @Override

@@ -15,7 +15,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -269,6 +271,51 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         return animation;
     }
 
+    private static final int FLUID_SYNC_STEP_MB = 125;
+
+    private Fluid lastSyncedFluid;
+    private int lastSyncedAmount = -1;
+    private int lastSyncedTankIdx = -1;
+
+    private int displayFluidTankIndex() {
+        if (!outputTank.getFluidInTank(0).isEmpty()) {
+            return 0;
+        }
+        if (!inputA.getFluidInTank(0).isEmpty()) {
+            return 1;
+        }
+        return inputB.getFluidInTank(0).isEmpty() ? -1 : 2;
+    }
+
+    /** Fluid shown inside the mixer: output first, then the two inputs. */
+    public FluidStack displayFluid() {
+        FluidStack out = outputTank.getFluidInTank(0);
+        if (!out.isEmpty()) {
+            return out;
+        }
+        FluidStack inA = inputA.getFluidInTank(0);
+        if (!inA.isEmpty()) {
+            return inA;
+        }
+        return inputB.getFluidInTank(0);
+    }
+
+    @Override
+    protected void syncMachineFluids(ServerLevel serverLevel) {
+        int tankIdx = displayFluidTankIndex();
+        FluidStack current = displayFluid();
+        Fluid fluid = current.isEmpty() ? null : current.getFluid();
+        int amount = current.getAmount();
+        boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
+        if (tankIdx != lastSyncedTankIdx || fluid != lastSyncedFluid || emptyFlipped
+                || Math.abs(amount - lastSyncedAmount) >= FLUID_SYNC_STEP_MB) {
+            lastSyncedTankIdx = tankIdx;
+            lastSyncedFluid = fluid;
+            lastSyncedAmount = amount;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
@@ -293,6 +340,11 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         if (tag.contains("OutputTank")) {
             outputTank.readFromNBT(provider, tag.getCompound("OutputTank"));
         }
+        FluidStack loadedFluid = displayFluid();
+        lastSyncedTankIdx = displayFluidTankIndex();
+        lastSyncedFluid = loadedFluid.isEmpty() ? null : loadedFluid.getFluid();
+        lastSyncedAmount = loadedFluid.getAmount();
+        initSyncedDisplay(inventory.getSlots() > 0 ? inventory.getStackInSlot(0) : ItemStack.EMPTY);
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }

@@ -1,5 +1,8 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.machine.MachineFluidInteraction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -178,5 +181,14 @@ public class MetalCrystalGrowerBlock extends Block implements EntityBlock, IWren
             return null;
         }
         return (lvl, pos, st, be) -> ((MetalCrystalGrowerBlockEntity) be).serverTick();
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (MachineFluidInteraction.tryInteract(stack, level, pos, player, hand, hitResult.getDirection())) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 }

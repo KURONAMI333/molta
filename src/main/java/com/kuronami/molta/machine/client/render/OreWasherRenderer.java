@@ -6,8 +6,11 @@ import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.OreWasherBlock;
+import com.kuronami.molta.client.MachineFluidRenderer;
+import com.kuronami.molta.client.MachineItemRenderer;
 import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,6 +63,17 @@ public class OreWasherRenderer extends GeoBlockRenderer<OreWasherBlockEntity> {
         poseStack.translate(0.5 * rightDir.getStepX(), 0.0, 0.5 * rightDir.getStepZ());
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         poseStack.popPose();
+        MachineFluidRenderer.renderFluidBoxRotated(poseStack, bufferSource,
+                animatable.getWaterTank().getFluidInTank(0), OreWasherBlockEntity.WATER_CAPACITY_MB,
+                4.2F / 16.0F, 7.1F / 16.0F, 10.5F / 16.0F, 4.2F / 16.0F, 27.8F / 16.0F, 11.8F / 16.0F, packedLight,
+                facing);
+        ItemStack workpiece = animatable.getInventory().getStackInSlot(0);
+        if (workpiece.isEmpty()) {
+            workpiece = animatable.getInventory().getStackInSlot(1);
+        }
+        MachineItemRenderer.renderFlatWorkpiece(poseStack, bufferSource, workpiece,
+                animatable.getLevel(), 16.0F / 16.0F, 9.4F / 16.0F, 8.0F / 16.0F, 0.42F,
+                facing, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
         updateLoopSound(animatable);
     }
@@ -76,7 +90,7 @@ public class OreWasherRenderer extends GeoBlockRenderer<OreWasherBlockEntity> {
     private void updateLoopSound(OreWasherBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.WASHER_SLOSH_LOOP.get(), 0.34F), null);
     }
     @Override
     public AABB getRenderBoundingBox(OreWasherBlockEntity be) {

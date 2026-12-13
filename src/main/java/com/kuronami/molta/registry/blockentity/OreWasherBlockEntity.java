@@ -15,7 +15,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -259,6 +261,31 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         return animation;
     }
 
+    private static final int FLUID_SYNC_STEP_MB = 125;
+
+    private Fluid lastSyncedFluid;
+    private int lastSyncedAmount = -1;
+
+    @Override
+    protected ItemStack getDisplayStack() {
+        ItemStack in = inventory.getStackInSlot(0);
+        return in.isEmpty() ? inventory.getStackInSlot(1) : in;
+    }
+
+    @Override
+    protected void syncMachineFluids(ServerLevel serverLevel) {
+        FluidStack current = waterTank.getFluidInTank(0);
+        Fluid fluid = current.isEmpty() ? null : current.getFluid();
+        int amount = current.getAmount();
+        boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
+        if (fluid != lastSyncedFluid || emptyFlipped
+                || Math.abs(amount - lastSyncedAmount) >= FLUID_SYNC_STEP_MB) {
+            lastSyncedFluid = fluid;
+            lastSyncedAmount = amount;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
@@ -277,6 +304,10 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         if (tag.contains("WaterTank")) {
             waterTank.readFromNBT(provider, tag.getCompound("WaterTank"));
         }
+        FluidStack loadedWater = waterTank.getFluidInTank(0);
+        lastSyncedFluid = loadedWater.isEmpty() ? null : loadedWater.getFluid();
+        lastSyncedAmount = loadedWater.getAmount();
+        initSyncedDisplay(inventory.getSlots() > 0 ? inventory.getStackInSlot(0) : ItemStack.EMPTY);
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }

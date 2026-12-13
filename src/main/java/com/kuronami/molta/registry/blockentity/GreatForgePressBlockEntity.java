@@ -314,6 +314,17 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
     }
 
     @Override
+    protected ItemStack getDisplayStack() {
+        for (int slot = 0; slot < INPUT_SLOTS; slot++) {
+            ItemStack s = inventory.getStackInSlot(slot);
+            if (!s.isEmpty()) {
+                return s;
+            }
+        }
+        return inventory.getStackInSlot(OUTPUT_SLOT);
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.putInt("Progress", progress);

@@ -1,5 +1,11 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.machine.MachineFluidInteraction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -76,5 +82,14 @@ public class HighPressureBoilerVentBlock extends Block implements EntityBlock {
             return null;
         }
         return (lvl, pos, st, be) -> ((HighPressureBoilerVentBlockEntity) be).serverTick();
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (MachineFluidInteraction.tryInteract(stack, level, pos, player, hand, hitResult.getDirection())) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 }

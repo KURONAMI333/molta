@@ -9,6 +9,7 @@ import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.kuronami.molta.client.MachineFluidRenderer;
+import com.kuronami.molta.client.MachineItemRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -62,6 +63,12 @@ public class CrucibleMelterRenderer extends GeoBlockRenderer<CrucibleMelterBlock
         MachineFluidRenderer.renderFluidBox(poseStack, bufferSource,
                 animatable.getOutputTank().getFluidInTank(0), CrucibleMelterBlockEntity.TANK_CAPACITY_MB,
                 4.2F / 16.0F, 28.5F / 16.0F, 30.2F / 16.0F, 4.2F / 16.0F, 11.8F / 16.0F, 11.8F / 16.0F, packedLight);
+        float timeTicks = animatable.getLevel() != null
+                ? animatable.getLevel().getGameTime() + partialTick : partialTick;
+        MachineItemRenderer.renderFloatingWorkpiece(poseStack, bufferSource,
+                animatable.getInventory().getStackInSlot(0), animatable.getLevel(),
+                8.0F / 16.0F, 30.0F / 16.0F, 8.0F / 16.0F, 0.40F, timeTicks,
+                animatable.getBlockState().getValue(CrucibleMelterBlock.FACING), packedLight, packedOverlay);
         updateLoopSound(animatable);
     }
 
@@ -77,7 +84,7 @@ public class CrucibleMelterRenderer extends GeoBlockRenderer<CrucibleMelterBlock
     private void updateLoopSound(CrucibleMelterBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.ALLOY_CHURN_LOOP.get(), 0.33F), null);
     }
     @Override
     public AABB getRenderBoundingBox(CrucibleMelterBlockEntity be) {

@@ -111,5 +111,73 @@
       "molta:molta_deploy_lock1",
       "molta:molta_deploy_lock2"
     ]
+  },
+  "crusher_grind_loop": {
+    "subtitle": "subtitles.molta.crusher_grind_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_crusher_grind_loop1",
+        "stream": false
+      }
+    ]
+  },
+  "saw_spin_loop": {
+    "subtitle": "subtitles.molta.saw_spin_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_saw_spin_loop1",
+        "stream": false
+      }
+    ]
+  },
+  "washer_slosh_loop": {
+    "subtitle": "subtitles.molta.washer_slosh_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_washer_slosh_loop1",
+        "stream": false
+      }
+    ]
+  },
+  "alembic_bubble_loop": {
+    "subtitle": "subtitles.molta.alembic_bubble_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_alembic_bubble_loop1",
+        "stream": false
+      }
+    ]
+  },
+  "dynamo_hum_loop": {
+    "subtitle": "subtitles.molta.dynamo_hum_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_dynamo_hum_loop1",
+        "stream": false
+      }
+    ]
+  },
+  "alloy_churn_loop": {
+    "subtitle": "subtitles.molta.alloy_churn_loop",
+    "sounds": [
+      {
+        "name": "molta:molta_alloy_churn_loop1",
+        "stream": false
+      }
+    ]
+  },
+  "bellows_puff": {
+    "subtitle": "subtitles.molta.bellows_puff",
+    "sounds": [
+      "molta:molta_bellows_puff1",
+      "molta:molta_bellows_puff2"
+    ]
+  },
+  "roller_press_thud": {
+    "subtitle": "subtitles.molta.roller_press_thud",
+    "sounds": [
+      "molta:molta_roller_press_thud1",
+      "molta:molta_roller_press_thud2"
+    ]
   }
 }

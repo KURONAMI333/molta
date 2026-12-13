@@ -16,11 +16,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
  * Steam dynamo renderer: the model is centred on the 2-wide footprint, so it
  * is translated by half a block to the right around the GeckoLib render;
- * pipe sockets render outside that pose. No glow layer (no glowmask texture).
+ * pipe sockets render outside that pose. Uses AutoGlowingGeoLayer for coil accents.
  */
 public class SteamDynamoRenderer extends GeoBlockRenderer<SteamDynamoBlockEntity> {
     private static final ResourceLocation MODEL =
@@ -50,6 +51,7 @@ public class SteamDynamoRenderer extends GeoBlockRenderer<SteamDynamoBlockEntity
 
     public SteamDynamoRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override
@@ -77,7 +79,7 @@ public class SteamDynamoRenderer extends GeoBlockRenderer<SteamDynamoBlockEntity
     private void updateLoopSound(SteamDynamoBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.DYNAMO_HUM_LOOP.get(), 0.36F), null);
     }
 
     @Override

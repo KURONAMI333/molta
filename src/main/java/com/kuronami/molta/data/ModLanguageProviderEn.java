@@ -32,6 +32,14 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.deploy_anchor", "Deploy anchor clanks");
         add("subtitles.molta.deploy_extend", "Machine extends");
         add("subtitles.molta.deploy_lock", "Deploy lock clicks");
+        add("subtitles.molta.crusher_grind_loop", "Crusher grinds");
+        add("subtitles.molta.saw_spin_loop", "Steam saw spins");
+        add("subtitles.molta.washer_slosh_loop", "Ore washer sloshes");
+        add("subtitles.molta.alembic_bubble_loop", "Alembic bubbles");
+        add("subtitles.molta.dynamo_hum_loop", "Steam dynamo hums");
+        add("subtitles.molta.alloy_churn_loop", "Alloy mixer churns");
+        add("subtitles.molta.bellows_puff", "Copper bellows puffs");
+        add("subtitles.molta.roller_press_thud", "Forge press thuds");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "Toggle Goggles");
         add("key.molta.steam_dash", "Steam Dash");

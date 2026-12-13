@@ -76,7 +76,7 @@ public class SteamCrusherRenderer extends GeoBlockRenderer<SteamCrusherBlockEnti
     private void updateLoopSound(SteamCrusherBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.CRUSHER_GRIND_LOOP.get(), 0.38F), null);
     }
     @Override
     public AABB getRenderBoundingBox(SteamCrusherBlockEntity be) {

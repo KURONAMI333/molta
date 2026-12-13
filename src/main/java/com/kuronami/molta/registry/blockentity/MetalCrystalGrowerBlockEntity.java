@@ -15,7 +15,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -305,6 +307,25 @@ public class MetalCrystalGrowerBlockEntity extends AbstractSteamProcessingBlockE
         return animation;
     }
 
+    private static final int FLUID_SYNC_STEP_MB = 125;
+
+    private Fluid lastSyncedFluid;
+    private int lastSyncedAmount = -1;
+
+    @Override
+    protected void syncMachineFluids(ServerLevel serverLevel) {
+        FluidStack current = moltenMetalTank.getFluidInTank(0);
+        Fluid fluid = current.isEmpty() ? null : current.getFluid();
+        int amount = current.getAmount();
+        boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
+        if (fluid != lastSyncedFluid || emptyFlipped
+                || Math.abs(amount - lastSyncedAmount) >= FLUID_SYNC_STEP_MB) {
+            lastSyncedFluid = fluid;
+            lastSyncedAmount = amount;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
@@ -325,6 +346,10 @@ public class MetalCrystalGrowerBlockEntity extends AbstractSteamProcessingBlockE
         if (tag.contains("MoltenMetalTank")) {
             moltenMetalTank.readFromNBT(provider, tag.getCompound("MoltenMetalTank"));
         }
+        FluidStack loadedMolten = moltenMetalTank.getFluidInTank(0);
+        lastSyncedFluid = loadedMolten.isEmpty() ? null : loadedMolten.getFluid();
+        lastSyncedAmount = loadedMolten.getAmount();
+        initSyncedDisplay(inventory.getSlots() > 0 ? inventory.getStackInSlot(0) : ItemStack.EMPTY);
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }

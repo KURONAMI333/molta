@@ -245,6 +245,12 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         return animation;
     }
 
+    @Override
+    protected ItemStack getDisplayStack() {
+        ItemStack out = inventory.getStackInSlot(1);
+        return out.isEmpty() ? inventory.getStackInSlot(0) : out;
+    }
+
     private static final int FLUID_SYNC_STEP_MB = 125;
 
     @Override
