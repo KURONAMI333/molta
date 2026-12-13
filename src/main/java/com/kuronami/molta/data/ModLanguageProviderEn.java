@@ -103,6 +103,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.HANDHELD_NOZZLE.get(), "Handheld Nozzle");
         add(ModItems.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModEntities.STEAM_BUGGY.get(), "Steam Buggy");
+        add(ModItems.STEAM_AUTOMATON_CORE.get(), "Steam Automaton Core");
+        add(ModEntities.STEAM_AUTOMATON.get(), "Steam Automaton");
         add(ModEntities.LIFT_CABIN.get(), "Steam Lift Cabin");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "Seismic Sonar Hammer");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Dwarven Goggles");

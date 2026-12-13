@@ -2,6 +2,7 @@ package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.worldgen.DwarvenSteamOutpostStructure;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistrySetBuilder;
@@ -22,12 +23,18 @@ import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.BiomeModifiers;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.List;
+import java.util.Map;
 
 public final class MoltaBootstrap {
     public static final ResourceKey<ConfiguredFeature<?, ?>> TIN_ORE_CONFIGURED = configuredKey("tin_ore");
@@ -36,6 +43,10 @@ public final class MoltaBootstrap {
     public static final ResourceKey<PlacedFeature> LEAD_ORE_PLACED = placedKey("lead_ore");
     public static final ResourceKey<BiomeModifier> TIN_ORE_BIOME_MODIFIER = biomeModifierKey("tin_ore");
     public static final ResourceKey<BiomeModifier> LEAD_ORE_BIOME_MODIFIER = biomeModifierKey("lead_ore");
+    public static final ResourceKey<Structure> DWARVEN_STEAM_OUTPOST_STRUCTURE = ResourceKey.create(
+            Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Molta.MODID, "dwarven_steam_outpost"));
+    public static final ResourceKey<StructureSet> DWARVEN_STEAM_OUTPOST_SET = ResourceKey.create(
+            Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(Molta.MODID, "dwarven_steam_outpost"));
 
     private MoltaBootstrap() {
     }
@@ -44,7 +55,9 @@ public final class MoltaBootstrap {
         return new RegistrySetBuilder()
                 .add(Registries.CONFIGURED_FEATURE, MoltaBootstrap::bootstrapConfigured)
                 .add(Registries.PLACED_FEATURE, MoltaBootstrap::bootstrapPlaced)
-                .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, MoltaBootstrap::bootstrapBiomeModifiers);
+                .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, MoltaBootstrap::bootstrapBiomeModifiers)
+                .add(Registries.STRUCTURE, MoltaBootstrap::bootstrapStructures)
+                .add(Registries.STRUCTURE_SET, MoltaBootstrap::bootstrapStructureSets);
     }
 
     private static ResourceKey<ConfiguredFeature<?, ?>> configuredKey(String name) {
@@ -97,6 +110,21 @@ public final class MoltaBootstrap {
                 HeightRangePlacement.triangle(VerticalAnchor.absolute(minY), VerticalAnchor.absolute(maxY)),
                 BiomeFilter.biome()));
         registry.register(key, placed);
+    }
+
+    private static void bootstrapStructures(BootstrapContext<Structure> registry) {
+        var biomes = registry.lookup(Registries.BIOME);
+        HolderSet<Biome> validBiomes = biomes.getOrThrow(ModBiomeTagsProvider.HAS_DWARVEN_STEAM_OUTPOST);
+        var settings = new Structure.StructureSettings(validBiomes, Map.of(),
+                GenerationStep.Decoration.SURFACE_STRUCTURES, TerrainAdjustment.BEARD_THIN);
+        registry.register(DWARVEN_STEAM_OUTPOST_STRUCTURE, new DwarvenSteamOutpostStructure(settings));
+    }
+
+    private static void bootstrapStructureSets(BootstrapContext<StructureSet> registry) {
+        var structures = registry.lookup(Registries.STRUCTURE);
+        registry.register(DWARVEN_STEAM_OUTPOST_SET, new StructureSet(
+                structures.getOrThrow(DWARVEN_STEAM_OUTPOST_STRUCTURE),
+                new RandomSpreadStructurePlacement(28, 10, RandomSpreadType.LINEAR, 18304217)));
     }
 
     private static void bootstrapBiomeModifiers(BootstrapContext<BiomeModifier> registry) {

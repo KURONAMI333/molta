@@ -102,6 +102,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.HANDHELD_NOZZLE.get(), "携帯ノズル");
         add(ModItems.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
         add(ModEntities.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
+        add(ModItems.STEAM_AUTOMATON_CORE.get(), "蒸気オートマトンコア");
+        add(ModEntities.STEAM_AUTOMATON.get(), "蒸気オートマトン");
         add(ModEntities.LIFT_CABIN.get(), "蒸気リフトキャビン");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "地質ソナーハンマー");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "ドワーフゴーグル");

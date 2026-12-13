@@ -27,6 +27,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DWARVEN_GREAVES.get());
                         output.accept(ModItems.DWARVEN_BOOTS.get());
                         output.accept(ModItems.STEAM_BUGGY.get());
+                        output.accept(ModItems.STEAM_AUTOMATON_CORE.get());
                         output.accept(ModItems.TIN_ORE.get());
                         output.accept(ModItems.DEEPSLATE_TIN_ORE.get());
                         output.accept(ModItems.LEAD_ORE.get());

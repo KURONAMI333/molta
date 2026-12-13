@@ -11,6 +11,7 @@ import com.kuronami.molta.item.SteamBacktankItem;
 import com.kuronami.molta.item.SteamGrappleItem;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBucketItem;
+import com.kuronami.molta.item.SteamAutomatonCoreItem;
 import com.kuronami.molta.item.SteamBuggyItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -265,6 +266,9 @@ public final class ModItems {
 
     public static final DeferredItem<SteamBuggyItem> STEAM_BUGGY = ITEMS.registerItem("steam_buggy",
             SteamBuggyItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<SteamAutomatonCoreItem> STEAM_AUTOMATON_CORE = ITEMS.registerItem("steam_automaton_core",
+            SteamAutomatonCoreItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<GeoMachineBlockItem> STEAM_LIFT_CONTROLLER = ITEMS.registerItem("steam_lift_controller",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_LIFT_CONTROLLER.get(), "steam_lift_controller", props),

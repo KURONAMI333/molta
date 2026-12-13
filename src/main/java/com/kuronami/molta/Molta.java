@@ -1,6 +1,9 @@
 package com.kuronami.molta;
 
 import com.kuronami.molta.data.ModAdvancementProvider;
+import com.kuronami.molta.entity.SteamAutomatonEntity;
+import com.kuronami.molta.data.ModBiomeTagsProvider;
+import com.kuronami.molta.data.ModChestLootTableProvider;
 import com.kuronami.molta.data.ModDataMapProvider;
 import com.kuronami.molta.data.ModBlockStateProvider;
 import com.kuronami.molta.data.ModBlockTagsProvider;
@@ -24,6 +27,7 @@ import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModRecipeSerializers;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.ModStructures;
 import com.kuronami.molta.registry.menu.ModMenus;
 import com.mojang.logging.LogUtils;
 import net.minecraft.data.loot.LootTableProvider;
@@ -36,6 +40,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import org.slf4j.Logger;
 
@@ -59,11 +64,17 @@ public final class Molta {
         ModArmorMaterials.register(modEventBus);
         ModRecipeTypes.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);
+        ModStructures.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         modEventBus.addListener(this::gatherData);
+        modEventBus.addListener(Molta::registerAutomatonAttributes);
         modEventBus.addListener(AnchorCoreBlockEntity::registerTicketController);
         NeoForge.EVENT_BUS.addListener(Molta::onFurnaceFuel);
         LOGGER.info("Molta initialized");
+    }
+
+    private static void registerAutomatonAttributes(EntityAttributeCreationEvent event) {
+        event.put(ModEntities.STEAM_AUTOMATON.get(), SteamAutomatonEntity.createAttributes().build());
     }
 
     private static void onFurnaceFuel(FurnaceFuelBurnTimeEvent event) {
@@ -87,13 +98,17 @@ public final class Molta {
                 new ModFluidTagsProvider(output, lookup, MODID, existingFileHelper));
         generator.addProvider(event.includeServer(),
                 new ModItemTagsProvider(output, lookup, blockTags.contentsGetter()));
+        generator.addProvider(event.includeServer(),
+                new ModBiomeTagsProvider(output, lookup, MODID, existingFileHelper));
 
         generator.addProvider(event.includeServer(), new ModRecipeProvider(output, lookup));
         generator.addProvider(event.includeServer(), new ModDataMapProvider(output, lookup));
         generator.addProvider(event.includeServer(), new ModAdvancementProvider(output, lookup));
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.<ResourceKey<LootTable>>of(),
                 List.of(new LootTableProvider.SubProviderEntry(ModLootTableProvider::new,
-                        LootContextParamSets.BLOCK)), lookup));
+                                LootContextParamSets.BLOCK),
+                        new LootTableProvider.SubProviderEntry(ModChestLootTableProvider::new,
+                                LootContextParamSets.CHEST)), lookup));
 
         generator.addProvider(event.includeClient(),
                 new ModBlockStateProvider(output, MODID, existingFileHelper));

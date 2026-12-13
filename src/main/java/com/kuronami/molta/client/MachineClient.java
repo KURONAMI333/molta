@@ -74,6 +74,7 @@ public final class MachineClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.STEAM_BUGGY.get(), SteamBuggyRenderer::new);
+        event.registerEntityRenderer(ModEntities.STEAM_AUTOMATON.get(), SteamAutomatonRenderer::new);
         event.registerEntityRenderer(ModEntities.LIFT_CABIN.get(), LiftCabinRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_BOILER.get(), SteamBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_CRUSHER.get(), SteamCrusherRenderer::new);

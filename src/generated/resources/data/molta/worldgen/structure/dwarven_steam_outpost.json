@@ -1,0 +1,7 @@
+{
+  "type": "molta:dwarven_steam_outpost",
+  "biomes": "#molta:has_structure/dwarven_steam_outpost",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}
