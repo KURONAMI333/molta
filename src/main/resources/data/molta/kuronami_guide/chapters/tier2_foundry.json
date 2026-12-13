@@ -1,0 +1,332 @@
+{
+  "book": "molta",
+  "group": "molta",
+  "icon": {
+    "id": "molta:crucible_melter"
+  },
+  "order": 1,
+  "layout": "free",
+  "autofocus": "crucible_melter",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "crucible_melter": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "molta:crucible_melter"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:crucible_melter"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "shape": "pentagon",
+      "size": 1.35
+    },
+    "alloy_mixer": {
+      "x": 2,
+      "y": 0,
+      "icon": {
+        "id": "molta:alloy_mixer"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:alloy_mixer"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "crucible_melter"
+        ],
+        "mode": "all"
+      }
+    },
+    "casting_stamper": {
+      "x": 4,
+      "y": 0,
+      "icon": {
+        "id": "molta:casting_stamper"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:casting_stamper"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:ingot_cast"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:bronze_ingot"
+          },
+          "count": 4,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "alloy_mixer"
+        ],
+        "mode": "all"
+      }
+    },
+    "magma_and_waste_boilers": {
+      "x": 6,
+      "y": -2,
+      "icon": {
+        "id": "molta:magma_boiler"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:magma_boiler"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:waste_heat_boiler"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:auxiliary_burner"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "casting_stamper"
+        ],
+        "mode": "all"
+      }
+    },
+    "bronze_logistics": {
+      "x": 6,
+      "y": 0,
+      "icon": {
+        "id": "molta:bronze_fluid_pipe"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:bronze_fluid_pipe"
+          },
+          "count": 4,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:item_filter"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:fluid_filter"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "casting_stamper"
+        ],
+        "mode": "all"
+      }
+    },
+    "t2_machines": {
+      "x": 8,
+      "y": 0,
+      "icon": {
+        "id": "molta:steam_assembler"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_assembler"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:ore_washer"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_saw"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_pump"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "bronze_logistics"
+        ],
+        "mode": "all"
+      }
+    },
+    "steam_gear": {
+      "x": 6,
+      "y": 2,
+      "icon": {
+        "id": "molta:steam_backtank"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_backtank"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_charging_stand"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_grapple"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:seismic_sonar_hammer"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "casting_stamper"
+        ],
+        "mode": "all"
+      }
+    },
+    "steam_buggy": {
+      "x": 8,
+      "y": 2,
+      "icon": {
+        "id": "molta:steam_buggy"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_buggy"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "steam_gear"
+        ],
+        "mode": "all"
+      },
+      "shape": "pentagon",
+      "size": 1.35
+    },
+    "outpost_and_automaton": {
+      "x": 10,
+      "y": 1,
+      "icon": {
+        "id": "molta:steam_automaton_core"
+      },
+      "tasks": [
+        {
+          "type": "structure",
+          "structure": "molta:dwarven_steam_outpost"
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_automaton_core"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "t2_machines"
+        ],
+        "mode": "all"
+      },
+      "shape": "pentagon",
+      "size": 1.35
+    }
+  }
+}

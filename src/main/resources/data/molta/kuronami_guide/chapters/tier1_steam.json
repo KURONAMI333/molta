@@ -1,0 +1,309 @@
+{
+  "book": "molta",
+  "group": "molta",
+  "icon": {
+    "id": "molta:steam_boiler"
+  },
+  "order": 0,
+  "layout": "free",
+  "autofocus": "ores_and_iron",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "ores_and_iron": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "molta:cast_iron_ingot"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:cast_iron_ingot"
+          },
+          "count": 4,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:tin_ingot"
+          },
+          "count": 2,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:lead_ingot"
+          },
+          "count": 2,
+          "consume": false
+        }
+      ],
+      "rewards": []
+    },
+    "forging_hammer": {
+      "x": 2,
+      "y": 0,
+      "icon": {
+        "id": "molta:smithing_hammer"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:smithing_hammer"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "ores_and_iron"
+        ],
+        "mode": "all"
+      }
+    },
+    "water_and_steam": {
+      "x": 4,
+      "y": 0,
+      "icon": {
+        "id": "molta:steam_boiler"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:water_intake"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_boiler"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "forging_hammer"
+        ],
+        "mode": "all"
+      },
+      "shape": "pentagon",
+      "size": 1.35
+    },
+    "pipes_and_valves": {
+      "x": 6,
+      "y": -1.5,
+      "icon": {
+        "id": "molta:cast_iron_fluid_pipe"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:cast_iron_fluid_pipe"
+          },
+          "count": 4,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:copper_valve"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:pressure_gauge"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "water_and_steam"
+        ],
+        "mode": "all"
+      }
+    },
+    "cast_iron_tank": {
+      "x": 8,
+      "y": -1.5,
+      "icon": {
+        "id": "molta:cast_iron_tank"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:cast_iron_tank"
+          },
+          "count": 2,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "pipes_and_valves"
+        ],
+        "mode": "all"
+      }
+    },
+    "steam_crusher": {
+      "x": 6,
+      "y": 0.5,
+      "icon": {
+        "id": "molta:steam_crusher"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_crusher"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "water_and_steam"
+        ],
+        "mode": "all"
+      }
+    },
+    "steam_furnace": {
+      "x": 8,
+      "y": 0.5,
+      "icon": {
+        "id": "molta:steam_furnace"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_furnace"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "steam_crusher"
+        ],
+        "mode": "all"
+      }
+    },
+    "steam_roller": {
+      "x": 6,
+      "y": 2.5,
+      "icon": {
+        "id": "molta:steam_roller"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_roller"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "water_and_steam"
+        ],
+        "mode": "all"
+      }
+    },
+    "copper_bellows": {
+      "x": 8,
+      "y": 2.5,
+      "icon": {
+        "id": "molta:copper_bellows"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:copper_bellows"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:gauge_dial"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "steam_roller"
+        ],
+        "mode": "all"
+      }
+    },
+    "upgrade_modules": {
+      "x": 10,
+      "y": 1.5,
+      "icon": {
+        "id": "molta:steam_saver_valve"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_saver_valve"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:auto_eject_gear"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "steam_furnace",
+          "copper_bellows"
+        ],
+        "mode": "all"
+      }
+    }
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "book": "molta",
+  "group": "molta",
+  "icon": {
+    "id": "molta:magma_core_controller"
+  },
+  "order": 2,
+  "layout": "free",
+  "autofocus": "high_pressure_boiler",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "high_pressure_boiler": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "molta:high_pressure_boiler_controller"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:high_pressure_boiler_controller"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:high_pressure_boiler_vent"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:bronze_casing"
+          },
+          "count": 24,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "shape": "pentagon",
+      "size": 1.35
+    },
+    "distillation_alembic": {
+      "x": 2,
+      "y": -1.5,
+      "icon": {
+        "id": "molta:distillation_alembic"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:distillation_alembic"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "high_pressure_boiler"
+        ],
+        "mode": "all"
+      }
+    },
+    "quenching_blacksteel": {
+      "x": 2,
+      "y": 1.5,
+      "icon": {
+        "id": "molta:quenching_bath"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:quenching_bath"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:tempered_blacksteel_ingot"
+          },
+          "count": 4,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "high_pressure_boiler"
+        ],
+        "mode": "all"
+      }
+    },
+    "t3_utilities": {
+      "x": 4,
+      "y": 1.5,
+      "icon": {
+        "id": "molta:subterranean_bore"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:subterranean_bore"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:metal_crystal_grower"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:cast_iron_vault"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_dynamo"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "quenching_blacksteel"
+        ],
+        "mode": "all"
+      }
+    },
+    "steam_nozzles": {
+      "x": 4,
+      "y": -1.5,
+      "icon": {
+        "id": "molta:copper_pipe_nozzle"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:copper_pipe_nozzle"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:handheld_nozzle"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "distillation_alembic"
+        ],
+        "mode": "all"
+      }
+    },
+    "magma_core": {
+      "x": 6,
+      "y": 0,
+      "icon": {
+        "id": "molta:magma_core_controller"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:magma_core_controller"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:core_rod"
+          },
+          "count": 2,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:core_exchanger"
+          },
+          "count": 2,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:blacksteel_casing"
+          },
+          "count": 32,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "distillation_alembic",
+          "quenching_blacksteel"
+        ],
+        "mode": "all"
+      },
+      "shape": "pentagon",
+      "size": 1.35
+    },
+    "core_alloy": {
+      "x": 8,
+      "y": 0,
+      "icon": {
+        "id": "molta:core_alloy_ingot"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:core_alloy_ingot"
+          },
+          "count": 4,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "magma_core"
+        ],
+        "mode": "all"
+      }
+    },
+    "endgame_triad": {
+      "x": 10,
+      "y": 0,
+      "icon": {
+        "id": "molta:great_forge_press"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:anchor_core"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:subterranean_relay"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:great_forge_press"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "core_alloy"
+        ],
+        "mode": "all"
+      },
+      "shape": "pentagon",
+      "size": 1.35
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "icon": {
+    "id": "molta:steam_boiler"
+  },
+  "order": 0,
+  "chapters": [
+    "tier1_steam",
+    "tier2_foundry",
+    "tier3_superheated",
+    "architecture"
+  ]
+}

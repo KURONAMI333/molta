@@ -1,0 +1,154 @@
+{
+  "book": "molta",
+  "group": "molta",
+  "icon": {
+    "id": "molta:forged_pillar"
+  },
+  "order": 3,
+  "layout": "free",
+  "autofocus": "dwarven_masonry",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "dwarven_masonry": {
+      "x": 0,
+      "y": 0,
+      "icon": {
+        "id": "molta:forged_pillar"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:forged_pillar"
+          },
+          "count": 4,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:gilded_forge_tiles"
+          },
+          "count": 4,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:carved_dwarven_keystone"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": []
+    },
+    "forge_lighting": {
+      "x": 2,
+      "y": 0,
+      "icon": {
+        "id": "molta:brass_sconce"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:ember_grate"
+          },
+          "count": 2,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:brass_sconce"
+          },
+          "count": 2,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_vent_grate"
+          },
+          "count": 2,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "dwarven_masonry"
+        ],
+        "mode": "all"
+      }
+    },
+    "heavy_blast_door": {
+      "x": 4,
+      "y": -1,
+      "icon": {
+        "id": "molta:heavy_blast_door"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:heavy_blast_door"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "forge_lighting"
+        ],
+        "mode": "all"
+      }
+    },
+    "workshop_gimmicks": {
+      "x": 4,
+      "y": 1,
+      "icon": {
+        "id": "molta:steam_lift_controller"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_lift_controller"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:camo_piston_panel"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_whistle"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "forge_lighting"
+        ],
+        "mode": "all"
+      }
+    }
+  }
+}
