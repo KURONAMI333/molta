@@ -100,6 +100,11 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     private int lastBonus;
     private long lastSteamMilliPerTick;
     private long waterAccumMilli;
+    private boolean lastSyncedFormed;
+    private boolean lastSyncedActive;
+    private int lastSyncedTempK = -1;
+    private int lastSyncTick = -100;
+    private int clientRenderTempK = 300;
 
     public MagmaCoreBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MAGMA_CORE_CONTROLLER.get(), pos, state);
@@ -166,6 +171,27 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         return solverState;
     }
 
+    @Nullable
+    public BlockPos getOrigin() {
+        return origin;
+    }
+
+    public int getExtX() {
+        return extX;
+    }
+
+    public int getExtY() {
+        return extY;
+    }
+
+    public int getExtZ() {
+        return extZ;
+    }
+
+    public boolean isFormed() {
+        return formed;
+    }
+
     public boolean isValidStructure() {
         return formed && !suspended;
     }
@@ -189,7 +215,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     }
 
     public int getMaxTempK() {
-        return solverState != null ? MagmaCoreSolver.cellTempK(solverState.maxHeat()) : 300;
+        return solverState != null ? MagmaCoreSolver.cellTempK(solverState.maxHeat()) : clientRenderTempK;
     }
 
     public int getMaxRodHeat() {
@@ -352,6 +378,16 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
 
     private void syncLitState(ServerLevel serverLevel) {
         com.kuronami.molta.machine.MachineAtmosphere.syncLitState(serverLevel, worldPosition, getBlockState(), active);
+        int tempK = getMaxTempK();
+        boolean stateChanged = formed != lastSyncedFormed || active != lastSyncedActive;
+        boolean tempChanged = Math.abs(tempK - lastSyncedTempK) >= 100 && (tickCount - lastSyncTick) >= 20;
+        if (stateChanged || tempChanged) {
+            lastSyncedFormed = formed;
+            lastSyncedActive = active;
+            lastSyncedTempK = tempK;
+            lastSyncTick = tickCount;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     private int drain(FluidTank tank, int amountMb) {
@@ -509,6 +545,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         tag.put("CatalystTank", catalystTank.writeToNBT(provider, new CompoundTag()));
         tag.putInt("ForgeProgress", forgeProgress);
         tag.putBoolean("Formed", formed);
+        tag.putBoolean("Active", active);
+        tag.putInt("RenderTempK", getMaxTempK());
         if (origin != null) {
             tag.putInt("OriginX", origin.getX());
             tag.putInt("OriginY", origin.getY());
@@ -557,6 +595,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         }
         forgeProgress = tag.getInt("ForgeProgress");
         formed = tag.getBoolean("Formed");
+        active = tag.getBoolean("Active");
+        clientRenderTempK = tag.contains("RenderTempK") ? tag.getInt("RenderTempK") : 300;
         if (tag.contains("OriginX")) {
             origin = new BlockPos(tag.getInt("OriginX"), tag.getInt("OriginY"), tag.getInt("OriginZ"));
             extX = tag.getInt("ExtX");
@@ -589,13 +629,53 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         }
         // solverState/origin are kept even when unformed so heat and the
         // scram cooldown survive a save/load while the shell is broken.
+        lastSyncedFormed = formed;
+        lastSyncedActive = active;
+        lastSyncedTempK = getMaxTempK();
+        lastSyncTick = tickCount;
     }
 
+    /** Lightweight render-only update tag (~100 bytes) instead of full solver arrays (~4 KB). */
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, provider);
+        tag.putBoolean("Formed", formed);
+        tag.putBoolean("Active", active);
+        tag.putInt("RenderTempK", getMaxTempK());
+        if (origin != null) {
+            tag.putInt("OriginX", origin.getX());
+            tag.putInt("OriginY", origin.getY());
+            tag.putInt("OriginZ", origin.getZ());
+            tag.putInt("ExtX", extX);
+            tag.putInt("ExtY", extY);
+            tag.putInt("ExtZ", extZ);
+        }
         return tag;
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
+        formed = tag.getBoolean("Formed");
+        active = tag.getBoolean("Active");
+        clientRenderTempK = tag.contains("RenderTempK") ? tag.getInt("RenderTempK") : 300;
+        if (tag.contains("OriginX")) {
+            origin = new BlockPos(tag.getInt("OriginX"), tag.getInt("OriginY"), tag.getInt("OriginZ"));
+            extX = tag.getInt("ExtX");
+            extY = tag.getInt("ExtY");
+            extZ = tag.getInt("ExtZ");
+        } else {
+            origin = null;
+        }
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.Connection net,
+            net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket pkt,
+            HolderLookup.Provider lookupProvider) {
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            handleUpdateTag(tag, lookupProvider);
+        }
     }
 
     @Nullable

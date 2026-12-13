@@ -9,7 +9,7 @@
       "faces": {
         "front": 1.0,
         "back": 1.0,
-        "left": 1.0,
+        "left": 0.0,
         "up": 5.0,
         "down": 0.0
       }

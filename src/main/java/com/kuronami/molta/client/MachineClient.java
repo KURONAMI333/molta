@@ -106,6 +106,7 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_CORE.get(), AnchorCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_RELAY.get(), SubterraneanRelayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GREAT_FORGE_PRESS.get(), GreatForgePressRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MAGMA_CORE_CONTROLLER.get(), MagmaCoreRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),

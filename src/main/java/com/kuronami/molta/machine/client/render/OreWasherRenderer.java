@@ -72,7 +72,7 @@ public class OreWasherRenderer extends GeoBlockRenderer<OreWasherBlockEntity> {
             workpiece = animatable.getInventory().getStackInSlot(1);
         }
         MachineItemRenderer.renderFlatWorkpiece(poseStack, bufferSource, workpiece,
-                animatable.getLevel(), 16.0F / 16.0F, 9.4F / 16.0F, 8.0F / 16.0F, 0.42F,
+                animatable.getLevel(), 16.0F / 16.0F, 11.1F / 16.0F, 6.5F / 16.0F, 0.42F,
                 facing, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
         updateLoopSound(animatable);

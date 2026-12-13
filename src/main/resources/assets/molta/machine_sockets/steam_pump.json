@@ -7,8 +7,8 @@
       "up": 0,
       "back": 0,
       "faces": {
-        "front": 2.0,
-        "back": 2.0,
+        "front": 3.0,
+        "back": 1.0,
         "right": 2.0,
         "left": 2.0,
         "down": 0.0
@@ -19,11 +19,11 @@
       "up": 1,
       "back": 0,
       "faces": {
-        "front": 3.0,
-        "back": 3.0,
-        "right": 2.0,
-        "left": 2.0,
-        "up": 0.0
+        "front": 4.0,
+        "back": 4.0,
+        "right": 5.0,
+        "left": 5.0,
+        "up": 1.0
       }
     }
   ]

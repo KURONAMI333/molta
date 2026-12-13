@@ -9,7 +9,7 @@
       "faces": {
         "front": 2.0,
         "back": 2.0,
-        "left": 2.0,
+        "left": 1.0,
         "down": 0.0
       }
     },
@@ -20,7 +20,7 @@
       "faces": {
         "front": 2.0,
         "back": 2.0,
-        "right": 2.0,
+        "right": 3.0,
         "down": 0.0
       }
     },
@@ -30,9 +30,9 @@
       "back": 0,
       "faces": {
         "front": 1.0,
-        "back": 2.0,
-        "left": 2.0,
-        "up": 0.0
+        "back": 1.0,
+        "left": 3.0,
+        "up": 2.0
       }
     },
     {
@@ -41,9 +41,9 @@
       "back": 0,
       "faces": {
         "front": 1.0,
-        "back": 2.0,
-        "right": 2.0,
-        "up": 0.0
+        "back": 1.0,
+        "right": 3.0,
+        "up": 2.0
       }
     }
   ]

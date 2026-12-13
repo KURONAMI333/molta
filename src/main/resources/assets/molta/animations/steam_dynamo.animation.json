@@ -2,15 +2,15 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.steam_dynamo.deploy": {
-      "animation_length": 1.35,
+      "animation_length": 1.25,
       "sound_effects": {
         "0.04": {
           "effect": "molta:deploy_anchor"
         },
-        "0.32": {
+        "0.34": {
           "effect": "molta:deploy_extend"
         },
-        "0.82": {
+        "0.84": {
           "effect": "molta:deploy_lock"
         },
         "1.12": {
@@ -18,33 +18,42 @@
         }
       },
       "bones": {
-        "stator": {
-          "scale": {
-            "0.0": [
-              1,
-              0.15,
-              1
-            ],
-            "0.42": [
-              1,
-              1,
-              1
-            ]
-          }
-        },
-        "rotor": {
+        "turbine_rotor": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.5": [
+            "1.25": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "armature": {
+          "rotation": {
+            "0.0": [
               0,
               0,
               0
             ],
-            "1.2": [
+            "1.25": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
               360,
               0,
               0
@@ -56,23 +65,142 @@
     "animation.steam_dynamo.idle": {
       "loop": true,
       "animation_length": 2.0,
-      "bones": {}
-    },
-    "animation.steam_dynamo.work": {
-      "loop": true,
-      "animation_length": 0.4,
       "bones": {
-        "rotor": {
+        "flywheel": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.4": [
+            "2.0": [
+              90,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -28
+            ],
+            "1.0": [
+              0,
+              0,
+              -22
+            ],
+            "2.0": [
+              0,
+              0,
+              -28
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_dynamo.working": {
+      "loop": true,
+      "animation_length": 0.64,
+      "bones": {
+        "turbine_rotor": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.64": [
               360,
               0,
               0
+            ]
+          }
+        },
+        "armature": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.64": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.64": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "valve_f": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.32": [
+              0,
+              -2.5,
+              0
+            ],
+            "0.64": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "valve_b": {
+          "position": {
+            "0.0": [
+              0,
+              -2.5,
+              0
+            ],
+            "0.32": [
+              0,
+              0,
+              0
+            ],
+            "0.64": [
+              0,
+              -2.5,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              18
+            ],
+            "0.32": [
+              0,
+              0,
+              38
+            ],
+            "0.64": [
+              0,
+              0,
+              18
             ]
           }
         }
@@ -80,19 +208,104 @@
     },
     "animation.steam_dynamo.overclock": {
       "loop": true,
-      "animation_length": 0.4,
+      "animation_length": 0.32,
       "bones": {
-        "rotor": {
+        "turbine_rotor": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.4": [
+            "0.32": [
               360,
               0,
               0
+            ]
+          }
+        },
+        "armature": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.32": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.32": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "valve_f": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.16": [
+              0,
+              -2.5,
+              0
+            ],
+            "0.32": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "valve_b": {
+          "position": {
+            "0.0": [
+              0,
+              -2.5,
+              0
+            ],
+            "0.16": [
+              0,
+              0,
+              0
+            ],
+            "0.32": [
+              0,
+              -2.5,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              28
+            ],
+            "0.16": [
+              0,
+              0,
+              46
+            ],
+            "0.32": [
+              0,
+              0,
+              28
             ]
           }
         }
