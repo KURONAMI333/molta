@@ -223,6 +223,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.PRESSURE_REGULATOR.get(), "調圧弁");
         add(ModBlocks.STEAM_CONDENSER.get(), "復水器");
         add(ModBlocks.CAST_IRON_TANK.get(), "黒鉄タンク");
+        add(ModBlocks.MOLTEN_TROUGH.get(), "溶鉄トラフ");
+        add(ModBlocks.MOLTEN_SPOUT.get(), "注湯スパウト");
         add(ModBlocks.STEAM_BOILER.get(), "蒸気ボイラー");
         add(ModBlocks.STEAM_CRUSHER.get(), "蒸気粉砕機");
         add(ModBlocks.STEAM_FURNACE.get(), "蒸気炉");

@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "fluid": "molta:block/molten_lava_surface",
+    "particle": "molta:block/molten_trough_side"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2.05,
+        0
+      ],
+      "to": [
+        13,
+        2.6,
+        3
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#fluid",
+          "uv": [
+            3,
+            0,
+            13,
+            3
+          ]
+        },
+        "north": {
+          "texture": "#fluid",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

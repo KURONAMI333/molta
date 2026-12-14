@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "molta:cast_iron_ingot"
+    },
+    "I": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "pattern": [
+    " C ",
+    "CCC",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:molten_spout"
+  }
+}

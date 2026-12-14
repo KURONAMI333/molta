@@ -313,6 +313,23 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
                 .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MOLTEN_TROUGH.get())
+                .define('C', ModItems.CAST_IRON_INGOT.get())
+                .pattern("C C")
+                .pattern("C C")
+                .pattern("CCC")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MOLTEN_SPOUT.get())
+                .define('C', ModItems.CAST_IRON_INGOT.get())
+                .define('I', Items.COPPER_INGOT)
+                .pattern(" C ")
+                .pattern("CCC")
+                .pattern(" I ")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.COPPER_VALVE.get())
                 .define('C', Items.COPPER_INGOT)
                 .define('G', ModItems.COPPER_GEAR.get())

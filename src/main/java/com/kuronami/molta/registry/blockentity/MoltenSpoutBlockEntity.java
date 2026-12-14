@@ -1,0 +1,382 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.logic.MoltenTroughLogic;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModParticles;
+import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.block.MoltenSpoutBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+
+import javax.annotation.Nullable;
+
+/**
+ * Batch spout: pulls hot fluid from the block behind it (36 mB/t) into a
+ * 288 mB buffer, then pours a 144 mB batch at 12 mB/t into the first
+ * accepting receiver 1-5 blocks below. A solid non-receiver stops the
+ * scan, so fluid is never poured onto the world.
+ */
+public class MoltenSpoutBlockEntity extends BlockEntity {
+
+    private static final int PULL_PER_TICK_MB = 36;
+
+    private final FluidTank tank = new FluidTank(MoltenTroughLogic.SPOUT_CAPACITY_MB,
+            stack -> MoltenTroughBlockEntity.isHotFluid(stack)) {
+        @Override
+        protected void onContentsChanged() {
+            super.onContentsChanged();
+            onTankChanged();
+        }
+    };
+
+    private FluidStack renderFluid = FluidStack.EMPTY;
+    private boolean pouring;
+    private int remainingBatch;
+    private int ticksSinceInflow = 100000;
+    @Nullable
+    private BlockPos targetPos;
+    private int pourDistance;
+
+    public MoltenSpoutBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.MOLTEN_SPOUT.get(), pos, state);
+    }
+
+    public FluidTank getTank() {
+        return tank;
+    }
+
+    public int getBufferAmount() {
+        return tank.getFluidAmount();
+    }
+
+    public boolean isPouring() {
+        return pouring;
+    }
+
+    public FluidStack getRenderFluid() {
+        return renderFluid;
+    }
+
+    @Nullable
+    public BlockPos getTargetPos() {
+        return targetPos;
+    }
+
+    public int getPourDistance() {
+        return pourDistance;
+    }
+
+    public MoltenTroughLogic.TankState snapshot() {
+        FluidStack fluid = tank.getFluidInTank(0);
+        String id = "";
+        if (!fluid.isEmpty()) {
+            var key = BuiltInRegistries.FLUID.getKey(fluid.getFluid());
+            id = key != null ? key.toString() : "";
+        }
+        return new MoltenTroughLogic.TankState(id, fluid.getAmount(),
+                MoltenTroughLogic.SPOUT_CAPACITY_MB, true);
+    }
+
+    /** Called when a neighbouring trough pushed fluid into the buffer. */
+    public void onExternalInflow() {
+        ticksSinceInflow = 0;
+    }
+
+    public void serverTick() {
+        Level lvl = level;
+        if (lvl == null || lvl.isClientSide) {
+            return;
+        }
+        boolean inflow = pullFromBack();
+
+        if (inflow) {
+            ticksSinceInflow = 0;
+        } else {
+            ticksSinceInflow = Math.min(100000, ticksSinceInflow + 1);
+        }
+
+        if (tank.getFluidAmount() > 0) {
+            renderFluid = tank.getFluid().copy();
+        }
+
+        BlockPos found = null;
+        int foundDistance = 0;
+        if (tank.getFluidAmount() > 0) {
+            ScanResult scan = scanTarget();
+            found = scan.pos();
+            foundDistance = scan.distance();
+        }
+
+        if (pouring) {
+            if (found == null || !found.equals(targetPos)) {
+                cancelBatch();
+            } else {
+                pourTick(found);
+            }
+        } else if (found != null
+                && MoltenTroughLogic.shouldStartSpoutBatch(tank.getFluidAmount(), ticksSinceInflow)) {
+            targetPos = found;
+            pourDistance = foundDistance;
+            remainingBatch = Math.min(tank.getFluidAmount(), MoltenTroughLogic.SPOUT_BATCH_THRESHOLD_MB);
+            pouring = true;
+            setPouringState(true);
+            lvl.playSound(null, worldPosition, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            pourTick(found);
+        }
+    }
+
+    private record ScanResult(@Nullable BlockPos pos, int distance) {
+    }
+
+    private ScanResult scanTarget() {
+        Level lvl = level;
+        FluidStack buffered = tank.getFluidInTank(0);
+        if (buffered.isEmpty()) {
+            return new ScanResult(null, 0);
+        }
+        for (int d = 1; d <= MoltenTroughLogic.SPOUT_MAX_DROP_BLOCKS; d++) {
+            BlockPos candidate = worldPosition.below(d);
+            if (!lvl.isLoaded(candidate)) {
+                return new ScanResult(null, 0);
+            }
+            IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK, candidate, Direction.UP);
+            if (handler != null) {
+                FluidStack probe = buffered.copyWithAmount(Math.min(
+                        MoltenTroughLogic.SPOUT_POUR_RATE_MB_PER_TICK, buffered.getAmount()));
+                if (handler.fill(probe, IFluidHandler.FluidAction.SIMULATE) > 0) {
+                    return new ScanResult(candidate, d);
+                }
+            }
+            BlockState state = lvl.getBlockState(candidate);
+            if (!state.isAir()) {
+                return new ScanResult(null, 0); // Solid non-receiver: stop, never pour here.
+            }
+        }
+        return new ScanResult(null, 0);
+    }
+
+    private void pourTick(BlockPos target) {
+        Level lvl = level;
+        IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK, target, Direction.UP);
+        if (handler == null) {
+            cancelBatch();
+            return;
+        }
+        int want = Math.min(MoltenTroughLogic.SPOUT_POUR_RATE_MB_PER_TICK,
+                Math.min(remainingBatch, tank.getFluidAmount()));
+        if (want <= 0) {
+            finishBatch();
+            return;
+        }
+        FluidStack probe = tank.getFluidInTank(0).copyWithAmount(want);
+        int accepted = handler.fill(probe, IFluidHandler.FluidAction.SIMULATE);
+        if (accepted <= 0) {
+            cancelBatch();
+            return;
+        }
+        FluidStack drained = tank.drain(Math.min(want, accepted), IFluidHandler.FluidAction.EXECUTE);
+        if (drained.isEmpty()) {
+            finishBatch();
+            return;
+        }
+        int filled = handler.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+        remainingBatch -= filled;
+        if (lvl instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ModParticles.MOLTEN_DROP.get(),
+                    target.getX() + 0.5, target.getY() + 1.05, target.getZ() + 0.5,
+                    2, 0.08, 0.05, 0.08, 0.0);
+            serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
+                    target.getX() + 0.5, target.getY() + 1.1, target.getZ() + 0.5,
+                    1, 0.15, 0.05, 0.15, 0.03);
+        }
+        if (remainingBatch <= 0 || tank.getFluidAmount() <= 0) {
+            finishBatch();
+        }
+    }
+
+    private void cancelBatch() {
+        pouring = false;
+        remainingBatch = 0;
+        targetPos = null;
+        pourDistance = 0;
+        setPouringState(false);
+        setChanged();
+    }
+
+    private void finishBatch() {
+        pouring = false;
+        remainingBatch = 0;
+        targetPos = null;
+        pourDistance = 0;
+        setPouringState(false);
+        setChanged();
+    }
+
+    private void setPouringState(boolean value) {
+        Level lvl = level;
+        if (lvl == null || lvl.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        if (state.getValue(MoltenSpoutBlock.POURING) != value) {
+            lvl.setBlock(worldPosition, state.setValue(MoltenSpoutBlock.POURING, value),
+                    net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+    }
+
+    private boolean pullFromBack() {
+        Level lvl = level;
+        Direction facing = getBlockState().getValue(MoltenSpoutBlock.FACING);
+        Direction back = facing.getOpposite();
+        BlockPos backPos = worldPosition.relative(back);
+        if (!lvl.isLoaded(backPos)) {
+            return false;
+        }
+        if (lvl.getBlockEntity(backPos) instanceof MoltenTroughBlockEntity trough
+                && trough.isGateClosed(facing)) {
+            return false;
+        }
+        IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK, backPos, facing);
+        if (handler == null) {
+            return false;
+        }
+        FluidStack sim = handler.drain(PULL_PER_TICK_MB, IFluidHandler.FluidAction.SIMULATE);
+        if (sim.isEmpty() || !MoltenTroughBlockEntity.isHotFluid(sim)) {
+            return false;
+        }
+        int accepted = tank.fill(sim, IFluidHandler.FluidAction.SIMULATE);
+        if (accepted <= 0) {
+            return false;
+        }
+        FluidStack drained = handler.drain(sim.copyWithAmount(accepted), IFluidHandler.FluidAction.EXECUTE);
+        if (drained.isEmpty()) {
+            return false;
+        }
+        int filled = tank.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+        if (filled > 0 && lvl.getBlockEntity(backPos) instanceof MoltenTroughBlockEntity trough) {
+            trough.markFlow();
+            return true;
+        }
+        return filled > 0;
+    }
+
+    private void onTankChanged() {
+        Level lvl = level;
+        if (lvl == null) {
+            return;
+        }
+        setChanged();
+        if (!lvl.isClientSide) {
+            if (!tank.isEmpty()) {
+                renderFluid = tank.getFluid().copy();
+            }
+            lvl.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** External view: the bottom nozzle face never accepts fluid from below. */
+    public IFluidHandler externalHandler(@Nullable Direction side) {
+        if (side == Direction.DOWN) {
+            return null;
+        }
+        return new IFluidHandler() {
+            @Override
+            public int getTanks() {
+                return 1;
+            }
+
+            @Override
+            public FluidStack getFluidInTank(int t) {
+                return t == 0 ? tank.getFluidInTank(0) : FluidStack.EMPTY;
+            }
+
+            @Override
+            public int getTankCapacity(int t) {
+                return t == 0 ? MoltenTroughLogic.SPOUT_CAPACITY_MB : 0;
+            }
+
+            @Override
+            public boolean isFluidValid(int t, FluidStack stack) {
+                return t == 0 && MoltenTroughBlockEntity.isHotFluid(stack) && tank.isFluidValid(t, stack);
+            }
+
+            @Override
+            public int fill(FluidStack resource, FluidAction action) {
+                if (!isFluidValid(0, resource)) {
+                    return 0;
+                }
+                return tank.fill(resource, action);
+            }
+
+            @Override
+            public FluidStack drain(FluidStack resource, FluidAction action) {
+                return tank.drain(resource, action);
+            }
+
+            @Override
+            public FluidStack drain(int maxDrain, FluidAction action) {
+                return tank.drain(maxDrain, action);
+            }
+        };
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        if (!tank.isEmpty()) {
+            tag.put("Fluid", tank.getFluid().save(provider));
+        }
+        tag.putInt("RemainingBatch", remainingBatch);
+        tag.putInt("TicksSinceInflow", Math.min(ticksSinceInflow, 100000));
+        if (pouring && targetPos != null) {
+            tag.putLong("TargetPos", targetPos.asLong());
+            tag.putInt("PourDistance", pourDistance);
+        }
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        tank.setFluid(FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY));
+        remainingBatch = Math.max(0, tag.getInt("RemainingBatch"));
+        ticksSinceInflow = tag.contains("TicksSinceInflow") ? tag.getInt("TicksSinceInflow") : 100000;
+        if (tag.contains("TargetPos")) {
+            targetPos = BlockPos.of(tag.getLong("TargetPos"));
+            pourDistance = tag.getInt("PourDistance");
+            pouring = remainingBatch > 0 && !tank.isEmpty();
+        } else {
+            targetPos = null;
+            pourDistance = 0;
+            pouring = false;
+        }
+        renderFluid = tank.isEmpty() ? FluidStack.EMPTY : tank.getFluid().copy();
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

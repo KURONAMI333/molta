@@ -224,6 +224,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.PRESSURE_REGULATOR.get(), "Pressure Regulator");
         add(ModBlocks.STEAM_CONDENSER.get(), "Steam Condenser");
         add(ModBlocks.CAST_IRON_TANK.get(), "Cast Iron Tank");
+        add(ModBlocks.MOLTEN_TROUGH.get(), "Molten Trough");
+        add(ModBlocks.MOLTEN_SPOUT.get(), "Molten Spout");
         add(ModBlocks.STEAM_BOILER.get(), "Steam Boiler");
         add(ModBlocks.STEAM_CRUSHER.get(), "Steam Crusher");
         add(ModBlocks.STEAM_FURNACE.get(), "Steam Furnace");

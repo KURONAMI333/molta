@@ -1,0 +1,32 @@
+{
+  "values": [
+    "minecraft:lava",
+    "minecraft:flowing_lava",
+    "molta:molten_iron",
+    "molta:molten_iron_flowing",
+    "molta:molten_copper",
+    "molta:molten_copper_flowing",
+    "molta:molten_gold",
+    "molta:molten_gold_flowing",
+    "molta:molten_tin",
+    "molta:molten_tin_flowing",
+    "molta:molten_lead",
+    "molta:molten_lead_flowing",
+    "molta:molten_cast_iron",
+    "molta:molten_cast_iron_flowing",
+    "molta:molten_bronze",
+    "molta:molten_bronze_flowing",
+    "molta:molten_cinder_gold",
+    "molta:molten_cinder_gold_flowing",
+    "molta:molten_zinc",
+    "molta:molten_zinc_flowing",
+    "molta:molten_silver",
+    "molta:molten_silver_flowing",
+    "molta:molten_nickel",
+    "molta:molten_nickel_flowing",
+    "molta:molten_aluminum",
+    "molta:molten_aluminum_flowing",
+    "molta:molten_osmium",
+    "molta:molten_osmium_flowing"
+  ]
+}

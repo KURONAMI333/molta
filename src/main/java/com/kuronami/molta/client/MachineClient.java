@@ -21,6 +21,8 @@ import com.kuronami.molta.machine.client.render.SteamRollerRenderer;
 import com.kuronami.molta.machine.client.render.AnchorCoreRenderer;
 import com.kuronami.molta.machine.client.render.SubterraneanRelayRenderer;
 import com.kuronami.molta.machine.client.render.GreatForgePressRenderer;
+import com.kuronami.molta.machine.client.render.MoltenSpoutRenderer;
+import com.kuronami.molta.machine.client.render.MoltenTroughRenderer;
 import com.kuronami.molta.machine.client.render.SteamAssemblerRenderer;
 import com.kuronami.molta.machine.client.render.OreWasherRenderer;
 import com.kuronami.molta.machine.client.render.SteamSawRenderer;
@@ -108,6 +110,8 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_RELAY.get(), SubterraneanRelayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GREAT_FORGE_PRESS.get(), GreatForgePressRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MAGMA_CORE_CONTROLLER.get(), MagmaCoreRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_TROUGH.get(), MoltenTroughRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_SPOUT.get(), MoltenSpoutRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),

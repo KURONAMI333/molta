@@ -34,5 +34,12 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
             this.tag(cTag("molten_" + metal)).add(ModFluids.sourceFor(metal).get(),
                     ModFluids.flowingFor(metal).get());
         }
+        var troughFluids = this.tag(TagKey.create(Registries.FLUID,
+                ResourceLocation.fromNamespaceAndPath("molta", "trough_fluids")));
+        troughFluids.add(net.minecraft.world.level.material.Fluids.LAVA,
+                net.minecraft.world.level.material.Fluids.FLOWING_LAVA);
+        for (String metal : ModBlocks.METALS) {
+            troughFluids.add(ModFluids.sourceFor(metal).get(), ModFluids.flowingFor(metal).get());
+        }
     }
 }

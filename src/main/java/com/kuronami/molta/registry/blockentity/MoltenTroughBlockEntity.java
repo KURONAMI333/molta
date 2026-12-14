@@ -1,0 +1,458 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.logic.MoltenTroughLogic;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
+import com.kuronami.molta.registry.block.MoltenSpoutBlock;
+import com.kuronami.molta.registry.block.MoltenTroughBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+
+import javax.annotation.Nullable;
+
+/**
+ * Open trough segment: holds one hot fluid, equalizes with neighbouring
+ * troughs, drains into a backing spout first, and pulls from upstream
+ * machines and tanks. A gated side never transfers in either direction.
+ */
+public class MoltenTroughBlockEntity extends BlockEntity {
+
+    public static final TagKey<Fluid> TROUGH_FLUIDS = TagKey.create(Registries.FLUID,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("molta", "trough_fluids"));
+
+    private final FluidTank tank = new FluidTank(MoltenTroughLogic.TROUGH_CAPACITY_MB,
+            stack -> isHotFluid(stack)) {
+        @Override
+        protected void onContentsChanged() {
+            super.onContentsChanged();
+            onTankChanged();
+        }
+    };
+
+    private FluidStack renderFluid = FluidStack.EMPTY;
+    private int flowHold = -1;
+    private int ticksSinceHot = Integer.MAX_VALUE / 2;
+    private long tickCounter;
+
+    public MoltenTroughBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.MOLTEN_TROUGH.get(), pos, state);
+    }
+
+    public static boolean isHotFluid(FluidStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        return stack.is(TROUGH_FLUIDS)
+                || stack.getFluidType().getTemperature(stack) >= MoltenTroughLogic.MIN_HOT_TEMPERATURE;
+    }
+
+    public FluidTank getTank() {
+        return tank;
+    }
+
+    public int getAmount() {
+        return tank.getFluidAmount();
+    }
+
+    public FluidStack getRenderFluid() {
+        return renderFluid;
+    }
+
+    public boolean isFlowHoldActive() {
+        return flowHold > 0;
+    }
+
+    public boolean isGateClosed(Direction side) {
+        if (side == null || !side.getAxis().isHorizontal()) {
+            return false;
+        }
+        return getBlockState().getValue(MoltenTroughBlock.propertyFor(side))
+                == MoltenTroughBlock.TroughSide.GATE;
+    }
+
+    public MoltenTroughLogic.TankState snapshot() {
+        FluidStack fluid = tank.getFluidInTank(0);
+        String id = "";
+        if (!fluid.isEmpty()) {
+            var key = BuiltInRegistries.FLUID.getKey(fluid.getFluid());
+            id = key != null ? key.toString() : "";
+        }
+        return new MoltenTroughLogic.TankState(id, fluid.getAmount(),
+                MoltenTroughLogic.TROUGH_CAPACITY_MB, true);
+    }
+
+    public void markFlow() {
+        flowHold = MoltenTroughLogic.FLOW_HOLD_TICKS;
+    }
+
+    /** Toggles one side between GATE and OPEN. Returns true on the server when changed. */
+    public boolean toggleGate(Direction side) {
+        Level lvl = level;
+        if (lvl == null || lvl.isClientSide || side == null || !side.getAxis().isHorizontal()) {
+            return false;
+        }
+        BlockState state = getBlockState();
+        var property = MoltenTroughBlock.propertyFor(side);
+        var current = state.getValue(property);
+        var next = current == MoltenTroughBlock.TroughSide.GATE
+                ? MoltenTroughBlock.TroughSide.OPEN : MoltenTroughBlock.TroughSide.GATE;
+        lvl.setBlock(worldPosition, state.setValue(property, next),
+                net.minecraft.world.level.block.Block.UPDATE_ALL);
+        return true;
+    }
+
+    public void serverTick() {
+        Level lvl = level;
+        if (lvl == null || lvl.isClientSide) {
+            return;
+        }
+        tickCounter++;
+        boolean flowed = false;
+
+        if (lvl.getGameTime() % 2L == 0L) {
+            flowed |= pullUpstream();
+            flowed |= pushToSpouts();
+            flowed |= pushToTroughs();
+        }
+
+        flowHold = MoltenTroughLogic.tickFlowHold(flowHold, flowed);
+        updateVisualState();
+
+        if (tickCounter % 20L == 0L) {
+            updateConnections();
+            damageEntitiesOnFluid();
+        }
+    }
+
+    private boolean pullUpstream() {
+        Level lvl = level;
+        boolean flowed = false;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (isGateClosed(dir)) {
+                continue;
+            }
+            BlockPos neighborPos = worldPosition.relative(dir);
+            if (!lvl.isLoaded(neighborPos)) {
+                continue;
+            }
+            BlockState neighborState = lvl.getBlockState(neighborPos);
+            if (neighborState.getBlock() instanceof MoltenSpoutBlock) {
+                continue; // The spout pulls from this trough itself.
+            }
+            BlockEntity neighborBe = lvl.getBlockEntity(neighborPos);
+            if (neighborBe instanceof MoltenTroughBlockEntity other) {
+                if (other.isGateClosed(dir.getOpposite())) {
+                    continue;
+                }
+                var result = MoltenTroughLogic.stepEqualize(other.snapshot(), snapshot());
+                if (result.moved() > 0) {
+                    FluidStack drained = other.tank.drain(result.moved(), IFluidHandler.FluidAction.EXECUTE);
+                    int filled = tank.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+                    if (filled > 0) {
+                        other.markFlow();
+                        flowed = true;
+                    }
+                }
+                continue;
+            }
+            IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK,
+                    neighborPos, dir.getOpposite());
+            if (handler == null) {
+                continue;
+            }
+            FluidStack sim = handler.drain(MoltenTroughLogic.TRANSFER_PER_STEP_MB,
+                    IFluidHandler.FluidAction.SIMULATE);
+            if (sim.isEmpty() || !isHotFluid(sim)) {
+                continue;
+            }
+            int accepted = tank.fill(sim, IFluidHandler.FluidAction.SIMULATE);
+            if (accepted <= 0) {
+                continue;
+            }
+            FluidStack drained = handler.drain(sim.copyWithAmount(accepted),
+                    IFluidHandler.FluidAction.EXECUTE);
+            if (!drained.isEmpty() && tank.fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
+                flowed = true;
+            }
+        }
+        return flowed;
+    }
+
+    private boolean pushToSpouts() {
+        Level lvl = level;
+        boolean flowed = false;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (isGateClosed(dir) || tank.getFluidAmount() <= 0) {
+                continue;
+            }
+            BlockPos neighborPos = worldPosition.relative(dir);
+            if (!lvl.isLoaded(neighborPos)) {
+                continue;
+            }
+            BlockState neighborState = lvl.getBlockState(neighborPos);
+            if (!(neighborState.getBlock() instanceof MoltenSpoutBlock)) {
+                continue;
+            }
+            if (neighborState.getValue(MoltenSpoutBlock.FACING) != dir) {
+                continue; // Spout back must face this trough.
+            }
+            if (!(lvl.getBlockEntity(neighborPos) instanceof MoltenSpoutBlockEntity spout)) {
+                continue;
+            }
+            var result = MoltenTroughLogic.stepToSpout(snapshot(), spout.snapshot());
+            if (result.moved() > 0) {
+                FluidStack drained = tank.drain(result.moved(), IFluidHandler.FluidAction.EXECUTE);
+                if (!drained.isEmpty() && spout.getTank().fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
+                    spout.onExternalInflow();
+                    flowed = true;
+                }
+            }
+        }
+        return flowed;
+    }
+
+    private boolean pushToTroughs() {
+        Level lvl = level;
+        boolean flowed = false;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (isGateClosed(dir) || tank.getFluidAmount() <= 0) {
+                continue;
+            }
+            BlockPos neighborPos = worldPosition.relative(dir);
+            if (!lvl.isLoaded(neighborPos)) {
+                continue;
+            }
+            BlockState neighborState = lvl.getBlockState(neighborPos);
+            if (!(neighborState.getBlock() instanceof MoltenTroughBlock)) {
+                continue;
+            }
+            if (!(lvl.getBlockEntity(neighborPos) instanceof MoltenTroughBlockEntity other)) {
+                continue;
+            }
+            if (other.isGateClosed(dir.getOpposite())) {
+                continue;
+            }
+            var result = MoltenTroughLogic.stepEqualize(snapshot(), other.snapshot());
+            if (result.moved() > 0) {
+                FluidStack drained = tank.drain(result.moved(), IFluidHandler.FluidAction.EXECUTE);
+                if (!drained.isEmpty() && other.tank.fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
+                    other.markFlow();
+                    flowed = true;
+                }
+            }
+        }
+        return flowed;
+    }
+
+    private void updateVisualState() {
+        Level lvl = level;
+        if (lvl == null) {
+            return;
+        }
+        FluidStack fluid = tank.getFluidInTank(0);
+        if (!fluid.isEmpty()) {
+            renderFluid = fluid.copy();
+        }
+        boolean hotNow = !fluid.isEmpty();
+        ticksSinceHot = MoltenTroughLogic.nextTicksSinceHot(hotNow, ticksSinceHot);
+        BlockState state = getBlockState();
+        boolean newLit = MoltenTroughLogic.updateLit(state.getValue(MoltenTroughBlock.LIT), hotNow, ticksSinceHot);
+        MoltenTroughBlock.FluidVisual visual;
+        if (fluid.isEmpty()) {
+            visual = MoltenTroughBlock.FluidVisual.EMPTY;
+        } else if (fluid.is(Fluids.LAVA) || fluid.is(Fluids.FLOWING_LAVA)) {
+            visual = MoltenTroughBlock.FluidVisual.LAVA;
+        } else {
+            visual = MoltenTroughBlock.FluidVisual.MOLTEN;
+        }
+        if (newLit != state.getValue(MoltenTroughBlock.LIT)
+                || visual != state.getValue(MoltenTroughBlock.FLUID_VISUAL)) {
+            lvl.setBlock(worldPosition, state.setValue(MoltenTroughBlock.LIT, newLit)
+                    .setValue(MoltenTroughBlock.FLUID_VISUAL, visual),
+                    net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+    }
+
+    /** Opens sides toward connected troughs, backing spouts and fluid handlers; gates stay shut. */
+    public void updateConnections() {
+        Level lvl = level;
+        if (lvl == null || lvl.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        BlockState updated = state;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            var property = MoltenTroughBlock.propertyFor(dir);
+            if (state.getValue(property) == MoltenTroughBlock.TroughSide.GATE) {
+                continue;
+            }
+            BlockPos neighborPos = worldPosition.relative(dir);
+            MoltenTroughBlock.TroughSide desired = MoltenTroughBlock.TroughSide.WALL;
+            if (lvl.isLoaded(neighborPos)) {
+                BlockState neighborState = lvl.getBlockState(neighborPos);
+                if (neighborState.getBlock() instanceof MoltenTroughBlock) {
+                    BlockEntity neighborBe = lvl.getBlockEntity(neighborPos);
+                    boolean otherGate = neighborBe instanceof MoltenTroughBlockEntity other
+                            && other.isGateClosed(dir.getOpposite());
+                    if (!otherGate) {
+                        desired = MoltenTroughBlock.TroughSide.OPEN;
+                    }
+                } else if (neighborState.getBlock() instanceof MoltenSpoutBlock) {
+                    if (neighborState.getValue(MoltenSpoutBlock.FACING) == dir) {
+                        desired = MoltenTroughBlock.TroughSide.OPEN;
+                    }
+                } else if (lvl.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos,
+                        dir.getOpposite()) != null) {
+                    desired = MoltenTroughBlock.TroughSide.OPEN;
+                }
+            }
+            updated = updated.setValue(property, desired);
+        }
+        if (!updated.equals(state)) {
+            lvl.setBlock(worldPosition, updated, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+    }
+
+    private void damageEntitiesOnFluid() {
+        Level lvl = level;
+        if (!(lvl instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (tank.getFluidAmount() <= 0 && flowHold <= 0) {
+            return;
+        }
+        AABB box = new AABB(worldPosition.getX(), worldPosition.getY(),
+                worldPosition.getZ(), worldPosition.getX() + 1.0, worldPosition.getY() + 1.25,
+                worldPosition.getZ() + 1.0);
+        for (LivingEntity entity : lvl.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (entity.isSpectator() || !entity.isAlive()) {
+                continue;
+            }
+            if (entity.getItemBySlot(EquipmentSlot.FEET).is(ModItems.DWARVEN_BOOTS.get())) {
+                continue;
+            }
+            entity.hurt(lvl.damageSources().hotFloor(), 1.0F);
+        }
+        serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
+                worldPosition.getX() + 0.5, worldPosition.getY() + 0.35, worldPosition.getZ() + 0.5,
+                2, 0.28, 0.08, 0.28, 0.02);
+    }
+
+    private void onTankChanged() {
+        Level lvl = level;
+        if (lvl == null) {
+            return;
+        }
+        markFlow();
+        setChanged();
+        if (!lvl.isClientSide) {
+            FluidStack fluid = tank.getFluidInTank(0);
+            if (!fluid.isEmpty()) {
+                renderFluid = fluid.copy();
+            }
+            lvl.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** External view: gated horizontal faces are closed, every other face delegates to the tank. */
+    public IFluidHandler externalHandler(@Nullable Direction side) {
+        if (side != null && side.getAxis().isHorizontal() && isGateClosed(side)) {
+            return null;
+        }
+        return new IFluidHandler() {
+            @Override
+            public int getTanks() {
+                return 1;
+            }
+
+            @Override
+            public FluidStack getFluidInTank(int t) {
+                return t == 0 ? tank.getFluidInTank(0) : FluidStack.EMPTY;
+            }
+
+            @Override
+            public int getTankCapacity(int t) {
+                return t == 0 ? MoltenTroughLogic.TROUGH_CAPACITY_MB : 0;
+            }
+
+            @Override
+            public boolean isFluidValid(int t, FluidStack stack) {
+                return t == 0 && isHotFluid(stack) && tank.isFluidValid(t, stack);
+            }
+
+            @Override
+            public int fill(FluidStack resource, FluidAction action) {
+                if (!isFluidValid(0, resource)) {
+                    return 0;
+                }
+                return tank.fill(resource, action);
+            }
+
+            @Override
+            public FluidStack drain(FluidStack resource, FluidAction action) {
+                return tank.drain(resource, action);
+            }
+
+            @Override
+            public FluidStack drain(int maxDrain, FluidAction action) {
+                return tank.drain(maxDrain, action);
+            }
+        };
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        if (!tank.isEmpty()) {
+            tag.put("Fluid", tank.getFluid().save(provider));
+        }
+        tag.putInt("FlowHold", flowHold);
+        tag.putInt("TicksSinceHot", Math.min(ticksSinceHot, 100000));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        tank.setFluid(FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY));
+        flowHold = tag.getInt("FlowHold");
+        ticksSinceHot = tag.contains("TicksSinceHot") ? tag.getInt("TicksSinceHot") : Integer.MAX_VALUE / 2;
+        if (!tank.isEmpty()) {
+            renderFluid = tank.getFluid().copy();
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

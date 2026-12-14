@@ -109,10 +109,41 @@ public class CastingStamperBlock extends Block implements EntityBlock, IWrenchab
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         if (level.getBlockEntity(pos) instanceof CastingStamperBlockEntity machine) {
+            if (!player.isShiftKeyDown()) {
+                ItemStack output = machine.getInventory().getStackInSlot(1);
+                if (!output.isEmpty()) {
+                    if (level.isClientSide()) {
+                        return InteractionResult.SUCCESS;
+                    }
+                    ItemStack taken = output.copy();
+                    machine.getInventory().setStackInSlot(1, ItemStack.EMPTY);
+                    machine.setChanged();
+                    level.sendBlockUpdated(pos, state, state, 3);
+                    giveToPlayer(player, taken);
+                    return InteractionResult.SUCCESS;
+                }
+            }
             machine.openMenu(player);
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    private static void giveToPlayer(Player player, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+            player.drop(stack, false);
+        }
+    }
+
+    private static boolean isCast(ItemStack stack) {
+        return stack.is(com.kuronami.molta.registry.ModItems.INGOT_CAST.get())
+                || stack.is(com.kuronami.molta.registry.ModItems.PLATE_CAST.get())
+                || stack.is(com.kuronami.molta.registry.ModItems.GEAR_CAST.get())
+                || stack.is(com.kuronami.molta.registry.ModItems.ROD_CAST.get())
+                || stack.is(com.kuronami.molta.registry.ModItems.NUGGET_CAST.get());
     }
 
     @Override
@@ -162,6 +193,21 @@ public class CastingStamperBlock extends Block implements EntityBlock, IWrenchab
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (MachineFluidInteraction.tryInteract(stack, level, pos, player, hand, hitResult.getDirection())) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (!player.isShiftKeyDown() && isCast(stack)
+                && level.getBlockEntity(pos) instanceof CastingStamperBlockEntity machine) {
+            if (level.isClientSide()) {
+                return ItemInteractionResult.sidedSuccess(true);
+            }
+            ItemStack previousCast = machine.getInventory().getStackInSlot(0).copy();
+            machine.getInventory().setStackInSlot(0, stack.copyWithCount(1));
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
+            }
+            machine.setChanged();
+            level.sendBlockUpdated(pos, state, state, 3);
+            giveToPlayer(player, previousCast);
+            return ItemInteractionResult.CONSUME;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

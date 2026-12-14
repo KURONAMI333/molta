@@ -84,6 +84,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             pickaxe.add(ModBlocks.moltenBlock(metal).get());
         }
 
+        pickaxe.add(ModBlocks.MOLTEN_TROUGH.get(), ModBlocks.MOLTEN_SPOUT.get());
+
+        this.tag(ModBlocks.PIPE_CONNECTABLE).add(ModBlocks.MOLTEN_TROUGH.get(), ModBlocks.MOLTEN_SPOUT.get());
         this.tag(ModBlocks.PIPE_CONNECTABLE).add(ModBlocks.WATER_INTAKE.get(),
                 ModBlocks.CAST_IRON_FLUID_PIPE.get(), ModBlocks.CAST_IRON_ITEM_PIPE.get(),
                 ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get(), ModBlocks.PRESSURE_REGULATOR.get(),

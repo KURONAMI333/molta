@@ -188,6 +188,29 @@ public class CrucibleMelterBlock extends Block implements EntityBlock, IWrenchab
         if (MachineFluidInteraction.tryInteract(stack, level, pos, player, hand, hitResult.getDirection())) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
+        if (!player.isShiftKeyDown() && !stack.isEmpty()
+                && !stack.is(com.kuronami.molta.registry.ModItems.SMITHING_HAMMER.get())
+                && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack.copyWithCount(1)).isEmpty()
+                && level.getBlockEntity(pos) instanceof CrucibleMelterBlockEntity machine
+                && level.getRecipeManager()
+                        .getRecipeFor(com.kuronami.molta.registry.ModRecipeTypes.MELTING.get(),
+                                new com.kuronami.molta.recipe.MeltingRecipeInput(stack), level)
+                        .isPresent()) {
+            if (level.isClientSide()) {
+                return ItemInteractionResult.sidedSuccess(true);
+            }
+            ItemStack remainder = machine.getInventory().insertItem(0, stack, false);
+            int inserted = stack.getCount() - remainder.getCount();
+            if (inserted <= 0) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(inserted);
+            }
+            machine.setChanged();
+            level.sendBlockUpdated(pos, state, state, 3);
+            return ItemInteractionResult.CONSUME;
+        }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 }

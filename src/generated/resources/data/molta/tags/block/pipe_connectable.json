@@ -1,5 +1,7 @@
 {
   "values": [
+    "molta:molten_trough",
+    "molta:molten_spout",
     "molta:water_intake",
     "molta:cast_iron_fluid_pipe",
     "molta:cast_iron_item_pipe",

@@ -28,6 +28,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.PRESSURE_GAUGE.get());
                         output.accept(ModItems.PRESSURE_REGULATOR.get());
                         output.accept(ModItems.CAST_IRON_TANK.get());
+                        output.accept(ModItems.MOLTEN_TROUGH.get());
+                        output.accept(ModItems.MOLTEN_SPOUT.get());
                         output.accept(ModItems.STEAM_CONDENSER.get());
                         output.accept(ModItems.STEAM_CRUSHER.get());
                         output.accept(ModItems.STEAM_FURNACE.get());

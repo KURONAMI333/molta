@@ -8,6 +8,8 @@ import com.kuronami.molta.registry.blockentity.BronzeItemPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperBellowsBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
@@ -112,6 +114,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastingStamperBlockEntity>> CASTING_STAMPER =
             BLOCK_ENTITY_TYPES.register("casting_stamper", () -> BlockEntityType.Builder
                     .of(CastingStamperBlockEntity::new, ModBlocks.CASTING_STAMPER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MoltenTroughBlockEntity>> MOLTEN_TROUGH =
+            BLOCK_ENTITY_TYPES.register("molten_trough", () -> BlockEntityType.Builder
+                    .of(MoltenTroughBlockEntity::new, ModBlocks.MOLTEN_TROUGH.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MoltenSpoutBlockEntity>> MOLTEN_SPOUT =
+            BLOCK_ENTITY_TYPES.register("molten_spout", () -> BlockEntityType.Builder
+                    .of(MoltenSpoutBlockEntity::new, ModBlocks.MOLTEN_SPOUT.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MagmaBoilerBlockEntity>> MAGMA_BOILER =
             BLOCK_ENTITY_TYPES.register("magma_boiler", () -> BlockEntityType.Builder

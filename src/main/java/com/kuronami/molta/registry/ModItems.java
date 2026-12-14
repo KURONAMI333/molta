@@ -79,6 +79,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PRESSURE_REGULATOR = ITEMS.registerSimpleBlockItem(ModBlocks.PRESSURE_REGULATOR);
     public static final DeferredItem<BlockItem> STEAM_CONDENSER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_CONDENSER);
     public static final DeferredItem<BlockItem> CAST_IRON_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_TANK);
+    public static final DeferredItem<BlockItem> MOLTEN_TROUGH = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTEN_TROUGH);
+    public static final DeferredItem<BlockItem> MOLTEN_SPOUT = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTEN_SPOUT);
     public static final DeferredItem<GeoMachineBlockItem> STEAM_BOILER = ITEMS.registerItem("steam_boiler",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_BOILER.get(), "steam_boiler", props),
             new Item.Properties());

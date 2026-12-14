@@ -267,6 +267,20 @@ public final class ModBlocks {
             "cast_iron_tank", CastIronTankBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
+    public static final DeferredBlock<com.kuronami.molta.registry.block.MoltenTroughBlock> MOLTEN_TROUGH =
+            BLOCKS.registerBlock("molten_trough",
+                    com.kuronami.molta.registry.block.MoltenTroughBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .lightLevel(state -> state.getValue(
+                                    com.kuronami.molta.registry.block.MoltenTroughBlock.LIT) ? 12 : 0));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.MoltenSpoutBlock> MOLTEN_SPOUT =
+            BLOCKS.registerBlock("molten_spout",
+                    com.kuronami.molta.registry.block.MoltenSpoutBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .lightLevel(state -> state.getValue(
+                                    com.kuronami.molta.registry.block.MoltenSpoutBlock.POURING) ? 12 : 0));
+
     public static final DeferredBlock<SteamBoilerBlock> STEAM_BOILER = BLOCKS.registerBlock(
             "steam_boiler", SteamBoilerBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0));
