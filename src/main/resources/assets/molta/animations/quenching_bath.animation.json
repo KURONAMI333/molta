@@ -240,6 +240,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.58": {
+          "effect": "molta:relief_hiss"
+        }
       }
     },
     "animation.quenching_bath.overclock": {
@@ -384,6 +389,11 @@
               24
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.29": {
+          "effect": "molta:steam_puff"
         }
       }
     }

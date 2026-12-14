@@ -204,6 +204,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.32": {
+          "effect": "molta:steam_puff"
+        }
       }
     },
     "animation.steam_dynamo.overclock": {
@@ -308,6 +313,11 @@
               28
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.16": {
+          "effect": "molta:steam_puff"
         }
       }
     }

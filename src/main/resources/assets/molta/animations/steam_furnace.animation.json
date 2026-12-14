@@ -234,6 +234,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.36": {
+          "effect": "molta:bellows_puff"
+        }
       }
     },
     "animation.steam_furnace.overclock": {
@@ -377,6 +382,11 @@
               15
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.21": {
+          "effect": "molta:bellows_puff"
         }
       }
     }

@@ -323,6 +323,14 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.38": {
+          "effect": "molta:roller_press_thud"
+        },
+        "0.72": {
+          "effect": "molta:steam_puff"
+        }
       }
     },
     "animation.subterranean_bore.overclock": {
@@ -515,6 +523,11 @@
               22
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.19": {
+          "effect": "molta:roller_press_thud"
         }
       }
     }

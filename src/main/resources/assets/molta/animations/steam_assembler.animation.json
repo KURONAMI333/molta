@@ -350,6 +350,14 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.50": {
+          "effect": "molta:stamper_clang"
+        },
+        "0.91": {
+          "effect": "molta:relief_hiss"
+        }
       }
     },
     "animation.steam_assembler.overclock": {
@@ -566,6 +574,11 @@
               24
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.25": {
+          "effect": "molta:hammer_strike"
         }
       }
     }

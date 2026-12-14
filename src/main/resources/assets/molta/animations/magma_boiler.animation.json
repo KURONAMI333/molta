@@ -358,6 +358,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.43": {
+          "effect": "molta:steam_puff"
+        }
       }
     },
     "animation.magma_boiler.overclock": {
@@ -563,6 +568,11 @@
               26
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.22": {
+          "effect": "molta:steam_puff"
         }
       }
     }

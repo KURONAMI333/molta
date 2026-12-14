@@ -22,6 +22,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import software.bernie.geckolib.util.RenderUtil;
 
@@ -258,6 +259,7 @@ public class HeavyBlastDoorBlockEntity extends BlockEntity implements GeoBlockEn
     public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<HeavyBlastDoorBlockEntity> controller =
                 new AnimationController<>(this, "door", 0, this::handleAnimation);
+        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
         controllers.add(controller);
     }
 

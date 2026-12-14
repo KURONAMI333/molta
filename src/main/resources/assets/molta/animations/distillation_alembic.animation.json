@@ -238,6 +238,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.55": {
+          "effect": "molta:steam_puff"
+        }
       }
     },
     "animation.distillation_alembic.overclock": {
@@ -376,6 +381,11 @@
               22
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.28": {
+          "effect": "molta:steam_puff"
         }
       }
     }

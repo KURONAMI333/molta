@@ -27,6 +27,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -258,6 +259,7 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<SteamWhistleBlockEntity> controller =
                 new AnimationController<>(this, "controller", 0, this::handleAnimation);
+        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
         controllers.add(controller);
     }
 

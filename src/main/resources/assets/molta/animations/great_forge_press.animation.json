@@ -355,6 +355,19 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.52": {
+          "effect": "molta:stamper_clang"
+        },
+        "0.86": {
+          "effect": "molta:relief_hiss"
+        }
+      },
+      "particle_effects": {
+        "0.52": {
+          "effect": "forge_impact_burst"
+        }
       }
     },
     "animation.great_forge_press.overclock": {
@@ -571,6 +584,19 @@
               12
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.32": {
+          "effect": "molta:stamper_clang"
+        },
+        "0.52": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "particle_effects": {
+        "0.32": {
+          "effect": "forge_impact_burst"
         }
       }
     }

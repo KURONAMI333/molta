@@ -653,6 +653,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.41": {
+          "effect": "molta:steam_puff"
+        }
       }
     }
   }

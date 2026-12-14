@@ -138,6 +138,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.41": {
+          "effect": "molta:steam_puff"
+        }
       }
     },
     "animation.waste_heat_boiler.overclock": {
@@ -190,6 +195,11 @@
               22
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.20": {
+          "effect": "molta:steam_puff"
         }
       }
     }

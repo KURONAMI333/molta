@@ -215,6 +215,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.45": {
+          "effect": "molta:molten_pour"
+        }
       }
     },
     "animation.alloy_mixer.overclock": {
@@ -344,6 +349,11 @@
               15
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.26": {
+          "effect": "molta:molten_pour"
         }
       }
     }

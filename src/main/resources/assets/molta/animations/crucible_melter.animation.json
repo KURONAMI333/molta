@@ -317,6 +317,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.63": {
+          "effect": "molta:molten_pour"
+        }
       }
     },
     "animation.crucible_melter.overclock": {
@@ -509,6 +514,11 @@
               15
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.38": {
+          "effect": "molta:steam_puff"
         }
       }
     }

@@ -134,6 +134,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.34": {
+          "effect": "molta:bellows_puff"
+        }
       }
     },
     "animation.auxiliary_burner.overclock": {
@@ -196,6 +201,11 @@
               0
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.17": {
+          "effect": "molta:bellows_puff"
         }
       }
     }

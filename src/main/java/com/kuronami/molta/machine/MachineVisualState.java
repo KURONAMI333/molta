@@ -1,6 +1,7 @@
 package com.kuronami.molta.machine;
 
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Pure selection of the visual phase of a machine.
@@ -14,9 +15,25 @@ import java.util.Locale;
  * </ul>
  *
  * <p>The animation names are {@code animation.<machineId>.<phase>} with the phase in lower case:
- * {@code deploy}, {@code idle}, {@code work}, {@code overclock}.
+ * {@code deploy}, {@code idle}, {@code work}, {@code overclock}. The machines in
+ * {@link #WORKING_CLIP_MACHINES} name their work clip {@code working} in their animation
+ * files instead of {@code work}, so the WORK phase resolves to that name for them.
  */
 public final class MachineVisualState {
+
+    /**
+     * Machines whose animation file calls the work clip {@code working} rather than
+     * {@code work}. Their WORK phase must resolve to {@code animation.<id>.working}.
+     */
+    public static final Set<String> WORKING_CLIP_MACHINES = Set.of(
+            "distillation_alembic",
+            "magma_boiler",
+            "metal_crystal_grower",
+            "quenching_bath",
+            "steam_assembler",
+            "steam_dynamo",
+            "steam_pump",
+            "subterranean_bore");
 
     private MachineVisualState() {
     }
@@ -71,8 +88,14 @@ public final class MachineVisualState {
      * Returns the GeckoLib animation name for a machine and phase.
      * Format: {@code animation.<machineId>.<phaseName>}
      * where phaseName is {@code deploy}, {@code idle}, {@code work}, or {@code overclock}.
+     * For the machines in {@link #WORKING_CLIP_MACHINES} the WORK phase is named
+     * {@code working} instead of {@code work}, matching their animation files.
      */
     public static String animationName(String machineId, Phase phase) {
-        return "animation." + machineId + "." + phase.name().toLowerCase(Locale.ROOT);
+        String phaseName = phase.name().toLowerCase(Locale.ROOT);
+        if (phase == Phase.WORK && WORKING_CLIP_MACHINES.contains(machineId)) {
+            phaseName = "working";
+        }
+        return "animation." + machineId + "." + phaseName;
     }
 }

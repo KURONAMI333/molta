@@ -216,6 +216,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.20": {
+          "effect": "molta:steam_puff"
+        }
       }
     },
     "animation.steam_saw.overclock": {
@@ -339,6 +344,11 @@
               18
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.12": {
+          "effect": "molta:steam_puff"
         }
       }
     }

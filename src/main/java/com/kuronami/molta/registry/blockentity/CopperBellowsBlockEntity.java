@@ -20,6 +20,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -94,6 +95,7 @@ public class CopperBellowsBlockEntity extends BlockEntity implements GeoBlockEnt
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<CopperBellowsBlockEntity> controller =
                 new AnimationController<>(this, "bellows", 3, this::handleAnimation);
+        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
         controllers.add(controller);
     }
 

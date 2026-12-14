@@ -358,6 +358,19 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.36": {
+          "effect": "molta:roller_press_thud"
+        },
+        "0.62": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "particle_effects": {
+        "0.36": {
+          "effect": "forge_impact_burst"
+        }
       }
     },
     "animation.steam_crusher.overclock": {
@@ -529,6 +542,19 @@
               12
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.22": {
+          "effect": "molta:roller_press_thud"
+        },
+        "0.38": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "particle_effects": {
+        "0.22": {
+          "effect": "forge_impact_burst"
         }
       }
     }

@@ -38,6 +38,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -389,6 +390,7 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<CopperPipeNozzleBlockEntity> controller =
                 new AnimationController<>(this, "nozzle", 2, this::handleAnimation);
+        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
         controllers.add(controller);
     }
 

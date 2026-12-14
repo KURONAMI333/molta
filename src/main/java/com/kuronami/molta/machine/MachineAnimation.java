@@ -1,8 +1,12 @@
 package com.kuronami.molta.machine;
 
+import com.kuronami.molta.registry.ModParticles;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -12,6 +16,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.keyframe.event.ParticleKeyframeEvent;
 import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import software.bernie.geckolib.util.RenderUtil;
@@ -53,6 +58,15 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
 
     /** Blend between idle, work and overclock so a speed change does not jump. */
     private static final int PHASE_BLEND_TICKS = 3;
+
+    /** Particle keyframe effect that marks the strike frame of the press machines. */
+    public static final String FORGE_IMPACT_BURST = "forge_impact_burst";
+
+    /** Forge-spark particles spawned on a strike. */
+    private static final int IMPACT_SPARK_COUNT = 8;
+
+    /** Steam-jet particles spawned on a strike. */
+    private static final int IMPACT_STEAM_COUNT = 3;
 
     private final T owner;
     private final AnimatableInstanceCache cache;
@@ -186,6 +200,49 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
     }
 
     /**
+     * Handles a particle keyframe. The {@code forge_impact_burst} keyframe placed on the
+     * strike frame of the press machines spawns forge sparks and a steam jet at the
+     * workpiece face, on the client where the animation is playing.
+     */
+    private void handleParticleKeyframe(ParticleKeyframeEvent<T> event) {
+        if (!FORGE_IMPACT_BURST.equals(event.getKeyframeData().getEffect())) {
+            return;
+        }
+        Level level = owner.getLevel();
+        if (level == null || !level.isClientSide) {
+            return;
+        }
+        BlockPos pos = owner.getBlockPos();
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 0.85;
+        double z = pos.getZ() + 0.5;
+        RandomSource random = level.getRandom();
+        // Sparks fly out to the four sides and slightly upward.
+        for (int i = 0; i < IMPACT_SPARK_COUNT; i++) {
+            double angle = (2.0 * Math.PI * i / IMPACT_SPARK_COUNT)
+                    + (random.nextDouble() - 0.5) * 0.5;
+            double speed = 0.10 + random.nextDouble() * 0.08;
+            double vx = Math.cos(angle) * speed;
+            double vz = Math.sin(angle) * speed;
+            double vy = 0.06 + random.nextDouble() * 0.10;
+            level.addParticle(ModParticles.FORGE_SPARK.get(), x, y, z, vx, vy, vz);
+        }
+        // Steam jets shoot out to the sides and upward.
+        double[][] steamVelocities = {
+                {-0.16, 0.10, 0.0},
+                {0.16, 0.10, 0.0},
+                {0.0, 0.22, 0.0}};
+        for (int i = 0; i < IMPACT_STEAM_COUNT; i++) {
+            double[] velocity = steamVelocities[i % steamVelocities.length];
+            double jitter = 0.02;
+            level.addParticle(ModParticles.STEAM_JET.get(), x, y, z,
+                    velocity[0] + (random.nextDouble() - 0.5) * jitter,
+                    velocity[1] + random.nextDouble() * jitter,
+                    velocity[2] + (random.nextDouble() - 0.5) * jitter);
+        }
+    }
+
+    /**
      * Registers the animation controller with GeckoLib. Called from the block entity's
      * {@code registerControllers}.
      */
@@ -194,6 +251,7 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
                 new AnimationController<>(owner, "machine", 0, this::handleAnimation);
         controller.setAnimationSpeedHandler(animatable -> speedForCurrentPhase());
         controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
+        controller.setParticleKeyframeHandler(this::handleParticleKeyframe);
         controllers.add(controller);
     }
 }

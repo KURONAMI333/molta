@@ -262,6 +262,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.60": {
+          "effect": "molta:sonar_ping"
+        }
       }
     },
     "animation.metal_crystal_grower.overclock": {
@@ -424,6 +429,11 @@
               22
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.30": {
+          "effect": "molta:valve_turn"
         }
       }
     }

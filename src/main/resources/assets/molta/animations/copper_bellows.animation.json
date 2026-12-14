@@ -96,6 +96,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.38": {
+          "effect": "molta:bellows_puff"
+        }
       }
     }
   }

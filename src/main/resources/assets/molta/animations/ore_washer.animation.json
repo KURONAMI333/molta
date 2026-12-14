@@ -183,6 +183,11 @@
             ]
           }
         }
+      },
+      "sound_effects": {
+        "0.40": {
+          "effect": "molta:steam_puff"
+        }
       }
     },
     "animation.ore_washer.overclock": {
@@ -292,6 +297,11 @@
               14
             ]
           }
+        }
+      },
+      "sound_effects": {
+        "0.24": {
+          "effect": "molta:steam_puff"
         }
       }
     }
