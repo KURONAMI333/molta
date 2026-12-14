@@ -113,4 +113,18 @@ public class MoltaBuggyGameTests {
             helper.succeed();
         });
     }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void buggyHornBlastsAndRespectsCooldown(GameTestHelper helper) {
+        SteamBuggyEntity buggy = spawnBuggy(helper, new BlockPos(2, 1, 2));
+        buggy.setSteamMb(1000);
+
+        helper.assertTrue(buggy.soundHorn(), "first horn blast did not succeed");
+        helper.assertValueEqual(buggy.getSteamMb(), 960,
+                "buggy steam after one horn blast (expected 1000 - 40 = 960 mB)");
+        helper.assertTrue(!buggy.soundHorn(), "horn blast during cooldown did not fail");
+        helper.assertValueEqual(buggy.getSteamMb(), 960,
+                "buggy steam changed while the horn was on cooldown");
+        helper.succeed();
+    }
 }

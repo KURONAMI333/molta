@@ -1,12 +1,17 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.CoolingJacketBlock;
+import com.kuronami.molta.registry.block.PressureRegulatorBlock;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
@@ -59,6 +64,13 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     protected boolean active;
     private boolean lastActiveSync;
     protected int tickCount;
+    /** Regulator cap rescanned every 10 server ticks (plus the first tick after load). */
+    private double cachedRegulatorCapBar;
+    private boolean regulatorCapScanned;
+    /** Client-side 10-tick cache for the GUI pressure estimate (bellows + regulator cap). */
+    private double clientCachedCapBar;
+    private int clientCachedBellows;
+    private long clientCacheTick = -10_000L;
 
     protected AbstractSteamProcessingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
             int inventorySlots) {
@@ -204,6 +216,140 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         return false;
     }
 
+    /** Steam pressure profile: heavy machines by default, precision machines override. */
+    public SteamPressureLogic.Profile pressureProfile() {
+        return SteamPressureLogic.Profile.HEAVY;
+    }
+
+    /** True while the steam tank holds superheated steam. */
+    public boolean isSuperheatedSteam() {
+        return !steamTank.getFluid().isEmpty()
+                && steamTank.getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
+    }
+
+    /**
+     * Client-side superheated check for the GUI readout: the synced tank fluid
+     * when present, otherwise whether this tank refuses ordinary steam at all
+     * (superheated-only machines).
+     */
+    public boolean isClientSuperheatedSteam() {
+        if (!steamTank.getFluid().isEmpty()) {
+            return steamTank.getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
+        }
+        return !isSteamTankFluid(new FluidStack(ModFluids.STEAM.get(), 1));
+    }
+
+    /**
+     * Client-side pressure estimate from the menu-synced steam amount: recounts
+     * bellows and scans regulators on the client level, which the server-side
+     * {@link #currentPressureBar()} cannot do.
+     */
+    public double estimateClientPressureBar(int syncedSteamMb) {
+        refreshClientPressureCache();
+        return SteamPressureLogic.computeBar(syncedSteamMb, STEAM_CAPACITY_MB,
+                isClientSuperheatedSteam(), clientCachedBellows, clientCachedCapBar);
+    }
+
+    /** Regulator cap for the GUI readout: cached on the client, rescanned at most every 10 ticks. */
+    public double clientRegulatorCapBar() {
+        refreshClientPressureCache();
+        return clientCachedCapBar;
+    }
+
+    /** Refreshes the client bellows/regulator cache when it is at least 10 ticks old. */
+    private void refreshClientPressureCache() {
+        if (level == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (now - clientCacheTick < 10L) {
+            return;
+        }
+        clientCacheTick = now;
+        try {
+            clientCachedBellows = IMoltaMachine.countFacingBellows(
+                    level, worldPosition, machineFacing(), footprint());
+        } catch (RuntimeException ignored) {
+            // Client footprint not ready yet; fall back to the last synced count.
+            clientCachedBellows = bellowsCount;
+        }
+        clientCachedCapBar = scanRegulatorCapBar();
+    }
+
+    /** Current steam pressure in BAR, capped by a feeding pressure regulator. */
+    public double currentPressureBar() {
+        return SteamPressureLogic.computeBar(steamTank.getFluidAmount(), STEAM_CAPACITY_MB,
+                isSuperheatedSteam(), bellowsCount, cachedRegulatorCapBar);
+    }
+
+    public SteamPressureLogic.Band currentPressureBand() {
+        return SteamPressureLogic.classify(currentPressureBar(), pressureProfile(), isSuperheatedSteam());
+    }
+
+    public boolean hasPrecisionBonus() {
+        return SteamPressureLogic.hasPrecisionBonus(currentPressureBand(), pressureProfile());
+    }
+
+    private double pressureSpeedMultiplier() {
+        double bar = currentPressureBar();
+        return SteamPressureLogic.speedMultiplier(bar, pressureProfile(), isSuperheatedSteam());
+    }
+
+    public double resolveRegulatorCapBar() {
+        if (level == null || level.isClientSide()) {
+            return 0.0;
+        }
+        return cachedRegulatorCapBar;
+    }
+
+    /** Regulator scan shared by the server cap and the client GUI estimate. */
+    private double scanRegulatorCapBar() {
+        double cap = 0.0;
+        java.util.Set<BlockPos> cells = new java.util.HashSet<>();
+        cells.add(worldPosition);
+        try {
+            cells.addAll(com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
+                    worldPosition, machineFacing(), footprint()));
+        } catch (RuntimeException ignored) {
+            // Footprint not ready yet; the controller cell scan below still applies.
+        }
+        for (BlockPos cell : cells) {
+            for (Direction dir : Direction.values()) {
+                BlockPos neighborPos = cell.relative(dir);
+                if (!level.isLoaded(neighborPos)) {
+                    continue;
+                }
+                if (level.getBlockEntity(neighborPos) instanceof PressureRegulatorBlockEntity regulator
+                        && level.getBlockState(neighborPos).getBlock() instanceof PressureRegulatorBlock
+                        && level.getBlockState(neighborPos).getValue(PressureRegulatorBlock.FACING) == dir.getOpposite()) {
+                    double target = regulator.getTargetBar();
+                    if (target > 0.0 && (cap == 0.0 || target < cap)) {
+                        cap = target;
+                    }
+                }
+            }
+        }
+        return cap;
+    }
+
+    /** Safety vent: at overpressure, every 30 ticks a small steam release instead of any damage. */
+    private void maybeVentOverpressure(ServerLevel serverLevel) {
+        if (tickCount % 30 != 0 || currentPressureBand() != SteamPressureLogic.Band.OVERPRESSURE
+                || steamTank.getFluidAmount() <= 0) {
+            return;
+        }
+        int vented = Math.min(120, steamTank.getFluidAmount());
+        if (vented <= 0) {
+            return;
+        }
+        steamTank.drain(vented, IFluidHandler.FluidAction.EXECUTE);
+        serverLevel.playSound(null, worldPosition, ModSounds.STEAM_PUFF.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
+        serverLevel.sendParticles(ParticleTypes.CLOUD,
+                worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
+                8, 0.2, 0.3, 0.2, 0.05);
+        setChanged();
+    }
+
     public boolean hasByproductSieve() {
         for (int slot : moduleSlots()) {
             if (inventory.getStackInSlot(slot).is(ModItems.BYPRODUCT_SIEVE.get())) {
@@ -320,8 +466,13 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     }
 
     protected int steamPerTickFor(int baseSteamPerTick) {
-        return UpgradeModifierCalc.effectiveSteamPerTick(baseSteamPerTick, bellowsCount, hasOverpressure(),
+        int base = UpgradeModifierCalc.effectiveSteamPerTick(baseSteamPerTick, bellowsCount, hasOverpressure(),
                 hasSteamSaver(), coolingJacketActive, parallelCount());
+        double bar = currentPressureBar();
+        double pressureMult = SteamPressureLogic.speedMultiplier(bar, pressureProfile(), isSuperheatedSteam());
+        double efficiencyMult = SteamPressureLogic.steamEfficiencyMultiplier(bar, pressureProfile(),
+                isSuperheatedSteam());
+        return Math.max(1, (int) Math.round(base * pressureMult * efficiencyMult));
     }
 
     /** True when a cooling jacket faces a footprint cell and holds at least 2 mB coolant. */
@@ -344,7 +495,8 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     protected int effectiveTicksFor(int baseTicks) {
         return UpgradeModifierCalc.effectiveTicks(baseTicks,
-                UpgradeModifierCalc.totalSpeedMult(bellowsCount, hasOverpressure(), auxBurnerLit));
+                UpgradeModifierCalc.totalSpeedMult(bellowsCount, hasOverpressure(), auxBurnerLit)
+                        * pressureSpeedMultiplier());
     }
 
     protected boolean consumeSteam(int amount) {
@@ -410,6 +562,10 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, machineFacing(), footprint());
         auxBurnerLit = IMoltaMachine.hasLitAuxBurner(level, worldPosition, machineFacing(), footprint());
         coolingJacketActive = scanCoolingJacket(serverLevel);
+        if (!regulatorCapScanned || tickCount % 10 == 0) {
+            cachedRegulatorCapBar = scanRegulatorCapBar();
+            regulatorCapScanned = true;
+        }
         int bellowsBefore = bellowsCount;
         boolean activeBefore = active;
         int steamBefore = steamTank.getFluidAmount();
@@ -420,6 +576,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             tryEjectOutputs(serverLevel);
         }
         processTick();
+        maybeVentOverpressure(serverLevel);
         syncLitState(serverLevel);
         syncMachineFluids(serverLevel);
         syncDisplayItem(serverLevel);
@@ -530,6 +687,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         lastActiveSync = active;
         tickCount = tag.getInt("TickCount");
         auxBurnerLit = tag.getBoolean("AuxBurnerLit");
+        regulatorCapScanned = false;
         initSyncedDisplay(getDisplayStack());
     }
 

@@ -9,7 +9,7 @@ public class RollingEmiRecipe extends MoltaEmiRecipe {
     private final RollingRecipe recipe;
 
     public RollingEmiRecipe(RecipeHolder<RollingRecipe> holder) {
-        super(MoltaCategories.ROLLING, emiId("rolling", holder.id()), 104, 40);
+        super(MoltaCategories.ROLLING, emiId("rolling", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(ing(recipe.getInput(), recipe.getInputCount()));
         outputs.add(stack(recipe.getResult()));
@@ -17,11 +17,10 @@ public class RollingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addSlot(ing(recipe.getInput(), recipe.getInputCount()), 14, 10).recipeContext(this);
-        arrow(widgets, 40, 12);
-        widgets.addSlot(stack(recipe.getResult()), 68, 10).recipeContext(this);
-        if (recipe.getInputCount() > 1) {
-            text(widgets, "x" + recipe.getInputCount(), 16, 30);
-        }
+        cardBackground(widgets);
+        slot(widgets, ing(recipe.getInput(), recipe.getInputCount()), 26, 17);
+        slot(widgets, stack(recipe.getResult()), 102, 17);
+        arrow(widgets, 62, 17);
+        footer(widgets, 8, false, recipe.getTicks(), false);
     }
 }

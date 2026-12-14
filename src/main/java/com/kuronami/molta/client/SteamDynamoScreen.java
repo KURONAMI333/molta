@@ -62,6 +62,7 @@ public class SteamDynamoScreen extends AbstractSteamMachineScreen<SteamDynamoMen
                         mouseX, mouseY);
             }
         }
+        renderPressureReadout(guiGraphics, menu.dynamo(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 
     public static String formatEnergy(int amount, int capacity) {

@@ -9,7 +9,7 @@ public class AlloyingEmiRecipe extends MoltaEmiRecipe {
     private final AlloyingRecipe recipe;
 
     public AlloyingEmiRecipe(RecipeHolder<AlloyingRecipe> holder) {
-        super(MoltaCategories.ALLOYING, emiId("alloying", holder.id()), 118, 54);
+        super(MoltaCategories.ALLOYING, emiId("alloying", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(fluidTag(recipe.getInputA(), recipe.getAmountA()));
         inputs.add(fluidTag(recipe.getInputB(), recipe.getAmountB()));
@@ -18,15 +18,13 @@ public class AlloyingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTank(fluidTag(recipe.getInputA(), recipe.getAmountA()), 10, 8, 16, 16,
-                capacity(recipe.getAmountA())).recipeContext(this);
-        widgets.addTank(fluidTag(recipe.getInputB(), recipe.getAmountB()), 10, 30, 16, 16,
-                capacity(recipe.getAmountB())).recipeContext(this);
-        arrow(widgets, 42, 20);
+        cardBackground(widgets);
+        tank(widgets, fluidTag(recipe.getInputA(), recipe.getAmountA()), 12, 6, recipe.getAmountA());
+        tank(widgets, fluidTag(recipe.getInputB(), recipe.getAmountB()), 36, 6, recipe.getAmountB());
         int amount = recipe.getOutput().getAmount();
-        widgets.addTank(fluid(recipe.getOutput()), 82, 18, 16, 16, capacity(amount)).recipeContext(this);
-        text(widgets, String.valueOf(recipe.getAmountA()), 32, 22);
-        text(widgets, String.valueOf(recipe.getAmountB()), 32, 44);
-        text(widgets, String.valueOf(amount), 84, 40);
+        tank(widgets, fluid(recipe.getOutput()), 98, 6, amount);
+        text(widgets, String.valueOf(amount), 118, 22);
+        arrow(widgets, 64, 17);
+        footer(widgets, 16, false, recipe.getTicks(), true);
     }
 }

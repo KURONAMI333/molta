@@ -60,6 +60,7 @@ public class MetalCrystalGrowerScreen extends AbstractSteamMachineScreen<MetalCr
                     MetalCrystalGrowerBlockEntity.TANK_CAPACITY_MB);
             drawArrow(guiGraphics, data.value(1), data.value(2));
         }
+        renderPressureReadout(guiGraphics, menu.grower(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 
     private void drawFluidBar(GuiGraphics guiGraphics, int mouseX, int mouseY, int x, int u,

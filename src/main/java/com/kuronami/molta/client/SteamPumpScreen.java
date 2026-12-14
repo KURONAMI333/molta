@@ -69,5 +69,6 @@ public class SteamPumpScreen extends AbstractSteamMachineScreen<SteamPumpMenu> {
                         formatAmount(data.value(1), SteamPumpBlockEntity.OUTPUT_CAPACITY_MB)), mouseX, mouseY);
             }
         }
+        renderPressureReadout(guiGraphics, menu.machine(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 }

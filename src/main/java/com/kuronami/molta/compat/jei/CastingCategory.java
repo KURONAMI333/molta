@@ -1,37 +1,38 @@
 package com.kuronami.molta.compat.jei;
 
 import com.kuronami.molta.recipe.CastingRecipe;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class CastingCategory extends AbstractRecipeCategory<RecipeHolder<CastingRecipe>> {
-    private final IDrawableStatic arrow;
+    private final MoltaJeiCard card;
 
     public CastingCategory(RecipeType<RecipeHolder<CastingRecipe>> recipeType, Component title,
-            IDrawable icon, IDrawableStatic arrow) {
-        super(recipeType, title, icon, 118, 54);
-        this.arrow = arrow;
+            IDrawable icon, MoltaJeiCard card) {
+        super(recipeType, title, icon, MoltaJeiCard.WIDTH, MoltaJeiCard.HEIGHT);
+        this.card = card;
     }
+
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<CastingRecipe> recipeHolder,
             IFocusGroup focuses) {
         CastingRecipe recipe = recipeHolder.value();
-        var fluidSlot = builder.addInputSlot(10, 18).setFluidRenderer(4000L, true, 16, 16);
+        var fluidSlot = card.tankFrame(builder.addInputSlot(14, 6))
+                .setFluidRenderer(MoltaJeiCard.tankCapacity(recipe.getAmount()), true, 16, 40);
         FluidTagResolver.resolve(recipe.getFluid()).forEach(
                 fluid -> fluidSlot.addFluidStack(fluid, recipe.getAmount()));
-        builder.addInputSlot(40, 18).addIngredients(recipe.getCast());
-        var outputSlot = builder.addOutputSlot(90, 18);
+        card.itemFrame(builder.addInputSlot(44, 17)).addIngredients(recipe.getCast());
+        var outputSlot = card.itemFrame(builder.addOutputSlot(112, 17));
         if (recipe.getResultTag().isPresent()) {
             outputSlot.addIngredients(Ingredient.of(recipe.getResultTag().get()));
         } else {
@@ -42,9 +43,15 @@ public class CastingCategory extends AbstractRecipeCategory<RecipeHolder<Casting
     @Override
     public void draw(RecipeHolder<CastingRecipe> recipeHolder, IRecipeSlotsView slotsView,
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
+        card.drawCard(guiGraphics);
         CastingRecipe recipe = recipeHolder.value();
-        arrow.draw(guiGraphics, 64, 20);
-        guiGraphics.drawString(Minecraft.getInstance().font, String.valueOf(recipe.getAmount()),
-                12, 40, 0xFF404040, false);
+        card.drawArrow(guiGraphics, 74, 17);
+        card.drawFooter(guiGraphics, 16, false, recipe.getTicks(), true);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltipBuilder, RecipeHolder<CastingRecipe> recipeHolder,
+            IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        card.addProfileTooltip(tooltipBuilder, true, false, mouseX, mouseY);
     }
 }

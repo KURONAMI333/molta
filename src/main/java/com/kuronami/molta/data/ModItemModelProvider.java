@@ -67,6 +67,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         pipeItem("cast_iron_item_pipe");
         withExistingParent("copper_valve", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/copper_valve_open"));
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
+        withExistingParent("pressure_regulator", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/pressure_regulator"));
+        simpleBlockItem(ModBlocks.STEAM_CONDENSER.get());
         withExistingParent("cast_iron_tank",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_tank_item"));
         geoMachineItem("steam_boiler", 0.84F);

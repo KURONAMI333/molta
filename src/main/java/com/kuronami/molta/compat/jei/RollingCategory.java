@@ -1,43 +1,48 @@
 package com.kuronami.molta.compat.jei;
 
 import com.kuronami.molta.recipe.RollingRecipe;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class RollingCategory extends AbstractRecipeCategory<RecipeHolder<RollingRecipe>> {
-    private final IDrawableStatic arrow;
+    private final MoltaJeiCard card;
 
     public RollingCategory(RecipeType<RecipeHolder<RollingRecipe>> recipeType, Component title,
-            IDrawable icon, IDrawableStatic arrow) {
-        super(recipeType, title, icon, 104, 40);
-        this.arrow = arrow;
+            IDrawable icon, MoltaJeiCard card) {
+        super(recipeType, title, icon, MoltaJeiCard.WIDTH, MoltaJeiCard.HEIGHT);
+        this.card = card;
     }
+
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<RollingRecipe> recipeHolder,
             IFocusGroup focuses) {
         RollingRecipe recipe = recipeHolder.value();
-        builder.addInputSlot(14, 10).addIngredients(recipe.getInput());
-        builder.addOutputSlot(68, 10).addItemStack(recipe.getResult().copy());
+        MoltaJeiCard.addIngredient(card.itemFrame(builder.addInputSlot(26, 17)),
+                recipe.getInput(), recipe.getInputCount());
+        card.itemFrame(builder.addOutputSlot(102, 17)).addItemStack(recipe.getResult().copy());
     }
 
     @Override
     public void draw(RecipeHolder<RollingRecipe> recipeHolder, IRecipeSlotsView slotsView,
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
+        card.drawCard(guiGraphics);
         RollingRecipe recipe = recipeHolder.value();
-        arrow.draw(guiGraphics, 40, 12);
-        if (recipe.getInputCount() > 1) {
-            guiGraphics.drawString(Minecraft.getInstance().font, "x" + recipe.getInputCount(),
-                    16, 30, 0xFF404040, false);
-        }
+        card.drawArrow(guiGraphics, 62, 17);
+        card.drawFooter(guiGraphics, 8, false, recipe.getTicks(), false);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltipBuilder, RecipeHolder<RollingRecipe> recipeHolder,
+            IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        card.addProfileTooltip(tooltipBuilder, false, false, mouseX, mouseY);
     }
 }

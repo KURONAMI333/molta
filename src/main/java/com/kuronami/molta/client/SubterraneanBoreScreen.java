@@ -53,6 +53,7 @@ public class SubterraneanBoreScreen extends AbstractSteamMachineScreen<Subterran
                         mouseX, mouseY);
             }
         }
+        renderPressureReadout(guiGraphics, menu.bore(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 
     /** Remaining-reserve percentage label shown in Jade; kept off the GUI body. */

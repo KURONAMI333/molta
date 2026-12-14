@@ -15,7 +15,7 @@ public class CastingEmiRecipe extends MoltaEmiRecipe {
     private final CastingRecipe recipe;
 
     public CastingEmiRecipe(RecipeHolder<CastingRecipe> holder) {
-        super(MoltaCategories.CASTING, emiId("casting", holder.id()), 118, 54);
+        super(MoltaCategories.CASTING, emiId("casting", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(fluidTag(recipe.getFluid(), recipe.getAmount()));
         // The cast is reusable: register as catalyst only so EMI recipe tree does not mark it consumed.
@@ -48,11 +48,11 @@ public class CastingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addTank(fluidTag(recipe.getFluid(), recipe.getAmount()), 10, 18, 16, 16,
-                capacity(recipe.getAmount())).recipeContext(this);
-        widgets.addSlot(castSlot(), 40, 18).catalyst(true).recipeContext(this);
-        arrow(widgets, 64, 20);
-        widgets.addSlot(resultSlot(), 90, 18).recipeContext(this);
-        text(widgets, String.valueOf(recipe.getAmount()), 12, 40);
+        cardBackground(widgets);
+        tank(widgets, fluidTag(recipe.getFluid(), recipe.getAmount()), 14, 6, recipe.getAmount());
+        slot(widgets, castSlot(), 44, 17).catalyst(true);
+        slot(widgets, resultSlot(), 112, 17);
+        arrow(widgets, 74, 17);
+        footer(widgets, 16, false, recipe.getTicks(), true);
     }
 }

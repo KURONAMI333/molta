@@ -1,46 +1,54 @@
 package com.kuronami.molta.compat.jei;
 
 import com.kuronami.molta.recipe.QuenchingRecipe;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class QuenchingCategory extends AbstractRecipeCategory<RecipeHolder<QuenchingRecipe>> {
-    private final IDrawableStatic arrow;
+    private final MoltaJeiCard card;
 
     public QuenchingCategory(RecipeType<RecipeHolder<QuenchingRecipe>> recipeType, Component title,
-            IDrawable icon, IDrawableStatic arrow) {
-        super(recipeType, title, icon, 118, 54);
-        this.arrow = arrow;
+            IDrawable icon, MoltaJeiCard card) {
+        super(recipeType, title, icon, MoltaJeiCard.WIDTH, MoltaJeiCard.HEIGHT);
+        this.card = card;
     }
+
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<QuenchingRecipe> recipeHolder,
             IFocusGroup focuses) {
         QuenchingRecipe recipe = recipeHolder.value();
-        builder.addInputSlot(10, 18).addIngredients(recipe.getInput());
+        MoltaJeiCard.addIngredient(card.itemFrame(builder.addInputSlot(12, 17)),
+                recipe.getInput(), recipe.getInputCount());
         var quench = recipe.getQuenchFluid();
         if (!quench.isEmpty()) {
-            builder.addInputSlot(34, 18).setFluidRenderer(4000L, true, 16, 16)
+            card.tankFrame(builder.addInputSlot(38, 6))
+                    .setFluidRenderer(MoltaJeiCard.tankCapacity(quench.getAmount()), true, 16, 40)
                     .addFluidStack(quench.getFluid(), quench.getAmount());
         }
-        builder.addOutputSlot(82, 18).addItemStack(recipe.getResult().copy());
+        card.itemFrame(builder.addOutputSlot(108, 17)).addItemStack(recipe.getResult().copy());
     }
 
     @Override
     public void draw(RecipeHolder<QuenchingRecipe> recipeHolder, IRecipeSlotsView slotsView,
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
+        card.drawCard(guiGraphics);
         QuenchingRecipe recipe = recipeHolder.value();
-        arrow.draw(guiGraphics, 56, 20);
-        var font = Minecraft.getInstance().font;
-        guiGraphics.drawString(font, String.valueOf(recipe.getQuenchFluid().getAmount()), 36, 40, 0xFF404040, false);
+        card.drawArrow(guiGraphics, 68, 17);
+        card.drawFooter(guiGraphics, 32, true, recipe.getTicks(), true);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltipBuilder, RecipeHolder<QuenchingRecipe> recipeHolder,
+            IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        card.addProfileTooltip(tooltipBuilder, true, true, mouseX, mouseY);
     }
 }

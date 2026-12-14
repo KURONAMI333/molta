@@ -42,6 +42,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "ゴーグル切替");
         add("key.molta.steam_dash", "蒸気ダッシュ");
+        add("key.molta.buggy_horn", "蒸気バギー汽笛");
         add("fluid.molta.molten_iron", "溶融鉄");
         add("fluid.molta.molten_copper", "溶融銅");
         add("fluid.molta.molten_gold", "溶融金");
@@ -213,6 +214,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "黒鉄アイテムパイプ");
         add(ModBlocks.COPPER_VALVE.get(), "銅バルブ");
         add(ModBlocks.PRESSURE_GAUGE.get(), "圧力計");
+        add(ModBlocks.PRESSURE_REGULATOR.get(), "調圧弁");
+        add(ModBlocks.STEAM_CONDENSER.get(), "復水器");
         add(ModBlocks.CAST_IRON_TANK.get(), "黒鉄タンク");
         add(ModBlocks.STEAM_BOILER.get(), "蒸気ボイラー");
         add(ModBlocks.STEAM_CRUSHER.get(), "蒸気粉砕機");
@@ -299,6 +302,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("config.jade.plugin_molta.title", "Molta");
         add("tooltip.molta.water", "水: %s / %s");
         add("tooltip.molta.steam", "蒸気: %s / %s");
+        add("tooltip.molta.pressure", "圧力: %s BAR");
+        add("tooltip.molta.pressure_set", "設定: %s BAR");
         add("tooltip.molta.bellows", "ふいご: %s");
         add("tooltip.molta.progress", "進捗: %s");
         add("tooltip.molta.size", "サイズ: %s x %s");

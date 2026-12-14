@@ -1,6 +1,8 @@
 package com.kuronami.molta.client;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.SteamPressureLogic;
+import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
 import com.kuronami.molta.registry.menu.IntSplitContainerData;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,6 +23,10 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     protected static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/steam_boiler_gui.png");
 
+    /** JEI/EMI steampunk card atlas; its footer badges (v=72) double as profile icons. */
+    protected static final ResourceLocation CARD_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/jei_molta.png");
+
     protected static final int BAR_W = 10;
     protected static final int BAR_H = 50;
     protected static final int WATER_BAR_X = 16;
@@ -32,10 +38,29 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     /** Tick-mark overlay sprite column (10x50 at u=224, v=0), drawn over every bar. */
     protected static final int BAR_OVERLAY_U = 224;
 
+    /** Tooltip queued during {@code renderBg}; drawn in the tooltip phase so it stays on top. */
+    private Component pendingTooltip;
+
     protected AbstractSteamMachineScreen(T menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth = 176;
         this.imageHeight = 166;
+    }
+
+    @Override
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        pendingTooltip = null;
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        renderTooltip(guiGraphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        super.renderTooltip(guiGraphics, mouseX, mouseY);
+        if (pendingTooltip != null) {
+            guiGraphics.renderTooltip(font, pendingTooltip, mouseX, mouseY);
+            pendingTooltip = null;
+        }
     }
 
     /** Synced fluid/burn values from the menu data. */
@@ -84,8 +109,7 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
         drawBar(guiGraphics, leftPos + steamBarX(), topPos + steamBarY(), steamBarU(), steam, capacity);
         if (mouseX >= leftPos + steamBarX() && mouseX < leftPos + steamBarX() + BAR_W
                 && mouseY >= topPos + steamBarY() && mouseY < topPos + steamBarY() + BAR_H) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(steam, capacity)),
-                    mouseX, mouseY);
+            pendingTooltip = Component.literal(formatAmount(steam, capacity));
         }
     }
 
@@ -102,12 +126,50 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
                 barCapacity(1));
         if (mouseX >= leftPos + WATER_BAR_X && mouseX < leftPos + WATER_BAR_X + BAR_W
                 && mouseY >= topPos + WATER_BAR_Y && mouseY < topPos + WATER_BAR_Y + BAR_H) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(water, barCapacity(0))),
-                    mouseX, mouseY);
+            pendingTooltip = Component.literal(formatAmount(water, barCapacity(0)));
         } else if (mouseX >= leftPos + steamBarX() && mouseX < leftPos + steamBarX() + BAR_W
                 && mouseY >= topPos + steamBarY() && mouseY < topPos + steamBarY() + BAR_H) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(steam, barCapacity(1))),
-                    mouseX, mouseY);
+            pendingTooltip = Component.literal(formatAmount(steam, barCapacity(1)));
+        }
+    }
+
+    /**
+     * Live pressure readout at the top-right header (right edge 7px from the
+     * GUI edge, y=5, above the upgrade slots): profile icon plus the current
+     * pressure in BAR, tinted by band. Hover shows only the band range, or the
+     * regulator cap while a regulator feeds this machine.
+     */
+    protected void renderPressureReadout(GuiGraphics guiGraphics,
+            AbstractSteamProcessingBlockEntity machine, int syncedSteamMb, int mouseX, int mouseY) {
+        if (machine == null) {
+            return;
+        }
+        boolean superheated = machine.isClientSuperheatedSteam();
+        SteamPressureLogic.Profile profile = machine.pressureProfile();
+        double bar = machine.estimateClientPressureBar(syncedSteamMb);
+        SteamPressureLogic.Band band = SteamPressureLogic.classify(bar, profile, superheated);
+        int color = switch (band) {
+            case LOW -> 0xFF4A5A6A;
+            case OPTIMAL -> 0xFF286E24;
+            case HIGH -> 0xFFA65A10;
+            case OVERPRESSURE -> 0xFFA82018;
+        };
+        String text = String.format(Locale.ROOT, "%.1f BAR", bar);
+        int iconU = profile == SteamPressureLogic.Profile.PRECISION ? 48 : 36;
+        int blockWidth = 10 + 2 + font.width(text);
+        int x = leftPos + imageWidth - 7 - blockWidth;
+        int y = topPos + 5;
+        guiGraphics.blit(CARD_TEXTURE, x, y, iconU, 72, 10, 10, 256, 256);
+        guiGraphics.drawString(font, text, x + 12, y + 1, color, false);
+        if (mouseX >= x && mouseX < x + blockWidth && mouseY >= y && mouseY < y + 10) {
+            double cap = machine.clientRegulatorCapBar();
+            String tip;
+            if (cap > 0.0) {
+                tip = String.format(Locale.ROOT, "CAP %.1f BAR", cap);
+            } else {
+                tip = SteamPressureLogic.rangeLabel(profile, superheated);
+            }
+            pendingTooltip = Component.literal(tip);
         }
     }
 

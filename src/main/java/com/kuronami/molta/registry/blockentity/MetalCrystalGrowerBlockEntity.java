@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -152,6 +153,11 @@ public class MetalCrystalGrowerBlockEntity extends AbstractSteamProcessingBlockE
     @Override
     public boolean allowsParallelChamber() {
         return false;
+    }
+
+    @Override
+    public SteamPressureLogic.Profile pressureProfile() {
+        return SteamPressureLogic.Profile.PRECISION;
     }
 
     @Override

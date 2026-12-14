@@ -59,6 +59,7 @@ public class DistillationAlembicScreen extends AbstractSteamMachineScreen<Distil
                     DistillationAlembicBlockEntity.TANK_CAPACITY_MB);
             drawArrow(guiGraphics, data.value(1), data.value(2));
         }
+        renderPressureReadout(guiGraphics, menu.alembic(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 
     private void drawFluidBar(GuiGraphics guiGraphics, int mouseX, int mouseY, int x, int u,

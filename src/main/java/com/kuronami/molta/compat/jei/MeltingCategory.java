@@ -1,43 +1,51 @@
 package com.kuronami.molta.compat.jei;
 
 import com.kuronami.molta.recipe.MeltingRecipe;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class MeltingCategory extends AbstractRecipeCategory<RecipeHolder<MeltingRecipe>> {
-    private final IDrawableStatic arrow;
+    private final MoltaJeiCard card;
 
     public MeltingCategory(RecipeType<RecipeHolder<MeltingRecipe>> recipeType, Component title,
-            IDrawable icon, IDrawableStatic arrow) {
-        super(recipeType, title, icon, 118, 54);
-        this.arrow = arrow;
+            IDrawable icon, MoltaJeiCard card) {
+        super(recipeType, title, icon, MoltaJeiCard.WIDTH, MoltaJeiCard.HEIGHT);
+        this.card = card;
     }
+
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<MeltingRecipe> recipeHolder,
             IFocusGroup focuses) {
         MeltingRecipe recipe = recipeHolder.value();
-        builder.addInputSlot(16, 18).addIngredients(recipe.getInput());
+        card.itemFrame(builder.addInputSlot(24, 17)).addIngredients(recipe.getInput());
         var output = recipe.getOutput();
-        builder.addOutputSlot(82, 8)
-                .setFluidRenderer(4000L, true, 16, 16)
+        card.tankFrame(builder.addOutputSlot(98, 6))
+                .setFluidRenderer(MoltaJeiCard.tankCapacity(output.getAmount()), true, 16, 40)
                 .addFluidStack(output.getFluid(), output.getAmount());
     }
 
     @Override
     public void draw(RecipeHolder<MeltingRecipe> recipeHolder, IRecipeSlotsView slotsView,
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        arrow.draw(guiGraphics, 42, 20);
-        String amount = String.valueOf(recipeHolder.value().getOutput().getAmount());
-        guiGraphics.drawString(Minecraft.getInstance().font, amount, 84, 46, 0xFF404040, false);
+        card.drawCard(guiGraphics);
+        MeltingRecipe recipe = recipeHolder.value();
+        card.drawArrow(guiGraphics, 58, 17);
+        MoltaJeiCard.text(guiGraphics, String.valueOf(recipe.getOutput().getAmount()), 118, 22);
+        card.drawFooter(guiGraphics, 24, false, recipe.getTicks(), true);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltipBuilder, RecipeHolder<MeltingRecipe> recipeHolder,
+            IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        card.addProfileTooltip(tooltipBuilder, true, false, mouseX, mouseY);
     }
 }

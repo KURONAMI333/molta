@@ -79,6 +79,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
     private int steamMb;
     private int reserveMb;
+    private int hornCooldown;
     private boolean supercharged;
     private float wheelDeg;
     private float prevWheelDeg;
@@ -253,9 +254,41 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         return super.hurt(source, amount);
     }
 
+    /** Sounds the brass whistle horn: 40 mB of steam, 20 tick cooldown. Server-side only. */
+    public boolean soundHorn() {
+        if (level().isClientSide() || hornCooldown > 0) {
+            return false;
+        }
+        Player driver = getDriver();
+        boolean creative = driver != null && driver.getAbilities().instabuild;
+        if (!creative) {
+            if (steamMb < 40) {
+                return false;
+            }
+            steamMb = BuggyPhysicsLogic.consumeSteam(steamMb, 40);
+        }
+        hornCooldown = 20;
+        level().playSound(null, blockPosition(), ModSounds.WHISTLE_BLAST.get(),
+                SoundSource.BLOCKS, 1.15F, 0.72F);
+        if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            Vec3 rear = position().add(getLookAngle().scale(-0.7));
+            double x = rear.x;
+            double y = getY() + 1.0;
+            double z = rear.z;
+            serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 6,
+                    0.05, 0.15, 0.05, 0.03);
+            serverLevel.sendParticles(ParticleTypes.CLOUD, x, y, z, 8,
+                    0.15, 0.1, 0.15, 0.04);
+        }
+        return true;
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (hornCooldown > 0) {
+            hornCooldown--;
+        }
         Player driver = getDriver();
         boolean boosting = driver != null && driver.zza > 0.0F && isJumpKeyDown(driver);
 
@@ -281,21 +314,51 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     }
 
     private void tickClientExhaust() {
-        if (!level().isClientSide() || tickCount % 3 != 0) {
+        if (!level().isClientSide()) {
             return;
         }
-        boolean moving = getDeltaMovement().horizontalDistanceSqr() > 1.0E-6;
+        double speed = getDeltaMovement().horizontalDistance();
+        boolean moving = speed > 1.0E-3;
+        boolean boosting = isBoosting() || isSupercharged();
         if (!moving && !isLit()) {
             return;
         }
-        Vec3 rear = position().add(getLookAngle().scale(-0.7));
+        Vec3 look = getLookAngle();
+        Vec3 rear = position().add(look.scale(-0.7));
         double x = rear.x;
         double y = getY() + 1.0;
         double z = rear.z;
-        level().addParticle(ParticleTypes.CLOUD, x, y, z, 0.0, 0.04, 0.0);
-        if (isBoosting() || isSupercharged()) {
-            level().addParticle(ParticleTypes.FLAME, x, y, z, 0.0, 0.05, 0.0);
-            level().addParticle(ParticleTypes.SMOKE, x, y + 0.1, z, 0.0, 0.04, 0.0);
+        if (boosting) {
+            if (tickCount % 2 != 0) {
+                return;
+            }
+            double back = -0.12D;
+            level().addParticle(ParticleTypes.CLOUD, x, y, z,
+                    look.x * back, 0.09, look.z * back);
+            level().addParticle(ParticleTypes.CLOUD, x, y + 0.08, z,
+                    look.x * back, 0.07, look.z * back);
+            level().addParticle(ParticleTypes.SMOKE, x, y + 0.12, z,
+                    look.x * back, 0.08, look.z * back);
+            return;
+        }
+        if (moving) {
+            // Speed-proportional: faster travel puffs more often and harder.
+            int interval = speed > 0.5 ? 2 : 3;
+            if (tickCount % interval != 0) {
+                return;
+            }
+            double up = speed > 0.5 ? 0.07 : 0.04;
+            level().addParticle(ParticleTypes.CLOUD, x, y, z,
+                    look.x * -0.05, up, look.z * -0.05);
+            if (speed > 0.5) {
+                level().addParticle(ParticleTypes.SMOKE, x, y + 0.08, z,
+                        look.x * -0.05, up, look.z * -0.05);
+            }
+            return;
+        }
+        // Idling: one small puff every 12 ticks.
+        if (tickCount % 12 == 0) {
+            level().addParticle(ParticleTypes.CLOUD, x, y, z, 0.0, 0.03, 0.0);
         }
     }
 

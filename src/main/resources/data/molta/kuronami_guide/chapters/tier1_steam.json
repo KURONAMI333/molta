@@ -168,6 +168,38 @@
         "mode": "all"
       }
     },
+    "pressure_and_condenser": {
+      "x": 10,
+      "y": -1.5,
+      "icon": {
+        "id": "molta:pressure_regulator"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:pressure_regulator"
+          },
+          "count": 1,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:steam_condenser"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "cast_iron_tank"
+        ],
+        "mode": "all"
+      }
+    },
     "steam_crusher": {
       "x": 6,
       "y": 0.5,

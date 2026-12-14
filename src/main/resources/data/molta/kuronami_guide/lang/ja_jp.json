@@ -14,6 +14,8 @@
   "progression.molta.tier1_steam.pipes_and_valves.desc": "- {item:molta:cast_iron_fluid_pipe} &f黒鉄流体パイプ&r と {item:molta:cast_iron_item_pipe} &f黒鉄アイテムパイプ&r は赤石不要で自動輸送します。\n- 機械・タンク側のパイプ枝を {item:molta:smithing_hammer} &f鍛冶ハンマー&r で右クリックすると &e通常 → 搬出（橙リング）→ 遮断&r を循環します。\n- {item:molta:copper_valve} &f銅バルブ&r で流路遮断、{item:molta:pressure_gauge} &f圧力計&r で圧力を確認できます。\n\n{scene:molta:cast_iron_tank}",
   "progression.molta.tier1_steam.cast_iron_tank.title": "黒鉄タンク",
   "progression.molta.tier1_steam.cast_iron_tank.desc": "{scene:molta:cast_iron_tank}\n\n- {item:molta:cast_iron_tank} &f黒鉄タンク&r は 1x2 の縦型タンクとして設置されます（1 ブロック 8,000 mB）。\n- タンクを持って右クリックすると最上段へ重ねて最大 1x16 まで伸ばせます。\n- 流体を取り出す時は、接続パイプ枝を {item:molta:smithing_hammer} &f鍛冶ハンマー&r で&6搬出（橙リング）&rに切り替えます。",
+  "progression.molta.tier1_steam.pressure_and_condenser.title": "蒸気圧・調圧弁・復水器",
+  "progression.molta.tier1_steam.pressure_and_condenser.desc": "- 蒸気機械は実圧 &6BAR&r で稼働特性が変わります：\n  - &c重作業系&r（粉砕機・圧延機等）：高圧（4.5〜8.8 BAR）で最大 &61.45 倍速&r。\n  - &b精密系&r（選鉱機・合金炉・蒸留器・組立機等）：適正圧（2.5〜4.8 BAR）で &a1.15 倍速＆蒸気 15% 節約&r（選鉱機は副産物 +10%）。\n- {item:molta:pressure_regulator} &f調圧弁&r は右クリックで &e2.0 / 3.5 / 6.0 / 8.0 BAR / 開放&r に調圧できます。\n- {item:molta:steam_condenser} &f復水器&r は余剰蒸気を 4:1 で水へ戻し、外気や氷に接すると冷却が速まります。\n\n{embed:molta:pressure_regulator}",
   "progression.molta.tier1_steam.steam_crusher.title": "蒸気粉砕機",
   "progression.molta.tier1_steam.steam_crusher.desc": "{item:molta:steam_crusher} &f蒸気粉砕機&r に蒸気を送ると原石を 2 倍の粉へ粉砕し、確率で副産物も得られます。\n\n{embed:molta:steam_crusher}",
   "progression.molta.tier1_steam.steam_furnace.title": "蒸気炉",
@@ -37,9 +39,9 @@
   "progression.molta.tier2_foundry.t2_machines.title": "中盤の自動化機械",
   "progression.molta.tier2_foundry.t2_machines.desc": "- {item:molta:steam_assembler} &f蒸気組立機&r：自動クラフト\n- {item:molta:ore_washer} &f選鉱洗浄機&r：粉砕鉱石の洗浄で増産\n- {item:molta:steam_saw} &f蒸気鋸&r：木材加工＆おがくず燃料\n- {item:molta:steam_pump} &f蒸気ポンプ&r：広域汲み上げ",
   "progression.molta.tier2_foundry.steam_gear.title": "ドワーフ蒸気装備",
-  "progression.molta.tier2_foundry.steam_gear.desc": "- {item:molta:steam_charging_stand} &f蒸気充填台&r で {item:molta:steam_backtank} &f背負い蒸気タンク&r に充填すると、{item:molta:steam_grapple} &f蒸気グラップル&r と {item:molta:seismic_sonar_hammer} &f地質ソナーハンマー&r が使えます。\n- {item:molta:dwarven_goggles_helmet} &fドワーフゴーグル&r・{item:molta:dwarven_greaves} &fドワーフレギンス&r・{item:molta:dwarven_boots} &fドワーフブーツ&r でドワーフ一式が揃います。",
+  "progression.molta.tier2_foundry.steam_gear.desc": "- {item:molta:steam_charging_stand} &f蒸気充填台&r で {item:molta:steam_backtank} &f背負い蒸気タンク&r に充填すると、{item:molta:steam_grapple} &f蒸気グラップル&r と {item:molta:seismic_sonar_hammer} &f地質ソナーハンマー&r が使えます。\n- {item:molta:dwarven_goggles_helmet} &fドワーフゴーグル&r 装着中は機械・配管・タンクを見ると &6BAR 圧力 HUD&r を表示します。\n- {item:molta:dwarven_boots} &fドワーフブーツ&r は落下着地時に 80 mB の蒸気でダメージを 35% 軽減します（{item:molta:dwarven_greaves} &fドワーフレギンス&r と一式）。",
   "progression.molta.tier2_foundry.steam_buggy.title": "ドワーフ蒸気バギー",
-  "progression.molta.tier2_foundry.steam_buggy.desc": "- 2 人乗り＆27 スロット荷台の {item:molta:steam_buggy} &fドワーフ蒸気バギー&r。\n- 石炭・蒸気バケツで走行。スニーク＋右クリックで荷台、スニーク＋{item:molta:smithing_hammer} &f鍛冶ハンマー&r で回収。\n\n{embed:molta:steam_buggy}",
+  "progression.molta.tier2_foundry.steam_buggy.desc": "- 2 人乗り＆27 スロット荷台の {item:molta:steam_buggy} &fドワーフ蒸気バギー&r。\n- 石炭・蒸気バケツで走行。&eH キー&rで真鍮汽笛ホーン、スニーク＋右クリックで荷台、スニーク＋{item:molta:smithing_hammer} &f鍛冶ハンマー&r で回収。\n\n{embed:molta:steam_buggy}",
   "progression.molta.tier2_foundry.outpost_and_automaton.title": "前哨基地と蒸気オートマトン",
   "progression.molta.tier2_foundry.outpost_and_automaton.desc": "- 地上の煙突を目印にドワーフ前哨基地を発見できます（守護：{entity:molta:steam_automaton} &f蒸気オートマトン&r）。\n- {item:molta:steam_automaton_core} &f蒸気オートマトンコア&r から自作も可能。石炭で回復、{item:molta:smithing_hammer} &f鍛冶ハンマー&r で待機/巡回切替。",
   "progression.molta.tier3_superheated.high_pressure_boiler.title": "高圧ボイラー",
@@ -65,5 +67,5 @@
   "progression.molta.architecture.heavy_blast_door.title": "3x3 重装甲大扉",
   "progression.molta.architecture.heavy_blast_door.desc": "3x3 スライド式の {item:molta:heavy_blast_door} &f重装甲大扉&r。右クリックや赤石で開閉し、{item:molta:smithing_hammer} &f鍛冶ハンマー&r で接近自動開閉を切り替えられます。\n\n{embed:molta:heavy_blast_door}",
   "progression.molta.architecture.workshop_gimmicks.title": "蒸気リフト・擬装パネル・汽笛",
-  "progression.molta.architecture.workshop_gimmicks.desc": "- リフト：{item:molta:steam_lift_controller} &f蒸気リフト制御盤&r・{item:molta:steam_lift_rail} &f蒸気リフトレール&r・{item:molta:steam_lift_call_button} &fリフト呼び出しボタン&r\n- 隠し扉：{item:molta:camo_piston_panel} &f擬態ピストンパネル&r\n- 音響：{item:molta:steam_whistle} &f蒸気ホイッスル&r"
+  "progression.molta.architecture.workshop_gimmicks.desc": "- リフト：{item:molta:steam_lift_controller} &f蒸気リフト制御盤&r・{item:molta:steam_lift_rail} &f蒸気リフトレール&r・{item:molta:steam_lift_call_button} &fリフト呼び出しボタン&r\n- 隠し扉：{item:molta:camo_piston_panel} &f擬態ピストンパネル&r\n- 音響：{item:molta:steam_whistle} &f蒸気ホイッスル&r（過圧 8.5 BAR 以上で自動吹鳴）"
 }

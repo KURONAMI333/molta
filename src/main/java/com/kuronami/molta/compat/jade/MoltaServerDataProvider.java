@@ -20,6 +20,9 @@ import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
+import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
+import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamCondenserBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
 import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
@@ -246,6 +249,19 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("fluid", nozzle.getFluidAmount());
             tag.putInt("capacity", CopperPipeNozzleBlockEntity.CAPACITY_MB);
             tag.putInt("active", nozzle.isActive() ? 1 : 0);
+        } else if (blockEntity instanceof PressureGaugeBlockEntity gauge) {
+            tag.putString("kind", "pressure_gauge");
+            tag.putDouble("pressure_bar", gauge.getPressureBar());
+        } else if (blockEntity instanceof PressureRegulatorBlockEntity regulator) {
+            tag.putString("kind", "pressure_regulator");
+            tag.putDouble("target_bar", regulator.getTargetBar());
+            tag.putDouble("current_bar", regulator.getCurrentBar());
+        } else if (blockEntity instanceof SteamCondenserBlockEntity condenser) {
+            tag.putString("kind", "steam_condenser");
+            tag.putInt("steam", condenser.getSteamAmount());
+            tag.putInt("steam_capacity", SteamCondenserBlockEntity.CAPACITY_MB);
+            tag.putInt("water", condenser.getWaterAmount());
+            tag.putInt("water_capacity", SteamCondenserBlockEntity.CAPACITY_MB);
         } else if (blockEntity instanceof HeavyBlastDoorBlockEntity door) {
             tag.putString("kind", "door");
             tag.putBoolean("open", door.isOpen());

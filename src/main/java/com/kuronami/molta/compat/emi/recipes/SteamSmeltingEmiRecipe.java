@@ -10,7 +10,7 @@ public class SteamSmeltingEmiRecipe extends MoltaEmiRecipe {
     private final SteamSmeltingRecipe recipe;
 
     public SteamSmeltingEmiRecipe(RecipeHolder<SteamSmeltingRecipe> holder) {
-        super(MoltaCategories.STEAM_SMELTING, emiId("steam_smelting", holder.id()), 150, 44);
+        super(MoltaCategories.STEAM_SMELTING, emiId("steam_smelting", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(ing(recipe.getPrimaryIngredient(), recipe.getPrimaryCount()));
         if (recipe.getSecondaryCount() > 0) {
@@ -21,19 +21,14 @@ public class SteamSmeltingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addSlot(ing(recipe.getPrimaryIngredient(), recipe.getPrimaryCount()), 6, 12).recipeContext(this);
+        cardBackground(widgets);
+        slot(widgets, ing(recipe.getPrimaryIngredient(), recipe.getPrimaryCount()), 12, 17);
         if (recipe.getSecondaryCount() > 0) {
-            widgets.addTexture(EmiTexture.PLUS, 30, 16);
-            widgets.addSlot(ing(recipe.getSecondaryIngredient(), recipe.getSecondaryCount()), 48, 12)
-                    .recipeContext(this);
+            widgets.addTexture(EmiTexture.PLUS, 35, 19);
+            slot(widgets, ing(recipe.getSecondaryIngredient(), recipe.getSecondaryCount()), 50, 17);
         }
-        arrow(widgets, 82, 14);
-        widgets.addSlot(stack(recipe.getResult()), 116, 12).recipeContext(this);
-        if (recipe.getPrimaryCount() > 1) {
-            text(widgets, "x" + recipe.getPrimaryCount(), 8, 32);
-        }
-        if (recipe.getSecondaryCount() > 1) {
-            text(widgets, "x" + recipe.getSecondaryCount(), 50, 32);
-        }
+        slot(widgets, stack(recipe.getResult()), 116, 17);
+        arrow(widgets, 78, 17);
+        footer(widgets, 12, false, recipe.getTicks(), false);
     }
 }

@@ -26,7 +26,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CAST_IRON_ITEM_PIPE.get());
                         output.accept(ModItems.COPPER_VALVE.get());
                         output.accept(ModItems.PRESSURE_GAUGE.get());
+                        output.accept(ModItems.PRESSURE_REGULATOR.get());
                         output.accept(ModItems.CAST_IRON_TANK.get());
+                        output.accept(ModItems.STEAM_CONDENSER.get());
                         output.accept(ModItems.STEAM_CRUSHER.get());
                         output.accept(ModItems.STEAM_FURNACE.get());
                         output.accept(ModItems.STEAM_ROLLER.get());

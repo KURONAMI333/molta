@@ -9,7 +9,7 @@ public class QuenchingEmiRecipe extends MoltaEmiRecipe {
     private final QuenchingRecipe recipe;
 
     public QuenchingEmiRecipe(RecipeHolder<QuenchingRecipe> holder) {
-        super(MoltaCategories.QUENCHING, emiId("quenching", holder.id()), 118, 54);
+        super(MoltaCategories.QUENCHING, emiId("quenching", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(ing(recipe.getInput(), recipe.getInputCount()));
         if (!recipe.getQuenchFluid().isEmpty()) {
@@ -20,13 +20,13 @@ public class QuenchingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addSlot(ing(recipe.getInput(), recipe.getInputCount()), 10, 18).recipeContext(this);
+        cardBackground(widgets);
+        slot(widgets, ing(recipe.getInput(), recipe.getInputCount()), 12, 17);
         if (!recipe.getQuenchFluid().isEmpty()) {
-            int amount = recipe.getQuenchFluid().getAmount();
-            widgets.addTank(fluid(recipe.getQuenchFluid()), 34, 18, 16, 16, capacity(amount)).recipeContext(this);
-            text(widgets, String.valueOf(amount), 36, 40);
+            tank(widgets, fluid(recipe.getQuenchFluid()), 38, 6, recipe.getQuenchFluid().getAmount());
         }
-        arrow(widgets, 56, 20);
-        widgets.addSlot(stack(recipe.getResult()), 82, 18).recipeContext(this);
+        slot(widgets, stack(recipe.getResult()), 108, 17);
+        arrow(widgets, 68, 17);
+        footer(widgets, 32, true, recipe.getTicks(), true);
     }
 }

@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.QuenchingRecipe;
@@ -95,6 +96,11 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
     @Override
     protected int[] moduleSlots() {
         return MODULE_SLOTS;
+    }
+
+    @Override
+    public SteamPressureLogic.Profile pressureProfile() {
+        return SteamPressureLogic.Profile.PRECISION;
     }
 
     @Override

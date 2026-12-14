@@ -3,6 +3,7 @@ package com.kuronami.molta.gametest;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.item.SeismicSonarHammerItem;
 import com.kuronami.molta.item.SteamBacktankItem;
+import com.kuronami.molta.item.SteamGearServer;
 import com.kuronami.molta.item.SteamGrappleItem;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -102,6 +104,22 @@ public class MoltaGearGameTests {
         Vec3 velocity = player.getDeltaMovement();
         helper.assertTrue(velocity.x > 0.5,
                 "grapple did not pull the player toward the east wall (velocity=" + velocity + ")");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void dwarvenBootsLandingDamperCutsFallDamageBy35Percent(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack tank = wornTank(player, 1000);
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.DWARVEN_BOOTS.get()));
+
+        LivingFallEvent event = new LivingFallEvent(player, 8.0F, 1.0F);
+        SteamGearServer.onLivingFall(event);
+
+        helper.assertTrue(Math.abs(event.getDamageMultiplier() - 0.65F) < 1.0E-6,
+                "fall damage multiplier is not 0.65: " + event.getDamageMultiplier());
+        helper.assertValueEqual(SteamBacktankItem.getSteam(tank), 920,
+                "backtank steam after landing damper (expected 1000 - 80 = 920 mB)");
         helper.succeed();
     }
 }

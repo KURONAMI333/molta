@@ -26,7 +26,9 @@ class CreativeTabOrderTest {
             "CAST_IRON_ITEM_PIPE",
             "COPPER_VALVE",
             "PRESSURE_GAUGE",
+            "PRESSURE_REGULATOR",
             "CAST_IRON_TANK",
+            "STEAM_CONDENSER",
             "STEAM_CRUSHER",
             "STEAM_FURNACE",
             "STEAM_ROLLER",
@@ -204,7 +206,7 @@ class CreativeTabOrderTest {
         while (matcher.find()) {
             actual.add(matcher.group(1));
         }
-        assertEquals(168, actual.size());
+        assertEquals(170, actual.size());
         assertEquals(actual.size(), new HashSet<>(actual).size(), "duplicate item in creative tab");
         assertEquals(EXPECTED, actual);
     }

@@ -11,7 +11,7 @@ public class WashingEmiRecipe extends MoltaEmiRecipe {
     private final WashingRecipe recipe;
 
     public WashingEmiRecipe(RecipeHolder<WashingRecipe> holder) {
-        super(MoltaCategories.WASHING, emiId("washing", holder.id()), 128, 66);
+        super(MoltaCategories.WASHING, emiId("washing", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(ing(recipe.getInput()));
         if (recipe.getWaterMb() > 0) {
@@ -28,27 +28,25 @@ public class WashingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addSlot(ing(recipe.getInput()), 6, 24).recipeContext(this);
+        cardBackground(widgets);
         if (recipe.getWaterMb() > 0) {
-            widgets.addTank(EmiStack.of(Fluids.WATER, recipe.getWaterMb()), 28, 24, 16, 18,
-                    capacity(recipe.getWaterMb())).recipeContext(this);
-            text(widgets, String.valueOf(recipe.getWaterMb()), 24, 46);
+            tank(widgets, EmiStack.of(Fluids.WATER, recipe.getWaterMb()), 8, 6, recipe.getWaterMb());
         }
-        arrow(widgets, 50, 25);
-        widgets.addSlot(stack(recipe.getPrimaryOutput()), 84, 4).recipeContext(this);
+        slot(widgets, ing(recipe.getInput()), 32, 17);
+        slot(widgets, stack(recipe.getPrimaryOutput()), 86, 10);
         if (!recipe.getBonusPrimaryNugget().isEmpty()) {
-            widgets.addSlot(chanceStack(recipe.getBonusPrimaryNugget(), recipe.getBonusPrimaryChance()), 84, 24)
-                    .recipeContext(this);
+            slot(widgets, chanceStack(recipe.getBonusPrimaryNugget(), recipe.getBonusPrimaryChance()), 106, 10);
             if (recipe.getBonusPrimaryChance() > 0.0F) {
-                text(widgets, chanceText(recipe.getBonusPrimaryChance()), 84, 44);
+                text(widgets, chanceText(recipe.getBonusPrimaryChance()), 106, 30);
             }
         }
         if (!recipe.getBonusByproductNugget().isEmpty()) {
-            widgets.addSlot(chanceStack(recipe.getBonusByproductNugget(), recipe.getBonusByproductChance()), 104, 24)
-                    .recipeContext(this);
+            slot(widgets, chanceStack(recipe.getBonusByproductNugget(), recipe.getBonusByproductChance()), 126, 10);
             if (recipe.getBonusByproductChance() > 0.0F) {
-                text(widgets, chanceText(recipe.getBonusByproductChance()), 104, 44);
+                text(widgets, chanceText(recipe.getBonusByproductChance()), 126, 30);
             }
         }
+        arrow(widgets, 56, 17);
+        footer(widgets, 20, false, recipe.getTicks(), true);
     }
 }

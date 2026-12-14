@@ -1,9 +1,11 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.logic.WhistleLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.SteamWhistleBlock;
@@ -17,6 +19,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -118,7 +121,9 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
         boolean complete = computeCompleteEdge();
         boolean redstone = level.hasNeighborSignal(worldPosition)
                 || level.hasNeighborSignal(resolveTargetPos());
-        if (WhistleLogic.shouldBlast(mode, pct, complete, redstone, cooldownTicks)) {
+        if (cooldownTicks <= 0 && computeTargetBar() >= 8.5) {
+            fireBlast();
+        } else if (WhistleLogic.shouldBlast(mode, pct, complete, redstone, cooldownTicks)) {
             fireBlast();
         }
     }
@@ -199,6 +204,46 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
             return Math.round(Math.max(0.0F, Math.min(1.0F, max)) * 100.0F);
         }
         return 0;
+    }
+
+    /** Steam pressure in BAR behind the whistle (safety alarm threshold). */
+    public double getTargetPressureBar() {
+        return computeTargetBar();
+    }
+
+    private double computeTargetBar() {
+        BlockEntity target = resolveTargetBlockEntity();
+        if (target instanceof AbstractSteamProcessingBlockEntity machine) {
+            return machine.currentPressureBar();
+        }
+        if (target instanceof PressureRegulatorBlockEntity regulator) {
+            return regulator.getCurrentBar();
+        }
+        if (level == null) {
+            return 0.0;
+        }
+        BlockPos targetPos = resolveTargetPos();
+        if (!level.isLoaded(targetPos)) {
+            return 0.0;
+        }
+        Direction facing = getBlockState().getValue(SteamWhistleBlock.FACING);
+        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, targetPos, facing);
+        if (handler == null) {
+            return 0.0;
+        }
+        double best = 0.0;
+        for (int i = 0; i < handler.getTanks(); i++) {
+            int capacity = handler.getTankCapacity(i);
+            if (capacity <= 0) {
+                continue;
+            }
+            FluidStack fluid = handler.getFluidInTank(i);
+            boolean superheated = !fluid.isEmpty()
+                    && fluid.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
+            best = Math.max(best, SteamPressureLogic.computeBar(fluid.getAmount(), capacity,
+                    superheated, 0, 0.0));
+        }
+        return best;
     }
 
     private boolean computeCompleteEdge() {

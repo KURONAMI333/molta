@@ -342,6 +342,68 @@ public final class GeoVoxelShapeLoader {
     }
 
     /**
+     * Rotates a box around the controller-cell centre {@code (8, *, 8)} by
+     * {@code yRotDeg} degrees without clipping, so a whole machine spanning
+     * several cells rotates as one piece. The {@code 16 -} terms are the
+     * same centre-relative mirror {@link #rotateCW(BoxPx, int)} applies
+     * inside one cell; applied to unclipped coordinates it rotates the
+     * full model around that centre. Boxes are assumed normalised
+     * ({@code x0 <= x1}, {@code z0 <= z1}).
+     */
+    public static BoxPx rotateFullCW(BoxPx b, int yRotDeg) {
+        int rot = ((yRotDeg % 360) + 360) % 360;
+        BoxPx singleCell = rotateCW(b, rot);
+        assert singleCell.x0() <= singleCell.x1() && singleCell.z0() <= singleCell.z1()
+                : "rotateFullCW must keep boxes normalised";
+        return singleCell;
+    }
+
+    /**
+     * Whole-machine shape from every cube of the geo model, rotated to
+     * {@code facing} around the controller cell and anchored at the
+     * controller position. Unlike {@link #geoCellShape} nothing is clipped
+     * to one cell, so the result may extend beyond {@code [0..16]}.
+     * Empty when the model file failed to load.
+     */
+    public static VoxelShape geoFullMachineShape(String machineId, Direction facing) {
+        return geoFullMachineShape(machineId, null, null, facing);
+    }
+
+    /** Whole-machine shape with per-bone origin offsets (variant pose of a full machine). */
+    public static VoxelShape geoFullMachineShape(String machineId, String variantKey,
+            Map<String, double[]> boneOffsets, Direction facing) {
+        String facingName = facing == null ? "north" : facing.getName();
+        String offsetKey = "";
+        if (boneOffsets != null && !boneOffsets.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            for (Map.Entry<String, double[]> entry : new TreeMap<>(boneOffsets).entrySet()) {
+                sb.append(entry.getKey()).append('=').append(Arrays.toString(entry.getValue())).append(';');
+            }
+            offsetKey = sb.toString();
+        }
+        String key = machineId + "#full" + (variantKey == null ? "" : "#" + variantKey)
+                + "|" + offsetKey + "|" + facingName;
+        return GEO_SHAPES.computeIfAbsent(key, ignored -> {
+            List<BoxPx> boxes = boneOffsets == null || boneOffsets.isEmpty()
+                    ? loadGeoBoxesNorth(machineId)
+                    : loadGeoBoxesNorth(machineId, boneOffsets);
+            if (boxes.isEmpty()) {
+                return Shapes.empty();
+            }
+            int rot = facingToGeoYRot(facing);
+            VoxelShape shape = Shapes.empty();
+            for (BoxPx box : boxes) {
+                BoxPx rotated = rotateFullCW(box, rot);
+                shape = Shapes.joinUnoptimized(shape,
+                        Block.box(rotated.x0(), rotated.y0(), rotated.z0(),
+                                rotated.x1(), rotated.y1(), rotated.z1()),
+                        BooleanOp.OR);
+            }
+            return shape.optimize();
+        });
+    }
+
+    /**
      * Shape of a plain block model rotated by {@code yRotDeg} degrees.
      * Falls back to a full block when the model has no elements.
      */

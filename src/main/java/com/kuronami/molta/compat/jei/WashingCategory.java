@@ -1,53 +1,65 @@
 package com.kuronami.molta.compat.jei;
 
 import com.kuronami.molta.recipe.WashingRecipe;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.material.Fluids;
 
 public class WashingCategory extends AbstractRecipeCategory<RecipeHolder<WashingRecipe>> {
-    private final IDrawableStatic arrow;
+    private final MoltaJeiCard card;
 
     public WashingCategory(RecipeType<RecipeHolder<WashingRecipe>> recipeType, Component title,
-            IDrawable icon, IDrawableStatic arrow) {
-        super(recipeType, title, icon, 118, 66);
-        this.arrow = arrow;
+            IDrawable icon, MoltaJeiCard card) {
+        super(recipeType, title, icon, MoltaJeiCard.WIDTH, MoltaJeiCard.HEIGHT);
+        this.card = card;
     }
+
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<WashingRecipe> recipeHolder,
             IFocusGroup focuses) {
         WashingRecipe recipe = recipeHolder.value();
-        builder.addInputSlot(16, 24).addIngredients(recipe.getInput());
-        builder.addOutputSlot(82, 4).addItemStack(recipe.getPrimaryOutput().copy());
+        if (recipe.getWaterMb() > 0) {
+            card.tankFrame(builder.addInputSlot(8, 6))
+                    .setFluidRenderer(MoltaJeiCard.tankCapacity(recipe.getWaterMb()), true, 16, 40)
+                    .addFluidStack(Fluids.WATER, recipe.getWaterMb());
+        }
+        card.itemFrame(builder.addInputSlot(32, 17)).addIngredients(recipe.getInput());
+        card.itemFrame(builder.addOutputSlot(86, 10)).addItemStack(recipe.getPrimaryOutput().copy());
         if (!recipe.getBonusPrimaryNugget().isEmpty()) {
-            builder.addOutputSlot(82, 24).addItemStack(recipe.getBonusPrimaryNugget().copy());
+            card.itemFrame(builder.addOutputSlot(106, 10)).addItemStack(recipe.getBonusPrimaryNugget().copy());
         }
         if (!recipe.getBonusByproductNugget().isEmpty()) {
-            builder.addOutputSlot(102, 24).addItemStack(recipe.getBonusByproductNugget().copy());
+            card.itemFrame(builder.addOutputSlot(126, 10)).addItemStack(recipe.getBonusByproductNugget().copy());
         }
     }
 
     @Override
     public void draw(RecipeHolder<WashingRecipe> recipeHolder, IRecipeSlotsView slotsView,
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
+        card.drawCard(guiGraphics);
         WashingRecipe recipe = recipeHolder.value();
-        arrow.draw(guiGraphics, 42, 25);
+        card.drawArrow(guiGraphics, 56, 17);
         if (!recipe.getBonusPrimaryNugget().isEmpty() && recipe.getBonusPrimaryChance() > 0.0F) {
-            String chance = Math.round(recipe.getBonusPrimaryChance() * 100.0F) + "%";
-            guiGraphics.drawString(Minecraft.getInstance().font, chance, 84, 42, 0xFF404040, false);
+            MoltaJeiCard.text(guiGraphics, MoltaJeiCard.chanceText(recipe.getBonusPrimaryChance()), 106, 30);
         }
         if (!recipe.getBonusByproductNugget().isEmpty() && recipe.getBonusByproductChance() > 0.0F) {
-            String chance = Math.round(recipe.getBonusByproductChance() * 100.0F) + "%";
-            guiGraphics.drawString(Minecraft.getInstance().font, chance, 104, 42, 0xFF404040, false);
+            MoltaJeiCard.text(guiGraphics, MoltaJeiCard.chanceText(recipe.getBonusByproductChance()), 126, 30);
         }
+        card.drawFooter(guiGraphics, 20, false, recipe.getTicks(), true);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltipBuilder, RecipeHolder<WashingRecipe> recipeHolder,
+            IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        card.addProfileTooltip(tooltipBuilder, true, false, mouseX, mouseY);
     }
 }

@@ -17,6 +17,8 @@ public final class GearClientKeys {
             "key.molta.toggle_goggles", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.molta");
     public static final KeyMapping STEAM_DASH = new KeyMapping(
             "key.molta.steam_dash", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.molta");
+    public static final KeyMapping BUGGY_HORN = new KeyMapping(
+            "key.molta.buggy_horn", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.molta");
 
     private GearClientKeys() {
     }
@@ -25,5 +27,6 @@ public final class GearClientKeys {
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_GOGGLES);
         event.register(STEAM_DASH);
+        event.register(BUGGY_HORN);
     }
 }

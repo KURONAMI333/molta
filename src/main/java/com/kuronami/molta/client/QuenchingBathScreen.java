@@ -56,6 +56,7 @@ public class QuenchingBathScreen extends AbstractSteamMachineScreen<QuenchingBat
                     QuenchingBathBlockEntity.TANK_CAPACITY_MB);
             drawArrow(guiGraphics, data.value(1), data.value(2));
         }
+        renderPressureReadout(guiGraphics, menu.bath(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 
     private void drawFluidBar(GuiGraphics guiGraphics, int mouseX, int mouseY, int x, int u,

@@ -9,7 +9,7 @@ public class DistillingEmiRecipe extends MoltaEmiRecipe {
     private final DistillingRecipe recipe;
 
     public DistillingEmiRecipe(RecipeHolder<DistillingRecipe> holder) {
-        super(MoltaCategories.DISTILLING, emiId("distilling", holder.id()), 130, 54);
+        super(MoltaCategories.DISTILLING, emiId("distilling", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(ing(recipe.getInputA(), recipe.getInputACount()));
         if (recipe.getInputBCount() > 0) {
@@ -23,22 +23,18 @@ public class DistillingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addSlot(ing(recipe.getInputA(), recipe.getInputACount()), 4, 8).recipeContext(this);
+        cardBackground(widgets);
+        slot(widgets, ing(recipe.getInputA(), recipe.getInputACount()), 8, 7);
         if (recipe.getInputBCount() > 0) {
-            widgets.addSlot(ing(recipe.getInputB(), recipe.getInputBCount()), 4, 30).recipeContext(this);
+            slot(widgets, ing(recipe.getInputB(), recipe.getInputBCount()), 8, 28);
         }
         if (!recipe.getInputFluid().isEmpty()) {
-            int amount = recipe.getInputFluid().getAmount();
-            widgets.addTank(fluid(recipe.getInputFluid()), 28, 18, 16, 16, capacity(amount)).recipeContext(this);
-            text(widgets, String.valueOf(amount), 50, 22);
+            tank(widgets, fluid(recipe.getInputFluid()), 34, 6, recipe.getInputFluid().getAmount());
         }
-        arrow(widgets, 60, 20);
         int outAmount = recipe.getOutputFluid().getAmount();
-        widgets.addTank(fluid(recipe.getOutputFluid()), 96, 18, 16, 16, capacity(outAmount)).recipeContext(this);
-        text(widgets, String.valueOf(recipe.getInputACount()), 24, 12);
-        if (recipe.getInputBCount() > 0) {
-            text(widgets, String.valueOf(recipe.getInputBCount()), 24, 34);
-        }
-        text(widgets, String.valueOf(outAmount), 98, 40);
+        tank(widgets, fluid(recipe.getOutputFluid()), 98, 6, outAmount);
+        text(widgets, String.valueOf(outAmount), 118, 22);
+        arrow(widgets, 64, 17);
+        footer(widgets, 48, true, recipe.getTicks(), true);
     }
 }

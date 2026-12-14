@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -68,6 +69,37 @@ public final class SteamGearServer {
                     SoundSource.PLAYERS, 1.0F, 1.0F);
             Vec3 pos = player.position().add(0.0, 0.8, 0.0);
             serverLevel.sendParticles(ParticleTypes.POOF, pos.x, pos.y, pos.z, 12, 0.3, 0.3, 0.3, 0.05);
+        }
+    }
+
+    /** Modest landing damper: boots cut fall damage by 35% for 80 mB (never to zero). */
+    @SubscribeEvent
+    public static void onLivingFall(LivingFallEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
+            return;
+        }
+        if (event.getDistance() < 4.0F) {
+            return;
+        }
+        ItemStack feet = player.getItemBySlot(EquipmentSlot.FEET);
+        if (feet == null || !(feet.getItem() instanceof DwarvenBootsItem)) {
+            return;
+        }
+        boolean creative = player.getAbilities().instabuild;
+        if (!creative && !SteamBacktankItem.consumeFromPlayer(player, 80)) {
+            return;
+        }
+        event.setDamageMultiplier(event.getDamageMultiplier() * 0.65F);
+        if (player.level() instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
+                    SoundSource.PLAYERS, 0.7F, 1.2F);
+            Vec3 pos = player.position();
+            for (int i = 0; i < 8; i++) {
+                double angle = i * Math.PI / 4.0D;
+                serverLevel.sendParticles(ParticleTypes.CLOUD,
+                        pos.x + Math.cos(angle) * 0.4D, pos.y + 0.1D, pos.z + Math.sin(angle) * 0.4D,
+                        1, 0.0D, 0.0D, 0.0D, 0.0D);
+            }
         }
     }
 

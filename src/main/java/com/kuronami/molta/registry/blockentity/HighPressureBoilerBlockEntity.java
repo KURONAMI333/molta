@@ -84,6 +84,10 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
     private boolean lastActiveSync;
     private int tickCount;
     private int structureHeight;
+    /** Matched shell origin relative to this controller cell (synced to clients). */
+    private int originDx;
+    private int originDy;
+    private int originDz;
 
     public HighPressureBoilerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER.get(), pos, state);
@@ -119,6 +123,11 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
 
     public boolean isStructureValid() {
         return structureHeight > 0;
+    }
+
+    /** Minimal corner of the matched 3xh x3 shell (world position, client-safe). */
+    public BlockPos getStructureOriginPos() {
+        return worldPosition.offset(originDx, originDy, originDz).immutable();
     }
 
     public int getBurnMb() {
@@ -237,7 +246,15 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         }
         tickCount++;
         if (tickCount % 10 == 0) {
+            int prevHeight = structureHeight;
+            int prevDx = originDx;
+            int prevDy = originDy;
+            int prevDz = originDz;
             structureHeight = detectStructureHeight(serverLevel);
+            if (structureHeight != prevHeight || originDx != prevDx
+                    || originDy != prevDy || originDz != prevDz) {
+                serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            }
         }
         boolean produced = false;
         if (structureHeight > 0) {
@@ -317,6 +334,9 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
                             String selfId = BuiltInRegistries.BLOCK.getKey(
                                     serverLevel.getBlockState(worldPosition).getBlock()).toString();
                             if (HighPressureBoilerLogic.CONTROLLER.equals(selfId)) {
+                                originDx = -ox;
+                                originDy = -oy;
+                                originDz = -oz;
                                 return h;
                             }
                         }
@@ -324,6 +344,9 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
                 }
             }
         }
+        originDx = 0;
+        originDy = 0;
+        originDz = 0;
         return 0;
     }
 
@@ -374,6 +397,10 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         tag.putDouble("BurnInitialMb", burnInitialMb);
         tag.putBoolean("Superheated", superheated);
         tag.putBoolean("Active", active);
+        tag.putInt("StructureHeight", structureHeight);
+        tag.putInt("OriginDx", originDx);
+        tag.putInt("OriginDy", originDy);
+        tag.putInt("OriginDz", originDz);
     }
 
     @Override
@@ -393,6 +420,10 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         superheated = tag.getBoolean("Superheated");
         active = tag.getBoolean("Active");
         lastActiveSync = active;
+        structureHeight = tag.getInt("StructureHeight");
+        originDx = tag.getInt("OriginDx");
+        originDy = tag.getInt("OriginDy");
+        originDz = tag.getInt("OriginDz");
     }
 
     @Override

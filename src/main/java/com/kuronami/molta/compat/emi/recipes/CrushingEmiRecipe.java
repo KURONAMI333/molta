@@ -9,7 +9,7 @@ public class CrushingEmiRecipe extends MoltaEmiRecipe {
     private final CrushingRecipe recipe;
 
     public CrushingEmiRecipe(RecipeHolder<CrushingRecipe> holder) {
-        super(MoltaCategories.CRUSHING, emiId("crushing", holder.id()), 118, 56);
+        super(MoltaCategories.CRUSHING, emiId("crushing", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(ing(recipe.getInput()));
         outputs.add(stack(recipe.getPrimaryOutput()));
@@ -20,15 +20,16 @@ public class CrushingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addSlot(ing(recipe.getInput()), 16, 18).recipeContext(this);
-        arrow(widgets, 42, 20);
-        widgets.addSlot(stack(recipe.getPrimaryOutput()), 82, 8).recipeContext(this);
+        cardBackground(widgets);
+        slot(widgets, ing(recipe.getInput()), 22, 17);
+        slot(widgets, stack(recipe.getPrimaryOutput()), 96, 7);
         if (!recipe.getSecondaryOutput().isEmpty()) {
-            widgets.addSlot(chanceStack(recipe.getSecondaryOutput(), recipe.getSecondaryChance()), 82, 28)
-                    .recipeContext(this);
+            slot(widgets, chanceStack(recipe.getSecondaryOutput(), recipe.getSecondaryChance()), 96, 28);
             if (recipe.getSecondaryChance() > 0.0F) {
-                text(widgets, chanceText(recipe.getSecondaryChance()), 84, 46);
+                text(widgets, chanceText(recipe.getSecondaryChance()), 118, 32);
             }
         }
+        arrow(widgets, 56, 17);
+        footer(widgets, 16, false, recipe.getTicks(), false);
     }
 }

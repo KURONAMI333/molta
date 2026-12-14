@@ -34,6 +34,8 @@ import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamLiftControllerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
+import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamCondenserBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -59,6 +61,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PressureGaugeBlockEntity>> PRESSURE_GAUGE =
             BLOCK_ENTITY_TYPES.register("pressure_gauge", () -> BlockEntityType.Builder
                     .of(PressureGaugeBlockEntity::new, ModBlocks.PRESSURE_GAUGE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PressureRegulatorBlockEntity>> PRESSURE_REGULATOR =
+            BLOCK_ENTITY_TYPES.register("pressure_regulator", () -> BlockEntityType.Builder
+                    .of(PressureRegulatorBlockEntity::new, ModBlocks.PRESSURE_REGULATOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamCondenserBlockEntity>> STEAM_CONDENSER =
+            BLOCK_ENTITY_TYPES.register("steam_condenser", () -> BlockEntityType.Builder
+                    .of(SteamCondenserBlockEntity::new, ModBlocks.STEAM_CONDENSER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastIronTankBlockEntity>> CAST_IRON_TANK =
             BLOCK_ENTITY_TYPES.register("cast_iron_tank", () -> BlockEntityType.Builder
                     .of(CastIronTankBlockEntity::new, ModBlocks.CAST_IRON_TANK.get()).build(null));

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "F": {
+      "item": "molta:cast_iron_fluid_pipe"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "CFC",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_condenser"
+  }
+}

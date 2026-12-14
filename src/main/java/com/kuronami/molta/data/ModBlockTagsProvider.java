@@ -46,7 +46,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.GILDED_FORGE_TILES_SLAB.get(), ModBlocks.BRASS_SCONCE.get(),
                 ModBlocks.STEAM_VENT_GRATE.get(), ModBlocks.CARVED_DWARVEN_KEYSTONE.get());
         pickaxe.add(ModBlocks.WATER_INTAKE.get(), ModBlocks.CAST_IRON_FLUID_PIPE.get(),
-                ModBlocks.CAST_IRON_ITEM_PIPE.get(), ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get());
+                ModBlocks.CAST_IRON_ITEM_PIPE.get(), ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get(),
+                ModBlocks.PRESSURE_REGULATOR.get(), ModBlocks.STEAM_CONDENSER.get());
         pickaxe.add(ModBlocks.CAST_IRON_TANK.get());
         pickaxe.add(ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
                 ModBlocks.MACHINE_PART.get());
@@ -85,7 +86,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
         this.tag(ModBlocks.PIPE_CONNECTABLE).add(ModBlocks.WATER_INTAKE.get(),
                 ModBlocks.CAST_IRON_FLUID_PIPE.get(), ModBlocks.CAST_IRON_ITEM_PIPE.get(),
-                ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get(), ModBlocks.CAST_IRON_TANK.get(),
+                ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get(), ModBlocks.PRESSURE_REGULATOR.get(),
+                ModBlocks.STEAM_CONDENSER.get(), ModBlocks.CAST_IRON_TANK.get(),
                 ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
                 ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get(), ModBlocks.STEAM_ROLLER.get(),
                 ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(), ModBlocks.CASTING_STAMPER.get(),
@@ -118,6 +120,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         needsIron.add(ModBlocks.CAST_IRON_GRATE.get());
         needsIron.add(ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
                 ModBlocks.MACHINE_PART.get());
+        needsIron.add(ModBlocks.PRESSURE_REGULATOR.get(), ModBlocks.STEAM_CONDENSER.get());
         needsIron.add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get());
         needsIron.add(ModBlocks.STEAM_ROLLER.get(), ModBlocks.HEAVY_BLAST_DOOR.get(),
                 ModBlocks.BLAST_DOOR_PART.get(), ModBlocks.ANCHOR_CORE.get(), ModBlocks.SUBTERRANEAN_RELAY.get(),

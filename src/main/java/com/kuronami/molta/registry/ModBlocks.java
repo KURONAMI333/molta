@@ -44,6 +44,8 @@ import com.kuronami.molta.registry.block.SteamLiftControllerBlock;
 import com.kuronami.molta.registry.block.SteamLiftRailBlock;
 import com.kuronami.molta.registry.block.SteamWhistleBlock;
 import com.kuronami.molta.registry.block.WaterIntakeBlock;
+import com.kuronami.molta.registry.block.PressureRegulatorBlock;
+import com.kuronami.molta.registry.block.SteamCondenserBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
@@ -254,6 +256,12 @@ public final class ModBlocks {
 
     public static final DeferredBlock<PressureGaugeBlock> PRESSURE_GAUGE = BLOCKS.registerBlock(
             "pressure_gauge", PressureGaugeBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<PressureRegulatorBlock> PRESSURE_REGULATOR = BLOCKS.registerBlock(
+            "pressure_regulator", PressureRegulatorBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<SteamCondenserBlock> STEAM_CONDENSER = BLOCKS.registerBlock(
+            "steam_condenser", SteamCondenserBlock::new, metalProps(Blocks.IRON_BLOCK));
 
     public static final DeferredBlock<CastIronTankBlock> CAST_IRON_TANK = BLOCKS.registerBlock(
             "cast_iron_tank", CastIronTankBlock::new,

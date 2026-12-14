@@ -9,7 +9,7 @@ public class MeltingEmiRecipe extends MoltaEmiRecipe {
     private final MeltingRecipe recipe;
 
     public MeltingEmiRecipe(RecipeHolder<MeltingRecipe> holder) {
-        super(MoltaCategories.MELTING, emiId("melting", holder.id()), 118, 56);
+        super(MoltaCategories.MELTING, emiId("melting", holder.id()), CARD_W, CARD_H);
         this.recipe = holder.value();
         inputs.add(ing(recipe.getInput()));
         outputs.add(fluid(recipe.getOutput()));
@@ -17,10 +17,12 @@ public class MeltingEmiRecipe extends MoltaEmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addSlot(ing(recipe.getInput()), 16, 18).recipeContext(this);
-        arrow(widgets, 42, 20);
+        cardBackground(widgets);
+        slot(widgets, ing(recipe.getInput()), 24, 17);
         int amount = recipe.getOutput().getAmount();
-        widgets.addTank(fluid(recipe.getOutput()), 82, 8, 16, 18, capacity(amount)).recipeContext(this);
-        text(widgets, String.valueOf(amount), 84, 46);
+        tank(widgets, fluid(recipe.getOutput()), 98, 6, amount);
+        text(widgets, String.valueOf(amount), 118, 22);
+        arrow(widgets, 58, 17);
+        footer(widgets, 24, false, recipe.getTicks(), true);
     }
 }

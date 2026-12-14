@@ -27,7 +27,6 @@ import com.kuronami.molta.registry.ModRecipeTypes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
-import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -80,48 +79,48 @@ public class MoltaJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var guiHelper = registration.getJeiHelpers().getGuiHelper();
-        IDrawableStatic arrow = guiHelper.getRecipeArrow();
+        MoltaJeiCard card = new MoltaJeiCard(guiHelper);
         registration.addRecipeCategories(
                 new CrushingCategory(CRUSHING_TYPE,
                         Component.translatable("jei.molta.crushing"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.STEAM_CRUSHER.get())),
-                        arrow),
+                        card),
                 new SteamSmeltingCategory(STEAM_SMELTING_TYPE,
                         Component.translatable("jei.molta.steam_smelting"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.STEAM_FURNACE.get())),
-                        arrow, guiHelper.getRecipePlusSign()),
+                        card),
                 new RollingCategory(ROLLING_TYPE,
                         Component.translatable("jei.molta.rolling"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.STEAM_ROLLER.get())),
-                        arrow),
+                        card),
                 new MeltingCategory(MELTING_TYPE,
                         Component.translatable("jei.molta.melting"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.CRUCIBLE_MELTER.get())),
-                        arrow),
+                        card),
                 new AlloyingCategory(ALLOYING_TYPE,
                         Component.translatable("jei.molta.alloying"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.ALLOY_MIXER.get())),
-                        arrow),
+                        card),
                 new CastingCategory(CASTING_TYPE,
                         Component.translatable("jei.molta.casting"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.CASTING_STAMPER.get())),
-                        arrow),
+                        card),
                 new WashingCategory(WASHING_TYPE,
                         Component.translatable("jei.molta.washing"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.ORE_WASHER.get())),
-                        arrow),
+                        card),
                 new SawingCategory(SAWING_TYPE,
                         Component.translatable("jei.molta.sawing"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.STEAM_SAW.get())),
-                        arrow),
+                        card),
                 new DistillingCategory(DISTILLING_TYPE,
                         Component.translatable("jei.molta.distilling"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.DISTILLATION_ALEMBIC.get())),
-                        arrow),
+                        card),
                 new QuenchingCategory(QUENCHING_TYPE,
                         Component.translatable("jei.molta.quenching"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.QUENCHING_BATH.get())),
-                        arrow));
+                        card));
     }
 
     @Override

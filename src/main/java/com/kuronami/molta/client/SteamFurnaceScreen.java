@@ -66,6 +66,7 @@ public class SteamFurnaceScreen extends AbstractSteamMachineScreen<SteamFurnaceM
                     AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
             drawArrow(guiGraphics, data.value(1), data.value(2));
         }
+        renderPressureReadout(guiGraphics, menu.furnace(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 
     private void drawArrow(GuiGraphics guiGraphics, int progress, int effectiveTicks) {

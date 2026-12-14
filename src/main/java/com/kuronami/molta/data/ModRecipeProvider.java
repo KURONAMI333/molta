@@ -332,6 +332,26 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
                 .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.PRESSURE_REGULATOR.get())
+                .define('V', ModBlocks.COPPER_VALVE.get())
+                .define('G', ModBlocks.PRESSURE_GAUGE.get())
+                .define('B', ModItems.BRONZE_INGOT.get())
+                .pattern(" V ")
+                .pattern("GBG")
+                .pattern(" V ")
+                .unlockedBy(getHasName(ModBlocks.PRESSURE_GAUGE.get()), has(ModBlocks.PRESSURE_GAUGE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_CONDENSER.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('C', Items.COPPER_INGOT)
+                .define('F', ModBlocks.CAST_IRON_FLUID_PIPE.get())
+                .pattern("PPP")
+                .pattern("CFC")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_FLUID_PIPE.get()), has(ModBlocks.CAST_IRON_FLUID_PIPE.get()))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_TANK.get(), 2)
                 .define('I', ModItems.CAST_IRON_PLATE.get())
                 .define('L', ModItems.LEAD_PLATE.get())

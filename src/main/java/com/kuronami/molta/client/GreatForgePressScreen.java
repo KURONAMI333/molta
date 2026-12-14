@@ -76,5 +76,6 @@ public class GreatForgePressScreen extends AbstractSteamMachineScreen<GreatForge
                         leftPos + ARROW_X + width, topPos + ARROW_Y + ARROW_H, ARROW_FILL_COLOR);
             }
         }
+        renderPressureReadout(guiGraphics, menu.press(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 }

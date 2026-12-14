@@ -43,6 +43,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "Toggle Goggles");
         add("key.molta.steam_dash", "Steam Dash");
+        add("key.molta.buggy_horn", "Steam Buggy Horn");
         add("fluid.molta.molten_iron", "Molten Iron");
         add("fluid.molta.molten_copper", "Molten Copper");
         add("fluid.molta.molten_gold", "Molten Gold");
@@ -214,6 +215,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "Cast Iron Item Pipe");
         add(ModBlocks.COPPER_VALVE.get(), "Copper Valve");
         add(ModBlocks.PRESSURE_GAUGE.get(), "Pressure Gauge");
+        add(ModBlocks.PRESSURE_REGULATOR.get(), "Pressure Regulator");
+        add(ModBlocks.STEAM_CONDENSER.get(), "Steam Condenser");
         add(ModBlocks.CAST_IRON_TANK.get(), "Cast Iron Tank");
         add(ModBlocks.STEAM_BOILER.get(), "Steam Boiler");
         add(ModBlocks.STEAM_CRUSHER.get(), "Steam Crusher");
@@ -300,6 +303,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("config.jade.plugin_molta.title", "Molta");
         add("tooltip.molta.water", "Water: %s / %s");
         add("tooltip.molta.steam", "Steam: %s / %s");
+        add("tooltip.molta.pressure", "Pressure: %s BAR");
+        add("tooltip.molta.pressure_set", "Set: %s BAR");
         add("tooltip.molta.bellows", "Bellows: %s");
         add("tooltip.molta.progress", "Progress: %s");
         add("tooltip.molta.size", "Size: %s x %s");

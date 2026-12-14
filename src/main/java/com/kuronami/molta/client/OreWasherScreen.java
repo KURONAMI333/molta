@@ -74,6 +74,7 @@ public class OreWasherScreen extends AbstractSteamMachineScreen<OreWasherMenu> {
             }
             drawArrow(guiGraphics, data.value(2), data.value(3));
         }
+        renderPressureReadout(guiGraphics, menu.machine(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
     }
 
     private void drawArrow(GuiGraphics guiGraphics, int progress, int effectiveTicks) {

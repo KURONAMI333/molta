@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_ingot"
+    },
+    "G": {
+      "item": "molta:pressure_gauge"
+    },
+    "V": {
+      "item": "molta:copper_valve"
+    }
+  },
+  "pattern": [
+    " V ",
+    "GBG",
+    " V "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:pressure_regulator"
+  }
+}

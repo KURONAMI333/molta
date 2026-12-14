@@ -191,7 +191,9 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
             return;
         }
         ItemStack output = new ItemStack(outputItem, 1);
-        effectiveTicks = effectiveTicksFor(BASE_TICKS);
+        if (progress == 0) {
+            effectiveTicks = effectiveTicksFor(BASE_TICKS);
+        }
         if (!canFitInOutputs(output)) {
             setActive(false);
             return;

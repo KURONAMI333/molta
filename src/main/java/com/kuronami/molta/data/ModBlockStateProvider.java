@@ -14,6 +14,7 @@ import com.kuronami.molta.registry.block.PipeVisual;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.BrassSconceBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
+import com.kuronami.molta.registry.block.PressureRegulatorBlock;
 import com.kuronami.molta.registry.block.SteamLiftCallButtonBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
@@ -163,6 +164,27 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .modelFile(gaugeLevelModels[state.getValue(PressureGaugeBlock.LEVEL)])
                         .rotationY(((int) state.getValue(PressureGaugeBlock.FACING).toYRot() + 180) % 360)
                         .build());
+
+        var regulatorModel = buildPressureRegulatorModel();
+        getVariantBuilder(ModBlocks.PRESSURE_REGULATOR.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(regulatorModel)
+                        .rotationY((int) state.getValue(PressureRegulatorBlock.FACING).toYRot())
+                        .build());
+
+        var condenserModel = models().withExistingParent("steam_condenser", mcLoc("block/block"))
+                .texture("particle", modBlockTex("steam_condenser_side"))
+                .texture("side", modBlockTex("steam_condenser_side"))
+                .texture("top", modBlockTex("steam_condenser_top"))
+                .texture("bottom", modBlockTex("steam_condenser_bottom"));
+        var condenserBody = condenserModel.element().from(0, 0, 0).to(16, 16, 16);
+        condenserBody.face(Direction.NORTH).texture("#side").uvs(0, 0, 16, 16).end();
+        condenserBody.face(Direction.SOUTH).texture("#side").uvs(0, 0, 16, 16).end();
+        condenserBody.face(Direction.EAST).texture("#side").uvs(0, 0, 16, 16).end();
+        condenserBody.face(Direction.WEST).texture("#side").uvs(0, 0, 16, 16).end();
+        condenserBody.face(Direction.UP).texture("#top").uvs(0, 0, 16, 16).end();
+        condenserBody.face(Direction.DOWN).texture("#bottom").uvs(0, 0, 16, 16).end();
+        simpleBlock(ModBlocks.STEAM_CONDENSER.get(), condenserModel);
 
         TankModelBuilder.build(models(), getVariantBuilder(ModBlocks.CAST_IRON_TANK.get()));
 
@@ -454,6 +476,54 @@ public class ModBlockStateProvider extends BlockStateProvider {
             closedCap.face(Direction.EAST).texture("#closed_cap").uvs(7, 7, 9, 9).end();
             closedCap.face(Direction.WEST).texture("#closed_cap").uvs(7, 7, 9, 9).end();
         }
+        return model;
+    }
+
+    private ModelFile buildPressureRegulatorModel() {
+        var model = models().withExistingParent("pressure_regulator", mcLoc("block/block"))
+                .texture("particle", modBlockTex("cast_iron_fluid_pipe"))
+                .texture("body", modBlockTex("pressure_regulator"))
+                .texture("rim", modBlockTex("cast_iron_fluid_pipe"))
+                .texture("wheel", modBlockTex("copper_valve"));
+        var body = model.element().from(4, 4, 2).to(12, 12, 14);
+        body.face(Direction.NORTH).texture("#rim").uvs(4, 4, 12, 12).end();
+        body.face(Direction.SOUTH).texture("#rim").uvs(4, 4, 12, 12).end();
+        body.face(Direction.EAST).texture("#rim").uvs(2, 4, 14, 12).end();
+        body.face(Direction.WEST).texture("#rim").uvs(2, 4, 14, 12).end();
+        body.face(Direction.UP).texture("#rim").uvs(4, 2, 12, 14).end();
+        body.face(Direction.DOWN).texture("#rim").uvs(4, 2, 12, 14).end();
+        // Dial housing proud of the body on both sides; its Y/Z extents stay clear of
+        // the body, shaft and wheel faces so no two same-normal faces are coplanar.
+        var dial = model.element().from(3.5f, 3.5f, 4).to(12.5f, 12.5f, 12);
+        dial.face(Direction.EAST).texture("#body").uvs(0, 0, 16, 16).end();
+        dial.face(Direction.WEST).texture("#body").uvs(0, 0, 16, 16).end();
+        dial.face(Direction.NORTH).texture("#wheel").uvs(3.5f, 3.5f, 12.5f, 12.5f).end();
+        dial.face(Direction.SOUTH).texture("#wheel").uvs(3.5f, 3.5f, 12.5f, 12.5f).end();
+        dial.face(Direction.UP).texture("#wheel").uvs(3.5f, 4, 12.5f, 12).end();
+        dial.face(Direction.DOWN).texture("#wheel").uvs(3.5f, 4, 12.5f, 12).end();
+        for (int z0 : new int[] {0, 14}) {
+            var flange = model.element().from(3, 3, z0).to(13, 13, z0 + 2);
+            flange.face(Direction.NORTH).texture("#rim").uvs(3, 3, 13, 13).end();
+            flange.face(Direction.SOUTH).texture("#rim").uvs(3, 3, 13, 13).end();
+            flange.face(Direction.EAST).texture("#rim").uvs(0, 3, 2, 13).end();
+            flange.face(Direction.WEST).texture("#rim").uvs(0, 3, 2, 13).end();
+            flange.face(Direction.UP).texture("#rim").uvs(0, 3, 2, 13)
+                    .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+            flange.face(Direction.DOWN).texture("#rim").uvs(0, 3, 2, 13)
+                    .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+        }
+        var shaft = model.element().from(7, 12, 7).to(9, 14, 9);
+        shaft.face(Direction.NORTH).texture("#wheel").uvs(7, 12, 9, 14).end();
+        shaft.face(Direction.SOUTH).texture("#wheel").uvs(7, 12, 9, 14).end();
+        shaft.face(Direction.EAST).texture("#wheel").uvs(7, 12, 9, 14).end();
+        shaft.face(Direction.WEST).texture("#wheel").uvs(7, 12, 9, 14).end();
+        var wheel = model.element().from(4, 14, 4).to(12, 15, 12);
+        wheel.face(Direction.UP).texture("#wheel").uvs(4, 4, 12, 12).end();
+        wheel.face(Direction.DOWN).texture("#wheel").uvs(4, 4, 12, 12).end();
+        wheel.face(Direction.NORTH).texture("#wheel").uvs(4, 14, 12, 15).end();
+        wheel.face(Direction.SOUTH).texture("#wheel").uvs(4, 14, 12, 15).end();
+        wheel.face(Direction.EAST).texture("#wheel").uvs(4, 14, 12, 15).end();
+        wheel.face(Direction.WEST).texture("#wheel").uvs(4, 14, 12, 15).end();
         return model;
     }
 

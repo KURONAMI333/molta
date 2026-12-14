@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.WashingRecipe;
@@ -99,6 +100,11 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
     }
 
     @Override
+    public SteamPressureLogic.Profile pressureProfile() {
+        return SteamPressureLogic.Profile.PRECISION;
+    }
+
+    @Override
     public int baseSteamPerTick() {
         return BASE_STEAM_PER_TICK;
     }
@@ -191,7 +197,8 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
                 return;
             }
             consumeFromSlot(0, batch);
-            float sieveBonus = hasByproductSieve() ? 0.20F : 0.0F;
+            float sieveBonus = (hasByproductSieve() ? 0.20F : 0.0F)
+                    + (hasPrecisionBonus() ? 0.10F : 0.0F);
             for (int i = 0; i < batch; i++) {
                 rollBonus(recipe.getBonusPrimaryNugget(),
                         Math.min(1.0F, recipe.getBonusPrimaryChance() + sieveBonus));
