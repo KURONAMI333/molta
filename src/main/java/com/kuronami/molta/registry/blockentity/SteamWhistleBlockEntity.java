@@ -6,13 +6,13 @@ import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.SteamWhistleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -131,7 +131,7 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
     private void fireBlast() {
         playBlastSound();
         if (level instanceof ServerLevel server) {
-            server.sendParticles(ParticleTypes.CLOUD,
+            server.sendParticles(ModParticles.STEAM_JET.get(),
                     worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
                     12, 0.15, 0.25, 0.15, 0.05);
         }

@@ -6,6 +6,7 @@ import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
@@ -16,7 +17,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -174,7 +174,7 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
             consumeFromSlot(0, batch);
             level.playSound(null, worldPosition, ModSounds.ROLLER_PRESS_THUD.get(), SoundSource.BLOCKS, 0.50F, 0.85F);
             if (level instanceof ServerLevel serverLevel) {
-                serverLevel.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5,
+                serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), worldPosition.getX() + 0.5,
                         worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0.05);
             }
             ItemStack secondary = recipe.getSecondaryOutput();

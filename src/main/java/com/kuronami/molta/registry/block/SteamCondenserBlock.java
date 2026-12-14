@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.blockentity.SteamCondenserBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -38,7 +39,7 @@ public class SteamCondenserBlock extends Block implements EntityBlock {
             double z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;
             level.addParticle(ParticleTypes.DRIPPING_WATER, x, y, z, 0.0, -0.05, 0.0);
             if (random.nextFloat() < 0.25F) {
-                level.addParticle(ParticleTypes.CLOUD,
+                level.addParticle(ModParticles.STEAM_WISP.get(),
                         pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5,
                         0.0, 0.08, 0.0);
             }

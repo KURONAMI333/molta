@@ -3,6 +3,7 @@ package com.kuronami.molta.item;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.SteamGearLogic;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -96,10 +97,12 @@ public final class SteamGearServer {
             Vec3 pos = player.position();
             for (int i = 0; i < 8; i++) {
                 double angle = i * Math.PI / 4.0D;
-                serverLevel.sendParticles(ParticleTypes.CLOUD,
+                serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(),
                         pos.x + Math.cos(angle) * 0.4D, pos.y + 0.1D, pos.z + Math.sin(angle) * 0.4D,
                         1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
+            serverLevel.sendParticles(ModParticles.STEAM_WISP.get(),
+                    pos.x, pos.y + 0.1D, pos.z, 6, 0.3D, 0.05D, 0.3D, 0.02D);
         }
     }
 

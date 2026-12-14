@@ -179,5 +179,47 @@
       "molta:molta_roller_press_thud1",
       "molta:molta_roller_press_thud2"
     ]
+  },
+  "tube_whoosh": {
+    "subtitle": "subtitles.molta.tube_whoosh",
+    "sounds": [
+      "molta:molta_tube_whoosh1",
+      "molta:molta_tube_whoosh2"
+    ]
+  },
+  "relief_hiss": {
+    "subtitle": "subtitles.molta.relief_hiss",
+    "sounds": [
+      "molta:molta_relief_hiss1",
+      "molta:molta_relief_hiss2"
+    ]
+  },
+  "automaton_charge": {
+    "subtitle": "subtitles.molta.automaton_charge",
+    "sounds": [
+      "molta:molta_automaton_charge1",
+      "molta:molta_automaton_charge2"
+    ]
+  },
+  "automaton_shovel": {
+    "subtitle": "subtitles.molta.automaton_shovel",
+    "sounds": [
+      "molta:molta_automaton_shovel1",
+      "molta:molta_automaton_shovel2"
+    ]
+  },
+  "overpressure_vent": {
+    "subtitle": "subtitles.molta.overpressure_vent",
+    "sounds": [
+      "molta:molta_overpressure_vent1",
+      "molta:molta_overpressure_vent2"
+    ]
+  },
+  "shockwave_blast": {
+    "subtitle": "subtitles.molta.shockwave_blast",
+    "sounds": [
+      "molta:molta_shockwave_blast1",
+      "molta:molta_shockwave_blast2"
+    ]
   }
 }

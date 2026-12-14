@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine;
 
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,9 +61,12 @@ public final class MachineAtmosphere {
         double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.38;
         double y = pos.getY() + 1.85;
         if (random.nextInt(3) == 0) {
-            level.addParticle(ParticleTypes.LAVA, x, y, z,
+            level.addParticle(ModParticles.MOLTEN_DROP.get(), x, y, z,
                     (random.nextDouble() - 0.5) * 0.02, 0.02 + random.nextDouble() * 0.02,
                     (random.nextDouble() - 0.5) * 0.02);
+        }
+        if (random.nextInt(5) == 0) {
+            level.addParticle(ModParticles.EMBER_MOTE.get(), x, y + 0.05, z, 0.0, 0.03, 0.0);
         }
         if (random.nextInt(4) == 0) {
             level.addParticle(ParticleTypes.SMOKE, x, y + 0.05, z, 0.0, 0.03, 0.0);
@@ -75,7 +79,7 @@ public final class MachineAtmosphere {
         if (!active || random.nextInt(3) != 0) {
             return;
         }
-        level.addParticle(ParticleTypes.CLOUD,
+        level.addParticle(ModParticles.STEAM_WISP.get(),
                 pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.4,
                 pos.getY() + yOffset,
                 pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.4,
@@ -93,7 +97,7 @@ public final class MachineAtmosphere {
             level.addParticle(ParticleTypes.SPLASH, x, pos.getY() + 0.9, z, 0.0, 0.05, 0.0);
         }
         if (random.nextInt(4) == 0) {
-            level.addParticle(ParticleTypes.CLOUD, x, pos.getY() + 1.0, z, 0.0, 0.03, 0.0);
+            level.addParticle(ModParticles.STEAM_WISP.get(), x, pos.getY() + 1.0, z, 0.0, 0.03, 0.0);
         }
     }
 
@@ -109,7 +113,7 @@ public final class MachineAtmosphere {
                     (random.nextDouble() - 0.5) * 0.05, 0.02, (random.nextDouble() - 0.5) * 0.05);
         }
         if (random.nextInt(4) == 0) {
-            level.addParticle(ParticleTypes.CLOUD, x, pos.getY() + 1.05, z, 0.0, 0.03, 0.0);
+            level.addParticle(ModParticles.STEAM_WISP.get(), x, pos.getY() + 1.05, z, 0.0, 0.03, 0.0);
         }
     }
 
@@ -119,7 +123,7 @@ public final class MachineAtmosphere {
         if (!working || random.nextInt(3) != 0) {
             return;
         }
-        level.addParticle(ParticleTypes.CLOUD,
+        level.addParticle(ModParticles.STEAM_JET.get(),
                 pos.getX() + 0.5 + facing.getStepX() * 0.65,
                 pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 0.2,
                 pos.getZ() + 0.5 + facing.getStepZ() * 0.65,
@@ -135,7 +139,7 @@ public final class MachineAtmosphere {
         double y = pos.getY() + 0.8;
         double z = pos.getZ() + 0.5;
         serverLevel.sendParticles(ParticleTypes.LAVA, x, y, z, 5, 0.3, 0.15, 0.3, 0.15);
-        serverLevel.sendParticles(ParticleTypes.CLOUD, x, y + 0.1, z, 4, 0.25, 0.1, 0.25, 0.08);
+        serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), x, y + 0.1, z, 4, 0.25, 0.1, 0.25, 0.08);
     }
 
     /** Steam cloud and puff when a quench completes. */
@@ -146,7 +150,7 @@ public final class MachineAtmosphere {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.9;
         double z = pos.getZ() + 0.5;
-        serverLevel.sendParticles(ParticleTypes.CLOUD, x, y, z, 8, 0.4, 0.15, 0.3, 0.1);
+        serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), x, y, z, 8, 0.4, 0.15, 0.3, 0.1);
         serverLevel.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.BLOCKS, 1.0F, 1.25F);
     }
 
@@ -156,6 +160,8 @@ public final class MachineAtmosphere {
             return;
         }
         serverLevel.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
+                5, 0.2, 0.2, 0.2, 0.1);
+        serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
                 5, 0.2, 0.2, 0.2, 0.1);
     }
 

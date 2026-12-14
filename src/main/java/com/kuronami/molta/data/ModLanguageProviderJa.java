@@ -39,6 +39,12 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.alloy_churn_loop", "合金ミキサーの撹拌音");
         add("subtitles.molta.bellows_puff", "銅ふいごの送風音");
         add("subtitles.molta.roller_press_thud", "圧延プレスの打撃音");
+        add("subtitles.molta.tube_whoosh", "チューブの通過音");
+        add("subtitles.molta.relief_hiss", "安全弁の排気音");
+        add("subtitles.molta.automaton_charge", "オートマトンの補給音");
+        add("subtitles.molta.automaton_shovel", "スコップの当たる音");
+        add("subtitles.molta.overpressure_vent", "過圧ベントの排気音");
+        add("subtitles.molta.shockwave_blast", "衝撃波の音");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "ゴーグル切替");
         add("key.molta.steam_dash", "蒸気ダッシュ");

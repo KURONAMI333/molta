@@ -81,6 +81,24 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ROLLER_PRESS_THUD =
             SOUND_EVENTS.register("roller_press_thud", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "roller_press_thud")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> TUBE_WHOOSH =
+            SOUND_EVENTS.register("tube_whoosh", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "tube_whoosh")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> RELIEF_HISS =
+            SOUND_EVENTS.register("relief_hiss", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "relief_hiss")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> AUTOMATON_CHARGE =
+            SOUND_EVENTS.register("automaton_charge", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "automaton_charge")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> AUTOMATON_SHOVEL =
+            SOUND_EVENTS.register("automaton_shovel", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "automaton_shovel")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> OVERPRESSURE_VENT =
+            SOUND_EVENTS.register("overpressure_vent", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "overpressure_vent")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOCKWAVE_BLAST =
+            SOUND_EVENTS.register("shockwave_blast", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "shockwave_blast")));
 
     private ModSounds() {
     }

@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.block.CopperPipeNozzleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -204,7 +205,7 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
 
     private void applySteam(ServerLevel server, Direction facing, int range, double speed) {
         List<BlockPos> cells = lineCells(worldPosition, facing, range);
-        sendJetParticles(server, cells, ParticleTypes.CLOUD);
+        sendJetParticles(server, cells, ModParticles.STEAM_JET.get());
         applySteamFlow(server, cells, Vec3.atLowerCornerOf(facing.getNormal()), speed, null);
     }
 

@@ -40,6 +40,12 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.alloy_churn_loop", "Alloy mixer churns");
         add("subtitles.molta.bellows_puff", "Copper bellows puffs");
         add("subtitles.molta.roller_press_thud", "Forge press thuds");
+        add("subtitles.molta.tube_whoosh", "Tube whooshes");
+        add("subtitles.molta.relief_hiss", "Relief valve hisses");
+        add("subtitles.molta.automaton_charge", "Automaton charges");
+        add("subtitles.molta.automaton_shovel", "Shovel scrapes");
+        add("subtitles.molta.overpressure_vent", "Steam vents");
+        add("subtitles.molta.shockwave_blast", "Shockwave blasts");
         add("key.categories.molta", "Molta");
         add("key.molta.toggle_goggles", "Toggle Goggles");
         add("key.molta.steam_dash", "Steam Dash");

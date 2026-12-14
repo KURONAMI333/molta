@@ -1,6 +1,7 @@
 package com.kuronami.molta.entity;
 
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -228,7 +229,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
         for (double side : new double[]{-0.22D, 0.22D}) {
             Vec3 chimney = position().add(back).add(right.scale(side)).add(0.0D, 1.45D, 0.0D);
-            level().addParticle(ParticleTypes.CLOUD, chimney.x, chimney.y, chimney.z, 0.0D, 0.05D, 0.0D);
+            level().addParticle(ModParticles.STEAM_WISP.get(), chimney.x, chimney.y, chimney.z, 0.0D, 0.05D, 0.0D);
             if (random.nextInt(6) == 0) {
                 level().addParticle(ParticleTypes.SMALL_FLAME, chimney.x, chimney.y, chimney.z, 0.0D, 0.06D, 0.0D);
             }
@@ -269,7 +270,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 }
                 level().playSound(null, blockPosition(), ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 if (level() instanceof ServerLevel serverLevel) {
-                    serverLevel.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 1.2D, getZ(),
+                    serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
                             12, 0.3D, 0.3D, 0.3D, 0.05D);
                     serverLevel.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.2D, getZ(),
                             6, 0.25D, 0.25D, 0.25D, 0.05D);
@@ -296,7 +297,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 target.push(push.x, 0.15D, push.z);
             }
             if (level() instanceof ServerLevel serverLevel) {
-                serverLevel.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 1.0D, target.getZ(),
+                serverLevel.sendParticles(ModParticles.STEAM_JET.get(), target.getX(), target.getY() + 1.0D, target.getZ(),
                         10, 0.25D, 0.25D, 0.25D, 0.06D);
                 serverLevel.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY() + 1.0D, target.getZ(),
                         4, 0.2D, 0.2D, 0.2D, 0.06D);

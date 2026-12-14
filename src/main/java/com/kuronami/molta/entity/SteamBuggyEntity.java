@@ -4,6 +4,7 @@ import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBuggyItem;
 import com.kuronami.molta.logic.BuggyPhysicsLogic;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.NonNullList;
@@ -277,7 +278,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             double z = rear.z;
             serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 6,
                     0.05, 0.15, 0.05, 0.03);
-            serverLevel.sendParticles(ParticleTypes.CLOUD, x, y, z, 8,
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(), x, y, z, 8,
                     0.15, 0.1, 0.15, 0.04);
         }
         return true;
@@ -333,9 +334,9 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
                 return;
             }
             double back = -0.12D;
-            level().addParticle(ParticleTypes.CLOUD, x, y, z,
+            level().addParticle(ModParticles.STEAM_JET.get(), x, y, z,
                     look.x * back, 0.09, look.z * back);
-            level().addParticle(ParticleTypes.CLOUD, x, y + 0.08, z,
+            level().addParticle(ModParticles.STEAM_JET.get(), x, y + 0.08, z,
                     look.x * back, 0.07, look.z * back);
             level().addParticle(ParticleTypes.SMOKE, x, y + 0.12, z,
                     look.x * back, 0.08, look.z * back);
@@ -348,7 +349,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
                 return;
             }
             double up = speed > 0.5 ? 0.07 : 0.04;
-            level().addParticle(ParticleTypes.CLOUD, x, y, z,
+            level().addParticle(ModParticles.STEAM_JET.get(), x, y, z,
                     look.x * -0.05, up, look.z * -0.05);
             if (speed > 0.5) {
                 level().addParticle(ParticleTypes.SMOKE, x, y + 0.08, z,
@@ -358,7 +359,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
         // Idling: one small puff every 12 ticks.
         if (tickCount % 12 == 0) {
-            level().addParticle(ParticleTypes.CLOUD, x, y, z, 0.0, 0.03, 0.0);
+            level().addParticle(ModParticles.STEAM_WISP.get(), x, y, z, 0.0, 0.03, 0.0);
         }
     }
 

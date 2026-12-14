@@ -8,9 +8,9 @@ import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.block.CoolingJacketBlock;
 import com.kuronami.molta.registry.block.PressureRegulatorBlock;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.Block;
@@ -344,7 +344,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
         steamTank.drain(vented, IFluidHandler.FluidAction.EXECUTE);
         serverLevel.playSound(null, worldPosition, ModSounds.STEAM_PUFF.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
-        serverLevel.sendParticles(ParticleTypes.CLOUD,
+        serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
                 worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
                 8, 0.2, 0.3, 0.2, 0.05);
         setChanged();

@@ -1,6 +1,7 @@
 package com.kuronami.molta.item;
 
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -101,7 +102,7 @@ public class HandheldNozzleItem extends Item {
                     Vec3.atLowerCornerOf(direction.getNormal()), STEAM_BLAST_SPEED, player);
             if (level instanceof ServerLevel server) {
                 for (BlockPos cell : cells) {
-                    server.sendParticles(ParticleTypes.CLOUD, cell.getX() + 0.5, cell.getY() + 0.5,
+                    server.sendParticles(ModParticles.STEAM_JET.get(), cell.getX() + 0.5, cell.getY() + 0.5,
                             cell.getZ() + 0.5, 1, 0.2, 0.2, 0.2, 0.01);
                 }
             }
