@@ -43,6 +43,10 @@ public class AuxiliaryBurnerScreen extends AbstractSteamMachineScreen<AuxiliaryB
         if (data == null) {
             return;
         }
+        // Container-output slot frame reuses the fuel-slot frame sprite.
+        guiGraphics.blit(TEXTURE_AUX, leftPos + AuxiliaryBurnerMenu.SLOT_OUTPUT_X - 1,
+                topPos + AuxiliaryBurnerMenu.SLOT_OUTPUT_Y - 1,
+                AuxiliaryBurnerMenu.SLOT_X - 1, AuxiliaryBurnerMenu.SLOT_Y - 1, 18, 18, 256, 256);
         int burn = data.value(0);
         int duration = data.value(1);
         if (burn <= 0 || duration <= 0) {

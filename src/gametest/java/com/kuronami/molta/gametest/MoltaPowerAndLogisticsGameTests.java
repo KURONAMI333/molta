@@ -71,9 +71,9 @@ public class MoltaPowerAndLogisticsGameTests {
                 boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 1000),
                         IFluidHandler.FluidAction.EXECUTE);
                 boiler.getSteamTank().drain(1000, IFluidHandler.FluidAction.EXECUTE);
-                helper.assertTrue(boiler.getInventory().getStackInSlot(0).is(Items.BUCKET),
-                        "lava bucket should return an empty bucket, got "
-                                + boiler.getInventory().getStackInSlot(0));
+                helper.assertTrue(boiler.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),
+                        "lava bucket should return an empty bucket to the container output, got "
+                                + boiler.getContainerOutput().getStackInSlot(0));
             });
         });
     }

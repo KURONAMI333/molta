@@ -23,7 +23,7 @@
   "progression.molta.tier1_steam.steam_roller.title": "Steam Roller",
   "progression.molta.tier1_steam.steam_roller.desc": "Press ingots 1:1 into plates and plates into gears inside {item:molta:steam_roller} &fSteam Roller&r.\n\n{embed:molta:steam_roller}",
   "progression.molta.tier1_steam.copper_bellows.title": "Copper Bellows & Gauge Dial",
-  "progression.molta.tier1_steam.copper_bellows.desc": "- Attach up to 3 {item:molta:copper_bellows} &fCopper Bellows&r pointing into a boiler or machine to boost speed.\n- Mount {item:molta:gauge_dial} &fGauge Dial&r for an analog fill indicator.\n\n{embed:molta:copper_bellows}",
+  "progression.molta.tier1_steam.copper_bellows.desc": "- Attach up to 2 {item:molta:copper_bellows} &fCopper Bellows&r pointing into a boiler or machine to boost speed.\n- Mount {item:molta:gauge_dial} &fGauge Dial&r for an analog fill indicator.\n\n{embed:molta:copper_bellows}",
   "progression.molta.tier1_steam.upgrade_modules.title": "Upgrade Modules",
   "progression.molta.tier1_steam.upgrade_modules.desc": "Insert into the 3 right-hand upgrade slots of any steam machine:\n- {item:molta:steam_saver_valve} &fSteam Saver Valve&r: reduces steam consumption.\n- {item:molta:auto_eject_gear} &fAuto Eject Gear&r: pushes outputs into adjacent inventories.",
   "progression.molta.tier2_foundry.crucible_melter.title": "Crucible Melter",

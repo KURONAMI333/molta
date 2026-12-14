@@ -10,9 +10,13 @@ import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.GaugeDialBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.block.MagmaBoilerBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
+import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.GaugeDialBlockEntity;
+import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,8 +28,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -134,9 +140,15 @@ public class MoltaBoilerGameTests {
         helper.runAfterDelay(5, () -> {
             helper.assertValueEqual(boiler.getBurnDuration(), 3000,
                     "lava bucket burn duration (expected 120000 mB / 40 mB per tick)");
-            helper.assertTrue(boiler.getInventory().getStackInSlot(0).is(Items.BUCKET),
-                    "slot 0 should hold the returned empty bucket, got "
+            helper.assertTrue(boiler.getInventory().getStackInSlot(0).isEmpty(),
+                    "slot 0 should be empty after the lava bucket burned, got "
                             + boiler.getInventory().getStackInSlot(0));
+            helper.assertTrue(boiler.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),
+                    "empty bucket should be in the container output slot, got "
+                            + boiler.getContainerOutput().getStackInSlot(0));
+            helper.assertTrue(boiler.externalItemHandler().getStackInSlot(1).is(Items.BUCKET),
+                    "external item handler slot 1 should expose the empty bucket, got "
+                            + boiler.externalItemHandler().getStackInSlot(1));
             helper.succeed();
         });
     }
@@ -155,6 +167,144 @@ public class MoltaBoilerGameTests {
         helper.assertTrue(handler.getFluidInTank(0).isEmpty(),
                 "consumed steam bucket must report no fluid");
         helper.succeed();
+    }
+
+    private static IItemHandler itemHandlerAt(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), Direction.UP);
+    }
+
+    private static void assertBoilerItemHandlerRules(GameTestHelper helper, IItemHandler handler, String label) {
+        helper.assertTrue(handler != null, label + ": no external item handler");
+        helper.assertValueEqual(handler.getSlots(), 2, label + ": external handler should have 2 slots");
+        ItemStack leftover = handler.insertItem(0, new ItemStack(Items.COAL, 4), false);
+        helper.assertTrue(leftover.isEmpty(), label + ": fuel insert into slot 0 left " + leftover);
+        helper.assertTrue(handler.getStackInSlot(0).is(Items.COAL),
+                label + ": slot 0 should hold the inserted coal, got " + handler.getStackInSlot(0));
+        ItemStack rejected = handler.insertItem(0, new ItemStack(Items.DIRT, 2), false);
+        helper.assertValueEqual(rejected.getCount(), 2, label + ": non-fuel must be rejected from slot 0");
+        helper.assertTrue(handler.extractItem(0, 4, false).isEmpty(),
+                label + ": slot 0 must never be extractable");
+        ItemStack outRejected = handler.insertItem(1, new ItemStack(Items.BUCKET, 1), false);
+        helper.assertTrue(outRejected.is(Items.BUCKET), label + ": container output slot must reject inserts");
+    }
+
+    private static void placeMagmaBoiler(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.MAGMA_BOILER.get().defaultBlockState()
+                .setValue(MagmaBoilerBlock.FACING, Direction.NORTH));
+        for (Vec3i offset : MagmaBoilerBlock.FOOTPRINT.worldOffsets(Direction.NORTH)) {
+            if (offset.getX() == 0 && offset.getY() == 0 && offset.getZ() == 0) {
+                continue;
+            }
+            helper.setBlock(pos.offset(offset.getX(), offset.getY(), offset.getZ()),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void steamBoilerItemHandlerAcceptsFuelOnly(GameTestHelper helper) {
+        placeBoiler(helper);
+        assertBoilerItemHandlerRules(helper, itemHandlerAt(helper, BOILER), "steam boiler");
+        IItemHandler partHandler = itemHandlerAt(helper, BOILER_PART);
+        helper.assertTrue(partHandler != null, "steam boiler part: no item handler above the controller");
+        helper.assertTrue(partHandler.getStackInSlot(0).is(Items.COAL),
+                "fuel inserted at the controller should be visible through the upper part cell");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void magmaBoilerItemHandlerAcceptsFuelOnly(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        placeMagmaBoiler(helper, pos);
+        assertBoilerItemHandlerRules(helper, itemHandlerAt(helper, pos), "magma boiler");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void highPressureBoilerControllerItemHandlerAcceptsFuelOnly(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get());
+        assertBoilerItemHandlerRules(helper, itemHandlerAt(helper, pos), "high-pressure boiler controller");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void auxiliaryBurnerItemHandlerAcceptsFuelOnly(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.AUXILIARY_BURNER.get());
+        assertBoilerItemHandlerRules(helper, itemHandlerAt(helper, pos), "auxiliary burner");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void magmaBoilerLavaBucketReturnsBucketToOutput(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        placeMagmaBoiler(helper, pos);
+        MagmaBoilerBlockEntity boiler = helper.getBlockEntity(pos);
+        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boiler.getInventory().getStackInSlot(0).isEmpty(),
+                    "magma boiler slot 0 should be empty after the lava bucket burned, got "
+                            + boiler.getInventory().getStackInSlot(0));
+            helper.assertTrue(boiler.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),
+                    "magma boiler empty bucket should be in the container output, got "
+                            + boiler.getContainerOutput().getStackInSlot(0));
+            IItemHandler handler = itemHandlerAt(helper, pos);
+            helper.assertTrue(handler != null && handler.extractItem(1, 1, false).is(Items.BUCKET),
+                    "magma boiler container output should be extractable via the item handler");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void highPressureBoilerLavaBucketReturnsBucketToOutput(GameTestHelper helper) {
+        BlockPos origin = new BlockPos(2, 1, 2);
+        BlockPos controllerPos = new BlockPos(3, 1, 3);
+        BlockPos interiorPos = new BlockPos(3, 2, 3);
+        BlockPos ventPos = new BlockPos(3, 3, 3);
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                for (int y = 0; y < 3; y++) {
+                    BlockPos p = origin.offset(x, y, z);
+                    if (p.equals(controllerPos) || p.equals(ventPos)) {
+                        continue;
+                    }
+                    if (p.equals(interiorPos)) {
+                        helper.setBlock(p, Blocks.AIR.defaultBlockState());
+                        continue;
+                    }
+                    helper.setBlock(p, ModBlocks.BRONZE_CASING.get().defaultBlockState());
+                }
+            }
+        }
+        helper.setBlock(controllerPos, ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get().defaultBlockState());
+        helper.setBlock(ventPos, ModBlocks.HIGH_PRESSURE_BOILER_VENT.get().defaultBlockState());
+        HighPressureBoilerBlockEntity boiler = helper.getBlockEntity(controllerPos);
+        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boiler.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),
+                    "high-pressure boiler empty bucket should be in the container output, got "
+                            + boiler.getContainerOutput().getStackInSlot(0));
+            helper.assertTrue(boiler.getInventory().getStackInSlot(0).isEmpty(),
+                    "high-pressure boiler slot 0 should be empty after the lava bucket burned, got "
+                            + boiler.getInventory().getStackInSlot(0));
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void auxiliaryBurnerLavaBucketReturnsBucketToOutput(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.AUXILIARY_BURNER.get());
+        AuxiliaryBurnerBlockEntity burner = helper.getBlockEntity(pos);
+        burner.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(burner.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),
+                    "auxiliary burner empty bucket should be in the container output, got "
+                            + burner.getContainerOutput().getStackInSlot(0));
+            helper.assertTrue(burner.getInventory().getStackInSlot(0).isEmpty(),
+                    "auxiliary burner slot 0 should be empty after the lava bucket burned, got "
+                            + burner.getInventory().getStackInSlot(0));
+        });
     }
 
 }

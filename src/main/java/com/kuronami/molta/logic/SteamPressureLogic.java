@@ -23,7 +23,8 @@ public final class SteamPressureLogic {
 
     public static final double MAX_BAR = 10.0;
     public static final double BELLOWS_BAR_PER_UNIT = 0.85;
-    public static final int MAX_BELLOWS_FOR_BAR = 3;
+    /** Bellows counted toward BAR; matches the machine-wide bellows cap of 2. */
+    public static final int MAX_BELLOWS_FOR_BAR = 2;
 
     private SteamPressureLogic() {
     }

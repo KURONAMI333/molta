@@ -21,6 +21,10 @@ public class HighPressureBoilerMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 4;
     public static final int SLOT_FUEL_X = 59;
     public static final int SLOT_FUEL_Y = 53;
+    public static final int SLOT_OUTPUT_X = 132;
+    public static final int SLOT_OUTPUT_Y = 53;
+    /** Menu index of the container-output slot (after fuel + 3 modules). */
+    public static final int OUTPUT_INDEX = MACHINE_SLOTS;
     public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
 
     private final HighPressureBoilerBlockEntity boiler;
@@ -46,19 +50,13 @@ public class HighPressureBoilerMenu extends AbstractContainerMenu {
     public HighPressureBoilerMenu(int windowId, Inventory playerInventory, HighPressureBoilerBlockEntity boiler) {
         super(ModMenus.HIGH_PRESSURE_BOILER.get(), windowId);
         this.boiler = boiler;
-        if (boiler != null) {
-            addSlot(new SlotItemHandler(boiler.getInventory(), 0, SLOT_FUEL_X, SLOT_FUEL_Y));
-            for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(boiler.getInventory(), 1 + i,
-                        MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
-            }
-        } else {
-            ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
-            addSlot(new SlotItemHandler(dummy, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
-            for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
-            }
+        ItemStackHandler inv = boiler != null ? boiler.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
+        ItemStackHandler out = boiler != null ? boiler.getContainerOutput() : new ItemStackHandler(1);
+        addSlot(new SlotItemHandler(inv, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
+        for (int i = 0; i < MODULE_SLOTS.length; i++) {
+            addSlot(new SlotItemHandler(inv, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
         }
+        addSlot(SteamBoilerMenu.outputSlot(out, SLOT_OUTPUT_X, SLOT_OUTPUT_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
@@ -132,8 +130,8 @@ public class HighPressureBoilerMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         result = stack.copy();
-        if (index < MACHINE_SLOTS) {
-            if (!moveItemStackTo(stack, MACHINE_SLOTS, slots.size(), true)) {
+        if (index <= OUTPUT_INDEX) {
+            if (!moveItemStackTo(stack, OUTPUT_INDEX + 1, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
         } else if (!moveItemStackTo(stack, 0, MACHINE_SLOTS, false)) {

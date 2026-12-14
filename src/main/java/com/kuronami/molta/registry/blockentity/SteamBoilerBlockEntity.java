@@ -36,6 +36,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -70,6 +71,16 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
     };
 
+    private final ItemStackHandler containerOutput = new ItemStackHandler(1) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+
+    private final IItemHandler boilerItemHandler =
+            BoilerFuelHelper.createExternalHandler(inventory, containerOutput);
+
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.WATER);
     private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
@@ -96,6 +107,10 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public ItemStackHandler getInventory() {
         return inventory;
+    }
+
+    public ItemStackHandler getContainerOutput() {
+        return containerOutput;
     }
 
     public FluidTank getWaterTank() {
@@ -152,8 +167,8 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     @Override
-    public net.neoforged.neoforge.items.IItemHandler externalItemHandler() {
-        return null;
+    public IItemHandler externalItemHandler() {
+        return boilerItemHandler;
     }
 
     @Override
@@ -191,6 +206,16 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
                 entity.setDefaultPickUpDelay();
                 level.addFreshEntity(entity);
                 inventory.setStackInSlot(i, ItemStack.EMPTY);
+            }
+        }
+        for (int i = 0; i < containerOutput.getSlots(); i++) {
+            ItemStack stack = containerOutput.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        stack.copy());
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+                containerOutput.setStackInSlot(i, ItemStack.EMPTY);
             }
         }
     }
@@ -245,24 +270,13 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         if (duration == null || duration <= 0) {
             return;
         }
-        ItemStack remainder = fuel.getCraftingRemainingItem();
-        inventory.extractItem(0, 1, false);
-        if (fuel.getItem() == Items.LAVA_BUCKET) {
+        ItemStack consumed = BoilerFuelHelper.consumeOneFuel(level, worldPosition, inventory, containerOutput);
+        if (consumed.getItem() == Items.LAVA_BUCKET) {
             duration = SteamBalanceMath.LAVA_BUCKET_STEAM_MB / SteamBalanceMath.BOILER_STEAM_PER_TICK;
         }
         burnTime = duration;
         burnDuration = duration;
         burnDebt = 0.0;
-        if (!remainder.isEmpty()) {
-            if (inventory.getStackInSlot(0).isEmpty()) {
-                inventory.setStackInSlot(0, remainder);
-            } else if (level != null) {
-                ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
-                        worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, remainder.copy());
-                entity.setDefaultPickUpDelay();
-                level.addFreshEntity(entity);
-            }
-        }
         setChanged();
     }
 
@@ -329,6 +343,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.put("Inventory", inventory.serializeNBT(provider));
+        tag.put("ContainerOutput", containerOutput.serializeNBT(provider));
         tag.put("WaterTank", waterTank.writeToNBT(provider, new CompoundTag()));
         tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
         tag.putInt("BurnTime", burnTime);
@@ -345,6 +360,9 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         super.loadAdditional(tag, provider);
         if (tag.contains("Inventory")) {
             inventory.deserializeNBT(provider, tag.getCompound("Inventory"));
+        }
+        if (tag.contains("ContainerOutput")) {
+            containerOutput.deserializeNBT(provider, tag.getCompound("ContainerOutput"));
         }
         if (tag.contains("WaterTank")) {
             waterTank.readFromNBT(provider, tag.getCompound("WaterTank"));

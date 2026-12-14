@@ -38,6 +38,10 @@ public class SteamBoilerScreen extends AbstractSteamMachineScreen<SteamBoilerMen
         super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
         renderFluidBars(guiGraphics, mouseX, mouseY);
         drawFlame(guiGraphics);
+        // Container-output slot frame reuses the fuel-slot frame sprite.
+        guiGraphics.blit(TEXTURE, leftPos + SteamBoilerMenu.SLOT_OUTPUT_X - 1,
+                topPos + SteamBoilerMenu.SLOT_OUTPUT_Y - 1,
+                SteamBoilerMenu.SLOT_FUEL_X - 1, SteamBoilerMenu.SLOT_FUEL_Y - 1, 18, 18, 256, 256);
     }
 
     private void drawFlame(GuiGraphics guiGraphics) {

@@ -131,7 +131,17 @@ repositories {
     }
 }
 
+// Kuronami's Guide is a required dependency; wire the local release jar for dev runs.
+def kgJar = file(System.getenv('KG_JAR') ?: '../release-jars/kuronami_guide-2.0.0+neoforge-1.21.1.jar')
+if (!kgJar.exists()) {
+    throw new GradleException("Kuronami's Guide jar not found: ${kgJar.absolutePath} (set KG_JAR to override)")
+}
+
 dependencies {
+    localRuntime files(kgJar)
+    gametestCompileOnly files(kgJar)
+    gametestRuntimeOnly files(kgJar)
+
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     gametestRuntimeOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 

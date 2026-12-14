@@ -23,7 +23,7 @@
   "progression.molta.tier1_steam.steam_roller.title": "蒸気圧延機",
   "progression.molta.tier1_steam.steam_roller.desc": "{item:molta:steam_roller} &f蒸気圧延機&r はインゴットから板を 1:1 で圧延し、板から歯車を成形します。\n\n{embed:molta:steam_roller}",
   "progression.molta.tier1_steam.copper_bellows.title": "銅のふいごと圧力ダイヤル",
-  "progression.molta.tier1_steam.copper_bellows.desc": "- ボイラーや機械に向けて {item:molta:copper_bellows} &f銅ふいご&r を最大 3 基接続すると稼働速度が大幅に上昇します。\n- {item:molta:gauge_dial} &f計器ダイヤル&r で充填率をアナログ確認できます。\n\n{embed:molta:copper_bellows}",
+  "progression.molta.tier1_steam.copper_bellows.desc": "- ボイラーや機械に向けて {item:molta:copper_bellows} &f銅ふいご&r を最大 2 基接続すると稼働速度が大幅に上昇します。\n- {item:molta:gauge_dial} &f計器ダイヤル&r で充填率をアナログ確認できます。\n\n{embed:molta:copper_bellows}",
   "progression.molta.tier1_steam.upgrade_modules.title": "強化モジュール",
   "progression.molta.tier1_steam.upgrade_modules.desc": "機械 GUI 右側の強化スロットに装着します：\n- {item:molta:steam_saver_valve} &f省蒸気弁&r：蒸気消費を節約\n- {item:molta:auto_eject_gear} &f自動搬出ギア&r：完成品を隣接インベントリへ自動搬出",
   "progression.molta.tier2_foundry.crucible_melter.title": "坩堝溶融炉",

@@ -41,6 +41,14 @@ public final class ModCapabilities {
                 (be, side) -> be.getFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_BOILER.get(),
                 (be, side) -> be.externalHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_BOILER.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MAGMA_BOILER.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.AUXILIARY_BURNER.get(),
+                (be, side) -> be.externalItemHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_CRUSHER.get(),
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_FURNACE.get(),

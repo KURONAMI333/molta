@@ -62,6 +62,10 @@ public class MagmaBoilerScreen extends AbstractSteamMachineScreen<MagmaBoilerMen
             guiGraphics.renderTooltip(font, Component.literal(formatAmount(data.value(2), barCapacity(2))), mouseX, mouseY);
         }
         drawFlame(guiGraphics, data);
+        // Container-output slot frame reuses the fuel-slot frame sprite.
+        guiGraphics.blit(TEXTURE_MAGMA, leftPos + MagmaBoilerMenu.SLOT_OUTPUT_X - 1,
+                topPos + MagmaBoilerMenu.SLOT_OUTPUT_Y - 1,
+                MagmaBoilerMenu.SLOT_FUEL_X - 1, MagmaBoilerMenu.SLOT_FUEL_Y - 1, 18, 18, 256, 256);
     }
 
     private void drawFlame(GuiGraphics guiGraphics, IntSplitContainerData data) {

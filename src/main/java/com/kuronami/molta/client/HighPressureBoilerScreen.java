@@ -69,6 +69,10 @@ public class HighPressureBoilerScreen extends AbstractSteamMachineScreen<HighPre
                         HighPressureBoilerBlockEntity.STEAM_CAPACITY_MB)), mouseX, mouseY);
             }
             drawFlame(guiGraphics, data);
+            // Container-output slot frame reuses the fuel-slot frame sprite.
+            guiGraphics.blit(TEXTURE_BOILER, leftPos + HighPressureBoilerMenu.SLOT_OUTPUT_X - 1,
+                    topPos + HighPressureBoilerMenu.SLOT_OUTPUT_Y - 1,
+                    HighPressureBoilerMenu.SLOT_FUEL_X - 1, HighPressureBoilerMenu.SLOT_FUEL_Y - 1, 18, 18, 256, 256);
         }
     }
 

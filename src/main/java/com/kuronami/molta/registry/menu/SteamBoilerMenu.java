@@ -18,6 +18,10 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public class SteamBoilerMenu extends AbstractContainerMenu {
     public static final int SLOT_FUEL_X = 55;
     public static final int SLOT_FUEL_Y = 46;
+    public static final int SLOT_OUTPUT_X = 114;
+    public static final int SLOT_OUTPUT_Y = 46;
+    /** Menu index of the container-output slot (after fuel + 3 modules). */
+    public static final int OUTPUT_INDEX = 4;
     public static final int[][] MODULE_SLOTS = {{151, 17}, {151, 37}, {151, 57}};
 
     private final SteamBoilerBlockEntity boiler;
@@ -46,19 +50,13 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
     public SteamBoilerMenu(int windowId, Inventory playerInventory, SteamBoilerBlockEntity boiler) {
         super(ModMenus.STEAM_BOILER.get(), windowId);
         this.boiler = boiler;
-        if (boiler != null) {
-            addSlot(new SlotItemHandler(boiler.getInventory(), 0, SLOT_FUEL_X, SLOT_FUEL_Y));
-            for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(boiler.getInventory(), 1 + i,
-                        MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
-            }
-        } else {
-            ItemStackHandler dummy = new ItemStackHandler(4);
-            addSlot(new SlotItemHandler(dummy, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
-            for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
-            }
+        ItemStackHandler inv = boiler != null ? boiler.getInventory() : new ItemStackHandler(4);
+        ItemStackHandler out = boiler != null ? boiler.getContainerOutput() : new ItemStackHandler(1);
+        addSlot(new SlotItemHandler(inv, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
+        for (int i = 0; i < MODULE_SLOTS.length; i++) {
+            addSlot(new SlotItemHandler(inv, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
         }
+        addSlot(outputSlot(out, SLOT_OUTPUT_X, SLOT_OUTPUT_Y));
         // Player inventory: hotbar row y=142, main rows y=84/102/120, x=8 + 18*i.
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -70,6 +68,16 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
         }
         addDataSlots(data);
         refreshFromBoiler();
+    }
+
+    /** Container-output slot: display/extraction only, never accepts placement. */
+    static Slot outputSlot(ItemStackHandler handler, int x, int y) {
+        return new SlotItemHandler(handler, 0, x, y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+        };
     }
 
     public SteamBoilerBlockEntity boiler() {
@@ -119,11 +127,11 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         result = stack.copy();
-        if (index < 4) {
-            if (!moveItemStackTo(stack, 4, slots.size(), true)) {
+        if (index <= OUTPUT_INDEX) {
+            if (!moveItemStackTo(stack, OUTPUT_INDEX + 1, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(stack, 0, 4, false)) {
+        } else if (!moveItemStackTo(stack, 0, OUTPUT_INDEX, false)) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {

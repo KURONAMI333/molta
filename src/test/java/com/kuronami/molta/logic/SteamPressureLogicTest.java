@@ -21,9 +21,12 @@ class SteamPressureLogicTest {
     }
 
     @Test
-    void computeBarAddsBellowsUpToThreeAndClampsAtTen() {
+    void computeBarAddsBellowsUpToTwoAndClampsAtTen() {
         assertEquals(6.85, SteamPressureLogic.computeBar(4000, 4000, false, 1, 0.0), EPS);
-        assertEquals(8.55, SteamPressureLogic.computeBar(4000, 4000, false, 9, 0.0), EPS);
+        assertEquals(7.7, SteamPressureLogic.computeBar(4000, 4000, false, 2, 0.0), EPS);
+        // A third bellows adds nothing: the cap is 2 everywhere.
+        assertEquals(7.7, SteamPressureLogic.computeBar(4000, 4000, false, 3, 0.0), EPS);
+        assertEquals(7.7, SteamPressureLogic.computeBar(4000, 4000, false, 9, 0.0), EPS);
         assertEquals(10.0, SteamPressureLogic.computeBar(4000, 4000, true, 3, 0.0), EPS);
     }
 

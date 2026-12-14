@@ -14,6 +14,10 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public class AuxiliaryBurnerMenu extends AbstractContainerMenu {
     public static final int SLOT_X = 80;
     public static final int SLOT_Y = 47;
+    public static final int SLOT_OUTPUT_X = 114;
+    public static final int SLOT_OUTPUT_Y = 47;
+    /** Menu index of the container-output slot (after the fuel slot). */
+    public static final int OUTPUT_INDEX = 1;
 
     private final AuxiliaryBurnerBlockEntity burner;
     private final IntSplitContainerData data = new IntSplitContainerData(2);
@@ -39,7 +43,9 @@ public class AuxiliaryBurnerMenu extends AbstractContainerMenu {
         super(ModMenus.AUXILIARY_BURNER.get(), windowId);
         this.burner = burner;
         ItemStackHandler inv = burner != null ? burner.getInventory() : new ItemStackHandler(1);
+        ItemStackHandler out = burner != null ? burner.getContainerOutput() : new ItemStackHandler(1);
         addSlot(new SlotItemHandler(inv, 0, SLOT_X, SLOT_Y));
+        addSlot(SteamBoilerMenu.outputSlot(out, SLOT_OUTPUT_X, SLOT_OUTPUT_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
@@ -96,11 +102,11 @@ public class AuxiliaryBurnerMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         result = stack.copy();
-        if (index < 1) {
-            if (!moveItemStackTo(stack, 1, slots.size(), true)) {
+        if (index <= OUTPUT_INDEX) {
+            if (!moveItemStackTo(stack, OUTPUT_INDEX + 1, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(stack, 0, 1, false)) {
+        } else if (!moveItemStackTo(stack, 0, OUTPUT_INDEX, false)) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {
