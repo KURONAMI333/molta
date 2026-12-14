@@ -210,10 +210,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",
                 modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_flange"),
-                modBlockTex("cast_iron_fluid_pipe_extract"));
+                modBlockTex("cast_iron_fluid_pipe_extract"), modBlockTex("cast_iron_fluid_pipe_window"));
         pipeBlock(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "cast_iron_item_pipe",
                 modBlockTex("cast_iron_item_pipe"), modBlockTex("cast_iron_item_pipe_flange"),
-                modBlockTex("cast_iron_item_pipe_extract"));
+                modBlockTex("cast_iron_item_pipe_extract"), modBlockTex("cast_iron_item_pipe_window"));
         simpleBlock(ModBlocks.MAGMA_BOILER.get(), emptyMachineModel("magma_boiler"));
         simpleBlock(ModBlocks.WASTE_HEAT_BOILER.get(), emptyMachineModel("waste_heat_boiler"));
         simpleBlock(ModBlocks.STEAM_CHARGING_STAND.get(), emptyMachineModel("steam_charging_stand"));
@@ -315,13 +315,13 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .build());
         pipeBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), "bronze_fluid_pipe",
                 modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_flange"),
-                modBlockTex("bronze_fluid_pipe_extract"));
+                modBlockTex("bronze_fluid_pipe_extract"), modBlockTex("bronze_fluid_pipe_window"));
         pipeBlock(ModBlocks.BRONZE_ITEM_PIPE.get(), "bronze_item_pipe",
                 modBlockTex("bronze_item_pipe"), modBlockTex("bronze_item_pipe_flange"),
-                modBlockTex("bronze_item_pipe_extract"));
+                modBlockTex("bronze_item_pipe_extract"), modBlockTex("bronze_item_pipe_window"));
         pipeBlock(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "cinder_gold_fluid_pipe",
                 modBlockTex("cinder_gold_fluid_pipe"), modBlockTex("cinder_gold_fluid_pipe_flange"),
-                modBlockTex("cinder_gold_fluid_pipe_extract"));
+                modBlockTex("cinder_gold_fluid_pipe_extract"), modBlockTex("cinder_gold_fluid_pipe_window"));
         var itemFilterModel = models().cubeAll("item_filter", modBlockTex("item_filter"));
         getVariantBuilder(ModBlocks.ITEM_FILTER.get())
                 .forAllStates(state -> ConfiguredModel.builder()
@@ -558,19 +558,36 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     private void pipeBlock(Block block, String name, ResourceLocation barrelTexture,
-            ResourceLocation fittingTexture, ResourceLocation extractTexture) {
+            ResourceLocation fittingTexture, ResourceLocation extractTexture, ResourceLocation windowTexture) {
         MultiPartBlockStateBuilder builder = getMultipartBuilder(block);
 
         // 1. Unbroken 1:1 texel-density straight runs (zero block-boundary seams).
-        var straightX = straightTubeModel(name + "_straight_x", barrelTexture, Direction.Axis.X);
-        var straightY = straightTubeModel(name + "_straight_y", barrelTexture, Direction.Axis.Y);
-        var straightZ = straightTubeModel(name + "_straight_z", barrelTexture, Direction.Axis.Z);
+        //    WINDOWED straights show the glass window (cutout_mipped so the fluid
+        //    column / flying item inside stays visible); opaque straights use the barrel.
+        var straightX = straightTubeModel(name + "_straight_x", barrelTexture, Direction.Axis.X, false);
+        var straightY = straightTubeModel(name + "_straight_y", barrelTexture, Direction.Axis.Y, false);
+        var straightZ = straightTubeModel(name + "_straight_z", barrelTexture, Direction.Axis.Z, false);
         builder.part().modelFile(straightX).addModel()
-                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_X).end();
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_X)
+                .condition(AbstractPipeBlock.WINDOWED, false).end();
         builder.part().modelFile(straightY).addModel()
-                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_Y).end();
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_Y)
+                .condition(AbstractPipeBlock.WINDOWED, false).end();
         builder.part().modelFile(straightZ).addModel()
-                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_Z).end();
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_Z)
+                .condition(AbstractPipeBlock.WINDOWED, false).end();
+        var windowX = straightTubeModel(name + "_straight_x_windowed", windowTexture, Direction.Axis.X, true);
+        var windowY = straightTubeModel(name + "_straight_y_windowed", windowTexture, Direction.Axis.Y, true);
+        var windowZ = straightTubeModel(name + "_straight_z_windowed", windowTexture, Direction.Axis.Z, true);
+        builder.part().modelFile(windowX).addModel()
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_X)
+                .condition(AbstractPipeBlock.WINDOWED, true).end();
+        builder.part().modelFile(windowY).addModel()
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_Y)
+                .condition(AbstractPipeBlock.WINDOWED, true).end();
+        builder.part().modelFile(windowZ).addModel()
+                .condition(AbstractPipeBlock.SHAPE, PipeVisual.STRAIGHT_Z)
+                .condition(AbstractPipeBlock.WINDOWED, true).end();
 
         // 2. Proud [3..13] bolted forged fitting cube at corners, tees, crosses, and ends.
         var jointFitting = models().withExistingParent(name + "_joint",
@@ -596,11 +613,15 @@ public class ModBlockStateProvider extends BlockStateProvider {
         }
     }
 
-    private ModelFile straightTubeModel(String modelName, ResourceLocation barrelTexture, Direction.Axis axis) {
+    private ModelFile straightTubeModel(String modelName, ResourceLocation barrelTexture, Direction.Axis axis,
+            boolean windowed) {
         var model = models().withExistingParent(modelName,
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/block"))
                 .texture("particle", barrelTexture)
                 .texture("barrel", barrelTexture);
+        if (windowed) {
+            model.renderType("cutout_mipped");
+        }
         switch (axis) {
             case X -> {
                 var el = model.element().from(0, 4, 4).to(16, 12, 12);

@@ -5,7 +5,8 @@
         "model": "molta:block/bronze_item_pipe_straight_x"
       },
       "when": {
-        "shape": "straight_x"
+        "shape": "straight_x",
+        "windowed": "false"
       }
     },
     {
@@ -13,7 +14,8 @@
         "model": "molta:block/bronze_item_pipe_straight_y"
       },
       "when": {
-        "shape": "straight_y"
+        "shape": "straight_y",
+        "windowed": "false"
       }
     },
     {
@@ -21,7 +23,35 @@
         "model": "molta:block/bronze_item_pipe_straight_z"
       },
       "when": {
-        "shape": "straight_z"
+        "shape": "straight_z",
+        "windowed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_item_pipe_straight_x_windowed"
+      },
+      "when": {
+        "shape": "straight_x",
+        "windowed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_item_pipe_straight_y_windowed"
+      },
+      "when": {
+        "shape": "straight_y",
+        "windowed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/bronze_item_pipe_straight_z_windowed"
+      },
+      "when": {
+        "shape": "straight_z",
+        "windowed": "true"
       }
     },
     {

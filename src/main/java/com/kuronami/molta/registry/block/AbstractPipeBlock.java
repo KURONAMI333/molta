@@ -15,6 +15,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -38,6 +39,9 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
     public static final EnumProperty<PipeConnection> UP = EnumProperty.create("up", PipeConnection.class);
     public static final EnumProperty<PipeConnection> DOWN = EnumProperty.create("down", PipeConnection.class);
     public static final EnumProperty<PipeVisual> SHAPE = EnumProperty.create("shape", PipeVisual.class);
+
+    /** Glass window on straight runs (default) versus the opaque barrel. Sneak + centred hammer click toggles it. */
+    public static final BooleanProperty WINDOWED = BooleanProperty.create("windowed");
 
     private static final Map<Direction, EnumProperty<PipeConnection>> BY_DIRECTION = buildProperties();
 
@@ -78,7 +82,7 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
 
     protected AbstractPipeBlock(Properties properties) {
         super(properties);
-        BlockState state = this.stateDefinition.any().setValue(SHAPE, PipeVisual.JOINT);
+        BlockState state = this.stateDefinition.any().setValue(SHAPE, PipeVisual.JOINT).setValue(WINDOWED, true);
         for (EnumProperty<PipeConnection> prop : BY_DIRECTION.values()) {
             state = state.setValue(prop, PipeConnection.NONE);
         }
@@ -87,7 +91,7 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, SHAPE);
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, SHAPE, WINDOWED);
     }
 
     @Override
@@ -186,12 +190,47 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         return count == 1 ? found : null;
     }
 
+    /** True when the click sits in the centred region of the clicked face (not near any edge arm). */
+    private static boolean isCentredClick(BlockPos pos, UseOnContext ctx) {
+        Vec3 click = ctx.getClickLocation();
+        double lx = click.x - pos.getX();
+        double ly = click.y - pos.getY();
+        double lz = click.z - pos.getZ();
+        Direction.Axis faceAxis = ctx.getClickedFace().getAxis();
+        double maxOffset = 0.0;
+        if (faceAxis != Direction.Axis.X) {
+            maxOffset = Math.max(maxOffset, Math.abs(lx - 0.5));
+        }
+        if (faceAxis != Direction.Axis.Y) {
+            maxOffset = Math.max(maxOffset, Math.abs(ly - 0.5));
+        }
+        if (faceAxis != Direction.Axis.Z) {
+            maxOffset = Math.max(maxOffset, Math.abs(lz - 0.5));
+        }
+        return maxOffset < 0.25;
+    }
+
+    private InteractionResult toggleWindowed(Level level, BlockPos pos, BlockState state) {
+        if (!level.isClientSide()) {
+            boolean next = !state.getValue(WINDOWED);
+            level.setBlock(pos, withComputedShape(state.setValue(WINDOWED, next)), Block.UPDATE_ALL);
+            level.playSound(null, pos, ModSounds.HAMMER_STRIKE.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     public InteractionResult onHammerUse(UseOnContext ctx) {
         Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos().immutable();
         BlockState state = level.getBlockState(pos);
         Direction targetDir = resolveHammerTarget(level, pos, state, ctx);
+        boolean sneaking = ctx.getPlayer() != null && ctx.getPlayer().isShiftKeyDown();
+        // Sneak + centred click (or sneak on a face with no arm target) flips the
+        // glass window; every other click keeps the NORMAL / EXTRACT cycling below.
+        if (sneaking && (isCentredClick(pos, ctx) || targetDir == null)) {
+            return toggleWindowed(level, pos, state);
+        }
         if (targetDir == null) {
             return InteractionResult.PASS;
         }

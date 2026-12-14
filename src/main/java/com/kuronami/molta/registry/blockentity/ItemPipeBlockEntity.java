@@ -1,5 +1,7 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.TubePathLogic;
+import com.kuronami.molta.network.ModNetworking;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
@@ -7,6 +9,8 @@ import com.kuronami.molta.registry.block.PipeConnection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -24,7 +28,9 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -105,20 +111,28 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
         }
     }
 
+    /**
+     * One reachable destination inventory: its handler, the arrival pipe
+     * feeding it, and the direction steps from this pipe to that arrival pipe.
+     */
+    public record Destination(IItemHandler handler, BlockPos pipePos, byte[] dirSteps) {
+    }
+
     private int extractAndRoute(ServerLevel serverLevel, IItemHandler source, int budget) {
         int moved = 0;
-        List<IItemHandler> destinations = collectDestinations(serverLevel);
+        List<Destination> destinations = collectDestinationsWithPaths(serverLevel);
         if (destinations.isEmpty()) {
             return 0;
         }
+        Set<BlockPos> notified = new LinkedHashSet<>();
         for (int slot = 0; slot < source.getSlots() && moved < budget; slot++) {
             ItemStack simulated = source.extractItem(slot, budget - moved, true);
             if (simulated.isEmpty()) {
                 continue;
             }
             ItemStack remainder = simulated.copy();
-            for (IItemHandler dest : destinations) {
-                remainder = ItemHandlerHelper.insertItem(dest, remainder, true);
+            for (Destination dest : destinations) {
+                remainder = ItemHandlerHelper.insertItem(dest.handler(), remainder, true);
                 if (remainder.isEmpty()) {
                     break;
                 }
@@ -132,8 +146,12 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
                 continue;
             }
             ItemStack left = extracted;
-            for (IItemHandler dest : destinations) {
-                left = ItemHandlerHelper.insertItem(dest, left, false);
+            for (Destination dest : destinations) {
+                int before = left.getCount();
+                left = ItemHandlerHelper.insertItem(dest.handler(), left, false);
+                if (left.getCount() < before && notified.add(dest.pipePos())) {
+                    notifyTubeTransit(serverLevel, dest, extracted);
+                }
                 if (left.isEmpty()) {
                     break;
                 }
@@ -146,6 +164,18 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
             moved += extracted.getCount() - left.getCount();
         }
         return moved;
+    }
+
+    /** Sends one lightweight transit packet for a destination that really accepted items. */
+    private void notifyTubeTransit(ServerLevel serverLevel, Destination dest, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (itemId == null) {
+            return;
+        }
+        ModNetworking.sendTubeTransit(serverLevel, worldPosition, dest.dirSteps(), itemId);
     }
 
     /**
@@ -164,10 +194,14 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
             return stack;
         }
         BlockPos excluded = fromSide == null ? null : worldPosition.relative(fromSide).immutable();
-        List<IItemHandler> destinations = collectDestinations(serverLevel, excluded);
+        List<Destination> destinations = collectDestinationsWithPaths(serverLevel, excluded);
         ItemStack remainder = stack;
-        for (IItemHandler dest : destinations) {
-            remainder = ItemHandlerHelper.insertItem(dest, remainder, simulate);
+        for (Destination dest : destinations) {
+            int before = remainder.getCount();
+            remainder = ItemHandlerHelper.insertItem(dest.handler(), remainder, simulate);
+            if (!simulate && remainder.getCount() < before) {
+                notifyTubeTransit(serverLevel, dest, stack);
+            }
             if (remainder.isEmpty()) {
                 break;
             }
@@ -175,17 +209,25 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
         return remainder;
     }
 
-    /** NORMAL-connected non-pipe inventories reachable through the pipe BFS. */
-    private List<IItemHandler> collectDestinations(ServerLevel serverLevel) {
-        return collectDestinations(serverLevel, null);
+    /** NORMAL-connected non-pipe inventories reachable through the pipe BFS, with their routes. */
+    public List<Destination> collectDestinationsWithPaths(ServerLevel serverLevel) {
+        return collectDestinationsWithPaths(serverLevel, null);
     }
 
-    private List<IItemHandler> collectDestinations(ServerLevel serverLevel, @Nullable BlockPos excludedPos) {
-        List<IItemHandler> destinations = new ArrayList<>();
+    /**
+     * BFS over NORMAL pipe-pipe faces. Records the parent of every visited
+     * pipe so each destination can rebuild its route, and never probes an
+     * unloaded chunk (guarded by {@code isLoaded} before any state read).
+     */
+    public List<Destination> collectDestinationsWithPaths(ServerLevel serverLevel,
+            @Nullable BlockPos excludedPos) {
+        List<Destination> destinations = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
-        visited.add(worldPosition.immutable());
-        queue.add(worldPosition);
+        Map<BlockPos, BlockPos> parent = new HashMap<>();
+        BlockPos start = worldPosition.immutable();
+        visited.add(start);
+        queue.add(start);
         while (!queue.isEmpty() && visited.size() <= MAX_NETWORK_NODES) {
             BlockPos pipePos = queue.poll();
             BlockState pipeState = serverLevel.getBlockState(pipePos);
@@ -197,21 +239,39 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
                     continue;
                 }
                 BlockPos neighborPos = pipePos.relative(dir);
+                if (!serverLevel.isLoaded(neighborPos)) {
+                    continue;
+                }
                 BlockState neighborState = serverLevel.getBlockState(neighborPos);
                 if (neighborState.getBlock() instanceof CastIronItemPipeBlock) {
-                    if (visited.add(neighborPos.immutable())) {
+                    BlockPos neighborImmutable = neighborPos.immutable();
+                    if (visited.add(neighborImmutable)) {
+                        parent.put(neighborImmutable, pipePos.immutable());
                         queue.add(neighborPos);
                     }
                 } else if (!neighborPos.equals(excludedPos)) {
                     IItemHandler handler = serverLevel.getCapability(
                             Capabilities.ItemHandler.BLOCK, neighborPos, dir.getOpposite());
                     if (handler != null) {
-                        destinations.add(handler);
+                        destinations.add(new Destination(handler, pipePos.immutable(),
+                                reconstructPath(parent, start, pipePos)));
                     }
                 }
             }
         }
         return destinations;
+    }
+
+    private static TubePathLogic.P toPure(BlockPos pos) {
+        return new TubePathLogic.P(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    private static byte[] reconstructPath(Map<BlockPos, BlockPos> parent, BlockPos start, BlockPos end) {
+        Map<TubePathLogic.P, TubePathLogic.P> pureParent = new HashMap<>();
+        for (Map.Entry<BlockPos, BlockPos> entry : parent.entrySet()) {
+            pureParent.put(toPure(entry.getKey()), toPure(entry.getValue()));
+        }
+        return TubePathLogic.reconstruct(pureParent, toPure(start), toPure(end));
     }
 
     private IItemHandler handler(Direction dir, ServerLevel serverLevel) {

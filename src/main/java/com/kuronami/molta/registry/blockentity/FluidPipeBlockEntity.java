@@ -177,6 +177,9 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 continue;
             }
             BlockPos neighborPos = worldPosition.relative(dir);
+            if (!serverLevel.isLoaded(neighborPos)) {
+                continue;
+            }
             // A neighbouring pipe only receives on a face it connects back on.
             BlockState neighborState = serverLevel.getBlockState(neighborPos);
             if (neighborState.getBlock() instanceof CastIronFluidPipeBlock
@@ -273,12 +276,20 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         blockedMask = tag.getInt("BlockedMask");
         if (tag.contains("Tank")) {
             tank.readFromNBT(provider, tag.getCompound("Tank"));
+        } else {
+            tank.setFluid(FluidStack.EMPTY);
         }
         if (tag.contains("VisualFluid")) {
             visualFlowFluid = FluidStack.parseOptional(provider, tag.getCompound("VisualFluid"));
+            visualFlowTicks = visualFlowFluid.isEmpty() ? 0 : 12;
         } else {
             visualFlowFluid = FluidStack.EMPTY;
+            visualFlowTicks = 0;
         }
+        FluidStack rendered = getRenderFluid();
+        lastSyncedFluid = rendered.isEmpty() ? null : rendered.getFluid();
+        lastSyncedAmount = rendered.getAmount();
+        lastSyncTick = -100L;
     }
 
     /** Capability view from one face; capped at {@link #MAX_FLOW_MB_PER_TICK} per call. */

@@ -185,6 +185,50 @@ public final class ModNetworking {
         }
     }
 
+    /**
+     * One pneumatic-tube transit (server to client): the origin pipe, the
+     * direction steps to the destination pipe (at most 64), and the item id
+     * only (no stack components ever cross the wire).
+     */
+    public record TubeTransitPayload(BlockPos startPos, byte[] dirSteps,
+            net.minecraft.resources.ResourceLocation itemId) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<TubeTransitPayload> TYPE =
+                new CustomPacketPayload.Type<>(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "tube_transit"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TubeTransitPayload> STREAM_CODEC =
+                StreamCodec.of(
+                        (buf, payload) -> {
+                            BlockPos.STREAM_CODEC.encode(buf, payload.startPos());
+                            byte[] steps = payload.dirSteps() == null ? new byte[0] : payload.dirSteps();
+                            int count = Math.min(64, steps.length);
+                            buf.writeVarInt(count);
+                            buf.writeBytes(java.util.Arrays.copyOf(steps, count));
+                            net.minecraft.resources.ResourceLocation.STREAM_CODEC.encode(buf, payload.itemId());
+                        },
+                        buf -> {
+                            BlockPos start = BlockPos.STREAM_CODEC.decode(buf);
+                            int count = Math.max(0, Math.min(64, buf.readVarInt()));
+                            byte[] steps = new byte[count];
+                            buf.readBytes(steps);
+                            return new TubeTransitPayload(start, steps,
+                                    net.minecraft.resources.ResourceLocation.STREAM_CODEC.decode(buf));
+                        });
+
+        public TubeTransitPayload {
+            startPos = startPos == null ? BlockPos.ZERO : startPos.immutable();
+            dirSteps = dirSteps == null ? new byte[0]
+                    : java.util.Arrays.copyOf(dirSteps, Math.min(64, dirSteps.length));
+            if (itemId == null) {
+                itemId = net.minecraft.resources.ResourceLocation.withDefaultNamespace("air");
+            }
+        }
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(Molta.MODID);
@@ -200,6 +244,29 @@ public final class ModNetworking {
                 ModNetworking::handleRequestGogglesTelemetry);
         registrar.playToServer(BuggyHornPayload.TYPE, BuggyHornPayload.STREAM_CODEC,
                 ModNetworking::handleBuggyHorn);
+        registrar.playToClient(TubeTransitPayload.TYPE, TubeTransitPayload.STREAM_CODEC,
+                ModNetworking::handleTubeTransit);
+    }
+
+    private static void handleTubeTransit(TubeTransitPayload payload, IPayloadContext context) {
+        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            return;
+        }
+        context.enqueueWork(() -> com.kuronami.molta.client.PneumaticTubeClientTracker.accept(
+                payload.startPos(), payload.dirSteps(), payload.itemId()));
+    }
+
+    /** Sends one tube transit to players within 48 blocks of {@code startPos}. */
+    public static void sendTubeTransit(ServerLevel level, BlockPos startPos, byte[] dirSteps,
+            net.minecraft.resources.ResourceLocation itemId) {
+        if (level == null || startPos == null || itemId == null) {
+            return;
+        }
+        double x = startPos.getX() + 0.5D;
+        double y = startPos.getY() + 0.5D;
+        double z = startPos.getZ() + 0.5D;
+        PacketDistributor.sendToPlayersNear(level, null, x, y, z, 48.0D,
+                new TubeTransitPayload(startPos, dirSteps, itemId));
     }
 
     private static void handleSonarHighlight(SonarHighlightPayload payload, IPayloadContext context) {

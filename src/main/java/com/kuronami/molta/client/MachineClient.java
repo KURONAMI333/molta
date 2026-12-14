@@ -7,6 +7,7 @@ import com.kuronami.molta.machine.client.render.CopperBellowsRenderer;
 import com.kuronami.molta.machine.client.render.CopperPipeNozzleRenderer;
 import com.kuronami.molta.machine.client.render.CrucibleMelterRenderer;
 import com.kuronami.molta.machine.client.render.AuxiliaryBurnerRenderer;
+import com.kuronami.molta.machine.client.render.FluidPipeRenderer;
 import com.kuronami.molta.machine.client.render.GaugeDialRenderer;
 import com.kuronami.molta.machine.client.render.MagmaBoilerRenderer;
 import com.kuronami.molta.machine.client.render.SidePortRenderer;
@@ -112,6 +113,9 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.MAGMA_CORE_CONTROLLER.get(), MagmaCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_TROUGH.get(), MoltenTroughRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_SPOUT.get(), MoltenSpoutRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BRONZE_FLUID_PIPE.get(), FluidPipeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get(), FluidPipeRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),
