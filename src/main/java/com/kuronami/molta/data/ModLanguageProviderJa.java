@@ -145,10 +145,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.moltenBucket("osmium").get(), "溶融オスミウムバケツ");
         add(ModItems.SUPERHEATED_STEAM_BUCKET.get(), "超熱蒸気バケツ");
         add(ModItems.HOT_STEEL_INGOT.get(), "熱鋼インゴット");
-        add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), "焼戻し黒鋼インゴット");
-        add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), "焼戻し黒鋼塊");
-        add(ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), "焼戻し黒鋼板");
-        add(ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), "焼戻し黒鋼歯車");
+        add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), "蒼鋼インゴット");
+        add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), "蒼鋼塊");
+        add(ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), "蒼鋼板");
+        add(ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), "蒼鋼歯車");
         add(ModItems.distilledBucket("catalyst_oil").get(), "触媒油バケツ");
         add(ModItems.distilledBucket("coolant_fluid").get(), "冷却液バケツ");
         add(ModItems.distilledBucket("blaze_fuel").get(), "ブレイズ燃料バケツ");
@@ -186,8 +186,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.distilledBlock("blaze_fuel").get(), "ブレイズ燃料");
         add(ModBlocks.distilledBlock("growth_mist").get(), "生育ミスト");
         add(ModBlocks.distilledBlock("healing_mist").get(), "回復ミスト");
-        add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), "焼戻し黒鋼ブロック");
-        add(ModBlocks.BLACKSTEEL_CASING.get(), "黒鋼ケーシング");
+        add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), "蒼鋼ブロック");
+        add(ModBlocks.BLACKSTEEL_CASING.get(), "蒼鋼ケーシング");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), "リベット黒鉄板");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get(), "リベット黒鉄板の階段");
         add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), "リベット黒鉄板のハーフブロック");
@@ -356,8 +356,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("advancements.molta.high_pressure_boiler.description", "過熱蒸気");
         add("advancements.molta.distillation_alembic.title", "蒸留器");
         add("advancements.molta.distillation_alembic.description", "蒸留");
-        add("advancements.molta.tempered_blacksteel.title", "焼戻し黒鋼インゴット");
-        add("advancements.molta.tempered_blacksteel.description", "焼戻し黒鋼");
+        add("advancements.molta.tempered_blacksteel.title", "蒼鋼インゴット");
+        add("advancements.molta.tempered_blacksteel.description", "蒼鋼");
         add("advancements.molta.copper_pipe_nozzle.title", "銅配管ノズル");
         add("advancements.molta.copper_pipe_nozzle.description", "ノズル");
         add("advancements.molta.magma_core.title", "地殻溶融炉");
