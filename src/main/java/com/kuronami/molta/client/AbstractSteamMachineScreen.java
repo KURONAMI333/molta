@@ -38,6 +38,18 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     /** Tick-mark overlay sprite column (10x50 at u=224, v=0), drawn over every bar. */
     protected static final int BAR_OVERLAY_U = 224;
 
+    /** Brass-cream label color, readable on the dark iron plate background. */
+    protected static final int LABEL_COLOR = 0xFFE8DFC8;
+    /** Pale copper secondary label color for dimmed values on the dark plate. */
+    protected static final int LABEL_DIM_COLOR = 0xFFD8B878;
+
+    private static final int GAUGE_SIZE = 14;
+    private static final int GAUGE_GAP = 3;
+    private static final int GAUGE_BEZEL = 0xFFB8843C;
+    private static final int GAUGE_FACE_EDGE = 0xFF2A2118;
+    private static final int GAUGE_FACE = 0xFF14181E;
+    private static final int GAUGE_NEEDLE = 0xFFE8DFC8;
+
     /** Tooltip queued during {@code renderBg}; drawn in the tooltip phase so it stays on top. */
     private Component pendingTooltip;
 
@@ -84,6 +96,12 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
 
     protected int steamBarU() {
         return STEAM_U;
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        guiGraphics.drawString(font, title, titleLabelX, titleLabelY, LABEL_COLOR, true);
+        guiGraphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, true);
     }
 
     @Override
@@ -148,10 +166,11 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     }
 
     /**
-     * Live pressure readout at the top-right header (right edge 7px from the
-     * GUI edge, y=5, above the upgrade slots): profile icon plus the current
-     * pressure in BAR, tinted by band. Hover shows only the band range, or the
-     * regulator cap while a regulator feeds this machine.
+     * Mini analog pressure gauge at the top-right header (right edge 7px from
+     * the GUI edge, above the upgrade slots): brass bezel, dark dial face,
+     * four band-color dots, a needle driven by the live BAR value, and the
+     * numeric reading beside the dial. Hover shows only the band range, or
+     * the regulator cap while a regulator feeds this machine.
      */
     protected void renderPressureReadout(GuiGraphics guiGraphics,
             AbstractSteamProcessingBlockEntity machine, int syncedSteamMb, int mouseX, int mouseY) {
@@ -162,20 +181,14 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
         SteamPressureLogic.Profile profile = machine.pressureProfile();
         double bar = machine.estimateClientPressureBar(syncedSteamMb);
         SteamPressureLogic.Band band = SteamPressureLogic.classify(bar, profile, superheated);
-        int color = switch (band) {
-            case LOW -> 0xFF4A5A6A;
-            case OPTIMAL -> 0xFF286E24;
-            case HIGH -> 0xFFA65A10;
-            case OVERPRESSURE -> 0xFFA82018;
-        };
+        int color = bandColor(band);
         String text = String.format(Locale.ROOT, "%.1f BAR", bar);
-        int iconU = profile == SteamPressureLogic.Profile.PRECISION ? 48 : 36;
-        int blockWidth = 10 + 2 + font.width(text);
+        int blockWidth = GAUGE_SIZE + GAUGE_GAP + font.width(text);
         int x = leftPos + imageWidth - 7 - blockWidth;
-        int y = topPos + 5;
-        guiGraphics.blit(CARD_TEXTURE, x, y, iconU, 72, 10, 10, 256, 256);
-        guiGraphics.drawString(font, text, x + 12, y + 1, color, false);
-        if (mouseX >= x && mouseX < x + blockWidth && mouseY >= y && mouseY < y + 10) {
+        int y = topPos + 3;
+        drawMiniGauge(guiGraphics, x, y, bar, band);
+        guiGraphics.drawString(font, text, x + GAUGE_SIZE + GAUGE_GAP, y + 3, color, true);
+        if (mouseX >= x && mouseX < x + blockWidth && mouseY >= y && mouseY < y + GAUGE_SIZE) {
             double cap = machine.clientRegulatorCapBar();
             String tip;
             if (cap > 0.0) {
@@ -185,6 +198,47 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
             }
             pendingTooltip = Component.literal(tip);
         }
+    }
+
+    /** Band color brightened for the dark iron plate. */
+    private static int bandColor(SteamPressureLogic.Band band) {
+        return switch (band) {
+            case LOW -> 0xFF9FB4CC;
+            case OPTIMAL -> 0xFF7BC96F;
+            case HIGH -> 0xFFFFB347;
+            case OVERPRESSURE -> 0xFFFF6B5E;
+        };
+    }
+
+    private void drawMiniGauge(GuiGraphics guiGraphics, int x, int y, double bar,
+            SteamPressureLogic.Band band) {
+        guiGraphics.fill(x, y, x + GAUGE_SIZE, y + GAUGE_SIZE, GAUGE_BEZEL);
+        guiGraphics.fill(x + 1, y + 1, x + GAUGE_SIZE - 1, y + GAUGE_SIZE - 1, GAUGE_FACE_EDGE);
+        guiGraphics.fill(x + 2, y + 2, x + GAUGE_SIZE - 2, y + GAUGE_SIZE - 2, GAUGE_FACE);
+        int cx = x + GAUGE_SIZE / 2;
+        int cy = y + GAUGE_SIZE / 2;
+        double[] dotSpots = {0.125, 0.375, 0.625, 0.875};
+        SteamPressureLogic.Band[] dotBands = {
+                SteamPressureLogic.Band.LOW, SteamPressureLogic.Band.OPTIMAL,
+                SteamPressureLogic.Band.HIGH, SteamPressureLogic.Band.OVERPRESSURE};
+        for (int i = 0; i < dotSpots.length; i++) {
+            double angle = SteamGaugeMath.MIN_ANGLE_DEG + dotSpots[i] * SteamGaugeMath.SWEEP_DEG;
+            int px = cx + (int) Math.round(4.0 * SteamGaugeMath.dx(angle));
+            int py = cy + (int) Math.round(4.0 * SteamGaugeMath.dy(angle));
+            guiGraphics.fill(px, py, px + 1, py + 1, bandColor(dotBands[i]));
+        }
+        double angle = SteamGaugeMath.needleAngleDeg(bar);
+        double dx = SteamGaugeMath.dx(angle);
+        double dy = SteamGaugeMath.dy(angle);
+        int tipX = cx;
+        int tipY = cy;
+        for (int step = 1; step <= 5; step++) {
+            tipX = cx + (int) Math.round(step * dx);
+            tipY = cy + (int) Math.round(step * dy);
+            guiGraphics.fill(tipX, tipY, tipX + 1, tipY + 1, GAUGE_NEEDLE);
+        }
+        guiGraphics.fill(tipX, tipY, tipX + 1, tipY + 1, bandColor(band));
+        guiGraphics.fill(cx - 1, cy - 1, cx + 1, cy + 1, GAUGE_BEZEL);
     }
 
     protected static String formatAmount(int amount, int capacity) {
