@@ -651,6 +651,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
                 .save(output);
 
+        // Stoker shovel attachment for the steam automaton.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.AUTOMATON_STOKER_SHOVEL.get())
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .define('B', ModItems.BRONZE_INGOT.get())
+                .define('S', Items.STICK)
+                .pattern("IBI")
+                .pattern(" S ")
+                .pattern(" S ")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
+                .save(output);
+
         // Steam lift (M2-W6): bronze frame, copper trim, tin fasteners.
         ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModBlocks.STEAM_LIFT_CONTROLLER.get())
                 .define('B', ModBlocks.BRONZE_CASING.get())

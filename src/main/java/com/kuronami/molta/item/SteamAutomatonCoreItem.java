@@ -36,6 +36,9 @@ public class SteamAutomatonCoreItem extends Item {
             automaton.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
             automaton.setYRot(player.getYRot() + 180.0F);
             automaton.setHomePos(pos);
+            automaton.setOwnerUuid(player.getUUID());
+            automaton.setSteamMb(SteamAutomatonEntity.STEAM_CAPACITY_MB);
+            automaton.setDormant(false);
             automaton.setPlayerCreated(true);
             automaton.setPersistenceRequired();
             level.addFreshEntity(automaton);

@@ -3,6 +3,12 @@ package com.kuronami.molta.entity;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
+import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
+import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -35,6 +41,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -42,19 +53,50 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Dwarven steam automaton: a walking guard golem built around a steam core.
  * It patrols around its home position, engages hostile mobs on sight, and
  * never attacks players or friendly mobs. Coal repairs it; the smithing
  * hammer toggles guard/patrol and (sneaking, when player-built) recovers
- * the core.
+ * the core. Internal steam runs dry into dormancy instead of breaking;
+ * coal, an emergency hammer charge, or a charging stand wakes it again.
  */
 public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
+
+    /** Internal steam capacity (mB). Freshly summoned automatons start full. */
+    public static final int STEAM_CAPACITY_MB = 4_000;
+    /** Steam spent per work action (stoking a boiler, a melee hit). */
+    public static final int WORK_STEAM_MB = 60;
+    /** Steam spent per 20 ticks while moving. */
+    public static final int MOVE_STEAM_PER_20_TICKS = 2;
+    /** Below this charge the automaton seeks a charging stand. */
+    public static final int LOW_STEAM_MB = STEAM_CAPACITY_MB / 5;
+    /** Steam restored by one coal or charcoal. */
+    public static final int COAL_STEAM_MB = 1_600;
+    /** Emergency steam from a hammer strike on a dormant unowned automaton. */
+    public static final int EMERGENCY_STEAM_MB = 800;
+    /** Cached block-entity scan interval (ticks). */
+    public static final long CACHE_REFRESH_TICKS = 60L;
+    /** Boiler / fuel-store cache radius around home (blocks). */
+    public static final int CACHE_RADIUS_BLOCKS = 12;
+    /** Charging-stand cache radius around home (blocks). */
+    public static final int STAND_CACHE_RADIUS_BLOCKS = 16;
+
+    /** Attachable equipment modules shown as GeckoLib bones. */
+    public enum Attachment {
+        NONE,
+        STOKER
+    }
 
     private static final EntityDataAccessor<Boolean> GUARDING =
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
@@ -64,15 +106,35 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<BlockPos>> HOME_POS =
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final EntityDataAccessor<Integer> STEAM_MB =
+            SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DORMANT =
+            SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CHARGING =
+            SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> STOKE_ANIM_TICKS =
+            SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ATTACHMENT =
+            SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.INT);
 
     private static final int ATTACK_ANIM_DURATION = 12;
+    public static final int STOKE_ANIM_DURATION = 18;
     private static final double HOME_RETURN_DISTANCE_SQ = 14.0D * 14.0D;
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.steam_automaton.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.steam_automaton.walk");
     private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("animation.steam_automaton.attack");
+    private static final RawAnimation DORMANT_ANIM = RawAnimation.begin().thenLoop("animation.steam_automaton.dormant");
+    private static final RawAnimation CHARGE_ANIM = RawAnimation.begin().thenLoop("animation.steam_automaton.charge");
+    private static final RawAnimation STOKE_ANIM = RawAnimation.begin().thenLoop("animation.steam_automaton.stoke");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+
+    private UUID ownerUuid;
+    private ItemStack carriedStack = ItemStack.EMPTY;
+    private final List<BlockPos> cachedBoilerPositions = new ArrayList<>();
+    private final List<BlockPos> cachedFuelSourcePositions = new ArrayList<>();
+    private final List<BlockPos> cachedChargingStandPositions = new ArrayList<>();
 
     public SteamAutomatonEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -95,6 +157,11 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         builder.define(PLAYER_CREATED, false);
         builder.define(ATTACK_ANIM_TICKS, 0);
         builder.define(HOME_POS, Optional.empty());
+        builder.define(STEAM_MB, STEAM_CAPACITY_MB);
+        builder.define(DORMANT, false);
+        builder.define(CHARGING, false);
+        builder.define(STOKE_ANIM_TICKS, 0);
+        builder.define(ATTACHMENT, Attachment.NONE.ordinal());
     }
 
     // -- synced state ---------------------------------------------------------
@@ -131,26 +198,262 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         return entityData.get(ATTACK_ANIM_TICKS);
     }
 
+    // -- internal steam / dormancy --------------------------------------------
+
+    public int getSteamMb() {
+        return entityData.get(STEAM_MB);
+    }
+
+    /** Sets internal steam; reaching zero drops the automaton into dormancy. */
+    public void setSteamMb(int steamMb) {
+        int clamped = Math.max(0, Math.min(STEAM_CAPACITY_MB, steamMb));
+        entityData.set(STEAM_MB, clamped);
+        if (clamped <= 0) {
+            setDormant(true);
+        }
+    }
+
+    /** Adds steam up to capacity; returns the amount actually added. */
+    public int addSteamMb(int amount) {
+        if (amount <= 0) {
+            return 0;
+        }
+        int before = getSteamMb();
+        int after = Math.min(STEAM_CAPACITY_MB, before + amount);
+        entityData.set(STEAM_MB, after);
+        return after - before;
+    }
+
+    /** Spends steam; at zero the automaton goes dormant instead of breaking. */
+    public int consumeSteamMb(int amount) {
+        if (amount <= 0 || isDormant() || getSteamMb() <= 0) {
+            return 0;
+        }
+        int spent = Math.min(amount, getSteamMb());
+        int remaining = getSteamMb() - spent;
+        entityData.set(STEAM_MB, remaining);
+        if (remaining <= 0) {
+            setDormant(true);
+        }
+        return spent;
+    }
+
+    public boolean isDormant() {
+        return entityData.get(DORMANT);
+    }
+
+    public void setDormant(boolean dormant) {
+        entityData.set(DORMANT, dormant);
+        if (dormant && !level().isClientSide) {
+            getNavigation().stop();
+            setTarget(null);
+            setCharging(false);
+        }
+    }
+
+    public boolean isCharging() {
+        return entityData.get(CHARGING);
+    }
+
+    public void setCharging(boolean charging) {
+        entityData.set(CHARGING, charging);
+    }
+
+    public int getStokeAnimTicks() {
+        return entityData.get(STOKE_ANIM_TICKS);
+    }
+
+    public void setStokeAnimTicks(int ticks) {
+        entityData.set(STOKE_ANIM_TICKS, Math.max(0, ticks));
+    }
+
+    /** True while standing guard (used as the waiting state for work goals). */
+    public boolean isWaiting() {
+        return isGuarding();
+    }
+
+    // -- ownership / attachment / carried load ----------------------------------
+
+    @Nullable
+    public UUID getOwnerUuid() {
+        return ownerUuid;
+    }
+
+    public void setOwnerUuid(@Nullable UUID ownerUuid) {
+        this.ownerUuid = ownerUuid;
+    }
+
+    public Attachment getAttachment() {
+        Attachment[] values = Attachment.values();
+        int ordinal = entityData.get(ATTACHMENT);
+        return ordinal >= 0 && ordinal < values.length ? values[ordinal] : Attachment.NONE;
+    }
+
+    public void setAttachment(Attachment attachment) {
+        entityData.set(ATTACHMENT, (attachment == null ? Attachment.NONE : attachment).ordinal());
+    }
+
+    public boolean hasStokerShovel() {
+        return getAttachment() == Attachment.STOKER;
+    }
+
+    public ItemStack getCarriedStack() {
+        return carriedStack == null ? ItemStack.EMPTY : carriedStack;
+    }
+
+    public void setCarriedStack(@Nullable ItemStack stack) {
+        this.carriedStack = stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
+    }
+
+    /** Drops the carried load and the attachment item at this automaton's feet. */
+    public void dropCarriedAndAttachment() {
+        if (!level().isClientSide) {
+            if (!getCarriedStack().isEmpty()) {
+                spawnAtLocation(getCarriedStack().copy());
+                carriedStack = ItemStack.EMPTY;
+            }
+            if (hasStokerShovel()) {
+                spawnAtLocation(new ItemStack(ModItems.AUTOMATON_STOKER_SHOVEL.get()));
+                setAttachment(Attachment.NONE);
+            }
+        }
+    }
+
+    /** True for solid furnace fuels (items a boiler slot accepts). */
+    public static boolean isSolidFuel(ItemStack stack) {
+        return stack != null && !stack.isEmpty()
+                && AbstractFurnaceBlockEntity.getFuel().containsKey(stack.getItem());
+    }
+
+    // -- nearby block-entity cache (60 tick refresh, 3x3 chunks) -----------------
+
+    public List<BlockPos> getCachedBoilerPositions() {
+        return List.copyOf(cachedBoilerPositions);
+    }
+
+    public List<BlockPos> getCachedFuelSourcePositions() {
+        return List.copyOf(cachedFuelSourcePositions);
+    }
+
+    public List<BlockPos> getCachedChargingStandPositions() {
+        return List.copyOf(cachedChargingStandPositions);
+    }
+
+    /**
+     * Refreshes the work caches from block entities in the 3x3 chunks around
+     * home. Never scans individual block coordinates and never loads chunks.
+     */
+    public void refreshNearbyCache() {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        cachedBoilerPositions.clear();
+        cachedFuelSourcePositions.clear();
+        cachedChargingStandPositions.clear();
+        BlockPos center = getHomePos().orElseGet(this::blockPosition);
+        int centerChunkX = net.minecraft.core.SectionPos.blockToSectionCoord(center.getX());
+        int centerChunkZ = net.minecraft.core.SectionPos.blockToSectionCoord(center.getZ());
+        for (int cx = centerChunkX - 1; cx <= centerChunkX + 1; cx++) {
+            for (int cz = centerChunkZ - 1; cz <= centerChunkZ + 1; cz++) {
+                if (!serverLevel.hasChunk(cx, cz)) {
+                    continue;
+                }
+                ChunkAccess chunk = serverLevel.getChunk(cx, cz,
+                        net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+                if (chunk == null) {
+                    continue;
+                }
+                for (BlockPos pos : chunk.getBlockEntitiesPos()) {
+                    BlockEntity blockEntity = chunk.getBlockEntity(pos);
+                    if (blockEntity == null) {
+                        continue;
+                    }
+                    int dx = pos.getX() - center.getX();
+                    int dy = pos.getY() - center.getY();
+                    int dz = pos.getZ() - center.getZ();
+                    int distSq = dx * dx + dy * dy + dz * dz;
+                    BlockPos immutable = pos.immutable();
+                    if (blockEntity instanceof SteamBoilerBlockEntity
+                            || blockEntity instanceof MagmaBoilerBlockEntity
+                            || blockEntity instanceof HighPressureBoilerBlockEntity
+                            || blockEntity instanceof AuxiliaryBurnerBlockEntity) {
+                        if (distSq <= CACHE_RADIUS_BLOCKS * CACHE_RADIUS_BLOCKS) {
+                            cachedBoilerPositions.add(immutable);
+                        }
+                    } else if (blockEntity instanceof SteamChargingStandBlockEntity) {
+                        if (distSq <= STAND_CACHE_RADIUS_BLOCKS * STAND_CACHE_RADIUS_BLOCKS) {
+                            cachedChargingStandPositions.add(immutable);
+                        }
+                    } else if (blockEntity instanceof ChestBlockEntity
+                            || blockEntity instanceof BarrelBlockEntity
+                            || blockEntity instanceof CastIronVaultBlockEntity) {
+                        if (distSq <= CACHE_RADIUS_BLOCKS * CACHE_RADIUS_BLOCKS) {
+                            cachedFuelSourcePositions.add(immutable);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // -- AI -------------------------------------------------------------------
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.15D, true));
-        this.goalSelector.addGoal(2, new MoveTowardsTargetGoal(this, 0.9D, 32.0F));
-        this.goalSelector.addGoal(3, new ReturnHomeGoal(this));
-        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0D) {
+        this.goalSelector.addGoal(0, new FloatGoal(this) {
             @Override
             public boolean canUse() {
-                return !SteamAutomatonEntity.this.isGuarding() && super.canUse();
+                return !SteamAutomatonEntity.this.isDormant() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.15D, true) {
+            @Override
+            public boolean canUse() {
+                return !SteamAutomatonEntity.this.isDormant() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !SteamAutomatonEntity.this.isDormant() && super.canContinueToUse();
+            }
+        });
+        this.goalSelector.addGoal(2, new AutomatonRefillSteamGoal(this));
+        this.goalSelector.addGoal(3, new AutomatonStokeBoilerGoal(this));
+        this.goalSelector.addGoal(4, new MoveTowardsTargetGoal(this, 0.9D, 32.0F) {
+            @Override
+            public boolean canUse() {
+                return !SteamAutomatonEntity.this.isDormant() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !SteamAutomatonEntity.this.isDormant() && super.canContinueToUse();
+            }
+        });
+        this.goalSelector.addGoal(5, new ReturnHomeGoal(this));
+        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D) {
+            @Override
+            public boolean canUse() {
+                return !SteamAutomatonEntity.this.isDormant()
+                        && !SteamAutomatonEntity.this.isGuarding() && super.canUse();
+            }
+        });
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F) {
+            @Override
+            public boolean canUse() {
+                return !SteamAutomatonEntity.this.isDormant() && super.canUse();
+            }
+        });
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this) {
+            @Override
+            public boolean canUse() {
+                return !SteamAutomatonEntity.this.isDormant() && super.canUse();
+            }
+        });
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Player.class, SteamAutomatonEntity.class));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
-                e -> e instanceof Enemy));
+                e -> e instanceof Enemy && !SteamAutomatonEntity.this.isDormant()));
     }
 
     /** Walks back home once it has drifted more than 14 blocks away. */
@@ -164,7 +467,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            if (automaton.getTarget() != null) {
+            if (automaton.isDormant() || automaton.getTarget() != null) {
                 return false;
             }
             Optional<BlockPos> home = automaton.getHomePos();
@@ -204,14 +507,33 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) {
-            int ticks = entityData.get(ATTACK_ANIM_TICKS);
-            if (ticks > 0) {
-                entityData.set(ATTACK_ANIM_TICKS, ticks - 1);
+        if (level().isClientSide) {
+            if (!isDormant()) {
+                tickClientSteam();
             }
             return;
         }
-        tickClientSteam();
+        int ticks = entityData.get(ATTACK_ANIM_TICKS);
+        if (ticks > 0) {
+            entityData.set(ATTACK_ANIM_TICKS, ticks - 1);
+        }
+        int stokeTicks = entityData.get(STOKE_ANIM_TICKS);
+        if (stokeTicks > 0) {
+            entityData.set(STOKE_ANIM_TICKS, stokeTicks - 1);
+        }
+        if (isDormant()) {
+            getNavigation().stop();
+            if (tickCount % 20 == 0) {
+                setTarget(null);
+            }
+            return;
+        }
+        if (tickCount % 20 == 0 && getNavigation().isInProgress()) {
+            consumeSteamMb(MOVE_STEAM_PER_20_TICKS);
+        }
+        if (level().getGameTime() % CACHE_REFRESH_TICKS == 0L) {
+            refreshNearbyCache();
+        }
     }
 
     /** Thin steam wisps (and the odd flame) from the two rear chimneys. */
@@ -238,16 +560,62 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
 
     // -- interaction ------------------------------------------------------------
 
+    /** Steam-wake effects shared by the coal and emergency-hammer paths. */
+    private void playWakeEffects(boolean ring) {
+        level().playSound(null, blockPosition(), ModSounds.AUTOMATON_CHARGE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
+                    12, 0.3D, 0.3D, 0.3D, 0.05D);
+            if (ring) {
+                serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), getX(), getY() + 0.4D, getZ(),
+                        3, 0.3D, 0.3D, 0.3D, 0.05D);
+            }
+        }
+    }
+
+    /** Claims an unowned automaton for {@code player} when woken by hand. */
+    private void claimIfUnowned(Player player) {
+        if (ownerUuid == null) {
+            ownerUuid = player.getUUID();
+            setPlayerCreated(true);
+        }
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
 
+        if (held.is(ModItems.AUTOMATON_STOKER_SHOVEL.get())) {
+            if (client) {
+                return InteractionResult.sidedSuccess(true);
+            }
+            if (hasStokerShovel()) {
+                spawnAtLocation(new ItemStack(ModItems.AUTOMATON_STOKER_SHOVEL.get()));
+            }
+            setAttachment(Attachment.STOKER);
+            if (!player.getAbilities().instabuild) {
+                held.shrink(1);
+            }
+            level().playSound(null, blockPosition(), ModSounds.AUTOMATON_SHOVEL.get(),
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
+            return InteractionResult.CONSUME;
+        }
+
         if (held.is(ModItems.SMITHING_HAMMER.get())) {
             if (client) {
                 return InteractionResult.sidedSuccess(true);
             }
+            if (isDormant() && ownerUuid == null) {
+                addSteamMb(EMERGENCY_STEAM_MB);
+                setDormant(false);
+                claimIfUnowned(player);
+                setHomePos(blockPosition());
+                playWakeEffects(true);
+                return InteractionResult.CONSUME;
+            }
             if (player.isShiftKeyDown() && (isPlayerCreated() || player.getAbilities().instabuild)) {
+                dropCarriedAndAttachment();
                 ItemStack core = new ItemStack(ModItems.STEAM_AUTOMATON_CORE.get());
                 if (!player.getInventory().add(core)) {
                     player.drop(core, false);
@@ -262,18 +630,30 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             return InteractionResult.CONSUME;
         }
 
-        if ((held.is(Items.COAL) || held.is(Items.CHARCOAL)) && getHealth() < getMaxHealth()) {
+        if ((held.is(Items.COAL) || held.is(Items.CHARCOAL))
+                && (isDormant() || getHealth() < getMaxHealth())) {
             if (!client) {
+                boolean wasDormant = isDormant();
                 heal(15.0F);
+                addSteamMb(COAL_STEAM_MB);
+                if (wasDormant) {
+                    setDormant(false);
+                    claimIfUnowned(player);
+                }
                 if (!player.getAbilities().instabuild) {
                     held.shrink(1);
                 }
-                level().playSound(null, blockPosition(), ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-                if (level() instanceof ServerLevel serverLevel) {
-                    serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
-                            12, 0.3D, 0.3D, 0.3D, 0.05D);
-                    serverLevel.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.2D, getZ(),
-                            6, 0.25D, 0.25D, 0.25D, 0.05D);
+                if (wasDormant) {
+                    playWakeEffects(true);
+                } else {
+                    level().playSound(null, blockPosition(), ModSounds.STEAM_PUFF.get(),
+                            SoundSource.PLAYERS, 1.0F, 1.0F);
+                    if (level() instanceof ServerLevel serverLevel) {
+                        serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
+                                12, 0.3D, 0.3D, 0.3D, 0.05D);
+                        serverLevel.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.2D, getZ(),
+                                6, 0.25D, 0.25D, 0.25D, 0.05D);
+                    }
                 }
             }
             return InteractionResult.sidedSuccess(client);
@@ -288,6 +668,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     public boolean doHurtTarget(Entity target) {
         boolean result = super.doHurtTarget(target);
         if (result && !level().isClientSide) {
+            consumeSteamMb(WORK_STEAM_MB);
             entityData.set(ATTACK_ANIM_TICKS, ATTACK_ANIM_DURATION);
             level().playSound(null, blockPosition(), ModSounds.HAMMER_STRIKE.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
             Vec3 away = target.position().subtract(position());
@@ -323,6 +704,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
+        dropCarriedAndAttachment();
         int ingots = 2 + random.nextInt(3);
         spawnAtLocation(new ItemStack(ModItems.CAST_IRON_INGOT.get(), ingots));
         spawnAtLocation(new ItemStack(ModItems.BRONZE_GEAR.get(), 1));
@@ -335,6 +717,15 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Guarding", isGuarding());
         tag.putBoolean("PlayerCreated", isPlayerCreated());
+        tag.putInt("SteamMb", getSteamMb());
+        tag.putBoolean("Dormant", isDormant());
+        if (ownerUuid != null) {
+            tag.putUUID("OwnerUuid", ownerUuid);
+        }
+        tag.putString("Attachment", getAttachment().name());
+        if (!getCarriedStack().isEmpty() && level() != null) {
+            tag.put("CarriedStack", getCarriedStack().save(level().registryAccess()));
+        }
         getHomePos().ifPresent(home -> {
             tag.putBoolean("HasHome", true);
             tag.putInt("HomeX", home.getX());
@@ -348,6 +739,23 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         super.readAdditionalSaveData(tag);
         setGuarding(tag.getBoolean("Guarding"));
         setPlayerCreated(tag.getBoolean("PlayerCreated"));
+        int steam = tag.contains("SteamMb") ? tag.getInt("SteamMb") : STEAM_CAPACITY_MB;
+        entityData.set(STEAM_MB, Math.max(0, Math.min(STEAM_CAPACITY_MB, steam)));
+        boolean dormant = tag.getBoolean("Dormant") || (tag.contains("SteamMb") && steam <= 0);
+        entityData.set(DORMANT, dormant);
+        ownerUuid = tag.hasUUID("OwnerUuid") ? tag.getUUID("OwnerUuid") : null;
+        Attachment attachment = Attachment.NONE;
+        try {
+            attachment = Attachment.valueOf(tag.getString("Attachment"));
+        } catch (IllegalArgumentException ignored) {
+            attachment = Attachment.NONE;
+        }
+        setAttachment(attachment);
+        carriedStack = ItemStack.EMPTY;
+        if (tag.contains("CarriedStack") && level() != null) {
+            carriedStack = ItemStack.parse(level().registryAccess(), tag.getCompound("CarriedStack"))
+                    .orElse(ItemStack.EMPTY);
+        }
         if (tag.getBoolean("HasHome")) {
             setHomePos(new BlockPos(tag.getInt("HomeX"), tag.getInt("HomeY"), tag.getInt("HomeZ")));
         } else {
@@ -361,10 +769,20 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<SteamAutomatonEntity> controller =
                 new AnimationController<>(this, "controller", 0, this::predicate);
+        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
         controllers.add(controller);
     }
 
     private software.bernie.geckolib.animation.PlayState predicate(AnimationState<SteamAutomatonEntity> state) {
+        if (isDormant()) {
+            return state.setAndContinue(DORMANT_ANIM);
+        }
+        if (isCharging()) {
+            return state.setAndContinue(CHARGE_ANIM);
+        }
+        if (getStokeAnimTicks() > 0) {
+            return state.setAndContinue(STOKE_ANIM);
+        }
         if (getAttackAnimTicks() > 0) {
             return state.setAndContinue(ATTACK);
         }

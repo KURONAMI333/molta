@@ -435,6 +435,233 @@
           }
         }
       }
+    },
+    "animation.steam_automaton.dormant": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            -3.5,
+            0
+          ],
+          "rotation": [
+            12,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            24,
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            -15,
+            0,
+            8
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            -15,
+            0,
+            -8
+          ]
+        },
+        "leg_l": {
+          "rotation": [
+            -18,
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            -18,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.steam_automaton.charge": {
+      "loop": true,
+      "animation_length": 1.0,
+      "sound_effects": {
+        "0.10": {
+          "effect": "molta:automaton_charge"
+        }
+      },
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0.4,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "back_gear": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              360
+            ]
+          }
+        },
+        "cap_l": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0.8,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "cap_r": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0.8,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_automaton.stoke": {
+      "loop": true,
+      "animation_length": 0.9,
+      "sound_effects": {
+        "0.36": {
+          "effect": "molta:automaton_shovel"
+        }
+      },
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              14,
+              -10,
+              0
+            ],
+            "0.65": [
+              -6,
+              8,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.28": [
+              32,
+              0,
+              0
+            ],
+            "0.52": [
+              -55,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              -18,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "back_gear": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              180
+            ]
+          }
+        }
+      }
     }
   }
 }

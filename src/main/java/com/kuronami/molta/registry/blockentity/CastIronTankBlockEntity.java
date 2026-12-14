@@ -141,6 +141,13 @@ public class CastIronTankBlockEntity extends BlockEntity {
         return getCombinedFluid().getAmount();
     }
 
+    /** Sets the contained fluid on the controller (world-generation display fill). */
+    public void setContainedFluid(FluidStack stack) {
+        if (isController()) {
+            setFluidTotal(stack == null ? FluidStack.EMPTY : stack);
+        }
+    }
+
     /**
      * The fluid handler exposed to neighbours and the world. Parts delegate
      * to their controller; when the controller position is not loaded a

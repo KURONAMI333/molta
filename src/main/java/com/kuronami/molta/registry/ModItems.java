@@ -280,6 +280,9 @@ public final class ModItems {
     public static final DeferredItem<SteamAutomatonCoreItem> STEAM_AUTOMATON_CORE = ITEMS.registerItem("steam_automaton_core",
             SteamAutomatonCoreItem::new, new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<Item> AUTOMATON_STOKER_SHOVEL = ITEMS.registerItem("automaton_stoker_shovel",
+            Item::new, new Item.Properties().stacksTo(1));
+
     public static final DeferredItem<GeoMachineBlockItem> STEAM_LIFT_CONTROLLER = ITEMS.registerItem("steam_lift_controller",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_LIFT_CONTROLLER.get(), "steam_lift_controller", props),
             new Item.Properties());

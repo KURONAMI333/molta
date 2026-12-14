@@ -3,8 +3,14 @@ package com.kuronami.molta.worldgen;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.entity.SteamAutomatonEntity;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModStructures;
+import com.kuronami.molta.registry.block.MoltenSpoutBlock;
+import com.kuronami.molta.registry.block.MoltenTroughBlock;
+import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +27,9 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -45,6 +54,17 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
 
     private static final int MAX_SKIRT_DEPTH = 10;
     private static final BlockPos AUTOMATON_LOCAL_POS = new BlockPos(10, 2, 7);
+
+    // Working lava-falls display on the hall's north wall (template-local):
+    // upper lava tank -> trough -> spout pouring down into the lower trough.
+    private static final BlockPos FALLS_TANK_LOCAL = new BlockPos(8, 5, 4);
+    private static final BlockPos FALLS_UPPER_TROUGH_LOCAL = new BlockPos(9, 5, 4);
+    private static final BlockPos FALLS_SPOUT_LOCAL = new BlockPos(10, 5, 4);
+    private static final BlockPos FALLS_LOWER_TROUGH_LOCAL = new BlockPos(10, 2, 4);
+    private static final BlockPos[] FALLS_SUPPORT_LOCALS = {
+            new BlockPos(8, 2, 4), new BlockPos(8, 3, 4), new BlockPos(8, 4, 4),
+            new BlockPos(9, 2, 4), new BlockPos(9, 3, 4), new BlockPos(9, 4, 4),
+    };
 
     public DwarvenSteamOutpostPiece(StructureTemplateManager manager, BlockPos origin, Rotation rotation) {
         super(ModStructures.DWARVEN_STEAM_OUTPOST_PIECE.get(), 0, manager, TEMPLATE_ID,
@@ -112,7 +132,9 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
             }
         }
 
-        // Spawn one patrolling Steam Automaton guardian inside the hall (strictly once via box guard).
+        placeLavaFalls(level, box);
+
+        // Spawn one dormant Steam Automaton guardian inside the hall (strictly once via box guard).
         BlockPos spawnPos = StructureTemplate.transform(
                 AUTOMATON_LOCAL_POS, this.placeSettings.getMirror(),
                 this.placeSettings.getRotation(), this.placeSettings.getRotationPivot())
@@ -125,9 +147,77 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
                     ModEntities.STEAM_AUTOMATON.get(), level.getLevel());
             automaton.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D);
             automaton.setHomePos(spawnPos.immutable());
+            automaton.setDormant(true);
+            automaton.setSteamMb(0);
             automaton.setPlayerCreated(false);
             automaton.setPersistenceRequired();
             level.addFreshEntityWithPassengers(automaton);
+        }
+    }
+
+    private BlockPos toWorldPos(BlockPos local) {
+        return StructureTemplate.transform(local, this.placeSettings.getMirror(),
+                this.placeSettings.getRotation(), this.placeSettings.getRotationPivot())
+                .offset(this.templatePosition);
+    }
+
+    private boolean placeIfAir(WorldGenLevel level, BoundingBox box, BlockPos local, BlockState state) {
+        BlockPos worldPos = toWorldPos(local);
+        if (!box.isInside(worldPos) || !level.getBlockState(worldPos).isAir()) {
+            return false;
+        }
+        level.setBlock(worldPos, state, 18);
+        return true;
+    }
+
+    /** Builds the running lava-falls display: tank -> trough -> spout -> lower trough. */
+    private void placeLavaFalls(WorldGenLevel level, BoundingBox box) {
+        Rotation rotation = this.placeSettings.getRotation();
+        Direction east = rotation.rotate(Direction.EAST);
+        Direction west = rotation.rotate(Direction.WEST);
+
+        BlockState support = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+        for (BlockPos local : FALLS_SUPPORT_LOCALS) {
+            placeIfAir(level, box, local, support);
+        }
+
+        if (placeIfAir(level, box, FALLS_TANK_LOCAL, ModBlocks.CAST_IRON_TANK.get().defaultBlockState())) {
+            BlockPos tankPos = toWorldPos(FALLS_TANK_LOCAL);
+            if (level.getBlockEntity(tankPos) instanceof CastIronTankBlockEntity tank) {
+                tank.setContainedFluid(new FluidStack(Fluids.LAVA, 4_000));
+            }
+        }
+
+        BlockState upperTrough = ModBlocks.MOLTEN_TROUGH.get().defaultBlockState()
+                .setValue(MoltenTroughBlock.FLUID_VISUAL, MoltenTroughBlock.FluidVisual.LAVA)
+                .setValue(MoltenTroughBlock.LIT, true)
+                .setValue(MoltenTroughBlock.propertyFor(east), MoltenTroughBlock.TroughSide.OPEN)
+                .setValue(MoltenTroughBlock.propertyFor(west), MoltenTroughBlock.TroughSide.OPEN);
+        if (placeIfAir(level, box, FALLS_UPPER_TROUGH_LOCAL, upperTrough)) {
+            BlockPos troughPos = toWorldPos(FALLS_UPPER_TROUGH_LOCAL);
+            if (level.getBlockEntity(troughPos) instanceof MoltenTroughBlockEntity trough) {
+                trough.getTank().fill(new FluidStack(Fluids.LAVA, 288), IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+
+        BlockState spout = ModBlocks.MOLTEN_SPOUT.get().defaultBlockState()
+                .setValue(MoltenSpoutBlock.FACING, east);
+        if (placeIfAir(level, box, FALLS_SPOUT_LOCAL, spout)) {
+            BlockPos spoutPos = toWorldPos(FALLS_SPOUT_LOCAL);
+            if (level.getBlockEntity(spoutPos) instanceof MoltenSpoutBlockEntity spoutEntity) {
+                spoutEntity.getTank().fill(new FluidStack(Fluids.LAVA, 144), IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+
+        BlockState lowerTrough = ModBlocks.MOLTEN_TROUGH.get().defaultBlockState()
+                .setValue(MoltenTroughBlock.FLUID_VISUAL, MoltenTroughBlock.FluidVisual.LAVA)
+                .setValue(MoltenTroughBlock.LIT, true)
+                .setValue(MoltenTroughBlock.propertyFor(east), MoltenTroughBlock.TroughSide.OPEN);
+        if (placeIfAir(level, box, FALLS_LOWER_TROUGH_LOCAL, lowerTrough)) {
+            BlockPos troughPos = toWorldPos(FALLS_LOWER_TROUGH_LOCAL);
+            if (level.getBlockEntity(troughPos) instanceof MoltenTroughBlockEntity trough) {
+                trough.getTank().fill(new FluidStack(Fluids.LAVA, 200), IFluidHandler.FluidAction.EXECUTE);
+            }
         }
     }
 }

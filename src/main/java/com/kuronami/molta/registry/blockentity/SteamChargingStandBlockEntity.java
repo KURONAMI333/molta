@@ -41,9 +41,14 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
     private final MachineAnimation<SteamChargingStandBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0);
 
+    /** Reservation TTL (ticks) granted to an automaton heading for a refill. */
+    public static final long RESERVATION_TTL_TICKS = 100L;
+
     private ItemStack docked = ItemStack.EMPTY;
     private boolean active;
     private boolean lastActiveSync;
+    private java.util.UUID reservedAutomatonUuid;
+    private long reservationExpireTick;
 
     public SteamChargingStandBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STEAM_CHARGING_STAND.get(), pos, state);
@@ -134,6 +139,64 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
         SteamBacktankItem.fillSteam(backtank, drained.getAmount());
         setChanged();
         return true;
+    }
+
+    /**
+     * Reserves this stand for one automaton. Succeeds when the stand is free,
+     * held by the same automaton, or the previous reservation has expired.
+     */
+    public boolean tryReserve(java.util.UUID id, long nowTick) {
+        if (id == null) {
+            return false;
+        }
+        if (reservedAutomatonUuid != null && !reservedAutomatonUuid.equals(id)
+                && nowTick < reservationExpireTick) {
+            return false;
+        }
+        reservedAutomatonUuid = id;
+        reservationExpireTick = nowTick + RESERVATION_TTL_TICKS;
+        setChanged();
+        return true;
+    }
+
+    /** Releases the reservation when it still belongs to {@code id}. */
+    public void releaseReservation(java.util.UUID id) {
+        if (id != null && id.equals(reservedAutomatonUuid)) {
+            reservedAutomatonUuid = null;
+            reservationExpireTick = 0L;
+            setChanged();
+        }
+    }
+
+    /** True when another automaton holds an unexpired reservation. */
+    public boolean isReservedByOther(java.util.UUID id, long nowTick) {
+        return reservedAutomatonUuid != null && !reservedAutomatonUuid.equals(id)
+                && nowTick < reservationExpireTick;
+    }
+
+    @javax.annotation.Nullable
+    public java.util.UUID getReservedAutomatonUuid() {
+        return reservedAutomatonUuid;
+    }
+
+    public long getReservationExpireTick() {
+        return reservationExpireTick;
+    }
+
+    /** Drains up to {@code maxMb} steam from the internal tank for an automaton refill. */
+    public int drainForAutomaton(int maxMb) {
+        if (maxMb <= 0) {
+            return 0;
+        }
+        int before = steamTank.getFluidAmount();
+        FluidStack drained = steamTank.drain(maxMb, IFluidHandler.FluidAction.EXECUTE);
+        if (drained.isEmpty() || drained.getAmount() <= 0) {
+            return 0;
+        }
+        if (steamTank.getFluidAmount() != before) {
+            setChanged();
+        }
+        return drained.getAmount();
     }
 
     /** Charges {@code player}'s worn backtank for one tick; returns steam moved. */
