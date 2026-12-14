@@ -41,6 +41,8 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
 
     private final FluidTank tank = new FluidTank(RATED_VOLUME_MB);
     private FluidStack savedPoolShare = FluidStack.EMPTY;
+    /** Last quantized (1,000 mB step) share pushed to clients, -1 = none yet. */
+    private int lastSyncedVisualStep = -1;
     private final MachineAnimation<PressureDrumBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::animationStage);
 
@@ -98,7 +100,8 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
         return null;
     }
 
-    private void syncMirrorFromPool() {
+    @Override
+    public void syncMirrorFromPool() {
         SteamSegment segment = poolSegment();
         if (segment == null) {
             return;
@@ -108,6 +111,16 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
                 || share.getAmount() != tank.getFluidAmount()) {
             tank.setFluid(share);
             setChanged();
+        }
+        // P2-4: push live tank/animation updates to clients whenever the
+        // quantized display level (1,000 mB steps, plus empty/non-empty)
+        // moves, instead of waiting for a chunk resync.
+        int step = share.isEmpty() ? -1 : share.getAmount() / 1_000;
+        if (step != lastSyncedVisualStep) {
+            lastSyncedVisualStep = step;
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            }
         }
     }
 

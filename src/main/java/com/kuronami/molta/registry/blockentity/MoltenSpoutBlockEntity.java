@@ -352,7 +352,11 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
-        tank.setFluid(FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY));
+        if (tag.contains("Fluid")) {
+            tank.setFluid(FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY));
+        } else {
+            tank.setFluid(FluidStack.EMPTY);
+        }
         remainingBatch = Math.max(0, tag.getInt("RemainingBatch"));
         ticksSinceInflow = tag.contains("TicksSinceInflow") ? tag.getInt("TicksSinceInflow") : 100000;
         if (tag.contains("TargetPos")) {

@@ -28,9 +28,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -63,7 +63,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot == 0) {
-                return AbstractFurnaceBlockEntity.getFuel().containsKey(stack.getItem());
+                return stack.getBurnTime(RecipeType.SMELTING) > 0;
             }
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
         }
@@ -283,8 +283,8 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         if (fuel.isEmpty()) {
             return;
         }
-        Integer duration = AbstractFurnaceBlockEntity.getFuel().get(fuel.getItem());
-        if (duration == null || duration <= 0) {
+        int duration = fuel.getBurnTime(RecipeType.SMELTING);
+        if (duration <= 0) {
             return;
         }
         ItemStack consumed = BoilerFuelHelper.consumeOneFuel(level, worldPosition, inventory, containerOutput);

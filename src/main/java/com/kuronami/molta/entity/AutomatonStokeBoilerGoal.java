@@ -1,12 +1,15 @@
 package com.kuronami.molta.entity;
 
+import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -194,7 +197,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
         int fallbackSlot = -1;
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             ItemStack stack = handler.getStackInSlot(slot);
-            if (stack.isEmpty() || !SteamAutomatonEntity.isSolidFuel(stack)) {
+            if (stack.isEmpty() || !isSafeStokerFuel(stack)) {
                 continue;
             }
             if (!carried.isEmpty() && !ItemStack.isSameItem(carried, stack)) {
@@ -273,8 +276,23 @@ public class AutomatonStokeBoilerGoal extends Goal {
         return best;
     }
 
+    /**
+     * Dedicated fuels only: a chest full of building material (wood, wool,
+     * chests) must never be burned just because a furnace would accept it.
+     */
+    private static boolean isSafeStokerFuel(ItemStack stack) {
+        return stack.is(ItemTags.COALS)
+                || stack.is(Items.COAL_BLOCK)
+                || stack.is(Items.BLAZE_ROD)
+                || stack.is(Items.DRIED_KELP_BLOCK)
+                || stack.is(ModItems.SAWDUST.get());
+    }
+
     @Nullable
     private IItemHandler handlerAt(BlockPos pos) {
+        if (!automaton.level().isLoaded(pos)) {
+            return null;
+        }
         return automaton.level().getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
     }
 

@@ -289,4 +289,67 @@ public class MoltaEndgameGameTests {
                 "default dwarvenOutpostAutomatonEnabled mismatch");
         helper.succeed();
     }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void greatForgePressHoldsProgressAndDrawsNothingWhileStarved(GameTestHelper helper) {
+        BlockPos pressPos = new BlockPos(3, 2, 3);
+        placePress(helper, pressPos);
+        BlockPos feedPipePos = new BlockPos(2, 1, 3);
+        for (int x = 2; x <= 6; x++) {
+            java.util.Map<Direction, PipeConnection> links = new java.util.EnumMap<>(Direction.class);
+            if (x > 2) {
+                links.put(Direction.WEST, PipeConnection.NORMAL);
+            }
+            if (x < 6) {
+                links.put(Direction.EAST, PipeConnection.NORMAL);
+            }
+            helper.setBlock(new BlockPos(x, 1, 3), pipeRowState(links));
+        }
+        GreatForgePressBlockEntity press = helper.getBlockEntity(pressPos);
+        press.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 1));
+
+        // One strike of a single ingot draws 3,200 mB; prime the feed
+        // segment with only 1,000 mB and leave the internal tank empty.
+        helper.runAfterDelay(5, () -> {
+            topUpFeedSegment(helper, feedPipePos, 1000);
+            SteamSegment feed = SteamNetworkManager.get((ServerLevel) helper.getLevel())
+                    .getSegment((ServerLevel) helper.getLevel(), helper.absolutePos(feedPipePos));
+            helper.assertTrue(feed != null, "feed segment missing after priming");
+            helper.assertValueEqual(feed.amountMb(), 1000L, "feed segment primed amount");
+
+            helper.runAfterDelay(150, () -> {
+                // Pipes auto-connect to the press footprint and push pool
+                // fluid into its tank, so while starved the primed 1,000 mB
+                // sits split between segment and tank; the combined total
+                // must be untouched (no partial strike draw).
+                long combined = feed.amountMb() + press.getSteamAmount();
+                helper.assertValueEqual(combined, 1000L,
+                        "starved press drew steam: segment=" + feed.amountMb()
+                                + " tank=" + press.getSteamAmount());
+                helper.assertTrue(press.getInventory().getStackInSlot(0).getCount() == 1,
+                        "starved press consumed its input: " + press.getInventory().getStackInSlot(0));
+                int platesEarly = countItem(press, GreatForgePressBlockEntity.OUTPUT_SLOT,
+                        GreatForgePressBlockEntity.OUTPUT_SLOT, ModItems.IRON_PLATE.get());
+                helper.assertValueEqual(platesEarly, 0, "starved press produced a plate");
+                helper.assertTrue(press.getProgress() >= press.getEffectiveTicks(),
+                        "press progress fell back while starved: " + press.getProgress()
+                                + "/" + press.getEffectiveTicks());
+
+                topUpFeedSegment(helper, feedPipePos, 3200);
+                helper.runAfterDelay(80, () -> {
+                    int plates = countItem(press, GreatForgePressBlockEntity.OUTPUT_SLOT,
+                            GreatForgePressBlockEntity.OUTPUT_SLOT, ModItems.IRON_PLATE.get());
+                    helper.assertValueEqual(plates, 1,
+                            "press did not strike once the full draw was available: progress="
+                                    + press.getProgress() + "/" + press.getEffectiveTicks()
+                                    + " steam=" + press.getSteamAmount()
+                                    + " slot0=" + press.getInventory().getStackInSlot(0));
+                    helper.assertTrue(press.getInventory().getStackInSlot(0).isEmpty(),
+                            "press input not consumed after the strike: "
+                                    + press.getInventory().getStackInSlot(0));
+                    helper.succeed();
+                });
+            });
+        });
+    }
 }

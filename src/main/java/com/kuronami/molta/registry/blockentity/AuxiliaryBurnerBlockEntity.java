@@ -19,8 +19,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -33,7 +33,7 @@ public class AuxiliaryBurnerBlockEntity extends BlockEntity implements GeoBlockE
     private final ItemStackHandler inventory = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return AbstractFurnaceBlockEntity.getFuel().containsKey(stack.getItem());
+            return stack.getBurnTime(RecipeType.SMELTING) > 0;
         }
 
         @Override
@@ -172,8 +172,8 @@ public class AuxiliaryBurnerBlockEntity extends BlockEntity implements GeoBlockE
         if (fuel.isEmpty()) {
             return;
         }
-        Integer duration = AbstractFurnaceBlockEntity.getFuel().get(fuel.getItem());
-        if (duration == null || duration <= 0) {
+        int duration = fuel.getBurnTime(RecipeType.SMELTING);
+        if (duration <= 0) {
             return;
         }
         BoilerFuelHelper.consumeOneFuel(level, worldPosition, inventory, containerOutput);

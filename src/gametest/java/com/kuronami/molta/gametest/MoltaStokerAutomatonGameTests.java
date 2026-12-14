@@ -7,7 +7,12 @@ import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.MoltenTroughBlock;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.worldgen.DwarvenSteamOutpostPiece;
@@ -24,6 +29,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -202,7 +208,7 @@ public class MoltaStokerAutomatonGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
     public static void outpostSpawnsRunningLavaFallsAndDormantAutomaton(GameTestHelper helper) {
         BlockPos origin = helper.absolutePos(new BlockPos(1, 60, 1));
         DwarvenSteamOutpostPiece piece = new DwarvenSteamOutpostPiece(
@@ -246,6 +252,78 @@ public class MoltaStokerAutomatonGameTests {
                 "outpost automaton is not dormant at zero steam: " + automatons.stream()
                         .map(a -> a.isDormant() + "/" + a.getSteamMb()).toList());
 
-        helper.succeed();
+        // The closed return loop on the falls' back wall must be built in
+        // full: extract at the lower trough, riser, then feed to the tank.
+        BlockPos[] returnLocals = {
+                new BlockPos(10, 2, 3), new BlockPos(11, 2, 3), new BlockPos(11, 3, 3),
+                new BlockPos(11, 4, 3), new BlockPos(11, 5, 3), new BlockPos(10, 5, 3),
+                new BlockPos(9, 5, 3), new BlockPos(8, 5, 3),
+        };
+        for (BlockPos local : returnLocals) {
+            BlockPos abs = origin.offset(local);
+            var state = helper.getLevel().getBlockState(abs);
+            helper.assertTrue(state.getBlock() == ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                    "lava-falls return pipe missing at local " + local + ": " + state.getBlock());
+            helper.assertTrue(helper.getLevel().getBlockEntity(abs) instanceof FluidPipeBlockEntity,
+                    "lava-falls return pipe has no pipe block entity at local " + local);
+        }
+
+        // After 120 ticks the falls must still be circulating: the seeded
+        // lava is conserved across tank, troughs, spout buffer and the
+        // return-line pool, and the lower trough is not backed up full
+        // (a stalled falls fills it to its 576 mB capacity and stops).
+        helper.runAfterDelay(120, () -> {
+            ServerLevel serverLevel = (ServerLevel) helper.getLevel();
+            BlockPos tankAbs = origin.offset(new BlockPos(8, 5, 4));
+            BlockPos upperAbs = origin.offset(new BlockPos(9, 5, 4));
+            BlockPos spoutAbs = origin.offset(new BlockPos(10, 5, 4));
+            BlockPos lowerAbs = origin.offset(new BlockPos(10, 2, 4));
+            BlockPos extractAbs = origin.offset(new BlockPos(10, 2, 3));
+
+            long tankLava = 0;
+            if (helper.getLevel().getBlockEntity(tankAbs) instanceof CastIronTankBlockEntity tank) {
+                var fluid = tank.getCombinedFluid();
+                if (fluid.getFluid() == Fluids.LAVA.getSource()) {
+                    tankLava = fluid.getAmount();
+                }
+            }
+            long upperLava = lavaIn(helper, upperAbs);
+            long lowerLava = lavaIn(helper, lowerAbs);
+            int spoutBuffer = 0;
+            boolean spoutPouring = false;
+            if (helper.getLevel().getBlockEntity(spoutAbs) instanceof MoltenSpoutBlockEntity spout) {
+                var fluid = spout.getTank().getFluidInTank(0);
+                if (fluid.getFluid() == Fluids.LAVA.getSource()) {
+                    spoutBuffer = fluid.getAmount();
+                }
+                spoutPouring = spout.isPouring();
+            }
+            SteamSegment returnSegment = SteamNetworkManager.get(serverLevel)
+                    .getSegment(serverLevel, extractAbs);
+            helper.assertTrue(returnSegment != null, "return line has no pool segment after 120t");
+            helper.assertValueEqual(returnSegment.ratedVolumeMb(), 8000L,
+                    "return line rated volume (8 pipes in one pool)");
+            long total = tankLava + upperLava + lowerLava + spoutBuffer + returnSegment.amountMb();
+            helper.assertValueEqual(total, 4632L,
+                    "lava total after 120t: tank=" + tankLava + " upper=" + upperLava
+                            + " lower=" + lowerLava + " spout=" + spoutBuffer
+                            + " returnPool=" + returnSegment.amountMb());
+            helper.assertTrue(spoutPouring || spoutBuffer > 0,
+                    "spout stalled after 120t: pouring=" + spoutPouring + " buffer=" + spoutBuffer
+                            + " lower=" + lowerLava);
+            helper.assertTrue(lowerLava < 576,
+                    "lower trough backed up full, return loop not draining: lower=" + lowerLava);
+            helper.succeed();
+        });
+    }
+
+    private static long lavaIn(GameTestHelper helper, BlockPos abs) {
+        if (helper.getLevel().getBlockEntity(abs) instanceof MoltenTroughBlockEntity trough) {
+            var fluid = trough.getTank().getFluidInTank(0);
+            if (fluid.getFluid() == Fluids.LAVA.getSource()) {
+                return fluid.getAmount();
+            }
+        }
+        return 0;
     }
 }

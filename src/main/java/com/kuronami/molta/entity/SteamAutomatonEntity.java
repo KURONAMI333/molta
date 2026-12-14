@@ -40,8 +40,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -321,8 +321,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
 
     /** True for solid furnace fuels (items a boiler slot accepts). */
     public static boolean isSolidFuel(ItemStack stack) {
-        return stack != null && !stack.isEmpty()
-                && AbstractFurnaceBlockEntity.getFuel().containsKey(stack.getItem());
+        return stack != null && !stack.isEmpty() && stack.getBurnTime(RecipeType.SMELTING) > 0;
     }
 
     // -- nearby block-entity cache (60 tick refresh, 3x3 chunks) -----------------

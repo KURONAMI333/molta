@@ -25,4 +25,12 @@ public interface ISteamPoolMember {
 
     /** Client visual sync hook: display fluid and this member share amount. */
     void onPoolVisualSync(FluidStack displayFluid, int shareAmountMb);
+
+    /**
+     * Pulls this member share from its segment pool onto the member.
+     * Implementations call {@code setChanged()} when the share changed,
+     * so a pool-only change still marks the member chunk for saving.
+     */
+    default void syncMirrorFromPool() {
+    }
 }

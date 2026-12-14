@@ -435,11 +435,17 @@ public class MoltenTroughBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
-        tank.setFluid(FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY));
+        if (tag.contains("Fluid")) {
+            tank.setFluid(FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY));
+        } else {
+            tank.setFluid(FluidStack.EMPTY);
+        }
         flowHold = tag.getInt("FlowHold");
         ticksSinceHot = tag.contains("TicksSinceHot") ? tag.getInt("TicksSinceHot") : Integer.MAX_VALUE / 2;
         if (!tank.isEmpty()) {
             renderFluid = tank.getFluid().copy();
+        } else if (flowHold <= 0) {
+            renderFluid = FluidStack.EMPTY;
         }
     }
 

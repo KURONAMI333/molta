@@ -441,7 +441,7 @@ public final class ModNetworking {
             return new GogglesTelemetryPayload(pos, requestedPos, (float) bar,
                     (float) machine.resolveRegulatorCapBar(),
                     machine.currentPressureBand().ordinal(), profile,
-                    machine.getSteamAmount(), AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB,
+                    machine.getSteamAmount(), machine.getSteamCapacityMb(),
                     superheated);
         }
         if (be instanceof SteamBoilerBlockEntity boiler) {

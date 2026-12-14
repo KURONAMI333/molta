@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +29,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 @GameTestHolder(Molta.MODID)
@@ -201,10 +204,10 @@ public class MoltaSteamPoolNetworkGameTests {
             SteamSegment remaining = segmentAt(helper, linePos(1));
             helper.assertTrue(remaining != null, "segment gone after partial unload");
             helper.assertValueEqual(remaining.ratedVolumeMb(), 3000L, "rated volume after unload");
-            helper.assertValueEqual(remaining.amountMb(), 4100L, "amount after unload subtraction");
+            helper.assertValueEqual(remaining.amountMb(), 4099L, "amount after unload subtraction");
             helper.assertTrue(remaining.pressureMbar() <= 8500,
                     "pressure jumped after unload: " + remaining.pressureMbar() + " mBAR");
-            helper.assertValueEqual(pipe.getSavedPoolShare().getAmount(), 1366,
+            helper.assertValueEqual(pipe.getSavedPoolShare().getAmount(), 1367,
                     "saved share written on unload");
 
             pipe.onLoad();
@@ -216,6 +219,59 @@ public class MoltaSteamPoolNetworkGameTests {
             helper.assertTrue(restored.pressureMbar() <= 8500,
                     "pressure after reload exceeds 8.5 BAR: " + restored.pressureMbar());
             helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void saveLoadRoundTripConservesPoolExactly(GameTestHelper helper) {
+        placePipeLine(helper, 1, 4);
+        helper.runAfterDelay(5, () -> {
+            int filled = fillViaPipe(helper, linePos(1), 5001);
+            helper.assertValueEqual(filled, 5001, "steam filled for round-trip run");
+            var provider = helper.getLevel().registryAccess();
+            List<CompoundTag> tags = new ArrayList<>();
+            List<FluidPipeBlockEntity> pipes = new ArrayList<>();
+            for (int x = 1; x <= 4; x++) {
+                FluidPipeBlockEntity pipe = helper.getBlockEntity(linePos(x));
+                pipes.add(pipe);
+                tags.add(pipe.saveWithFullMetadata(provider));
+            }
+            // Unload in coordinate order: each saved share is the pool share
+            // at unload time, so the four shares must rebuild the total.
+            for (FluidPipeBlockEntity pipe : pipes) {
+                pipe.onChunkUnloaded();
+            }
+            long savedTotal = 0;
+            for (FluidPipeBlockEntity pipe : pipes) {
+                savedTotal += pipe.getSavedPoolShare().getAmount();
+            }
+            helper.assertValueEqual(savedTotal, 5001L, "saved shares must sum to the pool exactly");
+
+            for (int i = 0; i < pipes.size(); i++) {
+                pipes.get(i).loadWithComponents(tags.get(i), provider);
+                pipes.get(i).onLoad();
+            }
+            SteamSegment restored = segmentAt(helper, linePos(1));
+            helper.assertTrue(restored != null, "segment missing after round-trip reload");
+            helper.assertValueEqual(restored.ratedVolumeMb(), 4000L, "rated volume after round-trip");
+            helper.assertValueEqual(restored.amountMb(), 5001L, "pool amount after round-trip");
+
+            // Let one dirty flush run, then prove a pool-only change still
+            // marks the chunk changed within a flush interval.
+            helper.runAfterDelay(10, () -> {
+                var chunk = helper.getLevel().getChunkAt(helper.absolutePos(linePos(1)));
+                chunk.setUnsaved(false);
+                int accepted = restored.fill(new FluidStack(ModFluids.STEAM.get(), 100),
+                        IFluidHandler.FluidAction.EXECUTE, 100);
+                helper.assertValueEqual(accepted, 100, "pool-only fill accepted");
+                helper.assertTrue(restored.isDirty(), "pool-only fill must dirty the segment");
+                helper.runAfterDelay(10, () -> {
+                    helper.assertValueEqual(restored.amountMb(), 5101L, "pool amount after pool-only fill");
+                    helper.assertTrue(chunk.isUnsaved(), "dirty flush did not mark the chunk changed");
+                    helper.assertTrue(!restored.isDirty(), "segment still dirty after flush");
+                    helper.succeed();
+                });
+            });
         });
     }
 }

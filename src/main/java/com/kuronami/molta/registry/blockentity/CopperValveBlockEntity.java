@@ -149,6 +149,19 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
         return savedPoolShare;
     }
 
+    @Override
+    public void syncMirrorFromPool() {
+        SteamSegment segment = poolSegment();
+        if (segment == null) {
+            return;
+        }
+        FluidStack share = segment.shareFor(worldPosition);
+        if (!FluidStack.isSameFluidSameComponents(share, savedPoolShare)) {
+            savedPoolShare = share.isEmpty() ? FluidStack.EMPTY : share.copy();
+            setChanged();
+        }
+    }
+
     public IFluidHandler handler(@Nullable Direction side) {
         return new ValveHandler(side);
     }

@@ -28,9 +28,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -60,7 +60,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot == 0) {
-                return AbstractFurnaceBlockEntity.getFuel().containsKey(stack.getItem());
+                return stack.getBurnTime(RecipeType.SMELTING) > 0;
             }
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
         }
@@ -263,7 +263,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         double waterNeed = steamOut / (double) SteamBalanceMath.WATER_TO_STEAM_RATIO;
         int waterUse = (int) Math.floor(waterDebt + waterNeed);
         boolean hasSolid = !inventory.getStackInSlot(0).isEmpty()
-                && AbstractFurnaceBlockEntity.getFuel().containsKey(inventory.getStackInSlot(0).getItem());
+                && inventory.getStackInSlot(0).getBurnTime(RecipeType.SMELTING) > 0;
         // Lava yields 120 base steam per mB; blaze fuel yields 240 (1 mB per 2 ticks at base rate).
         double steamPerMb = fuelTank.getFluidInTank(0).getFluid() == ModFluids.BLAZE_FUEL.get() ? 240.0 : 120.0;
         double lavaNeed = baseSteam / steamPerMb;
@@ -316,8 +316,8 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         if (fuel.isEmpty()) {
             return;
         }
-        Integer duration = AbstractFurnaceBlockEntity.getFuel().get(fuel.getItem());
-        if (duration == null || duration <= 0) {
+        int duration = fuel.getBurnTime(RecipeType.SMELTING);
+        if (duration <= 0) {
             return;
         }
         ItemStack consumed = BoilerFuelHelper.consumeOneFuel(level, worldPosition, inventory, containerOutput);

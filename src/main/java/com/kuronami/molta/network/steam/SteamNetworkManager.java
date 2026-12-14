@@ -73,7 +73,10 @@ public class SteamNetworkManager {
         INSTANCES.clear();
     }
 
-    /** Once per server tick: every active segment runs its overpressure drama. */
+    /** Once per server tick: every active segment runs its overpressure drama.
+     * Dirty segments additionally flush their members every 5 ticks so a
+     * pool-only change (a machine filled the pool elsewhere) still marks
+     * every loaded member changed and the chunk is never skipped on save. */
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
@@ -83,8 +86,25 @@ public class SteamNetworkManager {
         if (manager == null) {
             return;
         }
+        long now = serverLevel.getGameTime();
         for (SteamSegment segment : new ArrayList<>(manager.segments)) {
             segment.tickOverpressure(serverLevel);
+            if (segment.isDirty() && now % 5L == 0L) {
+                for (BlockPos pos : segment.members()) {
+                    BlockPos canonical = manager.canonicalPositionOf(serverLevel, pos);
+                    if (!serverLevel.isLoaded(canonical)) {
+                        continue;
+                    }
+                    BlockEntity be = serverLevel.getBlockEntity(canonical);
+                    if (be instanceof ISteamPoolMember member) {
+                        member.syncMirrorFromPool();
+                    }
+                    if (be != null) {
+                        be.setChanged();
+                    }
+                }
+                segment.clearDirty();
+            }
         }
     }
 
@@ -152,13 +172,16 @@ public class SteamNetworkManager {
         if (segment == null) {
             return;
         }
-        PoolState remaining = SteamPressureNetworkLogic.unloadMember(
-                segment.toPoolState(), member.getPoolRatedVolumeMb()).remainingPool();
-        int savedShare = (int) (segment.amountMb() - remaining.amountMb());
+        // The saved share is exactly the share saveAdditional would write
+        // (segment.shareFor), so unload and save can never disagree by a
+        // rounding millibucket; the remaining pool keeps the same ratio.
+        FluidStack share = segment.shareFor(pos);
         FluidStack template = segment.getFluidTemplate();
-        member.setSavedPoolShare(savedShare > 0 && !template.isEmpty()
-                ? template.copyWithAmount(savedShare)
-                : FluidStack.EMPTY);
+        member.setSavedPoolShare(share.isEmpty() ? FluidStack.EMPTY : share.copy());
+        PoolState remaining = new PoolState(segment.fluidId(), segment.isCompressibleSteam(),
+                segment.isSuperheated(),
+                Math.max(0, segment.ratedVolumeMb() - member.getPoolRatedVolumeMb()),
+                Math.max(0, segment.amountMb() - share.getAmount()));
         if (remaining.ratedVolumeMb() <= 0 || segment.memberVolumes().size() <= 1) {
             unregister(segment);
             return;
@@ -359,6 +382,12 @@ public class SteamNetworkManager {
         if (!anyExited && sources.size() == 1 && components.size() == 1
                 && touched.size() == 1
                 && sources.get(0).members.equals(Set.copyOf(components.get(0)))) {
+            for (BlockPos memberPos : components.get(0)) {
+                ISteamPoolMember member = memberAt(level, memberPos);
+                if (member != null && canonicalPositionOf(level, memberPos).equals(memberPos.immutable())) {
+                    member.setSavedPoolShare(FluidStack.EMPTY);
+                }
+            }
             return;
         }
 
@@ -598,6 +627,17 @@ public class SteamNetworkManager {
         segments.add(segment);
         for (BlockPos pos : segment.members()) {
             byPos.put(pos, segment);
+        }
+        // P2-3: a member that just joined a segment has its share in the
+        // pool now; drop the stale saved share so it can never be counted
+        // twice (component cap overflow, later singleton rebuild).
+        if (level != null) {
+            for (BlockPos pos : segment.members()) {
+                ISteamPoolMember member = memberAt(level, pos);
+                if (member != null && canonicalPositionOf(level, pos).equals(pos.immutable())) {
+                    member.setSavedPoolShare(FluidStack.EMPTY);
+                }
+            }
         }
     }
 

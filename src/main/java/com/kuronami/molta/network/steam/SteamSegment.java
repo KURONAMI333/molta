@@ -62,6 +62,15 @@ public class SteamSegment {
     private long cachedShareVersion = -1;
     private Map<BlockPos, FluidStack> cachedShares = Map.of();
 
+    /** Set whenever the pool amount or topology changes; cleared by the
+     * manager after every loaded member was marked changed for saving. */
+    private boolean dirty;
+
+    /** Relief-valve probe cache (20-tick TTL, invalidated on topology change). */
+    private boolean cachedHasReliefValve;
+    private boolean reliefValveCacheValid;
+    private long reliefValveCacheTick = Long.MIN_VALUE / 4;
+
     public SteamSegment() {
     }
 
@@ -79,6 +88,20 @@ public class SteamSegment {
             this.compressibleSteam = false;
             this.superheated = false;
         }
+        this.dirty = this.amountMb > 0;
+    }
+
+    public boolean isDirty() {
+        return dirty;
+    }
+
+    public void clearDirty() {
+        dirty = false;
+    }
+
+    private void markDirtyAndInvalidateReliefCache() {
+        dirty = true;
+        reliefValveCacheValid = false;
     }
 
     public static boolean isSteamFluid(@Nullable Fluid fluid) {
@@ -111,6 +134,7 @@ public class SteamSegment {
         }
         this.ratedVolumeMb = sum;
         bumpShares();
+        markDirtyAndInvalidateReliefCache();
     }
 
     public boolean contains(BlockPos pos) {
@@ -157,7 +181,10 @@ public class SteamSegment {
     }
 
     public void setOverpressured(boolean overpressured) {
-        this.overpressured = overpressured;
+        if (this.overpressured != overpressured) {
+            this.overpressured = overpressured;
+            dirty = true;
+        }
     }
 
     public long lastWhistleTick() {
@@ -249,21 +276,33 @@ public class SteamSegment {
         }
     }
 
-    /** True when a loaded relief valve sits on or directly beside a member cell. */
+    /** True when a loaded relief valve sits on or directly beside a member cell.
+     * Cached for 20 ticks and invalidated whenever the topology changes. */
     private boolean hasReliefValve(ServerLevel serverLevel) {
+        long now = serverLevel.getGameTime();
+        if (reliefValveCacheValid && now - reliefValveCacheTick < 20L) {
+            return cachedHasReliefValve;
+        }
+        boolean found = false;
         var valve = ModBlocks.SAFETY_RELIEF_VALVE.get();
+        outer:
         for (BlockPos member : memberVolumes.keySet()) {
             if (serverLevel.isLoaded(member) && serverLevel.getBlockState(member).is(valve)) {
-                return true;
+                found = true;
+                break;
             }
             for (Direction dir : Direction.values()) {
                 BlockPos neighbor = member.relative(dir);
                 if (serverLevel.isLoaded(neighbor) && serverLevel.getBlockState(neighbor).is(valve)) {
-                    return true;
+                    found = true;
+                    break outer;
                 }
             }
         }
-        return false;
+        cachedHasReliefValve = found;
+        reliefValveCacheValid = true;
+        reliefValveCacheTick = now;
+        return found;
     }
 
     /** Gentle outward push for living entities within 3.0 blocks; no damage, no block break. */
@@ -330,6 +369,7 @@ public class SteamSegment {
             clearFluidLock();
         }
         bumpShares();
+        markDirtyAndInvalidateReliefCache();
     }
 
     private void clearFluidLock() {
@@ -376,6 +416,7 @@ public class SteamSegment {
             }
             amountMb += accepted;
             bumpShares();
+            dirty = true;
             refreshOverpressure();
         }
         return (int) accepted;
@@ -410,6 +451,7 @@ public class SteamSegment {
                 clearFluidLock();
             }
             bumpShares();
+            dirty = true;
             refreshOverpressure();
         }
         return drained;

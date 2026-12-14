@@ -181,7 +181,8 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 : manager.getOrCreateSegment((ServerLevel) level, worldPosition);
     }
 
-    private void syncMirrorFromPool() {
+    @Override
+    public void syncMirrorFromPool() {
         SteamSegment segment = poolSegment();
         if (segment == null) {
             return;
@@ -190,6 +191,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         if (!FluidStack.isSameFluidSameComponents(share, tank.getFluid())
                 || share.getAmount() != tank.getFluidAmount()) {
             tank.setFluid(share);
+            setChanged();
         }
     }
 

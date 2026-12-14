@@ -27,6 +27,10 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     protected static final ResourceLocation CARD_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/jei_molta.png");
 
+    /** Vanilla player-inventory band drawn live under the machine plate (75..166). */
+    protected static final ResourceLocation VANILLA_INVENTORY =
+            ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
+
     protected static final int BAR_W = 10;
     protected static final int BAR_H = 50;
     protected static final int WATER_BAR_X = 16;
@@ -57,6 +61,7 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
         super(menu, playerInventory, title);
         this.imageWidth = 176;
         this.imageHeight = 166;
+        this.inventoryLabelY = 75;
     }
 
     @Override
@@ -101,12 +106,13 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         guiGraphics.drawString(font, title, titleLabelX, titleLabelY, LABEL_COLOR, true);
-        guiGraphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, true);
+        guiGraphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
     }
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.blit(guiTexture(), leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        guiGraphics.blit(guiTexture(), leftPos, topPos, 0, 0, imageWidth, 75, 256, 256);
+        guiGraphics.blit(VANILLA_INVENTORY, leftPos, topPos + 75, 0, 131, imageWidth, 91, 256, 256);
     }
 
     /** Draws a vertical bar filled from the bottom by {@code amount}/{@code capacity}. */

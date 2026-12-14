@@ -6,8 +6,10 @@ import com.kuronami.molta.entity.SteamAutomatonEntity;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModStructures;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.MoltenSpoutBlock;
 import com.kuronami.molta.registry.block.MoltenTroughBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
@@ -39,6 +41,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.LootTable;
 
+import java.util.Map;
+
 /**
  * Handcrafted 17x22x15 Dwarven Steam Forge Outpost loaded from the
  * {@code molta:dwarven_steam_outpost} NBT structure template. Adds a weathered
@@ -65,6 +69,18 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
             new BlockPos(8, 2, 4), new BlockPos(8, 3, 4), new BlockPos(8, 4, 4),
             new BlockPos(9, 2, 4), new BlockPos(9, 3, 4), new BlockPos(9, 4, 4),
     };
+
+    // Closed return loop on the falls' back wall (z-1): lower trough
+    // EXTRACT -> riser -> upper tank NORMAL, so the seeded lava circulates
+    // forever instead of filling (and stalling) the lower trough. The
+    // riser stands at x=11: the template's brass sconce occupies (10, 4, 3).
+    private static final BlockPos FALLS_RETURN_EXTRACT_LOCAL = new BlockPos(10, 2, 3);
+    private static final BlockPos[] FALLS_RETURN_RISER_LOCALS = {
+            new BlockPos(11, 2, 3), new BlockPos(11, 3, 3), new BlockPos(11, 4, 3),
+            new BlockPos(11, 5, 3), new BlockPos(10, 5, 3), new BlockPos(9, 5, 3),
+    };
+    // The template already holds a pipe stub here; only its connections are set.
+    private static final BlockPos FALLS_RETURN_FEED_LOCAL = new BlockPos(8, 5, 3);
 
     public DwarvenSteamOutpostPiece(StructureTemplateManager manager, BlockPos origin, Rotation rotation) {
         super(ModStructures.DWARVEN_STEAM_OUTPOST_PIECE.get(), 0, manager, TEMPLATE_ID,
@@ -170,11 +186,30 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
         return true;
     }
 
-    /** Builds the running lava-falls display: tank -> trough -> spout -> lower trough. */
+    private void placeForce(WorldGenLevel level, BoundingBox box, BlockPos local, BlockState state) {
+        BlockPos worldPos = toWorldPos(local);
+        if (box.isInside(worldPos)) {
+            level.setBlock(worldPos, state, 18);
+        }
+    }
+
+    private static BlockState returnPipeState(Map<Direction, PipeConnection> connections) {
+        BlockState state = ModBlocks.CAST_IRON_FLUID_PIPE.get().defaultBlockState();
+        for (Direction dir : Direction.values()) {
+            state = state.setValue(AbstractPipeBlock.property(dir),
+                    connections.getOrDefault(dir, PipeConnection.NONE));
+        }
+        return AbstractPipeBlock.withComputedShape(state);
+    }
+
+    /** Builds the running lava-falls display: tank -> trough -> spout -> lower trough,
+     * with a cast-iron pipe return line recycling the lower trough into the upper tank. */
     private void placeLavaFalls(WorldGenLevel level, BoundingBox box) {
         Rotation rotation = this.placeSettings.getRotation();
         Direction east = rotation.rotate(Direction.EAST);
         Direction west = rotation.rotate(Direction.WEST);
+        Direction south = rotation.rotate(Direction.SOUTH);
+        Direction north = rotation.rotate(Direction.NORTH);
 
         BlockState support = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
         for (BlockPos local : FALLS_SUPPORT_LOCALS) {
@@ -212,12 +247,41 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
         BlockState lowerTrough = ModBlocks.MOLTEN_TROUGH.get().defaultBlockState()
                 .setValue(MoltenTroughBlock.FLUID_VISUAL, MoltenTroughBlock.FluidVisual.LAVA)
                 .setValue(MoltenTroughBlock.LIT, true)
-                .setValue(MoltenTroughBlock.propertyFor(east), MoltenTroughBlock.TroughSide.OPEN);
+                .setValue(MoltenTroughBlock.propertyFor(east), MoltenTroughBlock.TroughSide.OPEN)
+                .setValue(MoltenTroughBlock.propertyFor(north), MoltenTroughBlock.TroughSide.OPEN);
         if (placeIfAir(level, box, FALLS_LOWER_TROUGH_LOCAL, lowerTrough)) {
             BlockPos troughPos = toWorldPos(FALLS_LOWER_TROUGH_LOCAL);
             if (level.getBlockEntity(troughPos) instanceof MoltenTroughBlockEntity trough) {
                 trough.getTank().fill(new FluidStack(Fluids.LAVA, 200), IFluidHandler.FluidAction.EXECUTE);
             }
         }
+
+        // Return line: extract from the lower trough's back face, step east
+        // to the clear riser column, rise along the back wall, then feed
+        // south into the upper tank.
+        placeIfAir(level, box, FALLS_RETURN_EXTRACT_LOCAL, returnPipeState(Map.of(
+                south, PipeConnection.EXTRACT,
+                east, PipeConnection.NORMAL)));
+        placeIfAir(level, box, FALLS_RETURN_RISER_LOCALS[0], returnPipeState(Map.of(
+                west, PipeConnection.NORMAL,
+                Direction.UP, PipeConnection.NORMAL)));
+        placeIfAir(level, box, FALLS_RETURN_RISER_LOCALS[1], returnPipeState(Map.of(
+                Direction.DOWN, PipeConnection.NORMAL,
+                Direction.UP, PipeConnection.NORMAL)));
+        placeIfAir(level, box, FALLS_RETURN_RISER_LOCALS[2], returnPipeState(Map.of(
+                Direction.DOWN, PipeConnection.NORMAL,
+                Direction.UP, PipeConnection.NORMAL)));
+        placeIfAir(level, box, FALLS_RETURN_RISER_LOCALS[3], returnPipeState(Map.of(
+                Direction.DOWN, PipeConnection.NORMAL,
+                west, PipeConnection.NORMAL)));
+        placeIfAir(level, box, FALLS_RETURN_RISER_LOCALS[4], returnPipeState(Map.of(
+                east, PipeConnection.NORMAL,
+                west, PipeConnection.NORMAL)));
+        placeIfAir(level, box, FALLS_RETURN_RISER_LOCALS[5], returnPipeState(Map.of(
+                east, PipeConnection.NORMAL,
+                west, PipeConnection.NORMAL)));
+        placeForce(level, box, FALLS_RETURN_FEED_LOCAL, returnPipeState(Map.of(
+                east, PipeConnection.NORMAL,
+                south, PipeConnection.NORMAL)));
     }
 }

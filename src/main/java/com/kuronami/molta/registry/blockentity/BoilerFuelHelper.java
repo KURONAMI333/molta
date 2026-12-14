@@ -3,6 +3,7 @@ package com.kuronami.molta.registry.blockentity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -19,6 +20,11 @@ public final class BoilerFuelHelper {
     private BoilerFuelHelper() {
     }
 
+    /** True when the stack burns in a furnace, including NeoForge DataMap fuels from other mods. */
+    public static boolean isFuel(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.getBurnTime(RecipeType.SMELTING) > 0;
+    }
+
     /**
      * Consumes one fuel item from slot 0 and routes its crafting remainder
      * (if any) into {@code containerOutput}, dropping whatever does not fit
@@ -28,7 +34,7 @@ public final class BoilerFuelHelper {
     public static ItemStack consumeOneFuel(Level level, BlockPos pos, ItemStackHandler inventory,
             ItemStackHandler containerOutput) {
         ItemStack fuel = inventory.getStackInSlot(0);
-        if (fuel.isEmpty()) {
+        if (fuel.isEmpty() || !isFuel(fuel)) {
             return ItemStack.EMPTY;
         }
         ItemStack consumed = fuel.copy();

@@ -56,6 +56,8 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
     public static final int INPUT_SLOTS = 8;
     public static final int OUTPUT_SLOT = 8;
     public static final int MODULE_START = 9;
+    /** Internal tank sized so even a full 8-parallel 6,400 mB strike never starves. */
+    public static final int STEAM_CAPACITY_MB = 8000;
 
     private static final int[] OUTPUT_SLOTS = {OUTPUT_SLOT};
     private static final int[] MODULE_SLOTS = {9, 10, 11};
@@ -67,7 +69,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
     private int effectiveTicks = BASE_TICKS;
 
     public GreatForgePressBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.GREAT_FORGE_PRESS.get(), pos, state, 12);
+        super(ModBlockEntities.GREAT_FORGE_PRESS.get(), pos, state, 12, STEAM_CAPACITY_MB);
     }
 
     @Override
@@ -208,7 +210,8 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
         setActive(true);
         if (progress >= effectiveTicks) {
             if (!tryConsumeImpactSteam(slots.size())) {
-                progress = effectiveTicks / 2;
+                // Starved: nothing was drawn; hold progress at the strike
+                // frame and retry next tick until the full draw is available.
                 setActive(false);
                 return;
             }
@@ -246,7 +249,8 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
         setActive(true);
         if (progress >= effectiveTicks) {
             if (!tryConsumeImpactSteam(slots.size())) {
-                progress = effectiveTicks / 2;
+                // Starved: nothing was drawn; hold progress at the strike
+                // frame and retry next tick until the full draw is available.
                 setActive(false);
                 return;
             }
@@ -279,10 +283,11 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
     }
 
     /**
-     * One impact draw at the strike frame: the adjacent pool segment when
-     * piped in with superheated steam, otherwise the internal tank.
-     * Insufficient steam is consumed partially and the cycle restarts from
-     * half progress without producing output.
+     * One impact draw at the strike frame, taken all at once: the adjacent
+     * pool segment when piped in with superheated steam, then the internal
+     * tank. Availability is simulated first (pool + tank combined); while
+     * the total is short, nothing is drawn at all, so starving never
+     * empties a shared pool or stalls the strike progress.
      */
     private boolean tryConsumeImpactSteam(int parallelBatch) {
         int draw = SteamPressureNetworkLogic.greatForgePressImpactDrawMb(parallelBatch);
@@ -290,37 +295,28 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             return true;
         }
         SteamSegment segment = adjacentPoolSegment();
-        if (segment != null) {
-            FluidStack template = segment.getFluidTemplate();
-            if (!template.isEmpty() && isSteamTankFluid(template)) {
-                FluidStack simulated = segment.drain(template.copyWithAmount(draw),
-                        IFluidHandler.FluidAction.SIMULATE, draw);
-                if (simulated.getAmount() >= draw) {
-                    segment.drain(template.copyWithAmount(draw),
-                            IFluidHandler.FluidAction.EXECUTE, draw);
-                    setChanged();
-                    return true;
-                }
-                int available = (int) Math.min(segment.amountMb(), draw);
-                if (available > 0) {
-                    segment.drain(template.copyWithAmount(available),
-                            IFluidHandler.FluidAction.EXECUTE, draw);
-                    setChanged();
-                }
-                return false;
-            }
+        FluidStack template = segment != null ? segment.getFluidTemplate() : FluidStack.EMPTY;
+        boolean segmentUsable = segment != null && !template.isEmpty() && isSteamTankFluid(template);
+        int segmentAvailable = 0;
+        if (segmentUsable) {
+            segmentAvailable = segment.drain(template.copyWithAmount(draw),
+                    IFluidHandler.FluidAction.SIMULATE, draw).getAmount();
         }
-        int available = steamTank.getFluidAmount();
-        if (available >= draw) {
-            steamTank.drain(draw, IFluidHandler.FluidAction.EXECUTE);
-            setChanged();
-            return true;
+        if (segmentAvailable + steamTank.getFluidAmount() < draw) {
+            return false;
         }
-        if (available > 0) {
-            steamTank.drain(available, IFluidHandler.FluidAction.EXECUTE);
-            setChanged();
+        int remaining = draw;
+        if (segmentUsable && segmentAvailable > 0) {
+            int fromSegment = Math.min(remaining, segmentAvailable);
+            segment.drain(template.copyWithAmount(fromSegment),
+                    IFluidHandler.FluidAction.EXECUTE, draw);
+            remaining -= fromSegment;
         }
-        return false;
+        if (remaining > 0) {
+            steamTank.drain(remaining, IFluidHandler.FluidAction.EXECUTE);
+        }
+        setChanged();
+        return true;
     }
 
     private void burstImpactParticles() {

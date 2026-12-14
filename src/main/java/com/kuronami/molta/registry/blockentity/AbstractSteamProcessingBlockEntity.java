@@ -58,8 +58,9 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             ResourceLocation.fromNamespaceAndPath("c", "steam"));
 
     protected final ItemStackHandler inventory;
-    protected final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
-            stack -> isSteamTankFluid(stack));
+    protected final FluidTank steamTank;
+    /** Internal steam tank capacity; {@link #STEAM_CAPACITY_MB} unless a machine overrides it. */
+    protected final int steamCapacityMb;
     private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
     private final IItemHandler externalItemHandler = new RestrictedItemHandler();
     private final Map<String, BlockCapabilityCache<IItemHandler, Direction>> ejectCaches = new HashMap<>();
@@ -78,7 +79,14 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     protected AbstractSteamProcessingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
             int inventorySlots) {
+        this(type, pos, state, inventorySlots, STEAM_CAPACITY_MB);
+    }
+
+    protected AbstractSteamProcessingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
+            int inventorySlots, int steamCapacityMb) {
         super(type, pos, state);
+        this.steamCapacityMb = steamCapacityMb;
+        this.steamTank = new FluidTank(steamCapacityMb, stack -> isSteamTankFluid(stack));
         this.inventory = new ItemStackHandler(inventorySlots) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
@@ -289,7 +297,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
      */
     public double estimateClientPressureBar(int syncedSteamMb) {
         refreshClientPressureCache();
-        return SteamPressureLogic.computeBar(syncedSteamMb, STEAM_CAPACITY_MB,
+        return SteamPressureLogic.computeBar(syncedSteamMb, steamCapacityMb,
                 isClientSuperheatedSteam(), clientCachedBellows, clientCachedCapBar);
     }
 
@@ -333,7 +341,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             }
             return Math.max(0.0, Math.min(SteamPressureLogic.MAX_BAR, bar));
         }
-        return SteamPressureLogic.computeBar(steamTank.getFluidAmount(), STEAM_CAPACITY_MB,
+        return SteamPressureLogic.computeBar(steamTank.getFluidAmount(), steamCapacityMb,
                 isSuperheatedSteam(), bellowsCount, cachedRegulatorCapBar);
     }
 
@@ -488,6 +496,10 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         return steamTank.getFluidAmount();
     }
 
+    public int getSteamCapacityMb() {
+        return steamCapacityMb;
+    }
+
     public int getBellowsCount() {
         return bellowsCount;
     }
@@ -504,7 +516,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     @Override
     public float fillRatio() {
         return Math.max(0.0F, Math.min(1.0F,
-                steamTank.getFluidAmount() / (float) STEAM_CAPACITY_MB));
+                steamTank.getFluidAmount() / (float) steamCapacityMb));
     }
 
     @Override
@@ -866,7 +878,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
         @Override
         public int getTankCapacity(int tank) {
-            return STEAM_CAPACITY_MB;
+            return steamCapacityMb;
         }
 
         @Override

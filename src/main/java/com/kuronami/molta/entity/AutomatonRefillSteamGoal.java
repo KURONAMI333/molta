@@ -50,7 +50,7 @@ public class AutomatonRefillSteamGoal extends Goal {
         BlockPos best = null;
         double bestDistSq = Double.MAX_VALUE;
         for (BlockPos pos : automaton.getCachedChargingStandPositions()) {
-            if (!(automaton.level().getBlockEntity(pos) instanceof SteamChargingStandBlockEntity stand)) {
+            if (!(standAt(pos) instanceof SteamChargingStandBlockEntity stand)) {
                 continue;
             }
             if (stand.getSteamAmount() <= 0 || stand.isReservedByOther(id, now)) {
@@ -65,7 +65,7 @@ public class AutomatonRefillSteamGoal extends Goal {
         if (best == null) {
             return false;
         }
-        if (!(automaton.level().getBlockEntity(best) instanceof SteamChargingStandBlockEntity stand)
+        if (!(standAt(best) instanceof SteamChargingStandBlockEntity stand)
                 || !stand.tryReserve(id, now)) {
             return false;
         }
@@ -86,7 +86,7 @@ public class AutomatonRefillSteamGoal extends Goal {
         if (automaton.getSteamMb() >= SteamAutomatonEntity.STEAM_CAPACITY_MB * STOP_FRACTION_TENTHS / 10) {
             return false;
         }
-        if (!(automaton.level().getBlockEntity(reservedPos) instanceof SteamChargingStandBlockEntity stand)) {
+        if (!(standAt(reservedPos) instanceof SteamChargingStandBlockEntity stand)) {
             return false;
         }
         if (stand.getSteamAmount() <= 0) {
@@ -106,7 +106,7 @@ public class AutomatonRefillSteamGoal extends Goal {
         if (reservedPos == null) {
             return;
         }
-        if (!(automaton.level().getBlockEntity(reservedPos) instanceof SteamChargingStandBlockEntity stand)) {
+        if (!(standAt(reservedPos) instanceof SteamChargingStandBlockEntity stand)) {
             return;
         }
         Vec3 target = Vec3.atCenterOf(reservedPos);
@@ -142,10 +142,20 @@ public class AutomatonRefillSteamGoal extends Goal {
     @Override
     public void stop() {
         if (reservedPos != null
-                && automaton.level().getBlockEntity(reservedPos) instanceof SteamChargingStandBlockEntity stand) {
+                && standAt(reservedPos) instanceof SteamChargingStandBlockEntity stand) {
             stand.releaseReservation(automaton.getUUID());
         }
         automaton.setCharging(false);
         reservedPos = null;
+    }
+
+    /** Charging stand at {@code pos}, or null when its chunk is not loaded. */
+    @Nullable
+    private SteamChargingStandBlockEntity standAt(BlockPos pos) {
+        if (!automaton.level().isLoaded(pos)) {
+            return null;
+        }
+        return automaton.level().getBlockEntity(pos) instanceof SteamChargingStandBlockEntity stand
+                ? stand : null;
     }
 }

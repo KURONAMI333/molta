@@ -28,6 +28,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.lang.ref.WeakReference;
 
 /**
  * Client-side pneumatic tube capsules: each accepted transit is drawn as
@@ -48,6 +49,7 @@ public final class PneumaticTubeClientTracker {
 
     private static final Deque<Capsule> CAPSULES = new ArrayDeque<>();
     private static long lastWhooshTick = Long.MIN_VALUE / 2L;
+    private static WeakReference<ClientLevel> lastLevel;
 
     private PneumaticTubeClientTracker() {
     }
@@ -100,7 +102,14 @@ public final class PneumaticTubeClientTracker {
         ClientLevel level = minecraft.level;
         if (level == null) {
             clear();
+            lastLevel = null;
             return;
+        }
+        // Dimension change (also in multiplayer): drop capsules queued for
+        // the previous level instance instead of drawing them here.
+        if (lastLevel == null || lastLevel.get() != level) {
+            clear();
+            lastLevel = new WeakReference<>(level);
         }
         if (CAPSULES.isEmpty()) {
             return;

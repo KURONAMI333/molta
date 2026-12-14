@@ -1,7 +1,7 @@
 package com.kuronami.molta.client;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
+import com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity;
 import com.kuronami.molta.registry.menu.GreatForgePressMenu;
 import com.kuronami.molta.registry.menu.IntSplitContainerData;
 import net.minecraft.client.gui.GuiGraphics;
@@ -53,7 +53,7 @@ public class GreatForgePressScreen extends AbstractSteamMachineScreen<GreatForge
 
     @Override
     protected int barCapacity(int barIndex) {
-        return AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB;
+        return GreatForgePressBlockEntity.STEAM_CAPACITY_MB;
     }
 
     @Override
@@ -65,7 +65,7 @@ public class GreatForgePressScreen extends AbstractSteamMachineScreen<GreatForge
         }
         int steam = data.value(0);
         renderSteamBar(guiGraphics, mouseX, mouseY, steam,
-                AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
+                GreatForgePressBlockEntity.STEAM_CAPACITY_MB);
         int progress = data.value(1);
         int effectiveTicks = data.value(2);
         if (progress > 0 && effectiveTicks > 0) {
