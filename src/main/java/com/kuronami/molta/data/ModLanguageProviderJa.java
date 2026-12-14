@@ -284,6 +284,17 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("jei.molta.distilling", "蒸留");
         add("jei.molta.quenching", "焼入れ");
 
+        add("emi.category.molta.crushing", "粉砕");
+        add("emi.category.molta.steam_smelting", "蒸気精錬");
+        add("emi.category.molta.rolling", "圧延");
+        add("emi.category.molta.melting", "溶解");
+        add("emi.category.molta.alloying", "合金");
+        add("emi.category.molta.casting", "鋳造");
+        add("emi.category.molta.washing", "洗浄");
+        add("emi.category.molta.sawing", "製材");
+        add("emi.category.molta.distilling", "蒸留");
+        add("emi.category.molta.quenching", "焼入れ");
+
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");
         add("tooltip.molta.water", "水: %s / %s");

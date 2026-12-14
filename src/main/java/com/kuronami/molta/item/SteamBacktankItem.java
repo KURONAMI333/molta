@@ -1,5 +1,6 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.compat.curios.MoltaCuriosCompat;
 import com.kuronami.molta.logic.SteamGearLogic;
 import com.kuronami.molta.registry.ModArmorMaterials;
 import com.kuronami.molta.registry.ModDataComponents;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.fml.ModList;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -46,14 +48,23 @@ public class SteamBacktankItem extends ArmorItem {
         return added;
     }
 
-    /** The worn backtank stack in the chest slot, or {@code null}/empty when none is worn. */
+    /**
+     * The worn backtank stack: chest slot first, then (only when Curios is
+     * loaded) any Curios slot. {@code null}/empty when none is worn.
+     */
     @Nullable
     public static ItemStack wornBacktank(Player player) {
         if (player == null) {
             return null;
         }
         ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
-        return worn != null && worn.getItem() instanceof SteamBacktankItem ? worn : null;
+        if (worn != null && worn.getItem() instanceof SteamBacktankItem) {
+            return worn;
+        }
+        if (ModList.get().isLoaded("curios")) {
+            return MoltaCuriosCompat.findBacktank(player);
+        }
+        return null;
     }
 
     /**

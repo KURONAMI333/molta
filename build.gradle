@@ -115,6 +115,20 @@ repositories {
             includeGroup('maven.modrinth')
         }
     }
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+        content {
+            includeGroup('top.theillusivec4.curios')
+        }
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases'
+        content {
+            includeGroup('dev.emi')
+        }
+    }
 }
 
 dependencies {
@@ -125,6 +139,12 @@ dependencies {
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
     localRuntime "maven.modrinth:jade:${jade_neoforge_version}"
+
+    // Optional integrations: compile-time only, never required at runtime.
+    // In particular these are NOT on the gametest runtime classpath, so
+    // GameTestServer proves Molta runs cleanly without Curios and without EMI.
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
 
     // GeoVoxelShapeLoader reads model JSON with Gson, which the game
     // provides at runtime but ModDev does not put on the test classpath.

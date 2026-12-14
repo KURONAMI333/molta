@@ -285,6 +285,17 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("jei.molta.distilling", "Distilling");
         add("jei.molta.quenching", "Quenching");
 
+        add("emi.category.molta.crushing", "Crushing");
+        add("emi.category.molta.steam_smelting", "Steam Smelting");
+        add("emi.category.molta.rolling", "Rolling");
+        add("emi.category.molta.melting", "Melting");
+        add("emi.category.molta.alloying", "Alloying");
+        add("emi.category.molta.casting", "Casting");
+        add("emi.category.molta.washing", "Washing");
+        add("emi.category.molta.sawing", "Sawing");
+        add("emi.category.molta.distilling", "Distilling");
+        add("emi.category.molta.quenching", "Quenching");
+
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");
         add("tooltip.molta.water", "Water: %s / %s");
