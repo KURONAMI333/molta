@@ -1,6 +1,8 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipeInput;
@@ -13,6 +15,7 @@ import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.block.GreatForgePressBlock;
 import com.kuronami.molta.registry.menu.GreatForgePressMenu;
 import com.kuronami.molta.machine.MachineAtmosphere;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
@@ -31,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -43,7 +47,8 @@ import java.util.Optional;
 /**
  * Great forge press: a large superheated-steam press that runs rolling and
  * crushing recipes over up to eight input slots at once (one unit per slot
- * per cycle), drawing 240 mB/t of superheated steam while working.
+ * per cycle). Steam is drawn in one impact at the strike frame (3,200 mB at
+ * one batch, scaling to 6,400 mB at eight), not per tick.
  */
 public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
     public static final int BASE_STEAM_PER_TICK = 240;
@@ -199,13 +204,14 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             setActive(false);
             return;
         }
-        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
-            setActive(false);
-            return;
-        }
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
+            if (!tryConsumeImpactSteam(slots.size())) {
+                progress = effectiveTicks / 2;
+                setActive(false);
+                return;
+            }
             ItemStack remainder = insertIntoOutputs(batchOutput);
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
@@ -217,6 +223,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             }
             MachineAtmosphere.burstStampImpact(level, worldPosition);
             level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 0.75F);
+            burstImpactParticles();
             progress = 0;
         }
     }
@@ -235,13 +242,14 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             setActive(false);
             return;
         }
-        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
-            setActive(false);
-            return;
-        }
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
+            if (!tryConsumeImpactSteam(slots.size())) {
+                progress = effectiveTicks / 2;
+                setActive(false);
+                return;
+            }
             ItemStack remainder = insertIntoOutputs(batchOutput);
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
@@ -266,6 +274,63 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             progress = 0;
             MachineAtmosphere.burstStampImpact(level, worldPosition);
             level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 0.75F);
+            burstImpactParticles();
+        }
+    }
+
+    /**
+     * One impact draw at the strike frame: the adjacent pool segment when
+     * piped in with superheated steam, otherwise the internal tank.
+     * Insufficient steam is consumed partially and the cycle restarts from
+     * half progress without producing output.
+     */
+    private boolean tryConsumeImpactSteam(int parallelBatch) {
+        int draw = SteamPressureNetworkLogic.greatForgePressImpactDrawMb(parallelBatch);
+        if (draw <= 0) {
+            return true;
+        }
+        SteamSegment segment = adjacentPoolSegment();
+        if (segment != null) {
+            FluidStack template = segment.getFluidTemplate();
+            if (!template.isEmpty() && isSteamTankFluid(template)) {
+                FluidStack simulated = segment.drain(template.copyWithAmount(draw),
+                        IFluidHandler.FluidAction.SIMULATE, draw);
+                if (simulated.getAmount() >= draw) {
+                    segment.drain(template.copyWithAmount(draw),
+                            IFluidHandler.FluidAction.EXECUTE, draw);
+                    setChanged();
+                    return true;
+                }
+                int available = (int) Math.min(segment.amountMb(), draw);
+                if (available > 0) {
+                    segment.drain(template.copyWithAmount(available),
+                            IFluidHandler.FluidAction.EXECUTE, draw);
+                    setChanged();
+                }
+                return false;
+            }
+        }
+        int available = steamTank.getFluidAmount();
+        if (available >= draw) {
+            steamTank.drain(draw, IFluidHandler.FluidAction.EXECUTE);
+            setChanged();
+            return true;
+        }
+        if (available > 0) {
+            steamTank.drain(available, IFluidHandler.FluidAction.EXECUTE);
+            setChanged();
+        }
+        return false;
+    }
+
+    private void burstImpactParticles() {
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
+                    worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
+                    14, 0.5, 0.3, 0.5, 0.08);
+            serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(),
+                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.6, worldPosition.getZ() + 0.5,
+                    3, 0.4, 0.1, 0.4, 0.02);
         }
     }
 

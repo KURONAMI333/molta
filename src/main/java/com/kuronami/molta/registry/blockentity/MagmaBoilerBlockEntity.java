@@ -2,6 +2,9 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.SteamBalanceMath;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
@@ -328,6 +331,16 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         var cells = com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
                 worldPosition, getBlockState().getValue(MagmaBoilerBlock.FACING), MagmaBoilerBlock.FOOTPRINT);
+        SteamSegment segment = SteamNetworkManager.get(serverLevel).adjacentSegment(serverLevel, cells);
+        if (segment != null) {
+            int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                    SteamPressureNetworkLogic.BoilerKind.MAGMA_BOILER, bellowsCount, 0, false, false, auxLit);
+            remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
+                    PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
+            if (remaining <= 0) {
+                return;
+            }
+        }
         var cellSet = new java.util.HashSet<>(cells);
         for (BlockPos cell : cells) {
             for (Direction dir : Direction.values()) {

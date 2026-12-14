@@ -22,6 +22,8 @@ import com.kuronami.molta.machine.client.render.SteamRollerRenderer;
 import com.kuronami.molta.machine.client.render.AnchorCoreRenderer;
 import com.kuronami.molta.machine.client.render.SubterraneanRelayRenderer;
 import com.kuronami.molta.machine.client.render.GreatForgePressRenderer;
+import com.kuronami.molta.machine.client.render.PressureDrumRenderer;
+import com.kuronami.molta.machine.client.render.SafetyReliefValveRenderer;
 import com.kuronami.molta.machine.client.render.MoltenSpoutRenderer;
 import com.kuronami.molta.machine.client.render.MoltenTroughRenderer;
 import com.kuronami.molta.machine.client.render.SteamAssemblerRenderer;
@@ -110,6 +112,8 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_CORE.get(), AnchorCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_RELAY.get(), SubterraneanRelayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GREAT_FORGE_PRESS.get(), GreatForgePressRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PRESSURE_DRUM.get(), PressureDrumRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SAFETY_RELIEF_VALVE.get(), SafetyReliefValveRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MAGMA_CORE_CONTROLLER.get(), MagmaCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_TROUGH.get(), MoltenTroughRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_SPOUT.get(), MoltenSpoutRenderer::new);
@@ -158,6 +162,8 @@ public final class MachineClient {
                 SubterraneanRelayBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.GREAT_FORGE_PRESS.get(), ModBlocks.GREAT_FORGE_PRESS.get(),
                 GreatForgePressBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.PRESSURE_DRUM.get(), ModBlocks.PRESSURE_DRUM.get(),
+                com.kuronami.molta.registry.block.PressureDrumBlock.FOOTPRINT);
     }
 
     @SubscribeEvent

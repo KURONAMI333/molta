@@ -260,6 +260,17 @@ public final class ModBlocks {
     public static final DeferredBlock<PressureRegulatorBlock> PRESSURE_REGULATOR = BLOCKS.registerBlock(
             "pressure_regulator", PressureRegulatorBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
+    public static final DeferredBlock<com.kuronami.molta.registry.block.PressureDrumBlock> PRESSURE_DRUM =
+            BLOCKS.registerBlock("pressure_drum",
+                    com.kuronami.molta.registry.block.PressureDrumBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SafetyReliefValveBlock> SAFETY_RELIEF_VALVE =
+            BLOCKS.registerBlock("safety_relief_valve",
+                    com.kuronami.molta.registry.block.SafetyReliefValveBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
     public static final DeferredBlock<SteamCondenserBlock> STEAM_CONDENSER = BLOCKS.registerBlock(
             "steam_condenser", SteamCondenserBlock::new, metalProps(Blocks.IRON_BLOCK));
 

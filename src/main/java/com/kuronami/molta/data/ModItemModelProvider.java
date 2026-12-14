@@ -102,6 +102,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("anchor_core", 0.66F);
         geoMachineItem("subterranean_relay", 0.72F);
         geoMachineItem("great_forge_press", 0.66F);
+        geoMachineItem("pressure_drum", 0.66F);
+        geoMachineItem("safety_relief_valve", 0.72F);
         simpleBlockItem(ModBlocks.CAST_IRON_VAULT.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_RAIL.get());
         simpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());

@@ -29,6 +29,9 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             tooltip.add(Component.translatable("tooltip.molta.steam",
                     data.getInt("steam"), data.getInt("steam_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+        } else if ("pressure_drum".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.steam",
+                    data.getInt("steam"), data.getInt("steam_capacity")));
         } else if ("crusher".equals(kind) || "furnace".equals(kind) || "roller".equals(kind)
                 || "forge_press".equals(kind) || "processing".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.steam",

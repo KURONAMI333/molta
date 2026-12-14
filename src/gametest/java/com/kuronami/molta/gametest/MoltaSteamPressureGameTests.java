@@ -43,10 +43,10 @@ public class MoltaSteamPressureGameTests {
                     "band is " + assembler.currentPressureBand());
             helper.assertTrue(assembler.hasPrecisionBonus(), "precision bonus missing");
             helper.assertTrue(Math.abs(SteamPressureLogic.steamEfficiencyMultiplier(
-                    bar, assembler.pressureProfile(), assembler.isSuperheatedSteam()) - 0.85) < 1.0E-6,
+                    bar, assembler.pressureProfile(), assembler.isSuperheatedSteam()) - 0.80) < 1.0E-6,
                     "efficiency multiplier mismatch");
             helper.assertTrue(Math.abs(SteamPressureLogic.speedMultiplier(
-                    bar, assembler.pressureProfile(), assembler.isSuperheatedSteam()) - 1.15) < 1.0E-6,
+                    bar, assembler.pressureProfile(), assembler.isSuperheatedSteam()) - 1.20) < 1.0E-6,
                     "speed multiplier mismatch");
             double[] expected = {6.0, 8.0, 0.0, 2.0, 3.5};
             for (double want : expected) {
@@ -91,13 +91,15 @@ public class MoltaSteamPressureGameTests {
                     new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                     IFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(filled == 4000, "alembic fill accepted " + filled);
-            helper.assertTrue(alembic.currentPressureBand() == SteamPressureLogic.Band.OVERPRESSURE,
+            // A full superheated tank reads 10.0 BAR: PRECISION HIGH now (ends at 10.5),
+            // so no overpressure venting fires and the steam stays put.
+            helper.assertTrue(alembic.currentPressureBand() == SteamPressureLogic.Band.HIGH,
                     "band is " + alembic.currentPressureBand());
             helper.runAfterDelay(35, () -> {
                 helper.assertTrue(helper.getBlockState(alembicPos)
                         .is(ModBlocks.DISTILLATION_ALEMBIC.get()), "alembic block is gone");
-                helper.assertTrue(alembic.getSteamAmount() == 3880,
-                        "steam after vent is " + alembic.getSteamAmount());
+                helper.assertTrue(alembic.getSteamAmount() == 4000,
+                        "steam after 35 ticks is " + alembic.getSteamAmount());
                 helper.succeed();
             });
         });

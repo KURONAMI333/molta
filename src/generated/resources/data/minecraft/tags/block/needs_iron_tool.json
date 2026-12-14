@@ -18,6 +18,8 @@
     "molta:gauge_dial",
     "molta:machine_part",
     "molta:pressure_regulator",
+    "molta:pressure_drum",
+    "molta:safety_relief_valve",
     "molta:steam_condenser",
     "molta:steam_crusher",
     "molta:steam_furnace",

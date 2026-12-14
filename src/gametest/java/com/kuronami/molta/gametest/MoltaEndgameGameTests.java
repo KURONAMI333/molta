@@ -2,6 +2,11 @@ package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.entity.SteamBuggyEntity;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModEntities;
@@ -24,7 +29,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+
+import java.util.Map;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -63,6 +72,35 @@ public class MoltaEndgameGameTests {
         helper.setBlock(pos, ModBlocks.STEAM_CRUSHER.get().defaultBlockState()
                 .setValue(SteamCrusherBlock.FACING, Direction.EAST));
         placeParts(helper, pos, SteamCrusherBlock.FOOTPRINT);
+    }
+
+    private static BlockState pipeRowState(Map<Direction, PipeConnection> connections) {
+        BlockState state = ModBlocks.CAST_IRON_FLUID_PIPE.get().defaultBlockState();
+        for (Direction dir : Direction.values()) {
+            state = state.setValue(AbstractPipeBlock.property(dir),
+                    connections.getOrDefault(dir, PipeConnection.NONE));
+        }
+        return AbstractPipeBlock.withComputedShape(state);
+    }
+
+    /** Tops the feed segment up through its west pipe handler in rate-sized chunks. */
+    private static void topUpFeedSegment(GameTestHelper helper, BlockPos pipePos, int wantMb) {
+        FluidPipeBlockEntity pipe = helper.getBlockEntity(pipePos);
+        if (pipe == null) {
+            return;
+        }
+        IFluidHandler handler = pipe.handler(null);
+        int total = 0;
+        int guard = 0;
+        while (total < wantMb && guard++ < 200) {
+            int want = Math.min(FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK, wantMb - total);
+            int accepted = handler.fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), want),
+                    IFluidHandler.FluidAction.EXECUTE);
+            if (accepted <= 0) {
+                break;
+            }
+            total += accepted;
+        }
     }
 
     private static SteamBuggyEntity spawnBuggy(GameTestHelper helper, BlockPos relPos) {
@@ -146,6 +184,20 @@ public class MoltaEndgameGameTests {
     public static void greatForgePressBatchesEightAndParallelChamberRules(GameTestHelper helper) {
         BlockPos pressPos = new BlockPos(3, 2, 3);
         placePress(helper, pressPos);
+        // The 8-slot strike draws 6,400 mB at once, more than the internal
+        // 4,000 mB tank holds, so feed the press from a filled pipe segment
+        // under its base (faces along the row only, no push into the press).
+        BlockPos feedPipePos = new BlockPos(2, 1, 3);
+        for (int x = 2; x <= 6; x++) {
+            java.util.Map<Direction, PipeConnection> links = new java.util.EnumMap<>(Direction.class);
+            if (x > 2) {
+                links.put(Direction.WEST, PipeConnection.NORMAL);
+            }
+            if (x < 6) {
+                links.put(Direction.EAST, PipeConnection.NORMAL);
+            }
+            helper.setBlock(new BlockPos(x, 1, 3), pipeRowState(links));
+        }
         GreatForgePressBlockEntity press = helper.getBlockEntity(pressPos);
         for (int slot = 0; slot < GreatForgePressBlockEntity.INPUT_SLOTS; slot++) {
             press.getInventory().setStackInSlot(slot, new ItemStack(Items.IRON_INGOT, 1));
@@ -164,6 +216,11 @@ public class MoltaEndgameGameTests {
         helper.assertTrue(accepted.isEmpty(), "steam crusher rejected a parallel chamber");
 
         helper.succeedWhen(() -> {
+            SteamSegment feed = SteamNetworkManager.get((ServerLevel) helper.getLevel())
+                    .getSegment((ServerLevel) helper.getLevel(), helper.absolutePos(feedPipePos));
+            if (feed == null || feed.amountMb() < 6400) {
+                topUpFeedSegment(helper, feedPipePos, 7500);
+            }
             if (press.getSteamAmount() < 2000) {
                 press.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                         IFluidHandler.FluidAction.EXECUTE);

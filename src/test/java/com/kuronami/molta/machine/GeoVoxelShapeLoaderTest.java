@@ -33,7 +33,9 @@ class GeoVoxelShapeLoaderTest {
             "magma_boiler",
             "metal_crystal_grower",
             "ore_washer",
+            "pressure_drum",
             "quenching_bath",
+            "safety_relief_valve",
             "side_port",
             "steam_assembler",
             "steam_boiler",
@@ -79,7 +81,7 @@ class GeoVoxelShapeLoaderTest {
 
     @Test
     void everyMachineModelLoadsAndControllerCellIsNotFullBlock() {
-        assertEquals(30, MACHINE_IDS.size());
+        assertEquals(32, MACHINE_IDS.size());
         for (String machineId : MACHINE_IDS) {
             List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth(machineId);
             assertFalse(north.isEmpty(), machineId + ": geo model did not load");
@@ -126,6 +128,22 @@ class GeoVoxelShapeLoaderTest {
             assertFalse(boxes.isEmpty(),
                     "great_forge_press cell (" + cell[0] + "," + cell[1] + "," + cell[2] + ") has no boxes");
             assertInCell(boxes, "great_forge_press (" + cell[0] + "," + cell[1] + "," + cell[2] + ")");
+        }
+    }
+
+
+    @Test
+    void pressureDrumAllTwelveCellsClip() {
+        List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth("pressure_drum");
+        for (int right = -1; right <= 1; right++) {
+            for (int up = 0; up <= 1; up++) {
+                for (int back = 0; back <= 1; back++) {
+                    List<BoxPx> cell = GeoVoxelShapeLoader.clipToCell(north, right, up, back);
+                    assertFalse(cell.isEmpty(),
+                            "pressure_drum cell (" + right + "," + up + "," + back + ") has no boxes");
+                    assertInCell(cell, "pressure_drum (" + right + "," + up + "," + back + ")");
+                }
+            }
         }
     }
 

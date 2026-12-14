@@ -379,6 +379,28 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.FORGED_GLASS.get()), has(ModBlocks.FORGED_GLASS.get()))
                 .save(output);
 
+        // Pressure drum: plate shell over a cast-iron tank core, lead base.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.PRESSURE_DRUM.get())
+                .define('I', ModItems.CAST_IRON_PLATE.get())
+                .define('L', ModItems.LEAD_PLATE.get())
+                .define('T', ModBlocks.CAST_IRON_TANK.get())
+                .pattern("III")
+                .pattern("ITI")
+                .pattern("LLL")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_TANK.get()), has(ModBlocks.CAST_IRON_TANK.get()))
+                .save(output);
+
+        // Safety relief valve: bronze cap over a copper-plated body.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SAFETY_RELIEF_VALVE.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('P', ModItems.COPPER_PLATE.get())
+                .define('C', Items.COPPER_INGOT)
+                .pattern(" B ")
+                .pattern("BPB")
+                .pattern("CCC")
+                .unlockedBy(getHasName(ModItems.COPPER_PLATE.get()), has(ModItems.COPPER_PLATE.get()))
+                .save(output);
+
         // Steam boiler: forged glass window over a cast-iron casing body.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_BOILER.get())
                 .define('#', ModBlocks.CAST_IRON_CASING.get())

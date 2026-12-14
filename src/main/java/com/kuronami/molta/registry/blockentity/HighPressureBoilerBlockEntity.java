@@ -2,6 +2,9 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.HighPressureBoilerLogic;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
@@ -370,6 +373,18 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             return;
         }
         FluidStack stored = steamTank.getFluidInTank(0);
+        SteamSegment segment = SteamNetworkManager.get(serverLevel)
+                .adjacentSegment(serverLevel, java.util.List.of(worldPosition));
+        if (segment != null) {
+            int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                    SteamPressureNetworkLogic.BoilerKind.HIGH_PRESSURE_BOILER, 0, structureHeight,
+                    superheated, false, false);
+            remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
+                    PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
+            if (remaining <= 0) {
+                return;
+            }
+        }
         for (Direction dir : Direction.values()) {
             if (remaining <= 0) {
                 return;

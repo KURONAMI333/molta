@@ -1,0 +1,182 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
+import com.kuronami.molta.registry.ModParticles;
+import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.block.SafetyReliefValveBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+
+/**
+ * Safety relief valve: watches the steam segments touching it and vents
+ * steam whenever a segment sits above its threshold. The threshold cycles
+ * AUTO (segment-class default) / 6.0 BAR / 4.5 BAR on hammer use; the
+ * work animation and hiss play while steam is escaping.
+ */
+public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBlockEntity {
+    /** Detent thresholds in mbar; index 0 = AUTO (segment-class default). */
+    private static final int[] DETENT_MBAR = {0, 6_000, 4_500};
+    private static final int HISS_PERIOD_TICKS = 12;
+
+    private int detentIndex;
+    private boolean bleeding;
+    private boolean lastSyncedBleeding;
+    private long tickCount;
+
+    private final MachineAnimation<SafetyReliefValveBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isBleeding,
+                    () -> bleeding ? 1 : 0);
+
+    public SafetyReliefValveBlockEntity(BlockPos pos, BlockState state) {
+        super(com.kuronami.molta.registry.ModBlockEntities.SAFETY_RELIEF_VALVE.get(), pos, state);
+    }
+
+    /** Advances the threshold detent and returns the new index. */
+    public int cycleDetent() {
+        detentIndex = (detentIndex + 1) % DETENT_MBAR.length;
+        setChanged();
+        return detentIndex;
+    }
+
+    public int getDetentIndex() {
+        return detentIndex;
+    }
+
+    public boolean isBleeding() {
+        return bleeding;
+    }
+
+    /** Effective vent threshold for {@code segment} under the current detent. */
+    public int effectiveThresholdMbar(SteamSegment segment) {
+        if (detentIndex == 0) {
+            return segment.isSuperheated()
+                    ? SteamPressureNetworkLogic.RELIEF_DEFAULT_SUPER_MBAR
+                    : SteamPressureNetworkLogic.RELIEF_DEFAULT_NORMAL_MBAR;
+        }
+        return DETENT_MBAR[detentIndex];
+    }
+
+    public void serverTick() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        tickCount++;
+        bleeding = false;
+        Direction facing = getBlockState().getValue(SafetyReliefValveBlock.FACING);
+        for (SteamSegment segment : SteamNetworkManager.get(serverLevel)
+                .adjacentSegments(serverLevel, worldPosition)) {
+            if (!segment.isCompressibleSteam() || segment.amountMb() <= 0) {
+                continue;
+            }
+            FluidStack template = segment.getFluidTemplate();
+            if (template.isEmpty()) {
+                continue;
+            }
+            int bleed = SteamPressureNetworkLogic.computeReliefBleedMb(segment.toPoolState(),
+                    effectiveThresholdMbar(segment),
+                    SteamPressureNetworkLogic.RELIEF_MAX_RATE_MB_PER_TICK);
+            if (bleed <= 0) {
+                continue;
+            }
+            FluidStack drained = segment.drain(template.copyWithAmount(bleed), FluidAction.EXECUTE, bleed);
+            if (drained.isEmpty()) {
+                continue;
+            }
+            bleeding = true;
+            spawnVentParticles(serverLevel, facing);
+            if (tickCount % HISS_PERIOD_TICKS == 0) {
+                serverLevel.playSound(null, worldPosition, ModSounds.RELIEF_HISS.get(),
+                        SoundSource.BLOCKS, 0.9F, 1.0F);
+            }
+        }
+        if (bleeding) {
+            setChanged();
+        }
+        if (bleeding != lastSyncedBleeding) {
+            lastSyncedBleeding = bleeding;
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private void spawnVentParticles(ServerLevel serverLevel, Direction facing) {
+        double x = worldPosition.getX() + 0.5;
+        double y = worldPosition.getY() + 0.85;
+        double z = worldPosition.getZ() + 0.5;
+        serverLevel.sendParticles(ModParticles.STEAM_JET.get(), x, y, z, 3, 0.25, 0.08, 0.25, 0.08);
+        if (tickCount % 4 == 0) {
+            serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(),
+                    x + facing.getStepX() * 0.45, y, z + facing.getStepZ() * 0.45,
+                    1, 0.0, 0.0, 0.0, 0.02);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.putInt("ReliefIndex", detentIndex);
+        tag.putBoolean("Bleeding", bleeding);
+        tag.putBoolean("Deployed", true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        detentIndex = tag.getInt("ReliefIndex");
+        if (detentIndex < 0 || detentIndex >= DETENT_MBAR.length) {
+            detentIndex = 0;
+        }
+        bleeding = tag.getBoolean("Bleeding");
+        lastSyncedBleeding = bleeding;
+        if (tag.getBoolean("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    @Override
+    public double getBoneResetTime() {
+        return 0.0;
+    }
+}

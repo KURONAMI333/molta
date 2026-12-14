@@ -2,6 +2,8 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.block.GaugeDialBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
@@ -76,6 +78,13 @@ public class GaugeDialBlockEntity extends BlockEntity implements GeoBlockEntity 
         BlockPos behindPos = worldPosition.relative(facing.getOpposite());
         if (!level.isLoaded(behindPos)) {
             return 0.0F;
+        }
+        if (level instanceof ServerLevel serverLevel) {
+            SteamSegment segment = SteamNetworkManager.get(serverLevel)
+                    .segmentAtOrAdjacent(serverLevel, behindPos);
+            if (segment != null && segment.amountMb() > 0) {
+                return clamp01((float) (segment.pressureBar() / 12.0));
+            }
         }
         BlockEntity behind = level.getBlockEntity(behindPos);
         if (behind == null && level.getBlockState(behindPos).getBlock() instanceof MachinePartBlock) {

@@ -1,6 +1,9 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.logic.SteamPressureLogic;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.PressureRegulatorBlock;
@@ -198,10 +201,15 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
 
     /** Downstream pressure in BAR when readable, otherwise the upstream pressure. */
     public double getCurrentBar() {
-        if (level == null || !(level instanceof ServerLevel)) {
+        if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return 0.0;
         }
         Direction facing = facing();
+        SteamSegment downstreamSegment = SteamNetworkManager.get(serverLevel)
+                .segmentAtOrAdjacent(serverLevel, worldPosition.relative(facing));
+        if (downstreamSegment != null) {
+            return downstreamSegment.pressureBar();
+        }
         IFluidHandler downstream = neighbourHandler(worldPosition.relative(facing), facing.getOpposite());
         double bar = barOf(downstream);
         if (bar > 0.0) {
@@ -211,12 +219,64 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         return barOf(upstream);
     }
 
+    /**
+     * Exact pool-to-pool transfer when both faces touch segments: the
+     * downstream pool is held at the detent pressure (open detent targets
+     * the 12 BAR ceiling). Returns true when the pool path owns this tick,
+     * so the legacy handler path never overfills a downstream segment.
+     */
+    private boolean tickPoolTransfer(ServerLevel serverLevel, Direction facing) {
+        SteamNetworkManager manager = SteamNetworkManager.get(serverLevel);
+        SteamSegment upstream = manager.segmentAtOrAdjacent(serverLevel,
+                worldPosition.relative(facing.getOpposite()));
+        SteamSegment downstream = manager.segmentAtOrAdjacent(serverLevel,
+                worldPosition.relative(facing));
+        if (upstream == null || downstream == null || upstream == downstream) {
+            return false;
+        }
+        double cap = getTargetBar();
+        int capMbar = cap > 0.0 ? (int) Math.round(cap * 1000.0) : 12_000;
+        int amount = SteamPressureNetworkLogic.computeRegulatorTransferMb(
+                upstream.toPoolState(), downstream.toPoolState(), capMbar, MAX_FLOW_MB_PER_TICK);
+        if (amount <= 0) {
+            return true;
+        }
+        FluidStack template = upstream.getFluidTemplate();
+        if (template.isEmpty()) {
+            return true;
+        }
+        FluidStack offer = template.copyWithAmount(amount);
+        int accepted = downstream.fill(offer, IFluidHandler.FluidAction.SIMULATE, amount);
+        if (accepted <= 0) {
+            return true;
+        }
+        offer.setAmount(accepted);
+        FluidStack drained = upstream.drain(offer, IFluidHandler.FluidAction.EXECUTE, accepted);
+        if (drained.isEmpty()) {
+            return true;
+        }
+        int moved = downstream.fill(drained, IFluidHandler.FluidAction.EXECUTE, drained.getAmount());
+        if (moved < drained.getAmount()) {
+            FluidStack leftover = drained.copy();
+            leftover.setAmount(drained.getAmount() - moved);
+            upstream.fill(leftover, IFluidHandler.FluidAction.EXECUTE, leftover.getAmount());
+        }
+        if (moved > 0) {
+            remainingTickBudget -= moved;
+            setChanged();
+        }
+        return true;
+    }
+
     public void serverTick() {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
         remainingTickBudget = MAX_FLOW_MB_PER_TICK;
         Direction facing = facing();
+        if (tickPoolTransfer(serverLevel, facing)) {
+            return;
+        }
         IFluidHandler upstream = neighbourHandler(worldPosition.relative(facing.getOpposite()), facing);
         IFluidHandler downstream = neighbourHandler(worldPosition.relative(facing),
                 facing.getOpposite());
@@ -334,6 +394,21 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
                     return 0;
                 }
                 capped.setAmount(Math.min(capped.getAmount(), room));
+                if (level instanceof ServerLevel serverLevel) {
+                    SteamSegment downstreamSegment = SteamNetworkManager.get(serverLevel)
+                            .segmentAtOrAdjacent(serverLevel, worldPosition.relative(facing()));
+                    if (downstreamSegment != null) {
+                        int capMbar = (int) Math.round(cap * 1000.0);
+                        long target = SteamPressureNetworkLogic.targetAmountMb(
+                                downstreamSegment.ratedVolumeMb(), capMbar, isSuperheatedFluid(resource));
+                        long roomSeg = Math.max(0L, target - downstreamSegment.amountMb());
+                        if (roomSeg <= 0) {
+                            return 0;
+                        }
+                        capped.setAmount((int) Math.min(capped.getAmount(),
+                                Math.min(roomSeg, Integer.MAX_VALUE)));
+                    }
+                }
             }
             int moved = exit.fill(capped, action);
             if (moved > 0 && action == FluidAction.EXECUTE) {

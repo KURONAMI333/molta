@@ -1,0 +1,379 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.network.steam.ISteamPoolMember;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
+
+/**
+ * Pressure drum: a stationary 96,000 mB rated-volume member of the connected
+ * {@link SteamSegment} pool. The controller cell carries the whole rated
+ * volume; the other footprint cells are zero-volume segment members, so
+ * pipes can link on any drum face without double-counting volume.
+ * External fill/drain delegates to the segment pool (rate 2,400 mB/tick),
+ * falling back to a local reservoir seeded from the saved share while the
+ * drum is outside a segment.
+ */
+public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachine, ISteamPoolMember, GeoBlockEntity {
+    public static final int RATED_VOLUME_MB = (int) SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB;
+    public static final int MAX_FLOW_MB_PER_TICK = 2400;
+
+    private final FluidTank tank = new FluidTank(RATED_VOLUME_MB);
+    private FluidStack savedPoolShare = FluidStack.EMPTY;
+    private final MachineAnimation<PressureDrumBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::animationStage);
+
+    public PressureDrumBlockEntity(BlockPos pos, BlockState state) {
+        super(com.kuronami.molta.registry.ModBlockEntities.PRESSURE_DRUM.get(), pos, state);
+    }
+
+    // ------------------------------------------------------------------
+    // Pool membership
+    // ------------------------------------------------------------------
+
+    @Override
+    public int getPoolRatedVolumeMb() {
+        return RATED_VOLUME_MB;
+    }
+
+    @Override
+    public boolean canConnectPool(Direction side) {
+        return side != null;
+    }
+
+    @Override
+    public FluidStack getSavedPoolShare() {
+        return savedPoolShare == null ? FluidStack.EMPTY : savedPoolShare.copy();
+    }
+
+    @Override
+    public void setSavedPoolShare(FluidStack stack) {
+        savedPoolShare = stack == null || stack.isEmpty() ? FluidStack.EMPTY : stack.copy();
+    }
+
+    @Override
+    public void onPoolVisualSync(FluidStack displayFluid, int shareAmountMb) {
+        if (displayFluid == null || displayFluid.isEmpty() || shareAmountMb <= 0) {
+            tank.setFluid(FluidStack.EMPTY);
+            return;
+        }
+        tank.setFluid(displayFluid.copyWithAmount(shareAmountMb));
+    }
+
+    /** Segment this drum belongs to, or null outside the pool / on the client. */
+    @Nullable
+    public SteamSegment poolSegment() {
+        if (level instanceof ServerLevel serverLevel) {
+            return SteamNetworkManager.get(serverLevel).getSegment(serverLevel, worldPosition);
+        }
+        return null;
+    }
+
+    @Nullable
+    private SteamSegment ensurePoolSegment() {
+        if (level instanceof ServerLevel serverLevel) {
+            return SteamNetworkManager.get(serverLevel).getOrCreateSegment(serverLevel, worldPosition);
+        }
+        return null;
+    }
+
+    private void syncMirrorFromPool() {
+        SteamSegment segment = poolSegment();
+        if (segment == null) {
+            return;
+        }
+        FluidStack share = segment.shareFor(worldPosition);
+        if (!FluidStack.isSameFluidSameComponents(share, tank.getFluid())
+                || share.getAmount() != tank.getFluidAmount()) {
+            tank.setFluid(share);
+            setChanged();
+        }
+    }
+
+    /** This drum share right now; on the server always recomputed from the pool. */
+    private FluidStack currentPoolShare() {
+        SteamSegment segment = poolSegment();
+        if (segment != null) {
+            FluidStack share = segment.shareFor(worldPosition);
+            savedPoolShare = share.isEmpty() ? FluidStack.EMPTY : share.copy();
+            return share;
+        }
+        return savedPoolShare;
+    }
+
+    // ------------------------------------------------------------------
+    // Lifecycle
+    // ------------------------------------------------------------------
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel serverLevel) {
+            SteamNetworkManager.get(serverLevel).onMemberLoaded(serverLevel, worldPosition, this);
+        }
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        if (level instanceof ServerLevel serverLevel) {
+            SteamNetworkManager.get(serverLevel).onMemberUnloaded(serverLevel, worldPosition, this);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        if (level instanceof ServerLevel serverLevel) {
+            SteamNetworkManager manager = SteamNetworkManager.get(serverLevel);
+            boolean stillDrumHere = serverLevel.isLoaded(worldPosition)
+                    && serverLevel.getBlockState(worldPosition).getBlock() == getBlockState().getBlock();
+            if (stillDrumHere) {
+                manager.onMemberUnloaded(serverLevel, worldPosition, this);
+            } else {
+                manager.onMemberRemoved(serverLevel, worldPosition, this);
+            }
+        }
+        super.setRemoved();
+    }
+
+    public void serverTick() {
+        if (!(level instanceof ServerLevel)) {
+            return;
+        }
+        ensurePoolSegment();
+        syncMirrorFromPool();
+    }
+
+    // ------------------------------------------------------------------
+    // Machine view (gauge dial, animation)
+    // ------------------------------------------------------------------
+
+    @Override
+    public boolean isActive() {
+        SteamSegment segment = poolSegment();
+        if (segment != null) {
+            return segment.amountMb() > 0;
+        }
+        return !tank.isEmpty() || !savedPoolShare.isEmpty();
+    }
+
+    private int animationStage() {
+        SteamSegment segment = poolSegment();
+        if (segment != null) {
+            return segment.isSuperheated() && segment.amountMb() > 0 ? 1 : 0;
+        }
+        if (!tank.isEmpty()
+                && com.kuronami.molta.registry.ModFluids.SUPERHEATED_STEAM.get() != null
+                && tank.getFluid().is(com.kuronami.molta.registry.ModFluids.SUPERHEATED_STEAM.get())) {
+            return 1;
+        }
+        return 0;
+    }
+
+    @Override
+    public float fillRatio() {
+        SteamSegment segment = poolSegment();
+        if (segment != null) {
+            return (float) segment.shareFor(worldPosition).getAmount() / RATED_VOLUME_MB;
+        }
+        return (float) tank.getFluidAmount() / RATED_VOLUME_MB;
+    }
+
+    // ------------------------------------------------------------------
+    // External handler access (pool delegation)
+    // ------------------------------------------------------------------
+
+    /** External handler as seen from {@code side} (all faces allowed). */
+    public IFluidHandler handler(@Nullable Direction side) {
+        return new DrumHandler();
+    }
+
+    @Override
+    @Nullable
+    public IFluidHandler externalFluidHandler() {
+        return new DrumHandler();
+    }
+
+    /** Capability view delegating to the segment pool, capped per call. */
+    private final class DrumHandler implements IFluidHandler {
+
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tankIndex) {
+            SteamSegment segment = ensurePoolSegment();
+            return segment != null ? segment.getFluid() : tank.getFluidInTank(tankIndex);
+        }
+
+        @Override
+        public int getTankCapacity(int tankIndex) {
+            SteamSegment segment = poolSegment();
+            if (segment != null) {
+                return (int) Math.min(segment.maxAmountMb(), Integer.MAX_VALUE);
+            }
+            return RATED_VOLUME_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tankIndex, FluidStack stack) {
+            SteamSegment segment = poolSegment();
+            if (segment != null) {
+                if (stack.isEmpty()) {
+                    return false;
+                }
+                FluidStack template = segment.getFluidTemplate();
+                return template.isEmpty() || template.isFluidEqual(stack);
+            }
+            return tank.isFluidValid(tankIndex, stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            SteamSegment segment = ensurePoolSegment();
+            if (segment != null) {
+                int filled = segment.fill(resource, action, MAX_FLOW_MB_PER_TICK);
+                if (action.execute() && filled > 0) {
+                    setChanged();
+                }
+                return filled;
+            }
+            FluidStack capped = resource.copy();
+            capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
+            int filled = tank.fill(capped, action);
+            if (action.execute() && filled > 0) {
+                setChanged();
+            }
+            return filled;
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            SteamSegment segment = ensurePoolSegment();
+            if (segment != null) {
+                FluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
+                if (action.execute() && !drained.isEmpty()) {
+                    setChanged();
+                }
+                return drained;
+            }
+            FluidStack capped = resource.copy();
+            capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
+            FluidStack drained = tank.drain(capped, action);
+            if (action.execute() && !drained.isEmpty()) {
+                setChanged();
+            }
+            return drained;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            SteamSegment segment = ensurePoolSegment();
+            if (segment != null) {
+                FluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
+                if (action.execute() && !drained.isEmpty()) {
+                    setChanged();
+                }
+                return drained;
+            }
+            FluidStack drained = tank.drain(Math.min(MAX_FLOW_MB_PER_TICK, maxDrain), action);
+            if (action.execute() && !drained.isEmpty()) {
+                setChanged();
+            }
+            return drained;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Persistence
+    // ------------------------------------------------------------------
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        FluidStack share = currentPoolShare();
+        tag.put("Tank", tank.writeToNBT(provider, new CompoundTag()));
+        if (!share.isEmpty()) {
+            tag.put("PoolFluid", share.saveOptional(provider));
+            tag.putInt("PoolAmount", share.getAmount());
+        }
+        tag.putBoolean("Deployed", true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        if (tag.contains("Tank")) {
+            tank.readFromNBT(provider, tag.getCompound("Tank"));
+        } else {
+            tank.setFluid(FluidStack.EMPTY);
+        }
+        if (tag.contains("PoolFluid")) {
+            FluidStack parsed = FluidStack.parseOptional(provider, tag.getCompound("PoolFluid"));
+            int amount = tag.contains("PoolAmount") ? tag.getInt("PoolAmount") : parsed.getAmount();
+            savedPoolShare = parsed.isEmpty() || amount <= 0
+                    ? FluidStack.EMPTY : parsed.copyWithAmount(amount);
+        } else if (!tank.isEmpty()) {
+            savedPoolShare = tank.getFluid().copy();
+        } else {
+            savedPoolShare = FluidStack.EMPTY;
+        }
+        if (tag.getBoolean("Deployed")) {
+            animation.markDeployed();
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = super.getUpdateTag(provider);
+        saveAdditional(tag, provider);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    // ------------------------------------------------------------------
+    // Animation
+    // ------------------------------------------------------------------
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    @Override
+    public double getBoneResetTime() {
+        return 0.0;
+    }
+}

@@ -1,0 +1,49 @@
+package com.kuronami.molta.machine.client.render;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoBlockRenderer;
+
+/**
+ * Safety relief valve renderer: GeckoLib model; the venting phase comes
+ * from the block entity animation state.
+ */
+public class SafetyReliefValveRenderer extends GeoBlockRenderer<SafetyReliefValveBlockEntity> {
+    private static final ResourceLocation MODEL =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "geo/safety_relief_valve.geo.json");
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/block/safety_relief_valve.png");
+    private static final ResourceLocation ANIM =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/safety_relief_valve.animation.json");
+
+    private static final GeoModel<SafetyReliefValveBlockEntity> GEO_MODEL = new GeoModel<>() {
+        @Override
+        public ResourceLocation getModelResource(SafetyReliefValveBlockEntity animatable) {
+            return MODEL;
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(SafetyReliefValveBlockEntity animatable) {
+            return TEXTURE;
+        }
+
+        @Override
+        public ResourceLocation getAnimationResource(SafetyReliefValveBlockEntity animatable) {
+            return ANIM;
+        }
+    };
+
+    public SafetyReliefValveRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
+        super(GEO_MODEL);
+    }
+
+    @Override
+    public void render(SafetyReliefValveBlockEntity animatable, float partialTick, PoseStack poseStack,
+            MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+    }
+}

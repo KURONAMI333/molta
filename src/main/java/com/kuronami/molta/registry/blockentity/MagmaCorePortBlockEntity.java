@@ -1,6 +1,9 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -158,6 +161,17 @@ public class MagmaCorePortBlockEntity extends BlockEntity {
             return;
         }
         FluidStack stored = steamTank.getFluidInTank(0);
+        SteamSegment segment = SteamNetworkManager.get(serverLevel)
+                .adjacentSegment(serverLevel, java.util.List.of(worldPosition));
+        if (segment != null) {
+            int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                    SteamPressureNetworkLogic.BoilerKind.MAGMA_CORE, 0, 0, true, false, false);
+            remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
+                    PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
+            if (remaining <= 0) {
+                return;
+            }
+        }
         for (Direction dir : Direction.values()) {
             if (remaining <= 0) {
                 return;

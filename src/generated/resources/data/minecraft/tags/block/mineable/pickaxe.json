@@ -35,6 +35,8 @@
     "molta:copper_valve",
     "molta:pressure_gauge",
     "molta:pressure_regulator",
+    "molta:pressure_drum",
+    "molta:safety_relief_valve",
     "molta:steam_condenser",
     "molta:cast_iron_tank",
     "molta:steam_boiler",

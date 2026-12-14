@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "molta:block/safety_relief_valve"
+    }
+  }
+}

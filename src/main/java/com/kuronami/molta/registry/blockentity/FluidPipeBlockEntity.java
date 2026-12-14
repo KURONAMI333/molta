@@ -4,7 +4,9 @@ import com.kuronami.molta.network.steam.ISteamPoolMember;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -360,11 +362,21 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         if (!serverLevel.isLoaded(neighborPos)) {
             return false;
         }
-        BlockEntity neighbor = serverLevel.getBlockEntity(neighborPos);
+        SteamNetworkManager manager = SteamNetworkManager.get(serverLevel);
+        BlockPos probe = neighborPos;
+        BlockState neighborState = serverLevel.getBlockState(neighborPos);
+        if (neighborState.getBlock() instanceof MachinePartBlock) {
+            probe = MachineFootprint.masterPos(neighborPos, neighborState);
+            if (!serverLevel.isLoaded(probe)) {
+                return false;
+            }
+        }
+        BlockEntity neighbor = serverLevel.getBlockEntity(probe);
         if (!(neighbor instanceof ISteamPoolMember)) {
             return false;
         }
-        return SteamNetworkManager.get(serverLevel).getSegment(serverLevel, neighborPos) == own;
+        return manager.getSegment(serverLevel, neighborPos) == own
+                || manager.getSegment(serverLevel, probe) == own;
     }
 
     /** Sends the rendered fluid to clients when it changes enough, at most every 4 ticks. */

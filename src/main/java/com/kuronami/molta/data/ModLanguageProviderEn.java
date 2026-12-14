@@ -222,6 +222,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.COPPER_VALVE.get(), "Copper Valve");
         add(ModBlocks.PRESSURE_GAUGE.get(), "Pressure Gauge");
         add(ModBlocks.PRESSURE_REGULATOR.get(), "Pressure Regulator");
+        add(ModBlocks.PRESSURE_DRUM.get(), "Pressure Drum");
+        add(ModBlocks.SAFETY_RELIEF_VALVE.get(), "Safety Relief Valve");
         add(ModBlocks.STEAM_CONDENSER.get(), "Steam Condenser");
         add(ModBlocks.CAST_IRON_TANK.get(), "Cast Iron Tank");
         add(ModBlocks.MOLTEN_TROUGH.get(), "Molten Trough");

@@ -1,6 +1,9 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.logic.SteamPressureLogic;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -221,8 +224,47 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         return SteamPressureLogic.Profile.HEAVY;
     }
 
-    /** True while the steam tank holds superheated steam. */
+    /**
+     * Steam segment touching this machine's footprint, when piped into a
+     * pool (server only). Prefers a steam segment over any other fluid
+     * pool that happens to touch a footprint cell.
+     */
+    @Nullable
+    public SteamSegment adjacentPoolSegment() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        SteamNetworkManager manager = SteamNetworkManager.get(serverLevel);
+        java.util.Set<BlockPos> cells = new java.util.LinkedHashSet<>();
+        cells.add(worldPosition);
+        try {
+            cells.addAll(com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
+                    worldPosition, machineFacing(), footprint()));
+        } catch (RuntimeException ignored) {
+            // Footprint not ready yet; the controller cell probe still applies.
+        }
+        SteamSegment first = null;
+        for (BlockPos cell : cells) {
+            SteamSegment segment = manager.segmentAtOrAdjacent(serverLevel, cell);
+            if (segment == null) {
+                continue;
+            }
+            if (segment.isCompressibleSteam()) {
+                return segment;
+            }
+            if (first == null) {
+                first = segment;
+            }
+        }
+        return first;
+    }
+
+    /** True while the feeding pool (or, unpiped, the steam tank) holds superheated steam. */
     public boolean isSuperheatedSteam() {
+        SteamSegment segment = adjacentPoolSegment();
+        if (segment != null) {
+            return segment.isSuperheated();
+        }
         return !steamTank.getFluid().isEmpty()
                 && steamTank.getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
     }
@@ -276,8 +318,20 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         clientCachedCapBar = scanRegulatorCapBar();
     }
 
-    /** Current steam pressure in BAR, capped by a feeding pressure regulator. */
+    /**
+     * Current steam pressure in BAR. A piped-in segment reports its real
+     * pool pressure; an unpiped machine falls back to its own tank fill.
+     * Either way a feeding pressure regulator clamps the reading.
+     */
     public double currentPressureBar() {
+        SteamSegment segment = adjacentPoolSegment();
+        if (segment != null) {
+            double bar = segment.pressureBar();
+            if (cachedRegulatorCapBar > 0.0) {
+                bar = Math.min(bar, cachedRegulatorCapBar);
+            }
+            return Math.max(0.0, Math.min(SteamPressureLogic.MAX_BAR, bar));
+        }
         return SteamPressureLogic.computeBar(steamTank.getFluidAmount(), STEAM_CAPACITY_MB,
                 isSuperheatedSteam(), bellowsCount, cachedRegulatorCapBar);
     }
@@ -501,6 +555,30 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     protected boolean consumeSteam(int amount) {
         if (amount <= 0) {
+            return true;
+        }
+        SteamSegment segment = adjacentPoolSegment();
+        if (segment != null) {
+            int draw = SteamPressureNetworkLogic.computeConsumerDrawMb(
+                    amount, segment.pressureMbar(), segment.isSuperheated());
+            if (draw <= 0) {
+                return false;
+            }
+            FluidStack template = segment.getFluidTemplate();
+            if (template.isEmpty() || !isSteamTankFluid(template)) {
+                return false;
+            }
+            FluidStack simulated = segment.drain(template.copyWithAmount(draw),
+                    IFluidHandler.FluidAction.SIMULATE, draw);
+            if (simulated.getAmount() < draw) {
+                return false;
+            }
+            FluidStack drained = segment.drain(template.copyWithAmount(draw),
+                    IFluidHandler.FluidAction.EXECUTE, draw);
+            if (drained.getAmount() < draw) {
+                return false;
+            }
+            setChanged();
             return true;
         }
         if (steamTank.getFluidAmount() < amount) {

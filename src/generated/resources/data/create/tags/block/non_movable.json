@@ -7,6 +7,7 @@
     "molta:magma_core_steam_port",
     "molta:magma_core_fluid_port",
     "molta:magma_core_forge_port",
-    "molta:great_forge_press"
+    "molta:great_forge_press",
+    "molta:pressure_drum"
   ]
 }

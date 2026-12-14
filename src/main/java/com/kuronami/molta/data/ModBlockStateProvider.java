@@ -195,6 +195,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.ANCHOR_CORE.get(), emptyMachineModel("anchor_core"));
         simpleBlock(ModBlocks.SUBTERRANEAN_RELAY.get(), emptyMachineModel("subterranean_relay"));
         simpleBlock(ModBlocks.GREAT_FORGE_PRESS.get(), emptyMachineModel("great_forge_press"));
+        simpleBlock(ModBlocks.PRESSURE_DRUM.get(), emptyMachineModel("pressure_drum"));
+        simpleBlock(ModBlocks.SAFETY_RELIEF_VALVE.get(), emptyMachineModel("safety_relief_valve"));
         simpleBlock(ModBlocks.HEAVY_BLAST_DOOR.get(), emptyMachineModel("heavy_blast_door"));
         simpleBlock(ModBlocks.MACHINE_PART.get(), emptyMachineModel("machine_part"));
         simpleBlock(ModBlocks.BLAST_DOOR_PART.get(), emptyMachineModel("blast_door_part"));

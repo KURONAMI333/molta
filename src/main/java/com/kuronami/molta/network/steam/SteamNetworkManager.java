@@ -3,6 +3,8 @@ package com.kuronami.molta.network.steam;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic.PoolState;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -11,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -87,6 +90,10 @@ public class SteamNetworkManager {
         SteamSegment existing = getSegment(level, pos);
         if (existing != null) {
             return existing;
+        }
+        BlockPos canonical = canonicalPositionOf(level, pos);
+        if (!canonical.equals(pos.immutable())) {
+            return getOrCreateSegment(level, canonical);
         }
         ISteamPoolMember member = memberAt(level, pos);
         if (member == null || !isActiveMember(member)) {
@@ -167,6 +174,12 @@ public class SteamNetworkManager {
         List<BlockPos> remaining = new ArrayList<>();
         for (BlockPos memberPos : volumes.keySet()) {
             if (memberPos.equals(pos)) {
+                continue;
+            }
+            if (!canonicalPositionOf(level, memberPos).equals(memberPos.immutable())
+                    && canonicalPositionOf(level, memberPos).equals(pos.immutable())) {
+                // Proxy cell of the destroyed multi-cell machine: it goes
+                // with the controller and carries no volume of its own.
                 continue;
             }
             if (isEligibleLoaded(level, memberPos)) {
@@ -273,7 +286,7 @@ public class SteamNetworkManager {
                             segment.memberVolume(memberPos));
                     pool = result.remainingPool();
                     ISteamPoolMember exited = memberAt(level, memberPos);
-                    if (exited != null) {
+                    if (exited != null && canonicalPositionOf(level, memberPos).equals(memberPos.immutable())) {
                         exited.setSavedPoolShare(result.savedShareMb() > 0 && !template.isEmpty()
                                 ? template.copyWithAmount(result.savedShareMb())
                                 : FluidStack.EMPTY);
@@ -312,7 +325,7 @@ public class SteamNetworkManager {
                 if (claimed.add(memberPos)) {
                     ISteamPoolMember member = memberAt(level, memberPos);
                     FluidStack saved = member == null ? FluidStack.EMPTY : member.getSavedPoolShare();
-                    int volume = member == null ? 0 : member.getPoolRatedVolumeMb();
+                    int volume = memberVolumeAt(level, memberPos);
                     if (volume <= 0) {
                         continue;
                     }
@@ -422,6 +435,9 @@ public class SteamNetworkManager {
         long[] shares = SteamPressureNetworkLogic.allocateShares(
                 source.pool.amountMb(), volumes, source.pool.compressibleSteam());
         for (int i = 0; i < ordered.size(); i++) {
+            if (!canonicalPositionOf(level, ordered.get(i)).equals(ordered.get(i).immutable())) {
+                continue;
+            }
             ISteamPoolMember member = memberAt(level, ordered.get(i));
             if (member != null) {
                 member.setSavedPoolShare(shares[i] > 0 && !source.template.isEmpty()
@@ -453,7 +469,36 @@ public class SteamNetworkManager {
             return null;
         }
         BlockEntity entity = level.getBlockEntity(pos);
-        return entity instanceof ISteamPoolMember member ? member : null;
+        if (entity instanceof ISteamPoolMember member) {
+            return member;
+        }
+        BlockPos canonical = canonicalPositionOf(level, pos);
+        if (!canonical.equals(pos.immutable())) {
+            BlockEntity master = level.getBlockEntity(canonical);
+            if (master instanceof ISteamPoolMember member) {
+                return member;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * For a multi-cell machine proxy cell, the controller position that
+     * owns the pool membership; the cell itself otherwise. Only the
+     * canonical cell carries volume — proxy cells resolve to the same
+     * controller member so pipes can link on any face of the machine.
+     */
+    public BlockPos canonicalPositionOf(ServerLevel level, BlockPos pos) {
+        BlockPos cell = pos.immutable();
+        if (!level.isLoaded(cell)) {
+            return cell;
+        }
+        BlockState state = level.getBlockState(cell);
+        if (state.getBlock() instanceof MachinePartBlock) {
+            BlockPos master = MachineFootprint.masterPos(cell, state);
+            return level.isLoaded(master) ? master : cell;
+        }
+        return cell;
     }
 
     private boolean isEligibleLoaded(ServerLevel level, BlockPos pos) {
@@ -481,6 +526,9 @@ public class SteamNetworkManager {
     }
 
     private int memberVolumeAt(ServerLevel level, BlockPos pos) {
+        if (!canonicalPositionOf(level, pos).equals(pos.immutable())) {
+            return 0;
+        }
         ISteamPoolMember member = memberAt(level, pos);
         return member == null ? 0 : member.getPoolRatedVolumeMb();
     }
@@ -548,6 +596,84 @@ public class SteamNetworkManager {
     @Nullable
     public SteamSegment segmentOfMember(ServerLevel level, BlockPos pos) {
         return getSegment(level, pos);
+    }
+
+    /**
+     * Segment at {@code pos} or touching it through a neighbour face,
+     * creating the component when a member sits there but no segment is
+     * registered yet. Existing segments win over fresh singleton pools.
+     */
+    @Nullable
+    public SteamSegment segmentAtOrAdjacent(ServerLevel level, BlockPos pos) {
+        SteamSegment own = getSegment(level, pos);
+        if (own != null) {
+            return own;
+        }
+        for (Direction dir : Direction.values()) {
+            SteamSegment neighbour = getSegment(level, pos.relative(dir));
+            if (neighbour != null) {
+                return neighbour;
+            }
+        }
+        SteamSegment created = getOrCreateSegment(level, pos);
+        if (created != null) {
+            return created;
+        }
+        for (Direction dir : Direction.values()) {
+            created = getOrCreateSegment(level, pos.relative(dir));
+            if (created != null) {
+                return created;
+            }
+        }
+        return null;
+    }
+
+    /** Distinct segments at {@code pos} and its neighbours, creating pools for member neighbours. */
+    public List<SteamSegment> adjacentSegments(ServerLevel level, BlockPos pos) {
+        Set<SteamSegment> found = new LinkedHashSet<>();
+        SteamSegment own = getSegment(level, pos);
+        if (own != null) {
+            found.add(own);
+        }
+        for (Direction dir : Direction.values()) {
+            SteamSegment neighbour = getSegment(level, pos.relative(dir));
+            if (neighbour != null) {
+                found.add(neighbour);
+            }
+        }
+        SteamSegment at = getOrCreateSegment(level, pos);
+        if (at != null) {
+            found.add(at);
+        }
+        for (Direction dir : Direction.values()) {
+            SteamSegment created = getOrCreateSegment(level, pos.relative(dir));
+            if (created != null) {
+                found.add(created);
+            }
+        }
+        return List.copyOf(found);
+    }
+
+    /**
+     * First steam segment touching any of {@code cells}, else the first
+     * segment of any kind, else {@code null} when nothing is piped in.
+     */
+    @Nullable
+    public SteamSegment adjacentSegment(ServerLevel level, Iterable<BlockPos> cells) {
+        SteamSegment first = null;
+        for (BlockPos cell : cells) {
+            SteamSegment segment = segmentAtOrAdjacent(level, cell);
+            if (segment == null) {
+                continue;
+            }
+            if (segment.isCompressibleSteam()) {
+                return segment;
+            }
+            if (first == null) {
+                first = segment;
+            }
+        }
+        return first;
     }
 
     /** One merge/split source: a touched segment pool or a saved share. */

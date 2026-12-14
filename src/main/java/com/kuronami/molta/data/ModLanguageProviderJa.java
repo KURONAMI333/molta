@@ -221,6 +221,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.COPPER_VALVE.get(), "銅バルブ");
         add(ModBlocks.PRESSURE_GAUGE.get(), "圧力計");
         add(ModBlocks.PRESSURE_REGULATOR.get(), "調圧弁");
+        add(ModBlocks.PRESSURE_DRUM.get(), "耐圧蒸気ドラム");
+        add(ModBlocks.SAFETY_RELIEF_VALVE.get(), "安全逃がし弁");
         add(ModBlocks.STEAM_CONDENSER.get(), "復水器");
         add(ModBlocks.CAST_IRON_TANK.get(), "黒鉄タンク");
         add(ModBlocks.MOLTEN_TROUGH.get(), "溶鉄トラフ");

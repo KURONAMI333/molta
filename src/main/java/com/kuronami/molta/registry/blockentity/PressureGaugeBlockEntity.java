@@ -1,6 +1,8 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.logic.SteamPressureLogic;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
@@ -69,6 +71,18 @@ public class PressureGaugeBlockEntity extends BlockEntity {
     }
 
     private double computePressureBar(ServerLevel serverLevel) {
+        SteamNetworkManager manager = SteamNetworkManager.get(serverLevel);
+        double bestPooled = 0.0;
+        boolean anyPooled = false;
+        for (SteamSegment segment : manager.adjacentSegments(serverLevel, worldPosition)) {
+            if (segment.amountMb() > 0) {
+                bestPooled = Math.max(bestPooled, segment.pressureBar());
+                anyPooled = true;
+            }
+        }
+        if (anyPooled) {
+            return bestPooled;
+        }
         double best = 0.0;
         for (Direction dir : Direction.values()) {
             BlockPos neighborPos = worldPosition.relative(dir);
@@ -111,6 +125,16 @@ public class PressureGaugeBlockEntity extends BlockEntity {
     }
 
     private int computeSignal(ServerLevel serverLevel) {
+        double pooledBar = computePressureBar(serverLevel);
+        // Pool segments read on the 12 BAR scale; only prefer the pool
+        // reading when a neighbouring segment actually holds steam.
+        SteamNetworkManager manager = SteamNetworkManager.get(serverLevel);
+        for (SteamSegment segment : manager.adjacentSegments(serverLevel, worldPosition)) {
+            if (segment.amountMb() > 0) {
+                int pooled = (int) Math.round(pooledBar / 12.0 * 15.0);
+                return Math.max(0, Math.min(15, pooled));
+            }
+        }
         double maxRatio = 0.0;
         for (Direction dir : Direction.values()) {
             IFluidHandler handler = serverLevel.getCapability(Capabilities.FluidHandler.BLOCK,

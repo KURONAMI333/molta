@@ -4,6 +4,8 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.entity.SteamBuggyEntity;
 import com.kuronami.molta.item.DwarvenGogglesItem;
 import com.kuronami.molta.logic.SteamPressureLogic;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.MachinePartBlock;
@@ -14,6 +16,7 @@ import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
+import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
@@ -417,12 +420,24 @@ public final class ModNetworking {
     private static GogglesTelemetryPayload telemetryOf(ServerLevel level, BlockPos pos,
             BlockPos requestedPos, @Nullable BlockEntity be) {
         if (be instanceof AbstractSteamProcessingBlockEntity machine) {
-            double bar = machine.currentPressureBar();
-            boolean superheated = machine.isSuperheatedSteam();
             int profile = switch (machine.pressureProfile()) {
                 case HEAVY -> 1;
                 case PRECISION -> 2;
             };
+            SteamSegment segment = machine.adjacentPoolSegment();
+            if (segment != null) {
+                double bar = segment.pressureBar();
+                boolean superheated = segment.isSuperheated();
+                return new GogglesTelemetryPayload(pos, requestedPos, (float) bar,
+                        (float) machine.resolveRegulatorCapBar(),
+                        SteamPressureLogic.classify(bar, machine.pressureProfile(), superheated).ordinal(),
+                        profile,
+                        (int) Math.min(segment.amountMb(), Integer.MAX_VALUE),
+                        (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE),
+                        superheated);
+            }
+            double bar = machine.currentPressureBar();
+            boolean superheated = machine.isSuperheatedSteam();
             return new GogglesTelemetryPayload(pos, requestedPos, (float) bar,
                     (float) machine.resolveRegulatorCapBar(),
                     machine.currentPressureBand().ordinal(), profile,
@@ -443,6 +458,17 @@ public final class ModNetworking {
                     boiler.isSuperheated());
         }
         if (be instanceof FluidPipeBlockEntity pipe) {
+            SteamSegment segment = SteamNetworkManager.get(level).getSegment(level, pos);
+            if (segment != null) {
+                double bar = segment.pressureBar();
+                boolean superheated = segment.isSuperheated();
+                return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, 0.0F,
+                        SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, superheated).ordinal(),
+                        0,
+                        (int) Math.min(segment.amountMb(), Integer.MAX_VALUE),
+                        (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE),
+                        superheated);
+            }
             boolean superheated = !pipe.getTank().getFluid().isEmpty()
                     && pipe.getTank().getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
             return simple(pos, requestedPos, pipe.getFluidAmount(), FluidPipeBlockEntity.CAPACITY_MB, superheated);
@@ -476,6 +502,27 @@ public final class ModNetworking {
             boolean superheated = !core.getSteamTank().getFluid().isEmpty()
                     && core.getSteamTank().getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
             return simple(pos, requestedPos, core.getSteamAmount(), MagmaCoreBlockEntity.STEAM_CAPACITY_MB, superheated);
+        }
+        if (be instanceof PressureDrumBlockEntity drum) {
+            SteamSegment segment = drum.poolSegment();
+            if (segment != null) {
+                double bar = segment.pressureBar();
+                boolean superheated = segment.isSuperheated();
+                return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, 0.0F,
+                        SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, superheated).ordinal(),
+                        0,
+                        (int) Math.min(segment.amountMb(), Integer.MAX_VALUE),
+                        (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE),
+                        superheated);
+            }
+            FluidStack saved = drum.getSavedPoolShare();
+            boolean superheated = !saved.isEmpty()
+                    && saved.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
+            return simple(pos, requestedPos, saved.getAmount(),
+                    com.kuronami.molta.logic.SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB
+                            > Integer.MAX_VALUE ? Integer.MAX_VALUE
+                            : (int) com.kuronami.molta.logic.SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB,
+                    superheated);
         }
         // Generic fluid blocks (e.g. water intake): report tank 0; only steam gets a BAR value.
         IFluidHandler handler = fluidHandlerAt(level, pos);

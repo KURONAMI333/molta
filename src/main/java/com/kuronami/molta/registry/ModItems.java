@@ -102,6 +102,12 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> GREAT_FORGE_PRESS = ITEMS.registerItem("great_forge_press",
             props -> new GeoMachineBlockItem(ModBlocks.GREAT_FORGE_PRESS.get(), "great_forge_press", props),
             new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> PRESSURE_DRUM = ITEMS.registerItem("pressure_drum",
+            props -> new GeoMachineBlockItem(ModBlocks.PRESSURE_DRUM.get(), "pressure_drum", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> SAFETY_RELIEF_VALVE = ITEMS.registerItem("safety_relief_valve",
+            props -> new GeoMachineBlockItem(ModBlocks.SAFETY_RELIEF_VALVE.get(), "safety_relief_valve", props),
+            new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> STEAM_ASSEMBLER = ITEMS.registerItem("steam_assembler",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_ASSEMBLER.get(), "steam_assembler", props),
             new Item.Properties());

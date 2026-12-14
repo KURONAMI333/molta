@@ -234,6 +234,14 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("great_forge_press", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity::new,
                             ModBlocks.GREAT_FORGE_PRESS.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity>> PRESSURE_DRUM =
+            BLOCK_ENTITY_TYPES.register("pressure_drum", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity::new,
+                            ModBlocks.PRESSURE_DRUM.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity>> SAFETY_RELIEF_VALVE =
+            BLOCK_ENTITY_TYPES.register("safety_relief_valve", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity::new,
+                            ModBlocks.SAFETY_RELIEF_VALVE.get()).build(null));
 
     private ModBlockEntities() {
     }

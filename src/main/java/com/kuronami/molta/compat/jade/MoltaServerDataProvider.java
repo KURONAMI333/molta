@@ -6,6 +6,7 @@ import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
 import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
@@ -20,6 +21,7 @@ import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
+import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCondenserBlockEntity;
@@ -49,6 +51,7 @@ import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -249,6 +252,17 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("fluid", nozzle.getFluidAmount());
             tag.putInt("capacity", CopperPipeNozzleBlockEntity.CAPACITY_MB);
             tag.putInt("active", nozzle.isActive() ? 1 : 0);
+        } else if (blockEntity instanceof PressureDrumBlockEntity drum) {
+            tag.putString("kind", "pressure_drum");
+            SteamSegment segment = drum.poolSegment();
+            if (segment != null) {
+                tag.putInt("steam", (int) Math.min(segment.amountMb(), Integer.MAX_VALUE));
+                tag.putInt("steam_capacity", (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE));
+            } else {
+                tag.putInt("steam", drum.getSavedPoolShare().getAmount());
+                tag.putInt("steam_capacity",
+                        (int) com.kuronami.molta.logic.SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB);
+            }
         } else if (blockEntity instanceof PressureGaugeBlockEntity gauge) {
             tag.putString("kind", "pressure_gauge");
             tag.putDouble("pressure_bar", gauge.getPressureBar());
@@ -290,8 +304,14 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
     private static void putProcessing(CompoundTag tag, String kind,
             AbstractSteamProcessingBlockEntity processing) {
         tag.putString("kind", kind);
-        tag.putInt("steam", processing.getSteamAmount());
-        tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
+        SteamSegment segment = processing.adjacentPoolSegment();
+        if (segment != null) {
+            tag.putInt("steam", (int) Math.min(segment.amountMb(), Integer.MAX_VALUE));
+            tag.putInt("steam_capacity", (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE));
+        } else {
+            tag.putInt("steam", processing.getSteamAmount());
+            tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
+        }
         tag.putInt("bellows", processing.getBellowsCount());
         int progress = 0;
         int effectiveTicks = 0;

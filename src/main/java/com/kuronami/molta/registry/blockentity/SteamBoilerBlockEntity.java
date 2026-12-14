@@ -2,6 +2,9 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.SteamBalanceMath;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
@@ -287,6 +290,20 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         // Push from both controller cell (0,0,0) and upper proxy cell (0,1,0)
         BlockPos[] cells = new BlockPos[] { worldPosition, worldPosition.above() };
+        SteamSegment segment = SteamNetworkManager.get(serverLevel)
+                .adjacentSegment(serverLevel, java.util.List.of(cells));
+        if (segment != null) {
+            Direction facing = getBlockState().getValue(SteamBoilerBlock.FACING);
+            boolean auxLit = IMoltaMachine.hasLitAuxBurner(
+                    serverLevel, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
+            int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                    SteamPressureNetworkLogic.BoilerKind.STEAM_BOILER, bellowsCount, 0, false, false, auxLit);
+            remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
+                    PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
+            if (remaining <= 0) {
+                return;
+            }
+        }
         for (BlockPos cell : cells) {
             for (Direction dir : Direction.values()) {
                 if (remaining <= 0) {

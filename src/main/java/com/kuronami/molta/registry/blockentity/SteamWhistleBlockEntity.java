@@ -4,6 +4,8 @@ import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.logic.WhistleLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModParticles;
@@ -213,6 +215,13 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
     }
 
     private double computeTargetBar() {
+        if (level instanceof ServerLevel serverLevel) {
+            SteamSegment segment = SteamNetworkManager.get(serverLevel)
+                    .segmentAtOrAdjacent(serverLevel, resolveTargetPos());
+            if (segment != null) {
+                return segment.pressureBar();
+            }
+        }
         BlockEntity target = resolveTargetBlockEntity();
         if (target instanceof AbstractSteamProcessingBlockEntity machine) {
             return machine.currentPressureBar();
