@@ -86,9 +86,9 @@ public class TankRenderer implements BlockEntityRenderer<CastIronTankBlockEntity
                 .apply(texture);
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
         PoseStack.Pose poseState = pose.last();
-        int sideRed = (int) (red * 0.75F);
-        int sideGreen = (int) (green * 0.75F);
-        int sideBlue = (int) (blue * 0.75F);
+        int sideRed = (int) (red * 0.92F);
+        int sideGreen = (int) (green * 0.92F);
+        int sideBlue = (int) (blue * 0.92F);
 
         float v0 = sprite.getV0();
         float v1 = sprite.getV1();
