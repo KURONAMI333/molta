@@ -33,7 +33,7 @@
   "progression.molta.tier2_foundry.magma_and_waste_boilers.title": "Magma & Waste-Heat Boilers",
   "progression.molta.tier2_foundry.magma_and_waste_boilers.desc": "- {item:molta:magma_boiler} &fMagma Boiler&r: burns lava or blaze fuel for &6120 mB/t&r.\n- {item:molta:auxiliary_burner} &fAuxiliary Burner&r: attach behind its firebox to boost an adjacent boiler.\n- {item:molta:waste_heat_boiler} &fWaste Heat Boiler&r: attach beside active machines to recover exhaust steam.",
   "progression.molta.tier2_foundry.bronze_logistics.title": "Bronze Pipes & Filters",
-  "progression.molta.tier2_foundry.bronze_logistics.desc": "- {item:molta:bronze_fluid_pipe} &fBronze Fluid Pipe&r: triples flow to &6600 mB/t&r.\n- {item:molta:item_filter} &fItem Filter&r & {item:molta:fluid_filter} &fFluid Filter&r: route items and fluids cleanly.",
+  "progression.molta.tier2_foundry.bronze_logistics.desc": "- {item:molta:bronze_fluid_pipe} &fBronze Fluid Pipe&r: boosts flow to &6800 mB/t&r.\n- {item:molta:item_filter} &fItem Filter&r & {item:molta:fluid_filter} &fFluid Filter&r: route items and fluids cleanly.",
   "progression.molta.tier2_foundry.t2_machines.title": "Factory Expansion",
   "progression.molta.tier2_foundry.t2_machines.desc": "- {item:molta:steam_assembler} &fSteam Assembler&r: automated crafting\n- {item:molta:ore_washer} &fOre Washer&r: bonus dust yield from crushed ores\n- {item:molta:steam_saw} &fSteam Saw&r: planks + sawdust fuel\n- {item:molta:steam_pump} &fSteam Pump&r: drains world pools",
   "progression.molta.tier2_foundry.steam_gear.title": "Dwarven Steam Gear",
