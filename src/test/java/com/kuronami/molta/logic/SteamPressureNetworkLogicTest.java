@@ -1,0 +1,647 @@
+package com.kuronami.molta.logic;
+
+import com.kuronami.molta.logic.SteamPressureNetworkLogic.BoilerKind;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic.LoadResult;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic.PoolState;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic.UnloadResult;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SteamPressureNetworkLogicTest {
+
+    private static final double EPS = 1e-9;
+    private static final String STEAM = "molta:steam";
+    private static final String SUPER_STEAM = "molta:superheated_steam";
+
+    private static PoolState steamPool(long volumeMb, long amountMb) {
+        return new PoolState(STEAM, true, false, volumeMb, amountMb);
+    }
+
+    private static PoolState superPool(long volumeMb, long amountMb) {
+        return new PoolState(SUPER_STEAM, true, true, volumeMb, amountMb);
+    }
+
+    private record SimResult(long amountMb, int maxPressureMbar, int finalPressureMbar,
+                             boolean everVenting, long reliefTotalMb) {
+    }
+
+    private static SimResult simulateBoiler(long volumeMb, long initialAmountMb, int baseOutputMb,
+                                            int capPressureMbar, int reliefThresholdMbar,
+                                            boolean superheated, int ticks) {
+        long amount = initialAmountMb;
+        int maxPressure = SteamPressureNetworkLogic.pressureMbar(amount, volumeMb, superheated);
+        boolean venting = false;
+        boolean everVenting = false;
+        long reliefTotal = 0;
+        for (int tick = 0; tick < ticks; tick++) {
+            int current = SteamPressureNetworkLogic.pressureMbar(amount, volumeMb, superheated);
+            int push = SteamPressureNetworkLogic.computeBoilerPushMb(baseOutputMb, current, capPressureMbar);
+            long accepted = Math.min(push, SteamPressureNetworkLogic.maxPoolAmount(volumeMb, true) - amount);
+            amount += Math.max(0, accepted);
+            if (reliefThresholdMbar > 0) {
+                PoolState pool = superheated ? superPool(volumeMb, amount) : steamPool(volumeMb, amount);
+                int bleed = SteamPressureNetworkLogic.computeReliefBleedMb(
+                        pool, reliefThresholdMbar, SteamPressureNetworkLogic.RELIEF_MAX_RATE_MB_PER_TICK);
+                amount -= bleed;
+                reliefTotal += bleed;
+            }
+            int after = SteamPressureNetworkLogic.pressureMbar(amount, volumeMb, superheated);
+            maxPressure = Math.max(maxPressure, after);
+            venting = SteamPressureNetworkLogic.nextOverpressureState(venting, after, superheated);
+            everVenting |= venting;
+        }
+        int finalPressure = SteamPressureNetworkLogic.pressureMbar(amount, volumeMb, superheated);
+        return new SimResult(amount, maxPressure, finalPressure, everVenting, reliefTotal);
+    }
+
+    @Test
+    void maxPoolCompressionBoundaries() {
+        assertEquals(15_000, SteamPressureNetworkLogic.maxPoolAmount(10_000, true));
+        assertEquals(10_000, SteamPressureNetworkLogic.maxPoolAmount(10_000, false));
+        assertEquals(4, SteamPressureNetworkLogic.maxPoolAmount(3, true));
+        assertEquals(3, SteamPressureNetworkLogic.maxPoolAmount(3, false));
+        assertEquals(1, SteamPressureNetworkLogic.maxPoolAmount(1, true));
+        assertEquals(0, SteamPressureNetworkLogic.maxPoolAmount(0, true));
+        assertEquals(0, SteamPressureNetworkLogic.maxPoolAmount(-5, true));
+        assertEquals(144_000, SteamPressureNetworkLogic.maxPoolAmount(
+                SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB, true));
+        assertEquals(512, SteamPressureNetworkLogic.MAX_SEGMENT_BLOCKS);
+    }
+
+    @Test
+    void pressureMbarAndBarBoundaries() {
+        assertEquals(0, SteamPressureNetworkLogic.pressureMbar(0, 10_000, false));
+        assertEquals(0, SteamPressureNetworkLogic.pressureMbar(100, 0, false));
+        assertEquals(0, SteamPressureNetworkLogic.pressureMbar(-1, 10_000, false));
+        assertEquals(6_000, SteamPressureNetworkLogic.pressureMbar(10_000, 10_000, false));
+        assertEquals(9_000, SteamPressureNetworkLogic.pressureMbar(15_000, 10_000, false));
+        assertEquals(9_000, SteamPressureNetworkLogic.pressureMbar(15_001, 10_000, false));
+        assertEquals(9_000, SteamPressureNetworkLogic.pressureMbar(1_000_000, 10_000, false));
+        assertEquals(8_000, SteamPressureNetworkLogic.pressureMbar(10_000, 10_000, true));
+        assertEquals(12_000, SteamPressureNetworkLogic.pressureMbar(15_000, 10_000, true));
+        assertEquals(12_000, SteamPressureNetworkLogic.pressureMbar(99_999, 10_000, true));
+        assertEquals(3_000, SteamPressureNetworkLogic.pressureMbar(5_000, 10_000, false));
+        assertEquals(9.0, SteamPressureNetworkLogic.pressureBar(15_000, 10_000, false), EPS);
+        assertEquals(12.0, SteamPressureNetworkLogic.pressureBar(15_000, 10_000, true), EPS);
+        assertEquals(6.0, SteamPressureNetworkLogic.pressureBar(10_000, 10_000, false), EPS);
+    }
+
+    @Test
+    void poolStatePressureHelpersAndEmptyNormalization() {
+        PoolState pool = steamPool(10_000, 14_000);
+        assertEquals(8_400, pool.pressureMbar());
+        assertEquals(8.4, pool.pressureBar(), EPS);
+        assertEquals(15_000, pool.maxAmountMb());
+        assertFalse(pool.isEmpty());
+        PoolState emptied = new PoolState(STEAM, true, false, 10_000, 0);
+        assertEquals("", emptied.fluidId());
+        assertTrue(emptied.isEmpty());
+        assertEquals(0, emptied.pressureMbar());
+        assertEquals(0, SteamPressureNetworkLogic.pressureBar((PoolState) null), EPS);
+        PoolState clamped = new PoolState(null, true, false, -3, -7);
+        assertEquals("", clamped.fluidId());
+        assertEquals(0, clamped.ratedVolumeMb());
+        assertEquals(0, clamped.amountMb());
+    }
+
+    @Test
+    void allocateSharesExactEvenVolumesAndCaps() {
+        assertArrayEquals(new long[]{1_000, 1_000, 8_000},
+                SteamPressureNetworkLogic.allocateShares(10_000, new long[]{1_000, 1_000, 8_000}, true));
+        assertArrayEquals(new long[]{1_500, 1_500, 12_000},
+                SteamPressureNetworkLogic.allocateShares(15_000, new long[]{1_000, 1_000, 8_000}, true));
+        assertArrayEquals(new long[]{1_500, 1_500, 12_000},
+                SteamPressureNetworkLogic.allocateShares(99_000, new long[]{1_000, 1_000, 8_000}, true));
+        assertArrayEquals(new long[]{1_000, 1_000, 8_000},
+                SteamPressureNetworkLogic.allocateShares(99_000, new long[]{1_000, 1_000, 8_000}, false));
+        assertArrayEquals(new long[]{0, 0},
+                SteamPressureNetworkLogic.allocateShares(100, new long[]{0, 0}, true));
+        assertEquals(0, SteamPressureNetworkLogic.allocateShares(100, new long[0], true).length);
+        assertArrayEquals(new long[]{0, 0},
+                SteamPressureNetworkLogic.allocateShares(0, new long[]{1_000, 8_000}, true));
+        assertArrayEquals(new long[]{0, 0},
+                SteamPressureNetworkLogic.allocateShares(-5, new long[]{1_000, 8_000}, true));
+    }
+
+    @Test
+    void allocateSharesRemainderGoesToFrontWithinCaps() {
+        // 11 mB over 3+5 at 1.5x: floors 4 and 6, remainder skips the capped first member.
+        assertArrayEquals(new long[]{4, 7},
+                SteamPressureNetworkLogic.allocateShares(11, new long[]{3, 5}, true));
+        // Even volumes at exactly 8.4 BAR pressure ratio split exactly.
+        assertArrayEquals(new long[]{1_400, 1_400, 11_200},
+                SteamPressureNetworkLogic.allocateShares(14_000, new long[]{1_000, 1_000, 8_000}, true));
+    }
+
+    @Test
+    void allocateSharesConservationAcross100Patterns() {
+        Random random = new Random(20261215L);
+        long[] choices = {1, 3, 7, 11, 97, 1_000, 8_000, 8_003, 96_000};
+        for (int iteration = 0; iteration < 100; iteration++) {
+            int count = 1 + random.nextInt(6);
+            long[] volumes = new long[count];
+            for (int i = 0; i < count; i++) {
+                volumes[i] = choices[random.nextInt(choices.length)];
+            }
+            boolean compressible = iteration % 2 == 0;
+            long volumeTotal = 0;
+            long capTotal = 0;
+            for (long volume : volumes) {
+                volumeTotal += volume;
+                capTotal += SteamPressureNetworkLogic.maxPoolAmount(volume, compressible);
+            }
+            long total = capTotal == 0 ? 0 : (long) (random.nextDouble() * (capTotal + 1));
+            long[] shares = SteamPressureNetworkLogic.allocateShares(total, volumes, compressible);
+            assertEquals(count, shares.length);
+            long sum = 0;
+            for (int i = 0; i < count; i++) {
+                long cap = SteamPressureNetworkLogic.maxPoolAmount(volumes[i], compressible);
+                assertTrue(shares[i] >= 0 && shares[i] <= cap,
+                        "share out of bounds at iteration " + iteration);
+                sum += shares[i];
+            }
+            long expected = Math.min(total, SteamPressureNetworkLogic.maxPoolAmount(volumeTotal, compressible));
+            assertEquals(Math.min(expected, capTotal), sum, "conservation failed at iteration " + iteration);
+        }
+    }
+
+    @Test
+    void unloadSequentialPipesAndDrumAt84BarKeepsPressureAndReloadsExactly() {
+        long drum = SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB;
+        PoolState pool = steamPool(106_000, 148_400);
+        assertEquals(8_400, pool.pressureMbar());
+        int[] members = {1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, (int) drum};
+        List<Integer> savedOrder = new ArrayList<>();
+        PoolState current = pool;
+        for (int member : members) {
+            UnloadResult result = SteamPressureNetworkLogic.unloadMember(current, member);
+            savedOrder.add(result.savedShareMb());
+            current = result.remainingPool();
+            assertTrue(current.pressureMbar() <= 8_500, "pressure jumped after unload");
+            if (current.ratedVolumeMb() > 0) {
+                assertEquals(8_400, current.pressureMbar());
+            } else {
+                assertEquals(0, current.pressureMbar());
+            }
+        }
+        assertEquals(0, current.ratedVolumeMb());
+        assertEquals(0, current.amountMb());
+        long savedTotal = savedOrder.stream().mapToLong(Integer::longValue).sum();
+        assertEquals(148_400, savedTotal);
+
+        PoolState reloaded = PoolState.empty();
+        for (int i = 0; i < members.length; i++) {
+            LoadResult loaded = SteamPressureNetworkLogic.loadMember(
+                    reloaded, members[i], savedOrder.get(i), STEAM, true, false);
+            assertEquals(0, loaded.leftoverMb());
+            reloaded = loaded.pool();
+        }
+        assertEquals(106_000, reloaded.ratedVolumeMb());
+        assertEquals(148_400, reloaded.amountMb());
+        assertEquals(8_400, reloaded.pressureMbar());
+    }
+
+    @Test
+    void unloadDrumFirstBulkAt84BarKeepsPressure() {
+        PoolState pool = steamPool(106_000, 148_400);
+        UnloadResult drumOut = SteamPressureNetworkLogic.unloadMember(
+                pool, (int) SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB);
+        assertEquals(134_400, drumOut.savedShareMb());
+        assertEquals(10_000, drumOut.remainingPool().ratedVolumeMb());
+        assertEquals(14_000, drumOut.remainingPool().amountMb());
+        assertEquals(8_400, drumOut.remainingPool().pressureMbar());
+
+        UnloadResult pipeOut = SteamPressureNetworkLogic.unloadMember(drumOut.remainingPool(), 5_000);
+        assertEquals(7_000, pipeOut.savedShareMb());
+        assertEquals(8_400, pipeOut.remainingPool().pressureMbar());
+    }
+
+    @Test
+    void unloadAt80BarNeverApproachesOverpressure() {
+        PoolState pool = steamPool(106_000, 141_333);
+        assertEquals(7_999, pool.pressureMbar());
+        int[] members = {96_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000};
+        PoolState current = pool;
+        long savedTotal = 0;
+        for (int member : members) {
+            UnloadResult result = SteamPressureNetworkLogic.unloadMember(current, member);
+            savedTotal += result.savedShareMb();
+            current = result.remainingPool();
+            assertTrue(current.pressureMbar() <= 8_500);
+            if (current.ratedVolumeMb() > 0) {
+                assertTrue(current.pressureMbar() >= 7_900);
+            } else {
+                assertEquals(0, current.pressureMbar());
+            }
+        }
+        assertEquals(141_333, savedTotal);
+        // Unloading a single pipe from a small pool keeps the ratio too.
+        UnloadResult single = SteamPressureNetworkLogic.unloadMember(steamPool(10_000, 14_000), 1_000);
+        assertEquals(1_400, single.savedShareMb());
+        assertEquals(8_400, single.remainingPool().pressureMbar());
+        // Zero and oversized members are safe.
+        assertEquals(0, SteamPressureNetworkLogic.unloadMember(pool, 0).savedShareMb());
+        UnloadResult all = SteamPressureNetworkLogic.unloadMember(steamPool(1_000, 1_400), 8_000);
+        assertEquals(1_400, all.savedShareMb());
+        assertEquals(0, all.remainingPool().amountMb());
+    }
+
+    @Test
+    void splitAndMergeExactConservation() {
+        PoolState pool = steamPool(106_000, 148_400);
+        long[] partitions = {1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 96_000};
+        List<PoolState> parts = SteamPressureNetworkLogic.splitPool(pool, partitions);
+        assertEquals(11, parts.size());
+        assertEquals(148_400, parts.stream().mapToLong(PoolState::amountMb).sum());
+        assertEquals(106_000, parts.stream().mapToLong(PoolState::ratedVolumeMb).sum());
+        PoolState merged = SteamPressureNetworkLogic.mergePools(parts);
+        assertEquals(pool.ratedVolumeMb(), merged.ratedVolumeMb());
+        assertEquals(pool.amountMb(), merged.amountMb());
+        assertEquals(STEAM, merged.fluidId());
+        assertEquals(8_400, merged.pressureMbar());
+
+        List<PoolState> coarse = SteamPressureNetworkLogic.splitPool(pool, new long[]{3_000, 7_000, 96_000});
+        assertEquals(4_200, coarse.get(0).amountMb());
+        assertEquals(9_800, coarse.get(1).amountMb());
+        assertEquals(134_400, coarse.get(2).amountMb());
+        assertEquals(148_400, SteamPressureNetworkLogic.mergePools(coarse).amountMb());
+        assertTrue(SteamPressureNetworkLogic.splitPool(pool, new long[0]).isEmpty());
+        assertTrue(SteamPressureNetworkLogic.splitPool(null, partitions).isEmpty());
+    }
+
+    @Test
+    void splitOddVolumesRemainderAndMerge() {
+        PoolState pool = steamPool(10_000, 9_999);
+        List<PoolState> parts = SteamPressureNetworkLogic.splitPool(pool, new long[]{3_333, 3_333, 3_334});
+        assertEquals(3_333, parts.get(0).amountMb());
+        assertEquals(3_333, parts.get(1).amountMb());
+        assertEquals(3_333, parts.get(2).amountMb());
+        assertEquals(9_999, parts.stream().mapToLong(PoolState::amountMb).sum());
+        assertEquals(9_999, SteamPressureNetworkLogic.mergePools(parts).amountMb());
+    }
+
+    @Test
+    void loadMemberCompatibleCapAndLeftover() {
+        PoolState base = steamPool(10_000, 14_000);
+        LoadResult ok = SteamPressureNetworkLogic.loadMember(base, 1_000, 1_400, STEAM, true, false);
+        assertEquals(0, ok.leftoverMb());
+        assertEquals(11_000, ok.pool().ratedVolumeMb());
+        assertEquals(15_400, ok.pool().amountMb());
+
+        LoadResult overflow = SteamPressureNetworkLogic.loadMember(base, 1_000, 10_000, STEAM, true, false);
+        assertEquals(16_500, overflow.pool().maxAmountMb());
+        assertEquals(16_500, overflow.pool().amountMb());
+        assertEquals(7_500, overflow.leftoverMb());
+
+        LoadResult zeroMember = SteamPressureNetworkLogic.loadMember(base, 0, 500, STEAM, true, false);
+        assertEquals(500, zeroMember.leftoverMb());
+        assertEquals(base.amountMb(), zeroMember.pool().amountMb());
+    }
+
+    @Test
+    void loadMemberIncompatibleRejectedAndEmptyAdoptsFluid() {
+        PoolState base = steamPool(10_000, 14_000);
+        LoadResult rejected = SteamPressureNetworkLogic.loadMember(
+                base, 1_000, 500, "minecraft:water", false, false);
+        assertEquals(500, rejected.leftoverMb());
+        assertEquals(10_000, rejected.pool().ratedVolumeMb());
+        assertEquals(14_000, rejected.pool().amountMb());
+        assertEquals(STEAM, rejected.pool().fluidId());
+
+        LoadResult adopted = SteamPressureNetworkLogic.loadMember(
+                PoolState.empty(), (int) SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB, 134_400, STEAM, true, false);
+        assertEquals(0, adopted.leftoverMb());
+        assertEquals(96_000, adopted.pool().ratedVolumeMb());
+        assertEquals(134_400, adopted.pool().amountMb());
+        assertEquals(8_400, adopted.pool().pressureMbar());
+
+        PoolState emptyVolume = new PoolState("", false, false, 8_000, 0);
+        LoadResult intoEmpty = SteamPressureNetworkLogic.loadMember(emptyVolume, 1_000, 1_400, SUPER_STEAM, true, true);
+        assertEquals(SUPER_STEAM, intoEmpty.pool().fluidId());
+        assertTrue(intoEmpty.pool().superheated());
+        assertEquals(9_000, intoEmpty.pool().ratedVolumeMb());
+    }
+
+    @Test
+    void mergePoolsSameFluidEmptyAndIncompatibleExcluded() {
+        PoolState merged = SteamPressureNetworkLogic.mergePools(List.of(
+                steamPool(10_000, 14_000),
+                new PoolState("", false, false, 8_000, 0),
+                steamPool(96_000, 134_400)));
+        assertEquals(114_000, merged.ratedVolumeMb());
+        assertEquals(148_400, merged.amountMb());
+
+        PoolState mixed = SteamPressureNetworkLogic.mergePools(List.of(
+                steamPool(10_000, 10_000),
+                new PoolState("minecraft:water", false, false, 10_000, 5_000)));
+        assertEquals(STEAM, mixed.fluidId());
+        assertEquals(10_000, mixed.ratedVolumeMb());
+        assertEquals(10_000, mixed.amountMb());
+
+        assertEquals(0, SteamPressureNetworkLogic.mergePools(List.of()).amountMb());
+        assertEquals(0, SteamPressureNetworkLogic.mergePools(null).ratedVolumeMb());
+    }
+
+    @Test
+    void boilerPressureCapsTable() {
+        assertEquals(6_000, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 0, 3, false, false, false));
+        assertEquals(7_100, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 1, 3, false, false, false));
+        assertEquals(8_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 2, 3, false, false, false));
+        assertEquals(8_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 9, 3, false, false, false));
+        assertEquals(6_000, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, -1, 3, false, false, false));
+
+        assertEquals(6_800, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.MAGMA_BOILER, 0, 3, false, false, false));
+        assertEquals(7_500, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.MAGMA_BOILER, 1, 3, false, false, false));
+        assertEquals(8_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.MAGMA_BOILER, 2, 3, false, false, false));
+        assertEquals(8_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.MAGMA_BOILER, 5, 3, false, false, false));
+
+        assertEquals(8_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.HIGH_PRESSURE_BOILER, 2, 5, false, false, false));
+        assertEquals(9_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.HIGH_PRESSURE_BOILER, 0, 3, true, false, false));
+        assertEquals(9_800, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.HIGH_PRESSURE_BOILER, 0, 4, true, false, false));
+        assertEquals(10_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.HIGH_PRESSURE_BOILER, 0, 5, true, false, false));
+        assertEquals(10_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.HIGH_PRESSURE_BOILER, 0, 9, true, false, false));
+        assertEquals(9_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.HIGH_PRESSURE_BOILER, 0, 1, true, false, false));
+
+        assertEquals(10_200, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.MAGMA_CORE, 0, 3, true, false, false));
+        assertEquals(6_000, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                null, 0, 3, false, false, false));
+    }
+
+    @Test
+    void boilerPressureCapsOverdriveAndAuxBurner() {
+        assertEquals(9_000, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 2, 3, false, true, false));
+        assertEquals(9_000, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 2, 3, false, false, true));
+        assertEquals(7_500, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 0, 3, false, true, false));
+        assertEquals(11_700, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.HIGH_PRESSURE_BOILER, 0, 5, true, true, false));
+        assertEquals(11_700, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.MAGMA_CORE, 0, 3, true, false, true));
+        assertEquals(11_700, SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.MAGMA_CORE, 0, 3, true, true, true));
+        // Normal caps stay below the overpressure enter threshold without overdrive.
+        assertFalse(SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 2, 3, false, false, false) > 8_500);
+    }
+
+    @Test
+    void boilerPushCurve() {
+        assertEquals(0, SteamPressureNetworkLogic.computeBoilerPushMb(100, 8_200, 8_200));
+        assertEquals(0, SteamPressureNetworkLogic.computeBoilerPushMb(100, 9_000, 8_200));
+        assertEquals(0, SteamPressureNetworkLogic.computeBoilerPushMb(0, 0, 8_200));
+        assertEquals(0, SteamPressureNetworkLogic.computeBoilerPushMb(100, 0, 0));
+        assertEquals(100, SteamPressureNetworkLogic.computeBoilerPushMb(100, 0, 8_200));
+        assertEquals(76, SteamPressureNetworkLogic.computeBoilerPushMb(100, 6_000, 8_200));
+        assertEquals(15, SteamPressureNetworkLogic.computeBoilerPushMb(100, 8_100, 8_200));
+        assertEquals(50, SteamPressureNetworkLogic.computeBoilerPushMb(100, 6_765, 8_200));
+    }
+
+    @Test
+    void consumerDrawCurve() {
+        assertEquals(0, SteamPressureNetworkLogic.computeConsumerDrawMb(0, 4_000, false));
+        assertEquals(0, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 0, false));
+        assertEquals(100, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 4_000, false));
+        assertEquals(50, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 2_000, false));
+        assertEquals(25, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 1_000, false));
+        assertEquals(100, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 9_000, false));
+        assertEquals(1, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 10, false));
+        assertEquals(100, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 6_000, true));
+        assertEquals(50, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 3_000, true));
+        assertEquals(67, SteamPressureNetworkLogic.computeConsumerDrawMb(100, 4_000, true));
+    }
+
+    @Test
+    void greatForgeImpactScaling() {
+        int previous = 0;
+        for (int batch = 1; batch <= 8; batch++) {
+            int draw = SteamPressureNetworkLogic.greatForgePressImpactDrawMb(batch);
+            assertTrue(draw > previous, "impact draw must grow with batch");
+            previous = draw;
+        }
+        assertEquals(3_200, SteamPressureNetworkLogic.greatForgePressImpactDrawMb(1));
+        assertEquals(6_400, SteamPressureNetworkLogic.greatForgePressImpactDrawMb(8));
+        assertEquals(4_571, SteamPressureNetworkLogic.greatForgePressImpactDrawMb(4));
+        assertEquals(6_400, SteamPressureNetworkLogic.greatForgePressImpactDrawMb(99));
+        assertEquals(0, SteamPressureNetworkLogic.greatForgePressImpactDrawMb(0));
+    }
+
+    @Test
+    void overpressureHysteresisBoundaries() {
+        assertFalse(SteamPressureNetworkLogic.nextOverpressureState(false, 8_500, false));
+        assertTrue(SteamPressureNetworkLogic.nextOverpressureState(false, 8_501, false));
+        assertTrue(SteamPressureNetworkLogic.nextOverpressureState(true, 8_500, false));
+        assertTrue(SteamPressureNetworkLogic.nextOverpressureState(true, 8_200, false));
+        assertTrue(SteamPressureNetworkLogic.nextOverpressureState(true, 8_001, false));
+        assertFalse(SteamPressureNetworkLogic.nextOverpressureState(true, 8_000, false));
+        assertFalse(SteamPressureNetworkLogic.nextOverpressureState(false, 10_500, true));
+        assertTrue(SteamPressureNetworkLogic.nextOverpressureState(false, 10_501, true));
+        assertTrue(SteamPressureNetworkLogic.nextOverpressureState(true, 10_200, true));
+        assertFalse(SteamPressureNetworkLogic.nextOverpressureState(true, 10_000, true));
+    }
+
+    @Test
+    void hysteresisNoChatterSequence() {
+        boolean venting = false;
+        venting = SteamPressureNetworkLogic.nextOverpressureState(venting, 8_400, false);
+        assertFalse(venting);
+        venting = SteamPressureNetworkLogic.nextOverpressureState(venting, 8_600, false);
+        assertTrue(venting);
+        venting = SteamPressureNetworkLogic.nextOverpressureState(venting, 8_400, false);
+        assertTrue(venting);
+        venting = SteamPressureNetworkLogic.nextOverpressureState(venting, 8_600, false);
+        assertTrue(venting);
+        venting = SteamPressureNetworkLogic.nextOverpressureState(venting, 8_100, false);
+        assertTrue(venting);
+        venting = SteamPressureNetworkLogic.nextOverpressureState(venting, 8_000, false);
+        assertFalse(venting);
+        venting = SteamPressureNetworkLogic.nextOverpressureState(venting, 8_200, false);
+        assertFalse(venting);
+    }
+
+    @Test
+    void reliefBleedUnit() {
+        PoolState over = steamPool(10_000, 15_000);
+        assertEquals(600, SteamPressureNetworkLogic.computeReliefBleedMb(
+                over, SteamPressureNetworkLogic.RELIEF_DEFAULT_NORMAL_MBAR,
+                SteamPressureNetworkLogic.RELIEF_MAX_RATE_MB_PER_TICK));
+        assertEquals(100, SteamPressureNetworkLogic.computeReliefBleedMb(
+                steamPool(10_000, 14_100), 8_400, 600));
+        assertEquals(0, SteamPressureNetworkLogic.computeReliefBleedMb(
+                steamPool(10_000, 14_000), 8_400, 600));
+        assertEquals(0, SteamPressureNetworkLogic.computeReliefBleedMb(
+                steamPool(10_000, 10_000), 8_400, 600));
+        assertEquals(0, SteamPressureNetworkLogic.computeReliefBleedMb(over, 8_400, 0));
+        assertEquals(0, SteamPressureNetworkLogic.computeReliefBleedMb(null, 8_400, 600));
+        assertEquals(600, SteamPressureNetworkLogic.computeReliefBleedMb(
+                superPool(10_000, 15_000), SteamPressureNetworkLogic.RELIEF_DEFAULT_SUPER_MBAR, 600));
+        assertEquals(400, SteamPressureNetworkLogic.computeReliefBleedMb(
+                superPool(10_000, 13_400), 10_400, 600));
+    }
+
+    @Test
+    void regulatorTransferMaintainsDownstreamTarget() {
+        PoolState upstream = steamPool(10_000, 13_333);
+        assertEquals(7_999, upstream.pressureMbar());
+        PoolState downstream = new PoolState("", false, false, 10_000, 0);
+        long totalBefore = upstream.amountMb() + downstream.amountMb();
+        for (int tick = 0; tick < 100; tick++) {
+            int moved = SteamPressureNetworkLogic.computeRegulatorTransferMb(
+                    upstream, downstream, 3_600, SteamPressureNetworkLogic.REGULATOR_MAX_TRANSFER_MB_PER_TICK);
+            upstream = steamPool(upstream.ratedVolumeMb(), upstream.amountMb() - moved);
+            downstream = steamPool(downstream.ratedVolumeMb(), downstream.amountMb() + moved);
+            assertTrue(downstream.amountMb() <= 6_000, "downstream overshot its target");
+            assertTrue(downstream.pressureMbar() <= 3_600);
+            if (moved == 0) {
+                break;
+            }
+        }
+        assertEquals(6_000, downstream.amountMb());
+        assertEquals(3_600, downstream.pressureMbar());
+        assertEquals(7_333, upstream.amountMb());
+        assertEquals(totalBefore, upstream.amountMb() + downstream.amountMb());
+        assertEquals(0, SteamPressureNetworkLogic.computeRegulatorTransferMb(
+                upstream, downstream, 3_600, SteamPressureNetworkLogic.REGULATOR_MAX_TRANSFER_MB_PER_TICK));
+    }
+
+    @Test
+    void regulatorBlocksIncompatibleEmptyUpstreamAndRateLimit() {
+        PoolState upstream = steamPool(10_000, 13_333);
+        PoolState waterDown = new PoolState("minecraft:water", false, false, 10_000, 1_000);
+        assertEquals(0, SteamPressureNetworkLogic.computeRegulatorTransferMb(upstream, waterDown, 3_600, 800));
+        PoolState emptyUp = new PoolState("", false, false, 10_000, 0);
+        PoolState down = new PoolState("", false, false, 10_000, 0);
+        assertEquals(0, SteamPressureNetworkLogic.computeRegulatorTransferMb(emptyUp, down, 3_600, 800));
+        assertEquals(800, SteamPressureNetworkLogic.computeRegulatorTransferMb(upstream, down, 3_600, 800));
+        assertEquals(0, SteamPressureNetworkLogic.computeRegulatorTransferMb(upstream, down, 3_600, 0));
+        assertEquals(0, SteamPressureNetworkLogic.computeRegulatorTransferMb(null, down, 3_600, 800));
+        // A superheated upstream fills an empty downstream against the superheated base.
+        PoolState superUp = superPool(10_000, 10_000);
+        assertEquals(800, SteamPressureNetworkLogic.computeRegulatorTransferMb(superUp, down, 4_800, 800));
+        PoolState superDown = superPool(10_000, 0);
+        // Empty superheated downstream created above has no fluid; amount 0 target still uses upstream base.
+        assertEquals(0, SteamPressureNetworkLogic.computeRegulatorTransferMb(superUp, superDown, 0, 800));
+    }
+
+    @Test
+    void normalOperationEquilibratesQuietlyWithoutOverpressure() {
+        int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 2, 3, false, false, false);
+        assertEquals(8_200, cap);
+        SimResult result = simulateBoiler(10_000, 10_000, 120, cap, -1, false, 1_000);
+        assertFalse(result.everVenting());
+        assertTrue(result.maxPressureMbar() <= 8_500, "normal operation crossed into overpressure");
+        assertTrue(result.finalPressureMbar() >= 8_200, "boiler did not reach its cap");
+        assertEquals(0, SteamPressureNetworkLogic.computeBoilerPushMb(120, result.finalPressureMbar(), cap));
+    }
+
+    @Test
+    void overdriveBypassEntersOverpressure() {
+        int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 2, 3, false, true, false);
+        assertEquals(9_000, cap);
+        SimResult result = simulateBoiler(10_000, 10_000, 120, cap, -1, false, 1_000);
+        assertTrue(result.everVenting(), "bypass operation must reach the vent");
+        assertTrue(result.maxPressureMbar() > 8_500);
+        assertTrue(result.finalPressureMbar() >= 8_500);
+    }
+
+    @Test
+    void auxBurnerLitEntersOverpressure() {
+        int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 2, 3, false, false, true);
+        assertEquals(9_000, cap);
+        SimResult result = simulateBoiler(10_000, 10_000, 120, cap, -1, false, 1_000);
+        assertTrue(result.everVenting());
+        assertTrue(result.maxPressureMbar() > 8_500);
+        // Superheated overdrive reaches the 10.5 BAR vent threshold.
+        int superCap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.HIGH_PRESSURE_BOILER, 0, 5, true, true, false);
+        assertEquals(11_700, superCap);
+        SimResult superResult = simulateBoiler(10_000, 10_000, 120, superCap, -1, true, 1_000);
+        assertTrue(superResult.everVenting());
+        assertTrue(superResult.maxPressureMbar() > 10_500);
+    }
+
+    @Test
+    void reliefValveSuppressesMaxOutputWithBypass() {
+        int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
+                BoilerKind.STEAM_BOILER, 2, 3, false, true, false);
+        assertEquals(9_000, cap);
+        // 300 mB/t is the largest boiler output used here; the relief rate is 600 mB/t.
+        SimResult result = simulateBoiler(10_000, 10_000, 300, cap,
+                SteamPressureNetworkLogic.RELIEF_DEFAULT_NORMAL_MBAR, false, 1_000);
+        assertTrue(result.reliefTotalMb() > 0, "relief valve never bled");
+        assertFalse(result.everVenting());
+        assertTrue(result.maxPressureMbar() <= 8_500, "relief failed to hold pressure below the vent");
+        assertTrue(result.finalPressureMbar() >= 8_000);
+        assertTrue(result.finalPressureMbar() <= 8_500);
+    }
+
+    @Test
+    void forgeImpactPipesVsDrumPressureDrop() {
+        int draw = SteamPressureNetworkLogic.greatForgePressImpactDrawMb(1);
+        assertEquals(3_200, draw);
+
+        PoolState pipesOnly = steamPool(10_000, 10_000);
+        assertEquals(6_000, pipesOnly.pressureMbar());
+        int afterPipes = SteamPressureNetworkLogic.pressureMbar(
+                pipesOnly.amountMb() - draw, pipesOnly.ratedVolumeMb(), false);
+        assertTrue(6_000 - afterPipes > 1_000, "pipes-only pool should sag hard on one impact");
+
+        PoolState withDrum = steamPool(106_000, 106_000);
+        assertEquals(6_000, withDrum.pressureMbar());
+        int afterDrum = SteamPressureNetworkLogic.pressureMbar(
+                withDrum.amountMb() - draw, withDrum.ratedVolumeMb(), false);
+        int drop = 6_000 - afterDrum;
+        assertTrue(drop > 0 && drop < 300, "drum pool drop must stay under 0.3 BAR, was " + drop);
+    }
+
+    @Test
+    void constantsMatchDesignTable() {
+        assertEquals(1_000, SteamPressureNetworkLogic.PIPE_VOLUME_MB);
+        assertEquals(8_000, SteamPressureNetworkLogic.TANK_BLOCK_VOLUME_MB);
+        assertEquals(96_000, SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB);
+        assertEquals(6_000, SteamPressureNetworkLogic.NORMAL_BASE_MBAR);
+        assertEquals(8_000, SteamPressureNetworkLogic.SUPERHEATED_BASE_MBAR);
+        assertEquals(8_500, SteamPressureNetworkLogic.OVERPRESSURE_ENTER_NORMAL_MBAR);
+        assertEquals(8_000, SteamPressureNetworkLogic.OVERPRESSURE_EXIT_NORMAL_MBAR);
+        assertEquals(10_500, SteamPressureNetworkLogic.OVERPRESSURE_ENTER_SUPER_MBAR);
+        assertEquals(10_000, SteamPressureNetworkLogic.OVERPRESSURE_EXIT_SUPER_MBAR);
+        assertEquals(8_400, SteamPressureNetworkLogic.RELIEF_DEFAULT_NORMAL_MBAR);
+        assertEquals(10_400, SteamPressureNetworkLogic.RELIEF_DEFAULT_SUPER_MBAR);
+        assertEquals(600, SteamPressureNetworkLogic.RELIEF_MAX_RATE_MB_PER_TICK);
+        assertEquals(40, SteamPressureNetworkLogic.VENT_BLEED_MB_PER_TICK);
+        assertEquals(120, SteamPressureNetworkLogic.WHISTLE_COOLDOWN_TICKS);
+        assertEquals(800, SteamPressureNetworkLogic.REGULATOR_MAX_TRANSFER_MB_PER_TICK);
+        assertEquals(3_200, SteamPressureNetworkLogic.GREAT_FORGE_IMPACT_BASE_MB);
+        assertEquals(6_400, SteamPressureNetworkLogic.GREAT_FORGE_IMPACT_MAX_MB);
+        assertEquals(9_000, SteamPressureNetworkLogic.maxPressureMbar(false));
+        assertEquals(12_000, SteamPressureNetworkLogic.maxPressureMbar(true));
+    }
+}
