@@ -161,7 +161,7 @@
         4,
         2
       ],
-      "state": "molta:bronze_fluid_pipe[down=true,up=true]"
+      "state": "molta:bronze_fluid_pipe[down=normal,up=normal,shape=straight_y]"
     }
   ],
   "steps": []

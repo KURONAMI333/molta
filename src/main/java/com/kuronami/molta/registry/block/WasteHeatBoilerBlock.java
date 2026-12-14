@@ -32,9 +32,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
- * Waste-heat boiler (1x1x1). Its facing points at the single machine cell it
- * recovers steam from; only machines in the {@code molta:waste_heat_sources}
- * block tag count.
+ * Waste-heat boiler (1x1x1). Its front (pressure gauge, geo {@code -Z}) faces
+ * the player, so FACING points away from the single machine cell it recovers
+ * steam from (the cell behind it); only machines in the
+ * {@code molta:waste_heat_sources} block tag count.
  */
 public class WasteHeatBoilerBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<WasteHeatBoilerBlock> CODEC = simpleCodec(WasteHeatBoilerBlock::new);
@@ -78,8 +79,8 @@ public class WasteHeatBoilerBlock extends Block implements EntityBlock, IWrencha
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction facing = ctx.getClickedFace().getAxis() == Direction.Axis.Y
-                ? ctx.getHorizontalDirection()
-                : ctx.getClickedFace().getOpposite();
+                ? ctx.getHorizontalDirection().getOpposite()
+                : ctx.getClickedFace();
         return this.defaultBlockState().setValue(FACING, facing);
     }
 

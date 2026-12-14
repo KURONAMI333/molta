@@ -89,10 +89,10 @@ public class MoltaPowerAndLogisticsGameTests {
         }
         BlockPos wasteHeatPos = new BlockPos(2, 2, 2);
         helper.setBlock(wasteHeatPos, ModBlocks.WASTE_HEAT_BOILER.get().defaultBlockState()
-                .setValue(WasteHeatBoilerBlock.FACING, Direction.EAST));
+                .setValue(WasteHeatBoilerBlock.FACING, Direction.WEST));
         BlockPos auxPos = new BlockPos(3, 2, 1);
         helper.setBlock(auxPos, ModBlocks.AUXILIARY_BURNER.get().defaultBlockState()
-                .setValue(AuxiliaryBurnerBlock.FACING, Direction.SOUTH));
+                .setValue(AuxiliaryBurnerBlock.FACING, Direction.NORTH));
 
         SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
         crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),

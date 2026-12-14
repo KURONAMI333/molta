@@ -36,9 +36,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
- * Auxiliary burner (1x1x1). While lit it boosts the single machine cell its
- * facing points at (processing machines count it in their speed modifiers,
- * boilers in their output rate).
+ * Auxiliary burner (1x1x1). Its front (firebox door and damper, geo {@code -Z})
+ * faces the player and its back ({@code +Z}) rests against the boosted machine,
+ * so FACING points away from that machine. While lit it boosts the single
+ * machine cell behind it (processing machines count it in their speed
+ * modifiers, boilers in their output rate).
  */
 public class AuxiliaryBurnerBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<AuxiliaryBurnerBlock> CODEC = simpleCodec(AuxiliaryBurnerBlock::new);
@@ -83,8 +85,8 @@ public class AuxiliaryBurnerBlock extends Block implements EntityBlock, IWrencha
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction facing = ctx.getClickedFace().getAxis() == Direction.Axis.Y
-                ? ctx.getHorizontalDirection()
-                : ctx.getClickedFace().getOpposite();
+                ? ctx.getHorizontalDirection().getOpposite()
+                : ctx.getClickedFace();
         return this.defaultBlockState().setValue(FACING, facing);
     }
 

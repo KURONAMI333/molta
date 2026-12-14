@@ -131,8 +131,10 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
     }
 
     private int computeRecovery(ServerLevel serverLevel) {
+        // FACING points away from the recovered-from machine (gauge faces the
+        // player), so the target cell is behind the boiler.
         Direction facing = getBlockState().getValue(WasteHeatBoilerBlock.FACING);
-        BlockPos targetPos = worldPosition.relative(facing);
+        BlockPos targetPos = worldPosition.relative(facing.getOpposite());
         BlockPos controllerPos = IMoltaMachine.controllerPosOf(serverLevel, targetPos);
         if (controllerPos == null || !serverLevel.isLoaded(controllerPos)) {
             return 0;
@@ -160,7 +162,7 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
                 .forEach(p -> {
                     BlockState st = serverLevel.getBlockState(p);
                     if (st.is(com.kuronami.molta.registry.ModBlocks.WASTE_HEAT_BOILER.get())) {
-                        BlockPos t = p.relative(st.getValue(WasteHeatBoilerBlock.FACING));
+                        BlockPos t = p.relative(st.getValue(WasteHeatBoilerBlock.FACING).getOpposite());
                         BlockPos c = IMoltaMachine.controllerPosOf(serverLevel, t);
                         if (controllerPos.equals(c)) {
                             group.add(p.immutable());

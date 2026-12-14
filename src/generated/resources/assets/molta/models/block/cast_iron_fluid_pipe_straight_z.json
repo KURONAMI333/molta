@@ -16,6 +16,12 @@
             16.0
           ]
         },
+        "north": {
+          "texture": "#barrel"
+        },
+        "south": {
+          "texture": "#barrel"
+        },
         "up": {
           "texture": "#barrel"
         },

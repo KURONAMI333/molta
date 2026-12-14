@@ -74,7 +74,7 @@ public interface IMoltaMachine {
         return pos;
     }
 
-    /** True when a lit auxiliary burner faces any footprint cell of the machine. */
+    /** True when a lit auxiliary burner backs onto any footprint cell of the machine. */
     static boolean hasLitAuxBurner(Level level, BlockPos masterPos, Direction facing, MachineFootprint footprint) {
         return countFacingAuxBurnerLit(level, masterPos, facing, footprint) > 0;
     }
@@ -86,7 +86,7 @@ public interface IMoltaMachine {
                 BlockPos neighborPos = cell.relative(dir);
                 BlockState neighbor = level.getBlockState(neighborPos);
                 if (neighbor.is(ModBlocks.AUXILIARY_BURNER.get())
-                        && neighbor.getValue(AuxiliaryBurnerBlock.FACING) == dir.getOpposite()
+                        && neighbor.getValue(AuxiliaryBurnerBlock.FACING) == dir
                         && level.getBlockEntity(neighborPos) instanceof AuxiliaryBurnerBlockEntity burner
                         && burner.isLit()) {
                     count++;

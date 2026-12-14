@@ -542,6 +542,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
                 el.face(Direction.DOWN).texture("#barrel").uvs(4, 0, 12, 16)
                         .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
+                el.face(Direction.WEST).texture("#barrel").uvs(4, 4, 12, 12).end();
+                el.face(Direction.EAST).texture("#barrel").uvs(4, 4, 12, 12).end();
             }
             case Z -> {
                 var el = model.element().from(4, 4, 0).to(12, 12, 16);
@@ -551,6 +553,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end();
                 el.face(Direction.UP).texture("#barrel").uvs(4, 0, 12, 16).end();
                 el.face(Direction.DOWN).texture("#barrel").uvs(4, 0, 12, 16).end();
+                el.face(Direction.NORTH).texture("#barrel").uvs(4, 4, 12, 12).end();
+                el.face(Direction.SOUTH).texture("#barrel").uvs(4, 4, 12, 12).end();
             }
             case Y -> {
                 var el = model.element().from(4, 0, 4).to(12, 16, 12);
@@ -558,6 +562,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 el.face(Direction.SOUTH).texture("#barrel").uvs(4, 0, 12, 16).end();
                 el.face(Direction.EAST).texture("#barrel").uvs(4, 0, 12, 16).end();
                 el.face(Direction.WEST).texture("#barrel").uvs(4, 0, 12, 16).end();
+                el.face(Direction.UP).texture("#barrel").uvs(4, 4, 12, 12).end();
+                el.face(Direction.DOWN).texture("#barrel").uvs(4, 4, 12, 12).end();
             }
         }
         return model;
@@ -583,6 +589,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
             }
             fb.end();
         }
+        el.face(dir).texture("#barrel").uvs(4, 4, 12, 12).end();
         return model;
     }
 
@@ -635,23 +642,23 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     private static float[] flangeFrom(Direction dir) {
         return switch (dir) {
-            case NORTH -> new float[] {3.0F, 3.0F, 0.0F};
-            case SOUTH -> new float[] {3.0F, 3.0F, 14.0F};
-            case WEST -> new float[] {0.0F, 3.0F, 3.0F};
-            case EAST -> new float[] {14.0F, 3.0F, 3.0F};
-            case DOWN -> new float[] {3.0F, 0.0F, 3.0F};
-            case UP -> new float[] {3.0F, 14.0F, 3.0F};
+            case NORTH -> new float[] {3.0F, 3.0F, 0.05F};
+            case SOUTH -> new float[] {3.0F, 3.0F, 13.95F};
+            case WEST -> new float[] {0.05F, 3.0F, 3.0F};
+            case EAST -> new float[] {13.95F, 3.0F, 3.0F};
+            case DOWN -> new float[] {3.0F, 0.05F, 3.0F};
+            case UP -> new float[] {3.0F, 13.95F, 3.0F};
         };
     }
 
     private static float[] flangeTo(Direction dir) {
         return switch (dir) {
-            case NORTH -> new float[] {13.0F, 13.0F, 2.0F};
-            case SOUTH -> new float[] {13.0F, 13.0F, 16.0F};
-            case WEST -> new float[] {2.0F, 13.0F, 13.0F};
-            case EAST -> new float[] {16.0F, 13.0F, 13.0F};
-            case DOWN -> new float[] {13.0F, 2.0F, 13.0F};
-            case UP -> new float[] {13.0F, 16.0F, 13.0F};
+            case NORTH -> new float[] {13.0F, 13.0F, 2.05F};
+            case SOUTH -> new float[] {13.0F, 13.0F, 15.95F};
+            case WEST -> new float[] {2.05F, 13.0F, 13.0F};
+            case EAST -> new float[] {15.95F, 13.0F, 13.0F};
+            case DOWN -> new float[] {13.0F, 2.05F, 13.0F};
+            case UP -> new float[] {13.0F, 15.95F, 13.0F};
         };
     }
 }

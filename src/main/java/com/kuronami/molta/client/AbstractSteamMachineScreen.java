@@ -2,6 +2,7 @@ package com.kuronami.molta.client;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.menu.IntSplitContainerData;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -28,6 +29,8 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     protected static final int STEAM_BAR_X = 96;
     protected static final int STEAM_BAR_Y = 18;
     protected static final int STEAM_U = 188;
+    /** Tick-mark overlay sprite column (10x50 at u=224, v=0), drawn over every bar. */
+    protected static final int BAR_OVERLAY_U = 224;
 
     protected AbstractSteamMachineScreen(T menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -65,15 +68,15 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
 
     /** Draws a vertical bar filled from the bottom by {@code amount}/{@code capacity}. */
     protected void drawBar(GuiGraphics guiGraphics, int x, int y, int u, int amount, int capacity) {
-        if (capacity <= 0 || amount <= 0) {
-            return;
+        if (capacity > 0 && amount > 0) {
+            int fill = Math.max(0, Math.min(BAR_H, Math.round(BAR_H * (amount / (float) capacity))));
+            if (fill > 0) {
+                // Sprite column is BAR_H tall starting at v=0; take its bottom {@code fill} rows.
+                guiGraphics.blit(guiTexture(), x, y + BAR_H - fill, u, BAR_H - fill, BAR_W, fill, 256, 256);
+            }
         }
-        int fill = Math.max(0, Math.min(BAR_H, Math.round(BAR_H * (amount / (float) capacity))));
-        if (fill <= 0) {
-            return;
-        }
-        // Sprite column is BAR_H tall starting at v=0; take its bottom {@code fill} rows.
-        guiGraphics.blit(guiTexture(), x, y + BAR_H - fill, u, BAR_H - fill, BAR_W, fill, 256, 256);
+        RenderSystem.enableBlend();
+        guiGraphics.blit(guiTexture(), x, y, BAR_OVERLAY_U, 0, BAR_W, BAR_H, 256, 256);
     }
 
     /** Draws only the steam bar (processing machines have no water tank). */

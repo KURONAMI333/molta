@@ -4,7 +4,13 @@
     {
       "faces": {
         "down": {
-          "texture": "#flange"
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
         },
         "east": {
           "texture": "#flange"
@@ -19,22 +25,34 @@
           ]
         },
         "south": {
-          "texture": "#flange"
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
         },
         "up": {
-          "texture": "#flange"
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
         },
         "west": {
           "texture": "#flange"
         }
       },
       "from": [
-        0,
+        0.05,
         3,
         3
       ],
       "to": [
-        2,
+        2.05,
         13,
         13
       ]

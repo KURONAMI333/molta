@@ -3,6 +3,9 @@
   "elements": [
     {
       "faces": {
+        "down": {
+          "texture": "#barrel"
+        },
         "east": {
           "texture": "#barrel",
           "uv": [

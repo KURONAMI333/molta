@@ -1,10 +1,12 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -149,15 +151,37 @@ public class BlastDoorPartBlock extends Block implements IWrenchable {
         }
     }
 
+    private static VoxelShape doorShape(BlockState state, BlockGetter level, BlockPos pos) {
+        BlockPos masterPos = MachineFootprint.masterPos(pos, state);
+        if (level instanceof Level world && !world.isLoaded(masterPos)) {
+            return Shapes.block();
+        }
+        BlockState masterState = level.getBlockState(masterPos);
+        Direction facing = masterState.getBlock() instanceof HeavyBlastDoorBlock
+                && masterState.hasProperty(HeavyBlastDoorBlock.FACING)
+                ? masterState.getValue(HeavyBlastDoorBlock.FACING)
+                : Direction.NORTH;
+        Vec3i worldOff = worldOffset(state);
+        Direction rightDir = facing.getClockWise();
+        Direction backDir = facing.getOpposite();
+        int right = worldOff.getX() * rightDir.getStepX() + worldOff.getZ() * rightDir.getStepZ();
+        int up = worldOff.getY();
+        int back = worldOff.getX() * backDir.getStepX() + worldOff.getZ() * backDir.getStepZ();
+        return state.getValue(OPEN)
+                ? GeoVoxelShapeLoader.geoCellShape("heavy_blast_door", "open",
+                        HeavyBlastDoorBlock.OPEN_BONE_OFFSETS, facing, right, up, back)
+                : GeoVoxelShapeLoader.geoCellShape("heavy_blast_door", facing, right, up, back);
+    }
+
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
             CollisionContext context) {
-        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
+        return doorShape(state, level, pos);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return doorShape(state, level, pos);
     }
 
     @Override

@@ -5,7 +5,7 @@
   "height": 115,
   "static": true,
   "yaw": -35.0,
-  "pitch": 28.0,
+  "pitch": 26.0,
   "blocks": [
     {
       "from": [
@@ -87,7 +87,7 @@
         2,
         2
       ],
-      "state": "molta:cast_iron_fluid_pipe[down=true,east=true]"
+      "state": "molta:cast_iron_fluid_pipe[down=normal,east=normal,shape=joint]"
     },
     {
       "pos": [
@@ -106,17 +106,36 @@
       "state": "molta:pressure_gauge[facing=south]"
     },
     {
-      "from": [
+      "pos": [
         3,
         1,
-        1
+        2
       ],
-      "to": [
-        4,
+      "state": "molta:cast_iron_tank[bottom=true,top=false,window=true]"
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "molta:cast_iron_tank[bottom=false,top=false,window=true]"
+    },
+    {
+      "pos": [
+        3,
         3,
         2
       ],
-      "state": "molta:cast_iron_tank"
+      "state": "molta:cast_iron_tank[bottom=false,top=true,window=true]"
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2
+      ],
+      "state": "molta:cast_iron_fluid_pipe[west=extract,east=normal,shape=straight_x]"
     }
   ],
   "steps": []

@@ -1,17 +1,20 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.logic.TankMultiblockLogic;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModDataComponents;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +56,9 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     /** Set by {@link #playerWillDestroy} for creative breaks, consumed in onRemove. */
     private static final ThreadLocal<Boolean> SUPPRESS_NEXT_DROP = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
+    /** Guards the isolated-stub collapse in {@link #onRemove} against re-entry. */
+    private static final ThreadLocal<Boolean> COLLAPSING_STUB = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
     public CastIronTankBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
@@ -71,8 +77,13 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
         builder.add(WINDOW, TOP, BOTTOM);
     }
 
+    @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        if (!ctx.getLevel().getBlockState(ctx.getClickedPos().below()).is(this)
+                && !ctx.getLevel().getBlockState(ctx.getClickedPos().above()).canBeReplaced()) {
+            return null;
+        }
         return this.defaultBlockState();
     }
 
@@ -111,6 +122,74 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (!player.isShiftKeyDown() && stack.is(ModItems.CAST_IRON_TANK.get())) {
+            BlockPos bottom = pos;
+            while (level.getBlockState(bottom.below()).is(this)) {
+                bottom = bottom.below();
+            }
+            int height = 0;
+            BlockPos cursor = bottom;
+            while (level.getBlockState(cursor).is(this)) {
+                height++;
+                cursor = cursor.above();
+            }
+            if (height >= TankMultiblockLogic.MAX_HEIGHT || !level.isInWorldBounds(cursor)
+                    || !level.getBlockState(cursor).canBeReplaced()) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!player.mayUseItemAt(cursor, Direction.UP, stack)
+                    || !level.isUnobstructed(this.defaultBlockState(), cursor, CollisionContext.of(player))) {
+                return ItemInteractionResult.FAIL;
+            }
+            SimpleFluidContent savedFluid = stack.get(ModDataComponents.TANK_FLUID.get());
+            if (savedFluid != null && !savedFluid.isEmpty()
+                    && level.getBlockEntity(pos) instanceof CastIronTankBlockEntity existing) {
+                var controllerPos = existing.getControllerPos();
+                if (level.getBlockEntity(controllerPos) instanceof CastIronTankBlockEntity controller) {
+                    FluidStack current = controller.getCombinedFluid();
+                    FluidStack savedStack = savedFluid.copy();
+                    if (!current.isEmpty() && !current.isFluidEqual(savedStack)) {
+                        return ItemInteractionResult.FAIL;
+                    }
+                    if (current.getAmount() + savedStack.getAmount()
+                            > controller.getCapacityMb() + TankMultiblockLogic.PER_BLOCK_MB) {
+                        return ItemInteractionResult.FAIL;
+                    }
+                }
+            }
+            if (level.isClientSide()) {
+                return ItemInteractionResult.SUCCESS;
+            }
+            level.setBlock(cursor, this.defaultBlockState(), Block.UPDATE_ALL);
+            SimpleFluidContent saved = stack.get(ModDataComponents.TANK_FLUID.get());
+            if (saved != null && !saved.isEmpty()
+                    && level.getBlockEntity(cursor) instanceof CastIronTankBlockEntity tank) {
+                var controllerPos = tank.getControllerPos();
+                if (level.getBlockEntity(controllerPos) instanceof CastIronTankBlockEntity controller) {
+                    FluidStack current = controller.getCombinedFluid();
+                    FluidStack add = saved.copy();
+                    if (current.isEmpty()) {
+                        controller.getFluidHandler().fill(add,
+                                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                    } else if (current.isFluidEqual(add)) {
+                        add.setAmount(Math.min(add.getAmount(),
+                                controller.getCapacityMb() - current.getAmount()));
+                        if (add.getAmount() > 0) {
+                            controller.getFluidHandler().fill(add,
+                                    net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                        }
+                    }
+                }
+            }
+            CastIronTankBlockEntity.tryMergeAt(level, cursor);
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
+            }
+            level.playSound(null, cursor,
+                    this.defaultBlockState().getSoundType(level, cursor, player).getPlaceSound(),
+                    SoundSource.BLOCKS, 1.0F, 1.0F);
+            return ItemInteractionResult.CONSUME;
+        }
         if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {
             return ItemInteractionResult.SUCCESS;
         }
@@ -196,15 +275,45 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!level.isClientSide() && !isMoving && state.is(this) && !newState.is(state.getBlock())) {
-            FluidStack brokenShare = CastIronTankBlockEntity.dissolveOnBreak(level, pos);
-            boolean suppressed = Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
-            SUPPRESS_NEXT_DROP.set(Boolean.FALSE);
-            if (!suppressed) {
-                ItemStack drop = new ItemStack(ModItems.CAST_IRON_TANK.get());
-                if (!brokenShare.isEmpty()) {
-                    drop.set(ModDataComponents.TANK_FLUID.get(), SimpleFluidContent.copyOf(brokenShare));
+            boolean suppressed = false;
+            try {
+                FluidStack brokenShare = CastIronTankBlockEntity.dissolveOnBreak(level, pos);
+                suppressed = Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
+                if (!suppressed) {
+                    ItemStack drop = new ItemStack(ModItems.CAST_IRON_TANK.get());
+                    if (!brokenShare.isEmpty()) {
+                        drop.set(ModDataComponents.TANK_FLUID.get(), SimpleFluidContent.copyOf(brokenShare));
+                    }
+                    Block.popResource(level, pos, drop);
                 }
-                Block.popResource(level, pos, drop);
+                if (!Boolean.TRUE.equals(COLLAPSING_STUB.get())) {
+                    java.util.List<BlockPos> stubs = new java.util.ArrayList<>();
+                    for (BlockPos neighbor : new BlockPos[] {pos.above(), pos.below()}) {
+                        if (level.getBlockState(neighbor).is(this)
+                                && !level.getBlockState(neighbor.above()).is(this)
+                                && !level.getBlockState(neighbor.below()).is(this)) {
+                            stubs.add(neighbor.immutable());
+                        }
+                    }
+                    if (!stubs.isEmpty()) {
+                        COLLAPSING_STUB.set(Boolean.TRUE);
+                        try {
+                            for (BlockPos stub : stubs) {
+                                if (!level.getBlockState(stub).is(this)) {
+                                    continue;
+                                }
+                                if (suppressed) {
+                                    SUPPRESS_NEXT_DROP.set(Boolean.TRUE);
+                                }
+                                level.removeBlock(stub, false);
+                            }
+                        } finally {
+                            COLLAPSING_STUB.set(Boolean.FALSE);
+                        }
+                    }
+                }
+            } finally {
+                SUPPRESS_NEXT_DROP.set(Boolean.FALSE);
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);

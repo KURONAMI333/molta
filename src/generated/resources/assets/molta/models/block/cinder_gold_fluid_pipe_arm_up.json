@@ -12,6 +12,9 @@
         "south": {
           "texture": "#barrel"
         },
+        "up": {
+          "texture": "#barrel"
+        },
         "west": {
           "texture": "#barrel"
         }

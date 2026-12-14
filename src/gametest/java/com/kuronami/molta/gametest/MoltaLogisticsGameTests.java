@@ -7,7 +7,9 @@ import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CastIronFluidPipeBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
+import com.kuronami.molta.registry.blockentity.IPipeBlockedFaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -18,6 +20,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -42,6 +47,21 @@ public class MoltaLogisticsGameTests {
     private static final BlockPos ITEM_PIPE_EXTRACT = new BlockPos(2, 4, 4);
     private static final BlockPos ITEM_PIPE_MIDDLE = new BlockPos(3, 4, 4);
     private static final BlockPos DEST_CHEST = new BlockPos(4, 4, 4);
+
+    private static net.minecraft.world.InteractionResult hammer(GameTestHelper helper, BlockPos pos,
+            double dx, double dy, double dz, Direction face) {
+        var fakePlayer = FakePlayerFactory.getMinecraft(helper.getLevel());
+        var hammer = new ItemStack(ModItems.SMITHING_HAMMER.get());
+        BlockHitResult hit = new BlockHitResult(
+                Vec3.atCenterOf(helper.absolutePos(pos)).add(dx, dy, dz),
+                face, helper.absolutePos(pos), false);
+        var ctx = new UseOnContext(helper.getLevel(), fakePlayer, InteractionHand.MAIN_HAND, hammer, hit);
+        return ((CastIronFluidPipeBlock) ModBlocks.CAST_IRON_FLUID_PIPE.get()).onHammerUse(ctx);
+    }
+
+    private static boolean blocked(GameTestHelper helper, BlockPos pos, Direction dir) {
+        return helper.getBlockEntity(pos) instanceof IPipeBlockedFaces faces && faces.isFaceBlocked(dir);
+    }
 
     private static BlockState pipeState(Block block, Map<Direction, PipeConnection> connections) {
         BlockState state = block.defaultBlockState();
@@ -130,27 +150,119 @@ public class MoltaLogisticsGameTests {
                         == com.kuronami.molta.registry.block.PipeVisual.STRAIGHT_X,
                 "E-W connected fluid pipe should become seamless STRAIGHT_X");
 
-        // Hammer on a connected face toggles NORMAL <-> EXTRACT while keeping STRAIGHT_X.
-        var fakePlayer = FakePlayerFactory.getMinecraft(helper.getLevel());
-        var hammer = new ItemStack(ModItems.SMITHING_HAMMER.get());
-        BlockHitResult hit = new BlockHitResult(
-                Vec3.atCenterOf(helper.absolutePos(midPos)).add(0.5, 0, 0),
-                Direction.EAST, helper.absolutePos(midPos), false);
-        var ctx = new UseOnContext(helper.getLevel(), fakePlayer, InteractionHand.MAIN_HAND, hammer, hit);
-        helper.assertTrue(((CastIronFluidPipeBlock) ModBlocks.CAST_IRON_FLUID_PIPE.get())
-                        .onHammerUse(ctx).consumesAction(),
+        // Hammer on a pipe-pipe face symmetrically blocks / reconnects both sides.
+        helper.assertTrue(hammer(helper, midPos, 0.5, 0, 0, Direction.EAST).consumesAction(),
                 "hammer use on connected face did not consume action");
-        helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.EXTRACT,
-                "hammer did not toggle EAST to EXTRACT");
+        helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.NONE,
+                "hammer did not block EAST toward neighbouring pipe");
+        helper.assertTrue(helper.getBlockState(eastPos).getValue(AbstractPipeBlock.WEST) == PipeConnection.NONE,
+                "hammer did not symmetrically block WEST on neighbouring pipe");
+        helper.assertTrue(blocked(helper, midPos, Direction.EAST) && blocked(helper, eastPos, Direction.WEST),
+                "blockedMask not set symmetrically on pipe-pipe hammer block");
+
+        // Re-clicking the core face reconnects both sides (fully reversible).
+        helper.assertTrue(hammer(helper, midPos, 0.5, 0, 0, Direction.EAST).consumesAction(),
+                "hammer re-click on blocked face did not consume action");
+        helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.NORMAL,
+                "hammer did not reconnect EAST");
+        helper.assertTrue(helper.getBlockState(eastPos).getValue(AbstractPipeBlock.WEST) == PipeConnection.NORMAL,
+                "hammer did not symmetrically reconnect WEST on neighbouring pipe");
+        helper.assertTrue(!blocked(helper, midPos, Direction.EAST) && !blocked(helper, eastPos, Direction.WEST),
+                "blockedMask not cleared on reconnect");
         helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.SHAPE)
                         == com.kuronami.molta.registry.block.PipeVisual.STRAIGHT_X,
-                "straight run with extract collar should remain STRAIGHT_X");
+                "reconnected straight run should remain STRAIGHT_X");
 
         // Adding a branch north switches the middle block to JOINT.
         helper.setBlock(northPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
         helper.assertTrue(helper.getBlockState(midPos).getValue(AbstractPipeBlock.SHAPE)
                         == com.kuronami.molta.registry.block.PipeVisual.JOINT,
                 "T-junction pipe should switch to JOINT");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void hammerNeverGrowsBranchIntoAir(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        for (Direction face : Direction.values()) {
+            var result = hammer(helper, pos, 0, 0, 0, face);
+            helper.assertTrue(result == net.minecraft.world.InteractionResult.PASS,
+                    "hammer on isolated pipe face " + face + " should PASS, not grow a branch into air");
+            helper.assertTrue(helper.getBlockState(pos).getValue(AbstractPipeBlock.property(face))
+                            == PipeConnection.NONE,
+                    "isolated pipe grew a branch toward " + face);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void hammerCyclesTankEndpointAndExtractsWater(GameTestHelper helper) {
+        BlockPos destTankPos = new BlockPos(0, 2, 2);
+        BlockPos pipeAPos = new BlockPos(1, 2, 2);
+        BlockPos pipeBPos = new BlockPos(2, 2, 2);
+        BlockPos srcTankPos = new BlockPos(3, 2, 2);
+
+        helper.setBlock(destTankPos, ModBlocks.CAST_IRON_TANK.get());
+        helper.setBlock(pipeAPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.setBlock(pipeBPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.setBlock(srcTankPos, ModBlocks.CAST_IRON_TANK.get());
+
+        helper.assertTrue(helper.getBlockState(pipeBPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.NORMAL,
+                "pipe beside tank should auto-connect NORMAL toward tank");
+
+        // NORMAL -> EXTRACT
+        helper.assertTrue(hammer(helper, pipeBPos, 0.5, 0, 0, Direction.EAST).consumesAction(),
+                "hammer toward tank did not consume action");
+        helper.assertTrue(helper.getBlockState(pipeBPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.EXTRACT,
+                "hammer did not cycle tank face NORMAL -> EXTRACT");
+        helper.assertTrue(!blocked(helper, pipeBPos, Direction.EAST), "EXTRACT face must not be blocked");
+
+        // EXTRACT -> NONE (blocked)
+        hammer(helper, pipeBPos, 0.5, 0, 0, Direction.EAST);
+        helper.assertTrue(helper.getBlockState(pipeBPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.NONE,
+                "hammer did not cycle tank face EXTRACT -> NONE");
+        helper.assertTrue(blocked(helper, pipeBPos, Direction.EAST), "blocked tank face not marked blocked");
+
+        // NONE(blocked) -> NORMAL via core-face re-click
+        hammer(helper, pipeBPos, 0.5, 0, 0, Direction.EAST);
+        helper.assertTrue(helper.getBlockState(pipeBPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.NORMAL,
+                "hammer did not cycle tank face NONE(blocked) -> NORMAL");
+        helper.assertTrue(!blocked(helper, pipeBPos, Direction.EAST), "reconnected tank face still blocked");
+
+        // Back to EXTRACT, fill source tank, water must be pulled through to destination tank.
+        hammer(helper, pipeBPos, 0.5, 0, 0, Direction.EAST);
+        helper.assertTrue(helper.getBlockState(pipeBPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.EXTRACT,
+                "hammer did not return tank face to EXTRACT");
+        CastIronTankBlockEntity srcTank = helper.getBlockEntity(srcTankPos);
+        int filled = srcTank.getFluidHandler().fill(new FluidStack(Fluids.WATER, 1000),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(filled > 0, "source tank accepted no water in test setup");
+
+        helper.succeedWhen(() -> helper.assertBlockEntityData(destTankPos,
+                (CastIronTankBlockEntity be) -> be.getCombinedFluid().getAmount() > 0,
+                () -> "water was not extracted from source tank through EXTRACT pipe"));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void hammerOnNorthArmTopOfElbowSelectsNorthNotUp(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BlockPos northPos = new BlockPos(2, 2, 1);
+        BlockPos upPos = new BlockPos(2, 3, 2);
+        helper.setBlock(pos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.setBlock(northPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.setBlock(upPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.assertTrue(helper.getBlockState(pos).getValue(AbstractPipeBlock.NORTH) != PipeConnection.NONE,
+                "elbow pipe did not connect NORTH");
+        helper.assertTrue(helper.getBlockState(pos).getValue(AbstractPipeBlock.UP) != PipeConnection.NONE,
+                "elbow pipe did not connect UP");
+        // Top of the NORTH arm: ly=0.75, lz=0.15, clicked face UP.
+        helper.assertTrue(hammer(helper, pos, 0, 0.25, -0.35, Direction.UP).consumesAction(),
+                "hammer on north arm top did not consume action");
+        helper.assertTrue(helper.getBlockState(pos).getValue(AbstractPipeBlock.NORTH) == PipeConnection.NONE,
+                "hammer on north arm top did not toggle NORTH");
+        helper.assertTrue(helper.getBlockState(pos).getValue(AbstractPipeBlock.UP) != PipeConnection.NONE,
+                "hammer on north arm top must not toggle UP");
         helper.succeed();
     }
 }

@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.blockentity.IPipeBlockedFaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -108,18 +111,139 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         return withComputedShape(state);
     }
 
+    protected boolean canConnectToward(Level level, BlockPos pos, Direction dir) {
+        BlockPos targetPos = pos.relative(dir);
+        Block neighbor = level.getBlockState(targetPos).getBlock();
+        return autoConnectsTo(neighbor) || isConnectionTarget(level, targetPos, dir);
+    }
+
+    private static IPipeBlockedFaces blockedFaces(Level level, BlockPos pos) {
+        BlockEntity be = level.getBlockEntity(pos);
+        return be instanceof IPipeBlockedFaces faces ? faces : null;
+    }
+
+    private static boolean faceBlocked(Level level, BlockPos pos, Direction dir) {
+        IPipeBlockedFaces faces = blockedFaces(level, pos);
+        return faces != null && faces.isFaceBlocked(dir);
+    }
+
+    private static void setFaceBlocked(Level level, BlockPos pos, Direction dir, boolean blocked) {
+        IPipeBlockedFaces faces = blockedFaces(level, pos);
+        if (faces != null) {
+            faces.setFaceBlocked(dir, blocked);
+        }
+    }
+
+    /** Resolves the face to toggle from click position, or null to not grow a branch into air. */
+    private Direction resolveHammerTarget(Level level, BlockPos pos, BlockState state, UseOnContext ctx) {
+        Vec3 click = ctx.getClickLocation();
+        double lx = click.x - pos.getX();
+        double ly = click.y - pos.getY();
+        double lz = click.z - pos.getZ();
+        Direction.Axis faceAxis = ctx.getClickedFace().getAxis();
+        double bestOffset = -1.0;
+        Direction bestDir = null;
+        if (faceAxis != Direction.Axis.X) {
+            double offset = Math.abs(lx - 0.5);
+            if (offset > bestOffset) {
+                bestOffset = offset;
+                bestDir = lx < 0.5 ? Direction.WEST : Direction.EAST;
+            }
+        }
+        if (faceAxis != Direction.Axis.Y) {
+            double offset = Math.abs(ly - 0.5);
+            if (offset > bestOffset) {
+                bestOffset = offset;
+                bestDir = ly < 0.5 ? Direction.DOWN : Direction.UP;
+            }
+        }
+        if (faceAxis != Direction.Axis.Z) {
+            double offset = Math.abs(lz - 0.5);
+            if (offset > bestOffset) {
+                bestOffset = offset;
+                bestDir = lz < 0.5 ? Direction.NORTH : Direction.SOUTH;
+            }
+        }
+        if (bestDir != null && bestOffset >= 0.25
+                && state.getValue(property(bestDir)) != PipeConnection.NONE) {
+            return bestDir;
+        }
+        Direction face = ctx.getClickedFace();
+        if (canConnectToward(level, pos, face)
+                || state.getValue(property(face)) != PipeConnection.NONE) {
+            return face;
+        }
+        Direction found = null;
+        int count = 0;
+        for (Direction dir : Direction.values()) {
+            BlockPos targetPos = pos.relative(dir);
+            Block neighbor = level.getBlockState(targetPos).getBlock();
+            if (!autoConnectsTo(neighbor) && isConnectionTarget(level, targetPos, dir)) {
+                found = dir;
+                count++;
+            }
+        }
+        return count == 1 ? found : null;
+    }
+
     @Override
     public InteractionResult onHammerUse(UseOnContext ctx) {
         Level level = ctx.getLevel();
-        BlockPos pos = ctx.getClickedPos();
+        BlockPos pos = ctx.getClickedPos().immutable();
         BlockState state = level.getBlockState(pos);
-        Direction face = ctx.getClickedFace();
-        EnumProperty<PipeConnection> prop = property(face);
-        PipeConnection current = state.getValue(prop);
-        PipeConnection next = current == PipeConnection.NONE ? PipeConnection.NORMAL : current.toggled();
+        Direction targetDir = resolveHammerTarget(level, pos, state, ctx);
+        if (targetDir == null) {
+            return InteractionResult.PASS;
+        }
         if (!level.isClientSide()) {
-            level.setBlock(pos, withComputedShape(state.setValue(prop, next)), Block.UPDATE_ALL);
-            level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
+            EnumProperty<PipeConnection> prop = property(targetDir);
+            PipeConnection current = state.getValue(prop);
+            BlockPos neighborPos = pos.relative(targetDir).immutable();
+            BlockState neighborState = level.getBlockState(neighborPos);
+            float pitch;
+            if (!canConnectToward(level, pos, targetDir)) {
+                // Stale branch with no endpoint left: clear it, never keep it floating.
+                setFaceBlocked(level, pos, targetDir, false);
+                level.setBlock(pos, withComputedShape(state.setValue(prop, PipeConnection.NONE)),
+                        Block.UPDATE_ALL);
+                pitch = 0.75F;
+            } else if (neighborState.getBlock() instanceof AbstractPipeBlock) {
+                Direction opposite = targetDir.getOpposite();
+                boolean reconnect = current == PipeConnection.NONE;
+                // Set blocked flags first so neighbourChanged from the first setBlock keeps them.
+                setFaceBlocked(level, pos, targetDir, !reconnect);
+                setFaceBlocked(level, neighborPos, opposite, !reconnect);
+                PipeConnection nextHere = reconnect ? PipeConnection.NORMAL : PipeConnection.NONE;
+                level.setBlock(pos, withComputedShape(state.setValue(prop, nextHere)), Block.UPDATE_ALL);
+                BlockState nState = level.getBlockState(neighborPos);
+                level.setBlock(neighborPos,
+                        withComputedShape(nState.setValue(property(opposite), nextHere)), Block.UPDATE_ALL);
+                pitch = reconnect ? 1.0F : 0.75F;
+            } else {
+                // Non-pipe endpoint: NORMAL -> EXTRACT -> NONE(blocked) -> NORMAL.
+                PipeConnection next;
+                boolean blocked;
+                switch (current) {
+                    case NORMAL -> {
+                        next = PipeConnection.EXTRACT;
+                        blocked = false;
+                        pitch = 1.25F;
+                    }
+                    case EXTRACT -> {
+                        next = PipeConnection.NONE;
+                        blocked = true;
+                        pitch = 0.75F;
+                    }
+                    default -> {
+                        next = PipeConnection.NORMAL;
+                        blocked = false;
+                        pitch = 1.0F;
+                    }
+                }
+                setFaceBlocked(level, pos, targetDir, blocked);
+                level.setBlock(pos, withComputedShape(state.setValue(prop, next)), Block.UPDATE_ALL);
+            }
+            level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.85F, pitch);
         }
         return InteractionResult.SUCCESS;
     }
@@ -164,19 +288,24 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
             return;
         }
         BlockState updated = state;
+        IPipeBlockedFaces faces = blockedFaces(level, pos);
         for (Direction dir : Direction.values()) {
             EnumProperty<PipeConnection> prop = property(dir);
             PipeConnection current = updated.getValue(prop);
-            if (current == PipeConnection.EXTRACT) {
-                continue;
-            }
             BlockPos targetPos = pos.relative(dir);
-            BlockState neighborState = level.getBlockState(targetPos);
-            Block neighbor = neighborState.getBlock();
-            if (autoConnectsTo(neighbor) || isConnectionTarget(level, targetPos, dir)) {
-                updated = updated.setValue(prop, PipeConnection.NORMAL);
-            } else if (current == PipeConnection.NORMAL) {
+            boolean connectable = autoConnectsTo(level.getBlockState(targetPos).getBlock())
+                    || isConnectionTarget(level, targetPos, dir);
+            if (!connectable) {
+                if (faces != null && faces.isFaceBlocked(dir)) {
+                    faces.setFaceBlocked(dir, false);
+                }
                 updated = updated.setValue(prop, PipeConnection.NONE);
+            } else if (current == PipeConnection.EXTRACT) {
+                // Keep EXTRACT while its endpoint is still there.
+            } else if (faces != null && faces.isFaceBlocked(dir)) {
+                updated = updated.setValue(prop, PipeConnection.NONE);
+            } else {
+                updated = updated.setValue(prop, PipeConnection.NORMAL);
             }
         }
         updated = withComputedShape(updated);

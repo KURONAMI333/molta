@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -37,12 +38,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
+import java.util.Map;
 
 /**
  * Heavy blast door controller (3x3x1): the block at the bottom centre owns the
  * block entity; the eight surrounding cells are {@link BlastDoorPartBlock}
- * proxies. A closed door is solid; an open door lets entities pass while the
- * outline stays a full block.
+ * proxies. Outline and collision shapes match the geo model's closed and
+ * open poses cell by cell; an open door lets entities pass over its threshold.
  */
 public class HeavyBlastDoorBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<HeavyBlastDoorBlock> CODEC = simpleCodec(HeavyBlastDoorBlock::new);
@@ -50,6 +52,10 @@ public class HeavyBlastDoorBlock extends Block implements EntityBlock, IWrenchab
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     public static final BooleanProperty AUTO_MODE = BooleanProperty.create("auto_mode");
     public static final MachineFootprint FOOTPRINT = MachineFootprint.box(-1, 1, 0, 2, 0, 0);
+    /** Bedrock-space bone displacements of the open pose: both leaves slide sideways into the frame. */
+    public static final Map<String, double[]> OPEN_BONE_OFFSETS = Map.of(
+            "door_left", new double[]{-18.0, 0.0, 0.0},
+            "door_right", new double[]{18.0, 0.0, 0.0});
 
     public HeavyBlastDoorBlock(Properties properties) {
         super(properties);
@@ -147,12 +153,16 @@ public class HeavyBlastDoorBlock extends Block implements EntityBlock, IWrenchab
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
             CollisionContext context) {
-        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
+        return state.getValue(OPEN) ? Shapes.empty()
+                : GeoVoxelShapeLoader.geoControllerShape("heavy_blast_door", state.getValue(FACING));
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return state.getValue(OPEN)
+                ? GeoVoxelShapeLoader.geoCellShape("heavy_blast_door", "open", OPEN_BONE_OFFSETS,
+                        state.getValue(FACING), 0, 0, 0)
+                : GeoVoxelShapeLoader.geoControllerShape("heavy_blast_door", state.getValue(FACING));
     }
 
     @Override

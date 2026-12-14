@@ -6,6 +6,8 @@ import com.kuronami.molta.registry.block.CastIronItemPipeBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +35,8 @@ import java.util.Set;
  * neighbouring inventories. Runs every 10 ticks and moves at most
  * {@link #MAX_ITEMS_PER_RUN} items per run.
  */
-public class ItemPipeBlockEntity extends BlockEntity {
+public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFaces {
+    private int blockedMask;
     public static final int MAX_NETWORK_NODES = 64;
     public static final int MAX_ITEMS_PER_RUN = 8;
     public static final int INTERVAL_TICKS = 10;
@@ -53,6 +56,33 @@ public class ItemPipeBlockEntity extends BlockEntity {
 
     public PipeConnection connection(Direction dir) {
         return getBlockState().getValue(AbstractPipeBlock.property(dir));
+    }
+
+    @Override
+    public boolean isFaceBlocked(Direction dir) {
+        return (blockedMask & (1 << dir.ordinal())) != 0;
+    }
+
+    @Override
+    public void setFaceBlocked(Direction dir, boolean blocked) {
+        int bit = 1 << dir.ordinal();
+        int next = blocked ? (blockedMask | bit) : (blockedMask & ~bit);
+        if (next != blockedMask) {
+            blockedMask = next;
+            setChanged();
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.putInt("BlockedMask", blockedMask);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        blockedMask = tag.getInt("BlockedMask");
     }
 
     public void serverTick() {

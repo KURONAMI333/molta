@@ -16,7 +16,13 @@
           "texture": "#flange"
         },
         "north": {
-          "texture": "#flange"
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
         },
         "south": {
           "texture": "#flange",
@@ -41,12 +47,12 @@
         }
       },
       "from": [
-        14,
+        13.95,
         3,
         3
       ],
       "to": [
-        16,
+        15.95,
         13,
         13
       ]

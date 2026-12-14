@@ -14,8 +14,11 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -69,11 +72,33 @@ public final class GeoVoxelShapeLoader {
         return geoBoxesCached(machineId).orElse(List.of());
     }
 
-    private static Optional<List<BoxPx>> geoBoxesCached(String machineId) {
-        return GEO_BOXES.computeIfAbsent(machineId, GeoVoxelShapeLoader::loadGeoBoxesNorthUncached);
+    /**
+     * Loads geo boxes with per-bone origin offsets applied in Bedrock
+     * coordinates before conversion to block pixels. {@code shiftRight} is
+     * still judged from the original (unmoved) cubes' minimum origin x, so
+     * {@code heavy_blast_door} (minOx {@code -24.0}) keeps
+     * {@code shiftRight == 0.0}. Returns an empty list when the model cannot
+     * be read.
+     */
+    public static List<BoxPx> loadGeoBoxesNorth(String machineId, Map<String, double[]> boneOffsets) {
+        if (boneOffsets == null || boneOffsets.isEmpty()) {
+            return loadGeoBoxesNorth(machineId);
+        }
+        StringBuilder key = new StringBuilder(machineId).append("#offsets:");
+        for (Map.Entry<String, double[]> entry : new TreeMap<>(boneOffsets).entrySet()) {
+            key.append(entry.getKey()).append('=').append(Arrays.toString(entry.getValue())).append(';');
+        }
+        return GEO_BOXES.computeIfAbsent(key.toString(),
+                ignored -> loadGeoBoxesNorthUncached(machineId, boneOffsets)).orElse(List.of());
     }
 
-    private static Optional<List<BoxPx>> loadGeoBoxesNorthUncached(String machineId) {
+    private static Optional<List<BoxPx>> geoBoxesCached(String machineId) {
+        return GEO_BOXES.computeIfAbsent(machineId,
+                id -> loadGeoBoxesNorthUncached(id, Map.of()));
+    }
+
+    private static Optional<List<BoxPx>> loadGeoBoxesNorthUncached(String machineId,
+            Map<String, double[]> boneOffsets) {
         JsonObject root = readJson("/assets/molta/geo/" + machineId + ".geo.json");
         if (root == null || !root.has("minecraft:geometry")) {
             return Optional.empty();
@@ -96,6 +121,12 @@ public final class GeoVoxelShapeLoader {
                 continue;
             }
             JsonObject bone = boneElement.getAsJsonObject();
+            String boneName = bone.has("name") && bone.get("name").isJsonPrimitive()
+                    ? bone.get("name").getAsString() : "";
+            double[] offset = boneOffsets == null ? null : boneOffsets.get(boneName);
+            double dx = offset != null && offset.length >= 3 ? offset[0] : 0.0;
+            double dy = offset != null && offset.length >= 3 ? offset[1] : 0.0;
+            double dz = offset != null && offset.length >= 3 ? offset[2] : 0.0;
             if (!bone.has("cubes") || !bone.get("cubes").isJsonArray()) {
                 continue;
             }
@@ -112,7 +143,8 @@ public final class GeoVoxelShapeLoader {
                 if (size[0] <= 0.0 || size[1] <= 0.0 || size[2] <= 0.0) {
                     continue;
                 }
-                cubes.add(new Cube(origin[0], origin[1], origin[2], size[0], size[1], size[2]));
+                cubes.add(new Cube(origin[0] + dx, origin[1] + dy, origin[2] + dz,
+                        size[0], size[1], size[2]));
                 minOx = Math.min(minOx, origin[0]);
             }
         }
@@ -247,6 +279,47 @@ public final class GeoVoxelShapeLoader {
         String key = machineId + "|" + facingName + "|" + right + "," + up + "," + back;
         return GEO_SHAPES.computeIfAbsent(key, ignored -> {
             Optional<List<BoxPx>> loaded = geoBoxesCached(machineId);
+            boolean controller = right == 0 && up == 0 && back == 0;
+            if (loaded.isEmpty()) {
+                return controller ? Shapes.block() : Shapes.empty();
+            }
+            List<BoxPx> clipped = clipToCell(loaded.get(), right, up, back);
+            if (clipped.isEmpty()) {
+                return Shapes.empty();
+            }
+            int rot = facingToGeoYRot(facing);
+            VoxelShape shape = Shapes.empty();
+            for (BoxPx box : clipped) {
+                BoxPx rotated = rotateCW(box, rot);
+                shape = Shapes.joinUnoptimized(shape,
+                        Block.box(rotated.x0(), rotated.y0(), rotated.z0(),
+                                rotated.x1(), rotated.y1(), rotated.z1()),
+                        BooleanOp.OR);
+            }
+            return shape.optimize();
+        });
+    }
+
+    /**
+     * Shape of one cell of a geo machine variant (for example the open pose
+     * of a sliding door, where bones are displaced by {@code boneOffsets}).
+     * Cached under {@code machineId + "#" + variantKey + "|" + facing + "|" + cell}.
+     * An empty clip result is {@link Shapes#empty()} even on the controller
+     * cell; {@link Shapes#block()} is only the fallback when the geo JSON
+     * failed to load on the controller cell.
+     */
+    public static VoxelShape geoCellShape(String machineId, String variantKey,
+            Map<String, double[]> boneOffsets, Direction facing, int right, int up, int back) {
+        String facingName = facing == null ? "north" : facing.getName();
+        String key = machineId + "#" + variantKey + "|" + facingName + "|" + right + "," + up + "," + back;
+        return GEO_SHAPES.computeIfAbsent(key, ignored -> {
+            Optional<List<BoxPx>> loaded;
+            if (boneOffsets == null || boneOffsets.isEmpty()) {
+                loaded = geoBoxesCached(machineId);
+            } else {
+                List<BoxPx> boxes = loadGeoBoxesNorth(machineId, boneOffsets);
+                loaded = boxes.isEmpty() ? Optional.empty() : Optional.of(boxes);
+            }
             boolean controller = right == 0 && up == 0 && back == 0;
             if (loaded.isEmpty()) {
                 return controller ? Shapes.block() : Shapes.empty();

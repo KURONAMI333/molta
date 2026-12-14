@@ -35,7 +35,8 @@ import java.util.Map;
  * valves, tanks). A closed valve returns 0 from its handler, which stops
  * the flow on that side of the network.
  */
-public class FluidPipeBlockEntity extends BlockEntity {
+public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFaces {
+    private int blockedMask;
     public static final int CAPACITY_MB = 1000;
     public static final int MAX_FLOW_MB_PER_TICK = 200;
 
@@ -93,6 +94,21 @@ public class FluidPipeBlockEntity extends BlockEntity {
 
     public PipeConnection connection(Direction dir) {
         return getBlockState().getValue(AbstractPipeBlock.property(dir));
+    }
+
+    @Override
+    public boolean isFaceBlocked(Direction dir) {
+        return (blockedMask & (1 << dir.ordinal())) != 0;
+    }
+
+    @Override
+    public void setFaceBlocked(Direction dir, boolean blocked) {
+        int bit = 1 << dir.ordinal();
+        int next = blocked ? (blockedMask | bit) : (blockedMask & ~bit);
+        if (next != blockedMask) {
+            blockedMask = next;
+            setChanged();
+        }
     }
 
     /** External handler as seen from {@code side} (null = no specific face). */
@@ -247,12 +263,14 @@ public class FluidPipeBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
+        tag.putInt("BlockedMask", blockedMask);
         tag.put("Tank", tank.writeToNBT(provider, new CompoundTag()));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
+        blockedMask = tag.getInt("BlockedMask");
         if (tag.contains("Tank")) {
             tank.readFromNBT(provider, tag.getCompound("Tank"));
         }

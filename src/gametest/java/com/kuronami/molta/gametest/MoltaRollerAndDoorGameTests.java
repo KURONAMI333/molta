@@ -116,23 +116,47 @@ public class MoltaRollerAndDoorGameTests {
         Direction facing = Direction.NORTH;
         HeavyBlastDoorBlockEntity door = placeDoor(helper, doorPos, facing, false);
 
-        // Closed: every cell of the 3x3 face is solid.
+        BlockPos centreMid = doorPos.above(1);
+        BlockPos centreTop = doorPos.above(2);
+        // Closed: the leaf is thin (geo-matched), not a full block, but solid.
         for (BlockPos cellPos : occupiedCells(doorPos, facing)) {
             VoxelShape shape = collisionAt(helper, cellPos);
-            helper.assertTrue(shape == Shapes.block(),
+            helper.assertTrue(!shape.isEmpty(),
                     "closed blast door cell at " + cellPos + " is not solid");
         }
+        VoxelShape closedCentre = collisionAt(helper, centreMid);
+        helper.assertTrue(closedCentre.bounds().maxZ - closedCentre.bounds().minZ < 1.0,
+                "closed blast door leaf is not thin: " + closedCentre.bounds());
 
         helper.assertTrue(door.setOpen(true), "blast door refused to open while empty");
 
-        // Open: the whole 3x3 passage is clear.
-        for (BlockPos cellPos : occupiedCells(doorPos, facing)) {
-            VoxelShape shape = collisionAt(helper, cellPos);
-            helper.assertTrue(shape == Shapes.empty(),
-                    "open blast door cell at " + cellPos + " still blocks passage");
-            BlockState state = helper.getBlockState(cellPos);
-            helper.assertTrue(state.getShape(helper.getLevel(), cellPos, CollisionContext.empty()) == Shapes.block(),
-                    "open blast door outline at " + cellPos + " is not a full block");
+        // Open centre: no outline and no collision left behind.
+        BlockState centreState = helper.getBlockState(centreMid);
+        helper.assertTrue(centreState.getShape(helper.getLevel(), centreMid, CollisionContext.empty()).isEmpty(),
+                "open blast door centre (0,1,0) outline is not empty");
+        helper.assertTrue(collisionAt(helper, centreMid).isEmpty(),
+                "open blast door centre (0,1,0) still collides");
+        // Open controller: empty collision over a thin 2px threshold outline.
+        helper.assertTrue(collisionAt(helper, doorPos).isEmpty(),
+                "open blast door controller cell still collides");
+        VoxelShape threshold = helper.getBlockState(doorPos)
+                .getShape(helper.getLevel(), doorPos, CollisionContext.empty());
+        helper.assertTrue(!threshold.isEmpty(), "open blast door threshold outline is missing");
+        helper.assertTrue(threshold.bounds().maxY <= 2.0 / 16.0 + 1e-9,
+                "open blast door threshold is thicker than 2px: " + threshold.bounds());
+        // Open lintel and side columns (slid-in leaves) stay solid and outlined.
+        helper.assertTrue(!helper.getBlockState(centreTop)
+                        .getShape(helper.getLevel(), centreTop, CollisionContext.empty()).isEmpty(),
+                "open blast door lintel (0,2,0) outline is empty");
+        helper.assertTrue(!collisionAt(helper, centreTop).isEmpty(),
+                "open blast door lintel (0,2,0) collision is empty");
+        for (BlockPos column : new BlockPos[] {
+                doorPos.west(), doorPos.east(), doorPos.west().above(), doorPos.east().above()}) {
+            helper.assertTrue(!collisionAt(helper, column).isEmpty(),
+                    "open blast door side column at " + column + " lost its collision");
+            helper.assertTrue(!helper.getBlockState(column)
+                            .getShape(helper.getLevel(), column, CollisionContext.empty()).isEmpty(),
+                    "open blast door side column at " + column + " lost its outline");
         }
         helper.succeed();
     }

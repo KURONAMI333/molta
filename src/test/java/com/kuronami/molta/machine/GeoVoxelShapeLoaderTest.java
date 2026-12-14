@@ -4,6 +4,7 @@ import com.kuronami.molta.machine.GeoVoxelShapeLoader.BoxPx;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -126,6 +127,43 @@ class GeoVoxelShapeLoaderTest {
                     "great_forge_press cell (" + cell[0] + "," + cell[1] + "," + cell[2] + ") has no boxes");
             assertInCell(boxes, "great_forge_press (" + cell[0] + "," + cell[1] + "," + cell[2] + ")");
         }
+    }
+
+    @Test
+    void heavyBlastDoorClosedIsThinAndOpenCentreIsEmpty() {
+        Map<String, double[]> openOffsets = Map.of(
+                "door_left", new double[]{-18.0, 0.0, 0.0},
+                "door_right", new double[]{18.0, 0.0, 0.0});
+        List<BoxPx> closed = GeoVoxelShapeLoader.loadGeoBoxesNorth("heavy_blast_door");
+        assertFalse(closed.isEmpty(), "heavy_blast_door: geo model did not load");
+        List<BoxPx> closedCentre = GeoVoxelShapeLoader.clipToCell(closed, 0, 1, 0);
+        assertFalse(closedCentre.isEmpty(), "closed door centre cell (0,1,0) has no boxes");
+        assertInCell(closedCentre, "closed door centre");
+        for (BoxPx box : closedCentre) {
+            assertTrue(box.z1() - box.z0() <= 8.0 + EPS,
+                    "closed door leaf is not thin in z: " + box);
+        }
+
+        List<BoxPx> open = GeoVoxelShapeLoader.loadGeoBoxesNorth("heavy_blast_door", openOffsets);
+        assertFalse(open.isEmpty(), "heavy_blast_door open pose did not load");
+        assertTrue(GeoVoxelShapeLoader.clipToCell(open, 0, 1, 0).isEmpty(),
+                "open door centre cell (0,1,0) must be empty");
+        List<BoxPx> threshold = GeoVoxelShapeLoader.clipToCell(open, 0, 0, 0);
+        assertFalse(threshold.isEmpty(), "open door controller cell has no threshold box");
+        assertInCell(threshold, "open door controller");
+        for (BoxPx box : threshold) {
+            assertTrue(box.y1() <= 2.0 + EPS, "open threshold is thicker than 2px: " + box);
+        }
+        assertFalse(GeoVoxelShapeLoader.clipToCell(open, 0, 2, 0).isEmpty(),
+                "open door lintel cell (0,2,0) has no boxes");
+        assertFalse(GeoVoxelShapeLoader.clipToCell(open, -1, 1, 0).isEmpty(),
+                "open door left column (-1,1,0) has no boxes");
+        assertFalse(GeoVoxelShapeLoader.clipToCell(open, 1, 1, 0).isEmpty(),
+                "open door right column (1,1,0) has no boxes");
+        assertFalse(GeoVoxelShapeLoader.clipToCell(open, -1, 0, 0).isEmpty(),
+                "open door left bottom (-1,0,0) has no boxes");
+        assertFalse(GeoVoxelShapeLoader.clipToCell(open, 1, 0, 0).isEmpty(),
+                "open door right bottom (1,0,0) has no boxes");
     }
 
     @Test

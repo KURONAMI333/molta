@@ -81,10 +81,7 @@ public class SteamChargingStandBlock extends Block implements EntityBlock, IWren
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        Direction facing = ctx.getClickedFace().getAxis() == Direction.Axis.Y
-                ? ctx.getHorizontalDirection()
-                : ctx.getClickedFace().getOpposite();
-        return this.defaultBlockState().setValue(FACING, facing);
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override

@@ -13,6 +13,9 @@
             3.0
           ]
         },
+        "east": {
+          "texture": "#barrel"
+        },
         "north": {
           "rotation": 90,
           "texture": "#barrel",

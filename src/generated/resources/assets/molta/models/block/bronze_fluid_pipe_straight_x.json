@@ -13,6 +13,9 @@
             16.0
           ]
         },
+        "east": {
+          "texture": "#barrel"
+        },
         "north": {
           "rotation": 90,
           "texture": "#barrel",
@@ -42,6 +45,9 @@
             12.0,
             16.0
           ]
+        },
+        "west": {
+          "texture": "#barrel"
         }
       },
       "from": [
