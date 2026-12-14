@@ -70,6 +70,40 @@
         "mode": "all"
       }
     },
+    "molten_trough_and_spout": {
+      "x": 2,
+      "y": -2,
+      "icon": {
+        "id": "molta:molten_trough"
+      },
+      "tasks": [
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:molten_trough"
+          },
+          "count": 4,
+          "consume": false
+        },
+        {
+          "type": "item",
+          "item": {
+            "id": "molta:molten_spout"
+          },
+          "count": 1,
+          "consume": false
+        }
+      ],
+      "rewards": [],
+      "requires": {
+        "nodes": [
+          "forging_hammer"
+        ],
+        "mode": "all"
+      },
+      "shape": "pentagon",
+      "size": 1.35
+    },
     "water_and_steam": {
       "x": 4,
       "y": 0,

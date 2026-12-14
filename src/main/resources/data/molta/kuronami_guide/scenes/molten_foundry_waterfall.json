@@ -1,0 +1,27 @@
+{
+  "title": "Molten Foundry Waterfall",
+  "size": 5,
+  "scale": 1.0,
+  "height": 115,
+  "static": true,
+  "yaw": -35.0,
+  "pitch": 26.0,
+  "blocks": [
+    { "from": [0, 0, 0], "to": [4, 0, 4], "state": "molta:gilded_forge_tiles" },
+    { "from": [0, 1, 0], "to": [4, 3, 0], "state": "molta:copper_trimmed_deepslate_bricks" },
+    { "from": [0, 1, 0], "to": [0, 3, 0], "state": "molta:forged_pillar[axis=y]" },
+    { "from": [4, 1, 0], "to": [4, 3, 0], "state": "molta:forged_pillar[axis=y]" },
+    { "pos": [2, 3, 0], "state": "molta:carved_dwarven_keystone" },
+    { "pos": [1, 0, 2], "state": "molta:ember_grate" },
+    { "pos": [2, 0, 2], "state": "molta:ember_grate" },
+    { "pos": [3, 0, 2], "state": "molta:ember_grate" },
+    { "pos": [1, 1, 2], "state": "molta:forged_pillar[axis=y]" },
+    { "pos": [1, 2, 2], "state": "molta:forged_pillar[axis=y]" },
+    { "pos": [1, 3, 2], "state": "molta:cast_iron_tank[bottom=true,top=true,window=true]" },
+    { "pos": [2, 3, 2], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=lava,lit=true]" },
+    { "pos": [3, 3, 2], "state": "molta:molten_spout[facing=east,pouring=true]" },
+    { "pos": [4, 0, 2], "state": "molta:forged_pillar[axis=y]" },
+    { "pos": [4, 1, 2], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=lava,lit=true]" }
+  ],
+  "steps": []
+}
