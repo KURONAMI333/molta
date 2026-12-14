@@ -21,7 +21,7 @@ public class MagmaBoilerMenu extends AbstractContainerMenu {
     public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
 
     private final MagmaBoilerBlockEntity boiler;
-    private final IntSplitContainerData data = new IntSplitContainerData(5);
+    private final IntSplitContainerData data = new IntSplitContainerData(6);
 
     public MagmaBoilerMenu(int windowId, Inventory playerInventory, BlockPos pos) {
         this(windowId, playerInventory, resolveBoiler(playerInventory, pos));
@@ -79,6 +79,16 @@ public class MagmaBoilerMenu extends AbstractContainerMenu {
         data.setValue(2, boiler.getSteamAmount());
         data.setValue(3, boiler.getBurnTime());
         data.setValue(4, boiler.getBurnDuration());
+        data.setValue(5, boiler.isOverdriveBypass() ? 1 : 0);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == 0 && boiler != null && !player.level().isClientSide) {
+            boiler.toggleOverdriveBypass();
+            return true;
+        }
+        return false;
     }
 
     @Override

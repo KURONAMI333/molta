@@ -53,7 +53,7 @@ public class SteamDynamoBlockEntity extends AbstractSteamProcessingBlockEntity i
     private static final int[] MODULE_SLOTS = {0, 1, 2};
 
     private final MachineAnimation<SteamDynamoBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private final EnergyStorage energy = new EnergyStorage(ENERGY_CAPACITY_FE);
     private final Map<Direction, BlockCapabilityCache<IEnergyStorage, Direction>> energyCaches = new HashMap<>();

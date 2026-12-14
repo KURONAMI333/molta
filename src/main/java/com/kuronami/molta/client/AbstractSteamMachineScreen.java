@@ -104,6 +104,20 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
         guiGraphics.blit(guiTexture(), x, y, BAR_OVERLAY_U, 0, BAR_W, BAR_H, 256, 256);
     }
 
+    /** Compact 14x14 toggle plate: brass while off, red while on, vent slits only. */
+    protected void drawOverdriveToggle(GuiGraphics guiGraphics, int relX, int relY, boolean on) {
+        int x = leftPos + relX;
+        int y = topPos + relY;
+        guiGraphics.fill(x, y, x + 14, y + 14, 0xFF2B2118);
+        guiGraphics.fill(x + 1, y + 1, x + 13, y + 13, on ? 0xFFA82018 : 0xFF8A6D22);
+        guiGraphics.fill(x + 3, y + 4, x + 11, y + 5, 0xFF17110C);
+        guiGraphics.fill(x + 3, y + 6, x + 11, y + 7, 0xFF17110C);
+        guiGraphics.fill(x + 3, y + 8, x + 11, y + 9, 0xFF17110C);
+        if (on) {
+            guiGraphics.fill(x + 5, y + 10, x + 9, y + 11, 0xFFFFD98A);
+        }
+    }
+
     /** Draws only the steam bar (processing machines have no water tank). */
     protected void renderSteamBar(GuiGraphics guiGraphics, int mouseX, int mouseY, int steam, int capacity) {
         drawBar(guiGraphics, leftPos + steamBarX(), topPos + steamBarY(), steamBarU(), steam, capacity);

@@ -7,6 +7,7 @@ import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.machine.MachineVisualState;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModSounds;
@@ -338,6 +339,35 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     public SteamPressureLogic.Band currentPressureBand() {
         return SteamPressureLogic.classify(currentPressureBar(), pressureProfile(), isSuperheatedSteam());
+    }
+
+    /**
+     * Pressure in BAR as this side can read it: on the client the synced
+     * tank estimate, on the server the real pool pressure.
+     */
+    public double displayPressureBar() {
+        if (level != null && level.isClientSide) {
+            return estimateClientPressureBar(getSteamAmount());
+        }
+        return currentPressureBar();
+    }
+
+    /**
+     * Animation stage driven by the real pressure: the synced BAR, the
+     * overpressure core (or an overpressured feeding segment), the
+     * bellows and the steam kind feed
+     * {@link MachineVisualState#effectiveVisualStage}.
+     */
+    public int visualStage() {
+        boolean client = level != null && level.isClientSide;
+        boolean overpressure = hasOverpressure();
+        if (!overpressure && !client) {
+            SteamSegment segment = adjacentPoolSegment();
+            overpressure = segment != null && segment.isOverpressured();
+        }
+        boolean superheated = client ? isClientSuperheatedSteam() : isSuperheatedSteam();
+        return MachineVisualState.effectiveVisualStage(displayPressureBar(), overpressure,
+                bellowsCount, superheated);
     }
 
     public boolean hasPrecisionBonus() {

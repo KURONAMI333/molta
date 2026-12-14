@@ -93,6 +93,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
     private int bellowsCount;
     private boolean auxLit;
+    private boolean overdriveBypass;
     private final MachineAnimation<MagmaBoilerBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> bellowsCount);
 
@@ -158,6 +159,19 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public boolean isAuxLit() {
         return auxLit;
+    }
+
+    public boolean isOverdriveBypass() {
+        return overdriveBypass;
+    }
+
+    public void setOverdriveBypass(boolean overdriveBypass) {
+        this.overdriveBypass = overdriveBypass;
+        setChanged();
+    }
+
+    public void toggleOverdriveBypass() {
+        setOverdriveBypass(!overdriveBypass);
     }
 
     public IFluidHandler externalHandler() {
@@ -334,7 +348,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         SteamSegment segment = SteamNetworkManager.get(serverLevel).adjacentSegment(serverLevel, cells);
         if (segment != null) {
             int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
-                    SteamPressureNetworkLogic.BoilerKind.MAGMA_BOILER, bellowsCount, 0, false, false, auxLit);
+                    SteamPressureNetworkLogic.BoilerKind.MAGMA_BOILER, bellowsCount, 0, false, overdriveBypass, auxLit);
             remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
                     PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
             if (remaining <= 0) {
@@ -409,6 +423,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         tag.putDouble("LavaDebt", lavaDebt);
         tag.putInt("Bellows", bellowsCount);
         tag.putBoolean("AuxLit", auxLit);
+        tag.putBoolean("OverdriveBypass", overdriveBypass);
         tag.putBoolean("Active", active);
         tag.putBoolean("Deployed", true);
     }
@@ -438,6 +453,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         lavaDebt = tag.getDouble("LavaDebt");
         bellowsCount = tag.getInt("Bellows");
         auxLit = tag.getBoolean("AuxLit");
+        overdriveBypass = tag.getBoolean("OverdriveBypass");
         active = tag.getBoolean("Active");
         lastActiveSync = active;
         if (tag.contains("Deployed")) {

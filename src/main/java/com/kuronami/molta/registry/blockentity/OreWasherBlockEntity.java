@@ -47,7 +47,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
     private static final int[] MODULE_SLOTS = {4, 5, 6};
 
     private final MachineAnimation<OreWasherBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.WATER);

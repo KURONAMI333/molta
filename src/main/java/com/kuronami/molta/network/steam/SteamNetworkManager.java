@@ -18,6 +18,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import javax.annotation.Nullable;
@@ -70,6 +71,21 @@ public class SteamNetworkManager {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         INSTANCES.clear();
+    }
+
+    /** Once per server tick: every active segment runs its overpressure drama. */
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        SteamNetworkManager manager = INSTANCES.get(serverLevel.dimension());
+        if (manager == null) {
+            return;
+        }
+        for (SteamSegment segment : new ArrayList<>(manager.segments)) {
+            segment.tickOverpressure(serverLevel);
+        }
     }
 
     @SubscribeEvent

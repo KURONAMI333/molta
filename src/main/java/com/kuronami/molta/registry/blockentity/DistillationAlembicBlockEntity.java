@@ -56,7 +56,7 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
     private static final int[] MODULE_SLOTS = {2, 3, 4};
 
     private final MachineAnimation<DistillationAlembicBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private final FluidTank inputFluidTank = new FluidTank(TANK_CAPACITY_MB,
             stack -> !stack.isEmpty() && !isSteam(stack) && stack.getFluid() != ModFluids.SUPERHEATED_STEAM.get());

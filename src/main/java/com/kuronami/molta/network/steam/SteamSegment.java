@@ -2,10 +2,19 @@ package com.kuronami.molta.network.steam;
 
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic.PoolState;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModParticles;
+import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
@@ -46,6 +55,8 @@ public class SteamSegment {
     private final LinkedHashMap<BlockPos, Integer> memberVolumes = new LinkedHashMap<>();
     private boolean overpressured;
     private long lastWhistleTick = -SteamPressureNetworkLogic.WHISTLE_COOLDOWN_TICKS;
+    private int overpressureCursor;
+    private long overpressureTickCount;
 
     private long shareVersion;
     private long cachedShareVersion = -1;
@@ -155,6 +166,122 @@ public class SteamSegment {
 
     public void setLastWhistleTick(long lastWhistleTick) {
         this.lastWhistleTick = lastWhistleTick;
+    }
+
+    /**
+     * One server tick of overpressure drama for this segment. The
+     * hysteresis state is recomputed from the live pool pressure
+     * (enter above 8.5/10.5 BAR, leave at 8.0/10.0 BAR). While venting,
+     * the pool bleeds 40 mB/t, vent particles and a non-destructive
+     * knockback rotate over the loaded members, and the whistle sounds
+     * at most once per 120 ticks for the whole segment. A segment with a
+     * safety relief valve is skipped: the valve vents it on its own
+     * threshold instead.
+     */
+    public void tickOverpressure(ServerLevel serverLevel) {
+        if (!compressibleSteam) {
+            setOverpressured(false);
+            overpressureTickCount = 0;
+            return;
+        }
+        boolean next = SteamPressureNetworkLogic.nextOverpressureState(
+                isOverpressured(), pressureMbar(), isSuperheated());
+        setOverpressured(next);
+        if (!next) {
+            overpressureTickCount = 0;
+            return;
+        }
+        // A safety relief valve on this segment vents on its own threshold;
+        // the member-vent drama only runs on segments without one.
+        if (hasReliefValve(serverLevel)) {
+            overpressureTickCount = 0;
+            return;
+        }
+        overpressureTickCount++;
+
+        FluidStack template = getFluidTemplate();
+        if (!template.isEmpty()) {
+            drain(template.copyWithAmount(SteamPressureNetworkLogic.VENT_BLEED_MB_PER_TICK),
+                    IFluidHandler.FluidAction.EXECUTE,
+                    SteamPressureNetworkLogic.VENT_BLEED_MB_PER_TICK);
+        }
+
+        List<BlockPos> ordered = sortedMembers();
+        if (ordered.isEmpty()) {
+            return;
+        }
+        BlockPos chosen = null;
+        for (int attempt = 0; attempt < ordered.size(); attempt++) {
+            int index = (overpressureCursor + attempt) % ordered.size();
+            BlockPos candidate = ordered.get(index);
+            if (serverLevel.isLoaded(candidate)) {
+                chosen = candidate;
+                overpressureCursor = (index + 1) % ordered.size();
+                break;
+            }
+        }
+        if (chosen == null) {
+            return;
+        }
+
+        double x = chosen.getX() + 0.5;
+        double y = chosen.getY() + 0.85;
+        double z = chosen.getZ() + 0.5;
+        if (overpressureTickCount % 4L == 0L) {
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(), x, y, z, 3,
+                    0.25, 0.08, 0.25, 0.08);
+        }
+        if (overpressureTickCount % 12L == 0L) {
+            serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), x, y, z, 1,
+                    0.0, 0.0, 0.0, 0.02);
+        }
+        if (overpressureTickCount % 10L == 0L) {
+            knockbackNearby(serverLevel, x, y, z);
+        }
+
+        long nowTick = serverLevel.getGameTime();
+        if (nowTick - lastWhistleTick() >= SteamPressureNetworkLogic.WHISTLE_COOLDOWN_TICKS) {
+            serverLevel.playSound(null, chosen, ModSounds.OVERPRESSURE_VENT.get(),
+                    SoundSource.BLOCKS, 0.9F, 1.0F);
+            serverLevel.playSound(null, chosen, ModSounds.WHISTLE_BLAST.get(),
+                    SoundSource.BLOCKS, 0.7F, 1.2F);
+            setLastWhistleTick(nowTick);
+        }
+    }
+
+    /** True when a loaded relief valve sits on or directly beside a member cell. */
+    private boolean hasReliefValve(ServerLevel serverLevel) {
+        var valve = ModBlocks.SAFETY_RELIEF_VALVE.get();
+        for (BlockPos member : memberVolumes.keySet()) {
+            if (serverLevel.isLoaded(member) && serverLevel.getBlockState(member).is(valve)) {
+                return true;
+            }
+            for (Direction dir : Direction.values()) {
+                BlockPos neighbor = member.relative(dir);
+                if (serverLevel.isLoaded(neighbor) && serverLevel.getBlockState(neighbor).is(valve)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Gentle outward push for living entities within 3.0 blocks; no damage, no block break. */
+    private void knockbackNearby(ServerLevel serverLevel, double x, double y, double z) {
+        AABB box = new AABB(x - 3.0, y - 3.0, z - 3.0, x + 3.0, y + 3.0, z + 3.0);
+        for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, box,
+                living -> living.isAlive())) {
+            Vec3 delta = entity.position().subtract(x, y, z);
+            if (delta.lengthSqr() > 9.0) {
+                continue;
+            }
+            Vec3 horizontal = new Vec3(delta.x, 0.0, delta.z);
+            Vec3 push = horizontal.lengthSqr() < 1.0E-4
+                    ? new Vec3(0.0, 0.3, 0.0)
+                    : horizontal.normalize().scale(0.35).add(0.0, 0.25, 0.0);
+            entity.setDeltaMovement(entity.getDeltaMovement().add(push));
+            entity.hurtMarked = true;
+        }
     }
 
     public FluidStack getFluidTemplate() {

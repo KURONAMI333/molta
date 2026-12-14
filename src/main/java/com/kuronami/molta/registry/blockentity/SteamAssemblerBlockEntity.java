@@ -44,7 +44,7 @@ public class SteamAssemblerBlockEntity extends AbstractSteamProcessingBlockEntit
     private static final int[] MODULE_SLOTS = {10, 11, 12};
 
     private final MachineAnimation<SteamAssemblerBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;

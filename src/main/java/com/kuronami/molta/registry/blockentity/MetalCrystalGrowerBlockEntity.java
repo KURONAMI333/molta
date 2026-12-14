@@ -63,7 +63,7 @@ public class MetalCrystalGrowerBlockEntity extends AbstractSteamProcessingBlockE
             "lead_ingot", "lead");
 
     private final MachineAnimation<MetalCrystalGrowerBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private final FluidTank catalystOilTank = new FluidTank(TANK_CAPACITY_MB,
             stack -> !stack.isEmpty() && stack.getFluid() == ModFluids.CATALYST_OIL.get());

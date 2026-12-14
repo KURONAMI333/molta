@@ -93,6 +93,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
             new EnumMap<>(Direction.class);
 
     private int bellowsCount;
+    private boolean overdriveBypass;
 
     private final MachineAnimation<SteamBoilerBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> bellowsCount);
@@ -146,6 +147,19 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public int getBellowsCount() {
         return bellowsCount;
+    }
+
+    public boolean isOverdriveBypass() {
+        return overdriveBypass;
+    }
+
+    public void setOverdriveBypass(boolean overdriveBypass) {
+        this.overdriveBypass = overdriveBypass;
+        setChanged();
+    }
+
+    public void toggleOverdriveBypass() {
+        setOverdriveBypass(!overdriveBypass);
     }
 
     public IFluidHandler externalHandler() {
@@ -297,7 +311,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
             boolean auxLit = IMoltaMachine.hasLitAuxBurner(
                     serverLevel, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
             int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
-                    SteamPressureNetworkLogic.BoilerKind.STEAM_BOILER, bellowsCount, 0, false, false, auxLit);
+                    SteamPressureNetworkLogic.BoilerKind.STEAM_BOILER, bellowsCount, 0, false, overdriveBypass, auxLit);
             remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
                     PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
             if (remaining <= 0) {
@@ -368,6 +382,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         tag.putDouble("BurnDebt", burnDebt);
         tag.putDouble("WaterDebt", waterDebt);
         tag.putInt("Bellows", bellowsCount);
+        tag.putBoolean("OverdriveBypass", overdriveBypass);
         tag.putBoolean("Active", active);
         tag.putBoolean("Deployed", true);
     }
@@ -392,6 +407,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         burnDebt = tag.getDouble("BurnDebt");
         waterDebt = tag.getDouble("WaterDebt");
         bellowsCount = tag.getInt("Bellows");
+        overdriveBypass = tag.getBoolean("OverdriveBypass");
         active = tag.getBoolean("Active");
         lastActiveSync = active;
         if (tag.contains("Deployed")) {

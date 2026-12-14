@@ -68,18 +68,48 @@ public final class MachineVisualState {
     }
 
     /**
-     * Default animation speed multiplier per stage: stage 0 = 1.0, 1 = 1.5, 2 = 2.25, 3 = 3.5.
+     * Effective visual stage {@code 0..4} from the real pool pressure.
+     *
+     * <p>The bar bands alone give stages 0-3: below 2.0 BAR stays subdued
+     * (0), 2.0-5.0 BAR is normal work (1), 5.0-8.0 BAR is strong (2) and
+     * 8.0 BAR and above is near the ceiling (3). Two bellows at working
+     * pressure, an overpressure core (or an overpressured segment) and
+     * superheated steam at working pressure each lift the stage by one,
+     * clamped to 4, so combined high pressure reaches the top stage and
+     * every input is monotone: more pressure, more bellows or either
+     * flag never lowers the result.
+     */
+    public static int effectiveVisualStage(double bar, boolean hasOverpressure, int bellowsCount,
+            boolean superheated) {
+        double pressure = Double.isFinite(bar) ? Math.max(0.0, bar) : 0.0;
+        int stage = pressure < 2.0 ? 0 : pressure < 5.0 ? 1 : pressure < 8.0 ? 2 : 3;
+        if (bellowsCount >= 2 && pressure >= 2.0) {
+            stage++;
+        }
+        if (hasOverpressure) {
+            stage++;
+        }
+        if (superheated && pressure >= 5.0) {
+            stage++;
+        }
+        return Math.max(0, Math.min(4, stage));
+    }
+
+    /**
+     * Default animation speed multiplier per stage: stage 0 = 1.0, 1 = 1.5, 2 = 2.25,
+     * 3 = 3.5, 4 = 4.75.
      *
      * <p>This is a starting table, not a rule. If your machine's stages mean different speeds,
      * supply your own multipliers where you register the animation controller, or change this
      * table in your copy.
      */
     public static double speedForStage(int stage) {
-        return switch (Math.max(0, Math.min(3, stage))) {
+        return switch (Math.max(0, Math.min(4, stage))) {
             case 0 -> 1.0;
             case 1 -> 1.5;
             case 2 -> 2.25;
             case 3 -> 3.5;
+            case 4 -> 4.75;
             default -> 1.0;
         };
     }

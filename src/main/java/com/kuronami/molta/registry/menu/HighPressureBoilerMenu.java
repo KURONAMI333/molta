@@ -14,8 +14,8 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 /**
  * High-pressure boiler menu. Slots match {@code high_pressure_boiler_gui.png}:
  * fuel (59,53), modules (151,18/38/58). Synced values via
- * {@link IntSplitContainerData}: [water, steam, burnMb, burnInitialMb, mode].
- * Button 0 toggles normal/superheated steam.
+ * {@link IntSplitContainerData}: [water, steam, burnMb, burnInitialMb, mode, overdriveBypass].
+ * Button 0 toggles normal/superheated steam; button 1 toggles the overdrive bypass.
  */
 public class HighPressureBoilerMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 4;
@@ -28,7 +28,7 @@ public class HighPressureBoilerMenu extends AbstractContainerMenu {
     public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
 
     private final HighPressureBoilerBlockEntity boiler;
-    private final IntSplitContainerData data = new IntSplitContainerData(5);
+    private final IntSplitContainerData data = new IntSplitContainerData(6);
 
     public HighPressureBoilerMenu(int windowId, Inventory playerInventory, BlockPos pos) {
         this(windowId, playerInventory, resolveBoiler(playerInventory, pos));
@@ -91,12 +91,20 @@ public class HighPressureBoilerMenu extends AbstractContainerMenu {
         data.setValue(2, boiler.getBurnMb());
         data.setValue(3, boiler.getBurnInitialMb());
         data.setValue(4, boiler.isSuperheated() ? 1 : 0);
+        data.setValue(5, boiler.isOverdriveBypass() ? 1 : 0);
     }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id == 0 && boiler != null && !player.level().isClientSide) {
+        if (boiler == null || player.level().isClientSide) {
+            return false;
+        }
+        if (id == 0) {
             boiler.toggleSuperheated();
+            return true;
+        }
+        if (id == 1) {
+            boiler.toggleOverdriveBypass();
             return true;
         }
         return false;

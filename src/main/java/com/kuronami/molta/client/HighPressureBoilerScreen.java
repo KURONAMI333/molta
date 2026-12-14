@@ -29,6 +29,9 @@ public class HighPressureBoilerScreen extends AbstractSteamMachineScreen<HighPre
     private static final int TOGGLE_Y = 36;
     private static final int TOGGLE_W = 11;
     private static final int TOGGLE_H = 13;
+    private static final int OVERDRIVE_X = 92;
+    private static final int OVERDRIVE_Y = 24;
+    private static final int OVERDRIVE_SIZE = 14;
 
     public HighPressureBoilerScreen(HighPressureBoilerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -69,6 +72,7 @@ public class HighPressureBoilerScreen extends AbstractSteamMachineScreen<HighPre
                         HighPressureBoilerBlockEntity.STEAM_CAPACITY_MB)), mouseX, mouseY);
             }
             drawFlame(guiGraphics, data);
+            drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, data.value(5) != 0);
             // Container-output slot frame reuses the fuel-slot frame sprite.
             guiGraphics.blit(TEXTURE_BOILER, leftPos + HighPressureBoilerMenu.SLOT_OUTPUT_X - 1,
                     topPos + HighPressureBoilerMenu.SLOT_OUTPUT_Y - 1,
@@ -97,6 +101,15 @@ public class HighPressureBoilerScreen extends AbstractSteamMachineScreen<HighPre
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft != null && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+                return true;
+            }
+        }
+        if (button == 0 && mouseX >= leftPos + OVERDRIVE_X
+                && mouseX < leftPos + OVERDRIVE_X + OVERDRIVE_SIZE
+                && mouseY >= topPos + OVERDRIVE_Y && mouseY < topPos + OVERDRIVE_Y + OVERDRIVE_SIZE) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft != null && minecraft.gameMode != null) {
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1);
                 return true;
             }
         }

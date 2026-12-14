@@ -3,6 +3,7 @@ package com.kuronami.molta.client;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.menu.IntSplitContainerData;
 import com.kuronami.molta.registry.menu.SteamBoilerMenu;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,6 +18,9 @@ public class SteamBoilerScreen extends AbstractSteamMachineScreen<SteamBoilerMen
     private static final int FLAME_U = 176;
     private static final int FLAME_V = 52;
     private static final int FLAME_SIZE = 14;
+    private static final int OVERDRIVE_X = 76;
+    private static final int OVERDRIVE_Y = 24;
+    private static final int OVERDRIVE_SIZE = 14;
 
     public SteamBoilerScreen(SteamBoilerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -38,6 +42,10 @@ public class SteamBoilerScreen extends AbstractSteamMachineScreen<SteamBoilerMen
         super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
         renderFluidBars(guiGraphics, mouseX, mouseY);
         drawFlame(guiGraphics);
+        IntSplitContainerData toggleData = menu.data();
+        if (toggleData != null) {
+            drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, toggleData.value(4) != 0);
+        }
         // Container-output slot frame reuses the fuel-slot frame sprite.
         guiGraphics.blit(TEXTURE, leftPos + SteamBoilerMenu.SLOT_OUTPUT_X - 1,
                 topPos + SteamBoilerMenu.SLOT_OUTPUT_Y - 1,
@@ -61,5 +69,19 @@ public class SteamBoilerScreen extends AbstractSteamMachineScreen<SteamBoilerMen
         }
         guiGraphics.blit(TEXTURE, leftPos + FLAME_X, topPos + FLAME_Y + FLAME_SIZE - lit,
                 FLAME_U, FLAME_V + FLAME_SIZE - lit, FLAME_SIZE, lit, 256, 256);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseX >= leftPos + OVERDRIVE_X
+                && mouseX < leftPos + OVERDRIVE_X + OVERDRIVE_SIZE
+                && mouseY >= topPos + OVERDRIVE_Y && mouseY < topPos + OVERDRIVE_Y + OVERDRIVE_SIZE) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft != null && minecraft.gameMode != null) {
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 }

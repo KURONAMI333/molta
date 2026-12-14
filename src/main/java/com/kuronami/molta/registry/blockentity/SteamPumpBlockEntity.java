@@ -54,7 +54,7 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
     private static final int[] MODULE_SLOTS = {0, 1, 2};
 
     private final MachineAnimation<SteamPumpBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private final FluidTank outputTank = new FluidTank(OUTPUT_CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.WATER || stack.getFluid() == Fluids.LAVA);

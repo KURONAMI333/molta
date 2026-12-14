@@ -50,7 +50,7 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
     private static final int[] MODULE_SLOTS = {3, 4, 5};
 
     private final MachineAnimation<SteamCrusherBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;

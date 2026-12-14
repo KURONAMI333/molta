@@ -13,7 +13,8 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 /**
  * Steam boiler menu. Slots match the frames drawn in {@code steam_boiler_gui.png}:
  * fuel (55,46), upgrade modules (151,17/37/57). Synced values via
- * {@link IntSplitContainerData}: [water, steam, burnTime, burnDuration].
+ * {@link IntSplitContainerData}: [water, steam, burnTime, burnDuration, overdriveBypass].
+ * Button 0 toggles the overdrive bypass.
  */
 public class SteamBoilerMenu extends AbstractContainerMenu {
     public static final int SLOT_FUEL_X = 55;
@@ -25,7 +26,7 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
     public static final int[][] MODULE_SLOTS = {{151, 17}, {151, 37}, {151, 57}};
 
     private final SteamBoilerBlockEntity boiler;
-    private final IntSplitContainerData data = new IntSplitContainerData(4);
+    private final IntSplitContainerData data = new IntSplitContainerData(5);
 
     /** Client-side constructor used by the menu type factory: resolves the boiler from the packet pos. */
     public SteamBoilerMenu(int windowId, Inventory playerInventory, net.minecraft.core.BlockPos pos) {
@@ -97,6 +98,16 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
         data.setValue(1, boiler.getSteamAmount());
         data.setValue(2, boiler.getBurnTime());
         data.setValue(3, boiler.getBurnDuration());
+        data.setValue(4, boiler.isOverdriveBypass() ? 1 : 0);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == 0 && boiler != null && !player.level().isClientSide) {
+            boiler.toggleOverdriveBypass();
+            return true;
+        }
+        return false;
     }
 
     @Override

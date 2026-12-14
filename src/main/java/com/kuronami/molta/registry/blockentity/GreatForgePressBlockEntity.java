@@ -61,7 +61,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
     private static final int[] MODULE_SLOTS = {9, 10, 11};
 
     private final MachineAnimation<GreatForgePressBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;

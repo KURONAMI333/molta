@@ -92,6 +92,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             new EnumMap<>(Direction.class);
 
     private boolean superheated;
+    private boolean overdriveBypass;
     private double burnMb;
     private double burnInitialMb;
     private boolean active;
@@ -133,6 +134,19 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
 
     public boolean isSuperheated() {
         return superheated;
+    }
+
+    public boolean isOverdriveBypass() {
+        return overdriveBypass;
+    }
+
+    public void setOverdriveBypass(boolean overdriveBypass) {
+        this.overdriveBypass = overdriveBypass;
+        setChanged();
+    }
+
+    public void toggleOverdriveBypass() {
+        setOverdriveBypass(!overdriveBypass);
     }
 
     public int getStructureHeight() {
@@ -378,7 +392,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         if (segment != null) {
             int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
                     SteamPressureNetworkLogic.BoilerKind.HIGH_PRESSURE_BOILER, 0, structureHeight,
-                    superheated, false, false);
+                    superheated, overdriveBypass, false);
             remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
                     PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
             if (remaining <= 0) {
@@ -426,6 +440,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         tag.putDouble("BurnMb", burnMb);
         tag.putDouble("BurnInitialMb", burnInitialMb);
         tag.putBoolean("Superheated", superheated);
+        tag.putBoolean("OverdriveBypass", overdriveBypass);
         tag.putBoolean("Active", active);
         tag.putInt("StructureHeight", structureHeight);
         tag.putInt("OriginDx", originDx);
@@ -451,6 +466,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         burnMb = tag.getDouble("BurnMb");
         burnInitialMb = tag.getDouble("BurnInitialMb");
         superheated = tag.getBoolean("Superheated");
+        overdriveBypass = tag.getBoolean("OverdriveBypass");
         active = tag.getBoolean("Active");
         lastActiveSync = active;
         structureHeight = tag.getInt("StructureHeight");

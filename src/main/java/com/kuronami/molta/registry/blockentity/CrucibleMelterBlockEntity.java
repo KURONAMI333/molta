@@ -50,7 +50,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
     private static final int[] MODULE_SLOTS = {1, 2, 3};
 
     private final MachineAnimation<CrucibleMelterBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private final FluidTank outputTank = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
     private Fluid lastSyncedFluid;

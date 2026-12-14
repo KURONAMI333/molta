@@ -47,7 +47,7 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
     private static final int[] MODULE_SLOTS = {3, 4, 5};
 
     private final MachineAnimation<SteamFurnaceBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private int progress;
     private int effectiveTicks = VANILLA_FALLBACK_TICKS;

@@ -48,7 +48,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
     private static final int[] MODULE_SLOTS = {0, 1, 2};
 
     private final MachineAnimation<AlloyMixerBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private final FluidTank inputA = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
     private final FluidTank inputB = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));

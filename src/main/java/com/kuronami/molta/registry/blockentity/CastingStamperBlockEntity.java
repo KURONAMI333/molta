@@ -52,7 +52,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
     private static final int[] MODULE_SLOTS = {2, 3, 4};
 
     private final MachineAnimation<CastingStamperBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::getBellowsCount);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
     private final FluidTank moltenTank = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
     private Fluid lastSyncedFluid;
