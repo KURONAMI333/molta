@@ -118,6 +118,16 @@ public class CastIronTankBlockEntity extends BlockEntity {
         return TankMultiblockLogic.capacityMb(getWidth() * getWidth() * getHeight());
     }
 
+    /**
+     * Rated steam-pool volume of this structure ({@code blockCount * 8,000}
+     * mB), for future steam pressure reads. The tank stays an external
+     * endpoint in this wave: its own 1xN fluid storage is unchanged.
+     */
+    public long getSteamPoolVolumeMb() {
+        return (long) getWidth() * getWidth() * getHeight()
+                * com.kuronami.molta.logic.SteamPressureNetworkLogic.TANK_BLOCK_VOLUME_MB;
+    }
+
     /** Combined fluid (main + overflow) of the structure. */
     public FluidStack getCombinedFluid() {
         CastIronTankBlockEntity controller = isController() ? this : resolveController();

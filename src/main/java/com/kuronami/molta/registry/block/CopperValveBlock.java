@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
@@ -69,6 +70,9 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
         boolean open = state.getValue(OPEN);
         level.setBlock(pos, state.setValue(OPEN, !open), Block.UPDATE_ALL);
         level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
+        }
     }
 
     @Override

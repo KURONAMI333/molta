@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.IPipeBlockedFaces;
 import net.minecraft.core.BlockPos;
@@ -283,6 +284,9 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
                 level.setBlock(pos, withComputedShape(state.setValue(prop, next)), Block.UPDATE_ALL);
             }
             level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.85F, pitch);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
+            }
         }
         return InteractionResult.SUCCESS;
     }
@@ -350,6 +354,9 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         updated = withComputedShape(updated);
         if (updated != state) {
             level.setBlock(pos, updated, Block.UPDATE_ALL);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
+            }
         }
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
     }

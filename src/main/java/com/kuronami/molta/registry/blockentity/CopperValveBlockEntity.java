@@ -1,5 +1,8 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.network.steam.ISteamPoolMember;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.CopperValveBlock;
@@ -21,17 +24,20 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Valve body. While OPEN, fluid entering either face on the FACING axis is
- * passed straight through to the handler on the far side (at most
- * 200 mB per call). While closed every face reports empty and accepts
- * nothing, so a pipe network behind it stays cut off.
+ * Valve body and pool member. While OPEN it joins the segment pool on
+ * both faces of its FACING axis (1,000 mB rated volume) and its handler
+ * delegates straight to that pool. While closed it is a hard pool
+ * boundary: it leaves the segment (its share is saved to NBT) and
+ * every face reports empty and accepts nothing.
  */
-public class CopperValveBlockEntity extends BlockEntity {
+public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMember {
     public static final int MAX_FLOW_MB_PER_TICK = 200;
+    public static final int POOL_VOLUME_MB = 1000;
 
     private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
             new EnumMap<>(Direction.class);
     private boolean powered;
+    private FluidStack savedPoolShare = FluidStack.EMPTY;
 
     public CopperValveBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.COPPER_VALVE.get(), pos, state);
@@ -54,8 +60,93 @@ public class CopperValveBlockEntity extends BlockEntity {
         if (state.getValue(CopperValveBlock.OPEN) == nowPowered) {
             level.setBlock(worldPosition, state.setValue(CopperValveBlock.OPEN, !nowPowered), 3);
             level.playSound(null, worldPosition, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            if (level instanceof ServerLevel serverLevel) {
+                SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, worldPosition);
+            }
         }
         setChanged();
+    }
+
+    // ------------------------------------------------------------------
+    // Pool membership
+    // ------------------------------------------------------------------
+
+    @Override
+    public int getPoolRatedVolumeMb() {
+        return POOL_VOLUME_MB;
+    }
+
+    @Override
+    public boolean canConnectPool(Direction side) {
+        return isOpen() && onAxis(side);
+    }
+
+    @Override
+    public FluidStack getSavedPoolShare() {
+        return savedPoolShare == null ? FluidStack.EMPTY : savedPoolShare.copy();
+    }
+
+    @Override
+    public void setSavedPoolShare(FluidStack stack) {
+        savedPoolShare = stack == null || stack.isEmpty() ? FluidStack.EMPTY : stack.copy();
+    }
+
+    @Override
+    public void onPoolVisualSync(FluidStack displayFluid, int shareAmountMb) {
+        // Valves render no fluid column; the pool share itself is the sync.
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel serverLevel && isOpen()) {
+            SteamNetworkManager.get(serverLevel).onMemberLoaded(serverLevel, worldPosition, this);
+        }
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        if (level instanceof ServerLevel serverLevel) {
+            SteamNetworkManager.get(serverLevel).onMemberUnloaded(serverLevel, worldPosition, this);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        if (level instanceof ServerLevel serverLevel) {
+            SteamNetworkManager manager = SteamNetworkManager.get(serverLevel);
+            boolean stillValveHere = serverLevel.isLoaded(worldPosition)
+                    && serverLevel.getBlockState(worldPosition).getBlock() == getBlockState().getBlock();
+            if (stillValveHere) {
+                manager.onMemberUnloaded(serverLevel, worldPosition, this);
+            } else {
+                manager.onMemberRemoved(serverLevel, worldPosition, this);
+            }
+        }
+        super.setRemoved();
+    }
+
+    private SteamSegment poolSegment() {
+        return level instanceof ServerLevel serverLevel
+                ? SteamNetworkManager.get(serverLevel).getSegment(serverLevel, worldPosition)
+                : null;
+    }
+
+    private SteamSegment ensurePoolSegment() {
+        return level instanceof ServerLevel serverLevel && isOpen()
+                ? SteamNetworkManager.get(serverLevel).getOrCreateSegment(serverLevel, worldPosition)
+                : null;
+    }
+
+    private FluidStack currentPoolShare() {
+        SteamSegment segment = poolSegment();
+        if (segment != null) {
+            FluidStack share = segment.shareFor(worldPosition);
+            savedPoolShare = share.isEmpty() ? FluidStack.EMPTY : share.copy();
+            return share;
+        }
+        return savedPoolShare;
     }
 
     public IFluidHandler handler(@Nullable Direction side) {
@@ -84,12 +175,25 @@ public class CopperValveBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.putBoolean("Powered", powered);
+        FluidStack share = currentPoolShare();
+        if (!share.isEmpty()) {
+            tag.put("PoolFluid", share.saveOptional(provider));
+            tag.putInt("PoolAmount", share.getAmount());
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         powered = tag.getBoolean("Powered");
+        if (tag.contains("PoolFluid")) {
+            FluidStack parsed = FluidStack.parseOptional(provider, tag.getCompound("PoolFluid"));
+            int amount = tag.contains("PoolAmount") ? tag.getInt("PoolAmount") : parsed.getAmount();
+            savedPoolShare = parsed.isEmpty() || amount <= 0
+                    ? FluidStack.EMPTY : parsed.copyWithAmount(amount);
+        } else {
+            savedPoolShare = FluidStack.EMPTY;
+        }
     }
 
     private final class ValveHandler implements IFluidHandler {
@@ -97,6 +201,14 @@ public class CopperValveBlockEntity extends BlockEntity {
 
         private ValveHandler(@Nullable Direction side) {
             this.side = side;
+        }
+
+        /** Pool delegation while open; legacy pass-through fallback off-server. */
+        private SteamSegment pool() {
+            if (!isOpen() || !onAxis(side)) {
+                return null;
+            }
+            return ensurePoolSegment();
         }
 
         private IFluidHandler through() {
@@ -110,30 +222,53 @@ public class CopperValveBlockEntity extends BlockEntity {
 
         @Override
         public int getTanks() {
-            IFluidHandler exit = through();
-            return exit != null ? exit.getTanks() : 1;
+            return 1;
         }
 
         @Override
         public FluidStack getFluidInTank(int tank) {
+            SteamSegment segment = pool();
+            if (segment != null) {
+                return segment.getFluid();
+            }
             IFluidHandler exit = through();
             return exit != null ? exit.getFluidInTank(tank) : FluidStack.EMPTY;
         }
 
         @Override
         public int getTankCapacity(int tank) {
+            SteamSegment segment = pool();
+            if (segment != null) {
+                return (int) Math.min(segment.maxAmountMb(), Integer.MAX_VALUE);
+            }
             IFluidHandler exit = through();
             return exit != null ? exit.getTankCapacity(tank) : 0;
         }
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
+            SteamSegment segment = pool();
+            if (segment != null) {
+                if (stack.isEmpty()) {
+                    return false;
+                }
+                FluidStack template = segment.getFluidTemplate();
+                return template.isEmpty() || template.isFluidEqual(stack);
+            }
             IFluidHandler exit = through();
             return exit != null && exit.isFluidValid(tank, stack);
         }
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
+            SteamSegment segment = pool();
+            if (segment != null) {
+                int filled = segment.fill(resource, action, MAX_FLOW_MB_PER_TICK);
+                if (action.execute() && filled > 0) {
+                    setChanged();
+                }
+                return filled;
+            }
             IFluidHandler exit = through();
             if (exit == null) {
                 return 0;
@@ -145,6 +280,14 @@ public class CopperValveBlockEntity extends BlockEntity {
 
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
+            SteamSegment segment = pool();
+            if (segment != null) {
+                FluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
+                if (action.execute() && !drained.isEmpty()) {
+                    setChanged();
+                }
+                return drained;
+            }
             IFluidHandler exit = through();
             if (exit == null) {
                 return FluidStack.EMPTY;
@@ -156,6 +299,14 @@ public class CopperValveBlockEntity extends BlockEntity {
 
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
+            SteamSegment segment = pool();
+            if (segment != null) {
+                FluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
+                if (action.execute() && !drained.isEmpty()) {
+                    setChanged();
+                }
+                return drained;
+            }
             IFluidHandler exit = through();
             if (exit == null) {
                 return FluidStack.EMPTY;
