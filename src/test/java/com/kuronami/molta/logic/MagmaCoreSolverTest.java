@@ -203,6 +203,116 @@ class MagmaCoreSolverTest {
         assertTrue(MagmaCoreSolver.validateShell(view(shellMap()), 5, 5, 5).valid());
     }
 
+    /**
+     * Shell of {@code extX x extY x extZ} whose side-wall central windows are
+     * air and whose 12 frame edges use forged pillars when requested.
+     */
+    private static java.util.Map<String, String> openTowerMap(int extX, int extY, int extZ,
+            boolean forgedFrame) {
+        java.util.Map<String, String> blocks = new java.util.HashMap<>();
+        for (int y = 0; y < extY; y++) {
+            for (int z = 0; z < extZ; z++) {
+                for (int x = 0; x < extX; x++) {
+                    String key = x + "," + y + "," + z;
+                    boolean interior = x > 0 && x < extX - 1 && y > 0 && y < extY - 1
+                            && z > 0 && z < extZ - 1;
+                    if (interior) {
+                        blocks.put(key, MagmaCoreSolver.ID_AIR);
+                        continue;
+                    }
+                    int edges = (x == 0 || x == extX - 1 ? 1 : 0)
+                            + (y == 0 || y == extY - 1 ? 1 : 0)
+                            + (z == 0 || z == extZ - 1 ? 1 : 0);
+                    if (edges >= 2) {
+                        blocks.put(key, forgedFrame
+                                ? MagmaCoreSolver.ID_FORGED_PILLAR : MagmaCoreSolver.ID_CASING);
+                        continue;
+                    }
+                    boolean onX = x == 0 || x == extX - 1;
+                    boolean onZ = z == 0 || z == extZ - 1;
+                    boolean sideWall = y > 0 && y < extY - 1 && onX != onZ;
+                    if (sideWall) {
+                        int u = onX ? z : x;
+                        int ext = onX ? extZ : extX;
+                        boolean window = y >= 2 && y <= extY - 3 && u >= 2 && u <= ext - 3;
+                        blocks.put(key, window ? MagmaCoreSolver.ID_AIR : MagmaCoreSolver.ID_CASING);
+                    } else {
+                        blocks.put(key, MagmaCoreSolver.ID_CASING);
+                    }
+                }
+            }
+        }
+        blocks.put("2,0,2", MagmaCoreSolver.ID_CONTROLLER);
+        blocks.put("2," + (extY - 1) + ",2", MagmaCoreSolver.ID_STEAM_PORT);
+        blocks.put("0,2,1", MagmaCoreSolver.ID_FLUID_PORT);
+        blocks.put("1,2,0", MagmaCoreSolver.ID_FORGE_PORT);
+        return blocks;
+    }
+
+    private static void assertOpenTowerForms(int extX, int extY, int extZ) {
+        var result = MagmaCoreSolver.validateShell(
+                view(openTowerMap(extX, extY, extZ, true)), extX, extY, extZ);
+        assertTrue(result.valid(), "open tower " + extX + "x" + extY + "x" + extZ
+                + " should form but failed with " + result.error());
+        assertTrue(result.openTower(), "open tower not detected for "
+                + extX + "x" + extY + "x" + extZ);
+    }
+
+    @Test
+    void openTowerFormsWithCenterWindowsAndForgedPillars() {
+        assertOpenTowerForms(5, 5, 5);
+        assertOpenTowerForms(7, 5, 7);
+        assertOpenTowerForms(9, 7, 9);
+    }
+
+    @Test
+    void closedShellStaysCompatibleAndIsNotAnOpenTower() {
+        var result = MagmaCoreSolver.validateShell(view(shellMap()), 5, 5, 5);
+        assertTrue(result.valid());
+        assertFalse(result.openTower(), "fully closed shell must not be an open tower");
+    }
+
+    @Test
+    void openTowerRejectsAirInSideWallPerimeterBand() {
+        // (0,1,2) sits directly under the 5x5x5 window: skeletal frame cheat.
+        var under = openTowerMap(5, 5, 5, true);
+        under.put("0,1,2", MagmaCoreSolver.ID_AIR);
+        var underResult = MagmaCoreSolver.validateShell(view(under), 5, 5, 5);
+        assertFalse(underResult.valid(), "air in the band under the window must be rejected");
+        assertEquals(MagmaCoreSolver.ErrorKind.FACE_BLOCK_NOT_ALLOWED, underResult.error());
+
+        // (0,2,1) is the horizontal band beside the window.
+        var side = openTowerMap(5, 5, 5, true);
+        side.put("0,2,1", MagmaCoreSolver.ID_AIR);
+        var sideResult = MagmaCoreSolver.validateShell(view(side), 5, 5, 5);
+        assertFalse(sideResult.valid(), "air beside the window must be rejected");
+        assertEquals(MagmaCoreSolver.ErrorKind.FACE_BLOCK_NOT_ALLOWED, sideResult.error());
+    }
+
+    @Test
+    void openTowerRejectsAirInBottomAndTopFaces() {
+        var bottom = openTowerMap(5, 5, 5, true);
+        bottom.put("1,0,2", MagmaCoreSolver.ID_AIR);
+        var bottomResult = MagmaCoreSolver.validateShell(view(bottom), 5, 5, 5);
+        assertFalse(bottomResult.valid(), "air in the bottom face must be rejected");
+        assertEquals(MagmaCoreSolver.ErrorKind.FACE_BLOCK_NOT_ALLOWED, bottomResult.error());
+
+        var top = openTowerMap(5, 5, 5, true);
+        top.put("1,4,2", MagmaCoreSolver.ID_AIR);
+        var topResult = MagmaCoreSolver.validateShell(view(top), 5, 5, 5);
+        assertFalse(topResult.valid(), "air in the top face must be rejected");
+        assertEquals(MagmaCoreSolver.ErrorKind.FACE_BLOCK_NOT_ALLOWED, topResult.error());
+    }
+
+    @Test
+    void forgedPillarIsRejectedOutsideTheFrame() {
+        var map = openTowerMap(5, 5, 5, true);
+        map.put("0,2,2", MagmaCoreSolver.ID_FORGED_PILLAR);
+        var result = MagmaCoreSolver.validateShell(view(map), 5, 5, 5);
+        assertFalse(result.valid(), "forged pillar is a frame block, not a face block");
+        assertEquals(MagmaCoreSolver.ErrorKind.FACE_BLOCK_NOT_ALLOWED, result.error());
+    }
+
     @Test
     void shellRejectsBadFrameAndMissingPortsWithCoordinates() {
         var frame = shellMap();

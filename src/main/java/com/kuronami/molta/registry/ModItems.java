@@ -234,6 +234,9 @@ public final class ModItems {
 
     public static final DeferredItem<Item> HOT_STEEL_INGOT = plain("hot_steel_ingot");
     public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_INGOT = plain("tempered_blacksteel_ingot");
+    public static final DeferredItem<Item> QUENCHED_PILE_HEAD = plain("quenched_pile_head");
+    public static final DeferredItem<Item> QUENCHED_ARMOR_PLATE = plain("quenched_armor_plate");
+    public static final DeferredItem<Item> QUENCHED_DRILL_BIT = plain("quenched_drill_bit");
     public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_NUGGET = plain("tempered_blacksteel_nugget");
     public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_PLATE = plain("tempered_blacksteel_plate");
     public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_GEAR = plain("tempered_blacksteel_gear");

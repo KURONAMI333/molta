@@ -4,6 +4,7 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.TagOutputResolverLogic;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
+import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
@@ -1297,6 +1298,7 @@ public class ModRecipeProvider extends RecipeProvider {
         buildCastingRecipes(output);
         buildDistillingRecipes(output);
         buildQuenchingRecipes(output);
+        buildCoreForgingRecipes(output);
     }
 
     private static void washing(RecipeOutput output, String name, TagKey<Item> inputTag,
@@ -1466,11 +1468,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 new FluidStack(ModFluids.HEALING_MIST.get(), 500), 120);
     }
 
+    private static void quenching(RecipeOutput output, String name, Ingredient input, FluidStack quenchFluid,
+            ItemStack result, int ticks) {
+        QuenchingRecipe recipe = new QuenchingRecipe(input, 1, quenchFluid, result, ticks);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching/" + name), recipe, null);
+    }
+
     private static void quenching(RecipeOutput output, String name, FluidStack quenchFluid,
             ItemStack result, int ticks) {
-        QuenchingRecipe recipe = new QuenchingRecipe(
-                Ingredient.of(ModItems.HOT_STEEL_INGOT.get()), 1, quenchFluid, result, ticks);
-        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching/" + name), recipe, null);
+        quenching(output, name, Ingredient.of(ModItems.HOT_STEEL_INGOT.get()), quenchFluid, result, ticks);
     }
 
     private static void buildQuenchingRecipes(RecipeOutput output) {
@@ -1480,6 +1486,34 @@ public class ModRecipeProvider extends RecipeProvider {
         quenching(output, "tempered_blacksteel_from_water",
                 new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
                 new ItemStack(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), 1), 180);
+        // Core-forging intermediates: unique inputs, so none collides with the tempered steel bath.
+        quenching(output, "quenched_pile_head",
+                Ingredient.of(ModBlocks.CAST_IRON_BLOCK.get()),
+                new FluidStack(ModFluids.CATALYST_OIL.get(), 100),
+                new ItemStack(ModItems.QUENCHED_PILE_HEAD.get(), 1), 90);
+        quenching(output, "quenched_armor_plate",
+                Ingredient.of(ModItems.TEMPERED_BLACKSTEEL_PLATE.get()),
+                new FluidStack(ModFluids.CATALYST_OIL.get(), 100),
+                new ItemStack(ModItems.QUENCHED_ARMOR_PLATE.get(), 1), 120);
+        quenching(output, "quenched_drill_bit",
+                Ingredient.of(ModItems.BRONZE_GEAR.get()),
+                new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
+                new ItemStack(ModItems.QUENCHED_DRILL_BIT.get(), 1), 180);
+    }
+
+    private static void coreForging(RecipeOutput output, String name, List<Ingredient> ingredients,
+            int minTempK, int steamPerTick, int durationTicks, ItemStack result) {
+        CoreForgingRecipe recipe = new CoreForgingRecipe(
+                ingredients, minTempK, steamPerTick, durationTicks, result);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "core_forging/" + name), recipe, null);
+    }
+
+    private static void buildCoreForgingRecipes(RecipeOutput output) {
+        coreForging(output, "core_alloy_ingot",
+                List.of(Ingredient.of(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()),
+                        Ingredient.of(ModItems.CINDER_GOLD_INGOT.get()),
+                        Ingredient.of(Items.NETHERITE_SCRAP)),
+                1600, 40, 200, new ItemStack(ModItems.CORE_ALLOY_INGOT.get()));
     }
 
     private static void nuggetRecipes(RecipeOutput output, ItemLike nugget, ItemLike ingot) {

@@ -114,6 +114,16 @@ public final class MoltaJeiCard {
         (precision ? badgePrecision : badgeHeavy).draw(guiGraphics, 136, 54);
     }
 
+    /** Core-forging footer: superheated steam, time, and the minimum core temperature. */
+    public void drawForgeFooter(GuiGraphics guiGraphics, int steamMbPerTick, int ticks, int minTempK) {
+        var font = Minecraft.getInstance().font;
+        badgeSteamSuperheated.draw(guiGraphics, 6, 54);
+        guiGraphics.drawString(font, steamMbPerTick + " mB/t", 18, 55, TEXT_COLOR, false);
+        badgeClock.draw(guiGraphics, 74, 54);
+        guiGraphics.drawString(font, formatSeconds(ticks), 86, 55, TEXT_COLOR, false);
+        guiGraphics.drawString(font, minTempK + " K", 116, 55, TEXT_COLOR, false);
+    }
+
     /** Pure-number tooltip: the profile band range, only over the profile badge. */
     public void addProfileTooltip(ITooltipBuilder tooltipBuilder, boolean precision,
             boolean superheated, double mouseX, double mouseY) {

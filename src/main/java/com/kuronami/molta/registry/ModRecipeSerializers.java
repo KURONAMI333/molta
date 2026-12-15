@@ -3,6 +3,7 @@ package com.kuronami.molta.registry;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
+import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
@@ -40,6 +41,8 @@ public final class ModRecipeSerializers {
             RECIPE_SERIALIZERS.register("distilling", DistillingRecipe.Serializer::new);
     public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<QuenchingRecipe>> QUENCHING =
             RECIPE_SERIALIZERS.register("quenching", QuenchingRecipe.Serializer::new);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CoreForgingRecipe>> CORE_FORGING =
+            RECIPE_SERIALIZERS.register("core_forging", CoreForgingRecipe.Serializer::new);
 
     private ModRecipeSerializers() {
     }

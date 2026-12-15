@@ -3,6 +3,7 @@ package com.kuronami.molta.registry;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
+import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
@@ -51,6 +52,9 @@ public final class ModRecipeTypes {
     public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<QuenchingRecipe>> QUENCHING =
             RECIPE_TYPES.register("quenching", () -> RecipeType.simple(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching")));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<RecipeType<?>, RecipeType<CoreForgingRecipe>> CORE_FORGING =
+            RECIPE_TYPES.register("core_forging", () -> RecipeType.simple(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "core_forging")));
 
     private ModRecipeTypes() {
     }

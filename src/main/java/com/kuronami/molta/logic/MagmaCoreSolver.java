@@ -42,6 +42,7 @@ public final class MagmaCoreSolver {
 
     public static final String ID_AIR = "minecraft:air";
     public static final String ID_CASING = "molta:blacksteel_casing";
+    public static final String ID_FORGED_PILLAR = "molta:forged_pillar";
     public static final String ID_GLASS = "molta:forged_glass";
     public static final String ID_CONTROLLER = "molta:magma_core_controller";
     public static final String ID_STEAM_PORT = "molta:magma_core_steam_port";
@@ -66,6 +67,11 @@ public final class MagmaCoreSolver {
     public static final int CATALYST_CONSUMPTION_MB = 1;
     public static final int MAX_CATALYST_BONUS = 3;
 
+    /** Open-tower cores above this temperature burn entities inside the shell. */
+    public static final int OPEN_TOWER_HAZARD_MIN_TEMP_K = 800;
+    public static final float OPEN_TOWER_HAZARD_DAMAGE = 2.0F;
+    public static final int OPEN_TOWER_HAZARD_INTERVAL = 10;
+
     /** Shell validation failure kinds. */
     public enum ErrorKind {
         NONE,
@@ -79,14 +85,22 @@ public final class MagmaCoreSolver {
         UNLOADED
     }
 
-    /** Validation outcome: valid flag, failure kind, and the local error coordinate. */
-    public record Result(boolean valid, ErrorKind error, int ex, int ey, int ez) {
+    /**
+     * Validation outcome: valid flag, failure kind, the local error
+     * coordinate, and whether the shell is an open tower (at least one
+     * central side-wall window cell is air).
+     */
+    public record Result(boolean valid, ErrorKind error, int ex, int ey, int ez, boolean openTower) {
         public static Result ok() {
-            return new Result(true, ErrorKind.NONE, -1, -1, -1);
+            return ok(false);
+        }
+
+        public static Result ok(boolean openTower) {
+            return new Result(true, ErrorKind.NONE, -1, -1, -1, openTower);
         }
 
         public static Result fail(ErrorKind error, int ex, int ey, int ez) {
-            return new Result(false, error, ex, ey, ez);
+            return new Result(false, error, ex, ey, ez, false);
         }
     }
 
@@ -214,12 +228,31 @@ public final class MagmaCoreSolver {
         };
     }
 
+    /** Port/controller tally shared across the shell regions. */
+    private static final class ShellCounts {
+        int controllers;
+        int steamPorts;
+        int fluidPorts;
+        int firstControllerX = -1;
+        int firstControllerY = -1;
+        int firstControllerZ = -1;
+    }
+
     /**
      * Validates one shell candidate of exterior size {@code (dx, dy, dz)} seen
      * through {@code view} (relative coordinates, origin at the min corner).
-     * The 12 frame edges must be blacksteel casing, faces may hold casing,
-     * forged glass, exactly one controller, at least one steam port and one
-     * fluid port, and forge ports; the interior must be air or puzzle cells.
+     *
+     * <p>The shell is checked region by region, cheapest rejection first:
+     * <ol>
+     *   <li>12 frame edges: blacksteel casing or forged pillar;</li>
+     *   <li>bottom and top faces: solid face blocks only (never air);</li>
+     *   <li>side-wall perimeter band (one cell in from every edge): solid;</li>
+     *   <li>side-wall central window: air allowed, everything else must be a
+     *       face block (any air here makes the result an open tower);</li>
+     *   <li>interior: air or puzzle cells.</li>
+     * </ol>
+     * Exactly one controller, at least one steam port and one fluid port are
+     * required. The classic six-face closed shell stays fully valid.
      */
     public static Result validateShell(BlockView view, int dx, int dy, int dz) {
         if (view == null || dx < MIN_EXT_XZ || dx > MAX_EXT_XZ
@@ -227,64 +260,152 @@ public final class MagmaCoreSolver {
                 || dy < MIN_EXT_Y || dy > MAX_EXT_Y) {
             return Result.fail(ErrorKind.SIZE_OUT_OF_RANGE, -1, -1, -1);
         }
-        int controllers = 0;
-        int steamPorts = 0;
-        int fluidPorts = 0;
-        int firstControllerX = -1;
-        int firstControllerY = -1;
-        int firstControllerZ = -1;
+
+        // 1. Frame edges first: the most common cheat (skeletal frame) exits here.
         for (int y = 0; y < dy; y++) {
             for (int z = 0; z < dz; z++) {
                 for (int x = 0; x < dx; x++) {
+                    if (edgeCount(x, y, z, dx, dy, dz) < 2) {
+                        continue;
+                    }
                     String id = view.blockId(x, y, z);
                     if (id == null) {
                         return Result.fail(ErrorKind.UNLOADED, x, y, z);
                     }
-                    boolean interior = x > 0 && x < dx - 1 && y > 0 && y < dy - 1 && z > 0 && z < dz - 1;
-                    if (interior) {
-                        if (cellTypeOf(id) < 0) {
-                            return Result.fail(ErrorKind.INTERIOR_BLOCK_NOT_ALLOWED, x, y, z);
-                        }
-                        continue;
-                    }
-                    int edgeCount = (x == 0 || x == dx - 1 ? 1 : 0)
-                            + (y == 0 || y == dy - 1 ? 1 : 0)
-                            + (z == 0 || z == dz - 1 ? 1 : 0);
-                    if (edgeCount >= 2) {
-                        if (!ID_CASING.equals(id)) {
-                            return Result.fail(ErrorKind.FRAME_NOT_CASING, x, y, z);
-                        }
-                        continue;
-                    }
-                    if (!FACE_BLOCKS.contains(id)) {
-                        return Result.fail(ErrorKind.FACE_BLOCK_NOT_ALLOWED, x, y, z);
-                    }
-                    if (ID_CONTROLLER.equals(id)) {
-                        controllers++;
-                        if (firstControllerX < 0) {
-                            firstControllerX = x;
-                            firstControllerY = y;
-                            firstControllerZ = z;
-                        }
-                    } else if (ID_STEAM_PORT.equals(id)) {
-                        steamPorts++;
-                    } else if (ID_FLUID_PORT.equals(id)) {
-                        fluidPorts++;
+                    if (!ID_CASING.equals(id) && !ID_FORGED_PILLAR.equals(id)) {
+                        return Result.fail(ErrorKind.FRAME_NOT_CASING, x, y, z);
                     }
                 }
             }
         }
-        if (controllers != 1) {
-            return Result.fail(ErrorKind.CONTROLLER_COUNT,
-                    firstControllerX, firstControllerY, firstControllerZ);
+
+        ShellCounts counts = new ShellCounts();
+
+        // 2. Bottom and top faces: solid face blocks, air is never allowed.
+        for (int y : new int[] {0, dy - 1}) {
+            for (int z = 0; z < dz; z++) {
+                for (int x = 0; x < dx; x++) {
+                    if (edgeCount(x, y, z, dx, dy, dz) >= 2) {
+                        continue;
+                    }
+                    Result error = checkFaceBlock(view.blockId(x, y, z), x, y, z, counts);
+                    if (error != null) {
+                        return error;
+                    }
+                }
+            }
         }
-        if (steamPorts < 1) {
+
+        // 3. Side-wall perimeter band: the one-cell frame just inside every edge.
+        for (int y = 1; y < dy - 1; y++) {
+            for (int z = 0; z < dz; z++) {
+                for (int x = 0; x < dx; x++) {
+                    if (!isSideWall(x, y, z, dx, dy, dz)) {
+                        continue;
+                    }
+                    boolean onXFace = x == 0 || x == dx - 1;
+                    int u = onXFace ? z : x;
+                    int ext = onXFace ? dz : dx;
+                    if (y != 1 && y != dy - 2 && u != 1 && u != ext - 2) {
+                        continue;
+                    }
+                    Result error = checkFaceBlock(view.blockId(x, y, z), x, y, z, counts);
+                    if (error != null) {
+                        return error;
+                    }
+                }
+            }
+        }
+
+        // 4. Side-wall central window: air allowed only here.
+        boolean openTower = false;
+        for (int y = 2; y < dy - 2; y++) {
+            for (int z = 0; z < dz; z++) {
+                for (int x = 0; x < dx; x++) {
+                    if (!isSideWall(x, y, z, dx, dy, dz)) {
+                        continue;
+                    }
+                    boolean onXFace = x == 0 || x == dx - 1;
+                    int u = onXFace ? z : x;
+                    int ext = onXFace ? dz : dx;
+                    if (u < 2 || u > ext - 3) {
+                        continue;
+                    }
+                    String id = view.blockId(x, y, z);
+                    if (ID_AIR.equals(id)) {
+                        openTower = true;
+                        continue;
+                    }
+                    Result error = checkFaceBlock(id, x, y, z, counts);
+                    if (error != null) {
+                        return error;
+                    }
+                }
+            }
+        }
+
+        // 5. Interior: air or puzzle cells only.
+        for (int y = 1; y < dy - 1; y++) {
+            for (int z = 1; z < dz - 1; z++) {
+                for (int x = 1; x < dx - 1; x++) {
+                    String id = view.blockId(x, y, z);
+                    if (id == null) {
+                        return Result.fail(ErrorKind.UNLOADED, x, y, z);
+                    }
+                    if (cellTypeOf(id) < 0) {
+                        return Result.fail(ErrorKind.INTERIOR_BLOCK_NOT_ALLOWED, x, y, z);
+                    }
+                }
+            }
+        }
+
+        if (counts.controllers != 1) {
+            return Result.fail(ErrorKind.CONTROLLER_COUNT,
+                    counts.firstControllerX, counts.firstControllerY, counts.firstControllerZ);
+        }
+        if (counts.steamPorts < 1) {
             return Result.fail(ErrorKind.STEAM_PORT_MISSING, -1, -1, -1);
         }
-        if (fluidPorts < 1) {
+        if (counts.fluidPorts < 1) {
             return Result.fail(ErrorKind.FLUID_PORT_MISSING, -1, -1, -1);
         }
-        return Result.ok();
+        return Result.ok(openTower);
+    }
+
+    /** Number of shell faces a cell lies on (0 interior, 1 face, 2 edge, 3 corner). */
+    private static int edgeCount(int x, int y, int z, int dx, int dy, int dz) {
+        return (x == 0 || x == dx - 1 ? 1 : 0)
+                + (y == 0 || y == dy - 1 ? 1 : 0)
+                + (z == 0 || z == dz - 1 ? 1 : 0);
+    }
+
+    /** Side wall: exactly one horizontal face, between bottom and top. */
+    private static boolean isSideWall(int x, int y, int z, int dx, int dy, int dz) {
+        boolean onX = x == 0 || x == dx - 1;
+        boolean onZ = z == 0 || z == dz - 1;
+        return y > 0 && y < dy - 1 && onX != onZ;
+    }
+
+    private static Result checkFaceBlock(String id, int x, int y, int z, ShellCounts counts) {
+        if (id == null) {
+            return Result.fail(ErrorKind.UNLOADED, x, y, z);
+        }
+        if (!FACE_BLOCKS.contains(id)) {
+            return Result.fail(ErrorKind.FACE_BLOCK_NOT_ALLOWED, x, y, z);
+        }
+        if (ID_CONTROLLER.equals(id)) {
+            counts.controllers++;
+            if (counts.firstControllerX < 0) {
+                counts.firstControllerX = x;
+                counts.firstControllerY = y;
+                counts.firstControllerZ = z;
+            }
+        } else if (ID_STEAM_PORT.equals(id)) {
+            counts.steamPorts++;
+        } else if (ID_FLUID_PORT.equals(id)) {
+            counts.fluidPorts++;
+        }
+        return null;
     }
 
     /**

@@ -1,0 +1,15 @@
+{
+  "type": "molta:quenching",
+  "input": {
+    "item": "molta:tempered_blacksteel_plate"
+  },
+  "quench_fluid": {
+    "amount": 100,
+    "id": "molta:catalyst_oil"
+  },
+  "result": {
+    "count": 1,
+    "id": "molta:quenched_armor_plate"
+  },
+  "ticks": 120
+}

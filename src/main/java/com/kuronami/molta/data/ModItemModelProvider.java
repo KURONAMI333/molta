@@ -120,6 +120,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.CONDENSATE_WATER_BUCKET.get());
         basicItem(ModItems.HOT_STEEL_INGOT.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
+        basicItem(ModItems.QUENCHED_PILE_HEAD.get());
+        basicItem(ModItems.QUENCHED_ARMOR_PLATE.get());
+        basicItem(ModItems.QUENCHED_DRILL_BIT.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_PLATE.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_GEAR.get());

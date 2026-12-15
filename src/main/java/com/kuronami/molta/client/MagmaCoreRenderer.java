@@ -20,10 +20,16 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 /**
- * Renders the living geothermal heart inside a formed Magma Core multiblock:
- * a pulsing incandescent molten core surrounded by two counter-rotating bronze
- * and cinder-gold containment gyro-rings visible through Forged Glass and Cast
- * Iron Grate walls. Colour and spin speed track live core temperature.
+ * Renders the living geothermal heart inside a formed Magma Core multiblock as
+ * a four-layer landmark:
+ * <ol>
+ *   <li>a layered incandescent magma sphere with a pulsing translucent corona,
+ *       shifting deep crimson to forge orange to white-gold with temperature;</li>
+ *   <li>three counter-rotating multi-jointed gyro rings (bronze rivet band,
+ *       cinder-gold ring, fast brass ring with glowing slits);</li>
+ *   <li>four converging heat-flow beams from the corner pillars to the core;</li>
+ *   <li>open-tower plume glow, drawn with cull-safe standard render types only.</li>
+ * </ol>
  */
 public class MagmaCoreRenderer implements BlockEntityRenderer<MagmaCoreBlockEntity> {
     private static final int FULL_BRIGHT = 15728880;
@@ -57,13 +63,12 @@ public class MagmaCoreRenderer implements BlockEntityRenderer<MagmaCoreBlockEnti
         double cz = (origin.getZ() + extZ * 0.5) - pos.getZ();
 
         int tempK = be.getMaxTempK();
-        float heat = Math.max(0.0F, Math.min(1.0F, (tempK - 300.0F) / 1700.0F));
+        float heat = clamp01((tempK - 300.0F) / 1400.0F);
         long gameTime = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
         float t = (float) (gameTime % 24000L) + partialTick;
         float speed = 0.8F + heat * 3.2F + (be.isActive() ? 0.6F : 0.0F);
         float pulse = 1.0F + 0.06F * (0.5F + heat) * (float) Math.sin(t * (0.12F + heat * 0.14F));
 
-        // Core radius scales with multiblock interior so 5x5x5..9x9x7 fills the glass cathedral dramatically
         float minInterior = Math.min(extX, Math.min(extY, extZ)) - 2.0F;
         float baseRadius = Math.min(2.05F, Math.max(0.98F, minInterior * 0.34F));
 
@@ -71,59 +76,179 @@ public class MagmaCoreRenderer implements BlockEntityRenderer<MagmaCoreBlockEnti
         TextureAtlasSprite moltenSprite = atlas.apply(MOLTEN_TEX);
         TextureAtlasSprite bronzeSprite = atlas.apply(BRONZE_TEX);
         TextureAtlasSprite cinderSprite = atlas.apply(CINDER_TEX);
-        // Solid opaque cutout for core + rings so they always write depth cleanly behind Forged Glass.
-        // Fetch each buffer right before use because MultiBufferSource may flush the previous active buffer.
+        // Standard cull-safe render types only (Iris/Oculus compatible).
         VertexConsumer solid = bufferSource.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
+        VertexConsumer glow = bufferSource.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
 
-        // Temperature-mapped core colour: deep molten ember -> bright forge orange -> radiant white-gold plasma
-        int innerR = 255;
-        int innerG = (int) (155 + heat * 98);
-        int innerB = (int) (45 + heat * heat * 185);
-        int outerR = 255;
-        int outerG = (int) (96 + heat * 115);
-        int outerB = (int) (24 + heat * 65);
+        float[] core = tempColor(tempK);
 
         poseStack.pushPose();
         poseStack.translate(cx, cy, cz);
 
-        // 1. Inner incandescent rotating molten heart (solid fullbright)
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees((t * speed * 1.4F) % 360.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees((t * speed * 0.9F) % 360.0F));
-        float rInner = baseRadius * 0.50F * pulse;
-        drawBox(poseStack.last(), solid, moltenSprite, -rInner, -rInner, -rInner, rInner, rInner, rInner,
-                innerR, innerG, innerB, 255, FULL_BRIGHT);
-        poseStack.popPose();
+        drawMagmaSphere(poseStack, solid, glow, moltenSprite, baseRadius, pulse, t, speed, heat, core);
+        drawGyroRings(poseStack, solid, bronzeSprite, cinderSprite, baseRadius, t, speed, heat);
+        drawHeatBeams(poseStack, solid, moltenSprite, extX, extY, extZ, heat, be.isOpenTower());
 
-        // 2. Outer counter-rotating bronze containment gyro-ring (true bronze texture, fullbright rim)
-        float ring1 = baseRadius * 1.24F;
-        float thick1 = Math.max(0.10F, baseRadius * 0.115F);
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.XP.rotationDegrees(32.0F));
-        poseStack.mulPose(Axis.YP.rotationDegrees((t * speed * 1.6F) % 360.0F));
-        drawRing(poseStack.last(), solid, bronzeSprite, ring1, thick1, 255, 255, 255, 255, FULL_BRIGHT);
         poseStack.popPose();
+    }
 
-        // 3. Inner tilted cinder-gold gyro-ring spinning in reverse (true cinder-gold texture)
-        float ring2 = baseRadius * 1.04F;
+    /** Layer 1: three rotated incandescent shells plus a translucent pulsing corona (24-face look). */
+    private static void drawMagmaSphere(PoseStack pose, VertexConsumer solid, VertexConsumer glow,
+            TextureAtlasSprite sprite, float baseRadius, float pulse, float t, float speed,
+            float heat, float[] core) {
+        int r = (int) (core[0] * 255.0F);
+        int g = (int) (core[1] * 255.0F);
+        int b = (int) (core[2] * 255.0F);
+
+        float[] scales = {1.0F, 0.82F, 0.64F};
+        float[] ySpin = {1.4F, -1.1F, 2.3F};
+        float[] xSpin = {0.9F, 0.35F, -1.6F};
+        for (int i = 0; i < scales.length; i++) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees((t * speed * ySpin[i]) % 360.0F));
+            pose.mulPose(Axis.XP.rotationDegrees((t * speed * xSpin[i] + i * 37.0F) % 360.0F));
+            float radius = baseRadius * scales[i] * pulse;
+            drawBox(pose.last(), solid, sprite,
+                    -radius, -radius, -radius, radius, radius, radius,
+                    r, g, b, 255, FULL_BRIGHT);
+            pose.popPose();
+        }
+
+        // Pulsing corona: translucent, expands as the core cools and contracts as it heats.
+        int coronaAlpha = (int) (45.0F + 70.0F * heat
+                + 18.0F * (float) Math.sin(t * (0.18F + heat * 0.2F)));
+        coronaAlpha = Math.max(20, Math.min(150, coronaAlpha));
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees((-t * speed * 0.9F) % 360.0F));
+        pose.mulPose(Axis.ZP.rotationDegrees((t * speed * 0.7F) % 360.0F));
+        float outer = baseRadius * 1.16F * (2.0F - pulse);
+        drawBox(pose.last(), glow, sprite,
+                -outer, -outer, -outer, outer, outer, outer,
+                Math.min(255, r + 20), Math.min(255, g + 40), Math.min(255, b + 30),
+                coronaAlpha, FULL_BRIGHT);
+        pose.popPose();
+    }
+
+    /** Layer 2: three independently counter-rotating, multi-jointed gyro rings. */
+    private static void drawGyroRings(PoseStack pose, VertexConsumer solid,
+            TextureAtlasSprite bronze, TextureAtlasSprite cinder,
+            float baseRadius, float t, float speed, float heat) {
+        // Outer: bronze rivet band with eight segment plates.
+        float ring1 = baseRadius * 1.30F;
+        float thick1 = Math.max(0.10F, baseRadius * 0.11F);
+        pose.pushPose();
+        pose.mulPose(Axis.XP.rotationDegrees(32.0F));
+        pose.mulPose(Axis.YP.rotationDegrees((t * speed * 1.6F) % 360.0F));
+        drawRing(pose.last(), solid, bronze, ring1, thick1, 255, 255, 255, 255, FULL_BRIGHT);
+        for (int i = 0; i < 8; i++) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(i * 45.0F));
+            pose.translate(0.0F, 0.0F, ring1);
+            float plate = thick1 * 1.4F;
+            drawBox(pose.last(), solid, bronze,
+                    -plate, -thick1 * 1.2F, -thick1 * 0.7F,
+                    plate, thick1 * 1.2F, thick1 * 0.7F,
+                    255, 226, 160, 255, FULL_BRIGHT);
+            drawBox(pose.last(), solid, bronze,
+                    -thick1 * 0.4F, -thick1 * 0.4F, thick1 * 0.7F,
+                    thick1 * 0.4F, thick1 * 0.4F, thick1 * 1.4F,
+                    255, 245, 210, 255, FULL_BRIGHT);
+            pose.popPose();
+        }
+        pose.popPose();
+
+        // Middle: cinder-gold ring, reverse spin, six heavier joints.
+        float ring2 = baseRadius * 1.06F;
         float thick2 = Math.max(0.085F, baseRadius * 0.095F);
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-48.0F));
-        poseStack.mulPose(Axis.YP.rotationDegrees((-t * speed * 2.1F) % 360.0F));
-        drawRing(poseStack.last(), solid, cinderSprite, ring2, thick2, 255, 255, 255, 255, FULL_BRIGHT);
-        poseStack.popPose();
+        pose.pushPose();
+        pose.mulPose(Axis.ZP.rotationDegrees(-48.0F));
+        pose.mulPose(Axis.YP.rotationDegrees((-t * speed * 2.1F) % 360.0F));
+        drawRing(pose.last(), solid, cinder, ring2, thick2, 255, 255, 255, 255, FULL_BRIGHT);
+        for (int i = 0; i < 6; i++) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(i * 60.0F + 15.0F));
+            pose.translate(0.0F, 0.0F, ring2);
+            float plate = thick2 * 1.6F;
+            drawBox(pose.last(), solid, cinder,
+                    -plate, -thick2, -thick2 * 0.6F,
+                    plate, thick2, thick2 * 0.6F,
+                    255, 210, 150, 255, FULL_BRIGHT);
+            pose.popPose();
+        }
+        pose.popPose();
 
-        // 4. Counter-rotating translucent emissive thermal plasma mantle around the heart
-        VertexConsumer glow = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS));
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees((-t * speed * 0.9F) % 360.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees((t * speed * 0.7F) % 360.0F));
-        float rOuter = baseRadius * 0.76F * (2.0F - pulse);
-        drawBox(poseStack.last(), glow, moltenSprite, -rOuter, -rOuter, -rOuter, rOuter, rOuter, rOuter,
-                outerR, outerG, outerB, 140, FULL_BRIGHT);
-        poseStack.popPose();
+        // Inner: fast brass ring with glowing emissive slits.
+        float ring3 = baseRadius * 0.84F;
+        float thick3 = Math.max(0.05F, baseRadius * 0.05F);
+        pose.pushPose();
+        pose.mulPose(Axis.XP.rotationDegrees(-20.0F));
+        pose.mulPose(Axis.YP.rotationDegrees((t * speed * 3.2F) % 360.0F));
+        drawRing(pose.last(), solid, bronze, ring3, thick3, 255, 232, 150, 255, FULL_BRIGHT);
+        int slitG = (int) (180.0F + 75.0F * heat);
+        for (int i = 0; i < 12; i++) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(i * 30.0F));
+            pose.translate(0.0F, 0.0F, ring3);
+            drawBox(pose.last(), solid, bronze,
+                    -thick3 * 0.5F, -thick3 * 1.8F, -thick3 * 0.5F,
+                    thick3 * 0.5F, thick3 * 1.8F, thick3 * 0.5F,
+                    255, slitG, 90, 255, FULL_BRIGHT);
+            pose.popPose();
+        }
+        pose.popPose();
+    }
 
-        poseStack.popPose();
+    /** Layer 3: four beams converging from the corner pillars into the core. */
+    private static void drawHeatBeams(PoseStack pose, VertexConsumer solid, TextureAtlasSprite sprite,
+            int extX, int extY, int extZ, float heat, boolean openTower) {
+        if (heat <= 0.2F) {
+            return;
+        }
+        float reach = clamp01((heat - 0.2F) / 0.8F);
+        float half = 0.03F + 0.06F * reach;
+        int r = 255;
+        int g = (int) ((150.0F + 80.0F * reach) * (openTower ? 1.0F : 0.85F));
+        int b = (int) (40.0F + 120.0F * reach * reach);
+        float px = extX * 0.5F - 0.5F;
+        float py = extY * 0.5F - 0.5F;
+        float pz = extZ * 0.5F - 0.5F;
+        int segments = 6;
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                for (int s = 0; s < segments; s++) {
+                    float f = (s + 0.5F) / segments;
+                    float x = sx * px * (1.0F - f);
+                    float y = py * (1.0F - f) * 0.8F;
+                    float z = sz * pz * (1.0F - f);
+                    float h = half * (0.7F + f);
+                    drawBox(pose.last(), solid, sprite,
+                            x - h, y - h, z - h, x + h, y + h, z + h,
+                            r, g, b, 255, FULL_BRIGHT);
+                }
+            }
+        }
+    }
+
+    /** Deep crimson at 300 K, forge orange at 1200 K, white-gold at 1600 K and above. */
+    private static float[] tempColor(int tempK) {
+        float[] crimson = {0.62F, 0.06F, 0.03F};
+        float[] orange = {1.0F, 0.42F, 0.08F};
+        float[] whiteGold = {1.0F, 0.92F, 0.62F};
+        if (tempK <= 1200) {
+            return lerpColor(crimson, orange, clamp01((tempK - 300.0F) / 900.0F));
+        }
+        return lerpColor(orange, whiteGold, clamp01((tempK - 1200.0F) / 400.0F));
+    }
+
+    private static float[] lerpColor(float[] a, float[] b, float f) {
+        return new float[] {
+                a[0] + (b[0] - a[0]) * f,
+                a[1] + (b[1] - a[1]) * f,
+                a[2] + (b[2] - a[2]) * f};
+    }
+
+    private static float clamp01(float value) {
+        return Math.max(0.0F, Math.min(1.0F, value));
     }
 
     @Override
@@ -132,14 +257,19 @@ public class MagmaCoreRenderer implements BlockEntityRenderer<MagmaCoreBlockEnti
     }
 
     @Override
+    public boolean shouldRenderOffScreen(MagmaCoreBlockEntity be) {
+        return true;
+    }
+
+    @Override
     public AABB getRenderBoundingBox(MagmaCoreBlockEntity be) {
         BlockPos origin = be.getOrigin();
         if (be.isFormed() && origin != null && be.getExtX() >= 5) {
             return new AABB(
-                    origin.getX() - 1, origin.getY() - 1, origin.getZ() - 1,
-                    origin.getX() + be.getExtX() + 1,
-                    origin.getY() + be.getExtY() + 1,
-                    origin.getZ() + be.getExtZ() + 1);
+                    origin.getX() - 2, origin.getY() - 2, origin.getZ() - 2,
+                    origin.getX() + be.getExtX() + 2,
+                    origin.getY() + be.getExtY() + 12,
+                    origin.getZ() + be.getExtZ() + 2);
         }
         return new AABB(be.getBlockPos()).inflate(1.0);
     }

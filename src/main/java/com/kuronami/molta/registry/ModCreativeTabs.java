@@ -157,6 +157,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CINDER_GOLD_INGOT.get());
                         output.accept(ModItems.HOT_STEEL_INGOT.get());
                         output.accept(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
+                        output.accept(ModItems.QUENCHED_PILE_HEAD.get());
+                        output.accept(ModItems.QUENCHED_ARMOR_PLATE.get());
+                        output.accept(ModItems.QUENCHED_DRILL_BIT.get());
                         output.accept(ModItems.CORE_ALLOY_INGOT.get());
                         output.accept(ModItems.CAST_IRON_NUGGET.get());
                         output.accept(ModItems.TIN_NUGGET.get());

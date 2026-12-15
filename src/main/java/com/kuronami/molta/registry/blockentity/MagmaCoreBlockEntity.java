@@ -3,12 +3,21 @@ package com.kuronami.molta.registry.blockentity;
 import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.MagmaCoreSolver;
 import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.recipe.CoreForgingRecipe;
+import com.kuronami.molta.recipe.CoreForgingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
+import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.menu.MagmaCoreMenu;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -25,10 +34,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -52,9 +64,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     public static final int COOLANT_CAPACITY_MB = 16_000;
     public static final int CATALYST_CAPACITY_MB = 16_000;
 
-    public static final int FORGE_STEAM_MB_PER_TICK = 60;
     public static final int FORGE_BASE_TICKS = 200;
-    public static final int FORGE_MIN_TEMP_K = 1600;
 
     public static final int STATE_INVALID = 0;
     public static final int STATE_VALID = 1;
@@ -64,12 +74,24 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     private final ItemStackHandler inventory = new ItemStackHandler(4) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return switch (slot) {
-                case 0 -> stack.is(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
-                case 1 -> stack.is(ModItems.CINDER_GOLD_INGOT.get());
-                case 2 -> stack.is(Items.NETHERITE_SCRAP);
-                default -> false;
-            };
+            if (slot < 0 || slot > 2) {
+                return false;
+            }
+            if (level == null) {
+                return true;
+            }
+            var recipes = level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CORE_FORGING.get());
+            if (recipes.isEmpty()) {
+                return true;
+            }
+            for (RecipeHolder<CoreForgingRecipe> holder : recipes) {
+                for (Ingredient ingredient : holder.value().getIngredients()) {
+                    if (ingredient.test(stack)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         @Override
@@ -93,6 +115,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     private MagmaCoreSolver.State solverState;
     private boolean formed;
     private boolean suspended;
+    private boolean openTower;
     private boolean dirty;
     private int dirtyAtTick;
     private int tickCount;
@@ -104,6 +127,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     private long waterAccumMilli;
     private boolean lastSyncedFormed;
     private boolean lastSyncedActive;
+    private boolean lastSyncedOpenTower;
     private int lastSyncedTempK = -1;
     private int lastSyncTick = -100;
     private int clientRenderTempK = 300;
@@ -200,6 +224,11 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
 
     public boolean isSuspended() {
         return suspended;
+    }
+
+    /** True when the formed shell has at least one open side-wall window cell. */
+    public boolean isOpenTower() {
+        return openTower;
     }
 
     public boolean isScrammed() {
@@ -324,6 +353,11 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
             return;
         }
         tickCount++;
+        // Evaporate any liquid that seeped into the core interior BEFORE the
+        // shell is revalidated, so an open tower is never torn down by water.
+        if (formed && tickCount % 5 == 0) {
+            evaporateInteriorLiquids(serverLevel);
+        }
         if (dirty && tickCount - dirtyAtTick >= 10) {
             dirty = false;
             rescan(serverLevel);
@@ -381,6 +415,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
             }
         }
 
+        openTowerTick(serverLevel, stats);
         forgeTick();
         active = stats.fuelMb() > 0 || stats.steamMilli() > 0 || forgeProgress > 0;
         syncLitState(serverLevel);
@@ -390,11 +425,13 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     private void syncLitState(ServerLevel serverLevel) {
         com.kuronami.molta.machine.MachineAtmosphere.syncLitState(serverLevel, worldPosition, getBlockState(), active);
         int tempK = getMaxTempK();
-        boolean stateChanged = formed != lastSyncedFormed || active != lastSyncedActive;
+        boolean stateChanged = formed != lastSyncedFormed || active != lastSyncedActive
+                || openTower != lastSyncedOpenTower;
         boolean tempChanged = Math.abs(tempK - lastSyncedTempK) >= 100 && (tickCount - lastSyncTick) >= 20;
         if (stateChanged || tempChanged) {
             lastSyncedFormed = formed;
             lastSyncedActive = active;
+            lastSyncedOpenTower = openTower;
             lastSyncedTempK = tempK;
             lastSyncTick = tickCount;
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -410,39 +447,164 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     }
 
     private void forgeTick() {
-        forgeDuration = Math.max(1, FORGE_BASE_TICKS * 100 / (100 + 35 * lastBonus));
-        boolean ready = false;
-        if (solverState != null && !solverState.scrammed()) {
+        CoreForgingRecipe recipe = null;
+        int[] matchedSlots = null;
+        if (solverState != null && !solverState.scrammed() && level != null) {
             int effectiveTempK = MagmaCoreSolver.cellTempK(solverState.maxRodHeat()) + lastBonus * 100;
+            CoreForgingRecipeInput input = new CoreForgingRecipeInput(
+                    inventory.getStackInSlot(0), inventory.getStackInSlot(1), inventory.getStackInSlot(2));
             ItemStack out = inventory.getStackInSlot(3);
-            boolean canOutput = out.isEmpty()
-                    || (out.is(ModItems.CORE_ALLOY_INGOT.get()) && out.getCount() < 64);
-            ready = effectiveTempK >= FORGE_MIN_TEMP_K
-                    && !inventory.getStackInSlot(0).isEmpty()
-                    && !inventory.getStackInSlot(1).isEmpty()
-                    && !inventory.getStackInSlot(2).isEmpty()
-                    && canOutput
-                    && steamTank.getFluidAmount() >= FORGE_STEAM_MB_PER_TICK;
+            for (RecipeHolder<CoreForgingRecipe> holder
+                    : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CORE_FORGING.get())) {
+                CoreForgingRecipe candidate = holder.value();
+                if (effectiveTempK < candidate.minTempK()) {
+                    continue;
+                }
+                int[] slots = candidate.matchSlots(input);
+                if (slots == null) {
+                    continue;
+                }
+                ItemStack result = candidate.result();
+                boolean canOutput = !result.isEmpty() && (out.isEmpty()
+                        || (ItemStack.isSameItemSameComponents(out, result)
+                                && out.getCount() + result.getCount() <= out.getMaxStackSize()));
+                if (!canOutput || steamTank.getFluidAmount() < candidate.steamPerTick()) {
+                    continue;
+                }
+                recipe = candidate;
+                matchedSlots = slots;
+                break;
+            }
         }
-        if (!ready) {
+        if (recipe == null) {
             forgeProgress = 0;
+            forgeDuration = FORGE_BASE_TICKS;
             return;
         }
-        drain(steamTank, FORGE_STEAM_MB_PER_TICK);
+        forgeDuration = Math.max(1, recipe.durationTicks() * 100 / (100 + 35 * lastBonus));
+        drain(steamTank, recipe.steamPerTick());
         forgeProgress++;
         if (forgeProgress >= forgeDuration) {
             forgeProgress = 0;
-            inventory.extractItem(0, 1, false);
-            inventory.extractItem(1, 1, false);
-            inventory.extractItem(2, 1, false);
+            for (int slot : matchedSlots) {
+                inventory.extractItem(slot, 1, false);
+            }
             ItemStack out = inventory.getStackInSlot(3);
             if (out.isEmpty()) {
-                inventory.setStackInSlot(3, new ItemStack(ModItems.CORE_ALLOY_INGOT.get(), 1));
+                inventory.setStackInSlot(3, recipe.result().copy());
             } else {
-                out.setCount(out.getCount() + 1);
+                out.grow(recipe.result().getCount());
                 inventory.setStackInSlot(3, out);
             }
         }
+    }
+
+    // ------------------------------------------------------- open-tower core
+
+    private void openTowerTick(ServerLevel serverLevel, MagmaCoreSolver.TickStats stats) {
+        int tempK = getMaxTempK();
+        if (tickCount % MagmaCoreSolver.OPEN_TOWER_HAZARD_INTERVAL == 0
+                && tempK >= MagmaCoreSolver.OPEN_TOWER_HAZARD_MIN_TEMP_K) {
+            damageInteriorEntities(serverLevel);
+        }
+        if (tickCount % 8 == 0 && tempK >= 1600) {
+            emitForgePlume(serverLevel);
+        }
+        if (stats.scramTriggered()) {
+            emitScramShockwave(serverLevel);
+        }
+    }
+
+    @Nullable
+    private AABB interiorBox() {
+        if (origin == null || extX < 3 || extY < 3 || extZ < 3) {
+            return null;
+        }
+        return new AABB(
+                origin.getX() + 1, origin.getY() + 1, origin.getZ() + 1,
+                origin.getX() + extX - 1, origin.getY() + extY - 1, origin.getZ() + extZ - 1);
+    }
+
+    private void damageInteriorEntities(ServerLevel serverLevel) {
+        AABB box = interiorBox();
+        if (box == null) {
+            return;
+        }
+        for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
+                continue;
+            }
+            entity.hurt(serverLevel.damageSources().inFire(),
+                    MagmaCoreSolver.OPEN_TOWER_HAZARD_DAMAGE);
+        }
+    }
+
+    /** Replaces any liquid that seeped into the core interior with air; the shell is never broken. */
+    private void evaporateInteriorLiquids(ServerLevel serverLevel) {
+        if (origin == null || extX < 3 || extY < 3 || extZ < 3) {
+            return;
+        }
+        boolean sizzled = false;
+        for (int y = 1; y < extY - 1; y++) {
+            for (int z = 1; z < extZ - 1; z++) {
+                for (int x = 1; x < extX - 1; x++) {
+                    BlockPos cell = origin.offset(x, y, z);
+                    if (!serverLevel.isLoaded(cell)) {
+                        continue;
+                    }
+                    BlockState state = serverLevel.getBlockState(cell);
+                    if (state.getFluidState().isEmpty()) {
+                        continue;
+                    }
+                    serverLevel.setBlockAndUpdate(cell, Blocks.AIR.defaultBlockState());
+                    serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
+                            cell.getX() + 0.5, cell.getY() + 0.6, cell.getZ() + 0.5,
+                            8, 0.25, 0.3, 0.25, 0.02);
+                    sizzled = true;
+                }
+            }
+        }
+        if (sizzled) {
+            serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH,
+                    SoundSource.BLOCKS, 0.8F, 0.85F);
+        }
+    }
+
+    private void emitForgePlume(ServerLevel serverLevel) {
+        if (origin == null) {
+            return;
+        }
+        var random = serverLevel.random;
+        double cx = origin.getX() + extX * 0.5;
+        double cz = origin.getZ() + extZ * 0.5;
+        double top = origin.getY() + extY;
+        for (int i = 0; i < 2; i++) {
+            double y = top + 6.0 + random.nextDouble() * 4.0;
+            serverLevel.sendParticles(ModParticles.EMBER_MOTE.get(),
+                    cx + (random.nextDouble() - 0.5) * 2.0, y,
+                    cz + (random.nextDouble() - 0.5) * 2.0,
+                    1, 0.1, 0.35, 0.1, 0.01);
+        }
+        serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), cx, top + 1.0, cz,
+                2, 0.4, 0.4, 0.4, 0.01);
+    }
+
+    private void emitScramShockwave(ServerLevel serverLevel) {
+        if (origin == null) {
+            return;
+        }
+        double cx = origin.getX() + extX * 0.5;
+        double cy = origin.getY() + extY * 0.5;
+        double cz = origin.getZ() + extZ * 0.5;
+        for (int ring = 0; ring < 3; ring++) {
+            serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(),
+                    cx, cy + ring * 0.4, cz,
+                    20, 0.4 + ring * 0.4, 0.08, 0.4 + ring * 0.4, 0.25 + ring * 0.15);
+        }
+        serverLevel.playSound(null, worldPosition, ModSounds.OVERPRESSURE_VENT.get(),
+                SoundSource.BLOCKS, 1.4F, 0.7F);
+        serverLevel.playSound(null, worldPosition, SoundEvents.GENERIC_EXTINGUISH_FIRE,
+                SoundSource.BLOCKS, 1.0F, 0.6F);
     }
 
     // --------------------------------------------------------- shell scan
@@ -451,7 +613,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         if (origin != null && extX > 0) {
             MagmaCoreSolver.Result cached = validateAt(serverLevel, origin, extX, extY, extZ);
             if (cached.valid()) {
-                adopt(serverLevel, origin, extX, extY, extZ);
+                adopt(serverLevel, origin, extX, extY, extZ, cached.openTower());
                 return true;
             }
             if (cached.error() == MagmaCoreSolver.ErrorKind.UNLOADED) {
@@ -474,7 +636,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
                                 MagmaCoreSolver.Result result =
                                         validateAt(serverLevel, candidate, ex, ey, ez);
                                 if (result.valid()) {
-                                    adopt(serverLevel, candidate, ex, ey, ez);
+                                    adopt(serverLevel, candidate, ex, ey, ez, result.openTower());
                                     return true;
                                 }
                                 if (result.error() == MagmaCoreSolver.ErrorKind.UNLOADED) {
@@ -487,6 +649,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
             }
         }
         formed = false;
+        openTower = false;
         suspended = sawUnloaded;
         // Keep solverState (heat, fuel, overheat, scram cooldown) and the last
         // known origin/extents so a rebuilt shell resumes from the preserved
@@ -517,7 +680,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         return result;
     }
 
-    private void adopt(ServerLevel serverLevel, BlockPos newOrigin, int ex, int ey, int ez) {
+    private void adopt(ServerLevel serverLevel, BlockPos newOrigin, int ex, int ey, int ez,
+            boolean openTowerShell) {
         MagmaCoreSolver.BlockView view = (x, y, z) -> {
             BlockPos cell = newOrigin.offset(x, y, z);
             if (!serverLevel.isLoaded(cell)) {
@@ -540,6 +704,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         extY = ey;
         extZ = ez;
         formed = true;
+        openTower = openTowerShell;
         suspended = false;
     }
 
@@ -557,6 +722,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         tag.putInt("ForgeProgress", forgeProgress);
         tag.putBoolean("Formed", formed);
         tag.putBoolean("Active", active);
+        tag.putBoolean("OpenTower", openTower);
         tag.putInt("RenderTempK", getMaxTempK());
         if (origin != null) {
             tag.putInt("OriginX", origin.getX());
@@ -607,6 +773,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         forgeProgress = tag.getInt("ForgeProgress");
         formed = tag.getBoolean("Formed");
         active = tag.getBoolean("Active");
+        openTower = tag.getBoolean("OpenTower");
         clientRenderTempK = tag.contains("RenderTempK") ? tag.getInt("RenderTempK") : 300;
         if (tag.contains("OriginX")) {
             origin = new BlockPos(tag.getInt("OriginX"), tag.getInt("OriginY"), tag.getInt("OriginZ"));
@@ -642,6 +809,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         // scram cooldown survive a save/load while the shell is broken.
         lastSyncedFormed = formed;
         lastSyncedActive = active;
+        lastSyncedOpenTower = openTower;
         lastSyncedTempK = getMaxTempK();
         lastSyncTick = tickCount;
     }
@@ -652,6 +820,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("Formed", formed);
         tag.putBoolean("Active", active);
+        tag.putBoolean("OpenTower", openTower);
         tag.putInt("RenderTempK", getMaxTempK());
         if (origin != null) {
             tag.putInt("OriginX", origin.getX());
@@ -668,6 +837,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
         formed = tag.getBoolean("Formed");
         active = tag.getBoolean("Active");
+        openTower = tag.getBoolean("OpenTower");
         clientRenderTempK = tag.contains("RenderTempK") ? tag.getInt("RenderTempK") : 300;
         if (tag.contains("OriginX")) {
             origin = new BlockPos(tag.getInt("OriginX"), tag.getInt("OriginY"), tag.getInt("OriginZ"));

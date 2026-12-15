@@ -1,0 +1,21 @@
+{
+  "type": "molta:core_forging",
+  "duration_ticks": 200,
+  "ingredients": [
+    {
+      "item": "molta:tempered_blacksteel_ingot"
+    },
+    {
+      "item": "molta:cinder_gold_ingot"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    }
+  ],
+  "min_temp_k": 1600,
+  "result": {
+    "count": 1,
+    "id": "molta:core_alloy_ingot"
+  },
+  "steam_per_tick": 40
+}

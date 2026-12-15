@@ -14,6 +14,7 @@ import com.kuronami.molta.client.DistillationAlembicScreen;
 import com.kuronami.molta.client.QuenchingBathScreen;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
+import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
@@ -70,6 +71,9 @@ public class MoltaJeiPlugin implements IModPlugin {
     public static final RecipeType<RecipeHolder<QuenchingRecipe>> QUENCHING_TYPE =
             RecipeType.createRecipeHolderType(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching"));
+    public static final RecipeType<RecipeHolder<CoreForgingRecipe>> CORE_FORGING_TYPE =
+            RecipeType.createRecipeHolderType(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "core_forging"));
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -120,6 +124,10 @@ public class MoltaJeiPlugin implements IModPlugin {
                 new QuenchingCategory(QUENCHING_TYPE,
                         Component.translatable("jei.molta.quenching"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.QUENCHING_BATH.get())),
+                        card),
+                new CoreForgingCategory(CORE_FORGING_TYPE,
+                        Component.translatable("jei.molta.core_forging"),
+                        guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.MAGMA_CORE_CONTROLLER.get())),
                         card));
     }
 
@@ -152,6 +160,8 @@ public class MoltaJeiPlugin implements IModPlugin {
                 recipeManager.getAllRecipesFor(ModRecipeTypes.DISTILLING.get()));
         registration.addRecipes(QUENCHING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.QUENCHING.get()));
+        registration.addRecipes(CORE_FORGING_TYPE,
+                recipeManager.getAllRecipesFor(ModRecipeTypes.CORE_FORGING.get()));
     }
 
     @Override
@@ -167,6 +177,8 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipeCatalysts(SAWING_TYPE, ModBlocks.STEAM_SAW.get());
         registration.addRecipeCatalysts(DISTILLING_TYPE, ModBlocks.DISTILLATION_ALEMBIC.get());
         registration.addRecipeCatalysts(QUENCHING_TYPE, ModBlocks.QUENCHING_BATH.get());
+        registration.addRecipeCatalysts(CORE_FORGING_TYPE,
+                ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get());
         registration.addRecipeCatalysts(RecipeTypes.CRAFTING, ModBlocks.STEAM_ASSEMBLER.get());
         registration.addRecipeCatalysts(RecipeTypes.STONECUTTING, ModBlocks.STEAM_SAW.get());
     }

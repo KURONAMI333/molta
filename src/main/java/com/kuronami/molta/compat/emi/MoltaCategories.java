@@ -18,6 +18,7 @@ public final class MoltaCategories {
     public static final EmiRecipeCategory SAWING = category("sawing", ModBlocks.STEAM_SAW.get());
     public static final EmiRecipeCategory DISTILLING = category("distilling", ModBlocks.DISTILLATION_ALEMBIC.get());
     public static final EmiRecipeCategory QUENCHING = category("quenching", ModBlocks.QUENCHING_BATH.get());
+    public static final EmiRecipeCategory CORE_FORGING = category("core_forging", ModBlocks.MAGMA_CORE_CONTROLLER.get());
 
     private MoltaCategories() {
     }

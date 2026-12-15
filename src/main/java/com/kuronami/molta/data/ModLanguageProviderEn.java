@@ -178,6 +178,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.CONDENSATE_WATER_BUCKET.get(), "Condensate Water Bucket");
         add(ModItems.HOT_STEEL_INGOT.get(), "Hot Steel Ingot");
         add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), "Tempered Blacksteel Ingot");
+        add(ModItems.QUENCHED_PILE_HEAD.get(), "Quenched Pile Head");
+        add(ModItems.QUENCHED_ARMOR_PLATE.get(), "Quenched Armor Plate");
+        add(ModItems.QUENCHED_DRILL_BIT.get(), "Quenched Drill Bit");
         add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), "Tempered Blacksteel Nugget");
         add(ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), "Tempered Blacksteel Plate");
         add(ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), "Tempered Blacksteel Gear");
@@ -327,6 +330,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("jei.molta.sawing", "Sawing");
         add("jei.molta.distilling", "Distilling");
         add("jei.molta.quenching", "Quenching");
+        add("jei.molta.core_forging", "Core Forging");
 
         add("emi.category.molta.crushing", "Crushing");
         add("emi.category.molta.steam_smelting", "Steam Smelting");
@@ -338,6 +342,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("emi.category.molta.sawing", "Sawing");
         add("emi.category.molta.distilling", "Distilling");
         add("emi.category.molta.quenching", "Quenching");
+        add("emi.category.molta.core_forging", "Core Forging");
 
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");

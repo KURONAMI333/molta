@@ -177,6 +177,9 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.CONDENSATE_WATER_BUCKET.get(), "予熱復水入りバケツ");
         add(ModItems.HOT_STEEL_INGOT.get(), "熱鋼インゴット");
         add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), "蒼鋼インゴット");
+        add(ModItems.QUENCHED_PILE_HEAD.get(), "焼入れパイルヘッド");
+        add(ModItems.QUENCHED_ARMOR_PLATE.get(), "耐圧アーマープレート");
+        add(ModItems.QUENCHED_DRILL_BIT.get(), "焼入れドリルビット");
         add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), "蒼鋼塊");
         add(ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), "蒼鋼板");
         add(ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), "蒼鋼歯車");
@@ -326,6 +329,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("jei.molta.sawing", "製材");
         add("jei.molta.distilling", "蒸留");
         add("jei.molta.quenching", "焼入れ");
+        add("jei.molta.core_forging", "炉心鍛造");
 
         add("emi.category.molta.crushing", "粉砕");
         add("emi.category.molta.steam_smelting", "蒸気精錬");
@@ -337,6 +341,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("emi.category.molta.sawing", "製材");
         add("emi.category.molta.distilling", "蒸留");
         add("emi.category.molta.quenching", "焼入れ");
+        add("emi.category.molta.core_forging", "炉心鍛造");
 
         add("config.jade.plugin_molta", "Molta");
         add("config.jade.plugin_molta.title", "Molta");

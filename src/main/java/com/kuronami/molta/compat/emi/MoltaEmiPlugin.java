@@ -2,6 +2,7 @@ package com.kuronami.molta.compat.emi;
 
 import com.kuronami.molta.compat.emi.recipes.AlloyingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.CastingEmiRecipe;
+import com.kuronami.molta.compat.emi.recipes.CoreForgingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.CrushingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.DistillingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.MeltingEmiRecipe;
@@ -37,6 +38,7 @@ public class MoltaEmiPlugin implements EmiPlugin {
         registry.addCategory(MoltaCategories.SAWING);
         registry.addCategory(MoltaCategories.DISTILLING);
         registry.addCategory(MoltaCategories.QUENCHING);
+        registry.addCategory(MoltaCategories.CORE_FORGING);
 
         registry.addWorkstation(MoltaCategories.CRUSHING, EmiStack.of(ModBlocks.STEAM_CRUSHER.get()));
         registry.addWorkstation(MoltaCategories.STEAM_SMELTING, EmiStack.of(ModBlocks.STEAM_FURNACE.get()));
@@ -48,6 +50,8 @@ public class MoltaEmiPlugin implements EmiPlugin {
         registry.addWorkstation(MoltaCategories.SAWING, EmiStack.of(ModBlocks.STEAM_SAW.get()));
         registry.addWorkstation(MoltaCategories.DISTILLING, EmiStack.of(ModBlocks.DISTILLATION_ALEMBIC.get()));
         registry.addWorkstation(MoltaCategories.QUENCHING, EmiStack.of(ModBlocks.QUENCHING_BATH.get()));
+        registry.addWorkstation(MoltaCategories.CORE_FORGING, EmiStack.of(ModBlocks.MAGMA_CORE_CONTROLLER.get()));
+        registry.addWorkstation(MoltaCategories.CORE_FORGING, EmiStack.of(ModBlocks.MAGMA_CORE_FORGE_PORT.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.SMELTING, EmiStack.of(ModBlocks.STEAM_FURNACE.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(ModBlocks.STEAM_ASSEMBLER.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.STONECUTTING, EmiStack.of(ModBlocks.STEAM_SAW.get()));
@@ -75,5 +79,7 @@ public class MoltaEmiPlugin implements EmiPlugin {
                 .forEach(holder -> registry.addRecipe(new DistillingEmiRecipe(holder)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.QUENCHING.get())
                 .forEach(holder -> registry.addRecipe(new QuenchingEmiRecipe(holder)));
+        recipeManager.getAllRecipesFor(ModRecipeTypes.CORE_FORGING.get())
+                .forEach(holder -> registry.addRecipe(new CoreForgingEmiRecipe(holder)));
     }
 }

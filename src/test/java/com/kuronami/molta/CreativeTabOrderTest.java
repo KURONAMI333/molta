@@ -149,6 +149,9 @@ class CreativeTabOrderTest {
             "CINDER_GOLD_INGOT",
             "HOT_STEEL_INGOT",
             "TEMPERED_BLACKSTEEL_INGOT",
+            "QUENCHED_PILE_HEAD",
+            "QUENCHED_ARMOR_PLATE",
+            "QUENCHED_DRILL_BIT",
             "CORE_ALLOY_INGOT",
             "CAST_IRON_NUGGET",
             "TIN_NUGGET",
@@ -220,7 +223,7 @@ class CreativeTabOrderTest {
         while (matcher.find()) {
             actual.add(matcher.group(1));
         }
-        assertEquals(184, actual.size());
+        assertEquals(187, actual.size());
         assertEquals(actual.size(), new HashSet<>(actual).size(), "duplicate item in creative tab");
         assertEquals(EXPECTED, actual);
     }
