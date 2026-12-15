@@ -2,6 +2,7 @@ package com.kuronami.molta.network.steam;
 
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic.PoolState;
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModParticles;
@@ -200,7 +201,8 @@ public class SteamSegment {
      * hysteresis state is recomputed from the live pool pressure
      * (enter above 8.5/10.5 BAR, leave at 8.0/10.0 BAR). While venting,
      * the pool bleeds 40 mB/t, vent particles and a non-destructive
-     * knockback rotate over the loaded members, and the whistle sounds
+     * knockback rotate over the loaded members (the knockback can be
+     * switched off in the server config), and the whistle sounds
      * at most once per 120 ticks for the whole segment. A segment with a
      * safety relief valve is skipped: the valve vents it on its own
      * threshold instead.
@@ -262,7 +264,7 @@ public class SteamSegment {
             serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), x, y, z, 1,
                     0.0, 0.0, 0.0, 0.02);
         }
-        if (overpressureTickCount % 10L == 0L) {
+        if (overpressureTickCount % 10L == 0L && MoltaConfig.overpressureVentKnockback()) {
             knockbackNearby(serverLevel, x, y, z);
         }
 

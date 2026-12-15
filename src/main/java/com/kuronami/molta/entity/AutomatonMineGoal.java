@@ -64,6 +64,9 @@ public class AutomatonMineGoal extends Goal {
         if (automaton.level().isClientSide || automaton.isDormant() || automaton.isWaiting()) {
             return false;
         }
+        if (!com.kuronami.molta.config.MoltaConfig.automatonMinerEnabled()) {
+            return false;
+        }
         if (!automaton.hasDrillArm() || automaton.getSteamMb() < SteamAutomatonEntity.WORK_STEAM_MB) {
             return false;
         }
@@ -100,6 +103,9 @@ public class AutomatonMineGoal extends Goal {
     public boolean canContinueToUse() {
         if (automaton.level().isClientSide || automaton.isDormant()
                 || phaseTicks >= MAX_PHASE_TICKS) {
+            return false;
+        }
+        if (!com.kuronami.molta.config.MoltaConfig.automatonMinerEnabled()) {
             return false;
         }
         if (automaton.getMineCorner1() == null || automaton.getMineCorner2() == null) {

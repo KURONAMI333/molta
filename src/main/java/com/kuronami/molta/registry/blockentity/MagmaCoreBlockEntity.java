@@ -481,7 +481,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
             forgeDuration = FORGE_BASE_TICKS;
             return;
         }
-        forgeDuration = Math.max(1, recipe.durationTicks() * 100 / (100 + 35 * lastBonus));
+        int baseDuration = Math.max(1, recipe.durationTicks() * 100 / (100 + 35 * lastBonus));
+        forgeDuration = MoltaConfig.scaleDurationPercent(baseDuration, MoltaConfig.coreForgingTimePercent());
         drain(steamTank, recipe.steamPerTick());
         forgeProgress++;
         if (forgeProgress >= forgeDuration) {

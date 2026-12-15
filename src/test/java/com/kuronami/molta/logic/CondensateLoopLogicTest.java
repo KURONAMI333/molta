@@ -14,6 +14,11 @@ class CondensateLoopLogicTest {
 
     /** Feeds {@code totalSteam} through the condenser in chunks, returns total condensate. */
     private static int condenseAll(int totalSteam, boolean exhaust, CondensateLoopLogic.CoolingTier tier) {
+        return condenseAll(totalSteam, exhaust, tier, 100);
+    }
+
+    private static int condenseAll(int totalSteam, boolean exhaust, CondensateLoopLogic.CoolingTier tier,
+            int recoveryBonusPercent) {
         int accumulator = 0;
         int produced = 0;
         int remaining = totalSteam;
@@ -21,7 +26,7 @@ class CondensateLoopLogicTest {
         while (remaining > 0) {
             int stepIn = Math.min(chunk, remaining);
             var result = CondensateLoopLogic.condenseStep(
-                    stepIn, exhaust, tier, Integer.MAX_VALUE / 2, accumulator);
+                    stepIn, exhaust, tier, Integer.MAX_VALUE / 2, accumulator, recoveryBonusPercent);
             produced += result.condensateProducedMb();
             accumulator = result.nextRemainderAccumulator();
             assertEquals(stepIn, result.steamConsumedMb(), "unbounded room must consume all offered steam");
@@ -168,5 +173,25 @@ class CondensateLoopLogicTest {
         assertEquals(CondensateLoopLogic.CoolingTier.INDOOR.recoveryPercent(),
                 CondensateLoopLogic.effectiveRecoveryPercent(true, null));
         assertEquals(800, condenseAll(5000, true, null));
+    }
+
+    @Test
+    void recoveryBonusNeverBreaksWaterSafetyCaps() {
+        assertEquals(95, CondensateLoopLogic.effectiveRecoveryPercent(true,
+                CondensateLoopLogic.CoolingTier.ICE_COOLED, 200));
+        assertEquals(80, CondensateLoopLogic.effectiveRecoveryPercent(false,
+                CondensateLoopLogic.CoolingTier.ICE_COOLED, 200));
+        assertEquals(20, CondensateLoopLogic.effectiveRecoveryPercent(true,
+                CondensateLoopLogic.CoolingTier.INDOOR, 25));
+        // Exhaust at the 95% cap over 5:1 still loses water.
+        assertTrue(condenseAll(5000, true, CondensateLoopLogic.CoolingTier.ICE_COOLED, 200) < 1000);
+    }
+
+    @Test
+    void fuelBonusScalesBurnStep() {
+        assertEquals(1.0, CondensateLoopLogic.effectiveBurnStep(1.0, true, 0), 1.0E-9);
+        assertEquals(1.0 / 1.20, CondensateLoopLogic.effectiveBurnStep(1.0, true, 20), 1.0E-9);
+        assertEquals(0.5, CondensateLoopLogic.effectiveBurnStep(1.0, true, 100), 1.0E-9);
+        assertEquals(1.0, CondensateLoopLogic.effectiveBurnStep(1.0, false, 100), 1.0E-9);
     }
 }

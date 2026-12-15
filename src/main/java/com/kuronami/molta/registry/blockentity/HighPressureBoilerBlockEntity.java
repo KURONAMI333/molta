@@ -366,7 +366,8 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             boolean usingCondensate = com.kuronami.molta.machine.BoilerWater
                     .isCondensate(waterTank.getFluidInTank(0));
             double burnCost = com.kuronami.molta.logic.CondensateLoopLogic
-                    .effectiveBurnStep(steamOut, usingCondensate);
+                    .effectiveBurnStep(steamOut, usingCondensate,
+                            com.kuronami.molta.config.MoltaConfig.condensateFuelBonusPercent());
             if (burnMb >= burnCost && tankFluidOk
                     && waterTank.getFluidAmount() >= waterNeed
                     && steamTank.getSpace() >= steamOut) {

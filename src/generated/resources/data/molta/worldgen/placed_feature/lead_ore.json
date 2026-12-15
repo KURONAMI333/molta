@@ -2,6 +2,10 @@
   "feature": "molta:lead_ore",
   "placement": [
     {
+      "type": "molta:config_ore_toggle",
+      "ore": "lead"
+    },
+    {
       "type": "minecraft:count",
       "count": 4
     },

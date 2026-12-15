@@ -259,7 +259,8 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
             boolean usingCondensate = com.kuronami.molta.machine.BoilerWater
                     .isCondensate(waterTank.getFluidInTank(0));
             burnDebt += com.kuronami.molta.logic.CondensateLoopLogic
-                    .effectiveBurnStep(mult, usingCondensate);
+                    .effectiveBurnStep(mult, usingCondensate,
+                            com.kuronami.molta.config.MoltaConfig.condensateFuelBonusPercent());
             int fuelUse = Math.min(burnTime, (int) Math.floor(burnDebt));
             burnDebt -= fuelUse;
             burnTime -= fuelUse;

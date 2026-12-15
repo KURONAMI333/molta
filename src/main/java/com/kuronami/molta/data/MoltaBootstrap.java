@@ -2,6 +2,7 @@ package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.worldgen.ConfigOreTogglePlacementModifier;
 import com.kuronami.molta.worldgen.DwarvenSteamOutpostStructure;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -98,13 +99,17 @@ public final class MoltaBootstrap {
 
     private static void bootstrapPlaced(BootstrapContext<PlacedFeature> registry) {
         var configured = registry.lookup(Registries.CONFIGURED_FEATURE);
-        registerPlaced(registry, TIN_ORE_PLACED, configured.getOrThrow(TIN_ORE_CONFIGURED), 5, -16, 72);
-        registerPlaced(registry, LEAD_ORE_PLACED, configured.getOrThrow(LEAD_ORE_CONFIGURED), 4, -48, 32);
+        registerPlaced(registry, TIN_ORE_PLACED, configured.getOrThrow(TIN_ORE_CONFIGURED), 5, -16, 72,
+                ConfigOreTogglePlacementModifier.TIN);
+        registerPlaced(registry, LEAD_ORE_PLACED, configured.getOrThrow(LEAD_ORE_CONFIGURED), 4, -48, 32,
+                ConfigOreTogglePlacementModifier.LEAD);
     }
 
     private static void registerPlaced(BootstrapContext<PlacedFeature> registry,
-            ResourceKey<PlacedFeature> key, Holder<ConfiguredFeature<?, ?>> configured, int count, int minY, int maxY) {
+            ResourceKey<PlacedFeature> key, Holder<ConfiguredFeature<?, ?>> configured, int count, int minY, int maxY,
+            String ore) {
         var placed = new PlacedFeature(configured, List.of(
+                new ConfigOreTogglePlacementModifier(ore),
                 CountPlacement.of(count),
                 InSquarePlacement.spread(),
                 HeightRangePlacement.triangle(VerticalAnchor.absolute(minY), VerticalAnchor.absolute(maxY)),

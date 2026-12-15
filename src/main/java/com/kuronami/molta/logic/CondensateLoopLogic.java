@@ -23,8 +23,17 @@ public final class CondensateLoopLogic {
     /** Base steam-to-condensate ratio of the condenser (5:1 before recovery). */
     public static final int STEAM_PER_CONDENSATE = 5;
 
+    /** Hard cap on exhaust-steam recovery: below 100% so the loop can never gain water. */
+    public static final int MAX_EXHAUST_RECOVERY_PERCENT = 95;
+
+    /** Hard cap on raw (live) steam recovery, fixed at the base indoor rate. */
+    public static final int MAX_RAW_STEAM_RECOVERY_PERCENT = 80;
+
     /** Fuel-efficiency divisor applied while a boiler runs on preheated condensate. */
     public static final double CONDENSATE_BURN_DIVISOR = 1.20;
+
+    /** Base fuel-efficiency bonus (percent) of preheated condensate. */
+    public static final int DEFAULT_CONDENSATE_FUEL_BONUS_PERCENT = 20;
 
     /** Fractional-work denominator: recovery is applied in percent. */
     private static final int WORK_DENOMINATOR = STEAM_PER_CONDENSATE * 100;
@@ -69,13 +78,32 @@ public final class CondensateLoopLogic {
      * live steam is capped at the indoor rate so the loop cannot gain water.
      */
     public static int effectiveRecoveryPercent(boolean isExhaustSteam, CoolingTier tier) {
-        if (tier == null) {
-            return CoolingTier.INDOOR.recoveryPercent();
+        return effectiveRecoveryPercent(isExhaustSteam, tier, 100);
+    }
+
+    /**
+     * Recovery percent with a bonus multiplier. Exhaust steam never exceeds
+     * {@link #MAX_EXHAUST_RECOVERY_PERCENT} and raw steam never exceeds
+     * {@link #MAX_RAW_STEAM_RECOVERY_PERCENT}, whatever the bonus.
+     */
+    public static int effectiveRecoveryPercent(boolean isExhaustSteam, CoolingTier tier, int recoveryBonusPercent) {
+        int base = tier == null
+                ? CoolingTier.INDOOR.recoveryPercent()
+                : (isExhaustSteam ? tier.recoveryPercent() : CoolingTier.INDOOR.recoveryPercent());
+        int scaled = scaleRecoveryPercent(base, recoveryBonusPercent);
+        return isExhaustSteam
+                ? Math.min(MAX_EXHAUST_RECOVERY_PERCENT, scaled)
+                : Math.min(MAX_RAW_STEAM_RECOVERY_PERCENT, scaled);
+    }
+
+    /** Scales a recovery percent by a bonus, capped at the exhaust limit. 100 is unchanged. */
+    public static int scaleRecoveryPercent(int basePercent, int bonusPercent) {
+        if (basePercent <= 0) {
+            return 0;
         }
-        if (!isExhaustSteam) {
-            return CoolingTier.INDOOR.recoveryPercent();
-        }
-        return tier.recoveryPercent();
+        int bonus = Math.max(1, bonusPercent);
+        long scaled = (long) basePercent * bonus / 100L;
+        return (int) Math.max(1L, Math.min(MAX_EXHAUST_RECOVERY_PERCENT, scaled));
     }
 
     /**
@@ -89,10 +117,19 @@ public final class CondensateLoopLogic {
      */
     public static CondenseResult condenseStep(int inputSteamMb, boolean isExhaustSteam,
             CoolingTier tier, int waterRoomMb, int remainderAccumulator) {
+        return condenseStep(inputSteamMb, isExhaustSteam, tier, waterRoomMb, remainderAccumulator, 100);
+    }
+
+    /**
+     * Condense up to {@code inputSteamMb} of steam into condensate with a
+     * recovery bonus. See {@link #condenseStep(int, boolean, CoolingTier, int, int)}.
+     */
+    public static CondenseResult condenseStep(int inputSteamMb, boolean isExhaustSteam,
+            CoolingTier tier, int waterRoomMb, int remainderAccumulator, int recoveryBonusPercent) {
         int input = Math.max(0, inputSteamMb);
         int room = Math.max(0, waterRoomMb);
         int remainder = Math.floorMod(remainderAccumulator, WORK_DENOMINATOR);
-        int recovery = effectiveRecoveryPercent(isExhaustSteam, tier);
+        int recovery = effectiveRecoveryPercent(isExhaustSteam, tier, recoveryBonusPercent);
 
         long work = remainder + (long) input * recovery;
         int producedUncapped = (int) (work / WORK_DENOMINATOR);
@@ -121,9 +158,29 @@ public final class CondensateLoopLogic {
      * per-tick fuel consumption divides by {@link #CONDENSATE_BURN_DIVISOR}.
      */
     public static double effectiveBurnStep(double baseBurnStep, boolean usingCondensateWater) {
+        return effectiveBurnStep(baseBurnStep, usingCondensateWater, DEFAULT_CONDENSATE_FUEL_BONUS_PERCENT);
+    }
+
+    /**
+     * Fuel burn step with a configurable condensate bonus. A bonus of
+     * {@code 20} matches {@link #CONDENSATE_BURN_DIVISOR}; {@code 0} disables
+     * the bonus and returns the base step.
+     */
+    public static double effectiveBurnStep(double baseBurnStep, boolean usingCondensateWater,
+            int fuelBonusPercent) {
         if (baseBurnStep <= 0.0) {
             return 0.0;
         }
-        return usingCondensateWater ? baseBurnStep / CONDENSATE_BURN_DIVISOR : baseBurnStep;
+        if (!usingCondensateWater) {
+            return baseBurnStep;
+        }
+        int bonus = Math.max(0, Math.min(100, fuelBonusPercent));
+        if (bonus == 0) {
+            return baseBurnStep;
+        }
+        if (bonus == DEFAULT_CONDENSATE_FUEL_BONUS_PERCENT) {
+            return baseBurnStep / CONDENSATE_BURN_DIVISOR;
+        }
+        return baseBurnStep * 100.0 / (100.0 + bonus);
     }
 }

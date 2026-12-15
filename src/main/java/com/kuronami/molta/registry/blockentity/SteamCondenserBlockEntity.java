@@ -158,7 +158,8 @@ public class SteamCondenserBlockEntity extends BlockEntity {
         if (steamAvailable > 0 && waterTank.getSpace() > 0) {
             boolean isExhaust = steamTank.getFluid().getFluid() == ModFluids.EXHAUST_STEAM.get();
             var step = CondensateLoopLogic.condenseStep(steamAvailable, isExhaust, tier,
-                    waterTank.getSpace(), condensateAccumulator);
+                    waterTank.getSpace(), condensateAccumulator,
+                    com.kuronami.molta.config.MoltaConfig.condenserRecoveryBonusPercent());
             if (step.condensateProducedMb() > 0 && step.steamConsumedMb() > 0) {
                 FluidStack steam = steamTank.getFluid().copy();
                 steam.setAmount(step.steamConsumedMb());

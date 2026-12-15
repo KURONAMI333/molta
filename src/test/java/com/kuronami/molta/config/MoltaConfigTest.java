@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MoltaConfigTest {
@@ -19,6 +20,17 @@ class MoltaConfigTest {
         assertEquals(8000, assertDoesNotThrow(MoltaConfig::subterraneanBoreMaxYield));
         assertTrue(assertDoesNotThrow(MoltaConfig::magmaCoreScramEnabled));
         assertTrue(assertDoesNotThrow(MoltaConfig::dwarvenOutpostAutomatonEnabled));
+        assertEquals(16, assertDoesNotThrow(MoltaConfig::waterIntakeRateMbPerTick));
+        assertTrue(assertDoesNotThrow(MoltaConfig::overpressureVentKnockback));
+        assertEquals(100, assertDoesNotThrow(MoltaConfig::condenserRecoveryBonusPercent));
+        assertEquals(20, assertDoesNotThrow(MoltaConfig::condensateFuelBonusPercent));
+        assertFalse(assertDoesNotThrow(MoltaConfig::subterraneanBoreInfinite));
+        assertEquals(100, assertDoesNotThrow(MoltaConfig::automatonWorkSpeedPercent));
+        assertTrue(assertDoesNotThrow(MoltaConfig::automatonMinerEnabled));
+        assertTrue(assertDoesNotThrow(MoltaConfig::buggyDrillEnabled));
+        assertEquals(100, assertDoesNotThrow(MoltaConfig::coreForgingTimePercent));
+        assertTrue(assertDoesNotThrow(MoltaConfig::tinOreEnabled));
+        assertTrue(assertDoesNotThrow(MoltaConfig::leadOreEnabled));
     }
 
     @Test
@@ -49,5 +61,37 @@ class MoltaConfigTest {
         assertEquals(4000, MoltaConfig.clampedBoreMaxYield(4000, 4000));
         assertEquals(4000, MoltaConfig.clampedBoreMaxYield(4000, 1000));
         assertEquals(5000, MoltaConfig.clampedBoreMaxYield(5000, 100));
+    }
+
+    @Test
+    void scaleCondenserRecoveryAppliesBonusAndKeepsExhaustCap() {
+        assertEquals(80, MoltaConfig.scaleCondenserRecovery(80, 100));
+        assertEquals(85, MoltaConfig.scaleCondenserRecovery(85, 100));
+        assertEquals(95, MoltaConfig.scaleCondenserRecovery(95, 100));
+        assertEquals(20, MoltaConfig.scaleCondenserRecovery(80, 25));
+        assertEquals(95, MoltaConfig.scaleCondenserRecovery(80, 200));
+        assertEquals(95, MoltaConfig.scaleCondenserRecovery(95, 200));
+        assertEquals(23, MoltaConfig.scaleCondenserRecovery(95, 25));
+        assertEquals(0, MoltaConfig.scaleCondenserRecovery(0, 100));
+    }
+
+    @Test
+    void scaleDurationPercentScalesTime() {
+        assertEquals(200, MoltaConfig.scaleDurationPercent(200, 100));
+        assertEquals(50, MoltaConfig.scaleDurationPercent(200, 25));
+        assertEquals(400, MoltaConfig.scaleDurationPercent(200, 200));
+        assertEquals(800, MoltaConfig.scaleDurationPercent(200, 400));
+        assertEquals(1, MoltaConfig.scaleDurationPercent(1, 25));
+        assertEquals(0, MoltaConfig.scaleDurationPercent(0, 50));
+    }
+
+    @Test
+    void scaleWorkIntervalScalesSpeed() {
+        assertEquals(20, MoltaConfig.scaleWorkInterval(20, 100));
+        assertEquals(40, MoltaConfig.scaleWorkInterval(20, 50));
+        assertEquals(10, MoltaConfig.scaleWorkInterval(20, 200));
+        assertEquals(5, MoltaConfig.scaleWorkInterval(20, 400));
+        assertEquals(1, MoltaConfig.scaleWorkInterval(1, 400));
+        assertEquals(0, MoltaConfig.scaleWorkInterval(0, 50));
     }
 }

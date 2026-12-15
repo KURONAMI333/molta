@@ -132,11 +132,17 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
 
     public int getRemainingPct() {
         ensureInitialized();
+        if (MoltaConfig.subterraneanBoreInfinite()) {
+            return 100;
+        }
         return SubterraneanBoreLogic.remainingPct(totalReserves, extracted);
     }
 
     public boolean isDepleted() {
         ensureInitialized();
+        if (MoltaConfig.subterraneanBoreInfinite()) {
+            return false;
+        }
         return SubterraneanBoreLogic.isDepleted(totalReserves, extracted);
     }
 
@@ -180,7 +186,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
             return;
         }
         ensureInitialized();
-        if (SubterraneanBoreLogic.isDepleted(totalReserves, extracted)) {
+        if (isDepleted()) {
             progress = 0;
             setActive(false);
             return;

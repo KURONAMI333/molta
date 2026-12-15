@@ -23,9 +23,9 @@ import java.util.Map;
 
 /**
  * Pulls water from adjacent water sources (side + below) into an internal
- * 2,000 mB tank without consuming the source blocks, and pushes up to
- * 16 mB/t out of every neighbouring fluid handler. External access is
- * drain-only.
+ * 2,000 mB tank without consuming the source blocks, and pushes up to the
+ * configured rate (16 mB/t by default) out of every neighbouring fluid
+ * handler. External access is drain-only.
  */
 public class WaterIntakeBlockEntity extends BlockEntity {
     public static final int CAPACITY_MB = 2000;
@@ -57,16 +57,17 @@ public class WaterIntakeBlockEntity extends BlockEntity {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
+        int rate = com.kuronami.molta.config.MoltaConfig.waterIntakeRateMbPerTick();
         // Intake: at least two adjacent water sources (horizontal + below).
         if (tank.getSpace() > 0 && countWaterSources() >= 2) {
-            int added = tank.fill(new FluidStack(Fluids.WATER, Math.min(RATE_MB_PER_TICK, tank.getSpace())),
+            int added = tank.fill(new FluidStack(Fluids.WATER, Math.min(rate, tank.getSpace())),
                     IFluidHandler.FluidAction.EXECUTE);
             if (added > 0) {
                 setChanged();
             }
         }
-        // Push out to neighbours, at most RATE_MB_PER_TICK in total.
-        int remaining = Math.min(RATE_MB_PER_TICK, tank.getFluidAmount());
+        // Push out to neighbours, at most `rate` in total.
+        int remaining = Math.min(rate, tank.getFluidAmount());
         for (Direction dir : Direction.values()) {
             if (remaining <= 0) {
                 break;

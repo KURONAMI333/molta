@@ -252,11 +252,18 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         return getMaxSteamMb() / 5;
     }
 
-    /** Goal interval multiplier (1.0, or 2.0 with the core upgrade). */
+    /** Goal interval multiplier: core upgrade (2.0) times the configured work speed. */
     public double getWorkSpeedMultiplier() {
-        return isCoreUpgraded()
+        double coreMultiplier = isCoreUpgraded()
                 ? com.kuronami.molta.logic.EndgameGearLogic.CORE_AUTOMATON_WORK_SPEED_MULT
                 : 1.0D;
+        return coreMultiplier * com.kuronami.molta.config.MoltaConfig.automatonWorkSpeedPercent() / 100.0D;
+    }
+
+    /** Work interval scaled by the configured work speed: 100 keeps the base ticks. */
+    public int effectiveWorkDelay(int baseTicks) {
+        return com.kuronami.molta.config.MoltaConfig.scaleWorkInterval(baseTicks,
+                com.kuronami.molta.config.MoltaConfig.automatonWorkSpeedPercent());
     }
 
     // -- synced state ---------------------------------------------------------

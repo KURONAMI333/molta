@@ -269,8 +269,36 @@ public class MoltaEndgameGameTests {
         var spec = com.kuronami.molta.config.MoltaConfig.spec();
         helper.assertTrue(spec != null, "MoltaConfig.spec() was null");
         helper.assertTrue(spec.isLoaded(), "MoltaConfig SERVER spec did not load on server");
+        java.util.Set<String> expectedKeys = java.util.Set.of(
+                "steamBoilerOutputPercent", "waterIntakeRateMbPerTick", "overpressureVentKnockback",
+                "condenserRecoveryBonusPercent", "condensateFuelBonusPercent",
+                "steamDynamoFePerMbSteam", "steamDynamoFePerMbSuperheated",
+                "anchorCoreEnabled", "anchorCoreChunkRadius",
+                "subterraneanBoreMinYield", "subterraneanBoreMaxYield", "subterraneanBoreInfinite",
+                "magmaCoreScramEnabled", "dwarvenOutpostAutomatonEnabled",
+                "automatonWorkSpeedPercent", "automatonMinerEnabled", "buggyDrillEnabled",
+                "coreForgingTimePercent", "tinOreEnabled", "leadOreEnabled");
+        var values = spec.getValues().valueMap();
+        helper.assertTrue(values.keySet().equals(expectedKeys),
+                "server config keys mismatch: " + values.keySet());
+        for (var entry : values.entrySet()) {
+            Object value = entry.getValue();
+            helper.assertTrue(value instanceof net.neoforged.neoforge.common.ModConfigSpec.IntValue
+                            || value instanceof net.neoforged.neoforge.common.ModConfigSpec.BooleanValue,
+                    "server config " + entry.getKey() + " must be an IntValue or BooleanValue, got " + value);
+            helper.assertTrue(!(value instanceof net.neoforged.neoforge.common.ModConfigSpec.DoubleValue),
+                    "server config " + entry.getKey() + " must not be a DoubleValue");
+        }
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamBoilerOutputPercent() == 100,
                 "default boiler output percent mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.waterIntakeRateMbPerTick() == 16,
+                "default water intake rate mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.overpressureVentKnockback(),
+                "default overpressureVentKnockback mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.condenserRecoveryBonusPercent() == 100,
+                "default condenser recovery bonus mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.condensateFuelBonusPercent() == 20,
+                "default condensate fuel bonus mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamDynamoFePerMbSteam() == 1,
                 "default steam dynamo FE/mB mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamDynamoFePerMbSuperheated() == 2,
@@ -283,10 +311,34 @@ public class MoltaEndgameGameTests {
                 "default bore min yield mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.subterraneanBoreMaxYield() == 8000,
                 "default bore max yield mismatch");
+        helper.assertTrue(!com.kuronami.molta.config.MoltaConfig.subterraneanBoreInfinite(),
+                "default subterraneanBoreInfinite mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.magmaCoreScramEnabled(),
                 "default magmaCoreScramEnabled mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.dwarvenOutpostAutomatonEnabled(),
                 "default dwarvenOutpostAutomatonEnabled mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.automatonWorkSpeedPercent() == 100,
+                "default automatonWorkSpeedPercent mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.automatonMinerEnabled(),
+                "default automatonMinerEnabled mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.buggyDrillEnabled(),
+                "default buggyDrillEnabled mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.coreForgingTimePercent() == 100,
+                "default coreForgingTimePercent mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.tinOreEnabled(),
+                "default tinOreEnabled mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.leadOreEnabled(),
+                "default leadOreEnabled mismatch");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 40)
+    public static void configOreTogglePlacementModifierIsRegistered(GameTestHelper helper) {
+        var registry = helper.getLevel().registryAccess()
+                .registryOrThrow(net.minecraft.core.registries.Registries.PLACEMENT_MODIFIER_TYPE);
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "config_ore_toggle");
+        helper.assertTrue(registry.containsKey(id),
+                "placement modifier type " + id + " is not registered");
         helper.succeed();
     }
 

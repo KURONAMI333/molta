@@ -32,6 +32,7 @@ import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.ModStructures;
 import com.kuronami.molta.registry.menu.ModMenus;
+import com.kuronami.molta.worldgen.ModWorldgen;
 import com.mojang.logging.LogUtils;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.resources.ResourceKey;
@@ -71,6 +72,7 @@ public final class Molta {
         ModRecipeTypes.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);
         ModStructures.register(modEventBus);
+        ModWorldgen.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         modEventBus.addListener(this::gatherData);
         modEventBus.addListener(Molta::registerAutomatonAttributes);

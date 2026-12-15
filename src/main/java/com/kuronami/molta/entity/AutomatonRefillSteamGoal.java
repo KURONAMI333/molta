@@ -131,7 +131,7 @@ public class AutomatonRefillSteamGoal extends Goal {
             if (soundCooldown <= 0) {
                 serverLevel.playSound(null, automaton.blockPosition(), ModSounds.AUTOMATON_CHARGE.get(),
                         SoundSource.HOSTILE, 0.7F, 1.0F);
-                soundCooldown = 20;
+                soundCooldown = automaton.effectiveWorkDelay(20);
             }
         }
         if (soundCooldown > 0) {

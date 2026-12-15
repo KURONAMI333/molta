@@ -597,6 +597,12 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         if (level().isClientSide() || !hasDrill()) {
             return false;
         }
+        if (!com.kuronami.molta.config.MoltaConfig.buggyDrillEnabled()) {
+            if (isDrillActive()) {
+                stopDrill(false);
+            }
+            return false;
+        }
         if (isDrillActive()) {
             entityData.set(DRILL_ACTIVE, false);
             return true;
@@ -623,6 +629,10 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
     private void tickDrill(@Nullable Player driver) {
         if (!isDrillActive()) {
+            return;
+        }
+        if (!com.kuronami.molta.config.MoltaConfig.buggyDrillEnabled()) {
+            stopDrill(false);
             return;
         }
         if (!hasDrill() || driver == null) {

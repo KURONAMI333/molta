@@ -43,6 +43,7 @@ public class MoltaKuronamiGuideGameTests {
             "dwarven_workshop",
             "high_pressure_boiler",
             "magma_core",
+            "open_magma_core",
             "molten_foundry_waterfall",
             "pressure_drum_loop",
             "condenser_closed_loop",
@@ -69,7 +70,13 @@ public class MoltaKuronamiGuideGameTests {
                     "minecraft:chest",
                     "molta:steam_boiler",
                     "molta:steam_charging_stand",
-                    "molta:copper_bellows")));
+                    "molta:copper_bellows")),
+            Map.entry("open_magma_core", List.of(
+                    "molta:forged_pillar",
+                    "molta:blacksteel_casing",
+                    "molta:magma_core_controller",
+                    "molta:magma_core_forge_port",
+                    "molta:core_rod")));
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void kuronamiGuideDataIsValid(GameTestHelper helper) {
