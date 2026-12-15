@@ -669,6 +669,41 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
                 .save(output);
 
+        // Porter harness attachment: chest basket strapped with bronze and iron.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.AUTOMATON_PORTER_HARNESS.get())
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .define('B', ModItems.BRONZE_INGOT.get())
+                .define('L', Items.LEATHER)
+                .define('C', Items.CHEST)
+                .pattern("LIL")
+                .pattern("BCB")
+                .pattern("L L")
+                .unlockedBy(getHasName(ModItems.BRONZE_INGOT.get()), has(ModItems.BRONZE_INGOT.get()))
+                .save(output);
+
+        // Drill arm attachment: tempered blacksteel bit on a bronze arm.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.AUTOMATON_DRILL_ARM.get())
+                .define('K', ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+                .define('B', ModItems.BRONZE_INGOT.get())
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .define('G', ModItems.BRONZE_GEAR.get())
+                .pattern(" K ")
+                .pattern("BGB")
+                .pattern("I I")
+                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()), has(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()))
+                .save(output);
+
+        // Brass buckler attachment: bronze shield plate over a leather strap.
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.AUTOMATON_BRASS_BUCKLER.get())
+                .define('B', ModItems.BRONZE_INGOT.get())
+                .define('K', ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+                .define('L', Items.LEATHER)
+                .pattern("BBB")
+                .pattern("BKB")
+                .pattern(" L ")
+                .unlockedBy(getHasName(ModItems.BRONZE_INGOT.get()), has(ModItems.BRONZE_INGOT.get()))
+                .save(output);
+
         // Steam lift (M2-W6): bronze frame, copper trim, tin fasteners.
         ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModBlocks.STEAM_LIFT_CONTROLLER.get())
                 .define('B', ModBlocks.BRONZE_CASING.get())

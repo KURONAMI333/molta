@@ -75,6 +75,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STEAM_BUGGY.get());
                         output.accept(ModItems.STEAM_AUTOMATON_CORE.get());
                         output.accept(ModItems.AUTOMATON_STOKER_SHOVEL.get());
+                        output.accept(ModItems.AUTOMATON_PORTER_HARNESS.get());
+                        output.accept(ModItems.AUTOMATON_DRILL_ARM.get());
+                        output.accept(ModItems.AUTOMATON_BRASS_BUCKLER.get());
 
                         // Tier 3: Superheated, magma core and endgame
                         output.accept(ModItems.HIGH_PRESSURE_BOILER_CONTROLLER.get());

@@ -215,5 +215,23 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         this.tag(BlockTags.SLABS).add(ModBlocks.GILDED_FORGE_TILES_SLAB.get());
         this.tag(BlockTags.WALLS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get());
         this.tag(BlockTags.WALLS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
+
+        // Drill arm refusal list: unbreakable, bed-like and container blocks the miner never touches.
+        this.tag(TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "drill_blacklist")))
+                .add(net.minecraft.world.level.block.Blocks.OBSIDIAN,
+                        net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN,
+                        net.minecraft.world.level.block.Blocks.REINFORCED_DEEPSLATE,
+                        net.minecraft.world.level.block.Blocks.SPAWNER,
+                        net.minecraft.world.level.block.Blocks.TRIAL_SPAWNER,
+                        net.minecraft.world.level.block.Blocks.VAULT,
+                        net.minecraft.world.level.block.Blocks.BUDDING_AMETHYST,
+                        net.minecraft.world.level.block.Blocks.BEDROCK,
+                        net.minecraft.world.level.block.Blocks.END_PORTAL_FRAME,
+                        net.minecraft.world.level.block.Blocks.COMMAND_BLOCK,
+                        net.minecraft.world.level.block.Blocks.CHAIN_COMMAND_BLOCK,
+                        net.minecraft.world.level.block.Blocks.REPEATING_COMMAND_BLOCK,
+                        net.minecraft.world.level.block.Blocks.STRUCTURE_BLOCK,
+                        net.minecraft.world.level.block.Blocks.JIGSAW);
     }
 }

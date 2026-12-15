@@ -7,6 +7,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.GeoModel;
@@ -62,10 +64,41 @@ public class SteamAutomatonRenderer extends GeoEntityRenderer<SteamAutomatonEnti
         }
     }
 
+    /** Renders the porter's carried load inside the back basket. */
+    private static final class PorterCargoLayer extends GeoRenderLayer<SteamAutomatonEntity> {
+        PorterCargoLayer(GeoEntityRenderer<SteamAutomatonEntity> renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void render(PoseStack poseStack, SteamAutomatonEntity animatable, BakedGeoModel model,
+                RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
+                float partialTick, int packedLight, int packedOverlay) {
+            if (!animatable.hasPorterHarness()) {
+                return;
+            }
+            ItemStack carried = animatable.getCarriedStack();
+            if (carried.isEmpty()) {
+                return;
+            }
+            model.getBone("porter_harness").ifPresent(bone -> {
+                poseStack.pushPose();
+                poseStack.mulPose(bone.getModelSpaceMatrix());
+                poseStack.translate(0.0D, 0.05D, 0.30D);
+                poseStack.scale(0.75F, 0.75F, 0.75F);
+                net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(carried, ItemDisplayContext.FIXED,
+                        packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                        poseStack, bufferSource, animatable.level(), 0);
+                poseStack.popPose();
+            });
+        }
+    }
+
     public SteamAutomatonRenderer(EntityRendererProvider.Context context) {
         super(context, GEO_MODEL);
         GeoRenderLayer<SteamAutomatonEntity> glow = new DormantAwareGlowLayer(this);
         this.addRenderLayer(glow);
+        this.addRenderLayer(new PorterCargoLayer(this));
         this.shadowRadius = 0.55F;
     }
 
@@ -76,5 +109,8 @@ public class SteamAutomatonRenderer extends GeoEntityRenderer<SteamAutomatonEnti
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick,
                 packedLight, packedOverlay, colour);
         model.getBone("stoker_shovel").ifPresent(bone -> bone.setHidden(!animatable.hasStokerShovel()));
+        model.getBone("porter_harness").ifPresent(bone -> bone.setHidden(!animatable.hasPorterHarness()));
+        model.getBone("drill_arm").ifPresent(bone -> bone.setHidden(!animatable.hasDrillArm()));
+        model.getBone("brass_buckler").ifPresent(bone -> bone.setHidden(!animatable.hasBrassBuckler()));
     }
 }

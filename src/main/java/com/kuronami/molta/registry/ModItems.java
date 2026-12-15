@@ -293,6 +293,15 @@ public final class ModItems {
     public static final DeferredItem<Item> AUTOMATON_STOKER_SHOVEL = ITEMS.registerItem("automaton_stoker_shovel",
             Item::new, new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<Item> AUTOMATON_PORTER_HARNESS = ITEMS.registerItem("automaton_porter_harness",
+            Item::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<Item> AUTOMATON_DRILL_ARM = ITEMS.registerItem("automaton_drill_arm",
+            Item::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<Item> AUTOMATON_BRASS_BUCKLER = ITEMS.registerItem("automaton_brass_buckler",
+            Item::new, new Item.Properties().stacksTo(1));
+
     public static final DeferredItem<GeoMachineBlockItem> STEAM_LIFT_CONTROLLER = ITEMS.registerItem("steam_lift_controller",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_LIFT_CONTROLLER.get(), "steam_lift_controller", props),
             new Item.Properties());

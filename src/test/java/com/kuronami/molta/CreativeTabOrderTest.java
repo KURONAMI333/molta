@@ -73,6 +73,9 @@ class CreativeTabOrderTest {
             "STEAM_BUGGY",
             "STEAM_AUTOMATON_CORE",
             "AUTOMATON_STOKER_SHOVEL",
+            "AUTOMATON_PORTER_HARNESS",
+            "AUTOMATON_DRILL_ARM",
+            "AUTOMATON_BRASS_BUCKLER",
             "HIGH_PRESSURE_BOILER_CONTROLLER",
             "HIGH_PRESSURE_BOILER_VENT",
             "DISTILLATION_ALEMBIC",
@@ -214,7 +217,7 @@ class CreativeTabOrderTest {
         while (matcher.find()) {
             actual.add(matcher.group(1));
         }
-        assertEquals(178, actual.size());
+        assertEquals(181, actual.size());
         assertEquals(actual.size(), new HashSet<>(actual).size(), "duplicate item in creative tab");
         assertEquals(EXPECTED, actual);
     }

@@ -115,6 +115,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModEntities.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModItems.STEAM_AUTOMATON_CORE.get(), "Steam Automaton Core");
         add(ModItems.AUTOMATON_STOKER_SHOVEL.get(), "Stoker Shovel");
+        add(ModItems.AUTOMATON_PORTER_HARNESS.get(), "Porter Harness");
+        add(ModItems.AUTOMATON_DRILL_ARM.get(), "Drill Arm");
+        add(ModItems.AUTOMATON_BRASS_BUCKLER.get(), "Brass Buckler");
         add(ModEntities.STEAM_AUTOMATON.get(), "Steam Automaton");
         add(ModEntities.LIFT_CABIN.get(), "Steam Lift Cabin");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "Seismic Sonar Hammer");

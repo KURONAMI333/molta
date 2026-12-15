@@ -1,5 +1,7 @@
 package com.kuronami.molta.entity;
 
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.AutomatonRoleLogic;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
@@ -24,8 +26,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -95,8 +102,27 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     /** Attachable equipment modules shown as GeckoLib bones. */
     public enum Attachment {
         NONE,
-        STOKER
+        STOKER,
+        PORTER,
+        MINER,
+        GUARD
     }
+
+    /** Block tag the drill arm refuses to touch (see ModBlockTagsProvider). */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> DRILL_BLACKLIST =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "drill_blacklist"));
+
+    /** Hammer CustomData keys for the link/zone configuration handshake. */
+    public static final String CFG_AUTOMATON_UUID = "MoltaCfgAutomaton";
+    public static final String CFG_MODE = "MoltaCfgMode";
+
+    private static final ResourceLocation GUARD_HEALTH_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "guard_max_health");
+    private static final ResourceLocation GUARD_ARMOR_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "guard_armor");
+    private static final ResourceLocation GUARD_ATTACK_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "guard_attack_damage");
 
     private static final EntityDataAccessor<Boolean> GUARDING =
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
@@ -116,6 +142,10 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACHMENT =
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> MINING =
+            SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<ItemStack> CARRIED_STACK =
+            SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.ITEM_STACK);
 
     private static final int ATTACK_ANIM_DURATION = 12;
     public static final int STOKE_ANIM_DURATION = 18;
@@ -127,11 +157,21 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     private static final RawAnimation DORMANT_ANIM = RawAnimation.begin().thenLoop("animation.steam_automaton.dormant");
     private static final RawAnimation CHARGE_ANIM = RawAnimation.begin().thenLoop("animation.steam_automaton.charge");
     private static final RawAnimation STOKE_ANIM = RawAnimation.begin().thenLoop("animation.steam_automaton.stoke");
+    private static final RawAnimation MINE_ANIM = RawAnimation.begin().thenLoop("animation.steam_automaton.mine");
+    /** Ticks the mine animation flag stays up after a block is drilled. */
+    public static final int MINE_ANIM_DURATION = 14;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     private UUID ownerUuid;
-    private ItemStack carriedStack = ItemStack.EMPTY;
+    @Nullable
+    private BlockPos porterSourcePos;
+    @Nullable
+    private BlockPos porterDestPos;
+    @Nullable
+    private BlockPos mineCorner1;
+    @Nullable
+    private BlockPos mineCorner2;
     private final List<BlockPos> cachedBoilerPositions = new ArrayList<>();
     private final List<BlockPos> cachedFuelSourcePositions = new ArrayList<>();
     private final List<BlockPos> cachedChargingStandPositions = new ArrayList<>();
@@ -162,6 +202,8 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         builder.define(CHARGING, false);
         builder.define(STOKE_ANIM_TICKS, 0);
         builder.define(ATTACHMENT, Attachment.NONE.ordinal());
+        builder.define(MINING, false);
+        builder.define(CARRIED_STACK, ItemStack.EMPTY);
     }
 
     // -- synced state ---------------------------------------------------------
@@ -290,19 +332,98 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     }
 
     public void setAttachment(Attachment attachment) {
-        entityData.set(ATTACHMENT, (attachment == null ? Attachment.NONE : attachment).ordinal());
+        Attachment next = attachment == null ? Attachment.NONE : attachment;
+        entityData.set(ATTACHMENT, next.ordinal());
+        if (!level().isClientSide) {
+            applyGuardModifiers(next == Attachment.GUARD);
+        }
+    }
+
+    /** Guard buckler stat swap: +30 HP / +4 armor / +3 damage while fitted. */
+    private void applyGuardModifiers(boolean guard) {
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        var armor = getAttribute(Attributes.ARMOR);
+        var attack = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (health == null || armor == null || attack == null) {
+            return;
+        }
+        if (guard) {
+            if (!health.hasModifier(GUARD_HEALTH_MODIFIER)) {
+                health.addPermanentModifier(new AttributeModifier(GUARD_HEALTH_MODIFIER,
+                        AutomatonRoleLogic.GUARD_MAX_HEALTH - 60.0, AttributeModifier.Operation.ADD_VALUE));
+            }
+            if (!armor.hasModifier(GUARD_ARMOR_MODIFIER)) {
+                armor.addPermanentModifier(new AttributeModifier(GUARD_ARMOR_MODIFIER,
+                        AutomatonRoleLogic.GUARD_ARMOR - 8.0, AttributeModifier.Operation.ADD_VALUE));
+            }
+            if (!attack.hasModifier(GUARD_ATTACK_MODIFIER)) {
+                attack.addPermanentModifier(new AttributeModifier(GUARD_ATTACK_MODIFIER,
+                        AutomatonRoleLogic.GUARD_ATTACK_DAMAGE - 9.0, AttributeModifier.Operation.ADD_VALUE));
+            }
+        } else {
+            health.removeModifier(GUARD_HEALTH_MODIFIER);
+            armor.removeModifier(GUARD_ARMOR_MODIFIER);
+            attack.removeModifier(GUARD_ATTACK_MODIFIER);
+            if (getHealth() > getMaxHealth()) {
+                setHealth(getMaxHealth());
+            }
+        }
+    }
+
+    /** Item that represents an attachment, or {@code null} for {@code NONE}. */
+    @Nullable
+    public static Item itemForAttachment(Attachment attachment) {
+        return switch (attachment) {
+            case STOKER -> ModItems.AUTOMATON_STOKER_SHOVEL.get();
+            case PORTER -> ModItems.AUTOMATON_PORTER_HARNESS.get();
+            case MINER -> ModItems.AUTOMATON_DRILL_ARM.get();
+            case GUARD -> ModItems.AUTOMATON_BRASS_BUCKLER.get();
+            case NONE -> null;
+        };
+    }
+
+    /** Attachment a held item fits, or {@code null} when it is not a module. */
+    @Nullable
+    public static Attachment attachmentForItem(ItemStack stack) {
+        if (stack.is(ModItems.AUTOMATON_STOKER_SHOVEL.get())) {
+            return Attachment.STOKER;
+        }
+        if (stack.is(ModItems.AUTOMATON_PORTER_HARNESS.get())) {
+            return Attachment.PORTER;
+        }
+        if (stack.is(ModItems.AUTOMATON_DRILL_ARM.get())) {
+            return Attachment.MINER;
+        }
+        if (stack.is(ModItems.AUTOMATON_BRASS_BUCKLER.get())) {
+            return Attachment.GUARD;
+        }
+        return null;
     }
 
     public boolean hasStokerShovel() {
         return getAttachment() == Attachment.STOKER;
     }
 
+    public boolean hasPorterHarness() {
+        return getAttachment() == Attachment.PORTER;
+    }
+
+    public boolean hasDrillArm() {
+        return getAttachment() == Attachment.MINER;
+    }
+
+    public boolean hasBrassBuckler() {
+        return getAttachment() == Attachment.GUARD;
+    }
+
+    /** Synced carried load (shown in the porter basket on clients). */
     public ItemStack getCarriedStack() {
-        return carriedStack == null ? ItemStack.EMPTY : carriedStack;
+        ItemStack stack = entityData.get(CARRIED_STACK);
+        return stack == null ? ItemStack.EMPTY : stack;
     }
 
     public void setCarriedStack(@Nullable ItemStack stack) {
-        this.carriedStack = stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
+        entityData.set(CARRIED_STACK, stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
     }
 
     /** Drops the carried load and the attachment item at this automaton's feet. */
@@ -310,13 +431,69 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         if (!level().isClientSide) {
             if (!getCarriedStack().isEmpty()) {
                 spawnAtLocation(getCarriedStack().copy());
-                carriedStack = ItemStack.EMPTY;
+                setCarriedStack(ItemStack.EMPTY);
             }
-            if (hasStokerShovel()) {
-                spawnAtLocation(new ItemStack(ModItems.AUTOMATON_STOKER_SHOVEL.get()));
+            Item oldItem = itemForAttachment(getAttachment());
+            if (oldItem != null) {
+                spawnAtLocation(new ItemStack(oldItem));
                 setAttachment(Attachment.NONE);
             }
         }
+    }
+
+    // -- hammer-configured work links (persisted, never synced) -------------------
+
+    @Nullable
+    public BlockPos getPorterSourcePos() {
+        return porterSourcePos;
+    }
+
+    public void setPorterSourcePos(@Nullable BlockPos pos) {
+        porterSourcePos = pos == null ? null : pos.immutable();
+    }
+
+    @Nullable
+    public BlockPos getPorterDestPos() {
+        return porterDestPos;
+    }
+
+    public void setPorterDestPos(@Nullable BlockPos pos) {
+        porterDestPos = pos == null ? null : pos.immutable();
+    }
+
+    @Nullable
+    public BlockPos getMineCorner1() {
+        return mineCorner1;
+    }
+
+    public void setMineCorner1(@Nullable BlockPos pos) {
+        mineCorner1 = pos == null ? null : pos.immutable();
+    }
+
+    @Nullable
+    public BlockPos getMineCorner2() {
+        return mineCorner2;
+    }
+
+    public void setMineCorner2(@Nullable BlockPos pos) {
+        mineCorner2 = pos == null ? null : pos.immutable();
+    }
+
+    /** True while the drill animation should play (synced). */
+    public boolean isMining() {
+        return entityData.get(MINING);
+    }
+
+    public void setMining(boolean mining) {
+        entityData.set(MINING, mining);
+    }
+
+    private int miningTicksLeft;
+
+    /** Starts the mine animation for {@link #MINE_ANIM_DURATION} ticks. */
+    public void triggerMineAnim() {
+        miningTicksLeft = MINE_ANIM_DURATION;
+        setMining(true);
     }
 
     /** True for solid furnace fuels (items a boiler slot accepts). */
@@ -418,6 +595,8 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         });
         this.goalSelector.addGoal(2, new AutomatonRefillSteamGoal(this));
         this.goalSelector.addGoal(3, new AutomatonStokeBoilerGoal(this));
+        this.goalSelector.addGoal(3, new AutomatonPorterGoal(this));
+        this.goalSelector.addGoal(3, new AutomatonMineGoal(this));
         this.goalSelector.addGoal(4, new MoveTowardsTargetGoal(this, 0.9D, 32.0F) {
             @Override
             public boolean canUse() {
@@ -520,6 +699,12 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         if (stokeTicks > 0) {
             entityData.set(STOKE_ANIM_TICKS, stokeTicks - 1);
         }
+        if (miningTicksLeft > 0) {
+            miningTicksLeft--;
+            if (miningTicksLeft == 0) {
+                setMining(false);
+            }
+        }
         if (isDormant()) {
             getNavigation().stop();
             if (tickCount % 20 == 0) {
@@ -585,19 +770,28 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
 
-        if (held.is(ModItems.AUTOMATON_STOKER_SHOVEL.get())) {
+        Attachment equip = attachmentForItem(held);
+        if (equip != null) {
             if (client) {
                 return InteractionResult.sidedSuccess(true);
             }
-            if (hasStokerShovel()) {
-                spawnAtLocation(new ItemStack(ModItems.AUTOMATON_STOKER_SHOVEL.get()));
+            if (getAttachment() == equip) {
+                return InteractionResult.CONSUME;
             }
-            setAttachment(Attachment.STOKER);
+            Item oldItem = itemForAttachment(getAttachment());
+            if (oldItem != null) {
+                spawnAtLocation(new ItemStack(oldItem));
+            }
+            setAttachment(equip);
             if (!player.getAbilities().instabuild) {
                 held.shrink(1);
             }
             level().playSound(null, blockPosition(), ModSounds.AUTOMATON_SHOVEL.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.0D, getZ(),
+                        8, 0.3D, 0.3D, 0.3D, 0.04D);
+            }
             return InteractionResult.CONSUME;
         }
 
@@ -611,6 +805,24 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 claimIfUnowned(player);
                 setHomePos(blockPosition());
                 playWakeEffects(true);
+                return InteractionResult.CONSUME;
+            }
+            if (player.isShiftKeyDown() && (hasPorterHarness() || hasDrillArm())) {
+                // Mark this hammer for link/zone setting; the next block clicks place the points.
+                CompoundTag cfg = new CompoundTag();
+                CustomData existing = held.get(DataComponents.CUSTOM_DATA);
+                if (existing != null) {
+                    cfg = existing.copyTag();
+                }
+                cfg.putString(CFG_AUTOMATON_UUID, getUUID().toString());
+                cfg.putString(CFG_MODE, getAttachment().name());
+                held.set(DataComponents.CUSTOM_DATA, CustomData.of(cfg));
+                level().playSound(null, blockPosition(), ModSounds.VALVE_TURN.get(),
+                        SoundSource.PLAYERS, 1.0F, 1.0F);
+                if (level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
+                            10, 0.3D, 0.3D, 0.3D, 0.05D);
+                }
                 return InteractionResult.CONSUME;
             }
             if (player.isShiftKeyDown() && (isPlayerCreated() || player.getAbilities().instabuild)) {
@@ -670,13 +882,18 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             consumeSteamMb(WORK_STEAM_MB);
             entityData.set(ATTACK_ANIM_TICKS, ATTACK_ANIM_DURATION);
             level().playSound(null, blockPosition(), ModSounds.HAMMER_STRIKE.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+            boolean guard = hasBrassBuckler();
             Vec3 away = target.position().subtract(position());
             Vec3 horizontal = new Vec3(away.x, 0.0D, away.z);
             if (horizontal.lengthSqr() > 1.0E-6D) {
-                Vec3 push = horizontal.normalize().scale(0.35D);
-                target.push(push.x, 0.15D, push.z);
+                Vec3 push = horizontal.normalize().scale(guard ? 0.9D : 0.35D);
+                target.push(push.x, guard ? 0.45D : 0.15D, push.z);
             }
             if (level() instanceof ServerLevel serverLevel) {
+                if (guard) {
+                    serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), target.getX(), target.getY() + 0.5D, target.getZ(),
+                            4, 0.3D, 0.3D, 0.3D, 0.05D);
+                }
                 serverLevel.sendParticles(ModParticles.STEAM_JET.get(), target.getX(), target.getY() + 1.0D, target.getZ(),
                         10, 0.25D, 0.25D, 0.25D, 0.06D);
                 serverLevel.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY() + 1.0D, target.getZ(),
@@ -725,6 +942,10 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         if (!getCarriedStack().isEmpty() && level() != null) {
             tag.put("CarriedStack", getCarriedStack().save(level().registryAccess()));
         }
+        writeLink(tag, "PorterSource", porterSourcePos);
+        writeLink(tag, "PorterDest", porterDestPos);
+        writeLink(tag, "MineCorner1", mineCorner1);
+        writeLink(tag, "MineCorner2", mineCorner2);
         getHomePos().ifPresent(home -> {
             tag.putBoolean("HasHome", true);
             tag.putInt("HomeX", home.getX());
@@ -750,16 +971,37 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             attachment = Attachment.NONE;
         }
         setAttachment(attachment);
-        carriedStack = ItemStack.EMPTY;
+        setCarriedStack(ItemStack.EMPTY);
         if (tag.contains("CarriedStack") && level() != null) {
-            carriedStack = ItemStack.parse(level().registryAccess(), tag.getCompound("CarriedStack"))
-                    .orElse(ItemStack.EMPTY);
+            setCarriedStack(ItemStack.parse(level().registryAccess(), tag.getCompound("CarriedStack"))
+                    .orElse(ItemStack.EMPTY));
         }
+        porterSourcePos = readLink(tag, "PorterSource");
+        porterDestPos = readLink(tag, "PorterDest");
+        mineCorner1 = readLink(tag, "MineCorner1");
+        mineCorner2 = readLink(tag, "MineCorner2");
         if (tag.getBoolean("HasHome")) {
             setHomePos(new BlockPos(tag.getInt("HomeX"), tag.getInt("HomeY"), tag.getInt("HomeZ")));
         } else {
             setHomePos(null);
         }
+    }
+
+    private static void writeLink(CompoundTag tag, String prefix, @Nullable BlockPos pos) {
+        tag.putBoolean(prefix + "Set", pos != null);
+        if (pos != null) {
+            tag.putInt(prefix + "X", pos.getX());
+            tag.putInt(prefix + "Y", pos.getY());
+            tag.putInt(prefix + "Z", pos.getZ());
+        }
+    }
+
+    @Nullable
+    private static BlockPos readLink(CompoundTag tag, String prefix) {
+        if (!tag.getBoolean(prefix + "Set")) {
+            return null;
+        }
+        return new BlockPos(tag.getInt(prefix + "X"), tag.getInt(prefix + "Y"), tag.getInt(prefix + "Z"));
     }
 
     // -- GeckoLib -------------------------------------------------------------------
@@ -781,6 +1023,9 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         }
         if (getStokeAnimTicks() > 0) {
             return state.setAndContinue(STOKE_ANIM);
+        }
+        if (isMining()) {
+            return state.setAndContinue(MINE_ANIM);
         }
         if (getAttackAnimTicks() > 0) {
             return state.setAndContinue(ATTACK);
