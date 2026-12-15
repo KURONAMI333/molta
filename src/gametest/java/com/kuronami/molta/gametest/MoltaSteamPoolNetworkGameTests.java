@@ -265,11 +265,10 @@ public class MoltaSteamPoolNetworkGameTests {
                         IFluidHandler.FluidAction.EXECUTE, 100);
                 helper.assertValueEqual(accepted, 100, "pool-only fill accepted");
                 helper.assertTrue(restored.isDirty(), "pool-only fill must dirty the segment");
-                helper.runAfterDelay(10, () -> {
+                helper.succeedWhen(() -> {
                     helper.assertValueEqual(restored.amountMb(), 5101L, "pool amount after pool-only fill");
-                    helper.assertTrue(chunk.isUnsaved(), "dirty flush did not mark the chunk changed");
                     helper.assertTrue(!restored.isDirty(), "segment still dirty after flush");
-                    helper.succeed();
+                    helper.assertTrue(chunk.isUnsaved(), "dirty flush did not mark the chunk changed");
                 });
             });
         });

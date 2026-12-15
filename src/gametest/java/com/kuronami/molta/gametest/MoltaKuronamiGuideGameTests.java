@@ -45,6 +45,7 @@ public class MoltaKuronamiGuideGameTests {
             "magma_core",
             "molten_foundry_waterfall",
             "pressure_drum_loop",
+            "condenser_closed_loop",
             "automaton_stoker");
 
     private static final Map<String, List<String>> REQUIRED_SCENE_BLOCKS = Map.ofEntries(
@@ -59,6 +60,11 @@ public class MoltaKuronamiGuideGameTests {
                     "molta:safety_relief_valve",
                     "molta:pressure_regulator",
                     "molta:pressure_gauge")),
+            Map.entry("condenser_closed_loop", List.of(
+                    "molta:steam_boiler",
+                    "molta:steam_furnace",
+                    "molta:steam_condenser",
+                    "minecraft:packed_ice")),
             Map.entry("automaton_stoker", List.of(
                     "minecraft:chest",
                     "molta:steam_boiler",

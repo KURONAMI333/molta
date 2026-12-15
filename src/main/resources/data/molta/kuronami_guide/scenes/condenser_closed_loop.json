@@ -1,0 +1,24 @@
+{
+  "title": "Condenser Closed Loop",
+  "size": 5,
+  "scale": 0.92,
+  "height": 124,
+  "static": true,
+  "yaw": -38.0,
+  "pitch": 28.0,
+  "blocks": [
+    { "from": [0, 0, 0], "to": [4, 0, 3], "state": "molta:gilded_forge_tiles" },
+    { "pos": [0, 1, 0], "state": "molta:steam_boiler[facing=south,lit=true]" },
+    { "pos": [1, 1, 0], "state": "molta:cast_iron_fluid_pipe[west=extract,east=normal,shape=straight_x,windowed=true]" },
+    { "pos": [2, 1, 0], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
+    { "pos": [3, 1, 0], "state": "molta:steam_furnace[facing=south]" },
+    { "pos": [3, 1, 1], "state": "molta:cast_iron_fluid_pipe[north=extract,south=normal,shape=straight_z,windowed=true]" },
+    { "pos": [3, 1, 2], "state": "molta:steam_condenser" },
+    { "pos": [4, 1, 2], "state": "minecraft:packed_ice" },
+    { "pos": [2, 1, 2], "state": "molta:cast_iron_fluid_pipe[east=extract,west=normal,shape=straight_x,windowed=true]" },
+    { "pos": [1, 1, 2], "state": "molta:cast_iron_fluid_pipe[east=normal,west=normal,shape=straight_x,windowed=true]" },
+    { "pos": [0, 1, 2], "state": "molta:cast_iron_fluid_pipe[east=normal,north=normal,shape=joint,windowed=true]" },
+    { "pos": [0, 1, 1], "state": "molta:cast_iron_fluid_pipe[south=normal,north=normal,shape=straight_z,windowed=true]" }
+  ],
+  "steps": []
+}
