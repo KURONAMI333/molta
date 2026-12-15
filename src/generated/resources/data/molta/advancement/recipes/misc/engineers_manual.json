@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_cast_iron_ingot": {
+    "has_book": {
       "conditions": {
         "items": [
           {
-            "items": "molta:cast_iron_ingot"
+            "items": "minecraft:book"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_cast_iron_ingot"
+      "has_book"
     ]
   ],
   "rewards": {

@@ -85,19 +85,17 @@ public class MoltaKuronamiGuideGameTests {
                                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "engineers_manual")),
                 "Engineer's Manual item (molta:engineers_manual) must be registered");
         JsonObject book = readGuideJson(helper, "books/molta.json");
+        helper.assertTrue(book != null && book.has("preset")
+                        && "guidebook".equals(book.get("preset").getAsString()),
+                "books/molta.json must declare preset \"guidebook\"");
         JsonObject features = book != null ? book.getAsJsonObject("features") : null;
         helper.assertTrue(features != null, "books/molta.json has no features object");
         if (features != null) {
-            helper.assertTrue(!features.get("open_without_book").getAsBoolean(),
-                    "books/molta.json features.open_without_book must be false");
-            helper.assertTrue(!features.get("hud").getAsBoolean(),
-                    "books/molta.json features.hud must be false");
-            helper.assertTrue(!features.get("tasks").getAsBoolean(),
-                    "books/molta.json features.tasks must be false");
+            helper.assertTrue(!features.get("recipe_embeds").getAsBoolean(),
+                    "books/molta.json features.recipe_embeds must be false (recipes stay in JEI)");
+            helper.assertTrue(!features.get("unread_marks").getAsBoolean(),
+                    "books/molta.json features.unread_marks must be false");
         }
-        JsonObject frame = book != null ? book.getAsJsonObject("frame") : null;
-        helper.assertTrue(frame != null && "split".equals(frame.get("layout").getAsString()),
-                "books/molta.json frame.layout must be \"split\"");
         helper.succeed();
     }
 
