@@ -246,7 +246,7 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
                 setFaceBlocked(level, pos, targetDir, false);
                 level.setBlock(pos, withComputedShape(state.setValue(prop, PipeConnection.NONE)),
                         Block.UPDATE_ALL);
-                pitch = 0.75F;
+                pitch = 0.90F;
             } else if (neighborState.getBlock() instanceof AbstractPipeBlock) {
                 Direction opposite = targetDir.getOpposite();
                 boolean reconnect = current == PipeConnection.NONE;
@@ -258,7 +258,7 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
                 BlockState nState = level.getBlockState(neighborPos);
                 level.setBlock(neighborPos,
                         withComputedShape(nState.setValue(property(opposite), nextHere)), Block.UPDATE_ALL);
-                pitch = reconnect ? 1.0F : 0.75F;
+                pitch = reconnect ? 1.0F : 0.90F;
             } else {
                 // Non-pipe endpoint: NORMAL -> EXTRACT -> NONE(blocked) -> NORMAL.
                 PipeConnection next;
@@ -267,12 +267,12 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
                     case NORMAL -> {
                         next = PipeConnection.EXTRACT;
                         blocked = false;
-                        pitch = 1.25F;
+                        pitch = 1.08F;
                     }
                     case EXTRACT -> {
                         next = PipeConnection.NONE;
                         blocked = true;
-                        pitch = 0.75F;
+                        pitch = 0.90F;
                     }
                     default -> {
                         next = PipeConnection.NORMAL;

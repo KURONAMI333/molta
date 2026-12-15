@@ -142,6 +142,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
     @Override
     public void onLoad() {
         super.onLoad();
+        animation.onServerLoad();
         if (level instanceof ServerLevel serverLevel) {
             SteamNetworkManager.get(serverLevel).onMemberLoaded(serverLevel, worldPosition, this);
         }
@@ -354,15 +355,14 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
         } else {
             savedPoolShare = FluidStack.EMPTY;
         }
-        if (tag.getBoolean("Deployed")) {
-            animation.markDeployed();
-        }
+        animation.loadDeployTag(tag);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = super.getUpdateTag(provider);
         saveAdditional(tag, provider);
+        animation.filterUpdateTag(tag);
         return tag;
     }
 

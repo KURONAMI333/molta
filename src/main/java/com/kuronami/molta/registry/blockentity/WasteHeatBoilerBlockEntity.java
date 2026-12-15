@@ -229,6 +229,12 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        animation.onServerLoad();
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.put("WaterTank", waterTank.writeToNBT(provider, new CompoundTag()));
@@ -250,15 +256,14 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
         waterDebt = tag.getDouble("WaterDebt");
         active = tag.getBoolean("Active");
         lastActiveSync = active;
-        if (tag.contains("Deployed")) {
-            animation.markDeployed();
-        }
+        animation.loadDeployTag(tag);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, provider);
+        animation.filterUpdateTag(tag);
         return tag;
     }
 

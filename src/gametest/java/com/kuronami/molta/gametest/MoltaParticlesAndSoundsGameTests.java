@@ -1,9 +1,16 @@
 package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.block.SteamCrusherBlock;
+import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -51,6 +58,44 @@ public class MoltaParticlesAndSoundsGameTests {
         assertSoundRegistered(helper, "automaton_shovel");
         assertSoundRegistered(helper, "overpressure_vent");
         assertSoundRegistered(helper, "shockwave_blast");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void freshMachinesDoNotSyncDeployed(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        BlockPos boilerPos = new BlockPos(1, 2, 1);
+        BlockPos crusherPos = new BlockPos(3, 2, 4);
+        helper.setBlock(boilerPos, ModBlocks.STEAM_BOILER.get().defaultBlockState());
+        Direction facing = Direction.EAST;
+        helper.setBlock(crusherPos, ModBlocks.STEAM_CRUSHER.get().defaultBlockState()
+                .setValue(SteamCrusherBlock.FACING, facing));
+        for (Vec3i offset : SteamCrusherBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(crusherPos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+        SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
+        SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
+        helper.assertTrue(boiler != null, "steam boiler block entity missing after placement");
+        helper.assertTrue(crusher != null, "steam crusher block entity missing after placement");
+        helper.assertFalse(boiler.getUpdateTag(registries).contains("Deployed"),
+                "fresh steam boiler must not sync Deployed=true in its update tag");
+        helper.assertFalse(crusher.getUpdateTag(registries).contains("Deployed"),
+                "fresh steam crusher must not sync Deployed=true in its update tag");
+
+        var savedBoiler = boiler.saveWithFullMetadata(registries);
+        helper.assertTrue(savedBoiler.getBoolean("Deployed"),
+                "disk save of steam boiler must carry Deployed=true");
+        boiler.loadWithComponents(savedBoiler, registries);
+        helper.assertTrue(boiler.getUpdateTag(registries).getBoolean("Deployed"),
+                "steam boiler loaded from disk must sync Deployed=true");
+
+        var savedCrusher = crusher.saveWithFullMetadata(registries);
+        helper.assertTrue(savedCrusher.getBoolean("Deployed"),
+                "disk save of steam crusher must carry Deployed=true");
+        crusher.loadWithComponents(savedCrusher, registries);
+        helper.assertTrue(crusher.getUpdateTag(registries).getBoolean("Deployed"),
+                "steam crusher loaded from disk must sync Deployed=true");
         helper.succeed();
     }
 

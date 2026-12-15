@@ -149,6 +149,12 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        animation.onServerLoad();
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.put("CoolantTank", coolantTank.writeToNBT(provider, new CompoundTag()));
@@ -163,15 +169,14 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
             coolantTank.readFromNBT(provider, tag.getCompound("CoolantTank"));
         }
         working = tag.getBoolean("Working");
-        if (tag.contains("Deployed")) {
-            animation.markDeployed();
-        }
+        animation.loadDeployTag(tag);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, provider);
+        animation.filterUpdateTag(tag);
         return tag;
     }
 

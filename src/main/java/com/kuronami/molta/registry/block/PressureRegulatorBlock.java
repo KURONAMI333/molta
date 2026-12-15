@@ -64,7 +64,7 @@ public class PressureRegulatorBlock extends Block implements EntityBlock, IWrenc
     private void cycle(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof PressureRegulatorBlockEntity regulator) {
             double bar = regulator.cycleDetent();
-            float pitch = 0.8F + regulator.getDetentIndex() * 0.12F;
+            float pitch = 0.90F + regulator.getDetentIndex() * 0.05F;
             level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, pitch);
         }
     }
@@ -79,7 +79,7 @@ public class PressureRegulatorBlock extends Block implements EntityBlock, IWrenc
                 BlockState state = level.getBlockState(pos);
                 level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()),
                         Block.UPDATE_ALL);
-                level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, 0.7F);
+                level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, 0.88F);
             } else {
                 cycle(level, pos);
             }

@@ -131,6 +131,12 @@ public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBloc
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        animation.onServerLoad();
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.putInt("ReliefIndex", detentIndex);
@@ -147,15 +153,14 @@ public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBloc
         }
         bleeding = tag.getBoolean("Bleeding");
         lastSyncedBleeding = bleeding;
-        if (tag.getBoolean("Deployed")) {
-            animation.markDeployed();
-        }
+        animation.loadDeployTag(tag);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, provider);
+        animation.filterUpdateTag(tag);
         return tag;
     }
 

@@ -6,6 +6,7 @@ import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.machine.MachineVisualState;
 import com.kuronami.molta.registry.ModBlocks;
@@ -63,6 +64,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     protected final int steamCapacityMb;
     private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
     private final IItemHandler externalItemHandler = new RestrictedItemHandler();
+    private final MachineAnimation.DeploySyncGate deploySyncGate = new MachineAnimation.DeploySyncGate();
     private final Map<String, BlockCapabilityCache<IItemHandler, Direction>> ejectCaches = new HashMap<>();
 
     protected int bellowsCount;
@@ -782,6 +784,12 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        deploySyncGate.onLoad(level);
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.put("Inventory", inventory.serializeNBT(provider));
@@ -807,6 +815,9 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         lastActiveSync = active;
         tickCount = tag.getInt("TickCount");
         auxBurnerLit = tag.getBoolean("AuxBurnerLit");
+        if (tag.getBoolean("Deployed")) {
+            deploySyncGate.onLoadedDeployed(level);
+        }
         regulatorCapScanned = false;
         initSyncedDisplay(getDisplayStack());
     }
@@ -815,6 +826,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, provider);
+        deploySyncGate.filterUpdateTag(tag, level);
         return tag;
     }
 

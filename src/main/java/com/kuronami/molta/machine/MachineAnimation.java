@@ -5,10 +5,12 @@ import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -77,6 +79,72 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
 
     private long deployStartTick = -1L;
     private boolean deployFinished = false;
+    private final DeploySyncGate syncGate;
+
+    /**
+     * Tracks whether a freshly placed server block entity has finished its deploy window so
+     * immediate sync packets ({@code getUpdateTag}) do not carry {@code Deployed=true} and
+     * cut off the client's deploy animation and sound keyframes.
+     */
+    public static final class DeploySyncGate {
+        public static final String TAG_DEPLOYED = "Deployed";
+        private static final long GRACE_EXTRA_TICKS = 12L;
+
+        private final long graceTicks;
+        private long placedTick = -1L;
+        private boolean deployedOnServer = false;
+
+        public DeploySyncGate() {
+            this(DEPLOY_TICKS);
+        }
+
+        public DeploySyncGate(int deployTicks) {
+            this.graceTicks = Math.max(1, deployTicks) + GRACE_EXTRA_TICKS;
+        }
+
+        /** Records placement time when the block entity enters a server level. */
+        public void onLoad(@Nullable Level level) {
+            if (level != null && !level.isClientSide && placedTick < 0L) {
+                placedTick = level.getGameTime();
+            }
+        }
+
+        /** Call from {@code loadAdditional} when the NBT carries {@code Deployed=true}. */
+        public void onLoadedDeployed(@Nullable Level level) {
+            if (level == null || !level.isClientSide) {
+                deployedOnServer = true;
+            }
+        }
+
+        /** Strips {@code Deployed} from a client-bound update tag while the machine is still deploying. */
+        public void filterUpdateTag(CompoundTag tag, @Nullable Level level) {
+            if (deployedOnServer) {
+                return;
+            }
+            if (level == null) {
+                tag.remove(TAG_DEPLOYED);
+                return;
+            }
+            if (!shouldSyncDeployed(level.getGameTime())) {
+                tag.remove(TAG_DEPLOYED);
+            }
+        }
+
+        boolean shouldSyncDeployed(long gameTime) {
+            if (deployedOnServer) {
+                return true;
+            }
+            if (placedTick < 0L) {
+                placedTick = gameTime;
+                return false;
+            }
+            if (gameTime - placedTick >= graceTicks) {
+                deployedOnServer = true;
+                return true;
+            }
+            return false;
+        }
+    }
 
     /**
      * Creates the animation holder for a machine block entity.
@@ -99,7 +167,26 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
         this.activeSupplier = activeSupplier;
         this.stageSupplier = stageSupplier;
         this.deployTicks = Math.max(1, deployTicks);
+        this.syncGate = new DeploySyncGate(this.deployTicks);
         this.cache = GeckoLibUtil.createInstanceCache(owner);
+    }
+
+    /** Records server placement time for update-tag deploy filtering. */
+    public void onServerLoad() {
+        syncGate.onLoad(owner.getLevel());
+    }
+
+    /** Loads the {@code Deployed} NBT flag, marking the animation skipped on real reloads only. */
+    public void loadDeployTag(CompoundTag tag) {
+        if (tag.getBoolean(DeploySyncGate.TAG_DEPLOYED)) {
+            syncGate.onLoadedDeployed(owner.getLevel());
+            markDeployed();
+        }
+    }
+
+    /** Removes {@code Deployed} from sync update tags while a freshly placed machine is still deploying. */
+    public void filterUpdateTag(CompoundTag tag) {
+        syncGate.filterUpdateTag(tag, owner.getLevel());
     }
 
     /** The registry path of a block entity type, usable as the machine id. */

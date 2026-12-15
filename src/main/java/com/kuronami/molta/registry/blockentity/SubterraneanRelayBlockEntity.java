@@ -258,6 +258,12 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        animation.onServerLoad();
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
@@ -284,15 +290,14 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
                 ? new BlockPos(tag.getInt("LinkedX"), tag.getInt("LinkedY"), tag.getInt("LinkedZ"))
                 : null;
         active = tag.getBoolean("Active");
-        if (tag.contains("Deployed")) {
-            animation.markDeployed();
-        }
+        animation.loadDeployTag(tag);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, provider);
+        animation.filterUpdateTag(tag);
         return tag;
     }
 

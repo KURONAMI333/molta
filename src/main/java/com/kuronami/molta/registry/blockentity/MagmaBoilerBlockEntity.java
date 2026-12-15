@@ -409,6 +409,12 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        animation.onServerLoad();
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.put("Inventory", inventory.serializeNBT(provider));
@@ -456,15 +462,14 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         overdriveBypass = tag.getBoolean("OverdriveBypass");
         active = tag.getBoolean("Active");
         lastActiveSync = active;
-        if (tag.contains("Deployed")) {
-            animation.markDeployed();
-        }
+        animation.loadDeployTag(tag);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, provider);
+        animation.filterUpdateTag(tag);
         return tag;
     }
 
