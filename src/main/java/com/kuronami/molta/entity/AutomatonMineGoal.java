@@ -182,14 +182,18 @@ public class AutomatonMineGoal extends Goal {
         }
         ItemStack carried = automaton.getCarriedStack();
         if (carried.isEmpty()) {
-            automaton.setCarriedStack(drop.copyWithCount(Math.min(drop.getCount(), drop.getMaxStackSize())));
-        } else if (ItemStack.isSameItem(carried, drop)) {
+            int keep = Math.min(drop.getCount(), drop.getMaxStackSize());
+            automaton.setCarriedStack(drop.copyWithCount(keep));
+            dropOverflow(drop.copyWithCount(drop.getCount() - keep), atPos);
+        } else if (ItemStack.isSameItemSameComponents(carried, drop)) {
             ItemStack merged = carried.copy();
             merged.grow(drop.getCount());
-            if (merged.getCount() > merged.getMaxStackSize()) {
-                merged.setCount(merged.getMaxStackSize());
-            }
+            int keep = Math.min(merged.getCount(), merged.getMaxStackSize());
+            int overflow = merged.getCount() - keep;
+            merged.setCount(keep);
             automaton.setCarriedStack(merged);
+            // Overflow past the stack limit goes back to the drilled spot, never void.
+            dropOverflow(drop.copyWithCount(overflow), atPos);
         } else {
             // One basket slot only: overflow of a second type pops out at the
             // drilled block rather than vanishing.
@@ -198,6 +202,13 @@ public class AutomatonMineGoal extends Goal {
                     automaton.level(), atPos.getX() + 0.5D, atPos.getY() + 0.5D, atPos.getZ() + 0.5D, overflow);
             automaton.level().addFreshEntity(itemEntity);
         }
+    }
+
+    private void dropOverflow(ItemStack overflow, BlockPos atPos) {
+        if (overflow.isEmpty() || !(automaton.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        Block.popResource(serverLevel, atPos, overflow);
     }
 
     private void tickToStore() {

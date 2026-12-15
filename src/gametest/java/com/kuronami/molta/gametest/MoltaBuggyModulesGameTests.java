@@ -186,9 +186,30 @@ public class MoltaBuggyModulesGameTests {
             buggy.handleStartJump(100);
             helper.assertValueEqual(600, buggy.getSteamMb(), "steam after one jump (1000 - 400)");
             helper.assertValueEqual(60, buggy.getJumpCooldown(), "jump cooldown in ticks");
+            helper.assertTrue(buggy.getDeltaMovement().y > 0.3,
+                    "jump did not launch upward: vy=" + buggy.getDeltaMovement().y);
             buggy.handleStartJump(100);
             helper.assertValueEqual(600, buggy.getSteamMb(), "steam changed during the jump cooldown");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void tankBuggyStillRefillsBoilerFromSteamBucket(GameTestHelper helper) {
+        placeFloor(helper);
+        SteamBuggyEntity buggy = spawnBuggy(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        attach(buggy, player, ModItems.BUGGY_TANK_MODULE.get());
+        helper.assertTrue(buggy.hasTank(), "tank module was not attached");
+        buggy.setSteamMb(0);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STEAM_BUCKET.get()));
+        buggy.interact(player, InteractionHand.MAIN_HAND);
+
+        helper.assertValueEqual(1_000, buggy.getSteamMb(),
+                "steam bucket must fill the boiler, not the 64k tank");
+        helper.assertValueEqual(0, buggy.getTank().getFluidAmount(),
+                "steam bucket drained into the tank module");
+        helper.succeed();
     }
 }

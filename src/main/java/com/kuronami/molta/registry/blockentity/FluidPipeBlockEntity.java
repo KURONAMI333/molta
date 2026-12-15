@@ -87,6 +87,20 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         return tank.getFluidAmount();
     }
 
+    /**
+     * Fluid locked into this pipe's pool right now, empty while the pool is
+     * empty. Neighbours consult this before pushing into the pipe so an empty
+     * line is never claimed by the wrong fluid (exhaust into steam, water
+     * into exhaust).
+     */
+    public FluidStack getPoolFluid() {
+        SteamSegment segment = poolSegment();
+        if (segment != null) {
+            return segment.getFluidTemplate();
+        }
+        return savedPoolShare == null ? FluidStack.EMPTY : savedPoolShare.copy();
+    }
+
     /** Fluid shown inside the transparent glass pipe (pool share or actively streaming). */
     public FluidStack getRenderFluid() {
         SteamSegment segment = poolSegment();

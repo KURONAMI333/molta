@@ -130,4 +130,11 @@ public class HighPressureBoilerMonumentRenderer extends GeoBlockRenderer<HighPre
     public int getViewDistance() {
         return 128;
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(HighPressureBoilerBlockEntity be) {
+        // The monument model spans the whole shell; cull it only by its
+        // bounding box, never because the controller cell leaves the frustum.
+        return true;
+    }
 }

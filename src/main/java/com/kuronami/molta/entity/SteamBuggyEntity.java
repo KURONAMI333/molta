@@ -47,6 +47,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -106,6 +107,10 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     private int reserveMb;
     private int hornCooldown;
     private int jumpCooldown;
+    /** Client mirror of the jump cooldown so the local jump bar matches the server. */
+    private int clientJumpCooldown;
+    /** Jump charge released on the client, applied by {@link #controlMovement}. */
+    private int pendingJumpPower;
     private int sonarTimer;
     private boolean boostInput;
     private boolean supercharged;
@@ -228,7 +233,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     /** Remaining jump cooldown in ticks. */
     @Override
     public int getJumpCooldown() {
-        return jumpCooldown;
+        return Math.max(jumpCooldown, clientJumpCooldown);
     }
 
     /** Current wheel angle in degrees. */
@@ -351,6 +356,9 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
         if (jumpCooldown > 0) {
             jumpCooldown--;
+        }
+        if (clientJumpCooldown > 0) {
+            clientJumpCooldown--;
         }
         Player driver = getDriver();
         boolean boosting = driver != null && driver.zza > 0.0F && boostInput;
@@ -488,10 +496,22 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         } else {
             vy -= 0.06;
         }
+        boolean jumped = false;
+        if (onGround() && pendingJumpPower > 0) {
+            // Vanilla-horse style: the local player releases the charge and the
+            // controlled instance applies the impulse itself.
+            vy = BuggyModuleLogic.computeJumpVerticalVelocity(pendingJumpPower);
+            newForward += BuggyModuleLogic.computeJumpForwardBoost(pendingJumpPower);
+            pendingJumpPower = 0;
+            clientJumpCooldown = BuggyModuleLogic.JUMP_COOLDOWN_TICKS;
+            hasImpulse = true;
+            setOnGround(false);
+            jumped = true;
+        }
         setDeltaMovement(look.x * newForward, vy, look.z * newForward);
         move(MoverType.SELF, getDeltaMovement());
         if (onGround()) {
-            setDeltaMovement(look.x * newForward, 0.0, look.z * newForward);
+            setDeltaMovement(look.x * newForward, jumped ? vy : 0.0, look.z * newForward);
         }
     }
 
@@ -524,12 +544,17 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
     @Override
     public boolean canJump() {
-        return jumpCooldown <= 0 && onGround();
+        return getJumpCooldown() <= 0 && onGround();
     }
 
     @Override
     public void onPlayerJump(int jumpPower) {
-        // Client-side charge release: the server applies the jump in handleStartJump.
+        // Client-side charge release: the local instance stores the impulse and
+        // controlMovement applies it; the server mirrors it in handleStartJump.
+        if (!level().isClientSide() || jumpPower < 10 || !canJump()) {
+            return;
+        }
+        pendingJumpPower = BuggyModuleLogic.clampJumpPower(jumpPower);
     }
 
     @Override
@@ -550,6 +575,8 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         double forward = BuggyModuleLogic.computeJumpForwardBoost(jumpPower);
         setDeltaMovement(look.x * forward,
                 BuggyModuleLogic.computeJumpVerticalVelocity(jumpPower), look.z * forward);
+        hasImpulse = true;
+        setOnGround(false);
         if (level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), getX(), getY() + 0.1D, getZ(),
                     10, 0.3D, 0.0D, 0.3D, 0.0D);
@@ -838,9 +865,23 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             return InteractionResult.sidedSuccess(client);
         }
 
-        if (hasTank() && !held.isEmpty()
-                && FluidUtil.interactWithFluidHandler(player, hand, tank)) {
+        // Steam bucket: the boiler gets it first while it has room. Sneaking
+        // targets the tank module instead, and a full boiler falls through.
+        if (held.is(ModItems.STEAM_BUCKET.get()) && !player.isShiftKeyDown()
+                && fillBoilerFromSteamBucket(player, hand, held)) {
             return InteractionResult.sidedSuccess(client);
+        }
+
+        if (hasTank() && !held.isEmpty()) {
+            if (FluidUtil.interactWithFluidHandler(player, hand, tank)) {
+                return InteractionResult.sidedSuccess(client);
+            }
+            // Client prediction: a held fluid container must not fall through
+            // into a local-only ride; the server owns the tank interaction.
+            if (client && (held.getCapability(Capabilities.FluidHandler.ITEM) != null
+                    || held.is(Items.BUCKET))) {
+                return InteractionResult.SUCCESS;
+            }
         }
 
         if (player.isShiftKeyDown()) {
@@ -874,30 +915,40 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
 
         if (held.is(ModItems.STEAM_BUCKET.get())) {
-            if (BuggyPhysicsLogic.BOILER_CAPACITY_MB - steamMb < BuggyPhysicsLogic.STEAM_BUCKET_MB) {
-                return InteractionResult.PASS;
+            // The early branch handles the boiler fill; reaching here means the
+            // boiler is full, so never mount with a steam bucket in hand.
+            return InteractionResult.PASS;
+        }
+
+        if (canAddPassenger(player)) {
+            if (client) {
+                return InteractionResult.SUCCESS;
             }
-            if (!client) {
-                steamMb = BuggyPhysicsLogic.addBucketToBoiler(steamMb);
-                if (!player.getAbilities().instabuild) {
-                    ItemStack empty = new ItemStack(Items.BUCKET);
-                    if (held.getCount() == 1) {
-                        player.setItemInHand(hand, empty);
-                    } else {
-                        held.shrink(1);
-                        if (!player.getInventory().add(empty)) {
-                            player.drop(empty, false);
-                        }
+            return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
+        }
+        return InteractionResult.PASS;
+    }
+
+    /** Fills the boiler from a steam bucket; false while the boiler has no room. */
+    private boolean fillBoilerFromSteamBucket(Player player, InteractionHand hand, ItemStack held) {
+        if (BuggyPhysicsLogic.BOILER_CAPACITY_MB - steamMb < BuggyPhysicsLogic.STEAM_BUCKET_MB) {
+            return false;
+        }
+        if (!level().isClientSide) {
+            steamMb = BuggyPhysicsLogic.addBucketToBoiler(steamMb);
+            if (!player.getAbilities().instabuild) {
+                ItemStack empty = new ItemStack(Items.BUCKET);
+                if (held.getCount() == 1) {
+                    player.setItemInHand(hand, empty);
+                } else {
+                    held.shrink(1);
+                    if (!player.getInventory().add(empty)) {
+                        player.drop(empty, false);
                     }
                 }
             }
-            return InteractionResult.sidedSuccess(client);
         }
-
-        if (canAddPassenger(player) && player.startRiding(this)) {
-            return InteractionResult.sidedSuccess(client);
-        }
-        return InteractionResult.PASS;
+        return true;
     }
 
     /**

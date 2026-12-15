@@ -3,6 +3,7 @@ package com.kuronami.molta.registry.blockentity;
 import com.kuronami.molta.logic.CondensateLoopLogic;
 import com.kuronami.molta.machine.BoilerWater;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModFluidTags;
 import com.kuronami.molta.registry.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,6 +60,12 @@ public class SteamCondenserBlockEntity extends BlockEntity {
         return fluid == ModFluids.STEAM.get() || fluid == ModFluids.SUPERHEATED_STEAM.get()
                 || fluid == ModFluids.EXHAUST_STEAM.get()
                 || fluid.is(STEAM_TAG);
+    }
+
+    /** Boiler feed water itself or anything in the boiler-water tag. */
+    private static boolean isBoilerWaterFluid(FluidStack stack) {
+        return !stack.isEmpty()
+                && (BoilerWater.isBoilerWater(stack) || stack.getFluid().is(ModFluidTags.BOILER_WATER));
     }
 
     public FluidTank getSteamTank() {
@@ -182,6 +189,14 @@ public class SteamCondenserBlockEntity extends BlockEntity {
             BlockPos neighbourPos = worldPosition.relative(dir);
             if (serverLevel.getBlockState(neighbourPos).getBlock() instanceof LiquidBlock) {
                 continue;
+            }
+            // Never claim an empty or exhaust pipe with condensate: only a
+            // water-carrying pipe may take it. Empty return lines are pulled
+            // from this condenser by the pipe's EXTRACT face instead.
+            if (serverLevel.getBlockEntity(neighbourPos) instanceof FluidPipeBlockEntity pipe) {
+                if (!isBoilerWaterFluid(pipe.getPoolFluid())) {
+                    continue;
+                }
             }
             BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
                     d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,

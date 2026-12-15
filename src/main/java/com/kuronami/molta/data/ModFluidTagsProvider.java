@@ -1,6 +1,7 @@
 package com.kuronami.molta.data;
 
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluidTags;
 import com.kuronami.molta.registry.ModFluids;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -30,12 +31,9 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
                 ModFluids.EXHAUST_STEAM.get());
         // Exhaust steam is spent steam: gaseous, but deliberately never in c:steam
         // so no live-steam consumer (processing machines, engines) will take it.
-        this.tag(TagKey.create(Registries.FLUID,
-                ResourceLocation.fromNamespaceAndPath("molta", "exhaust_steam")))
-                .add(ModFluids.EXHAUST_STEAM.get());
+        this.tag(ModFluidTags.EXHAUST_STEAM).add(ModFluids.EXHAUST_STEAM.get());
         // Boiler feed water: plain water and preheated condensate are interchangeable.
-        this.tag(TagKey.create(Registries.FLUID,
-                ResourceLocation.fromNamespaceAndPath("molta", "boiler_water")))
+        this.tag(ModFluidTags.BOILER_WATER)
                 .add(net.minecraft.world.level.material.Fluids.WATER,
                         net.minecraft.world.level.material.Fluids.FLOWING_WATER,
                         ModFluids.CONDENSATE_WATER.get(), ModFluids.CONDENSATE_WATER_FLOWING.get());

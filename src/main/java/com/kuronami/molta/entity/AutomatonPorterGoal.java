@@ -139,22 +139,24 @@ public class AutomatonPorterGoal extends Goal {
         if (handler == null) {
             return false;
         }
-        int room = CARRY_MAX - automaton.getCarriedStack().getCount();
-        if (room <= 0) {
-            return true;
-        }
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             ItemStack stack = handler.getStackInSlot(slot);
             if (stack.isEmpty() || !stack.getCraftingRemainingItem().isEmpty()) {
                 continue;
             }
-            if (!automaton.getCarriedStack().isEmpty()
-                    && !ItemStack.isSameItem(automaton.getCarriedStack(), stack)) {
+            ItemStack carried = automaton.getCarriedStack();
+            // Components matter: two named swords or two potions are not one stack.
+            if (!carried.isEmpty() && !ItemStack.isSameItemSameComponents(carried, stack)) {
+                continue;
+            }
+            // Never stack past the item's own limit (swords, potions, books stay single).
+            int cap = Math.min(CARRY_MAX, stack.getMaxStackSize());
+            int room = cap - carried.getCount();
+            if (room <= 0) {
                 continue;
             }
             ItemStack extracted = handler.extractItem(slot, Math.min(room, stack.getCount()), false);
             if (!extracted.isEmpty()) {
-                ItemStack carried = automaton.getCarriedStack();
                 if (carried.isEmpty()) {
                     automaton.setCarriedStack(extracted);
                 } else {

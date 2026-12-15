@@ -64,6 +64,13 @@ public class HighPressureBoilerControllerBlock extends Block implements EntityBl
     }
 
     @Override
+    public RenderShape getRenderShape(BlockState state) {
+        // While formed the monument block entity draws the whole shell; the
+        // controller cell must not draw its own model a second time.
+        return state.getValue(FORMED) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
+    }
+
+    @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }

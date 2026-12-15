@@ -1,16 +1,10 @@
 package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
-import com.kuronami.molta.registry.block.AlloyMixerBlock;
-import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -20,14 +14,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @GameTestHolder(Molta.MODID)
 @PrefixGameTestTemplate(false)
@@ -35,18 +26,8 @@ public class MoltaModdedAlloysGameTests {
 
     private static final List<String> NEW_METALS = List.of("brass", "electrum", "invar", "constantan", "steel");
 
-    private static void placeMixer(GameTestHelper helper, BlockPos pos) {
-        Direction facing = Direction.EAST;
-        helper.setBlock(pos, ModBlocks.ALLOY_MIXER.get().defaultBlockState()
-                .setValue(AlloyMixerBlock.FACING, facing));
-        for (Vec3i offset : AlloyMixerBlock.FOOTPRINT.worldOffsets(facing)) {
-            helper.setBlock(pos.offset(offset),
-                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
-        }
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
-    public static void allFiveModdedMoltenAlloysRegisterAndMixInAlloyMixer(GameTestHelper helper) {
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void allFiveModdedMoltenAlloysRegister(GameTestHelper helper) {
         var troughFluids = TagKey.create(Registries.FLUID,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "trough_fluids"));
         var fluidRegistry = helper.getLevel().registryAccess().registryOrThrow(Registries.FLUID);
@@ -65,32 +46,30 @@ public class MoltaModdedAlloysGameTests {
             helper.assertTrue(ModBlocks.moltenBlock(metal) != null, "molten " + metal + " block missing");
             helper.assertTrue(ModItems.moltenBucket(metal) != null, "molten " + metal + " bucket missing");
         }
+        helper.succeed();
+    }
 
-        BlockPos mixerPos = new BlockPos(2, 2, 2);
-        placeMixer(helper, mixerPos);
-        AlloyMixerBlockEntity mixer = helper.getBlockEntity(mixerPos);
-        mixer.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 8000), IFluidHandler.FluidAction.EXECUTE);
-        mixer.getInputA().fill(new FluidStack(ModFluids.sourceFor("copper").get(), 72),
-                IFluidHandler.FluidAction.EXECUTE);
-        mixer.getInputB().fill(new FluidStack(ModFluids.sourceFor("zinc").get(), 72),
-                IFluidHandler.FluidAction.EXECUTE);
-        AtomicBoolean steelPhase = new AtomicBoolean();
-        helper.succeedWhen(() -> {
-            if (!steelPhase.get()) {
-                helper.assertTrue(mixer.getOutputAmount() >= 144
-                                && mixer.getOutputTank().getFluid().is(ModFluids.sourceFor("brass").get()),
-                        "mixer produced no molten brass");
-                mixer.getOutputTank().drain(144, IFluidHandler.FluidAction.EXECUTE);
-                mixer.getInputA().fill(new FluidStack(ModFluids.sourceFor("iron").get(), 144),
-                        IFluidHandler.FluidAction.EXECUTE);
-                mixer.getInputB().fill(new FluidStack(ModFluids.sourceFor("cast_iron").get(), 144),
-                        IFluidHandler.FluidAction.EXECUTE);
-                steelPhase.set(true);
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void alloyingRecipeResourcesCarryTagEmptyConditions(GameTestHelper helper) {
+        var resourceManager = helper.getLevel().getServer().getResourceManager();
+        for (String metal : NEW_METALS) {
+            ResourceLocation file = ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                    "recipe/alloying/" + metal + ".json");
+            var resource = resourceManager.getResource(file);
+            helper.assertTrue(resource.isPresent(), "missing generated recipe resource: " + file);
+            try (var reader = resource.get().openAsReader()) {
+                String json = reader.lines().collect(java.util.stream.Collectors.joining("\n"));
+                helper.assertTrue(json.contains("neoforge:conditions"),
+                        file + " has no neoforge:conditions: " + json);
+                helper.assertTrue(json.contains("neoforge:not"),
+                        file + " has no neoforge:not: " + json);
+                helper.assertTrue(json.contains("neoforge:tag_empty"),
+                        file + " has no neoforge:tag_empty: " + json);
+            } catch (java.io.IOException e) {
+                helper.assertTrue(false, "could not read " + file + ": " + e);
             }
-            helper.assertTrue(mixer.getOutputAmount() >= 288
-                            && mixer.getOutputTank().getFluid().is(ModFluids.sourceFor("steel").get()),
-                    "mixer produced no molten steel");
-        });
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)

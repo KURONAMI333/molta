@@ -10,6 +10,7 @@ import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.machine.MachineVisualState;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluidTags;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.ModItems;
@@ -664,6 +665,11 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         return exhaustTank.getFluidAmount();
     }
 
+    /** True for exhaust steam itself or anything in the exhaust-steam tag. */
+    private static boolean isExhaustSteamFluid(Fluid fluid) {
+        return fluid == ModFluids.EXHAUST_STEAM.get() || fluid.is(ModFluidTags.EXHAUST_STEAM);
+    }
+
     /**
      * While active, pushes up to {@value #EXHAUST_PUSH_MB_PER_TICK} mB/t of
      * exhaust steam into neighbouring fluid handlers. Live-steam-only
@@ -698,6 +704,15 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
                 }
                 if (serverLevel.getBlockState(neighborPos).getBlock() instanceof LiquidBlock) {
                     continue;
+                }
+                // Never claim an empty or live-steam pipe with exhaust: only an
+                // exhaust line may take it. Empty exhaust lines are pulled from
+                // this machine by the pipe's EXTRACT face instead.
+                if (serverLevel.getBlockEntity(neighborPos) instanceof FluidPipeBlockEntity pipe) {
+                    FluidStack poolFluid = pipe.getPoolFluid();
+                    if (poolFluid.isEmpty() || !isExhaustSteamFluid(poolFluid.getFluid())) {
+                        continue;
+                    }
                 }
                 String key = neighborPos.toString() + "|" + dir.getOpposite().getSerializedName();
                 BlockCapabilityCache<IFluidHandler, Direction> cache = exhaustCaches.computeIfAbsent(key,

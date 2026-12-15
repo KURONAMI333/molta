@@ -1629,17 +1629,18 @@ public class ModRecipeProvider extends RecipeProvider {
                 ModFluids.sourceFor("bronze").get(), 144);
         alloying(output, "cinder_gold", fluidTag("molten_copper"), 72, fluidTag("molten_gold"), 72,
                 ModFluids.sourceFor("cinder_gold").get(), 144);
-        // W4-1b alloys: the molten fluids are registered by Molta itself, so these recipes are unconditional.
-        alloying(output, "brass", fluidTag("molten_copper"), 72, fluidTag("molten_zinc"), 72,
-                ModFluids.sourceFor("brass").get(), 144);
-        alloying(output, "electrum", fluidTag("molten_gold"), 72, fluidTag("molten_silver"), 72,
-                ModFluids.sourceFor("electrum").get(), 144);
-        alloying(output, "invar", fluidTag("molten_iron"), 96, fluidTag("molten_nickel"), 48,
-                ModFluids.sourceFor("invar").get(), 144);
-        alloying(output, "constantan", fluidTag("molten_copper"), 72, fluidTag("molten_nickel"), 72,
-                ModFluids.sourceFor("constantan").get(), 144);
-        alloying(output, "steel", fluidTag("molten_iron"), 144, fluidTag("molten_cast_iron"), 144,
-                ModFluids.sourceFor("steel").get(), 288);
+        // W4-1b alloys: inputs come from external molten-metal tags, so the
+        // recipe only loads while the matching ingot tag is non-empty.
+        alloyingCompat(output, "brass", fluidTag("molten_copper"), 72, fluidTag("molten_zinc"), 72,
+                ModFluids.sourceFor("brass").get(), 144, "ingots/brass");
+        alloyingCompat(output, "electrum", fluidTag("molten_gold"), 72, fluidTag("molten_silver"), 72,
+                ModFluids.sourceFor("electrum").get(), 144, "ingots/electrum");
+        alloyingCompat(output, "invar", fluidTag("molten_iron"), 96, fluidTag("molten_nickel"), 48,
+                ModFluids.sourceFor("invar").get(), 144, "ingots/invar");
+        alloyingCompat(output, "constantan", fluidTag("molten_copper"), 72, fluidTag("molten_nickel"), 72,
+                ModFluids.sourceFor("constantan").get(), 144, "ingots/constantan");
+        alloyingCompat(output, "steel", fluidTag("molten_iron"), 144, fluidTag("molten_cast_iron"), 144,
+                ModFluids.sourceFor("steel").get(), 288, "ingots/steel");
     }
 
     private static void alloying(RecipeOutput output, String name, TagKey<Fluid> inputA, int amountA,
@@ -1647,6 +1648,16 @@ public class ModRecipeProvider extends RecipeProvider {
         var recipe = new AlloyingRecipe(inputA, amountA, inputB, amountB,
                 new FluidStack(result, resultAmount), 60);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alloying/" + name), recipe, null);
+    }
+
+    private static void alloyingCompat(RecipeOutput output, String name, TagKey<Fluid> inputA, int amountA,
+            TagKey<Fluid> inputB, int amountB, Fluid result, int resultAmount, String guardPath) {
+        var recipe = new AlloyingRecipe(inputA, amountA, inputB, amountB,
+                new FluidStack(result, resultAmount), 60);
+        var guard = new NotCondition(new TagEmptyCondition(
+                ResourceLocation.fromNamespaceAndPath("c", guardPath)));
+        ((IRecipeOutputExtension) output).accept(
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alloying/" + name), recipe, null, guard);
     }
 
     private static void buildCastingRecipes(RecipeOutput output) {

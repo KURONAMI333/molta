@@ -5,8 +5,10 @@ import com.kuronami.molta.entity.SteamAutomatonEntity;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -59,6 +61,29 @@ public class MoltaAutomatonRolesGameTests {
             return total;
         }
         return -1;
+    }
+
+    private static int chestNamedCount(GameTestHelper helper, BlockPos relPos,
+            net.minecraft.world.item.Item item, String name) {
+        BlockPos abs = helper.absolutePos(relPos);
+        if (helper.getLevel().getBlockEntity(abs) instanceof ChestBlockEntity chest) {
+            int total = 0;
+            for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                ItemStack stack = chest.getItem(slot);
+                var customName = stack.get(DataComponents.CUSTOM_NAME);
+                if (stack.is(item) && customName != null && name.equals(customName.getString())) {
+                    total += stack.getCount();
+                }
+            }
+            return total;
+        }
+        return -1;
+    }
+
+    private static ItemStack named(net.minecraft.world.item.Item item, String name) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        return stack;
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
@@ -130,6 +155,36 @@ public class MoltaAutomatonRolesGameTests {
                                 + " carried=" + automaton.getCarriedStack());
                 helper.succeed();
             });
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 900)
+    public static void porterPreservesDistinctComponentsAndMaxStackSize(GameTestHelper helper) {
+        layFloor(helper, 9);
+        BlockPos sourceRel = new BlockPos(1, 1, 1);
+        BlockPos destRel = new BlockPos(7, 1, 7);
+        helper.setBlock(sourceRel, Blocks.CHEST);
+        helper.setBlock(destRel, Blocks.CHEST);
+        var sourceBe = helper.getLevel().getBlockEntity(helper.absolutePos(sourceRel));
+        helper.assertTrue(sourceBe instanceof ChestBlockEntity, "source chest missing: " + sourceBe);
+        // Two swords differ only by their custom name: they are not one stack.
+        ((ChestBlockEntity) sourceBe).setItem(0, named(Items.IRON_SWORD, "Alpha"));
+        ((ChestBlockEntity) sourceBe).setItem(1, named(Items.IRON_SWORD, "Beta"));
+
+        SteamAutomatonEntity automaton = spawnAutomaton(helper, new BlockPos(4, 1, 4));
+        automaton.setAttachment(SteamAutomatonEntity.Attachment.PORTER);
+        automaton.setPorterSourcePos(helper.absolutePos(sourceRel));
+        automaton.setPorterDestPos(helper.absolutePos(destRel));
+        automaton.setSteamMb(SteamAutomatonEntity.STEAM_CAPACITY_MB);
+
+        helper.runAfterDelay(600, () -> {
+            helper.assertValueEqual(1, chestNamedCount(helper, destRel, Items.IRON_SWORD, "Alpha"),
+                    "the Alpha sword must arrive as its own single stack");
+            helper.assertValueEqual(1, chestNamedCount(helper, destRel, Items.IRON_SWORD, "Beta"),
+                    "the Beta sword must arrive as its own single stack");
+            helper.assertTrue(automaton.getCarriedStack().getCount() <= 1,
+                    "carried sword stack exceeds its max stack size: " + automaton.getCarriedStack());
+            helper.succeed();
         });
     }
 
