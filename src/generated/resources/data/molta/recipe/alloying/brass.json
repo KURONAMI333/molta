@@ -1,0 +1,11 @@
+{
+  "type": "molta:alloying",
+  "amount_a": 72,
+  "amount_b": 72,
+  "input_a": "c:molten_copper",
+  "input_b": "c:molten_zinc",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_brass"
+  }
+}

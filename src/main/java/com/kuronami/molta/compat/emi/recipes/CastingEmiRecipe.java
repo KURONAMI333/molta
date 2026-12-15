@@ -5,6 +5,7 @@ import com.kuronami.molta.recipe.CastingRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -20,13 +21,15 @@ public class CastingEmiRecipe extends MoltaEmiRecipe {
         inputs.add(fluidTag(recipe.getFluid(), recipe.getAmount()));
         // The cast is reusable: register as catalyst only so EMI recipe tree does not mark it consumed.
         catalysts.add(ing(recipe.getCast()));
-        if (recipe.getResultTag().isPresent()) {
+        var level = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;
+        var resolved = recipe.resolveResult(level);
+        if (!resolved.isEmpty()) {
+            outputs.add(stack(resolved));
+        } else if (recipe.getResultTag().isPresent()) {
             Arrays.stream(Ingredient.of(recipe.getResultTag().get()).getItems())
                     .findFirst()
                     .map(item -> EmiStack.of(item.copy()))
                     .ifPresent(outputs::add);
-        } else if (!recipe.getResult().isEmpty()) {
-            outputs.add(stack(recipe.getResult()));
         }
     }
 
@@ -40,6 +43,11 @@ public class CastingEmiRecipe extends MoltaEmiRecipe {
     }
 
     private EmiIngredient resultSlot() {
+        var level = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;
+        var resolved = recipe.resolveResult(level);
+        if (!resolved.isEmpty()) {
+            return stack(resolved);
+        }
         if (recipe.getResultTag().isPresent()) {
             return EmiIngredient.of(Ingredient.of(recipe.getResultTag().get()));
         }

@@ -1,0 +1,11 @@
+{
+  "type": "molta:alloying",
+  "amount_a": 96,
+  "amount_b": 48,
+  "input_a": "c:molten_iron",
+  "input_b": "c:molten_nickel",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_invar"
+  }
+}

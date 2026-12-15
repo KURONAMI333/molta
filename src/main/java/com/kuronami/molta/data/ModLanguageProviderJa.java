@@ -62,6 +62,11 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("fluid.molta.molten_nickel", "溶融ニッケル");
         add("fluid.molta.molten_aluminum", "溶融アルミニウム");
         add("fluid.molta.molten_osmium", "溶融オスミウム");
+        add("fluid.molta.molten_brass", "溶融真鍮");
+        add("fluid.molta.molten_electrum", "溶融エレクトラム");
+        add("fluid.molta.molten_invar", "溶融インバー");
+        add("fluid.molta.molten_constantan", "溶融コンスタンタン");
+        add("fluid.molta.molten_steel", "溶融鋼鉄");
         add("fluid.molta.superheated_steam", "超熱蒸気");
         add("fluid.molta.exhaust_steam", "排気蒸気");
         add("fluid.molta.condensate_water", "予熱復水");
@@ -157,6 +162,11 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.moltenBucket("nickel").get(), "溶融ニッケルバケツ");
         add(ModItems.moltenBucket("aluminum").get(), "溶融アルミニウムバケツ");
         add(ModItems.moltenBucket("osmium").get(), "溶融オスミウムバケツ");
+        add(ModItems.moltenBucket("brass").get(), "溶融真鍮入りバケツ");
+        add(ModItems.moltenBucket("electrum").get(), "溶融エレクトラム入りバケツ");
+        add(ModItems.moltenBucket("invar").get(), "溶融インバー入りバケツ");
+        add(ModItems.moltenBucket("constantan").get(), "溶融コンスタンタン入りバケツ");
+        add(ModItems.moltenBucket("steel").get(), "溶融鋼鉄入りバケツ");
         add(ModItems.SUPERHEATED_STEAM_BUCKET.get(), "超熱蒸気バケツ");
         add(ModItems.EXHAUST_STEAM_BUCKET.get(), "排気蒸気入りバケツ");
         add(ModItems.CONDENSATE_WATER_BUCKET.get(), "予熱復水入りバケツ");
@@ -197,6 +207,11 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.moltenBlock("nickel").get(), "溶融ニッケル");
         add(ModBlocks.moltenBlock("aluminum").get(), "溶融アルミニウム");
         add(ModBlocks.moltenBlock("osmium").get(), "溶融オスミウム");
+        add(ModBlocks.moltenBlock("brass").get(), "溶融真鍮");
+        add(ModBlocks.moltenBlock("electrum").get(), "溶融エレクトラム");
+        add(ModBlocks.moltenBlock("invar").get(), "溶融インバー");
+        add(ModBlocks.moltenBlock("constantan").get(), "溶融コンスタンタン");
+        add(ModBlocks.moltenBlock("steel").get(), "溶融鋼鉄");
         add(ModBlocks.distilledBlock("catalyst_oil").get(), "触媒油");
         add(ModBlocks.distilledBlock("coolant_fluid").get(), "冷却液");
         add(ModBlocks.distilledBlock("blaze_fuel").get(), "ブレイズ燃料");

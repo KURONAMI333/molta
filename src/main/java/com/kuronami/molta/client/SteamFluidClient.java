@@ -79,6 +79,11 @@ public final class SteamFluidClient {
         registerMetal(event, ModFluids.MOLTEN_NICKEL_TYPE.get(), 0xFFD6D2B6);
         registerMetal(event, ModFluids.MOLTEN_ALUMINUM_TYPE.get(), 0xFFDEE6EE);
         registerMetal(event, ModFluids.MOLTEN_OSMIUM_TYPE.get(), 0xFFA8CEEC);
+        registerMetal(event, ModFluids.MOLTEN_BRASS_TYPE.get(), 0xFFECB83E);
+        registerMetal(event, ModFluids.MOLTEN_ELECTRUM_TYPE.get(), 0xFFF6E880);
+        registerMetal(event, ModFluids.MOLTEN_INVAR_TYPE.get(), 0xFFB8C6CE);
+        registerMetal(event, ModFluids.MOLTEN_CONSTANTAN_TYPE.get(), 0xFFE28660);
+        registerMetal(event, ModFluids.MOLTEN_STEEL_TYPE.get(), 0xFFD6DAE4);
     }
 
     private static void registerDistilled(RegisterClientExtensionsEvent event,

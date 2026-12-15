@@ -116,6 +116,11 @@ public final class ModFluids {
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_NICKEL_TYPE = registerMetalType("nickel", 1450);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_ALUMINUM_TYPE = registerMetalType("aluminum", 1300);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_OSMIUM_TYPE = registerMetalType("osmium", 1500);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_BRASS_TYPE = registerMetalType("brass", 1350);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_ELECTRUM_TYPE = registerMetalType("electrum", 1300);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_INVAR_TYPE = registerMetalType("invar", 1450);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_CONSTANTAN_TYPE = registerMetalType("constantan", 1350);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_STEEL_TYPE = registerMetalType("steel", 1500);
 
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_IRON = FLUIDS.register("molten_iron", () -> new BaseFlowingFluid.Source(moltenProperties("iron", MOLTEN_IRON_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_IRON_FLOWING = FLUIDS.register("molten_iron_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("iron", MOLTEN_IRON_TYPE)));
@@ -143,6 +148,16 @@ public final class ModFluids {
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_ALUMINUM_FLOWING = FLUIDS.register("molten_aluminum_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("aluminum", MOLTEN_ALUMINUM_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_OSMIUM = FLUIDS.register("molten_osmium", () -> new BaseFlowingFluid.Source(moltenProperties("osmium", MOLTEN_OSMIUM_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_OSMIUM_FLOWING = FLUIDS.register("molten_osmium_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("osmium", MOLTEN_OSMIUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_BRASS = FLUIDS.register("molten_brass", () -> new BaseFlowingFluid.Source(moltenProperties("brass", MOLTEN_BRASS_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_BRASS_FLOWING = FLUIDS.register("molten_brass_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("brass", MOLTEN_BRASS_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_ELECTRUM = FLUIDS.register("molten_electrum", () -> new BaseFlowingFluid.Source(moltenProperties("electrum", MOLTEN_ELECTRUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_ELECTRUM_FLOWING = FLUIDS.register("molten_electrum_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("electrum", MOLTEN_ELECTRUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_INVAR = FLUIDS.register("molten_invar", () -> new BaseFlowingFluid.Source(moltenProperties("invar", MOLTEN_INVAR_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_INVAR_FLOWING = FLUIDS.register("molten_invar_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("invar", MOLTEN_INVAR_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_CONSTANTAN = FLUIDS.register("molten_constantan", () -> new BaseFlowingFluid.Source(moltenProperties("constantan", MOLTEN_CONSTANTAN_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_CONSTANTAN_FLOWING = FLUIDS.register("molten_constantan_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("constantan", MOLTEN_CONSTANTAN_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_STEEL = FLUIDS.register("molten_steel", () -> new BaseFlowingFluid.Source(moltenProperties("steel", MOLTEN_STEEL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_STEEL_FLOWING = FLUIDS.register("molten_steel_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("steel", MOLTEN_STEEL_TYPE)));
 
     private ModFluids() {
     }
@@ -182,6 +197,11 @@ public final class ModFluids {
             case "nickel" -> MOLTEN_NICKEL;
             case "aluminum" -> MOLTEN_ALUMINUM;
             case "osmium" -> MOLTEN_OSMIUM;
+            case "brass" -> MOLTEN_BRASS;
+            case "electrum" -> MOLTEN_ELECTRUM;
+            case "invar" -> MOLTEN_INVAR;
+            case "constantan" -> MOLTEN_CONSTANTAN;
+            case "steel" -> MOLTEN_STEEL;
             default -> throw new IllegalArgumentException(metal);
         };
     }
@@ -201,6 +221,11 @@ public final class ModFluids {
             case "nickel" -> MOLTEN_NICKEL_FLOWING;
             case "aluminum" -> MOLTEN_ALUMINUM_FLOWING;
             case "osmium" -> MOLTEN_OSMIUM_FLOWING;
+            case "brass" -> MOLTEN_BRASS_FLOWING;
+            case "electrum" -> MOLTEN_ELECTRUM_FLOWING;
+            case "invar" -> MOLTEN_INVAR_FLOWING;
+            case "constantan" -> MOLTEN_CONSTANTAN_FLOWING;
+            case "steel" -> MOLTEN_STEEL_FLOWING;
             default -> throw new IllegalArgumentException(metal);
         };
     }

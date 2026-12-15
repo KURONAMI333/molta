@@ -141,7 +141,9 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipes(ALLOYING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.ALLOYING.get()));
         registration.addRecipes(CASTING_TYPE,
-                recipeManager.getAllRecipesFor(ModRecipeTypes.CASTING.get()));
+                recipeManager.getAllRecipesFor(ModRecipeTypes.CASTING.get()).stream()
+                        .filter(holder -> !holder.value().resolveResult(level).isEmpty())
+                        .toList());
         registration.addRecipes(WASHING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.WASHING.get()));
         registration.addRecipes(SAWING_TYPE,

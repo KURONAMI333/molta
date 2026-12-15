@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/electrum"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:ingots/electrum"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_electrum"
+  }
+}

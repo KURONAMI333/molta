@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:gears/electrum"
+      }
+    }
+  ],
+  "type": "molta:casting",
+  "amount": 576,
+  "cast": {
+    "item": "molta:gear_cast"
+  },
+  "fluid": "c:molten_electrum",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "c:gears/electrum"
+}

@@ -63,6 +63,11 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("fluid.molta.molten_nickel", "Molten Nickel");
         add("fluid.molta.molten_aluminum", "Molten Aluminum");
         add("fluid.molta.molten_osmium", "Molten Osmium");
+        add("fluid.molta.molten_brass", "Molten Brass");
+        add("fluid.molta.molten_electrum", "Molten Electrum");
+        add("fluid.molta.molten_invar", "Molten Invar");
+        add("fluid.molta.molten_constantan", "Molten Constantan");
+        add("fluid.molta.molten_steel", "Molten Steel");
         add("fluid.molta.superheated_steam", "Superheated Steam");
         add("fluid.molta.exhaust_steam", "Exhaust Steam");
         add("fluid.molta.condensate_water", "Condensate Water");
@@ -158,6 +163,11 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.moltenBucket("nickel").get(), "Molten Nickel Bucket");
         add(ModItems.moltenBucket("aluminum").get(), "Molten Aluminum Bucket");
         add(ModItems.moltenBucket("osmium").get(), "Molten Osmium Bucket");
+        add(ModItems.moltenBucket("brass").get(), "Molten Brass Bucket");
+        add(ModItems.moltenBucket("electrum").get(), "Molten Electrum Bucket");
+        add(ModItems.moltenBucket("invar").get(), "Molten Invar Bucket");
+        add(ModItems.moltenBucket("constantan").get(), "Molten Constantan Bucket");
+        add(ModItems.moltenBucket("steel").get(), "Molten Steel Bucket");
         add(ModItems.SUPERHEATED_STEAM_BUCKET.get(), "Superheated Steam Bucket");
         add(ModItems.EXHAUST_STEAM_BUCKET.get(), "Exhaust Steam Bucket");
         add(ModItems.CONDENSATE_WATER_BUCKET.get(), "Condensate Water Bucket");
@@ -198,6 +208,11 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.moltenBlock("nickel").get(), "Molten Nickel");
         add(ModBlocks.moltenBlock("aluminum").get(), "Molten Aluminum");
         add(ModBlocks.moltenBlock("osmium").get(), "Molten Osmium");
+        add(ModBlocks.moltenBlock("brass").get(), "Molten Brass");
+        add(ModBlocks.moltenBlock("electrum").get(), "Molten Electrum");
+        add(ModBlocks.moltenBlock("invar").get(), "Molten Invar");
+        add(ModBlocks.moltenBlock("constantan").get(), "Molten Constantan");
+        add(ModBlocks.moltenBlock("steel").get(), "Molten Steel");
         add(ModBlocks.distilledBlock("catalyst_oil").get(), "Catalyst Oil");
         add(ModBlocks.distilledBlock("coolant_fluid").get(), "Coolant Fluid");
         add(ModBlocks.distilledBlock("blaze_fuel").get(), "Blaze Fuel");

@@ -69,7 +69,8 @@ public final class ModBlocks {
 
     public static final java.util.List<String> METALS = java.util.List.of(
             "iron", "copper", "gold", "tin", "lead", "cast_iron", "bronze", "cinder_gold",
-            "zinc", "silver", "nickel", "aluminum", "osmium");
+            "zinc", "silver", "nickel", "aluminum", "osmium",
+            "brass", "electrum", "invar", "constantan", "steel");
     public static final java.util.Map<String, DeferredBlock<LiquidBlock>> MOLTEN_BLOCKS = new java.util.LinkedHashMap<>();
 
     static {

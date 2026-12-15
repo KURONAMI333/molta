@@ -8,6 +8,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -33,7 +34,11 @@ public class CastingCategory extends AbstractRecipeCategory<RecipeHolder<Casting
                 fluid -> fluidSlot.addFluidStack(fluid, recipe.getAmount()));
         card.itemFrame(builder.addInputSlot(44, 17)).addIngredients(recipe.getCast());
         var outputSlot = card.itemFrame(builder.addOutputSlot(112, 17));
-        if (recipe.getResultTag().isPresent()) {
+        var level = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;
+        var resolved = recipe.resolveResult(level);
+        if (!resolved.isEmpty()) {
+            outputSlot.addItemStack(resolved);
+        } else if (recipe.getResultTag().isPresent()) {
             outputSlot.addIngredients(Ingredient.of(recipe.getResultTag().get()));
         } else {
             outputSlot.addItemStack(recipe.getResult().copy());

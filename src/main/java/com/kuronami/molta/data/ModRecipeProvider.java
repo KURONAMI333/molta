@@ -1,6 +1,7 @@
 package com.kuronami.molta.data;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.TagOutputResolverLogic;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
@@ -1565,6 +1566,12 @@ public class ModRecipeProvider extends RecipeProvider {
             meltingCompat(output, metal + "_block", Ingredient.of(itemTag("storage_blocks/" + metal)), metal, 1296,
                     "storage_blocks/" + metal);
         }
+
+        // Alloy metals (W4-1b): external ingots melt into the new molten fluids, only while the tag is non-empty.
+        for (String metal : List.of("brass", "electrum", "invar", "constantan", "steel")) {
+            meltingCompat(output, metal + "_ingot", Ingredient.of(itemTag("ingots/" + metal)), metal, 144,
+                    "ingots/" + metal);
+        }
     }
 
     private static void melting(RecipeOutput output, String name, Ingredient input, String metal, int amount) {
@@ -1586,6 +1593,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 ModFluids.sourceFor("bronze").get(), 144);
         alloying(output, "cinder_gold", fluidTag("molten_copper"), 72, fluidTag("molten_gold"), 72,
                 ModFluids.sourceFor("cinder_gold").get(), 144);
+        // W4-1b alloys: the molten fluids are registered by Molta itself, so these recipes are unconditional.
+        alloying(output, "brass", fluidTag("molten_copper"), 72, fluidTag("molten_zinc"), 72,
+                ModFluids.sourceFor("brass").get(), 144);
+        alloying(output, "electrum", fluidTag("molten_gold"), 72, fluidTag("molten_silver"), 72,
+                ModFluids.sourceFor("electrum").get(), 144);
+        alloying(output, "invar", fluidTag("molten_iron"), 96, fluidTag("molten_nickel"), 48,
+                ModFluids.sourceFor("invar").get(), 144);
+        alloying(output, "constantan", fluidTag("molten_copper"), 72, fluidTag("molten_nickel"), 72,
+                ModFluids.sourceFor("constantan").get(), 144);
+        alloying(output, "steel", fluidTag("molten_iron"), 144, fluidTag("molten_cast_iron"), 144,
+                ModFluids.sourceFor("steel").get(), 288);
     }
 
     private static void alloying(RecipeOutput output, String name, TagKey<Fluid> inputA, int amountA,
@@ -1648,6 +1666,27 @@ public class ModRecipeProvider extends RecipeProvider {
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting/" + metal + "_ingot"),
                     recipe, null, guard);
         }
+
+        // W4-1b alloys: ingot/plate/gear/rod resolved from common tags at runtime, only while the tag is non-empty.
+        for (String metal : List.of("brass", "electrum", "invar", "constantan", "steel")) {
+            castingTag(output, metal + "_ingot", metal, 144, ModItems.INGOT_CAST.get(), "ingots/" + metal);
+            castingTag(output, metal + "_plate", metal, 144, ModItems.PLATE_CAST.get(), "plates/" + metal);
+            castingTag(output, metal + "_gear", metal, 576, ModItems.GEAR_CAST.get(), "gears/" + metal);
+            castingTag(output, metal + "_rod", metal, 144, ModItems.ROD_CAST.get(), "rods/" + metal);
+        }
+    }
+
+    private static void castingTag(RecipeOutput output, String name, String metal, int amount,
+            ItemLike cast, String resultTagPath) {
+        var recipe = new CastingRecipe(fluidTag("molten_" + metal), amount,
+                Ingredient.of(cast), ItemStack.EMPTY,
+                Optional.of(itemTag(resultTagPath)), 80, 1,
+                TagOutputResolverLogic.DEFAULT_PREFERRED_NAMESPACES);
+        var guard = new NotCondition(new TagEmptyCondition(
+                ResourceLocation.fromNamespaceAndPath("c", resultTagPath)));
+        ((IRecipeOutputExtension) output).accept(
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting/" + name),
+                recipe, null, guard);
     }
 
     private static void casting(RecipeOutput output, String name, String metal, int amount,

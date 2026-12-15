@@ -17,6 +17,7 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.stack.EmiStack;
+import net.minecraft.client.Minecraft;
 
 /**
  * EMI entrypoint. Only ever loaded by EMI itself when EMI is present; no
@@ -62,7 +63,9 @@ public class MoltaEmiPlugin implements EmiPlugin {
                 .forEach(holder -> registry.addRecipe(new MeltingEmiRecipe(holder)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.ALLOYING.get())
                 .forEach(holder -> registry.addRecipe(new AlloyingEmiRecipe(holder)));
-        recipeManager.getAllRecipesFor(ModRecipeTypes.CASTING.get())
+        var emiLevel = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;
+        recipeManager.getAllRecipesFor(ModRecipeTypes.CASTING.get()).stream()
+                .filter(holder -> emiLevel == null || !holder.value().resolveResult(emiLevel).isEmpty())
                 .forEach(holder -> registry.addRecipe(new CastingEmiRecipe(holder)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.WASHING.get())
                 .forEach(holder -> registry.addRecipe(new WashingEmiRecipe(holder)));

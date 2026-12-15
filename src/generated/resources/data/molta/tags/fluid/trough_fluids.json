@@ -27,6 +27,16 @@
     "molta:molten_aluminum",
     "molta:molten_aluminum_flowing",
     "molta:molten_osmium",
-    "molta:molten_osmium_flowing"
+    "molta:molten_osmium_flowing",
+    "molta:molten_brass",
+    "molta:molten_brass_flowing",
+    "molta:molten_electrum",
+    "molta:molten_electrum_flowing",
+    "molta:molten_invar",
+    "molta:molten_invar_flowing",
+    "molta:molten_constantan",
+    "molta:molten_constantan_flowing",
+    "molta:molten_steel",
+    "molta:molten_steel_flowing"
   ]
 }
