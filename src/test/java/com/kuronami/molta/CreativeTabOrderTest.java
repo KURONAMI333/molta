@@ -194,7 +194,9 @@ class CreativeTabOrderTest {
             "TEMPERED_BLACKSTEEL_BLOCK",
             "CORE_ALLOY_BLOCK",
             "STEAM_BUCKET",
-            "SUPERHEATED_STEAM_BUCKET");
+            "SUPERHEATED_STEAM_BUCKET",
+            "EXHAUST_STEAM_BUCKET",
+            "CONDENSATE_WATER_BUCKET");
 
     private static String tabSource() throws Exception {
         Path path = Path.of("src/main/java/com/kuronami/molta/registry/ModCreativeTabs.java");
@@ -212,7 +214,7 @@ class CreativeTabOrderTest {
         while (matcher.find()) {
             actual.add(matcher.group(1));
         }
-        assertEquals(176, actual.size());
+        assertEquals(178, actual.size());
         assertEquals(actual.size(), new HashSet<>(actual).size(), "duplicate item in creative tab");
         assertEquals(EXPECTED, actual);
     }

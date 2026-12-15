@@ -39,7 +39,7 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
     public static final int PUSH_MB_PER_TICK = 200;
 
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
-            stack -> stack.getFluid() == Fluids.WATER);
+            stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
     private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get());
     private final IFluidHandler externalHandler = new WasteHeatHandler();
@@ -296,7 +296,7 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.getFluid() == Fluids.WATER) {
+            if (com.kuronami.molta.machine.BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
             return 0;

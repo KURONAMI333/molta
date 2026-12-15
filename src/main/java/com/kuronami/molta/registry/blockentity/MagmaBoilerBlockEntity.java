@@ -82,7 +82,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
             BoilerFuelHelper.createExternalHandler(inventory, containerOutput);
 
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
-            stack -> stack.getFluid() == Fluids.WATER);
+            stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
     private final FluidTank fuelTank = new FluidTank(FUEL_CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.LAVA || stack.getFluid() == ModFluids.BLAZE_FUEL.get());
     private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
@@ -267,6 +267,9 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         // Lava yields 120 base steam per mB; blaze fuel yields 240 (1 mB per 2 ticks at base rate).
         double steamPerMb = fuelTank.getFluidInTank(0).getFluid() == ModFluids.BLAZE_FUEL.get() ? 240.0 : 120.0;
         double lavaNeed = baseSteam / steamPerMb;
+        if (com.kuronami.molta.machine.BoilerWater.isCondensate(waterTank.getFluidInTank(0))) {
+            lavaNeed = com.kuronami.molta.logic.CondensateLoopLogic.effectiveBurnStep(lavaNeed, true);
+        }
         int lavaUse = (int) Math.floor(lavaDebt + lavaNeed);
         boolean canProduce = steamOut > 0 && steamTank.getSpace() >= steamOut
                 && waterTank.getFluidAmount() >= waterUse
@@ -278,8 +281,11 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
         boolean burning = burnTime > 0 || fuelTank.getFluidAmount() > 0;
         if (canProduce && burning) {
+            boolean usingCondensate = com.kuronami.molta.machine.BoilerWater
+                    .isCondensate(waterTank.getFluidInTank(0));
             if (burnTime > 0) {
-                burnDebt += mult;
+                burnDebt += com.kuronami.molta.logic.CondensateLoopLogic
+                        .effectiveBurnStep(mult, usingCondensate);
                 int fuelUse = Math.min(burnTime, (int) Math.floor(burnDebt));
                 burnDebt -= fuelUse;
                 burnTime -= fuelUse;
@@ -520,7 +526,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.getFluid() == Fluids.WATER) {
+            if (com.kuronami.molta.machine.BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
             if (resource.getFluid() == Fluids.LAVA || resource.getFluid() == ModFluids.BLAZE_FUEL.get()) {

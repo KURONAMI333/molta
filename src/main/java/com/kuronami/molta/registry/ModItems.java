@@ -204,6 +204,12 @@ public final class ModItems {
     public static final DeferredItem<SteamBucketItem> SUPERHEATED_STEAM_BUCKET = ITEMS.registerItem("superheated_steam_bucket",
             props -> new SteamBucketItem(ModFluids.SUPERHEATED_STEAM, props), new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<SteamBucketItem> EXHAUST_STEAM_BUCKET = ITEMS.registerItem("exhaust_steam_bucket",
+            props -> new SteamBucketItem(ModFluids.EXHAUST_STEAM, props), new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<SteamBucketItem> CONDENSATE_WATER_BUCKET = ITEMS.registerItem("condensate_water_bucket",
+            props -> new SteamBucketItem(ModFluids.CONDENSATE_WATER, props), new Item.Properties().stacksTo(1));
+
     public static final java.util.Map<String, DeferredItem<net.minecraft.world.item.BucketItem>> DISTILLED_BUCKETS =
             new java.util.LinkedHashMap<>();
 

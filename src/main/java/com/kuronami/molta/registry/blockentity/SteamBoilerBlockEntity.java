@@ -85,7 +85,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
             BoilerFuelHelper.createExternalHandler(inventory, containerOutput);
 
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
-            stack -> stack.getFluid() == Fluids.WATER);
+            stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
     private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get());
     private final IFluidHandler externalHandler = new BoilerHandler();
@@ -256,7 +256,10 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
 
         if (burnTime > 0 && canProduce) {
-            burnDebt += mult;
+            boolean usingCondensate = com.kuronami.molta.machine.BoilerWater
+                    .isCondensate(waterTank.getFluidInTank(0));
+            burnDebt += com.kuronami.molta.logic.CondensateLoopLogic
+                    .effectiveBurnStep(mult, usingCondensate);
             int fuelUse = Math.min(burnTime, (int) Math.floor(burnDebt));
             burnDebt -= fuelUse;
             burnTime -= fuelUse;
@@ -460,7 +463,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.getFluid() == Fluids.WATER) {
+            if (com.kuronami.molta.machine.BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
             return 0;

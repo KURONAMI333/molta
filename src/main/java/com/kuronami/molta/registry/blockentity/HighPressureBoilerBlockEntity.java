@@ -83,7 +83,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             BoilerFuelHelper.createExternalHandler(inventory, containerOutput);
 
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
-            stack -> stack.getFluid() == Fluids.WATER);
+            stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
     private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get()
                     || stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get());
@@ -309,10 +309,14 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
                     && steamTank.getSpace() >= steamOut) {
                 tryIgnite();
             }
-            if (burnMb >= steamOut && tankFluidOk
+            boolean usingCondensate = com.kuronami.molta.machine.BoilerWater
+                    .isCondensate(waterTank.getFluidInTank(0));
+            double burnCost = com.kuronami.molta.logic.CondensateLoopLogic
+                    .effectiveBurnStep(steamOut, usingCondensate);
+            if (burnMb >= burnCost && tankFluidOk
                     && waterTank.getFluidAmount() >= waterNeed
                     && steamTank.getSpace() >= steamOut) {
-                burnMb -= steamOut;
+                burnMb = Math.max(0.0, burnMb - burnCost);
                 waterTank.drain(waterNeed, IFluidHandler.FluidAction.EXECUTE);
                 steamTank.fill(new FluidStack(modeFluid, steamOut), IFluidHandler.FluidAction.EXECUTE);
                 produced = true;
@@ -515,7 +519,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.getFluid() == Fluids.WATER) {
+            if (com.kuronami.molta.machine.BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
             return 0;

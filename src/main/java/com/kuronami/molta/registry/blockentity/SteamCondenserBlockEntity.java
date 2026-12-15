@@ -1,5 +1,7 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.CondensateLoopLogic;
+import com.kuronami.molta.machine.BoilerWater;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import net.minecraft.core.BlockPos;
@@ -36,7 +38,9 @@ public class SteamCondenserBlockEntity extends BlockEntity {
 
     private final FluidTank steamTank = new FluidTank(CAPACITY_MB, stack -> isSteam(stack));
     private final FluidTank waterTank = new FluidTank(CAPACITY_MB,
-            stack -> stack.getFluid() == Fluids.WATER);
+            stack -> BoilerWater.isBoilerWater(stack));
+    /** Fractional condensing work carried between ticks (see CondensateLoopLogic). */
+    private int condensateAccumulator;
     private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
             new EnumMap<>(Direction.class);
     private final IFluidHandler externalHandler = new ExternalHandler();
@@ -53,6 +57,7 @@ public class SteamCondenserBlockEntity extends BlockEntity {
         }
         Fluid fluid = stack.getFluid();
         return fluid == ModFluids.STEAM.get() || fluid == ModFluids.SUPERHEATED_STEAM.get()
+                || fluid == ModFluids.EXHAUST_STEAM.get()
                 || fluid.is(STEAM_TAG);
     }
 
@@ -85,6 +90,32 @@ public class SteamCondenserBlockEntity extends BlockEntity {
         return externalHandler;
     }
 
+    /**
+     * Cooling tier from placement: ice blocks parked against the condenser
+     * give the best recovery, open sky the middle rate, anything enclosed
+     * the base rate.
+     */
+    public CondensateLoopLogic.CoolingTier coolingTier() {
+        if (level == null) {
+            return CondensateLoopLogic.CoolingTier.INDOOR;
+        }
+        for (Direction dir : Direction.values()) {
+            BlockState neighbour = level.getBlockState(worldPosition.relative(dir));
+            if (neighbour.is(Blocks.ICE) || neighbour.is(Blocks.PACKED_ICE)
+                    || neighbour.is(Blocks.BLUE_ICE) || neighbour.is(Blocks.FROSTED_ICE)) {
+                return CondensateLoopLogic.CoolingTier.ICE_COOLED;
+            }
+        }
+        if (level.getBlockState(worldPosition.above()).isAir()) {
+            return CondensateLoopLogic.CoolingTier.OPEN_AIR;
+        }
+        return CondensateLoopLogic.CoolingTier.INDOOR;
+    }
+
+    public int getCondensateAccumulator() {
+        return condensateAccumulator;
+    }
+
     private boolean exposedToAir() {
         BlockPos above = worldPosition.above();
         BlockState aboveState = level.getBlockState(above);
@@ -114,21 +145,31 @@ public class SteamCondenserBlockEntity extends BlockEntity {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int steamRate = exposedToAir() ? 120 : 80;
+        CondensateLoopLogic.CoolingTier tier = coolingTier();
+        int steamRate = tier == CondensateLoopLogic.CoolingTier.INDOOR ? 80 : 120;
         int steamAvailable = Math.min(steamRate, steamTank.getFluidAmount());
-        int waterRoom = waterTank.getSpace();
-        int waterOut = Math.min(waterRoom, steamAvailable / 4);
-        if (steamAvailable >= 4 && waterOut > 0) {
-            int steamUsed = waterOut * 4;
-            FluidStack steam = steamTank.getFluid().copy();
-            steam.setAmount(steamUsed);
-            // Drain exact steam, then add the same fluid type as water at 4:1.
-            FluidStack drained = steamTank.drain(steam, IFluidHandler.FluidAction.EXECUTE);
-            if (!drained.isEmpty()) {
-                int added = waterTank.fill(new FluidStack(Fluids.WATER, drained.getAmount() / 4),
-                        IFluidHandler.FluidAction.EXECUTE);
-                if (added > 0) {
-                    setChanged();
+        if (steamAvailable > 0 && waterTank.getSpace() > 0) {
+            boolean isExhaust = steamTank.getFluid().getFluid() == ModFluids.EXHAUST_STEAM.get();
+            var step = CondensateLoopLogic.condenseStep(steamAvailable, isExhaust, tier,
+                    waterTank.getSpace(), condensateAccumulator);
+            if (step.condensateProducedMb() > 0 && step.steamConsumedMb() > 0) {
+                FluidStack steam = steamTank.getFluid().copy();
+                steam.setAmount(step.steamConsumedMb());
+                FluidStack drained = steamTank.drain(steam, IFluidHandler.FluidAction.EXECUTE);
+                if (!drained.isEmpty()) {
+                    // Output is preheated condensate; a tank still holding plain
+                    // water keeps its fluid (a tank holds one fluid at a time).
+                    Fluid outputFluid = ModFluids.CONDENSATE_WATER.get();
+                    if (!waterTank.getFluid().isEmpty()
+                            && waterTank.getFluid().getFluid() == net.minecraft.world.level.material.Fluids.WATER) {
+                        outputFluid = net.minecraft.world.level.material.Fluids.WATER;
+                    }
+                    int added = waterTank.fill(new FluidStack(outputFluid, step.condensateProducedMb()),
+                            IFluidHandler.FluidAction.EXECUTE);
+                    if (added > 0) {
+                        condensateAccumulator = step.nextRemainderAccumulator();
+                        setChanged();
+                    }
                 }
             }
         }
@@ -184,6 +225,7 @@ public class SteamCondenserBlockEntity extends BlockEntity {
         super.saveAdditional(tag, provider);
         tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
         tag.put("WaterTank", waterTank.writeToNBT(provider, new CompoundTag()));
+        tag.putInt("CondensateAccumulator", condensateAccumulator);
     }
 
     @Override
@@ -195,6 +237,7 @@ public class SteamCondenserBlockEntity extends BlockEntity {
         if (tag.contains("WaterTank")) {
             waterTank.readFromNBT(provider, tag.getCompound("WaterTank"));
         }
+        condensateAccumulator = tag.getInt("CondensateAccumulator");
         lastSyncedSteamAmount = steamTank.getFluidAmount();
     }
 
@@ -240,7 +283,7 @@ public class SteamCondenserBlockEntity extends BlockEntity {
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.getFluid() == Fluids.WATER) {
+            if (BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
             return steamTank.fill(resource, action);
@@ -248,7 +291,7 @@ public class SteamCondenserBlockEntity extends BlockEntity {
 
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (resource.getFluid() == Fluids.WATER) {
+            if (BoilerWater.isBoilerWater(resource)) {
                 return waterTank.drain(resource, action);
             }
             return steamTank.drain(resource, action);

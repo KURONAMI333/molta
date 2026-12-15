@@ -59,7 +59,7 @@ public class MoltaSteamPressureGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void steamCondenserConvertsSteamToWaterLossless(GameTestHelper helper) {
+    public static void steamCondenserConvertsSteamToCondensateAtCappedRate(GameTestHelper helper) {
         BlockPos condenserPos = new BlockPos(1, 1, 1);
         BlockPos tankPos = new BlockPos(2, 1, 1);
         helper.setBlock(condenserPos, ModBlocks.STEAM_CONDENSER.get());
@@ -72,10 +72,16 @@ public class MoltaSteamPressureGameTests {
             helper.runAfterDelay(60, () -> {
                 CastIronTankBlockEntity tank = helper.getBlockEntity(tankPos);
                 int steam = condenser.getSteamAmount();
-                int water = condenser.getWaterAmount() + tank.getFluidAmountMb();
-                helper.assertTrue(steam + water * 4 == 4000,
-                        "steam " + steam + " water " + water + " does not balance to 4000");
-                helper.assertTrue(water > 0, "no water produced");
+                int condensate = condenser.getWaterAmount() + tank.getFluidAmountMb();
+                // Live steam condenses at 5:1 capped at 80% recovery even
+                // outdoors, so 4,000 mB of steam yields 640 mB of condensate.
+                helper.assertTrue(steam == 0, "steam left in condenser: " + steam);
+                helper.assertTrue(Math.abs(condensate - 640) <= 2,
+                        "condensate " + condensate + " != 640 (4000 steam at 5:1 x 80%)");
+                FluidStack held = condenser.getWaterTank().getFluid();
+                helper.assertTrue(held.isEmpty()
+                                || held.getFluid() == ModFluids.CONDENSATE_WATER.get(),
+                        "condenser output is not condensate_water: " + held);
                 helper.succeed();
             });
         });

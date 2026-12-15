@@ -78,7 +78,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         }
     };
 
-    private final FluidTank waterTank = tank(WATER_CAPACITY_MB, Fluids.WATER);
+    private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
+            stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
     private final FluidTank steamTank = tank(STEAM_CAPACITY_MB, null);
     private final FluidTank blazeTank = tank(BLAZE_CAPACITY_MB, ModFluids.BLAZE_FUEL.get());
     private final FluidTank coolantTank = tank(COOLANT_CAPACITY_MB, ModFluids.COOLANT_FLUID.get());
@@ -749,7 +750,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         }
 
         private FluidTank fillTarget(net.minecraft.world.level.material.Fluid fluid) {
-            if (fluid == Fluids.WATER) {
+            if (fluid == Fluids.WATER || fluid == ModFluids.CONDENSATE_WATER.get()) {
                 return waterTank;
             }
             if (fluid == ModFluids.BLAZE_FUEL.get()) {

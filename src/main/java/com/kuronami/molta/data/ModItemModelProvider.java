@@ -116,6 +116,8 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         basicItem(ModItems.STEAM_BUCKET.get());
         basicItem(ModItems.SUPERHEATED_STEAM_BUCKET.get());
+        basicItem(ModItems.EXHAUST_STEAM_BUCKET.get());
+        basicItem(ModItems.CONDENSATE_WATER_BUCKET.get());
         basicItem(ModItems.HOT_STEEL_INGOT.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get());

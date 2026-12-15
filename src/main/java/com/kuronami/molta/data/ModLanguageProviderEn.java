@@ -64,6 +64,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("fluid.molta.molten_aluminum", "Molten Aluminum");
         add("fluid.molta.molten_osmium", "Molten Osmium");
         add("fluid.molta.superheated_steam", "Superheated Steam");
+        add("fluid.molta.exhaust_steam", "Exhaust Steam");
+        add("fluid.molta.condensate_water", "Condensate Water");
         add("fluid.molta.catalyst_oil", "Catalyst Oil");
         add("fluid.molta.coolant_fluid", "Coolant Fluid");
         add("fluid.molta.blaze_fuel", "Blaze Fuel");
@@ -154,6 +156,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.moltenBucket("aluminum").get(), "Molten Aluminum Bucket");
         add(ModItems.moltenBucket("osmium").get(), "Molten Osmium Bucket");
         add(ModItems.SUPERHEATED_STEAM_BUCKET.get(), "Superheated Steam Bucket");
+        add(ModItems.EXHAUST_STEAM_BUCKET.get(), "Exhaust Steam Bucket");
+        add(ModItems.CONDENSATE_WATER_BUCKET.get(), "Condensate Water Bucket");
         add(ModItems.HOT_STEEL_INGOT.get(), "Hot Steel Ingot");
         add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), "Tempered Blacksteel Ingot");
         add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), "Tempered Blacksteel Nugget");

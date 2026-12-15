@@ -19,6 +19,7 @@ import com.kuronami.molta.registry.block.PressureRegulatorBlock;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -55,11 +56,16 @@ import java.util.Map;
  */
 public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity implements IMoltaMachine {
     public static final int STEAM_CAPACITY_MB = 4000;
+    public static final int EXHAUST_CAPACITY_MB = 2000;
+    public static final int EXHAUST_PUSH_MB_PER_TICK = 80;
     protected static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID,
             ResourceLocation.fromNamespaceAndPath("c", "steam"));
 
     protected final ItemStackHandler inventory;
     protected final FluidTank steamTank;
+    /** Spent steam produced 1:1 with consumed live steam; pushed to neighbours or vented, never stalls the machine. */
+    protected final FluidTank exhaustTank;
+    private final Map<String, BlockCapabilityCache<IFluidHandler, Direction>> exhaustCaches = new HashMap<>();
     /** Internal steam tank capacity; {@link #STEAM_CAPACITY_MB} unless a machine overrides it. */
     protected final int steamCapacityMb;
     private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
@@ -89,6 +95,8 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         super(type, pos, state);
         this.steamCapacityMb = steamCapacityMb;
         this.steamTank = new FluidTank(steamCapacityMb, stack -> isSteamTankFluid(stack));
+        this.exhaustTank = new FluidTank(EXHAUST_CAPACITY_MB,
+                stack -> !stack.isEmpty() && stack.getFluid() == ModFluids.EXHAUST_STEAM.get());
         this.inventory = new ItemStackHandler(inventorySlots) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
@@ -622,6 +630,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             if (drained.getAmount() < draw) {
                 return false;
             }
+            addExhaustSteam(drained.getAmount());
             setChanged();
             return true;
         }
@@ -629,8 +638,103 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             return false;
         }
         steamTank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+        addExhaustSteam(amount);
         setChanged();
         return true;
+    }
+
+    /**
+     * Records steam consumed by this machine as exhaust steam, 1:1. Overflow
+     * past the exhaust tank capacity is discarded to the atmosphere so a
+     * missing or saturated exhaust line can never stall processing.
+     */
+    protected void addExhaustSteam(int amountMb) {
+        if (amountMb <= 0) {
+            return;
+        }
+        exhaustTank.fill(new FluidStack(ModFluids.EXHAUST_STEAM.get(), amountMb),
+                IFluidHandler.FluidAction.EXECUTE);
+    }
+
+    public FluidTank getExhaustTank() {
+        return exhaustTank;
+    }
+
+    public int getExhaustAmount() {
+        return exhaustTank.getFluidAmount();
+    }
+
+    /**
+     * While active, pushes up to {@value #EXHAUST_PUSH_MB_PER_TICK} mB/t of
+     * exhaust steam into neighbouring fluid handlers. Live-steam-only
+     * handlers refuse exhaust, so it flows only into exhaust lines,
+     * condensers and tanks. When nothing accepts it, the remainder vents
+     * to the atmosphere instead of backing up.
+     */
+    private void pushExhaustSteam(ServerLevel serverLevel) {
+        if (!active || exhaustTank.getFluidAmount() <= 0) {
+            return;
+        }
+        int remaining = Math.min(EXHAUST_PUSH_MB_PER_TICK, exhaustTank.getFluidAmount());
+        int pushedTotal = 0;
+        java.util.Set<BlockPos> cells;
+        try {
+            cells = new java.util.HashSet<>(com.kuronami.molta.machine.MachinePlacementSupport
+                    .occupiedPositions(worldPosition, machineFacing(), footprint()));
+        } catch (RuntimeException ignored) {
+            cells = java.util.Set.of(worldPosition);
+        }
+        if (cells.isEmpty()) {
+            cells = java.util.Set.of(worldPosition);
+        }
+        for (BlockPos cell : cells) {
+            for (Direction dir : Direction.values()) {
+                if (remaining <= 0) {
+                    break;
+                }
+                BlockPos neighborPos = cell.relative(dir);
+                if (cells.contains(neighborPos)) {
+                    continue;
+                }
+                if (serverLevel.getBlockState(neighborPos).getBlock() instanceof LiquidBlock) {
+                    continue;
+                }
+                String key = neighborPos.toString() + "|" + dir.getOpposite().getSerializedName();
+                BlockCapabilityCache<IFluidHandler, Direction> cache = exhaustCaches.computeIfAbsent(key,
+                        k -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+                                neighborPos, dir.getOpposite()));
+                IFluidHandler dest = cache.getCapability();
+                if (dest == null || dest == externalFluidHandler) {
+                    continue;
+                }
+                FluidStack offer = exhaustTank.getFluid().copy();
+                offer.setAmount(Math.min(remaining, offer.getAmount()));
+                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                if (accepted <= 0) {
+                    continue;
+                }
+                FluidStack toMove = offer.copy();
+                toMove.setAmount(accepted);
+                int moved = dest.fill(toMove, IFluidHandler.FluidAction.EXECUTE);
+                if (moved > 0) {
+                    exhaustTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    remaining -= moved;
+                    pushedTotal += moved;
+                    setChanged();
+                }
+            }
+            if (remaining <= 0) {
+                break;
+            }
+        }
+        if (pushedTotal == 0 && exhaustTank.getFluidAmount() > 0) {
+            // Nowhere for the exhaust to go: vent it to the atmosphere.
+            exhaustTank.drain(exhaustTank.getFluidAmount(), IFluidHandler.FluidAction.EXECUTE);
+            if (tickCount % 20 == 0) {
+                com.kuronami.molta.machine.MachineAtmosphere.burstQuenchSteam(level, worldPosition);
+            }
+            setChanged();
+        }
     }
 
     /** True when the full {@code stack} fits into the output slots (merge-aware). */
@@ -698,6 +802,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             tryEjectOutputs(serverLevel);
         }
         processTick();
+        pushExhaustSteam(serverLevel);
         maybeVentOverpressure(serverLevel);
         syncLitState(serverLevel);
         syncMachineFluids(serverLevel);
@@ -794,6 +899,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         super.saveAdditional(tag, provider);
         tag.put("Inventory", inventory.serializeNBT(provider));
         tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
+        tag.put("ExhaustTank", exhaustTank.writeToNBT(provider, new CompoundTag()));
         tag.putInt("Bellows", bellowsCount);
         tag.putBoolean("Active", active);
         tag.putInt("TickCount", tickCount);
@@ -809,6 +915,9 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
         if (tag.contains("SteamTank")) {
             steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
+        }
+        if (tag.contains("ExhaustTank")) {
+            exhaustTank.readFromNBT(provider, tag.getCompound("ExhaustTank"));
         }
         bellowsCount = tag.getInt("Bellows");
         active = tag.getBoolean("Active");
@@ -876,25 +985,36 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         lastSyncedDisplay = (current == null || current.isEmpty()) ? ItemStack.EMPTY : current.copyWithCount(1);
     }
 
-    /** Fill-only steam view: external machines can push steam in, never pull it out. */
+    /**
+     * External fluid view: tank 0 is the fill-only live-steam input (exhaust
+     * steam is refused outright, it is not part of {@code c:steam}); tank 1
+     * is the drain-only exhaust output.
+     */
     private final class FillOnlyFluidHandler implements IFluidHandler {
         @Override
         public int getTanks() {
-            return 1;
+            return 2;
         }
 
         @Override
         public FluidStack getFluidInTank(int tank) {
-            return tank == 0 ? steamTank.getFluidInTank(0) : FluidStack.EMPTY;
+            return switch (tank) {
+                case 0 -> steamTank.getFluidInTank(0);
+                case 1 -> exhaustTank.getFluidInTank(0);
+                default -> FluidStack.EMPTY;
+            };
         }
 
         @Override
         public int getTankCapacity(int tank) {
-            return steamCapacityMb;
+            return tank == 1 ? EXHAUST_CAPACITY_MB : steamCapacityMb;
         }
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
+            if (tank == 1) {
+                return !stack.isEmpty() && stack.getFluid() == ModFluids.EXHAUST_STEAM.get();
+            }
             return tank == 0 && isSteamTankFluid(stack);
         }
 
@@ -912,12 +1032,15 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
+            if (!resource.isEmpty() && resource.getFluid() == ModFluids.EXHAUST_STEAM.get()) {
+                return exhaustTank.drain(resource, action);
+            }
             return FluidStack.EMPTY;
         }
 
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+            return exhaustTank.drain(maxDrain, action);
         }
     }
 

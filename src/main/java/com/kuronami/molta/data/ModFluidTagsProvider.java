@@ -26,7 +26,19 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(cTag("steam")).add(ModFluids.STEAM.get());
-        this.tag(cTag("gaseous")).add(ModFluids.STEAM.get(), ModFluids.SUPERHEATED_STEAM.get());
+        this.tag(cTag("gaseous")).add(ModFluids.STEAM.get(), ModFluids.SUPERHEATED_STEAM.get(),
+                ModFluids.EXHAUST_STEAM.get());
+        // Exhaust steam is spent steam: gaseous, but deliberately never in c:steam
+        // so no live-steam consumer (processing machines, engines) will take it.
+        this.tag(TagKey.create(Registries.FLUID,
+                ResourceLocation.fromNamespaceAndPath("molta", "exhaust_steam")))
+                .add(ModFluids.EXHAUST_STEAM.get());
+        // Boiler feed water: plain water and preheated condensate are interchangeable.
+        this.tag(TagKey.create(Registries.FLUID,
+                ResourceLocation.fromNamespaceAndPath("molta", "boiler_water")))
+                .add(net.minecraft.world.level.material.Fluids.WATER,
+                        net.minecraft.world.level.material.Fluids.FLOWING_WATER,
+                        ModFluids.CONDENSATE_WATER.get(), ModFluids.CONDENSATE_WATER_FLOWING.get());
         this.tag(TagKey.create(Registries.FLUID,
                 ResourceLocation.fromNamespaceAndPath("molta", "superheated_steam")))
                 .add(ModFluids.SUPERHEATED_STEAM.get());

@@ -85,6 +85,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(cTag("tools/wrench")).add(ModItems.SMITHING_HAMMER.get());
         this.tag(cTag("buckets/steam")).add(ModItems.STEAM_BUCKET.get());
         this.tag(cTag("buckets/superheated_steam")).add(ModItems.SUPERHEATED_STEAM_BUCKET.get());
+        this.tag(cTag("buckets/exhaust_steam")).add(ModItems.EXHAUST_STEAM_BUCKET.get());
+        this.tag(cTag("buckets/condensate_water")).add(ModItems.CONDENSATE_WATER_BUCKET.get());
         this.tag(cTag("ingots/hot_steel")).add(ModItems.HOT_STEEL_INGOT.get());
         this.tag(cTag("ingots/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
         this.tag(cTag("ingots/core_alloy")).add(ModItems.CORE_ALLOY_INGOT.get());

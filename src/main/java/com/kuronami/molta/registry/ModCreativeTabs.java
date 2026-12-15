@@ -203,6 +203,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CORE_ALLOY_BLOCK.get());
                         output.accept(ModItems.STEAM_BUCKET.get());
                         output.accept(ModItems.SUPERHEATED_STEAM_BUCKET.get());
+                        output.accept(ModItems.EXHAUST_STEAM_BUCKET.get());
+                        output.accept(ModItems.CONDENSATE_WATER_BUCKET.get());
                         for (String distilled : ModFluids.DISTILLED) {
                             output.accept(ModItems.distilledBucket(distilled).get());
                         }

@@ -1,6 +1,7 @@
 {
   "values": [
     "molta:steam",
-    "molta:superheated_steam"
+    "molta:superheated_steam",
+    "molta:exhaust_steam"
   ]
 }

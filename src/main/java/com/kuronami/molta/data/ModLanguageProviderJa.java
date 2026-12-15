@@ -63,6 +63,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("fluid.molta.molten_aluminum", "溶融アルミニウム");
         add("fluid.molta.molten_osmium", "溶融オスミウム");
         add("fluid.molta.superheated_steam", "超熱蒸気");
+        add("fluid.molta.exhaust_steam", "排気蒸気");
+        add("fluid.molta.condensate_water", "予熱復水");
         add("fluid.molta.catalyst_oil", "触媒油");
         add("fluid.molta.coolant_fluid", "冷却液");
         add("fluid.molta.blaze_fuel", "ブレイズ燃料");
@@ -153,6 +155,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.moltenBucket("aluminum").get(), "溶融アルミニウムバケツ");
         add(ModItems.moltenBucket("osmium").get(), "溶融オスミウムバケツ");
         add(ModItems.SUPERHEATED_STEAM_BUCKET.get(), "超熱蒸気バケツ");
+        add(ModItems.EXHAUST_STEAM_BUCKET.get(), "排気蒸気入りバケツ");
+        add(ModItems.CONDENSATE_WATER_BUCKET.get(), "予熱復水入りバケツ");
         add(ModItems.HOT_STEEL_INGOT.get(), "熱鋼インゴット");
         add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), "蒼鋼インゴット");
         add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), "蒼鋼塊");
