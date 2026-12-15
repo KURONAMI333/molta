@@ -83,9 +83,9 @@ public class SteamAutomatonRenderer extends GeoEntityRenderer<SteamAutomatonEnti
             }
             model.getBone("porter_harness").ifPresent(bone -> {
                 poseStack.pushPose();
-                poseStack.mulPose(bone.getModelSpaceMatrix());
-                poseStack.translate(0.0D, 0.05D, 0.30D);
-                poseStack.scale(0.75F, 0.75F, 0.75F);
+                // Bedrock +Z (back basket center at y=12.5, z=7.5) maps to -Z in GeckoLib entity poseStack.
+                poseStack.translate(0.0D, 12.5D / 16.0D, -7.5D / 16.0D);
+                poseStack.scale(0.55F, 0.55F, 0.55F);
                 net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(carried, ItemDisplayContext.FIXED,
                         packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
                         poseStack, bufferSource, animatable.level(), 0);
