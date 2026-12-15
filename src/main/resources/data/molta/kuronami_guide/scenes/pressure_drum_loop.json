@@ -1,25 +1,19 @@
 {
   "title": "Pressure Drum Loop",
   "size": 5,
-  "scale": 1.0,
-  "height": 115,
+  "scale": 1.05,
+  "height": 170,
   "static": true,
   "yaw": -35.0,
   "pitch": 26.0,
   "blocks": [
-    { "from": [0, 0, 0], "to": [4, 0, 4], "state": "molta:gilded_forge_tiles" },
-    { "from": [0, 1, 0], "to": [4, 3, 0], "state": "molta:copper_trimmed_deepslate_bricks" },
-    { "from": [0, 1, 0], "to": [0, 3, 0], "state": "molta:forged_pillar[axis=y]" },
-    { "from": [4, 1, 0], "to": [4, 3, 0], "state": "molta:forged_pillar[axis=y]" },
-    { "pos": [2, 3, 0], "state": "molta:carved_dwarven_keystone" },
-    { "pos": [0, 0, 2], "state": "molta:ember_grate" },
-    { "pos": [0, 1, 2], "state": "molta:steam_boiler[facing=east,lit=true]" },
-    { "pos": [1, 1, 2], "state": "molta:cast_iron_fluid_pipe[east=normal,west=normal,shape=straight_x,windowed=true]" },
-    { "pos": [2, 1, 2], "state": "molta:pressure_drum[facing=east]" },
-    { "pos": [2, 2, 2], "state": "molta:safety_relief_valve[facing=north]" },
-    { "pos": [3, 1, 2], "state": "molta:cast_iron_fluid_pipe[east=normal,west=normal,shape=straight_x,windowed=true]" },
-    { "pos": [3, 2, 2], "state": "molta:pressure_gauge[facing=south,level=3]" },
-    { "pos": [4, 1, 2], "state": "molta:pressure_regulator[facing=east]" }
+    { "pos": [0, 0, 1], "state": "molta:steam_boiler[facing=east,lit=true]" },
+    { "pos": [1, 0, 1], "state": "molta:cast_iron_fluid_pipe[east=normal,west=normal,shape=straight_x,windowed=true]" },
+    { "pos": [2, 0, 1], "state": "molta:pressure_drum[facing=east]" },
+    { "pos": [2, 1, 1], "state": "molta:safety_relief_valve[facing=north]" },
+    { "pos": [3, 0, 1], "state": "molta:cast_iron_fluid_pipe[east=normal,west=normal,shape=straight_x,windowed=true]" },
+    { "pos": [3, 1, 1], "state": "molta:pressure_gauge[facing=south,level=3]" },
+    { "pos": [4, 0, 1], "state": "molta:pressure_regulator[facing=east]" }
   ],
   "steps": []
 }

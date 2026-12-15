@@ -2,6 +2,8 @@
   "icon": {
     "id": "molta:steam_boiler"
   },
+  "theme": "forge",
+  "accent": "#E68B3C",
   "order": 0,
   "chapters": [
     "tier1_steam",

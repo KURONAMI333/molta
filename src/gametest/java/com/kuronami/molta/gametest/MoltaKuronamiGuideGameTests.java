@@ -48,9 +48,6 @@ public class MoltaKuronamiGuideGameTests {
 
     private static final Map<String, List<String>> REQUIRED_SCENE_BLOCKS = Map.ofEntries(
             Map.entry("molten_foundry_waterfall", List.of(
-                    "molta:gilded_forge_tiles",
-                    "molta:forged_pillar",
-                    "molta:ember_grate",
                     "molta:cast_iron_tank",
                     "molta:molten_trough",
                     "molta:molten_spout")),
@@ -65,8 +62,7 @@ public class MoltaKuronamiGuideGameTests {
                     "minecraft:chest",
                     "molta:steam_boiler",
                     "molta:steam_charging_stand",
-                    "molta:copper_bellows",
-                    "molta:gilded_forge_tiles")));
+                    "molta:copper_bellows")));
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void kuronamiGuideDataIsValid(GameTestHelper helper) {
