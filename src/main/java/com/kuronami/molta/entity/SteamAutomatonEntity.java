@@ -260,10 +260,14 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         return coreMultiplier * com.kuronami.molta.config.MoltaConfig.automatonWorkSpeedPercent() / 100.0D;
     }
 
-    /** Work interval scaled by the configured work speed: 100 keeps the base ticks. */
+    /**
+     * Work interval scaled by the core upgrade (2.0x) and the configured work
+     * speed: 100 keeps the base ticks, an upgraded automaton halves them,
+     * never below one tick.
+     */
     public int effectiveWorkDelay(int baseTicks) {
-        return com.kuronami.molta.config.MoltaConfig.scaleWorkInterval(baseTicks,
-                com.kuronami.molta.config.MoltaConfig.automatonWorkSpeedPercent());
+        int percent = (int) Math.round(100.0D * getWorkSpeedMultiplier());
+        return com.kuronami.molta.config.MoltaConfig.scaleWorkInterval(baseTicks, percent);
     }
 
     // -- synced state ---------------------------------------------------------

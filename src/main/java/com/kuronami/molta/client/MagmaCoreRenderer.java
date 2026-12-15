@@ -77,25 +77,30 @@ public class MagmaCoreRenderer implements BlockEntityRenderer<MagmaCoreBlockEnti
         TextureAtlasSprite bronzeSprite = atlas.apply(BRONZE_TEX);
         TextureAtlasSprite cinderSprite = atlas.apply(CINDER_TEX);
         // Standard cull-safe render types only (Iris/Oculus compatible).
+        // A MultiBufferSource keeps one buffer open at a time: requesting the
+        // next render type finishes the previous builder. Every solid quad is
+        // therefore drawn before the translucent buffer is requested.
         VertexConsumer solid = bufferSource.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
-        VertexConsumer glow = bufferSource.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
 
         float[] core = tempColor(tempK);
 
         poseStack.pushPose();
         poseStack.translate(cx, cy, cz);
 
-        drawMagmaSphere(poseStack, solid, glow, moltenSprite, baseRadius, pulse, t, speed, heat, core);
+        drawMagmaSphere(poseStack, solid, moltenSprite, baseRadius, pulse, t, speed, core);
         drawGyroRings(poseStack, solid, bronzeSprite, cinderSprite, baseRadius, t, speed, heat);
         drawHeatBeams(poseStack, solid, moltenSprite, extX, extY, extZ, heat, be.isOpenTower());
+
+        VertexConsumer glow = bufferSource.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
+        drawCorona(poseStack, glow, moltenSprite, baseRadius, pulse, t, speed, heat, core);
 
         poseStack.popPose();
     }
 
-    /** Layer 1: three rotated incandescent shells plus a translucent pulsing corona (24-face look). */
-    private static void drawMagmaSphere(PoseStack pose, VertexConsumer solid, VertexConsumer glow,
+    /** Layer 1a: three rotated incandescent shells (24-face look), opaque buffer. */
+    private static void drawMagmaSphere(PoseStack pose, VertexConsumer solid,
             TextureAtlasSprite sprite, float baseRadius, float pulse, float t, float speed,
-            float heat, float[] core) {
+            float[] core) {
         int r = (int) (core[0] * 255.0F);
         int g = (int) (core[1] * 255.0F);
         int b = (int) (core[2] * 255.0F);
@@ -113,6 +118,15 @@ public class MagmaCoreRenderer implements BlockEntityRenderer<MagmaCoreBlockEnti
                     r, g, b, 255, FULL_BRIGHT);
             pose.popPose();
         }
+    }
+
+    /** Layer 1b: pulsing translucent corona, drawn after every opaque quad. */
+    private static void drawCorona(PoseStack pose, VertexConsumer glow,
+            TextureAtlasSprite sprite, float baseRadius, float pulse, float t, float speed,
+            float heat, float[] core) {
+        int r = (int) (core[0] * 255.0F);
+        int g = (int) (core[1] * 255.0F);
+        int b = (int) (core[2] * 255.0F);
 
         // Pulsing corona: translucent, expands as the core cools and contracts as it heats.
         int coronaAlpha = (int) (45.0F + 70.0F * heat

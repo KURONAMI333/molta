@@ -38,6 +38,8 @@ public class AutomatonMineGoal extends Goal {
 
     private static final double ARRIVE_DIST_SQ = 2.5D * 2.5D;
     private static final int MAX_PHASE_TICKS = 1200;
+    /** Ticks between two drilled blocks at base work speed. */
+    private static final int MINE_INTERVAL_TICKS = 10;
 
     private enum Phase {
         TO_BLOCK,
@@ -51,6 +53,7 @@ public class AutomatonMineGoal extends Goal {
     private BlockPos storePos;
     private Phase phase = Phase.TO_BLOCK;
     private int phaseTicks;
+    private int mineCooldown;
     @Nullable
     private Player fakePlayer;
 
@@ -119,6 +122,9 @@ public class AutomatonMineGoal extends Goal {
     @Override
     public void tick() {
         phaseTicks++;
+        if (mineCooldown > 0) {
+            mineCooldown--;
+        }
         emitBoundaryParticles();
         if (phase == Phase.TO_STORE) {
             tickToStore();
@@ -136,7 +142,7 @@ public class AutomatonMineGoal extends Goal {
         Vec3 target = Vec3.atCenterOf(targetPos);
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
             return;
         }
         automaton.getNavigation().stop();
@@ -144,6 +150,9 @@ public class AutomatonMineGoal extends Goal {
     }
 
     private void mineTarget() {
+        if (mineCooldown > 0) {
+            return;
+        }
         if (!(automaton.level() instanceof ServerLevel serverLevel) || targetPos == null) {
             return;
         }
@@ -161,6 +170,7 @@ public class AutomatonMineGoal extends Goal {
         serverLevel.removeBlock(targetPos, false);
         automaton.consumeSteamMb(SteamAutomatonEntity.WORK_STEAM_MB);
         automaton.triggerMineAnim();
+        mineCooldown = automaton.effectiveWorkDelay(MINE_INTERVAL_TICKS);
         serverLevel.playSound(null, targetPos, ModSounds.HAMMER_STRIKE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         serverLevel.sendParticles(ModParticles.STEAM_JET.get(), targetPos.getX() + 0.5D,
                 targetPos.getY() + 0.5D, targetPos.getZ() + 0.5D, 8, 0.3D, 0.3D, 0.3D, 0.05D);
@@ -228,7 +238,7 @@ public class AutomatonMineGoal extends Goal {
         Vec3 target = Vec3.atCenterOf(storePos);
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
             return;
         }
         automaton.getNavigation().stop();
@@ -317,7 +327,7 @@ public class AutomatonMineGoal extends Goal {
     }
 
     private void emitBoundaryParticles() {
-        if (automaton.tickCount % (int) Math.max(1, 20 / automaton.getWorkSpeedMultiplier()) != 0
+        if (automaton.tickCount % Math.max(1, automaton.effectiveWorkDelay(20)) != 0
                 || !(automaton.level() instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -358,6 +368,7 @@ public class AutomatonMineGoal extends Goal {
         targetPos = null;
         storePos = null;
         phaseTicks = 0;
+        mineCooldown = 0;
         automaton.setMining(false);
     }
 }

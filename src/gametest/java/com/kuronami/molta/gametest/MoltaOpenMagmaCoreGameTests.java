@@ -107,6 +107,27 @@ public class MoltaOpenMagmaCoreGameTests {
         });
     }
 
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void windowWaterEvaporatesWithoutBreakingTheOpenTower(GameTestHelper helper) {
+        MagmaCoreBlockEntity core = buildOpenTower(helper, false);
+        // Central side-wall window cell (z face, y=2, x=2): air in the shell.
+        BlockPos windowPos = ORIGIN.offset(2, 2, 0);
+        AtomicBoolean waterPlaced = new AtomicBoolean(false);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(core.isValidStructure(),
+                    "open tower did not form: state=" + core.stateCode());
+            helper.assertTrue(core.isOpenTower(), "open tower flag was not detected");
+            if (!waterPlaced.get()) {
+                helper.setBlock(windowPos, Blocks.WATER.defaultBlockState());
+                waterPlaced.set(true);
+                helper.assertTrue(false, "water placed in the window; waiting for evaporation");
+            }
+            helper.assertTrue(helper.getBlockState(windowPos).getFluidState().isEmpty(),
+                    "window water was not evaporated: " + helper.getBlockState(windowPos));
+            helper.assertTrue(core.isValidStructure(), "window water broke the core shell");
+        });
+    }
+
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 900)
     public static void openTowerDamagesEntityAtHighHeatAndEvaporatesWater(GameTestHelper helper) {
         MagmaCoreBlockEntity core = buildOpenTower(helper, true);

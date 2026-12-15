@@ -36,6 +36,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -232,11 +233,17 @@ public class MoltaEndgameRewardsGameTests {
         helper.assertValueEqual(HighPressureGrappleItem.airRecastsUsed(player), 2,
                 "a refused recast must not spend a charge");
 
+        // Landing alone (the server tick, not a new shot) refills the recasts.
         player.setOnGround(true);
+        SteamGearServer.onPlayerTick(new PlayerTickEvent.Post(player));
+        helper.assertValueEqual(HighPressureGrappleItem.airRecastsUsed(player), 0,
+                "landing tick did not reset the air recast counter");
+
+        player.setOnGround(false);
         helper.assertTrue(HighPressureGrappleItem.tryUseAirRecast(player),
                 "recast was not allowed again after landing");
-        helper.assertValueEqual(HighPressureGrappleItem.airRecastsUsed(player), 0,
-                "landing did not reset the air recast counter");
+        helper.assertValueEqual(HighPressureGrappleItem.airRecastsUsed(player), 1,
+                "after landing and one new air recast");
 
         // A real shot at a wall costs 120 mB and pulls the player.
         helper.setBlock(new BlockPos(6, 2, 2), Blocks.STONE);
@@ -271,6 +278,11 @@ public class MoltaEndgameRewardsGameTests {
         automaton.setPlayerCreated(true);
         helper.getLevel().addFreshEntity(automaton);
         float baseSpeed = (float) automaton.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
+        int workPercent = com.kuronami.molta.config.MoltaConfig.automatonWorkSpeedPercent();
+        int baseWorkDelay = automaton.effectiveWorkDelay(200);
+        helper.assertValueEqual(baseWorkDelay,
+                com.kuronami.molta.config.MoltaConfig.scaleWorkInterval(200, workPercent),
+                "base work delay must follow the configured work speed");
 
         Player player = mockPlayerAt(helper, new Vec3(4.5, 2.0, 2.5));
         ItemStack upgrade = new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get());
@@ -285,6 +297,15 @@ public class MoltaEndgameRewardsGameTests {
         float upgradedSpeed = (float) automaton.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
         helper.assertTrue(Math.abs(upgradedSpeed - baseSpeed * 1.45F) < 1.0E-4F,
                 "movement speed not multiplied by 1.45: " + baseSpeed + " -> " + upgradedSpeed);
+        // The 2.0x work speed lives in goal intervals only: navigation keeps
+        // its plain base speed so movement is not multiplied twice.
+        helper.assertTrue(Math.abs(automaton.getWorkSpeedMultiplier()
+                        - 2.0D * workPercent / 100.0D) < 1.0E-6D,
+                "work speed multiplier must be 2.0x the config: " + automaton.getWorkSpeedMultiplier());
+        int upgradedWorkDelay = automaton.effectiveWorkDelay(200);
+        helper.assertTrue(upgradedWorkDelay * 2 >= baseWorkDelay - 1
+                        && upgradedWorkDelay * 2 <= baseWorkDelay + 1,
+                "core upgrade must halve the work delay: " + baseWorkDelay + " -> " + upgradedWorkDelay);
 
         // Hammer pickup returns exactly one upgrade core.
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMITHING_HAMMER.get()));

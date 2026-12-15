@@ -30,6 +30,8 @@ public class AutomatonStokeBoilerGoal extends Goal {
     private static final int BOILER_LOW_COUNT = 8;
     private static final int CARRY_MAX = 8;
     private static final int MAX_PHASE_TICKS = 800;
+    /** Ticks between two stoke deposits at base work speed. */
+    private static final int WORK_INTERVAL_TICKS = 20;
 
     private enum Phase {
         TO_FUEL,
@@ -43,6 +45,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
     private BlockPos fuelSourcePos;
     private Phase phase = Phase.TO_FUEL;
     private int phaseTicks;
+    private int workCooldown;
     private final Set<BlockPos> triedFuelSources = new HashSet<>();
 
     public AutomatonStokeBoilerGoal(SteamAutomatonEntity automaton) {
@@ -90,6 +93,9 @@ public class AutomatonStokeBoilerGoal extends Goal {
     @Override
     public void tick() {
         phaseTicks++;
+        if (workCooldown > 0) {
+            workCooldown--;
+        }
         if (targetBoilerPos == null) {
             return;
         }
@@ -116,7 +122,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
         Vec3 target = Vec3.atCenterOf(fuelSourcePos);
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
             return;
         }
         automaton.getNavigation().stop();
@@ -139,7 +145,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
             return;
         }
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
             return;
         }
         automaton.getNavigation().stop();
@@ -147,6 +153,9 @@ public class AutomatonStokeBoilerGoal extends Goal {
     }
 
     private void depositCarried() {
+        if (workCooldown > 0) {
+            return;
+        }
         IItemHandler handler = handlerAt(targetBoilerPos);
         if (handler == null || handler.getSlots() < 1) {
             phaseTicks = MAX_PHASE_TICKS;
@@ -169,6 +178,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
         automaton.setCarriedStack(remainder);
         automaton.consumeSteamMb(SteamAutomatonEntity.WORK_STEAM_MB);
         automaton.setStokeAnimTicks(SteamAutomatonEntity.STOKE_ANIM_DURATION);
+        workCooldown = automaton.effectiveWorkDelay(WORK_INTERVAL_TICKS);
         if (automaton.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, targetBoilerPos, ModSounds.AUTOMATON_SHOVEL.get(),
                     SoundSource.BLOCKS, 1.0F, 1.0F);

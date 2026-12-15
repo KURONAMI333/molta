@@ -29,6 +29,8 @@ public class AutomatonPorterGoal extends Goal {
     private static final double ARRIVE_DIST_SQ = 2.5D * 2.5D;
     private static final int CARRY_MAX = 16;
     private static final int MAX_PHASE_TICKS = 1200;
+    /** Ticks between two delivery actions at base work speed. */
+    private static final int WORK_INTERVAL_TICKS = 10;
 
     private enum Phase {
         TO_SOURCE,
@@ -42,6 +44,7 @@ public class AutomatonPorterGoal extends Goal {
     private BlockPos destPos;
     private Phase phase = Phase.TO_SOURCE;
     private int phaseTicks;
+    private int workCooldown;
 
     public AutomatonPorterGoal(SteamAutomatonEntity automaton) {
         this.automaton = automaton;
@@ -87,6 +90,9 @@ public class AutomatonPorterGoal extends Goal {
     @Override
     public void tick() {
         phaseTicks++;
+        if (workCooldown > 0) {
+            workCooldown--;
+        }
         if (sourcePos == null || destPos == null) {
             return;
         }
@@ -106,7 +112,7 @@ public class AutomatonPorterGoal extends Goal {
         Vec3 target = Vec3.atCenterOf(sourcePos);
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
             return;
         }
         automaton.getNavigation().stop();
@@ -127,7 +133,7 @@ public class AutomatonPorterGoal extends Goal {
             return;
         }
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
             return;
         }
         automaton.getNavigation().stop();
@@ -171,6 +177,9 @@ public class AutomatonPorterGoal extends Goal {
     }
 
     private void depositCarried() {
+        if (workCooldown > 0) {
+            return;
+        }
         IItemHandler handler = handlerAt(destPos);
         if (handler == null) {
             phaseTicks = MAX_PHASE_TICKS;
@@ -188,6 +197,7 @@ public class AutomatonPorterGoal extends Goal {
         }
         automaton.setCarriedStack(remainder);
         automaton.consumeSteamMb(SteamAutomatonEntity.WORK_STEAM_MB);
+        workCooldown = automaton.effectiveWorkDelay(WORK_INTERVAL_TICKS);
         if (automaton.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, destPos, ModSounds.AUTOMATON_SHOVEL.get(),
                     SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -270,6 +280,7 @@ public class AutomatonPorterGoal extends Goal {
         sourcePos = null;
         destPos = null;
         phaseTicks = 0;
+        workCooldown = 0;
     }
 
     /** Chest/barrel/vault test used when resolving stores. */

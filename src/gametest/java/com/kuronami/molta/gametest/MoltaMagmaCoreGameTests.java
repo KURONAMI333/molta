@@ -6,10 +6,14 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -112,6 +116,33 @@ public class MoltaMagmaCoreGameTests {
                             + core.getInventory().getStackInSlot(1) + ","
                             + core.getInventory().getStackInSlot(2) + ","
                             + core.getInventory().getStackInSlot(3));
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 900)
+    public static void magmaCoreForgeCarriesEnchantmentsFromGearInputs(GameTestHelper helper) {
+        MagmaCoreBlockEntity core = buildCore(helper, false);
+        fillFuelAndWater(core);
+        core.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 32_000),
+                IFluidHandler.FluidAction.EXECUTE);
+        var enchantmentRegistry = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        var protection = enchantmentRegistry.getHolderOrThrow(Enchantments.PROTECTION);
+        ItemStack boots = new ItemStack(ModItems.DWARVEN_BOOTS.get());
+        ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        enchantments.upgrade(protection, 4);
+        boots.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());
+        core.getInventory().setStackInSlot(0, boots);
+        core.getInventory().setStackInSlot(1, new ItemStack(ModItems.CORE_ALLOY_INGOT.get(), 2));
+        core.getInventory().setStackInSlot(2, new ItemStack(ModItems.QUENCHED_ARMOR_PLATE.get(), 2));
+        helper.succeedWhen(() -> {
+            ItemStack out = core.getInventory().getStackInSlot(3);
+            helper.assertTrue(out.is(ModItems.OVERPRESSURE_BOOTS.get()),
+                    "magma core forged no overpressure boots: " + out
+                            + " progress=" + core.getForgeProgress() + "/" + core.getForgeDuration()
+                            + " tempK=" + core.getMaxTempK() + " steam=" + core.getSteamAmount());
+            ItemEnchantments forged = out.get(DataComponents.ENCHANTMENTS);
+            helper.assertTrue(forged != null && forged.getLevel(protection) == 4,
+                    "protection IV was not carried to the forged boots: " + forged);
         });
     }
 

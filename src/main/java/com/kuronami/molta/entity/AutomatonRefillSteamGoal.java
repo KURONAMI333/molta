@@ -113,7 +113,7 @@ public class AutomatonRefillSteamGoal extends Goal {
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
             automaton.setCharging(false);
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.15D * automaton.getWorkSpeedMultiplier());
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.15D);
             return;
         }
         automaton.getNavigation().stop();

@@ -20,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -176,8 +178,27 @@ public final class SteamGearServer {
         if (player == null || player.level().isClientSide()) {
             return;
         }
+        if (player.onGround()) {
+            // Landing refills the grapple Mk.II air recasts.
+            HighPressureGrappleItem.resetAirRecasts(player);
+        }
         tickGoggles(player);
         tickBoots(player);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        HighPressureGrappleItem.forgetAirRecasts(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        HighPressureGrappleItem.forgetAirRecasts(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        HighPressureGrappleItem.clearAirRecasts();
     }
 
     private static void tickGoggles(Player player) {
@@ -214,6 +235,13 @@ public final class SteamGearServer {
             return;
         }
         if (feet.getItem() instanceof OverpressureBootsItem) {
+            // Overpressure still pays for lava/fire protection: no free
+            // unlimited resistance when the worn tank is empty.
+            boolean creative = player.getAbilities().instabuild;
+            if (!creative && !SteamBacktankItem.consumeFromPlayer(player,
+                    SteamGearLogic.BOOTS_LAVA_COST_MB_PER_TICK)) {
+                return;
+            }
             player.clearFire();
             player.setRemainingFireTicks(0);
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false));

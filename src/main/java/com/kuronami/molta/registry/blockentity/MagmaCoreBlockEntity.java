@@ -1,6 +1,8 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.config.MoltaConfig;
+import com.kuronami.molta.item.SmithingHammerItem;
+import com.kuronami.molta.item.SteamGrappleItem;
 import com.kuronami.molta.logic.MagmaCoreSolver;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
@@ -12,6 +14,7 @@ import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.menu.MagmaCoreMenu;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -32,10 +36,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -122,6 +128,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     private boolean active;
     private int forgeProgress;
     private int forgeDuration = FORGE_BASE_TICKS;
+    @Nullable
+    private ResourceLocation lastForgeRecipeId;
     private int lastBonus;
     private long lastSteamMilliPerTick;
     private long waterAccumMilli;
@@ -449,6 +457,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     private void forgeTick() {
         CoreForgingRecipe recipe = null;
         int[] matchedSlots = null;
+        ItemStack forgedResult = ItemStack.EMPTY;
+        ResourceLocation recipeId = null;
         if (solverState != null && !solverState.scrammed() && level != null) {
             int effectiveTempK = MagmaCoreSolver.cellTempK(solverState.maxRodHeat()) + lastBonus * 100;
             CoreForgingRecipeInput input = new CoreForgingRecipeInput(
@@ -464,7 +474,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
                 if (slots == null) {
                     continue;
                 }
-                ItemStack result = candidate.result();
+                ItemStack result = forgeResult(candidate, slots);
                 boolean canOutput = !result.isEmpty() && (out.isEmpty()
                         || (ItemStack.isSameItemSameComponents(out, result)
                                 && out.getCount() + result.getCount() <= out.getMaxStackSize()));
@@ -473,13 +483,21 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
                 }
                 recipe = candidate;
                 matchedSlots = slots;
+                forgedResult = result;
+                recipeId = holder.id();
                 break;
             }
         }
         if (recipe == null) {
             forgeProgress = 0;
             forgeDuration = FORGE_BASE_TICKS;
+            lastForgeRecipeId = null;
             return;
+        }
+        if (!recipeId.equals(lastForgeRecipeId)) {
+            // A different recipe must never inherit the previous one's progress.
+            forgeProgress = 0;
+            lastForgeRecipeId = recipeId;
         }
         int baseDuration = Math.max(1, recipe.durationTicks() * 100 / (100 + 35 * lastBonus));
         forgeDuration = MoltaConfig.scaleDurationPercent(baseDuration, MoltaConfig.coreForgingTimePercent());
@@ -492,12 +510,52 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
             }
             ItemStack out = inventory.getStackInSlot(3);
             if (out.isEmpty()) {
-                inventory.setStackInSlot(3, recipe.result().copy());
+                inventory.setStackInSlot(3, forgedResult.copy());
             } else {
-                out.grow(recipe.result().getCount());
+                out.grow(forgedResult.getCount());
                 inventory.setStackInSlot(3, out);
             }
         }
+    }
+
+    /**
+     * Recipe output with the enchantments of enchanted gear inputs carried
+     * over, so upgrading an enchanted dwarven piece never strips it.
+     */
+    private ItemStack forgeResult(CoreForgingRecipe recipe, int[] slots) {
+        ItemStack result = recipe.result().copy();
+        if (!isEquipmentOrTool(result)) {
+            return result;
+        }
+        ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(
+                result.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
+        boolean changed = false;
+        for (int slot : slots) {
+            ItemStack input = inventory.getStackInSlot(slot);
+            if (!isEquipmentOrTool(input)) {
+                continue;
+            }
+            ItemEnchantments enchantments = input.get(DataComponents.ENCHANTMENTS);
+            if (enchantments == null || enchantments.isEmpty()) {
+                continue;
+            }
+            for (var entry : enchantments.entrySet()) {
+                merged.upgrade(entry.getKey(), entry.getIntValue());
+                changed = true;
+            }
+        }
+        if (changed) {
+            result.set(DataComponents.ENCHANTMENTS, merged.toImmutable());
+        }
+        return result;
+    }
+
+    /** Gear and tools whose enchantments follow an upgrade, as opposed to plain materials. */
+    private static boolean isEquipmentOrTool(ItemStack stack) {
+        return !stack.isEmpty() && (stack.getItem() instanceof ArmorItem
+                || stack.getItem() instanceof SmithingHammerItem
+                || stack.getItem() instanceof SteamGrappleItem
+                || stack.isDamageableItem());
     }
 
     // ------------------------------------------------------- open-tower core
@@ -540,7 +598,11 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         }
     }
 
-    /** Replaces any liquid that seeped into the core interior with air; the shell is never broken. */
+    /**
+     * Replaces any liquid that seeped into the core interior or into an
+     * open side-wall window with air; the shell is never broken. Runs before
+     * revalidation, so an outside water source cannot tear an open tower down.
+     */
     private void evaporateInteriorLiquids(ServerLevel serverLevel) {
         if (origin == null || extX < 3 || extY < 3 || extZ < 3) {
             return;
@@ -549,26 +611,42 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         for (int y = 1; y < extY - 1; y++) {
             for (int z = 1; z < extZ - 1; z++) {
                 for (int x = 1; x < extX - 1; x++) {
-                    BlockPos cell = origin.offset(x, y, z);
-                    if (!serverLevel.isLoaded(cell)) {
-                        continue;
-                    }
-                    BlockState state = serverLevel.getBlockState(cell);
-                    if (state.getFluidState().isEmpty()) {
-                        continue;
-                    }
-                    serverLevel.setBlockAndUpdate(cell, Blocks.AIR.defaultBlockState());
-                    serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
-                            cell.getX() + 0.5, cell.getY() + 0.6, cell.getZ() + 0.5,
-                            8, 0.25, 0.3, 0.25, 0.02);
-                    sizzled = true;
+                    sizzled |= evaporateLiquidAt(serverLevel, origin.offset(x, y, z));
                 }
+            }
+        }
+        // Side-wall central windows (the open-tower openings) are part of the
+        // shell, so liquid flowing in there must vanish too.
+        for (int y = 2; y <= extY - 3; y++) {
+            for (int z = 2; z <= extZ - 3; z++) {
+                sizzled |= evaporateLiquidAt(serverLevel, origin.offset(0, y, z));
+                sizzled |= evaporateLiquidAt(serverLevel, origin.offset(extX - 1, y, z));
+            }
+            for (int x = 2; x <= extX - 3; x++) {
+                sizzled |= evaporateLiquidAt(serverLevel, origin.offset(x, y, 0));
+                sizzled |= evaporateLiquidAt(serverLevel, origin.offset(x, y, extZ - 1));
             }
         }
         if (sizzled) {
             serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH,
                     SoundSource.BLOCKS, 0.8F, 0.85F);
         }
+    }
+
+    /** Replaces one liquid cell with air; returns true when something sizzled. */
+    private boolean evaporateLiquidAt(ServerLevel serverLevel, BlockPos cell) {
+        if (!serverLevel.isLoaded(cell)) {
+            return false;
+        }
+        BlockState state = serverLevel.getBlockState(cell);
+        if (state.getFluidState().isEmpty()) {
+            return false;
+        }
+        serverLevel.setBlockAndUpdate(cell, Blocks.AIR.defaultBlockState());
+        serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
+                cell.getX() + 0.5, cell.getY() + 0.6, cell.getZ() + 0.5,
+                8, 0.25, 0.3, 0.25, 0.02);
+        return true;
     }
 
     private void emitForgePlume(ServerLevel serverLevel) {
@@ -721,6 +799,9 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
         tag.put("CoolantTank", coolantTank.writeToNBT(provider, new CompoundTag()));
         tag.put("CatalystTank", catalystTank.writeToNBT(provider, new CompoundTag()));
         tag.putInt("ForgeProgress", forgeProgress);
+        if (lastForgeRecipeId != null) {
+            tag.putString("ForgeRecipe", lastForgeRecipeId.toString());
+        }
         tag.putBoolean("Formed", formed);
         tag.putBoolean("Active", active);
         tag.putBoolean("OpenTower", openTower);
@@ -772,6 +853,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
             catalystTank.readFromNBT(provider, tag.getCompound("CatalystTank"));
         }
         forgeProgress = tag.getInt("ForgeProgress");
+        lastForgeRecipeId = tag.contains("ForgeRecipe")
+                ? ResourceLocation.tryParse(tag.getString("ForgeRecipe")) : null;
         formed = tag.getBoolean("Formed");
         active = tag.getBoolean("Active");
         openTower = tag.getBoolean("OpenTower");

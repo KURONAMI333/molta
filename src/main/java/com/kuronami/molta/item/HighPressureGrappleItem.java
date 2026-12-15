@@ -16,6 +16,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * High-pressure grapple Mk.II: 48 m reach and a 1.8x reel for 120 mB. It may
  * be recast up to two times in the air (three leaps total) before landing;
@@ -24,10 +28,15 @@ import net.minecraft.world.phys.Vec3;
  */
 public class HighPressureGrappleItem extends SteamGrappleItem {
 
-    /** Recast counter stored on the player's persistent data. */
-    public static final String AIR_RECASTS_KEY = "MoltaAirRecasts";
     /** Pull speed cap of the Mk.II, blocks per tick. */
     public static final double MAX_PULL_SPEED_MK2 = MAX_PULL_SPEED * EndgameGearLogic.HIGH_PRESSURE_GRAPPLE_REEL_MULT;
+
+    /**
+     * Server-side air recast counters by player. Transient on purpose: a
+     * logout, dimension change or server stop drops the entry instead of
+     * persisting a stale count into the player's saved data.
+     */
+    private static final Map<UUID, Integer> AIR_RECASTS = new ConcurrentHashMap<>();
 
     public HighPressureGrappleItem(Properties properties) {
         super(properties);
@@ -35,12 +44,23 @@ public class HighPressureGrappleItem extends SteamGrappleItem {
 
     /** Air recasts already spent before landing. */
     public static int airRecastsUsed(Player player) {
-        return Math.max(0, player.getPersistentData().getInt(AIR_RECASTS_KEY));
+        Integer used = AIR_RECASTS.get(player.getUUID());
+        return used == null ? 0 : Math.max(0, used);
     }
 
     /** Clears the air recast counter (landing). */
     public static void resetAirRecasts(Player player) {
-        player.getPersistentData().putInt(AIR_RECASTS_KEY, 0);
+        AIR_RECASTS.remove(player.getUUID());
+    }
+
+    /** Drops one player's counter when they leave, change dimension or the server stops. */
+    public static void forgetAirRecasts(UUID playerId) {
+        AIR_RECASTS.remove(playerId);
+    }
+
+    /** Drops every counter when the server stops. */
+    public static void clearAirRecasts() {
+        AIR_RECASTS.clear();
     }
 
     /**
@@ -54,8 +74,12 @@ public class HighPressureGrappleItem extends SteamGrappleItem {
         if (!EndgameGearLogic.canAirRecast(onGround, used)) {
             return false;
         }
-        player.getPersistentData().putInt(AIR_RECASTS_KEY,
-                EndgameGearLogic.nextAirRecasts(onGround, used));
+        int next = EndgameGearLogic.nextAirRecasts(onGround, used);
+        if (next <= 0) {
+            AIR_RECASTS.remove(player.getUUID());
+        } else {
+            AIR_RECASTS.put(player.getUUID(), next);
+        }
         return true;
     }
 
