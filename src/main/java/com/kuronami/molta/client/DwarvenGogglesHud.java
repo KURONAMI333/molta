@@ -127,7 +127,7 @@ public final class DwarvenGogglesHud {
 
     private static boolean wearingGoggles(Minecraft minecraft) {
         ItemStack head = minecraft.player.getItemBySlot(EquipmentSlot.HEAD);
-        return head != null && head.getItem() == ModItems.DWARVEN_GOGGLES_HELMET.get();
+        return head != null && head.getItem() instanceof com.kuronami.molta.item.DwarvenGogglesItem;
     }
 
     /** Raw aimed-at block position; resolution to a controller happens on the server only. */

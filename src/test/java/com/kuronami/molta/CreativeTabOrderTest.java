@@ -68,14 +68,21 @@ class CreativeTabOrderTest {
             "DWARVEN_GOGGLES_HELMET",
             "DWARVEN_GREAVES",
             "DWARVEN_BOOTS",
+            "OVERPRESSURE_GOGGLES_HELMET",
+            "OVERPRESSURE_CHESTPLATE",
+            "OVERPRESSURE_LEGGINGS",
+            "OVERPRESSURE_BOOTS",
             "STEAM_GRAPPLE",
+            "HIGH_PRESSURE_GRAPPLE",
             "SEISMIC_SONAR_HAMMER",
+            "STEAM_PILE_HAMMER",
             "STEAM_BUGGY",
             "STEAM_AUTOMATON_CORE",
             "AUTOMATON_STOKER_SHOVEL",
             "AUTOMATON_PORTER_HARNESS",
             "AUTOMATON_DRILL_ARM",
             "AUTOMATON_BRASS_BUCKLER",
+            "CORE_AUTOMATON_UPGRADE",
             "HIGH_PRESSURE_BOILER_CONTROLLER",
             "HIGH_PRESSURE_BOILER_VENT",
             "DISTILLATION_ALEMBIC",
@@ -223,7 +230,7 @@ class CreativeTabOrderTest {
         while (matcher.find()) {
             actual.add(matcher.group(1));
         }
-        assertEquals(187, actual.size());
+        assertEquals(194, actual.size());
         assertEquals(actual.size(), new HashSet<>(actual).size(), "duplicate item in creative tab");
         assertEquals(EXPECTED, actual);
     }

@@ -2,14 +2,20 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.item.DwarvenBootsItem;
-import com.kuronami.molta.item.EngineersManualItem;
 import com.kuronami.molta.item.DwarvenGogglesItem;
 import com.kuronami.molta.item.DwarvenGreavesItem;
+import com.kuronami.molta.item.EngineersManualItem;
 import com.kuronami.molta.item.GeoMachineBlockItem;
 import com.kuronami.molta.item.HandheldNozzleItem;
+import com.kuronami.molta.item.HighPressureGrappleItem;
+import com.kuronami.molta.item.OverpressureBootsItem;
+import com.kuronami.molta.item.OverpressureChestplateItem;
+import com.kuronami.molta.item.OverpressureGogglesHelmetItem;
+import com.kuronami.molta.item.OverpressureLeggingsItem;
 import com.kuronami.molta.item.SeismicSonarHammerItem;
 import com.kuronami.molta.item.SteamBacktankItem;
 import com.kuronami.molta.item.SteamGrappleItem;
+import com.kuronami.molta.item.SteamPileHammerItem;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBucketItem;
 import com.kuronami.molta.item.SteamAutomatonCoreItem;
@@ -203,6 +209,34 @@ public final class ModItems {
     public static final DeferredItem<DwarvenBootsItem> DWARVEN_BOOTS = ITEMS.registerItem("dwarven_boots",
             DwarvenBootsItem::new, new Item.Properties().stacksTo(1).durability(195)
                     .attributes(DwarvenBootsItem.modifiers()));
+
+    public static final DeferredItem<OverpressureGogglesHelmetItem> OVERPRESSURE_GOGGLES_HELMET =
+            ITEMS.registerItem("overpressure_goggles_helmet",
+                    OverpressureGogglesHelmetItem::new, new Item.Properties().stacksTo(1).durability(407));
+
+    public static final DeferredItem<OverpressureChestplateItem> OVERPRESSURE_CHESTPLATE =
+            ITEMS.registerItem("overpressure_chestplate",
+                    OverpressureChestplateItem::new, new Item.Properties().stacksTo(1).durability(592));
+
+    public static final DeferredItem<OverpressureLeggingsItem> OVERPRESSURE_LEGGINGS =
+            ITEMS.registerItem("overpressure_leggings",
+                    OverpressureLeggingsItem::new, new Item.Properties().stacksTo(1).durability(555));
+
+    public static final DeferredItem<OverpressureBootsItem> OVERPRESSURE_BOOTS =
+            ITEMS.registerItem("overpressure_boots",
+                    OverpressureBootsItem::new, new Item.Properties().stacksTo(1).durability(481));
+
+    public static final DeferredItem<HighPressureGrappleItem> HIGH_PRESSURE_GRAPPLE =
+            ITEMS.registerItem("high_pressure_grapple",
+                    HighPressureGrappleItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<SteamPileHammerItem> STEAM_PILE_HAMMER =
+            ITEMS.registerItem("steam_pile_hammer",
+                    SteamPileHammerItem::new, new Item.Properties().stacksTo(1)
+                            .attributes(SteamPileHammerItem.modifiers()));
+
+    public static final DeferredItem<Item> CORE_AUTOMATON_UPGRADE = ITEMS.registerItem("core_automaton_upgrade",
+            Item::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<SteamBucketItem> STEAM_BUCKET = ITEMS.registerItem("steam_bucket",
             props -> new SteamBucketItem(ModFluids.STEAM, props), new Item.Properties().stacksTo(1));

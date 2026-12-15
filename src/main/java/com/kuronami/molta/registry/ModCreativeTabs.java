@@ -70,14 +70,21 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DWARVEN_GOGGLES_HELMET.get());
                         output.accept(ModItems.DWARVEN_GREAVES.get());
                         output.accept(ModItems.DWARVEN_BOOTS.get());
+                        output.accept(ModItems.OVERPRESSURE_GOGGLES_HELMET.get());
+                        output.accept(ModItems.OVERPRESSURE_CHESTPLATE.get());
+                        output.accept(ModItems.OVERPRESSURE_LEGGINGS.get());
+                        output.accept(ModItems.OVERPRESSURE_BOOTS.get());
                         output.accept(ModItems.STEAM_GRAPPLE.get());
+                        output.accept(ModItems.HIGH_PRESSURE_GRAPPLE.get());
                         output.accept(ModItems.SEISMIC_SONAR_HAMMER.get());
+                        output.accept(ModItems.STEAM_PILE_HAMMER.get());
                         output.accept(ModItems.STEAM_BUGGY.get());
                         output.accept(ModItems.STEAM_AUTOMATON_CORE.get());
                         output.accept(ModItems.AUTOMATON_STOKER_SHOVEL.get());
                         output.accept(ModItems.AUTOMATON_PORTER_HARNESS.get());
                         output.accept(ModItems.AUTOMATON_DRILL_ARM.get());
                         output.accept(ModItems.AUTOMATON_BRASS_BUCKLER.get());
+                        output.accept(ModItems.CORE_AUTOMATON_UPGRADE.get());
 
                         // Tier 3: Superheated, magma core and endgame
                         output.accept(ModItems.HIGH_PRESSURE_BOILER_CONTROLLER.get());

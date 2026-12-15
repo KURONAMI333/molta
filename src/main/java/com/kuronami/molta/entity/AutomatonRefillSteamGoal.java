@@ -39,7 +39,7 @@ public class AutomatonRefillSteamGoal extends Goal {
         if (automaton.level().isClientSide || automaton.isDormant()) {
             return false;
         }
-        if (automaton.getSteamMb() >= SteamAutomatonEntity.LOW_STEAM_MB) {
+        if (automaton.getSteamMb() >= automaton.getLowSteamMb()) {
             return false;
         }
         if (automaton.getCachedChargingStandPositions().isEmpty()) {
@@ -83,7 +83,7 @@ public class AutomatonRefillSteamGoal extends Goal {
         if (now - startTick > SteamChargingStandBlockEntity.RESERVATION_TTL_TICKS) {
             return false;
         }
-        if (automaton.getSteamMb() >= SteamAutomatonEntity.STEAM_CAPACITY_MB * STOP_FRACTION_TENTHS / 10) {
+        if (automaton.getSteamMb() >= automaton.getMaxSteamMb() * STOP_FRACTION_TENTHS / 10) {
             return false;
         }
         if (!(standAt(reservedPos) instanceof SteamChargingStandBlockEntity stand)) {
@@ -113,7 +113,7 @@ public class AutomatonRefillSteamGoal extends Goal {
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
             automaton.setCharging(false);
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.15D);
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.15D * automaton.getWorkSpeedMultiplier());
             return;
         }
         automaton.getNavigation().stop();

@@ -130,7 +130,7 @@ public class AutomatonMineGoal extends Goal {
         Vec3 target = Vec3.atCenterOf(targetPos);
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
             return;
         }
         automaton.getNavigation().stop();
@@ -222,7 +222,7 @@ public class AutomatonMineGoal extends Goal {
         Vec3 target = Vec3.atCenterOf(storePos);
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
             return;
         }
         automaton.getNavigation().stop();
@@ -311,7 +311,7 @@ public class AutomatonMineGoal extends Goal {
     }
 
     private void emitBoundaryParticles() {
-        if (automaton.tickCount % 20 != 0
+        if (automaton.tickCount % (int) Math.max(1, 20 / automaton.getWorkSpeedMultiplier()) != 0
                 || !(automaton.level() instanceof ServerLevel serverLevel)) {
             return;
         }

@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -395,7 +396,9 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             if (entity.isSpectator() || !entity.isAlive()) {
                 continue;
             }
-            if (entity.getItemBySlot(EquipmentSlot.FEET).is(ModItems.DWARVEN_BOOTS.get())) {
+            ItemStack feet = entity.getItemBySlot(EquipmentSlot.FEET);
+            if (feet.is(ModItems.DWARVEN_BOOTS.get())
+                    || feet.getItem() instanceof com.kuronami.molta.item.OverpressureBootsItem) {
                 continue;
             }
             entity.hurt(lvl.damageSources().hotFloor(), 1.0F);

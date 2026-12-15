@@ -189,7 +189,7 @@ public class CrucibleMelterBlock extends Block implements EntityBlock, IWrenchab
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (!player.isShiftKeyDown() && !stack.isEmpty()
-                && !stack.is(com.kuronami.molta.registry.ModItems.SMITHING_HAMMER.get())
+                && !(stack.getItem() instanceof com.kuronami.molta.item.SmithingHammerItem)
                 && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack.copyWithCount(1)).isEmpty()
                 && level.getBlockEntity(pos) instanceof CrucibleMelterBlockEntity machine
                 && level.getRecipeManager()

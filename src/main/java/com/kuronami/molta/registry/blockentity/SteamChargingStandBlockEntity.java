@@ -128,7 +128,8 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
     }
 
     private boolean chargeInto(ItemStack backtank) {
-        int moved = SteamGearLogic.chargeAmount(steamTank.getFluidAmount(), SteamBacktankItem.getSteam(backtank));
+        int moved = SteamBacktankItem.chargeAmount(backtank, steamTank.getFluidAmount(),
+                SteamGearLogic.CHARGE_RATE_MB_PER_TICK);
         if (moved <= 0) {
             return false;
         }

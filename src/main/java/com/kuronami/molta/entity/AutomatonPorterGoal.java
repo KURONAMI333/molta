@@ -106,7 +106,7 @@ public class AutomatonPorterGoal extends Goal {
         Vec3 target = Vec3.atCenterOf(sourcePos);
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
             return;
         }
         automaton.getNavigation().stop();
@@ -127,7 +127,7 @@ public class AutomatonPorterGoal extends Goal {
             return;
         }
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
             return;
         }
         automaton.getNavigation().stop();

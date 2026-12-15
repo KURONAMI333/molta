@@ -131,6 +131,13 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Dwarven Goggles");
         add(ModItems.DWARVEN_GREAVES.get(), "Dwarven Greaves");
         add(ModItems.DWARVEN_BOOTS.get(), "Dwarven Boots");
+        add(ModItems.OVERPRESSURE_GOGGLES_HELMET.get(), "Overpressure Goggles Helmet");
+        add(ModItems.OVERPRESSURE_CHESTPLATE.get(), "Overpressure Steam Chestplate");
+        add(ModItems.OVERPRESSURE_LEGGINGS.get(), "Overpressure Steam Leggings");
+        add(ModItems.OVERPRESSURE_BOOTS.get(), "Overpressure Impact Boots");
+        add(ModItems.STEAM_PILE_HAMMER.get(), "Steam Pile Hammer");
+        add(ModItems.HIGH_PRESSURE_GRAPPLE.get(), "High-Pressure Grapple");
+        add(ModItems.CORE_AUTOMATON_UPGRADE.get(), "Core Automaton Upgrade");
         add(ModItems.STEAM_SAVER_VALVE.get(), "Steam Saver Valve");
         add(ModItems.BYPRODUCT_SIEVE.get(), "Byproduct Sieve");
         add(ModItems.OVERPRESSURE_CORE.get(), "Overpressure Core");

@@ -58,7 +58,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
         if (!automaton.hasStokerShovel() || automaton.isWaiting()) {
             return false;
         }
-        if (automaton.getSteamMb() < SteamAutomatonEntity.LOW_STEAM_MB) {
+        if (automaton.getSteamMb() < automaton.getLowSteamMb()) {
             return false;
         }
         if (automaton.getCachedBoilerPositions().isEmpty()) {
@@ -116,7 +116,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
         Vec3 target = Vec3.atCenterOf(fuelSourcePos);
         automaton.getLookControl().setLookAt(target.x, target.y, target.z);
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
             return;
         }
         automaton.getNavigation().stop();
@@ -139,7 +139,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
             return;
         }
         if (automaton.distanceToSqr(target) > ARRIVE_DIST_SQ) {
-            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D);
+            automaton.getNavigation().moveTo(target.x, target.y, target.z, 1.1D * automaton.getWorkSpeedMultiplier());
             return;
         }
         automaton.getNavigation().stop();

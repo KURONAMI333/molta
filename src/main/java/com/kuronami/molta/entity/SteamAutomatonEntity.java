@@ -1,6 +1,7 @@
 package com.kuronami.molta.entity;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.logic.AutomatonRoleLogic;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
@@ -123,6 +124,8 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "guard_armor");
     private static final ResourceLocation GUARD_ATTACK_MODIFIER =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "guard_attack_damage");
+    private static final ResourceLocation CORE_SPEED_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "core_upgrade_speed");
 
     private static final EntityDataAccessor<Boolean> GUARDING =
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
@@ -146,6 +149,8 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> CARRIED_STACK =
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Boolean> CORE_UPGRADED =
+            SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int ATTACK_ANIM_DURATION = 12;
     public static final int STOKE_ANIM_DURATION = 18;
@@ -204,6 +209,54 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         builder.define(ATTACHMENT, Attachment.NONE.ordinal());
         builder.define(MINING, false);
         builder.define(CARRIED_STACK, ItemStack.EMPTY);
+        builder.define(CORE_UPGRADED, false);
+    }
+
+    // -- core upgrade ---------------------------------------------------------
+
+    /** True when a core automaton upgrade has been fitted. */
+    public boolean isCoreUpgraded() {
+        return entityData.get(CORE_UPGRADED);
+    }
+
+    /** Fits or removes the core upgrade and its movement-speed modifier. */
+    public void setCoreUpgraded(boolean upgraded) {
+        entityData.set(CORE_UPGRADED, upgraded);
+        if (!level().isClientSide) {
+            applyCoreSpeedModifier(upgraded);
+        }
+    }
+
+    private void applyCoreSpeedModifier(boolean upgraded) {
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        speed.removeModifier(CORE_SPEED_MODIFIER);
+        if (upgraded) {
+            speed.addPermanentModifier(new AttributeModifier(CORE_SPEED_MODIFIER,
+                    com.kuronami.molta.logic.EndgameGearLogic.CORE_AUTOMATON_SPEED_MULT - 1.0D,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    /** Internal steam capacity, raised by the core upgrade. */
+    public int getMaxSteamMb() {
+        return isCoreUpgraded()
+                ? com.kuronami.molta.logic.EndgameGearLogic.CORE_AUTOMATON_CAPACITY_MB
+                : STEAM_CAPACITY_MB;
+    }
+
+    /** Low-steam threshold scaled to the current capacity. */
+    public int getLowSteamMb() {
+        return getMaxSteamMb() / 5;
+    }
+
+    /** Goal interval multiplier (1.0, or 2.0 with the core upgrade). */
+    public double getWorkSpeedMultiplier() {
+        return isCoreUpgraded()
+                ? com.kuronami.molta.logic.EndgameGearLogic.CORE_AUTOMATON_WORK_SPEED_MULT
+                : 1.0D;
     }
 
     // -- synced state ---------------------------------------------------------
@@ -248,7 +301,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
 
     /** Sets internal steam; reaching zero drops the automaton into dormancy. */
     public void setSteamMb(int steamMb) {
-        int clamped = Math.max(0, Math.min(STEAM_CAPACITY_MB, steamMb));
+        int clamped = Math.max(0, Math.min(getMaxSteamMb(), steamMb));
         entityData.set(STEAM_MB, clamped);
         if (clamped <= 0) {
             setDormant(true);
@@ -261,7 +314,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             return 0;
         }
         int before = getSteamMb();
-        int after = Math.min(STEAM_CAPACITY_MB, before + amount);
+        int after = Math.min(getMaxSteamMb(), before + amount);
         entityData.set(STEAM_MB, after);
         return after - before;
     }
@@ -740,6 +793,13 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 level().addParticle(ParticleTypes.SMALL_FLAME, chimney.x, chimney.y, chimney.z, 0.0D, 0.06D, 0.0D);
             }
         }
+        if (isCoreUpgraded()) {
+            // Golden core sparks rising from the open core window.
+            double angle = random.nextDouble() * Math.PI * 2.0D;
+            level().addParticle(ModParticles.EMBER_MOTE.get(),
+                    getX() + Math.cos(angle) * 0.3D, getY() + 0.95D, getZ() + Math.sin(angle) * 0.3D,
+                    0.0D, 0.035D, 0.0D);
+        }
     }
 
     // -- interaction ------------------------------------------------------------
@@ -795,7 +855,29 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             return InteractionResult.CONSUME;
         }
 
-        if (held.is(ModItems.SMITHING_HAMMER.get())) {
+        if (held.is(ModItems.CORE_AUTOMATON_UPGRADE.get())) {
+            if (client) {
+                return InteractionResult.sidedSuccess(true);
+            }
+            if (isCoreUpgraded()) {
+                return InteractionResult.CONSUME;
+            }
+            setCoreUpgraded(true);
+            if (!player.getAbilities().instabuild) {
+                held.shrink(1);
+            }
+            level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(),
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ModParticles.EMBER_MOTE.get(), getX(), getY() + 1.0D, getZ(),
+                        16, 0.4D, 0.4D, 0.4D, 0.05D);
+                serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), getX(), getY() + 0.6D, getZ(),
+                        6, 0.4D, 0.2D, 0.4D, 0.05D);
+            }
+            return InteractionResult.CONSUME;
+        }
+
+        if (held.getItem() instanceof SmithingHammerItem) {
             if (client) {
                 return InteractionResult.sidedSuccess(true);
             }
@@ -827,6 +909,9 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             }
             if (player.isShiftKeyDown() && (isPlayerCreated() || player.getAbilities().instabuild)) {
                 dropCarriedAndAttachment();
+                if (isCoreUpgraded()) {
+                    spawnAtLocation(new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get()));
+                }
                 ItemStack core = new ItemStack(ModItems.STEAM_AUTOMATON_CORE.get());
                 if (!player.getInventory().add(core)) {
                     player.drop(core, false);
@@ -921,6 +1006,9 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         dropCarriedAndAttachment();
+        if (isCoreUpgraded()) {
+            spawnAtLocation(new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get()));
+        }
         int ingots = 2 + random.nextInt(3);
         spawnAtLocation(new ItemStack(ModItems.CAST_IRON_INGOT.get(), ingots));
         spawnAtLocation(new ItemStack(ModItems.BRONZE_GEAR.get(), 1));
@@ -933,6 +1021,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Guarding", isGuarding());
         tag.putBoolean("PlayerCreated", isPlayerCreated());
+        tag.putBoolean("CoreUpgraded", isCoreUpgraded());
         tag.putInt("SteamMb", getSteamMb());
         tag.putBoolean("Dormant", isDormant());
         if (ownerUuid != null) {
@@ -959,8 +1048,12 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         super.readAdditionalSaveData(tag);
         setGuarding(tag.getBoolean("Guarding"));
         setPlayerCreated(tag.getBoolean("PlayerCreated"));
-        int steam = tag.contains("SteamMb") ? tag.getInt("SteamMb") : STEAM_CAPACITY_MB;
-        entityData.set(STEAM_MB, Math.max(0, Math.min(STEAM_CAPACITY_MB, steam)));
+        boolean coreUpgraded = tag.getBoolean("CoreUpgraded");
+        entityData.set(CORE_UPGRADED, coreUpgraded);
+        applyCoreSpeedModifier(coreUpgraded);
+        int capacity = getMaxSteamMb();
+        int steam = tag.contains("SteamMb") ? tag.getInt("SteamMb") : capacity;
+        entityData.set(STEAM_MB, Math.max(0, Math.min(capacity, steam)));
         boolean dormant = tag.getBoolean("Dormant") || (tag.contains("SteamMb") && steam <= 0);
         entityData.set(DORMANT, dormant);
         ownerUuid = tag.hasUUID("OwnerUuid") ? tag.getUUID("OwnerUuid") : null;

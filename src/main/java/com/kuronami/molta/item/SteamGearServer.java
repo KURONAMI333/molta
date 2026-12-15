@@ -1,8 +1,8 @@
 package com.kuronami.molta.item;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.EndgameGearLogic;
 import com.kuronami.molta.logic.SteamGearLogic;
-import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,6 +12,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -40,20 +42,26 @@ public final class SteamGearServer {
         DwarvenGogglesItem.setNightVision(worn, !DwarvenGogglesItem.isNightVisionOn(worn));
     }
 
-    /** Horizontal steam dash while wearing the greaves: 150 mB, 60 tick cooldown. */
+    /** Horizontal steam dash while wearing greaves: 150 mB / 60 tick, or 120 mB / 40 tick for overpressure leggings. */
     public static void steamDash(ServerPlayer player) {
         ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
         if (legs == null || !(legs.getItem() instanceof DwarvenGreavesItem)) {
             return;
         }
-        if (player.getCooldowns().isOnCooldown(ModItems.DWARVEN_GREAVES.get())) {
+        boolean overpressure = legs.getItem() instanceof OverpressureLeggingsItem;
+        if (player.getCooldowns().isOnCooldown(legs.getItem())) {
             return;
         }
+        int costMb = overpressure
+                ? EndgameGearLogic.OVERPRESSURE_DASH_STEAM_COST_MB
+                : SteamGearLogic.DASH_COST_MB;
         boolean creative = player.getAbilities().instabuild;
-        if (!creative && !SteamBacktankItem.consumeFromPlayer(player, SteamGearLogic.DASH_COST_MB)) {
+        if (!creative && !SteamBacktankItem.consumeFromPlayer(player, costMb)) {
             return;
         }
-        player.getCooldowns().addCooldown(ModItems.DWARVEN_GREAVES.get(), SteamGearLogic.DASH_COOLDOWN_TICKS);
+        player.getCooldowns().addCooldown(legs.getItem(), overpressure
+                ? EndgameGearLogic.OVERPRESSURE_DASH_COOLDOWN_TICKS
+                : SteamGearLogic.DASH_COOLDOWN_TICKS);
         Vec3 look = player.getViewVector(1.0F);
         Vec3 horizontal = new Vec3(look.x, 0.0, look.z);
         if (horizontal.lengthSqr() < 1.0E-6) {
@@ -61,28 +69,42 @@ public final class SteamGearServer {
             horizontal = new Vec3(horizontal.x, 0.0, horizontal.z);
         }
         horizontal = horizontal.normalize();
-        // About 6 blocks of travel: a strong horizontal impulse with a slight lift.
-        player.setDeltaMovement(horizontal.scale(1.2).add(0.0, 0.12, 0.0));
+        // About 6 blocks of travel on the greaves, about 10 on the overpressure set.
+        double impulse = overpressure ? 2.0 : 1.2;
+        player.setDeltaMovement(horizontal.scale(impulse).add(0.0, 0.12, 0.0));
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
         if (player.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 1.0F, 1.0F);
+                    SoundSource.PLAYERS, 1.0F, overpressure ? 1.4F : 1.0F);
             Vec3 pos = player.position().add(0.0, 0.8, 0.0);
-            serverLevel.sendParticles(ParticleTypes.POOF, pos.x, pos.y, pos.z, 12, 0.3, 0.3, 0.3, 0.05);
+            if (overpressure) {
+                serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
+                        pos.x, pos.y, pos.z, 18, 0.35, 0.25, 0.35, 0.08);
+            } else {
+                serverLevel.sendParticles(ParticleTypes.POOF, pos.x, pos.y, pos.z, 12, 0.3, 0.3, 0.3, 0.05);
+            }
         }
     }
 
-    /** Modest landing damper: boots cut fall damage by 35% for 80 mB (never to zero). */
+    /**
+     * Landing: overpressure boots ignore all fall damage and, from 5 blocks,
+     * spend 200 mB on a shockwave that only hurts {@link Enemy} mobs; the base
+     * dwarven boots cut fall damage by 35% for 80 mB (never to zero).
+     */
     @SubscribeEvent
     public static void onLivingFall(LivingFallEvent event) {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
             return;
         }
+        ItemStack feet = player.getItemBySlot(EquipmentSlot.FEET);
+        if (feet != null && feet.getItem() instanceof OverpressureBootsItem) {
+            overpressureLanding(event, player);
+            return;
+        }
         if (event.getDistance() < 4.0F) {
             return;
         }
-        ItemStack feet = player.getItemBySlot(EquipmentSlot.FEET);
         if (feet == null || !(feet.getItem() instanceof DwarvenBootsItem)) {
             return;
         }
@@ -103,6 +125,48 @@ public final class SteamGearServer {
             }
             serverLevel.sendParticles(ModParticles.STEAM_WISP.get(),
                     pos.x, pos.y + 0.1D, pos.z, 6, 0.3D, 0.05D, 0.3D, 0.02D);
+        }
+    }
+
+    private static void overpressureLanding(LivingFallEvent event, Player player) {
+        float fallDistance = event.getDistance();
+        event.setDamageMultiplier(0.0F);
+        if (fallDistance < EndgameGearLogic.SHOCKWAVE_MIN_FALL_HEIGHT) {
+            return;
+        }
+        boolean creative = player.getAbilities().instabuild;
+        if (!creative && !SteamBacktankItem.consumeFromPlayer(
+                player, EndgameGearLogic.SHOCKWAVE_STEAM_COST_MB)) {
+            return;
+        }
+        float damage = EndgameGearLogic.computeLandingShockwaveDamage(fallDistance);
+        if (damage <= 0.0F) {
+            return;
+        }
+        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(EndgameGearLogic.SHOCKWAVE_RADIUS),
+                candidate -> candidate instanceof Enemy && candidate.isAlive() && candidate != player)) {
+            target.hurt(player.damageSources().playerAttack(player), damage);
+            Vec3 away = target.position().subtract(player.position());
+            Vec3 horizontal = new Vec3(away.x, 0.0D, away.z);
+            if (horizontal.lengthSqr() > 1.0E-6D) {
+                Vec3 push = horizontal.normalize().scale(1.2D);
+                target.push(push.x, 0.6D, push.z);
+            } else {
+                target.push(0.0D, 0.6D, 0.0D);
+            }
+        }
+        if (player.level() instanceof ServerLevel serverLevel) {
+            Vec3 pos = player.position();
+            serverLevel.playSound(null, player.blockPosition(), ModSounds.SHOCKWAVE_BLAST.get(),
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
+            serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
+                    SoundSource.PLAYERS, 1.0F, 0.8F);
+            serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), pos.x, pos.y + 0.2D, pos.z,
+                    24, EndgameGearLogic.SHOCKWAVE_RADIUS * 0.4D, 0.1D,
+                    EndgameGearLogic.SHOCKWAVE_RADIUS * 0.4D, 0.08D);
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(), pos.x, pos.y + 0.2D, pos.z,
+                    20, 0.6D, 0.15D, 0.6D, 0.1D);
         }
     }
 
@@ -147,6 +211,12 @@ public final class SteamGearServer {
         }
         boolean inDanger = player.isInLava() || player.getRemainingFireTicks() > 0 || player.isOnFire();
         if (!inDanger) {
+            return;
+        }
+        if (feet.getItem() instanceof OverpressureBootsItem) {
+            player.clearFire();
+            player.setRemainingFireTicks(0);
+            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false));
             return;
         }
         boolean creative = player.getAbilities().instabuild;

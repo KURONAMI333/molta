@@ -1514,6 +1514,43 @@ public class ModRecipeProvider extends RecipeProvider {
                         Ingredient.of(ModItems.CINDER_GOLD_INGOT.get()),
                         Ingredient.of(Items.NETHERITE_SCRAP)),
                 1600, 40, 200, new ItemStack(ModItems.CORE_ALLOY_INGOT.get()));
+
+        // Beta 0.9 killer rewards: every recipe states min_temp_k, steam_per_tick and duration_ticks.
+        coreForging(output, "overpressure_goggles_helmet",
+                List.of(Ingredient.of(ModItems.DWARVEN_GOGGLES_HELMET.get()),
+                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
+                1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_GOGGLES_HELMET.get()));
+        coreForging(output, "overpressure_chestplate",
+                List.of(Ingredient.of(ModItems.STEAM_BACKTANK.get()),
+                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
+                1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_CHESTPLATE.get()));
+        coreForging(output, "overpressure_leggings",
+                List.of(Ingredient.of(ModItems.DWARVEN_GREAVES.get()),
+                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
+                1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_LEGGINGS.get()));
+        coreForging(output, "overpressure_boots",
+                List.of(Ingredient.of(ModItems.DWARVEN_BOOTS.get()),
+                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
+                1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_BOOTS.get()));
+        coreForging(output, "steam_pile_hammer",
+                List.of(Ingredient.of(ModItems.SMITHING_HAMMER.get()),
+                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.QUENCHED_PILE_HEAD.get())),
+                1600, 60, 240, new ItemStack(ModItems.STEAM_PILE_HAMMER.get()));
+        coreForging(output, "high_pressure_grapple",
+                List.of(Ingredient.of(ModItems.STEAM_GRAPPLE.get()),
+                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.CINDER_GOLD_GEAR.get())),
+                1600, 50, 220, new ItemStack(ModItems.HIGH_PRESSURE_GRAPPLE.get()));
+        coreForging(output, "core_automaton_upgrade",
+                List.of(Ingredient.of(ModItems.STEAM_AUTOMATON_CORE.get()),
+                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.QUENCHED_DRILL_BIT.get())),
+                1600, 60, 260, new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get()));
     }
 
     private static void nuggetRecipes(RecipeOutput output, ItemLike nugget, ItemLike ingot) {

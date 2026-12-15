@@ -1,0 +1,21 @@
+{
+  "type": "molta:core_forging",
+  "duration_ticks": 240,
+  "ingredients": [
+    {
+      "item": "molta:smithing_hammer"
+    },
+    {
+      "item": "molta:core_alloy_ingot"
+    },
+    {
+      "item": "molta:quenched_pile_head"
+    }
+  ],
+  "min_temp_k": 1600,
+  "result": {
+    "count": 1,
+    "id": "molta:steam_pile_hammer"
+  },
+  "steam_per_tick": 60
+}

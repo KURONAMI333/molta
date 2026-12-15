@@ -20,10 +20,12 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Dwarven armor material: helmet 2, chestplate 6, leggings 5, boots 2,
- * toughness 1.0, knockback resistance 0.15, repaired with bronze ingots.
- * Layer textures are {@code textures/models/armor/dwarven_layer_1.png} and
- * {@code dwarven_layer_2.png}.
+ * Armor materials: {@code dwarven} (helmet 2, chestplate 6, leggings 5,
+ * boots 2, toughness 1.0, knocked-back resistance 0.15, repaired with bronze)
+ * and the endgame {@code overpressure} set (helmet 3, chestplate 8, leggings
+ * 6, boots 3, toughness 3.0, knocked-back resistance 0.1, repaired with core
+ * alloy). Layer textures are {@code textures/models/armor/<name>_layer_1.png}
+ * and {@code <name>_layer_2.png}.
  */
 public final class ModArmorMaterials {
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
@@ -46,9 +48,30 @@ public final class ModArmorMaterials {
                     1.0F,
                     0.15F));
 
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> OVERPRESSURE =
+            ARMOR_MATERIALS.register("overpressure", () -> new ArmorMaterial(
+                    Util.make(new EnumMap<>(ArmorItem.Type.class), defense -> {
+                        defense.put(ArmorItem.Type.BOOTS, 3);
+                        defense.put(ArmorItem.Type.LEGGINGS, 6);
+                        defense.put(ArmorItem.Type.CHESTPLATE, 8);
+                        defense.put(ArmorItem.Type.HELMET, 3);
+                        defense.put(ArmorItem.Type.BODY, 8);
+                    }),
+                    15,
+                    SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    memoizedCoreAlloyRepair(),
+                    List.of(new ArmorMaterial.Layer(
+                            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "overpressure"))),
+                    3.0F,
+                    0.1F));
+
     private static Supplier<Ingredient> memoizedRepair() {
         return Suppliers.memoize(() -> Ingredient.of(TagKey.create(
                 Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots/bronze"))));
+    }
+
+    private static Supplier<Ingredient> memoizedCoreAlloyRepair() {
+        return Suppliers.memoize(() -> Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()));
     }
 
     private ModArmorMaterials() {

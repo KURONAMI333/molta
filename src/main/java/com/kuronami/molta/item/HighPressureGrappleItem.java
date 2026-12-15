@@ -1,0 +1,117 @@
+package com.kuronami.molta.item;
+
+import com.kuronami.molta.logic.EndgameGearLogic;
+import com.kuronami.molta.registry.ModSounds;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * High-pressure grapple Mk.II: 48 m reach and a 1.8x reel for 120 mB. It may
+ * be recast up to two times in the air (three leaps total) before landing;
+ * the counter resets on the ground. While reeling the server-side flight-kick
+ * counter is cleared so {@code allow-flight=false} servers do not kick.
+ */
+public class HighPressureGrappleItem extends SteamGrappleItem {
+
+    /** Recast counter stored on the player's persistent data. */
+    public static final String AIR_RECASTS_KEY = "MoltaAirRecasts";
+    /** Pull speed cap of the Mk.II, blocks per tick. */
+    public static final double MAX_PULL_SPEED_MK2 = MAX_PULL_SPEED * EndgameGearLogic.HIGH_PRESSURE_GRAPPLE_REEL_MULT;
+
+    public HighPressureGrappleItem(Properties properties) {
+        super(properties);
+    }
+
+    /** Air recasts already spent before landing. */
+    public static int airRecastsUsed(Player player) {
+        return Math.max(0, player.getPersistentData().getInt(AIR_RECASTS_KEY));
+    }
+
+    /** Clears the air recast counter (landing). */
+    public static void resetAirRecasts(Player player) {
+        player.getPersistentData().putInt(AIR_RECASTS_KEY, 0);
+    }
+
+    /**
+     * Checks the recast cap for the current ground state and, when the shot
+     * is allowed, records it. Returns false when the player is out of air
+     * recasts.
+     */
+    public static boolean tryUseAirRecast(Player player) {
+        boolean onGround = player.onGround();
+        int used = airRecastsUsed(player);
+        if (!EndgameGearLogic.canAirRecast(onGround, used)) {
+            return false;
+        }
+        player.getPersistentData().putInt(AIR_RECASTS_KEY,
+                EndgameGearLogic.nextAirRecasts(onGround, used));
+        return true;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (level.isClientSide()) {
+            return InteractionResultHolder.success(stack);
+        }
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) {
+            return InteractionResultHolder.fail(stack);
+        }
+        if (!EndgameGearLogic.canAirRecast(player.onGround(), airRecastsUsed(player))) {
+            return InteractionResultHolder.fail(stack);
+        }
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getViewVector(1.0F);
+        Vec3 end = eye.add(look.scale(EndgameGearLogic.HIGH_PRESSURE_GRAPPLE_RANGE));
+        BlockHitResult hit = level.clip(new ClipContext(eye, end,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        if (hit.getType() != HitResult.Type.BLOCK) {
+            return InteractionResultHolder.fail(stack);
+        }
+        boolean creative = player.getAbilities().instabuild;
+        if (!creative && !SteamBacktankItem.consumeFromPlayer(
+                player, EndgameGearLogic.HIGH_PRESSURE_GRAPPLE_STEAM_COST_MB)) {
+            return InteractionResultHolder.fail(stack);
+        }
+        tryUseAirRecast(player);
+        player.getCooldowns().addCooldown(stack.getItem(), 10);
+        level.playSound(null, player.blockPosition(), ModSounds.GRAPPLE_LAUNCH.get(),
+                SoundSource.PLAYERS, 1.0F, 1.2F);
+        Vec3 target = hit.getLocation();
+        Vec3 toTarget = target.subtract(player.position()).normalize();
+        Vec3 velocity = toTarget.scale(1.5 * EndgameGearLogic.HIGH_PRESSURE_GRAPPLE_REEL_MULT)
+                .add(0.0, 0.35, 0.0);
+        if (velocity.length() > MAX_PULL_SPEED_MK2) {
+            velocity = velocity.normalize().scale(MAX_PULL_SPEED_MK2);
+        }
+        player.setDeltaMovement(velocity);
+        player.hurtMarked = true;
+        player.fallDistance = 0.0F;
+        if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
+            // Reeling is not flight: keep the allow-flight=false kick counter at bay.
+            serverPlayer.connection.aboveGroundTickCount = 0;
+            serverPlayer.connection.clientIsFloating = false;
+        }
+        if (level instanceof ServerLevel serverLevel) {
+            int steps = 20;
+            for (int i = 0; i <= steps; i++) {
+                Vec3 point = eye.lerp(target, (double) i / steps);
+                serverLevel.sendParticles(ParticleTypes.POOF, point.x, point.y, point.z,
+                        1, 0.05, 0.05, 0.05, 0.01);
+            }
+        }
+        player.swing(hand);
+        return InteractionResultHolder.success(stack);
+    }
+}

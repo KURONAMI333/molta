@@ -2,10 +2,12 @@ package com.kuronami.molta.item;
 
 import com.kuronami.molta.registry.ModArmorMaterials;
 import com.kuronami.molta.registry.ModDataComponents;
+import net.minecraft.core.Holder;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -18,7 +20,11 @@ import net.minecraft.world.level.Level;
 public class DwarvenGogglesItem extends ArmorItem {
 
     public DwarvenGogglesItem(Properties properties) {
-        super(ModArmorMaterials.DWARVEN, ArmorItem.Type.HELMET, properties);
+        this(ModArmorMaterials.DWARVEN, ArmorItem.Type.HELMET, properties);
+    }
+
+    protected DwarvenGogglesItem(Holder<ArmorMaterial> material, ArmorItem.Type type, Properties properties) {
+        super(material, type, properties);
     }
 
     public static boolean isNightVisionOn(ItemStack stack) {

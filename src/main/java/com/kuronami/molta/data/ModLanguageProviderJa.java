@@ -130,6 +130,13 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "ドワーフゴーグル");
         add(ModItems.DWARVEN_GREAVES.get(), "ドワーフレギンス");
         add(ModItems.DWARVEN_BOOTS.get(), "ドワーフブーツ");
+        add(ModItems.OVERPRESSURE_GOGGLES_HELMET.get(), "過圧重装ゴーグル兜");
+        add(ModItems.OVERPRESSURE_CHESTPLATE.get(), "過圧重装チェストプレート");
+        add(ModItems.OVERPRESSURE_LEGGINGS.get(), "過圧重装レギンス");
+        add(ModItems.OVERPRESSURE_BOOTS.get(), "過圧重装ブーツ");
+        add(ModItems.STEAM_PILE_HAMMER.get(), "蒸気パイルハンマー");
+        add(ModItems.HIGH_PRESSURE_GRAPPLE.get(), "高圧蒸気グラップル");
+        add(ModItems.CORE_AUTOMATON_UPGRADE.get(), "炉心オートマトン強化核");
         add(ModItems.STEAM_SAVER_VALVE.get(), "省蒸気弁");
         add(ModItems.BYPRODUCT_SIEVE.get(), "副産物ふるい");
         add(ModItems.OVERPRESSURE_CORE.get(), "過圧コア");

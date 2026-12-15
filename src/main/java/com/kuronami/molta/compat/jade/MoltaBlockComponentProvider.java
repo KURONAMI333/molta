@@ -231,13 +231,13 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
         }
     }
 
-    /** True while the local player wears the dwarven goggles (client tooltip only). */
+    /** True while the local player wears goggles (client tooltip only). */
     private static boolean wearingGoggles() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft == null || minecraft.player == null) {
             return false;
         }
         ItemStack head = minecraft.player.getItemBySlot(EquipmentSlot.HEAD);
-        return head != null && head.getItem() == ModItems.DWARVEN_GOGGLES_HELMET.get();
+        return head != null && head.getItem() instanceof com.kuronami.molta.item.DwarvenGogglesItem;
     }
 }
