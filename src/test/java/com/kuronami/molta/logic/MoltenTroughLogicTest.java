@@ -17,7 +17,7 @@ class MoltenTroughLogicTest {
 
     @Test
     void constantsMatchDesign() {
-        assertEquals(576, MoltenTroughLogic.TROUGH_CAPACITY_MB);
+        assertEquals(1152, MoltenTroughLogic.TROUGH_CAPACITY_MB);
         assertEquals(72, MoltenTroughLogic.TRANSFER_PER_STEP_MB);
         assertEquals(24, MoltenTroughLogic.FLOW_HOLD_TICKS);
         assertEquals(40, MoltenTroughLogic.LIT_HYSTERESIS_TICKS);

@@ -4,6 +4,7 @@ import com.kuronami.molta.logic.MoltenTroughLogic;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.MoltenSpoutBlock;
 import com.kuronami.molta.registry.block.MoltenTroughBlock;
 import net.minecraft.core.BlockPos;
@@ -107,19 +108,63 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         flowHold = MoltenTroughLogic.FLOW_HOLD_TICKS;
     }
 
-    /** Toggles one side between GATE and OPEN. Returns true on the server when changed. */
+    /** Returns true when {@code dir} faces a trough, a backing spout, or a fluid handler. */
+    public boolean canConnectTo(Direction dir) {
+        Level lvl = level;
+        if (lvl == null || dir == null || !dir.getAxis().isHorizontal()) {
+            return false;
+        }
+        BlockPos neighborPos = worldPosition.relative(dir);
+        if (!lvl.isLoaded(neighborPos)) {
+            return false;
+        }
+        BlockState neighborState = lvl.getBlockState(neighborPos);
+        if (neighborState.getBlock() instanceof MoltenTroughBlock) {
+            return true;
+        }
+        if (neighborState.getBlock() instanceof MoltenSpoutBlock) {
+            return neighborState.getValue(MoltenSpoutBlock.FACING) == dir;
+        }
+        return lvl.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos, dir.getOpposite()) != null;
+    }
+
+    /**
+     * Toggles a connected side between GATE and OPEN. Unconnected outer walls
+     * stay WALL so hammering an open-air wall never opens briefly and snaps shut.
+     * Adjacent troughs toggle both matching faces together so opening from either
+     * side stays open across connection ticks.
+     */
     public boolean toggleGate(Direction side) {
         Level lvl = level;
         if (lvl == null || lvl.isClientSide || side == null || !side.getAxis().isHorizontal()) {
             return false;
         }
+        if (!canConnectTo(side)) {
+            return false;
+        }
         BlockState state = getBlockState();
         var property = MoltenTroughBlock.propertyFor(side);
-        var current = state.getValue(property);
-        var next = current == MoltenTroughBlock.TroughSide.GATE
-                ? MoltenTroughBlock.TroughSide.OPEN : MoltenTroughBlock.TroughSide.GATE;
-        lvl.setBlock(worldPosition, state.setValue(property, next),
-                net.minecraft.world.level.block.Block.UPDATE_ALL);
+        BlockPos neighborPos = worldPosition.relative(side);
+        if (lvl.getBlockEntity(neighborPos) instanceof MoltenTroughBlockEntity other) {
+            Direction opposite = side.getOpposite();
+            var otherProperty = MoltenTroughBlock.propertyFor(opposite);
+            boolean currentlyClosed = state.getValue(property) == MoltenTroughBlock.TroughSide.GATE
+                    || other.isGateClosed(opposite);
+            var next = currentlyClosed
+                    ? MoltenTroughBlock.TroughSide.OPEN : MoltenTroughBlock.TroughSide.GATE;
+            lvl.setBlock(worldPosition, state.setValue(property, next),
+                    net.minecraft.world.level.block.Block.UPDATE_ALL);
+            lvl.setBlock(neighborPos, other.getBlockState().setValue(otherProperty, next),
+                    net.minecraft.world.level.block.Block.UPDATE_ALL);
+        } else {
+            var current = state.getValue(property);
+            var next = current == MoltenTroughBlock.TroughSide.GATE
+                    ? MoltenTroughBlock.TroughSide.OPEN : MoltenTroughBlock.TroughSide.GATE;
+            lvl.setBlock(worldPosition, state.setValue(property, next),
+                    net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+        lvl.playSound(null, worldPosition, ModSounds.HAMMER_STRIKE.get(),
+                net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.05F);
         return true;
     }
 

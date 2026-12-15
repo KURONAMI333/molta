@@ -208,26 +208,42 @@ public class MoltenTroughBlock extends Block implements EntityBlock, IWrenchable
         return mirrored;
     }
 
+    private static Direction resolveHammerSide(UseOnContext ctx) {
+        Direction face = ctx.getClickedFace();
+        if (face != null && face.getAxis().isHorizontal()) {
+            return face;
+        }
+        BlockPos pos = ctx.getClickedPos();
+        var hit = ctx.getClickLocation();
+        double dx = (hit.x - pos.getX()) - 0.5;
+        double dz = (hit.z - pos.getZ()) - 0.5;
+        if (Math.abs(dx) < 0.05 && Math.abs(dz) < 0.05) {
+            return ctx.getHorizontalDirection();
+        }
+        if (Math.abs(dx) >= Math.abs(dz)) {
+            return dx >= 0 ? Direction.EAST : Direction.WEST;
+        }
+        return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
+    }
+
     @Override
     public InteractionResult onHammerUse(UseOnContext ctx) {
-        Direction face = ctx.getClickedFace();
+        Direction face = resolveHammerSide(ctx);
         if (face == null || !face.getAxis().isHorizontal()) {
             return InteractionResult.PASS;
         }
         Level level = ctx.getLevel();
-        if (!level.isClientSide) {
-            BlockPos pos = ctx.getClickedPos();
-            if (level.getBlockEntity(pos) instanceof MoltenTroughBlockEntity trough) {
-                trough.toggleGate(face);
-            } else {
-                BlockState state = level.getBlockState(pos);
-                var property = propertyFor(face);
-                var current = state.getValue(property);
-                level.setBlock(pos, state.setValue(property,
-                        current == TroughSide.GATE ? TroughSide.OPEN : TroughSide.GATE), UPDATE_ALL);
+        BlockPos pos = ctx.getClickedPos();
+        if (level.getBlockEntity(pos) instanceof MoltenTroughBlockEntity trough) {
+            if (!trough.canConnectTo(face)) {
+                return InteractionResult.PASS;
             }
+            if (!level.isClientSide) {
+                return trough.toggleGate(face) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            }
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
     }
 
     @Override

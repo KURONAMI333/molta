@@ -167,10 +167,7 @@ public class MoltaMoltenTroughGameTests {
                 case 1 -> {
                     if (b.getAmount() > 0) {
                         b.getTank().drain(1000, IFluidHandler.FluidAction.EXECUTE);
-                        helper.setBlock(troughA, helper.getLevel().getBlockState(helper.absolutePos(troughA))
-                                .setValue(MoltenTroughBlock.EAST, MoltenTroughBlock.TroughSide.GATE));
-                        helper.setBlock(troughB, helper.getLevel().getBlockState(helper.absolutePos(troughB))
-                                .setValue(MoltenTroughBlock.WEST, MoltenTroughBlock.TroughSide.GATE));
+                        helper.assertTrue(a.toggleGate(Direction.EAST), "single click did not close paired gate");
                         polls.set(0);
                         stage.set(2);
                     }
@@ -179,8 +176,8 @@ public class MoltaMoltenTroughGameTests {
                     int waited = polls.incrementAndGet();
                     helper.assertTrue(b.getAmount() == 0, "fluid crossed a closed gate");
                     if (waited >= 40) {
-                        a.toggleGate(Direction.EAST);
-                        b.toggleGate(Direction.WEST);
+                        helper.assertTrue(b.toggleGate(Direction.WEST),
+                                "single click from neighbor side did not reopen paired gate");
                         polls.set(0);
                         stage.set(3);
                     }
@@ -197,6 +194,42 @@ public class MoltaMoltenTroughGameTests {
                 }
             }
             helper.assertTrue(stage.get() >= 4, "gate sequence incomplete");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void troughAcceptsLavaBucketAndNeverOpensAirWall(GameTestHelper helper) {
+        BlockPos troughA = new BlockPos(1, 2, 1);
+        BlockPos troughB = new BlockPos(2, 2, 1);
+        placeTrough(helper, troughA);
+        placeTrough(helper, troughB);
+
+        MoltenTroughBlockEntity a = helper.getBlockEntity(troughA);
+        MoltenTroughBlockEntity b = helper.getBlockEntity(troughB);
+        AtomicInteger polls = new AtomicInteger();
+        AtomicBoolean initialized = new AtomicBoolean();
+        helper.succeedWhen(() -> {
+            if (!initialized.get()) {
+                int filled = a.externalHandler(Direction.UP).fill(
+                        new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
+                helper.assertTrue(filled == 1000, "trough must accept a full 1000 mB lava bucket, got " + filled);
+                helper.assertTrue(!a.toggleGate(Direction.NORTH), "unconnected air wall must not toggle");
+                helper.assertTrue(helper.getLevel().getBlockState(helper.absolutePos(troughA))
+                                .getValue(MoltenTroughBlock.NORTH) == MoltenTroughBlock.TroughSide.WALL,
+                        "unconnected wall left WALL state");
+                helper.assertTrue(a.toggleGate(Direction.EAST), "failed to close shared gate");
+                helper.assertTrue(b.toggleGate(Direction.WEST), "failed to reopen shared gate from opposite side");
+                initialized.set(true);
+                return;
+            }
+            int waited = polls.incrementAndGet();
+            helper.assertTrue(waited >= 45, "waiting past two connection refresh intervals");
+            helper.assertTrue(helper.getLevel().getBlockState(helper.absolutePos(troughA))
+                            .getValue(MoltenTroughBlock.EAST) == MoltenTroughBlock.TroughSide.OPEN,
+                    "reopened shared gate snapped shut on A");
+            helper.assertTrue(helper.getLevel().getBlockState(helper.absolutePos(troughB))
+                            .getValue(MoltenTroughBlock.WEST) == MoltenTroughBlock.TroughSide.OPEN,
+                    "reopened shared gate snapped shut on B");
         });
     }
 }

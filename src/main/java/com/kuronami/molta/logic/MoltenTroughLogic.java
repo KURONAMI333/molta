@@ -7,7 +7,7 @@ package com.kuronami.molta.logic;
  */
 public final class MoltenTroughLogic {
 
-    public static final int TROUGH_CAPACITY_MB = 576;
+    public static final int TROUGH_CAPACITY_MB = 1152;
     public static final int TRANSFER_PER_STEP_MB = 72;
     public static final int FLOW_HOLD_TICKS = 24;
     public static final int LIT_HYSTERESIS_TICKS = 40;
