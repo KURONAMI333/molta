@@ -55,6 +55,48 @@ class HighPressureBoilerLogicTest {
     }
 
     @Test
+    void hpBoilerPartCellsAreAcceptedInShell() {
+        Map<String, String> blocks = shell(4);
+        blocks.put("0,0,0", HighPressureBoilerLogic.HP_BOILER_PART);
+        blocks.put("2,3,2", HighPressureBoilerLogic.HP_BOILER_PART);
+        blocks.put("0,2,1", HighPressureBoilerLogic.LEAD_BLOCK);
+        var result = HighPressureBoilerLogic.validateWithStatus(view(blocks), 4);
+        assertEquals(HighPressureBoilerLogic.ValidationState.VALID, result.state());
+        assertEquals(4, result.height());
+        assertTrue(HighPressureBoilerLogic.validate(view(blocks), 4).valid());
+    }
+
+    @Test
+    void unloadedCellSuspendsValidation() {
+        Map<String, String> blocks = shell(3);
+        blocks.remove("2,2,2");
+        HighPressureBoilerLogic.BlockView unloaded = (x, y, z) -> {
+            if (x == 2 && y == 2 && z == 2) {
+                return null;
+            }
+            return blocks.getOrDefault(x + "," + y + "," + z, HighPressureBoilerLogic.AIR);
+        };
+        var result = HighPressureBoilerLogic.validateWithStatus(unloaded, 3);
+        assertEquals(HighPressureBoilerLogic.ValidationState.SUSPENDED, result.state());
+        assertEquals(0, result.height());
+        assertFalse(result.valid());
+        assertFalse(HighPressureBoilerLogic.validate(unloaded, 3).valid());
+    }
+
+    @Test
+    void unloadedInteriorCellSuspendsValidation() {
+        Map<String, String> blocks = shell(5);
+        HighPressureBoilerLogic.BlockView unloaded = (x, y, z) -> {
+            if (x == 1 && y == 2 && z == 1) {
+                return null;
+            }
+            return blocks.getOrDefault(x + "," + y + "," + z, HighPressureBoilerLogic.AIR);
+        };
+        assertEquals(HighPressureBoilerLogic.ValidationState.SUSPENDED,
+                HighPressureBoilerLogic.validateWithStatus(unloaded, 5).state());
+    }
+
+    @Test
     void rejectsMissingControllerAndVent() {
         Map<String, String> noController = shell(3);
         noController.put("1,0,1", HighPressureBoilerLogic.BRONZE_CASING);

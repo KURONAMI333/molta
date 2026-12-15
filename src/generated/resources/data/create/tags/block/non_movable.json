@@ -2,6 +2,7 @@
   "values": [
     "molta:high_pressure_boiler_controller",
     "molta:high_pressure_boiler_vent",
+    "molta:hp_boiler_part",
     "molta:subterranean_bore",
     "molta:magma_core_controller",
     "molta:magma_core_steam_port",

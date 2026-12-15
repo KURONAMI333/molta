@@ -165,6 +165,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("high_pressure_boiler_vent", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity::new,
                             ModBlocks.HIGH_PRESSURE_BOILER_VENT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.HpBoilerPartBlockEntity>> HP_BOILER_PART =
+            BLOCK_ENTITY_TYPES.register("hp_boiler_part", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.HpBoilerPartBlockEntity::new,
+                            ModBlocks.HP_BOILER_PART.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity>> DISTILLATION_ALEMBIC =
             BLOCK_ENTITY_TYPES.register("distillation_alembic", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity::new,

@@ -273,6 +273,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.COPPER_PIPE_NOZZLE.get(), "Copper Pipe Nozzle");
         add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), "High Pressure Boiler");
         add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "High Pressure Boiler Vent");
+        add(ModBlocks.HP_BOILER_PART.get(), "High-Pressure Boiler Frame");
         add(ModBlocks.DISTILLATION_ALEMBIC.get(), "Distillation Alembic");
         add(ModBlocks.QUENCHING_BATH.get(), "Quenching Bath");
         add(ModBlocks.METAL_CRYSTAL_GROWER.get(), "Metal Crystal Grower");

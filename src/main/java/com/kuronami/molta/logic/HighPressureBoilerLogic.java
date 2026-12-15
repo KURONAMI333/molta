@@ -13,7 +13,12 @@ import java.util.Set;
  */
 public final class HighPressureBoilerLogic {
 
-    /** Block id view: relative coordinates with the origin at the structure min corner. */
+    /**
+     * Block id view: relative coordinates with the origin at the structure min corner.
+     * Implementations return {@code null} for cells in unloaded chunks; the shell scan
+     * treats any {@code null} cell as {@link ValidationState#SUSPENDED} and never as a
+     * broken shell.
+     */
     @FunctionalInterface
     public interface BlockView {
         String blockId(int x, int y, int z);
@@ -24,14 +29,35 @@ public final class HighPressureBoilerLogic {
     public static final String LEAD_BLOCK = "molta:lead_block";
     public static final String CONTROLLER = "molta:high_pressure_boiler_controller";
     public static final String VENT = "molta:high_pressure_boiler_vent";
+    /** Placeholder shell block substituted for casing/lead cells while formed. */
+    public static final String HP_BOILER_PART = "molta:hp_boiler_part";
 
-    public static final Set<String> SHELL_BLOCKS = Set.of(BRONZE_CASING, LEAD_BLOCK, CONTROLLER, VENT);
+    public static final Set<String> SHELL_BLOCKS = Set.of(BRONZE_CASING, LEAD_BLOCK, CONTROLLER, VENT, HP_BOILER_PART);
 
     public static final int MIN_HEIGHT = 3;
     public static final int MAX_HEIGHT = 5;
 
+    /** Validation outcome of a shell scan. */
+    public enum ValidationState {
+        VALID,
+        INVALID,
+        /** At least one scanned cell is in an unloaded chunk; keep the formed state frozen. */
+        SUSPENDED
+    }
+
     /** Validation outcome: {@code valid} plus the detected height (0 when invalid). */
     public record Result(boolean valid, int height) {
+    }
+
+    /** Status-aware validation outcome: state plus the detected height (0 unless valid). */
+    public record StatusResult(ValidationState state, int height) {
+        public boolean valid() {
+            return state == ValidationState.VALID;
+        }
+
+        public boolean suspended() {
+            return state == ValidationState.SUSPENDED;
+        }
     }
 
     private HighPressureBoilerLogic() {
@@ -44,8 +70,27 @@ public final class HighPressureBoilerLogic {
 
     /** Validates the hollow 3 x height x 3 shell seen through {@code view}. */
     public static Result validate(BlockView view, int height) {
+        StatusResult result = validateWithStatus(view, height);
+        return new Result(result.valid(), result.valid() ? result.height() : 0);
+    }
+
+    /**
+     * Status-aware validation: any {@code null} (unloaded) cell in the scanned
+     * volume yields {@link ValidationState#SUSPENDED} so a partially unloaded
+     * shell is frozen instead of being torn down.
+     */
+    public static StatusResult validateWithStatus(BlockView view, int height) {
         if (view == null || height < MIN_HEIGHT || height > MAX_HEIGHT) {
-            return new Result(false, 0);
+            return new StatusResult(ValidationState.INVALID, 0);
+        }
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < 3; x++) {
+                for (int z = 0; z < 3; z++) {
+                    if (view.blockId(x, y, z) == null) {
+                        return new StatusResult(ValidationState.SUSPENDED, 0);
+                    }
+                }
+            }
         }
         int controllers = 0;
         int vents = 0;
@@ -55,12 +100,12 @@ public final class HighPressureBoilerLogic {
                     String id = view.blockId(x, y, z);
                     if (isInterior(x, y, z, height)) {
                         if (!AIR.equals(id)) {
-                            return new Result(false, 0);
+                            return new StatusResult(ValidationState.INVALID, 0);
                         }
                         continue;
                     }
                     if (!SHELL_BLOCKS.contains(id)) {
-                        return new Result(false, 0);
+                        return new StatusResult(ValidationState.INVALID, 0);
                     }
                     if (CONTROLLER.equals(id)) {
                         controllers++;
@@ -71,9 +116,9 @@ public final class HighPressureBoilerLogic {
             }
         }
         if (controllers != 1 || vents < 1) {
-            return new Result(false, 0);
+            return new StatusResult(ValidationState.INVALID, 0);
         }
-        return new Result(true, height);
+        return new StatusResult(ValidationState.VALID, height);
     }
 
     /** Production multiplier for a structure of the given height. */

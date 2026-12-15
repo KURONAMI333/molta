@@ -248,6 +248,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(
                                 com.kuronami.molta.registry.block.HighPressureBoilerVentBlock.FACING).toYRot())
                         .build());
+        // Invisible placeholder block: empty model, the monument renderer draws the shell.
+        simpleBlock(ModBlocks.HP_BOILER_PART.get(), emptyMachineModel("hp_boiler_part"));
         var coreControllerModel = models().cubeAll("magma_core_controller",
                 modBlockTex("magma_core_controller"));
         getVariantBuilder(ModBlocks.MAGMA_CORE_CONTROLLER.get())

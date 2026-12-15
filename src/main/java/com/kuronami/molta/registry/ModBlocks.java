@@ -46,6 +46,7 @@ import com.kuronami.molta.registry.block.SteamWhistleBlock;
 import com.kuronami.molta.registry.block.WaterIntakeBlock;
 import com.kuronami.molta.registry.block.PressureRegulatorBlock;
 import com.kuronami.molta.registry.block.SteamCondenserBlock;
+import com.kuronami.molta.registry.block.HpBoilerPartBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
@@ -423,6 +424,14 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.HighPressureBoilerVentBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    // Invisible placeholder substituted for casing/lead shell cells while the
+    // high-pressure boiler is formed. Block only: no item, no creative tab entry.
+    public static final DeferredBlock<HpBoilerPartBlock> HP_BOILER_PART =
+            BLOCKS.registerBlock("hp_boiler_part", HpBoilerPartBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                            .requiresCorrectToolForDrops());
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.DistillationAlembicBlock> DISTILLATION_ALEMBIC =
             BLOCKS.registerBlock("distillation_alembic",

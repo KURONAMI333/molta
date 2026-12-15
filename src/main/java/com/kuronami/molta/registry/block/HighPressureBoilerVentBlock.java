@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -72,6 +73,34 @@ public class HighPressureBoilerVentBlock extends Block implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new HighPressureBoilerVentBlockEntity(pos, state);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide && !movedByPiston && !newState.is(state.getBlock())) {
+            // Breaking a vent cell breaks the shell: restore every surviving
+            // placeholder cell through the controller.
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dy = -4; dy <= 4; dy++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        BlockPos candidate = pos.offset(dx, dy, dz);
+                        if (level.isLoaded(candidate)
+                                && level.getBlockEntity(candidate) instanceof HighPressureBoilerBlockEntity boiler) {
+                            boiler.disassemble();
+                            dx = 3;
+                            break;
+                        }
+                    }
+                    if (dx > 2) {
+                        break;
+                    }
+                }
+                if (dx > 2) {
+                    break;
+                }
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Nullable

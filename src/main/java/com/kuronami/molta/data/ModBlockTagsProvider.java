@@ -71,7 +71,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
         pickaxe.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
-        pickaxe.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
+        pickaxe.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
+                ModBlocks.HP_BOILER_PART.get());
         pickaxe.add(ModBlocks.CORE_ALLOY_BLOCK.get());
         pickaxe.add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),
                 ModBlocks.MAGMA_CORE_FLUID_PORT.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get());
@@ -146,7 +147,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), ModBlocks.CAMO_PISTON_PANEL.get(),
                 ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         needsIron.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
-        needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
+        needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
+                ModBlocks.HP_BOILER_PART.get());
         needsIron.add(ModBlocks.CORE_ALLOY_BLOCK.get());
         needsIron.add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),
                 ModBlocks.MAGMA_CORE_FLUID_PORT.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get());
@@ -183,6 +185,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath("create", "non_movable")))
                 .add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
+                        ModBlocks.HP_BOILER_PART.get(),
                         ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.MAGMA_CORE_CONTROLLER.get(),
                         ModBlocks.MAGMA_CORE_STEAM_PORT.get(), ModBlocks.MAGMA_CORE_FLUID_PORT.get(),
                         ModBlocks.MAGMA_CORE_FORGE_PORT.get(), ModBlocks.GREAT_FORGE_PRESS.get(),

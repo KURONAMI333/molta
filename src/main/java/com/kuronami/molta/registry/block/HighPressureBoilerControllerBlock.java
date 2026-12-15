@@ -44,10 +44,13 @@ public class HighPressureBoilerControllerBlock extends Block implements EntityBl
             simpleCodec(HighPressureBoilerControllerBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /** True while the multiblock shell is formed (casing cells swapped for hp_boiler_part). */
+    public static final BooleanProperty FORMED = BooleanProperty.create("formed");
 
     public HighPressureBoilerControllerBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH)
+                .setValue(LIT, false).setValue(FORMED, false));
     }
 
     @Override
@@ -57,7 +60,7 @@ public class HighPressureBoilerControllerBlock extends Block implements EntityBl
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT);
+        builder.add(FACING, LIT, FORMED);
     }
 
     @Override
@@ -93,8 +96,9 @@ public class HighPressureBoilerControllerBlock extends Block implements EntityBl
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!movedByPiston && !newState.is(state.getBlock())) {
+        if (!level.isClientSide && !movedByPiston && !newState.is(state.getBlock())) {
             if (level.getBlockEntity(pos) instanceof HighPressureBoilerBlockEntity boiler) {
+                boiler.disassembleForRemoval();
                 boiler.dropContents(level, pos);
             }
         }

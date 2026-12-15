@@ -7,6 +7,7 @@ import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock;
@@ -17,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -43,8 +45,18 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * High-pressure boiler controller: burns solid fuel inside the hollow
@@ -52,7 +64,7 @@ import java.util.Map;
  * superheated steam (120 mB/t at h=3). Water consumption scales with the
  * same height multiplier; the per-coal total never changes with height.
  */
-public class HighPressureBoilerBlockEntity extends BlockEntity implements IMoltaMachine {
+public class HighPressureBoilerBlockEntity extends BlockEntity implements IMoltaMachine, GeoBlockEntity {
     public static final int WATER_CAPACITY_MB = 8000;
     public static final int STEAM_CAPACITY_MB = 16000;
     public static final int PUSH_MB_PER_TICK = 200;
@@ -103,6 +115,8 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
     private int originDx;
     private int originDy;
     private int originDz;
+
+    private final AnimatableInstanceCache animatableCache = GeckoLibUtil.createInstanceCache(this);
 
     public HighPressureBoilerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER.get(), pos, state);
@@ -160,6 +174,25 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
     /** Minimal corner of the matched 3xh x3 shell (world position, client-safe). */
     public BlockPos getStructureOriginPos() {
         return worldPosition.offset(originDx, originDy, originDz).immutable();
+    }
+
+    public int getOriginDx() {
+        return originDx;
+    }
+
+    public int getOriginDy() {
+        return originDy;
+    }
+
+    public int getOriginDz() {
+        return originDz;
+    }
+
+    /** True while the shell cells are swapped for hp_boiler_part placeholders. */
+    public boolean isFormed() {
+        BlockState state = getBlockState();
+        return state.hasProperty(HighPressureBoilerControllerBlock.FORMED)
+                && state.getValue(HighPressureBoilerControllerBlock.FORMED);
     }
 
     public int getBurnMb() {
@@ -287,19 +320,40 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             return;
         }
         tickCount++;
+        boolean suspended = false;
         if (tickCount % 10 == 0) {
             int prevHeight = structureHeight;
             int prevDx = originDx;
             int prevDy = originDy;
             int prevDz = originDz;
-            structureHeight = detectStructureHeight(serverLevel);
-            if (structureHeight != prevHeight || originDx != prevDx
-                    || originDy != prevDy || originDz != prevDz) {
+            boolean prevFormed = isFormed();
+            HighPressureBoilerLogic.StatusResult detected = detectStructure(serverLevel);
+            if (detected.suspended()) {
+                // A scanned cell is in an unloaded chunk: freeze everything
+                // (height, origin, formed shell, production) instead of tearing down.
+                suspended = true;
+            } else if (detected.valid()) {
+                structureHeight = detected.height();
+                if (!prevFormed || structureHeight != prevHeight || originDx != prevDx
+                        || originDy != prevDy || originDz != prevDz) {
+                    formStructure(serverLevel);
+                }
+            } else {
+                if (structureHeight > 0 || prevFormed) {
+                    disassemble();
+                }
+                structureHeight = 0;
+                originDx = 0;
+                originDy = 0;
+                originDz = 0;
+            }
+            if (structureHeight != prevHeight || originDx != prevDx || originDy != prevDy
+                    || originDz != prevDz || isFormed() != prevFormed) {
                 serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
             }
         }
         boolean produced = false;
-        if (structureHeight > 0) {
+        if (!suspended && structureHeight > 0) {
             int steamOut = MoltaConfig.scaleBoilerOutput(HighPressureBoilerLogic.steamPerTick(structureHeight, superheated));
             int waterNeed = MoltaConfig.scaleBoilerOutput(HighPressureBoilerLogic.waterPerTick(structureHeight));
             Fluid modeFluid = superheated ? ModFluids.SUPERHEATED_STEAM.get() : ModFluids.STEAM.get();
@@ -324,7 +378,9 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             }
         }
         active = produced;
-        pushSteam(serverLevel);
+        if (!suspended) {
+            pushSteam(serverLevel);
+        }
         if (active != lastActiveSync) {
             lastActiveSync = active;
             com.kuronami.molta.machine.MachineAtmosphere.syncLitState(serverLevel, worldPosition, getBlockState(), active);
@@ -346,25 +402,35 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         setChanged();
     }
 
-    /** Finds the shell height containing this controller cell, or 0 when no valid shell matches. */
-    private int detectStructureHeight(ServerLevel serverLevel) {
+    /**
+     * Scans every shell placement containing this controller cell. The first
+     * {@code VALID} match wins (and sets the origin offsets); when no placement
+     * validates but at least one scanned a cell in an unloaded chunk the result
+     * is {@code SUSPENDED} and the caller must freeze instead of disassembling.
+     * Origin offsets are only mutated on a valid match.
+     */
+    private HighPressureBoilerLogic.StatusResult detectStructure(ServerLevel serverLevel) {
+        boolean anySuspended = false;
         for (int h = HighPressureBoilerLogic.MIN_HEIGHT; h <= HighPressureBoilerLogic.MAX_HEIGHT; h++) {
             for (int oy = 0; oy < h; oy++) {
                 for (int ox = 0; ox < 3; ox++) {
                     for (int oz = 0; oz < 3; oz++) {
                         BlockPos origin = worldPosition.offset(-ox, -oy, -oz);
-                        if (!serverLevel.isLoaded(origin)) {
-                            continue;
-                        }
                         HighPressureBoilerLogic.BlockView view = (x, y, z) -> {
                             BlockPos cell = origin.offset(x, y, z);
                             if (!serverLevel.isLoaded(cell)) {
-                                return "minecraft:air";
+                                return null;
                             }
                             return BuiltInRegistries.BLOCK.getKey(
                                     serverLevel.getBlockState(cell).getBlock()).toString();
                         };
-                        if (HighPressureBoilerLogic.validate(view, h).valid()) {
+                        HighPressureBoilerLogic.StatusResult result =
+                                HighPressureBoilerLogic.validateWithStatus(view, h);
+                        if (result.suspended()) {
+                            anySuspended = true;
+                            continue;
+                        }
+                        if (result.valid()) {
                             // The controller cell of the matched shell must be this block.
                             String selfId = BuiltInRegistries.BLOCK.getKey(
                                     serverLevel.getBlockState(worldPosition).getBlock()).toString();
@@ -372,17 +438,133 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
                                 originDx = -ox;
                                 originDy = -oy;
                                 originDz = -oz;
-                                return h;
+                                return result;
                             }
                         }
                     }
                 }
             }
         }
+        return anySuspended
+                ? new HighPressureBoilerLogic.StatusResult(HighPressureBoilerLogic.ValidationState.SUSPENDED, 0)
+                : new HighPressureBoilerLogic.StatusResult(HighPressureBoilerLogic.ValidationState.INVALID, 0);
+    }
+
+    /**
+     * Formation swap: every bronze casing / lead shell cell of the matched
+     * shell becomes an {@code hp_boiler_part} placeholder recording its
+     * original block and the offset back to this controller. Controller and
+     * vent cells keep their blocks (and capability connections); cells that
+     * already are placeholders keep their recorded originals.
+     */
+    private void formStructure(ServerLevel serverLevel) {
+        BlockPos origin = getStructureOriginPos();
+        Block partBlock = ModBlocks.HP_BOILER_PART.get();
+        for (int y = 0; y < structureHeight; y++) {
+            for (int x = 0; x < 3; x++) {
+                for (int z = 0; z < 3; z++) {
+                    if (HighPressureBoilerLogic.isInterior(x, y, z, structureHeight)) {
+                        continue;
+                    }
+                    BlockPos cell = origin.offset(x, y, z);
+                    if (!serverLevel.isLoaded(cell)) {
+                        continue;
+                    }
+                    BlockState cellState = serverLevel.getBlockState(cell);
+                    Block cellBlock = cellState.getBlock();
+                    if (cellBlock == partBlock
+                            || cellBlock == ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get()
+                            || cellBlock == ModBlocks.HIGH_PRESSURE_BOILER_VENT.get()) {
+                        continue;
+                    }
+                    ResourceLocation originalId = BuiltInRegistries.BLOCK.getKey(cellBlock);
+                    serverLevel.setBlock(cell, partBlock.defaultBlockState(), Block.UPDATE_ALL);
+                    if (serverLevel.getBlockEntity(cell) instanceof HpBoilerPartBlockEntity part) {
+                        part.setOriginal(worldPosition.getX() - cell.getX(),
+                                worldPosition.getY() - cell.getY(), worldPosition.getZ() - cell.getZ(),
+                                originalId);
+                    }
+                }
+            }
+        }
+        BlockState controllerState = getBlockState();
+        if (controllerState.hasProperty(HighPressureBoilerControllerBlock.FORMED)
+                && !controllerState.getValue(HighPressureBoilerControllerBlock.FORMED)) {
+            serverLevel.setBlock(worldPosition,
+                    controllerState.setValue(HighPressureBoilerControllerBlock.FORMED, true), Block.UPDATE_ALL);
+        }
+        setChanged();
+    }
+
+    /** Restores every surviving placeholder cell to its original block and clears FORMED. */
+    public void disassemble() {
+        disassembleInternal(null, true);
+    }
+
+    /** Restores placeholders except {@code skip} (the cell currently being broken). */
+    public void disassembleSkipping(@Nullable BlockPos skip) {
+        disassembleInternal(skip, true);
+    }
+
+    /**
+     * Restores placeholders without touching this cell's block state; used
+     * from the controller block's own removal, where writing this cell would
+     * fight the removal in progress.
+     */
+    public void disassembleForRemoval() {
+        disassembleInternal(null, false);
+    }
+
+    private void disassembleInternal(@Nullable BlockPos skip, boolean clearFormed) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        // Collect first: restoring a cell fires its onRemove, which must not
+        // disturb the scan.
+        List<BlockPos> cells = new ArrayList<>();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -4; dy <= 4; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    BlockPos cell = worldPosition.offset(dx, dy, dz);
+                    if (cell.equals(skip) || !level.isLoaded(cell)) {
+                        continue;
+                    }
+                    if (!level.getBlockState(cell).is(ModBlocks.HP_BOILER_PART.get())) {
+                        continue;
+                    }
+                    if (level.getBlockEntity(cell) instanceof HpBoilerPartBlockEntity part
+                            && !part.isRestoring() && part.controllerPos().equals(worldPosition)
+                            && part.originalBlock() != null
+                            && part.originalBlock() != ModBlocks.HP_BOILER_PART.get()) {
+                        cells.add(cell.immutable());
+                    }
+                }
+            }
+        }
+        for (BlockPos cell : cells) {
+            if (level.getBlockEntity(cell) instanceof HpBoilerPartBlockEntity part) {
+                Block original = part.originalBlock();
+                if (original == null) {
+                    continue;
+                }
+                part.setRestoring(true);
+                level.setBlock(cell, original.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        structureHeight = 0;
         originDx = 0;
         originDy = 0;
         originDz = 0;
-        return 0;
+        if (clearFormed) {
+            BlockState controllerState = getBlockState();
+            if (controllerState.hasProperty(HighPressureBoilerControllerBlock.FORMED)
+                    && controllerState.getValue(HighPressureBoilerControllerBlock.FORMED)) {
+                level.setBlock(worldPosition,
+                        controllerState.setValue(HighPressureBoilerControllerBlock.FORMED, false),
+                        Block.UPDATE_ALL);
+            }
+        }
+        setChanged();
     }
 
     private void pushSteam(ServerLevel serverLevel) {
@@ -490,6 +672,39 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
     @Override
     public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
         return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    // ------------------------------------------------------------------
+    // Monument animation (rendered by HighPressureBoilerMonumentRenderer
+    // from the synced structureHeight / origin / active values)
+    // ------------------------------------------------------------------
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "monument", 3, this::handleAnimation));
+    }
+
+    private PlayState handleAnimation(AnimationState<HighPressureBoilerBlockEntity> state) {
+        if (structureHeight < HighPressureBoilerLogic.MIN_HEIGHT) {
+            return PlayState.STOP;
+        }
+        String name = "animation.high_pressure_boiler_monument.idle";
+        if (active) {
+            name = overdriveBypass
+                    ? "animation.high_pressure_boiler_monument.overclock"
+                    : "animation.high_pressure_boiler_monument.work";
+        }
+        return state.setAndContinue(RawAnimation.begin().thenLoop(name));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animatableCache;
+    }
+
+    @Override
+    public double getBoneResetTime() {
+        return 0.0;
     }
 
     /**

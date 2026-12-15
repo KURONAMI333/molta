@@ -9,6 +9,7 @@ import com.kuronami.molta.machine.client.render.CrucibleMelterRenderer;
 import com.kuronami.molta.machine.client.render.AuxiliaryBurnerRenderer;
 import com.kuronami.molta.machine.client.render.FluidPipeRenderer;
 import com.kuronami.molta.machine.client.render.GaugeDialRenderer;
+import com.kuronami.molta.machine.client.render.HighPressureBoilerMonumentRenderer;
 import com.kuronami.molta.machine.client.render.MagmaBoilerRenderer;
 import com.kuronami.molta.machine.client.render.SidePortRenderer;
 import com.kuronami.molta.machine.client.render.WasteHeatBoilerRenderer;
@@ -113,6 +114,8 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_RELAY.get(), SubterraneanRelayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GREAT_FORGE_PRESS.get(), GreatForgePressRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PRESSURE_DRUM.get(), PressureDrumRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER.get(),
+                HighPressureBoilerMonumentRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SAFETY_RELIEF_VALVE.get(), SafetyReliefValveRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MAGMA_CORE_CONTROLLER.get(), MagmaCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_TROUGH.get(), MoltenTroughRenderer::new);

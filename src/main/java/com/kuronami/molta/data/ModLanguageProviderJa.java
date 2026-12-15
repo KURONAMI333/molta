@@ -272,6 +272,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.COPPER_PIPE_NOZZLE.get(), "銅配管ノズル");
         add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), "高圧ボイラー");
         add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "高圧ボイラーベント");
+        add(ModBlocks.HP_BOILER_PART.get(), "高圧ボイラー外殻");
         add(ModBlocks.DISTILLATION_ALEMBIC.get(), "蒸留器");
         add(ModBlocks.QUENCHING_BATH.get(), "焼入れ槽");
         add(ModBlocks.METAL_CRYSTAL_GROWER.get(), "金属結晶成長機");

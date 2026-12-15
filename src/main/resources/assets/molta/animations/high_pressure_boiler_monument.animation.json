@@ -1,0 +1,158 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.high_pressure_boiler_monument.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -45
+            ],
+            "1.0": [
+              0,
+              0,
+              -42
+            ],
+            "2.0": [
+              0,
+              0,
+              -45
+            ]
+          }
+        }
+      }
+    },
+    "animation.high_pressure_boiler_monument.work": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              18
+            ],
+            "0.3": [
+              0,
+              0,
+              34
+            ],
+            "0.6": [
+              0,
+              0,
+              24
+            ],
+            "0.9": [
+              0,
+              0,
+              38
+            ],
+            "1.2": [
+              0,
+              0,
+              18
+            ]
+          }
+        },
+        "crown": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.3": [
+              0,
+              0.15,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              0.12,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.high_pressure_boiler_monument.overclock": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              52
+            ],
+            "0.15": [
+              0,
+              0,
+              68
+            ],
+            "0.3": [
+              0,
+              0,
+              58
+            ],
+            "0.45": [
+              0,
+              0,
+              72
+            ],
+            "0.6": [
+              0,
+              0,
+              52
+            ]
+          }
+        },
+        "crown": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              0,
+              0.25,
+              0
+            ],
+            "0.3": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              0,
+              0.22,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}
