@@ -1,8 +1,8 @@
 {
   "title": "Dwarven Forge Architecture",
   "size": 5,
-  "scale": 1.0,
-  "height": 170,
+  "scale": 0.92,
+  "height": 126,
   "static": true,
   "yaw": -32.0,
   "pitch": 26.0,

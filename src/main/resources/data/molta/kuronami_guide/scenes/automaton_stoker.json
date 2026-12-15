@@ -1,8 +1,8 @@
 {
   "title": "Stoker Automaton Workshop",
   "size": 5,
-  "scale": 1.05,
-  "height": 170,
+  "scale": 0.95,
+  "height": 122,
   "static": true,
   "yaw": -35.0,
   "pitch": 26.0,

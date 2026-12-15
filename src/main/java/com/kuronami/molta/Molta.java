@@ -16,6 +16,7 @@ import com.kuronami.molta.data.ModLanguageProviderJa;
 import com.kuronami.molta.data.ModLootTableProvider;
 import com.kuronami.molta.data.ModRecipeProvider;
 import com.kuronami.molta.data.MoltaBootstrap;
+import com.kuronami.molta.item.ManualStarterEvents;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
 import com.kuronami.molta.registry.ModBlocks;
@@ -75,6 +76,7 @@ public final class Molta {
         modEventBus.addListener(Molta::registerAutomatonAttributes);
         modEventBus.addListener(AnchorCoreBlockEntity::registerTicketController);
         NeoForge.EVENT_BUS.addListener(Molta::onFurnaceFuel);
+        NeoForge.EVENT_BUS.addListener(ManualStarterEvents::onPlayerLoggedIn);
         LOGGER.info("Molta initialized");
     }
 

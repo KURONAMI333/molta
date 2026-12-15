@@ -1,8 +1,8 @@
 {
   "title": "Magma Core (5x5x5)",
   "size": 5,
-  "scale": 1.0,
-  "height": 200,
+  "scale": 0.9,
+  "height": 130,
   "static": true,
   "yaw": 145.0,
   "pitch": 25.0,

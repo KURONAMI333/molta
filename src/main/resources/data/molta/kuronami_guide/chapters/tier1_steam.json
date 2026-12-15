@@ -4,372 +4,49 @@
   "icon": {
     "id": "molta:steam_boiler"
   },
-  "order": 0,
-  "layout": "free",
-  "autofocus": "ores_and_iron",
+  "order": 1,
+  "layout": "index",
+  "autofocus": "steam_processing",
   "defaults": {
     "shape": "square",
     "size": 1
   },
   "nodes": {
-    "ores_and_iron": {
+    "steam_processing": {
       "x": 0,
       "y": 0,
       "icon": {
-        "id": "molta:cast_iron_ingot"
+        "id": "molta:steam_crusher"
       },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:cast_iron_ingot"
-          },
-          "count": 4,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:tin_ingot"
-          },
-          "count": 2,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:lead_ingot"
-          },
-          "count": 2,
-          "consume": false
-        }
-      ],
+      "tasks": [],
       "rewards": []
     },
-    "forging_hammer": {
-      "x": 2,
-      "y": 0,
-      "icon": {
-        "id": "molta:smithing_hammer"
-      },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:smithing_hammer"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "ores_and_iron"
-        ],
-        "mode": "all"
-      }
-    },
-    "molten_trough_and_spout": {
-      "x": 2,
-      "y": -2,
-      "icon": {
-        "id": "molta:molten_trough"
-      },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:molten_trough"
-          },
-          "count": 4,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:molten_spout"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "forging_hammer"
-        ],
-        "mode": "all"
-      },
-      "shape": "pentagon",
-      "size": 1.35
-    },
-    "water_and_steam": {
-      "x": 4,
-      "y": 0,
-      "icon": {
-        "id": "molta:steam_boiler"
-      },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:water_intake"
-          },
-          "count": 1,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:steam_boiler"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "forging_hammer"
-        ],
-        "mode": "all"
-      },
-      "shape": "pentagon",
-      "size": 1.35
-    },
-    "pipes_and_valves": {
-      "x": 6,
-      "y": -1.5,
+    "pipes_and_tanks": {
+      "x": 0,
+      "y": 1,
       "icon": {
         "id": "molta:cast_iron_fluid_pipe"
       },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:cast_iron_fluid_pipe"
-          },
-          "count": 4,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:copper_valve"
-          },
-          "count": 1,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:pressure_gauge"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "water_and_steam"
-        ],
-        "mode": "all"
-      }
+      "tasks": [],
+      "rewards": []
     },
-    "cast_iron_tank": {
-      "x": 8,
-      "y": -1.5,
+    "pressure_system": {
+      "x": 0,
+      "y": 2,
       "icon": {
-        "id": "molta:cast_iron_tank"
+        "id": "molta:pressure_drum"
       },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:cast_iron_tank"
-          },
-          "count": 2,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "pipes_and_valves"
-        ],
-        "mode": "all"
-      }
+      "tasks": [],
+      "rewards": []
     },
-    "pressure_and_condenser": {
-      "x": 10,
-      "y": -1.5,
-      "icon": {
-        "id": "molta:pressure_regulator"
-      },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:pressure_regulator"
-          },
-          "count": 1,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:steam_condenser"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "cast_iron_tank"
-        ],
-        "mode": "all"
-      }
-    },
-    "steam_crusher": {
-      "x": 6,
-      "y": 0.5,
-      "icon": {
-        "id": "molta:steam_crusher"
-      },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:steam_crusher"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "water_and_steam"
-        ],
-        "mode": "all"
-      }
-    },
-    "steam_furnace": {
-      "x": 8,
-      "y": 0.5,
-      "icon": {
-        "id": "molta:steam_furnace"
-      },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:steam_furnace"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "steam_crusher"
-        ],
-        "mode": "all"
-      }
-    },
-    "steam_roller": {
-      "x": 6,
-      "y": 2.5,
-      "icon": {
-        "id": "molta:steam_roller"
-      },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:steam_roller"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "water_and_steam"
-        ],
-        "mode": "all"
-      }
-    },
-    "copper_bellows": {
-      "x": 8,
-      "y": 2.5,
+    "bellows_and_upgrades": {
+      "x": 0,
+      "y": 3,
       "icon": {
         "id": "molta:copper_bellows"
       },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:copper_bellows"
-          },
-          "count": 1,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:gauge_dial"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "steam_roller"
-        ],
-        "mode": "all"
-      }
-    },
-    "upgrade_modules": {
-      "x": 10,
-      "y": 1.5,
-      "icon": {
-        "id": "molta:steam_saver_valve"
-      },
-      "tasks": [
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:steam_saver_valve"
-          },
-          "count": 1,
-          "consume": false
-        },
-        {
-          "type": "item",
-          "item": {
-            "id": "molta:auto_eject_gear"
-          },
-          "count": 1,
-          "consume": false
-        }
-      ],
-      "rewards": [],
-      "requires": {
-        "nodes": [
-          "steam_furnace",
-          "copper_bellows"
-        ],
-        "mode": "all"
-      }
+      "tasks": [],
+      "rewards": []
     }
   }
 }

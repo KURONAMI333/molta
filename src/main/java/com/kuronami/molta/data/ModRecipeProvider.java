@@ -54,6 +54,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
                 .save(output);
 
+        // Engineer's manual: book + cast iron ingot.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ENGINEERS_MANUAL.get())
+                .requires(Items.BOOK)
+                .requires(ModItems.CAST_IRON_INGOT.get())
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
+                .save(output);
+
         // Smelting / blasting.
         oreSmelting(output, List.of(ModItems.RAW_TIN.get(), ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get()),
                 RecipeCategory.MISC, ModItems.TIN_INGOT.get(), 0.7F, 200, "tin");

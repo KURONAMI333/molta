@@ -18,6 +18,7 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.molta.main"))
                     .icon(() -> new ItemStack(ModItems.SMITHING_HAMMER.get()))
                     .displayItems((parameters, output) -> {
+                        output.accept(ModItems.ENGINEERS_MANUAL.get());
                         // Tier 1: Steam Factory
                         output.accept(ModItems.SMITHING_HAMMER.get());
                         output.accept(ModItems.WATER_INTAKE.get());

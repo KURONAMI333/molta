@@ -2,6 +2,7 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.item.DwarvenBootsItem;
+import com.kuronami.molta.item.EngineersManualItem;
 import com.kuronami.molta.item.DwarvenGogglesItem;
 import com.kuronami.molta.item.DwarvenGreavesItem;
 import com.kuronami.molta.item.GeoMachineBlockItem;
@@ -270,6 +271,9 @@ public final class ModItems {
     public static final net.minecraft.tags.TagKey<Item> CRYSTAL_GROWER_METALS = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "crystal_grower_metals"));
+
+    public static final DeferredItem<EngineersManualItem> ENGINEERS_MANUAL = ITEMS.registerItem("engineers_manual",
+            EngineersManualItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<SmithingHammerItem> SMITHING_HAMMER = ITEMS.registerItem("smithing_hammer",
             SmithingHammerItem::new, new Item.Properties().stacksTo(1));

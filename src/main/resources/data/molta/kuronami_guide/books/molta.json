@@ -1,14 +1,77 @@
 {
+  "title": "Molta",
   "icon": {
-    "id": "molta:steam_boiler"
+    "id": "molta:engineers_manual"
   },
   "theme": "forge",
   "accent": "#E68B3C",
   "order": 0,
   "chapters": [
+    "getting_started",
     "tier1_steam",
     "tier2_foundry",
     "tier3_superheated",
     "architecture"
-  ]
+  ],
+  "palette": {
+    "panel": "#F2181B23",
+    "page_header": "#FF222631",
+    "page_heading": "#FFE6A85C",
+    "page_bold": "#FFFFE6A3",
+    "text": "#FFE2DDD2",
+    "text_muted": "#FF9E9A90",
+    "accent": "#FFE68B3C",
+    "hairline": "#38D4954A",
+    "divider": "#28D4954A",
+    "recipe_panel": "#FF20242E",
+    "recipe_panel_edge": "#40D4954A",
+    "corner_radius": 2
+  },
+  "frame": {
+    "layout": "split",
+    "width": {
+      "min": 440,
+      "max": 620,
+      "share": 0.88
+    },
+    "height": {
+      "min": 250,
+      "max": 360,
+      "share": 0.88
+    },
+    "nav_width": 158,
+    "padding": {
+      "top": 10,
+      "bottom": 10,
+      "left": 12,
+      "right": 12
+    },
+    "surface": {
+      "kind": "nine_slice",
+      "texture": "molta:textures/gui/manual_frame.png",
+      "corner": 8
+    },
+    "chrome": {
+      "bookmarks": true,
+      "page_numbers": false,
+      "search": true
+    }
+  },
+  "sounds": {
+    "open": "minecraft:item.book.page_turn",
+    "flip": "minecraft:item.book.page_turn",
+    "click": "minecraft:ui.button.click"
+  },
+  "features": {
+    "open_without_book": false,
+    "book_item": true,
+    "lookup_key": true,
+    "hud": false,
+    "tasks": false,
+    "rewards": false,
+    "points": false,
+    "auto_claim": false,
+    "page_layout": "split",
+    "index_layout": "index"
+  }
 }

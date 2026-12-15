@@ -1,8 +1,8 @@
 {
   "title": "Molten Foundry Waterfall",
   "size": 4,
-  "scale": 1.1,
-  "height": 180,
+  "scale": 0.95,
+  "height": 122,
   "static": true,
   "yaw": -35.0,
   "pitch": 26.0,

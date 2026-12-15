@@ -69,6 +69,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("fluid.molta.growth_mist", "生育ミスト");
         add("fluid.molta.healing_mist", "回復ミスト");
 
+        add(ModItems.ENGINEERS_MANUAL.get(), "鍛冶技師の手帖");
         add(ModItems.SMITHING_HAMMER.get(), "鍛冶ハンマー");
         add(ModItems.RAW_TIN.get(), "錫の原石");
         add(ModItems.RAW_LEAD.get(), "鉛の原石");

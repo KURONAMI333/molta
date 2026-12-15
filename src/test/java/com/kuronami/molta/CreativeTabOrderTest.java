@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CreativeTabOrderTest {
     private static final List<String> EXPECTED = List.of(
+            "ENGINEERS_MANUAL",
             "SMITHING_HAMMER",
             "WATER_INTAKE",
             "STEAM_BOILER",
@@ -211,7 +212,7 @@ class CreativeTabOrderTest {
         while (matcher.find()) {
             actual.add(matcher.group(1));
         }
-        assertEquals(175, actual.size());
+        assertEquals(176, actual.size());
         assertEquals(actual.size(), new HashSet<>(actual).size(), "duplicate item in creative tab");
         assertEquals(EXPECTED, actual);
     }

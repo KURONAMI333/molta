@@ -70,6 +70,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("fluid.molta.growth_mist", "Growth Mist");
         add("fluid.molta.healing_mist", "Healing Mist");
 
+        add(ModItems.ENGINEERS_MANUAL.get(), "Forge Engineer's Manual");
         add(ModItems.SMITHING_HAMMER.get(), "Smithing Hammer");
         add(ModItems.RAW_TIN.get(), "Raw Tin");
         add(ModItems.RAW_LEAD.get(), "Raw Lead");

@@ -1,8 +1,8 @@
 {
   "title": "Cast Iron Tank & Steam Plumbing",
   "size": 5,
-  "scale": 1.05,
-  "height": 175,
+  "scale": 0.95,
+  "height": 126,
   "static": true,
   "yaw": -35.0,
   "pitch": 26.0,

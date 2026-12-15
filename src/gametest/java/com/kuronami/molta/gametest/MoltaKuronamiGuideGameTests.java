@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kuronami.guide.server.ProgressData;
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -72,13 +73,31 @@ public class MoltaKuronamiGuideGameTests {
         String problems = ProgressData.problems().stream()
                 .map(p -> p.format())
                 .collect(Collectors.joining("\n"));
-        helper.assertTrue(ProgressData.chapterCount() >= 4,
-                "expected at least the 4 Molta chapters, got " + ProgressData.chapterCount()
+        helper.assertTrue(ProgressData.chapterCount() >= 5,
+                "expected at least the 5 Molta chapters, got " + ProgressData.chapterCount()
                         + "; problems: " + problems);
         helper.assertTrue(ProgressData.errorCount() == 0,
                 "Kuronami's Guide reported errors: " + problems);
         helper.assertTrue(ProgressData.warningCount() == 0,
                 "Kuronami's Guide reported warnings: " + problems);
+        helper.assertTrue(ModItems.ENGINEERS_MANUAL.isBound()
+                        && BuiltInRegistries.ITEM.containsKey(
+                                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "engineers_manual")),
+                "Engineer's Manual item (molta:engineers_manual) must be registered");
+        JsonObject book = readGuideJson(helper, "books/molta.json");
+        JsonObject features = book != null ? book.getAsJsonObject("features") : null;
+        helper.assertTrue(features != null, "books/molta.json has no features object");
+        if (features != null) {
+            helper.assertTrue(!features.get("open_without_book").getAsBoolean(),
+                    "books/molta.json features.open_without_book must be false");
+            helper.assertTrue(!features.get("hud").getAsBoolean(),
+                    "books/molta.json features.hud must be false");
+            helper.assertTrue(!features.get("tasks").getAsBoolean(),
+                    "books/molta.json features.tasks must be false");
+        }
+        JsonObject frame = book != null ? book.getAsJsonObject("frame") : null;
+        helper.assertTrue(frame != null && "split".equals(frame.get("layout").getAsString()),
+                "books/molta.json frame.layout must be \"split\"");
         helper.succeed();
     }
 
@@ -145,6 +164,23 @@ public class MoltaKuronamiGuideGameTests {
             }
         }
         helper.succeed();
+    }
+
+    private static JsonObject readGuideJson(GameTestHelper helper, String relative) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
+                Molta.MODID, "kuronami_guide/" + relative);
+        var resource = helper.getLevel().getServer().getResourceManager().getResource(id);
+        helper.assertTrue(resource.isPresent(), "missing Kuronami's Guide resource: " + id);
+        if (resource.isEmpty()) {
+            return null;
+        }
+        try (InputStream input = resource.get().open()) {
+            return JsonParser.parseString(new String(input.readAllBytes(), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+        } catch (IOException | RuntimeException e) {
+            helper.assertTrue(false, "failed to parse " + id + ": " + e.getMessage());
+            return null;
+        }
     }
 
     private static void assertStatePropertiesValid(GameTestHelper helper, String sceneName,

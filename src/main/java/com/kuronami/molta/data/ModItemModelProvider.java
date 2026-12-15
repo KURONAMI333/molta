@@ -148,6 +148,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         handheldItem(ModItems.HANDHELD_NOZZLE.get());
         handheldItem(ModItems.SEISMIC_SONAR_HAMMER.get());
 
+        basicItem(ModItems.ENGINEERS_MANUAL.get());
         handheldItem(ModItems.SMITHING_HAMMER.get());
 
         basicItem(ModItems.RAW_TIN.get());

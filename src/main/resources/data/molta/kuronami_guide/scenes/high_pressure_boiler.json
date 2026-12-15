@@ -1,8 +1,8 @@
 {
   "title": "High-Pressure Boiler (3x3x3)",
   "size": 3,
-  "scale": 1.05,
-  "height": 185,
+  "scale": 0.92,
+  "height": 126,
   "static": true,
   "yaw": 145.0,
   "pitch": 26.0,
