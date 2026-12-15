@@ -19,6 +19,10 @@ public final class GearClientKeys {
             "key.molta.steam_dash", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.molta");
     public static final KeyMapping BUGGY_HORN = new KeyMapping(
             "key.molta.buggy_horn", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.molta");
+    public static final KeyMapping BUGGY_BOOST = new KeyMapping(
+            "key.molta.buggy_boost", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.molta");
+    public static final KeyMapping BUGGY_DRILL = new KeyMapping(
+            "key.molta.buggy_drill", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.molta");
 
     private GearClientKeys() {
     }
@@ -28,5 +32,7 @@ public final class GearClientKeys {
         event.register(TOGGLE_GOGGLES);
         event.register(STEAM_DASH);
         event.register(BUGGY_HORN);
+        event.register(BUGGY_BOOST);
+        event.register(BUGGY_DRILL);
     }
 }

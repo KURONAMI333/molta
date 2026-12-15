@@ -1,13 +1,19 @@
 package com.kuronami.molta.entity;
 
+import com.kuronami.molta.item.SeismicSonarHammerItem;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBuggyItem;
+import com.kuronami.molta.logic.BuggyModuleLogic;
 import com.kuronami.molta.logic.BuggyPhysicsLogic;
+import com.kuronami.molta.network.ModNetworking;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -24,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
@@ -34,17 +41,28 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
-import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * Dwarven steam buggy: a two-seat vehicle with a built-in steam boiler, a
@@ -59,7 +77,7 @@ import java.lang.reflect.Field;
  * sides — the server receives the same fields through the vanilla input
  * packet.
  */
-public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, GeoEntity {
+public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, GeoEntity, PlayerRideableJumping {
 
     private static final EntityDataAccessor<Integer> STEAM_PCT =
             SynchedEntityData.defineId(SteamBuggyEntity.class, EntityDataSerializers.INT);
@@ -69,18 +87,27 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             SynchedEntityData.defineId(SteamBuggyEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SUPERCHARGED =
             SynchedEntityData.defineId(SteamBuggyEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> HAS_DRILL =
+            SynchedEntityData.defineId(SteamBuggyEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> HAS_TANK =
+            SynchedEntityData.defineId(SteamBuggyEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> HAS_SONAR =
+            SynchedEntityData.defineId(SteamBuggyEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DRILL_ACTIVE =
+            SynchedEntityData.defineId(SteamBuggyEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int CARGO_SLOTS = 27;
 
-    /** The vanilla {@code jumping} field has no public getter in 1.21.1. */
-    private static final Field JUMPING_FIELD = findJumpingField();
-
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final NonNullList<ItemStack> items = NonNullList.withSize(CARGO_SLOTS, ItemStack.EMPTY);
+    private final FluidTank tank = new FluidTank(BuggyModuleLogic.TANK_MODULE_CAPACITY_MB);
 
     private int steamMb;
     private int reserveMb;
     private int hornCooldown;
+    private int jumpCooldown;
+    private int sonarTimer;
+    private boolean boostInput;
     private boolean supercharged;
     private float wheelDeg;
     private float prevWheelDeg;
@@ -95,25 +122,6 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         this.prevZ = getZ();
     }
 
-    private static Field findJumpingField() {
-        try {
-            Field field = LivingEntity.class.getDeclaredField("jumping");
-            field.setAccessible(true);
-            return field;
-        } catch (NoSuchFieldException e) {
-            throw new IllegalStateException("LivingEntity.jumping not found", e);
-        }
-    }
-
-    /** True while the player holds the jump key (read on both sides). */
-    public static boolean isJumpKeyDown(Player player) {
-        try {
-            return JUMPING_FIELD.getBoolean(player);
-        } catch (IllegalAccessException e) {
-            return false;
-        }
-    }
-
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -121,6 +129,10 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         builder.define(LIT, false);
         builder.define(BOOSTING, false);
         builder.define(SUPERCHARGED, false);
+        builder.define(HAS_DRILL, false);
+        builder.define(HAS_TANK, false);
+        builder.define(HAS_SONAR, false);
+        builder.define(DRILL_ACTIVE, false);
     }
 
     // -- state accessors -----------------------------------------------------
@@ -170,6 +182,53 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     public void setSupercharged(boolean supercharged) {
         this.supercharged = supercharged;
         entityData.set(SUPERCHARGED, supercharged);
+    }
+
+    /** Synced: the front tunnel drill module is attached. */
+    public boolean hasDrill() {
+        return entityData.get(HAS_DRILL);
+    }
+
+    /** Synced: the fluid tank module is attached. */
+    public boolean hasTank() {
+        return entityData.get(HAS_TANK);
+    }
+
+    /** Synced: the sonar tower module is attached. */
+    public boolean hasSonar() {
+        return entityData.get(HAS_SONAR);
+    }
+
+    /** Synced: the tunnel drill is spinning. */
+    public boolean isDrillActive() {
+        return entityData.get(DRILL_ACTIVE);
+    }
+
+    /** The 64,000 mB fluid tank carried by the tank module. */
+    public FluidTank getTank() {
+        return tank;
+    }
+
+    /** Tank fluid capability, exposed only while the tank module is attached. */
+    @Nullable
+    public IFluidHandler getTankFluidHandler() {
+        return hasTank() ? tank : null;
+    }
+
+    /** Driver's boost key state (client mirror / server authoritative). */
+    public void setBoostInput(boolean boostInput) {
+        this.boostInput = boostInput;
+    }
+
+    /** Driver's boost key state. */
+    public boolean isBoostInput() {
+        return boostInput;
+    }
+
+    /** Remaining jump cooldown in ticks. */
+    @Override
+    public int getJumpCooldown() {
+        return jumpCooldown;
     }
 
     /** Current wheel angle in degrees. */
@@ -290,11 +349,19 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         if (hornCooldown > 0) {
             hornCooldown--;
         }
+        if (jumpCooldown > 0) {
+            jumpCooldown--;
+        }
         Player driver = getDriver();
-        boolean boosting = driver != null && driver.zza > 0.0F && isJumpKeyDown(driver);
+        boolean boosting = driver != null && driver.zza > 0.0F && boostInput;
 
         if (!level().isClientSide) {
+            if (driver == null) {
+                boostInput = false;
+            }
             tickServerSteam(driver, boosting);
+            tickDrill(driver);
+            tickSonar(driver);
         }
         if (isControlledByLocalInstance()) {
             controlMovement(driver, boosting);
@@ -388,6 +455,10 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         if (driver == null) {
             return;
         }
+        boolean drilling = isDrillActive();
+        if (drilling) {
+            setYRot(BuggyModuleLogic.snapYawToCardinal(getYRot()));
+        }
         float forward = clampInput(driver.zza);
         float strafe = clampInput(driver.xxa);
         boolean brake = driver.isShiftKeyDown();
@@ -395,8 +466,12 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
         double target = brake || !hasSteam ? 0.0
                 : BuggyPhysicsLogic.targetSpeed(forward, boosting, isSupercharged());
+        if (drilling) {
+            target = Math.max(-BuggyModuleLogic.DRILL_MAX_SPEED_BPT,
+                    Math.min(BuggyModuleLogic.DRILL_MAX_SPEED_BPT, target));
+        }
 
-        if (strafe != 0.0F && forward != 0.0F) {
+        if (!drilling && strafe != 0.0F && forward != 0.0F) {
             setYRot(getYRot() - strafe * 2.2F);
         }
 
@@ -445,12 +520,312 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         prevZ = getZ();
     }
 
+    // -- steam jump (PlayerRideableJumping) ----------------------------------
+
+    @Override
+    public boolean canJump() {
+        return jumpCooldown <= 0 && onGround();
+    }
+
+    @Override
+    public void onPlayerJump(int jumpPower) {
+        // Client-side charge release: the server applies the jump in handleStartJump.
+    }
+
+    @Override
+    public void handleStartJump(int jumpPower) {
+        if (level().isClientSide() || jumpCooldown > 0 || !onGround()) {
+            return;
+        }
+        Player driver = getDriver();
+        boolean creative = driver != null && driver.getAbilities().instabuild;
+        if (!creative) {
+            if (steamMb < BuggyModuleLogic.JUMP_STEAM_COST_MB) {
+                return;
+            }
+            steamMb -= BuggyModuleLogic.JUMP_STEAM_COST_MB;
+        }
+        jumpCooldown = BuggyModuleLogic.JUMP_COOLDOWN_TICKS;
+        Vec3 look = Vec3.directionFromRotation(0.0F, getYRot());
+        double forward = BuggyModuleLogic.computeJumpForwardBoost(jumpPower);
+        setDeltaMovement(look.x * forward,
+                BuggyModuleLogic.computeJumpVerticalVelocity(jumpPower), look.z * forward);
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), getX(), getY() + 0.1D, getZ(),
+                    10, 0.3D, 0.0D, 0.3D, 0.0D);
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(), getX(), getY(), getZ(),
+                    12, 0.2D, 0.1D, 0.2D, 0.05D);
+        }
+        level().playSound(null, blockPosition(), ModSounds.STEAM_PUFF.get(), SoundSource.NEUTRAL, 1.0F, 0.8F);
+    }
+
+    @Override
+    public void handleStopJump() {
+    }
+
+    // -- tunnel drill --------------------------------------------------------
+
+    /** Toggles the tunnel drill; refuses to start with a tank module or a full cargo hold. */
+    public boolean toggleDrill(@Nullable Player player) {
+        if (level().isClientSide() || !hasDrill()) {
+            return false;
+        }
+        if (isDrillActive()) {
+            entityData.set(DRILL_ACTIVE, false);
+            return true;
+        }
+        if (hasTank() || isCargoFull()) {
+            warnDrill();
+            return false;
+        }
+        entityData.set(DRILL_ACTIVE, true);
+        level().playSound(null, blockPosition(), ModSounds.DEPLOY_EXTEND.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
+        return true;
+    }
+
+    private void warnDrill() {
+        level().playSound(null, blockPosition(), ModSounds.RELIEF_HISS.get(), SoundSource.BLOCKS, 1.0F, 1.4F);
+    }
+
+    private void stopDrill(boolean warn) {
+        entityData.set(DRILL_ACTIVE, false);
+        if (warn) {
+            warnDrill();
+        }
+    }
+
+    private void tickDrill(@Nullable Player driver) {
+        if (!isDrillActive()) {
+            return;
+        }
+        if (!hasDrill() || driver == null) {
+            stopDrill(true);
+            return;
+        }
+        if (steamMb < BuggyModuleLogic.DRILL_EXTRA_STEAM_PER_TICK) {
+            stopDrill(true);
+            return;
+        }
+        int cardinalIndex = BuggyModuleLogic.cardinalIndex(getYRot());
+        for (int[] offset : BuggyModuleLogic.overheadCheckOffsets(cardinalIndex)) {
+            BlockPos pos = blockPosition().offset(offset[0], offset[1], offset[2]);
+            BlockState state = level().getBlockState(pos);
+            if (state.getBlock() instanceof FallingBlock || !state.getFluidState().isEmpty()) {
+                stopDrill(true);
+                return;
+            }
+        }
+        steamMb -= BuggyModuleLogic.DRILL_EXTRA_STEAM_PER_TICK;
+        drillFace(driver, cardinalIndex);
+    }
+
+    private void drillFace(Player driver, int cardinalIndex) {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        ItemStack virtualPick = new ItemStack(Items.IRON_PICKAXE);
+        for (int[] offset : BuggyModuleLogic.drillFaceOffsets(cardinalIndex)) {
+            BlockPos pos = blockPosition().offset(offset[0], offset[1], offset[2]);
+            if (!serverLevel.isLoaded(pos)) {
+                continue;
+            }
+            BlockState state = serverLevel.getBlockState(pos);
+            if (state.isAir()) {
+                continue;
+            }
+            BlockEntity blockEntity = serverLevel.getBlockEntity(pos);
+            if (!BuggyModuleLogic.isBlockDrillable(state.getDestroySpeed(serverLevel, pos),
+                    state.is(SteamAutomatonEntity.DRILL_BLACKLIST), blockEntity != null)) {
+                continue;
+            }
+            if (!serverLevel.mayInteract(driver, pos)) {
+                continue;
+            }
+            // On a live server the driver is always a ServerPlayer; the guard
+            // only keeps mock/test players out of the break event.
+            if (driver instanceof ServerPlayer serverPlayer
+                    && CommonHooks.fireBlockBreak(serverLevel, serverPlayer.gameMode.getGameModeForPlayer(),
+                            serverPlayer, pos, state).isCanceled()) {
+                continue;
+            }
+            List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, blockEntity, driver, virtualPick);
+            if (!canFitAllInCargo(drops)) {
+                stopDrill(true);
+                return;
+            }
+            if (serverLevel.destroyBlock(pos, false, driver)) {
+                for (ItemStack drop : drops) {
+                    insertIntoCargo(drop);
+                }
+                serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
+                        pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
+                        6, 0.25D, 0.25D, 0.25D, 0.02D);
+            }
+        }
+    }
+
+    private boolean isCargoFull() {
+        for (int slot = 0; slot < CARGO_SLOTS; slot++) {
+            if (items.get(slot).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Simulates inserting every drop into a copy of the hold before any block is broken. */
+    private boolean canFitAllInCargo(List<ItemStack> drops) {
+        List<ItemStack> simulated = new ArrayList<>(CARGO_SLOTS);
+        for (int slot = 0; slot < CARGO_SLOTS; slot++) {
+            simulated.add(items.get(slot).copy());
+        }
+        for (ItemStack drop : drops) {
+            if (drop.isEmpty()) {
+                continue;
+            }
+            int remaining = drop.getCount();
+            for (ItemStack existing : simulated) {
+                if (remaining <= 0) {
+                    break;
+                }
+                if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, drop)) {
+                    int room = Math.min(existing.getMaxStackSize(), drop.getMaxStackSize()) - existing.getCount();
+                    int moved = Math.min(room, remaining);
+                    existing.grow(moved);
+                    remaining -= moved;
+                }
+            }
+            for (int slot = 0; slot < simulated.size() && remaining > 0; slot++) {
+                if (simulated.get(slot).isEmpty()) {
+                    ItemStack placed = drop.copyWithCount(Math.min(remaining, drop.getMaxStackSize()));
+                    simulated.set(slot, placed);
+                    remaining -= placed.getCount();
+                }
+            }
+            if (remaining > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void insertIntoCargo(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        ItemStack remaining = stack.copy();
+        for (int slot = 0; slot < CARGO_SLOTS && !remaining.isEmpty(); slot++) {
+            ItemStack existing = items.get(slot);
+            if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, remaining)) {
+                int room = Math.min(existing.getMaxStackSize(), remaining.getMaxStackSize()) - existing.getCount();
+                int moved = Math.min(room, remaining.getCount());
+                existing.grow(moved);
+                remaining.shrink(moved);
+            }
+        }
+        for (int slot = 0; slot < CARGO_SLOTS && !remaining.isEmpty(); slot++) {
+            if (items.get(slot).isEmpty()) {
+                items.set(slot, remaining.copy());
+                remaining.setCount(0);
+            }
+        }
+    }
+
+    // -- sonar tower ---------------------------------------------------------
+
+    private void tickSonar(@Nullable Player driver) {
+        if (!hasSonar() || driver == null) {
+            sonarTimer = 0;
+            return;
+        }
+        sonarTimer++;
+        if (sonarTimer < BuggyModuleLogic.SONAR_INTERVAL_TICKS) {
+            return;
+        }
+        sonarTimer = 0;
+        if (steamMb < BuggyModuleLogic.SONAR_STEAM_COST_MB) {
+            return;
+        }
+        steamMb -= BuggyModuleLogic.SONAR_STEAM_COST_MB;
+        if (driver instanceof ServerPlayer serverPlayer) {
+            ModNetworking.sendSonarHighlight(serverPlayer, collectOres(), 100);
+        }
+        level().playSound(null, blockPosition(), ModSounds.SONAR_PING.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
+        if (level() instanceof ServerLevel serverLevel) {
+            Vec3 look = Vec3.directionFromRotation(0.0F, getYRot());
+            serverLevel.sendParticles(ModParticles.EMBER_MOTE.get(),
+                    getX() + look.x, getY() + 1.2D, getZ() + look.z,
+                    8, 0.25D, 0.15D, 0.25D, 0.02D);
+        }
+    }
+
+    /** Ore blocks within {@link BuggyModuleLogic#SONAR_RADIUS}, nearest first, capped at 256. */
+    private List<BlockPos> collectOres() {
+        BlockPos center = blockPosition();
+        int radius = BuggyModuleLogic.SONAR_RADIUS;
+        List<BlockPos> found = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(
+                center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+            if (!level().isLoaded(pos)) {
+                continue;
+            }
+            if (level().getBlockState(pos).is(SeismicSonarHammerItem.ORES_TAG)) {
+                found.add(pos.immutable());
+            }
+        }
+        found.sort(Comparator.comparingDouble((BlockPos pos) -> pos.distSqr(center)));
+        return found.size() > 256 ? new ArrayList<>(found.subList(0, 256)) : found;
+    }
+
     // -- interaction ---------------------------------------------------------
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         boolean client = level().isClientSide;
+
+        if (held.is(ModItems.BUGGY_DRILL_MODULE.get())) {
+            if (hasDrill()) {
+                return InteractionResult.PASS;
+            }
+            if (!client) {
+                entityData.set(HAS_DRILL, true);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+
+        if (held.is(ModItems.BUGGY_TANK_MODULE.get())) {
+            if (hasTank()) {
+                return InteractionResult.PASS;
+            }
+            if (!client) {
+                dropCargoAtFeet();
+                entityData.set(HAS_TANK, true);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 0.9F);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+
+        if (held.is(ModItems.BUGGY_SONAR_TOWER.get())) {
+            if (hasSonar()) {
+                return InteractionResult.PASS;
+            }
+            if (!client) {
+                entityData.set(HAS_SONAR, true);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 1.1F);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
 
         if (held.is(ModItems.BUGGY_SUPERCHARGER.get()) && !isSupercharged()) {
             if (!client) {
@@ -463,12 +838,20 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             return InteractionResult.sidedSuccess(client);
         }
 
+        if (hasTank() && !held.isEmpty()
+                && FluidUtil.interactWithFluidHandler(player, hand, tank)) {
+            return InteractionResult.sidedSuccess(client);
+        }
+
         if (player.isShiftKeyDown()) {
             if (held.getItem() instanceof SmithingHammerItem) {
                 if (!client) {
                     pickUp(player);
                 }
                 return InteractionResult.sidedSuccess(client);
+            }
+            if (hasTank()) {
+                return InteractionResult.PASS;
             }
             if (!client) {
                 player.openMenu(this);
@@ -518,19 +901,15 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     }
 
     /**
-     * Safe pickup: cargo is dropped to the ground first and cleared, then
-     * the buggy item (carrying steam and supercharged state) is dropped and
-     * the entity discarded. Clearing before discard keeps
-     * {@link #remove(RemovalReason)} from dropping the cargo a second time.
+     * Safe pickup: modules and cargo are dropped to the ground first and
+     * cleared, then the buggy item (carrying steam and supercharged state)
+     * is dropped and the entity discarded. Clearing the flags before
+     * discard keeps {@link #remove(RemovalReason)} from dropping the same
+     * stacks a second time.
      */
     private void pickUp(Player player) {
-        for (int slot = 0; slot < CARGO_SLOTS; slot++) {
-            ItemStack stack = items.get(slot);
-            if (!stack.isEmpty()) {
-                spawnAtLocation(stack.copy());
-                items.set(slot, ItemStack.EMPTY);
-            }
-        }
+        dropCargoAtFeet();
+        dropModules();
         ItemStack buggyItem = new ItemStack(ModItems.STEAM_BUGGY.get());
         SteamBuggyItem.setSteam(buggyItem, steamMb);
         SteamBuggyItem.setSupercharged(buggyItem, supercharged);
@@ -538,18 +917,54 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         discard();
     }
 
+    private void dropCargoAtFeet() {
+        for (int slot = 0; slot < CARGO_SLOTS; slot++) {
+            ItemStack stack = items.get(slot);
+            if (!stack.isEmpty()) {
+                spawnAtLocation(stack.copy());
+                items.set(slot, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    /** Drops one item per attached module and clears the module flags. */
+    private void dropModules() {
+        if (hasDrill()) {
+            spawnAtLocation(new ItemStack(ModItems.BUGGY_DRILL_MODULE.get()));
+        }
+        if (hasTank()) {
+            spawnAtLocation(new ItemStack(ModItems.BUGGY_TANK_MODULE.get()));
+        }
+        if (hasSonar()) {
+            spawnAtLocation(new ItemStack(ModItems.BUGGY_SONAR_TOWER.get()));
+        }
+        entityData.set(HAS_DRILL, false);
+        entityData.set(HAS_TANK, false);
+        entityData.set(HAS_SONAR, false);
+        entityData.set(DRILL_ACTIVE, false);
+    }
+
+    private boolean hasModules() {
+        return hasDrill() || hasTank() || hasSonar();
+    }
+
     /**
-     * Drops the cargo only when the reason destroys the buggy. Unloading a
-     * chunk or discarding must never spill the hold.
+     * Drops the cargo and modules only when the reason destroys the buggy.
+     * Unloading a chunk or discarding must never spill the hold.
      */
     @Override
     public void remove(RemovalReason reason) {
         if (isRemoved()) {
             return;
         }
-        if (!level().isClientSide && reason.shouldDestroy() && !isChestVehicleEmpty()) {
-            Containers.dropContents(level(), this, this);
-            clearItemStacks();
+        if (!level().isClientSide && reason.shouldDestroy()) {
+            if (hasModules()) {
+                dropModules();
+            }
+            if (!isChestVehicleEmpty()) {
+                Containers.dropContents(level(), this, this);
+                clearItemStacks();
+            }
         }
         super.remove(reason);
     }
@@ -645,6 +1060,11 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         tag.putInt("SteamMb", steamMb);
         tag.putInt("ReserveMb", reserveMb);
         tag.putBoolean("Supercharged", supercharged);
+        tag.putBoolean("HasDrill", hasDrill());
+        tag.putBoolean("HasTank", hasTank());
+        tag.putBoolean("HasSonar", hasSonar());
+        tag.putBoolean("DrillActive", isDrillActive());
+        tag.put("FluidTank", tank.writeToNBT(registryAccess(), new CompoundTag()));
     }
 
     @Override
@@ -655,6 +1075,11 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         supercharged = tag.getBoolean("Supercharged");
         entityData.set(SUPERCHARGED, supercharged);
         entityData.set(STEAM_PCT, BuggyPhysicsLogic.steamPercent(steamMb));
+        entityData.set(HAS_DRILL, tag.getBoolean("HasDrill"));
+        entityData.set(HAS_TANK, tag.getBoolean("HasTank"));
+        entityData.set(HAS_SONAR, tag.getBoolean("HasSonar"));
+        entityData.set(DRILL_ACTIVE, tag.getBoolean("DrillActive"));
+        tank.readFromNBT(registryAccess(), tag.getCompound("FluidTank"));
     }
 
     // -- GeckoLib ------------------------------------------------------------
@@ -672,6 +1097,14 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
                     return state.setAndContinue(RawAnimation.begin().thenLoop("animation.steam_buggy.idle"));
                 });
         controllers.add(controller);
+        AnimationController<SteamBuggyEntity> drillController =
+                new AnimationController<>(this, "drill_controller", 0, state -> {
+                    if (isDrillActive()) {
+                        return state.setAndContinue(RawAnimation.begin().thenLoop("animation.steam_buggy.drill"));
+                    }
+                    return PlayState.STOP;
+                });
+        controllers.add(drillController);
     }
 
     @Override

@@ -180,6 +180,9 @@ public final class ModCapabilities {
                 (stack, context) -> new SteamBucketHandler(stack, ModFluids.SUPERHEATED_STEAM,
                         ModItems.SUPERHEATED_STEAM_BUCKET.get()),
                 ModItems.SUPERHEATED_STEAM_BUCKET.get());
+        // Steam buggy tank module: the 64,000 mB tank exists only while attached.
+        event.registerEntity(Capabilities.FluidHandler.ENTITY, ModEntities.STEAM_BUGGY.get(),
+                (buggy, context) -> buggy.getTankFluidHandler());
     }
 
     private static IFluidHandler machinePartFluidHandler(Level level, BlockPos pos,

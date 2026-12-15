@@ -188,6 +188,36 @@ public final class ModNetworking {
         }
     }
 
+    /** Driver's boost key state for the steam buggy. */
+    public record BuggyBoostInputPayload(boolean boosting) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<BuggyBoostInputPayload> TYPE =
+                new CustomPacketPayload.Type<>(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "buggy_boost_input"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BuggyBoostInputPayload> STREAM_CODEC =
+                StreamCodec.composite(
+                        ByteBufCodecs.BOOL, BuggyBoostInputPayload::boosting,
+                        BuggyBoostInputPayload::new);
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Driver request to toggle the steam buggy tunnel drill. */
+    public record BuggyToggleDrillPayload() implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<BuggyToggleDrillPayload> TYPE =
+                new CustomPacketPayload.Type<>(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "buggy_toggle_drill"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BuggyToggleDrillPayload> STREAM_CODEC =
+                StreamCodec.unit(new BuggyToggleDrillPayload());
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     /**
      * One pneumatic-tube transit (server to client): the origin pipe, the
      * direction steps to the destination pipe (at most 64), and the item id
@@ -247,6 +277,10 @@ public final class ModNetworking {
                 ModNetworking::handleRequestGogglesTelemetry);
         registrar.playToServer(BuggyHornPayload.TYPE, BuggyHornPayload.STREAM_CODEC,
                 ModNetworking::handleBuggyHorn);
+        registrar.playToServer(BuggyBoostInputPayload.TYPE, BuggyBoostInputPayload.STREAM_CODEC,
+                ModNetworking::handleBuggyBoostInput);
+        registrar.playToServer(BuggyToggleDrillPayload.TYPE, BuggyToggleDrillPayload.STREAM_CODEC,
+                ModNetworking::handleBuggyToggleDrill);
         registrar.playToClient(TubeTransitPayload.TYPE, TubeTransitPayload.STREAM_CODEC,
                 ModNetworking::handleTubeTransit);
     }
@@ -342,6 +376,32 @@ public final class ModNetworking {
             if (player.getVehicle() instanceof SteamBuggyEntity buggy
                     && buggy.getControllingPassenger() == player) {
                 buggy.soundHorn();
+            }
+        });
+    }
+
+    private static void handleBuggyBoostInput(BuggyBoostInputPayload payload, IPayloadContext context) {
+        ServerPlayer player = context.player() instanceof ServerPlayer serverPlayer ? serverPlayer : null;
+        if (player == null) {
+            return;
+        }
+        context.enqueueWork(() -> {
+            if (player.getVehicle() instanceof SteamBuggyEntity buggy
+                    && buggy.getControllingPassenger() == player) {
+                buggy.setBoostInput(payload.boosting());
+            }
+        });
+    }
+
+    private static void handleBuggyToggleDrill(BuggyToggleDrillPayload payload, IPayloadContext context) {
+        ServerPlayer player = context.player() instanceof ServerPlayer serverPlayer ? serverPlayer : null;
+        if (player == null) {
+            return;
+        }
+        context.enqueueWork(() -> {
+            if (player.getVehicle() instanceof SteamBuggyEntity buggy
+                    && buggy.getControllingPassenger() == player) {
+                buggy.toggleDrill(player);
             }
         });
     }

@@ -15,11 +15,15 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Client side of the steam gear set: key input sends the toggle, dash and
- * buggy horn requests.
+ * Client side of the steam gear set: key input sends the toggle, dash,
+ * buggy horn, boost and drill requests. Only the buggy driver's keys reach
+ * the server; the boost state is mirrored onto the driven buggy for local
+ * movement prediction and sent again as {@code false} on dismount.
  */
 @EventBusSubscriber(modid = Molta.MODID, value = Dist.CLIENT)
 public final class GearClient {
+
+    private static boolean lastBoostSent;
 
     private GearClient() {
     }
@@ -46,6 +50,21 @@ public final class GearClient {
             if (minecraft.player.getVehicle() instanceof SteamBuggyEntity) {
                 PacketDistributor.sendToServer(new ModNetworking.BuggyHornPayload());
             }
+        }
+        if (minecraft.player.getVehicle() instanceof SteamBuggyEntity buggy
+                && buggy.getControllingPassenger() == minecraft.player) {
+            boolean boosting = GearClientKeys.BUGGY_BOOST.isDown();
+            buggy.setBoostInput(boosting);
+            if (boosting != lastBoostSent) {
+                PacketDistributor.sendToServer(new ModNetworking.BuggyBoostInputPayload(boosting));
+                lastBoostSent = boosting;
+            }
+            if (GearClientKeys.BUGGY_DRILL.consumeClick()) {
+                PacketDistributor.sendToServer(new ModNetworking.BuggyToggleDrillPayload());
+            }
+        } else if (lastBoostSent) {
+            PacketDistributor.sendToServer(new ModNetworking.BuggyBoostInputPayload(false));
+            lastBoostSent = false;
         }
     }
 }

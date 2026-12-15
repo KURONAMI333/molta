@@ -60,6 +60,11 @@ public class SteamBuggyRenderer extends GeoEntityRenderer<SteamBuggyEntity> {
             for (String boneName : WHEEL_BONES) {
                 getBone(boneName).ifPresent(bone -> bone.setRotX(rad));
             }
+            boolean hasDrill = animatable.hasDrill();
+            getBone("drill_module").ifPresent(bone -> bone.setHidden(!hasDrill));
+            getBone("drill_spinner").ifPresent(bone -> bone.setHidden(!hasDrill));
+            getBone("tank_module").ifPresent(bone -> bone.setHidden(!animatable.hasTank()));
+            getBone("sonar_tower").ifPresent(bone -> bone.setHidden(!animatable.hasSonar()));
         }
     };
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "P": {
+      "item": "molta:bronze_plate"
+    },
+    "T": {
+      "item": "molta:cast_iron_tank"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BTB",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:buggy_tank_module"
+  }
+}

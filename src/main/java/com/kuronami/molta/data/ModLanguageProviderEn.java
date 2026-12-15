@@ -50,6 +50,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("key.molta.toggle_goggles", "Toggle Goggles");
         add("key.molta.steam_dash", "Steam Dash");
         add("key.molta.buggy_horn", "Steam Buggy Horn");
+        add("key.molta.buggy_boost", "Buggy Steam Boost");
+        add("key.molta.buggy_drill", "Toggle Buggy Drill");
         add("fluid.molta.molten_iron", "Molten Iron");
         add("fluid.molta.molten_copper", "Molten Copper");
         add("fluid.molta.molten_gold", "Molten Gold");
@@ -135,6 +137,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.AUTO_EJECT_GEAR.get(), "Auto Eject Gear");
         add(ModItems.PARALLEL_CHAMBER.get(), "Parallel Chamber");
         add(ModItems.BUGGY_SUPERCHARGER.get(), "Buggy Supercharger");
+        add(ModItems.BUGGY_DRILL_MODULE.get(), "Buggy Tunnel Drill Module");
+        add(ModItems.BUGGY_TANK_MODULE.get(), "Buggy Fluid Tank Module");
+        add(ModItems.BUGGY_SONAR_TOWER.get(), "Buggy Sonar Tower");
         add(ModItems.BRONZE_INGOT.get(), "Bronze Ingot");
         add(ModItems.BRONZE_NUGGET.get(), "Bronze Nugget");
         add(ModItems.BRONZE_DUST.get(), "Bronze Dust");

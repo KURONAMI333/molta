@@ -49,6 +49,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("key.molta.toggle_goggles", "ゴーグル切替");
         add("key.molta.steam_dash", "蒸気ダッシュ");
         add("key.molta.buggy_horn", "蒸気バギー汽笛");
+        add("key.molta.buggy_boost", "バギー蒸気ブースト");
+        add("key.molta.buggy_drill", "バギードリル切替");
         add("fluid.molta.molten_iron", "溶融鉄");
         add("fluid.molta.molten_copper", "溶融銅");
         add("fluid.molta.molten_gold", "溶融金");
@@ -134,6 +136,9 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.AUTO_EJECT_GEAR.get(), "自動搬出ギア");
         add(ModItems.PARALLEL_CHAMBER.get(), "並列チャンバー");
         add(ModItems.BUGGY_SUPERCHARGER.get(), "バギースーパーチャージャー");
+        add(ModItems.BUGGY_DRILL_MODULE.get(), "バギー用トンネルドリル");
+        add(ModItems.BUGGY_TANK_MODULE.get(), "バギー用大型タンク");
+        add(ModItems.BUGGY_SONAR_TOWER.get(), "バギー用ソナー塔");
         add(ModItems.BRONZE_INGOT.get(), "青銅インゴット");
         add(ModItems.BRONZE_NUGGET.get(), "青銅塊");
         add(ModItems.BRONZE_DUST.get(), "青銅粉");

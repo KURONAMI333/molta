@@ -108,6 +108,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.PRECISION_REGULATOR.get());
                         output.accept(ModItems.PARALLEL_CHAMBER.get());
                         output.accept(ModItems.BUGGY_SUPERCHARGER.get());
+                        output.accept(ModItems.BUGGY_DRILL_MODULE.get());
+                        output.accept(ModItems.BUGGY_TANK_MODULE.get());
+                        output.accept(ModItems.BUGGY_SONAR_TOWER.get());
 
                         // Dwarven workshop architecture and gimmicks
                         output.accept(ModItems.CAST_IRON_CASING.get());

@@ -527,6 +527,42 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.CORE_ALLOY_INGOT.get()), has(ModItems.CORE_ALLOY_INGOT.get()))
                 .save(output);
 
+        // Buggy tunnel drill module: blacksteel bit on a bronze drum.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BUGGY_DRILL_MODULE.get())
+                .define('K', ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('G', ModItems.BRONZE_GEAR.get())
+                .pattern(" K ")
+                .pattern("PBP")
+                .pattern(" G ")
+                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()),
+                        has(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()))
+                .save(output);
+
+        // Buggy fluid tank module: cast iron reservoir braced with bronze.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BUGGY_TANK_MODULE.get())
+                .define('T', ModItems.CAST_IRON_TANK.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .pattern("PBP")
+                .pattern("BTB")
+                .pattern("PBP")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_TANK.get()), has(ModItems.CAST_IRON_TANK.get()))
+                .save(output);
+
+        // Buggy sonar tower: cinder gold sensor behind forged glass.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BUGGY_SONAR_TOWER.get())
+                .define('G', ModItems.CINDER_GOLD_GEAR.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .define('L', ModItems.FORGED_GLASS.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .pattern(" G ")
+                .pattern("PLP")
+                .pattern(" B ")
+                .unlockedBy(getHasName(ModItems.CINDER_GOLD_GEAR.get()), has(ModItems.CINDER_GOLD_GEAR.get()))
+                .save(output);
+
         // Magma boiler: bronze casing with a lead-plated firebox.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MAGMA_BOILER.get())
                 .define('B', ModBlocks.BRONZE_CASING.get())

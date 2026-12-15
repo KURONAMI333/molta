@@ -195,6 +195,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.OVERPRESSURE_CORE.get());
         basicItem(ModItems.PARALLEL_CHAMBER.get());
         basicItem(ModItems.BUGGY_SUPERCHARGER.get());
+        basicItem(ModItems.BUGGY_DRILL_MODULE.get());
+        basicItem(ModItems.BUGGY_TANK_MODULE.get());
+        basicItem(ModItems.BUGGY_SONAR_TOWER.get());
         basicItem(ModItems.BRONZE_INGOT.get());
         basicItem(ModItems.BRONZE_NUGGET.get());
         basicItem(ModItems.BRONZE_DUST.get());

@@ -163,6 +163,12 @@ public final class ModItems {
             Item::new, new Item.Properties().stacksTo(3));
     public static final DeferredItem<Item> BUGGY_SUPERCHARGER = ITEMS.registerItem("buggy_supercharger",
             Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BUGGY_DRILL_MODULE = ITEMS.registerItem("buggy_drill_module",
+            Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BUGGY_TANK_MODULE = ITEMS.registerItem("buggy_tank_module",
+            Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BUGGY_SONAR_TOWER = ITEMS.registerItem("buggy_sonar_tower",
+            Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<GeoMachineBlockItem> COPPER_BELLOWS = ITEMS.registerItem("copper_bellows",
             props -> new GeoMachineBlockItem(ModBlocks.COPPER_BELLOWS.get(), "copper_bellows", props),
             new Item.Properties());

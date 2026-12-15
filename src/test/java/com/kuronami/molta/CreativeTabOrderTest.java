@@ -104,6 +104,9 @@ class CreativeTabOrderTest {
             "PRECISION_REGULATOR",
             "PARALLEL_CHAMBER",
             "BUGGY_SUPERCHARGER",
+            "BUGGY_DRILL_MODULE",
+            "BUGGY_TANK_MODULE",
+            "BUGGY_SONAR_TOWER",
             "CAST_IRON_CASING",
             "BRONZE_CASING",
             "BLACKSTEEL_CASING",
@@ -217,7 +220,7 @@ class CreativeTabOrderTest {
         while (matcher.find()) {
             actual.add(matcher.group(1));
         }
-        assertEquals(181, actual.size());
+        assertEquals(184, actual.size());
         assertEquals(actual.size(), new HashSet<>(actual).size(), "duplicate item in creative tab");
         assertEquals(EXPECTED, actual);
     }

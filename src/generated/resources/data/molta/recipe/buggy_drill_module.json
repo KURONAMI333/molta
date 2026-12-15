@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "G": {
+      "item": "molta:bronze_gear"
+    },
+    "K": {
+      "item": "molta:tempered_blacksteel_ingot"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    " K ",
+    "PBP",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:buggy_drill_module"
+  }
+}
