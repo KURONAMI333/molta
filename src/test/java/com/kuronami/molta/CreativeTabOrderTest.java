@@ -1,5 +1,8 @@
 package com.kuronami.molta;
 
+import com.kuronami.molta.progression.MoltaProgression;
+import com.kuronami.molta.progression.MoltaProgression.Category;
+import com.kuronami.molta.progression.MoltaProgression.Entry;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -8,12 +11,15 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Guards that the creative tab is driven only by the single progression source
- * and that the compat-metal bucket loops stay gated at the back.
+ * Guards that the creative tab is driven only by the single progression source,
+ * that its sections read machines and gear first, building second and the
+ * material/bucket catalog last (each era run kept contiguous), and that the
+ * compat-metal bucket loops stay gated at the very back.
  */
 class CreativeTabOrderTest {
 
@@ -44,6 +50,57 @@ class CreativeTabOrderTest {
                 "progression items must precede the distilled bucket loop");
         assertTrue(distilled >= 0 && distilled < molten,
                 "distilled bucket loop must precede the molten bucket loop");
+    }
+
+    @Test
+    void sectionsReadMachinesThenBuildingThenMaterials() {
+        List<Entry> entries = MoltaProgression.ENTRIES;
+        assertFalse(entries.isEmpty(), "progression list is empty");
+        int lastRank = -1;
+        for (Entry entry : entries) {
+            assertTrue(entry.category().rank() >= lastRank,
+                    "creative sections are not in order at " + entry.id() + " (" + entry.category() + ")");
+            lastRank = entry.category().rank();
+        }
+        assertEquals(Category.MACHINES_AND_GEAR, entries.get(0).category(),
+                "the tab must open on machines and gear");
+        assertEquals(Category.MATERIALS_AND_BUCKETS, entries.get(entries.size() - 1).category(),
+                "the material/bucket catalog must sit at the back, before the compat bucket loops");
+    }
+
+    @Test
+    void machinesAndMaterialsKeepTheirErasContiguous() {
+        for (Category category : List.of(Category.MACHINES_AND_GEAR, Category.MATERIALS_AND_BUCKETS)) {
+            int lastRank = -1;
+            int firstRank = -1;
+            for (Entry entry : MoltaProgression.ENTRIES) {
+                if (entry.category() != category) {
+                    continue;
+                }
+                int rank = entry.era().rank();
+                if (firstRank < 0) {
+                    firstRank = rank;
+                }
+                assertTrue(rank >= lastRank,
+                        category + " is not a continuous era run at " + entry.id() + " (" + entry.era() + ")");
+                lastRank = rank;
+            }
+            assertEquals(1, firstRank, category + " must start at era 1");
+            assertEquals(4, lastRank, category + " must run through era 4");
+        }
+    }
+
+    @Test
+    void machineAndGearSectionOpensEveryEraInOrder() {
+        int[] seen = new int[5];
+        for (Entry entry : MoltaProgression.ENTRIES) {
+            if (entry.category() == Category.MACHINES_AND_GEAR) {
+                seen[entry.era().rank()]++;
+            }
+        }
+        for (int era = 1; era <= 4; era++) {
+            assertTrue(seen[era] > 0, "machines and gear section is missing era " + era);
+        }
     }
 
     private static String blocksSource() throws Exception {

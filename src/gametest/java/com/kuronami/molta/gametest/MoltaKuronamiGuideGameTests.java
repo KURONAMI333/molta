@@ -401,6 +401,41 @@ public class MoltaKuronamiGuideGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void eraChaptersOpenWithTheirMap(GameTestHelper helper) {
+        List<String> eraChapters = List.of(
+                "tier1_steam", "tier2_alloy", "tier3_rare_metal", "tier4_core");
+        for (int i = 0; i < eraChapters.size(); i++) {
+            String chapterName = eraChapters.get(i);
+            String mapNode = "era" + (i + 1) + "_map";
+            JsonObject chapter = readGuideJson(helper, "chapters/" + chapterName + ".json");
+            if (chapter == null) {
+                continue;
+            }
+            helper.assertTrue(chapter.has("autofocus")
+                            && mapNode.equals(chapter.get("autofocus").getAsString()),
+                    chapterName + " must autofocus its era map (" + mapNode + ")");
+            JsonObject nodes = chapter.getAsJsonObject("nodes");
+            helper.assertTrue(nodes != null && nodes.has(mapNode),
+                    chapterName + " must have a " + mapNode + " node");
+            if (nodes == null || !nodes.has(mapNode)) {
+                continue;
+            }
+            int minY = Integer.MAX_VALUE;
+            String topNode = null;
+            for (String node : nodes.keySet()) {
+                int y = nodes.getAsJsonObject(node).get("y").getAsInt();
+                if (y < minY) {
+                    minY = y;
+                    topNode = node;
+                }
+            }
+            helper.assertTrue(mapNode.equals(topNode),
+                    chapterName + " era map must be the first page, found " + topNode + " at y=" + minY);
+        }
+        helper.succeed();
+    }
+
     /** Every block of the scene as a position to state map; a later entry wins over an earlier fill. */
     private static Map<Vec3i, String> sceneBlocks(JsonObject root) {
         Map<Vec3i, String> blocks = new LinkedHashMap<>();

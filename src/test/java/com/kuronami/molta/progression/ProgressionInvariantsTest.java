@@ -59,6 +59,28 @@ class ProgressionInvariantsTest {
     private static final Pattern INTRO_TOKEN =
             Pattern.compile("\\{(spotlight|item_grid|item):([^}]*)}");
 
+    /** Main metal ingots the guide must introduce in their own chapter. */
+    private static final Set<String> MAIN_INGOTS = Set.of(
+            "cast_iron_ingot", "tin_ingot", "lead_ingot", "bronze_ingot",
+            "cinder_gold_ingot", "tantalum_ingot", "palladium_ingot", "moltanium_ingot");
+
+    /** Contraption gimmicks and one representative from every building catalog page. */
+    private static final Set<String> REPRESENTATIVE_BUILDING_ITEMS = Set.of(
+            "cast_iron_casing", "bronze_casing", "tantalum_casing", "forged_pillar",
+            "gilded_forge_tiles", "riveted_cast_iron_plate", "copper_trimmed_deepslate_bricks",
+            "carved_dwarven_keystone", "ember_grate", "forged_glass", "steam_lantern",
+            "grand_smokestack", "heavy_blast_door", "camo_piston_panel", "steam_whistle");
+
+    /**
+     * Items the guide must never drop: every machine and piece of gear, plus the
+     * main ingots. Intermediate forms (dusts, plates, gears, nuggets, buckets)
+     * are browsable in JEI and are not forced into pages.
+     */
+    private static boolean mustBeIntroduced(Entry entry) {
+        return entry.category() == MoltaProgression.Category.MACHINES_AND_GEAR
+                || MAIN_INGOTS.contains(entry.id());
+    }
+
     /** Recipe references; an embed/link of a bare item id introduces that item too. */
     private static final Pattern RECIPE_TOKEN =
             Pattern.compile("\\{(recipe|embed):([^} ]+)");
@@ -75,12 +97,21 @@ class ProgressionInvariantsTest {
     // 1. Tier non-inversion
     // ------------------------------------------------------------------
 
+    /**
+     * Vanilla furnace conversions turn a refined material back into an earlier-era
+     * form (washed dust into its ingot). They are yield upgrades, not gates: the
+     * base ore route to the same ingot stays in the lower era, so they are not an
+     * era inversion.
+     */
+    private static final Set<String> REFINING_RECIPE_TYPES = Set.of(
+            "minecraft:smelting", "minecraft:blasting");
+
     @Test
     void eraNonInversion() throws IOException {
         List<String> violations = new ArrayList<>();
         for (Recipe recipe : recipes()) {
             int era = outputEra(recipe);
-            if (era < 1 || era > 4) {
+            if (era < 1 || era > 4 || REFINING_RECIPE_TYPES.contains(recipe.type())) {
                 continue;
             }
             for (String input : recipe.inputs()) {
@@ -210,14 +241,21 @@ class ProgressionInvariantsTest {
     void singleSourceTabAndGuideIntegrity() throws IOException {
         Set<String> registered = registeredNames();
         Set<String> ids = new LinkedHashSet<>();
-        int lastRank = -1;
+        int lastCategoryRank = -1;
+        Map<MoltaProgression.Category, Integer> lastEraRank = new HashMap<>();
         for (Entry entry : MoltaProgression.ENTRIES) {
             assertTrue(ids.add(entry.id()), "duplicate progression entry: " + entry.id());
             assertTrue(registered.contains(entry.id()),
                     "progression entry is not a registered item or block: " + entry.id());
-            assertTrue(entry.era().rank() >= lastRank,
-                    "progression order is not monotone at " + entry.id() + " (" + entry.era() + ")");
-            lastRank = entry.era().rank();
+            assertTrue(entry.category().rank() >= lastCategoryRank,
+                    "progression sections are not ordered at " + entry.id() + " (" + entry.category() + ")");
+            lastCategoryRank = entry.category().rank();
+            if (entry.category() != MoltaProgression.Category.BUILDING) {
+                int eraRank = entry.era().rank();
+                assertTrue(eraRank >= lastEraRank.getOrDefault(entry.category(), -1),
+                        "progression era run is not monotone at " + entry.id() + " (" + entry.era() + ")");
+                lastEraRank.put(entry.category(), eraRank);
+            }
         }
         assertFalse(MoltaProgression.ENTRIES.isEmpty(), "progression list is empty");
 
@@ -470,8 +508,9 @@ class ProgressionInvariantsTest {
             // ...and its own materials come from chapter N or earlier.
             for (String id : en.get(chapter)) {
                 for (Recipe recipe : recipes) {
-                    if (!recipe.outputs().contains("molta:" + id)) {
-                        continue;
+                    if (!recipe.outputs().contains("molta:" + id)
+                            || REFINING_RECIPE_TYPES.contains(recipe.type())) {
+                        continue; // furnace refining of a later material is not a gate
                     }
                     for (String input : recipe.inputs()) {
                         if (ProgressionAuditPolicy.REUSABLE_TOOLS.contains(input)) {
@@ -489,14 +528,27 @@ class ProgressionInvariantsTest {
                 }
             }
 
-            // Every machine and material of the era is introduced by the end of its chapter.
+            // Every machine, gear piece and main ingot is introduced by the end of its chapter.
+            // Intermediate forms are left to JEI; they are not forced into the guide.
             introducedSoFar.addAll(en.get(chapter));
             for (Entry entry : MoltaProgression.ENTRIES) {
-                if (entry.era() != Era.BUILDING && entry.era().level() <= chapterRank) {
-                    assertTrue(introducedSoFar.contains(entry.id()),
-                            "the guide never introduces " + entry.id() + " by the end of " + chapter);
+                if (entry.era() == Era.BUILDING || entry.era().level() > chapterRank) {
+                    continue;
                 }
+                if (!mustBeIntroduced(entry)) {
+                    continue;
+                }
+                assertTrue(introducedSoFar.contains(entry.id()),
+                        "the guide never introduces " + entry.id() + " by the end of " + chapter);
             }
+        }
+
+        // The building chapter keeps every gimmick and one representative per catalog page.
+        assertEquals(en.get("building"), ja.get("building"),
+                "ja_jp and en_us must show the same items in building");
+        for (String id : REPRESENTATIVE_BUILDING_ITEMS) {
+            assertTrue(en.get("building").contains(id),
+                    "the building chapter no longer introduces " + id);
         }
     }
 
