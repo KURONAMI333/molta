@@ -10,10 +10,12 @@
     { "from": [0, 0, 0], "to": [6, 0, 2], "state": "minecraft:smooth_stone" },
     { "pos": [0, 1, 1], "state": "molta:steam_boiler[facing=south,lit=true]" },
     { "pos": [1, 1, 1], "state": "molta:cast_iron_fluid_pipe[west=extract,east=normal,shape=straight_x,windowed=true]" },
+    { "pos": [2, 1, 1], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
     { "pos": [3, 1, 1], "state": "molta:pressure_drum[facing=south]" },
-    { "pos": [3, 3, 1], "state": "molta:safety_relief_valve[facing=south]" },
+    { "pos": [3, 2, 1], "state": "molta:safety_relief_valve[facing=south]" },
+    { "pos": [4, 1, 1], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
+    { "pos": [4, 2, 1], "state": "molta:pressure_gauge[facing=south,level=3]" },
     { "pos": [5, 1, 1], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
-    { "pos": [5, 2, 1], "state": "molta:pressure_gauge[facing=south,level=3]" },
     { "pos": [6, 1, 1], "state": "molta:pressure_regulator[facing=east]" }
   ],
   "steps": []

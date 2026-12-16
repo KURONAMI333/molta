@@ -148,6 +148,30 @@
         0
       ],
       "state": "molta:gilded_forge_tiles_slab[type=bottom]"
+    },
+    {
+      "pos": [
+        4,
+        4,
+        4
+      ],
+      "state": "molta:grand_smokestack"
+    },
+    {
+      "pos": [
+        4,
+        5,
+        4
+      ],
+      "state": "molta:grand_smokestack"
+    },
+    {
+      "pos": [
+        4,
+        6,
+        4
+      ],
+      "state": "molta:grand_smokestack"
     }
   ],
   "steps": []

@@ -6,27 +6,30 @@
   },
   "order": 4,
   "layout": "index",
-  "autofocus": "dwarven_masonry",
+  "autofocus": "masonry",
   "defaults": {
     "shape": "square",
     "size": 1
   },
   "nodes": {
-    "dwarven_masonry": {
+    "masonry": {
       "x": 0,
       "y": 0,
-      "icon": {
-        "id": "molta:forged_pillar"
-      },
+      "icon": { "id": "molta:forged_pillar" },
       "tasks": [],
       "rewards": []
     },
-    "workshop_gimmicks": {
+    "lighting_and_grate": {
       "x": 0,
       "y": 1,
-      "icon": {
-        "id": "molta:heavy_blast_door"
-      },
+      "icon": { "id": "molta:ember_grate" },
+      "tasks": [],
+      "rewards": []
+    },
+    "gimmicks": {
+      "x": 0,
+      "y": 2,
+      "icon": { "id": "molta:heavy_blast_door" },
       "tasks": [],
       "rewards": []
     }

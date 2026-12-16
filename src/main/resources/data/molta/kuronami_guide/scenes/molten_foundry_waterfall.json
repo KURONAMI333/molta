@@ -1,16 +1,20 @@
 {
   "title": "Molten Foundry Waterfall",
-  "size": 4,
+  "size": 7,
   "scale": 0.95,
   "height": 122,
   "static": true,
   "yaw": -35.0,
   "pitch": 26.0,
   "blocks": [
-    { "pos": [0, 2, 1], "state": "molta:cast_iron_tank[bottom=true,top=true,window=true]" },
-    { "pos": [1, 2, 1], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=lava,lit=true]" },
-    { "pos": [2, 2, 1], "state": "molta:molten_spout[facing=east,pouring=true]" },
-    { "pos": [3, 0, 1], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=lava,lit=true]" }
+    { "from": [0, 0, 0], "to": [6, 0, 4], "state": "minecraft:smooth_stone" },
+    { "pos": [1, 1, 2], "state": "molta:cast_iron_tank[bottom=true,top=false,window=true,wall_north=true,wall_east=true,wall_south=true,wall_west=true]" },
+    { "pos": [1, 2, 2], "state": "molta:cast_iron_tank[bottom=false,top=true,window=true,wall_north=true,wall_east=true,wall_south=true,wall_west=true]" },
+    { "pos": [2, 2, 2], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=molten,lit=true]" },
+    { "pos": [3, 2, 2], "state": "molta:molten_spout[facing=east,pouring=true]" },
+    { "pos": [4, 1, 2], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=molten,lit=true]" },
+    { "pos": [5, 1, 2], "state": "molta:casting_stamper[facing=west]" },
+    { "pos": [3, 1, 2], "state": "molta:molten_trough[east=wall,west=wall,north=wall,south=wall,fluid_visual=empty,lit=false]" }
   ],
   "steps": []
 }

@@ -1,19 +1,24 @@
 {
-  "title": "Magma Core (5x5x5)",
-  "size": 5,
+  "title": "Magma Core 3x3x3",
+  "size": 7,
   "scale": 0.9,
   "height": 130,
   "static": true,
   "yaw": 145.0,
   "pitch": 25.0,
   "blocks": [
-    { "from": [0, 0, 0], "to": [4, 4, 4], "state": "molta:tantalum_casing" },
-    { "from": [1, 1, 1], "to": [3, 3, 3], "state": "minecraft:air" },
-    { "from": [1, 1, 0], "to": [3, 3, 0], "state": "molta:forged_glass" },
-    { "from": [1, 1, 4], "to": [3, 3, 4], "state": "molta:forged_glass" },
-    { "from": [0, 1, 1], "to": [0, 3, 3], "state": "molta:forged_glass" },
-    { "from": [4, 1, 1], "to": [4, 3, 3], "state": "molta:forged_glass" },
-    { "pos": [2, 1, 0], "state": "molta:magma_core_controller[facing=north,lit=true]" }
+    { "from": [0, 0, 0], "to": [6, 0, 6], "state": "minecraft:smooth_stone" },
+    { "pos": [3, 1, 3], "state": "molta:magma_core_controller[facing=north,lit=true]" },
+    { "pos": [3, 1, 1], "state": "molta:cinder_gold_fluid_pipe[north=normal,south=normal,shape=straight_z,windowed=true]" },
+    { "pos": [3, 1, 0], "state": "molta:copper_valve[facing=south,open=true]" },
+    { "pos": [3, 2, 1], "state": "molta:pressure_gauge[facing=south]" },
+    { "pos": [1, 1, 3], "state": "molta:bronze_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
+    { "pos": [0, 1, 3], "state": "molta:pressure_regulator[facing=east]" },
+    { "pos": [5, 1, 3], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
+    { "pos": [6, 1, 3], "state": "molta:copper_valve[facing=west,open=true]" }
+  ],
+  "annotations": [
+    { "type": "box", "from": [2, 1, 2], "to": [5, 4, 5], "color": "#E68B3C" }
   ],
   "steps": []
 }

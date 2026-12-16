@@ -8,11 +8,11 @@
   "accent": "#E68B3C",
   "order": 0,
   "chapters": [
-    "getting_started",
     "tier1_steam",
-    "tier2_foundry",
-    "tier3_superheated",
-    "architecture"
+    "tier2_alloy",
+    "tier3_rare_metal",
+    "tier4_core",
+    "building"
   ],
   "backdrop": {
     "blur": false,

@@ -2,55 +2,55 @@
   "book": "molta",
   "group": "molta",
   "icon": {
-    "id": "molta:magma_core_controller"
+    "id": "molta:moltanium_ingot"
   },
   "order": 3,
   "layout": "index",
-  "autofocus": "high_pressure_boiler",
+  "autofocus": "moltanium",
   "defaults": {
     "shape": "square",
     "size": 1
   },
   "nodes": {
-    "high_pressure_boiler": {
+    "moltanium": {
       "x": 0,
       "y": 0,
-      "icon": { "id": "molta:high_pressure_boiler_controller" },
+      "icon": { "id": "molta:moltanium_ingot" },
       "tasks": [],
       "rewards": []
     },
-    "distillation_and_blacksteel": {
+    "great_press": {
       "x": 0,
       "y": 1,
-      "icon": { "id": "molta:distillation_alembic" },
+      "icon": { "id": "molta:great_forge_press" },
       "tasks": [],
       "rewards": []
     },
-    "magma_core": {
+    "relay_anchor": {
       "x": 0,
       "y": 2,
-      "icon": { "id": "molta:magma_core_controller" },
+      "icon": { "id": "molta:anchor_core" },
       "tasks": [],
       "rewards": []
     },
-    "overpressure_armor": {
+    "overpressure": {
       "x": 0,
       "y": 3,
-      "icon": { "id": "molta:overpressure_goggles_helmet" },
+      "icon": { "id": "molta:overpressure_chestplate" },
       "tasks": [],
       "rewards": []
     },
-    "core_tools_and_upgrade": {
+    "core_tools": {
       "x": 0,
       "y": 4,
-      "icon": { "id": "molta:steam_pile_hammer" },
+      "icon": { "id": "molta:moltanium_drill" },
       "tasks": [],
       "rewards": []
     },
-    "t3_nozzles_and_endgame": {
+    "moltanium_building": {
       "x": 0,
       "y": 5,
-      "icon": { "id": "molta:great_forge_press" },
+      "icon": { "id": "molta:moltanium_tiles" },
       "tasks": [],
       "rewards": []
     }

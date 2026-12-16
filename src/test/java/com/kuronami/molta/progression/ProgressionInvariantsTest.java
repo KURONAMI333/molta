@@ -1,5 +1,8 @@
 package com.kuronami.molta.progression;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.kuronami.molta.logic.RecipeDagValidator;
 import com.kuronami.molta.logic.RecipeDagValidator.Recipe;
 import com.kuronami.molta.progression.MoltaProgression.Era;
@@ -13,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -22,14 +26,42 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The four progression invariants, audited against the generated recipe data
- * with the independent yardstick in {@link ProgressionAuditPolicy}.
+ * with the independent yardstick in {@link ProgressionAuditPolicy}, plus the
+ * guidebook checks that keep Kuronami's Guide on the same single source.
  */
 class ProgressionInvariantsTest {
+
+    /** The five guide chapters in book order: the four eras, then the building catalog. */
+    private static final List<String> GUIDE_CHAPTERS = List.of(
+            "tier1_steam", "tier2_alloy", "tier3_rare_metal", "tier4_core", "building");
+
+    private static final Map<String, String> CHAPTER_TITLES_JA = Map.of(
+            "tier1_steam", "1. 蒸気の時代",
+            "tier2_alloy", "2. 合金の時代",
+            "tier3_rare_metal", "3. レアメタルの時代",
+            "tier4_core", "4. 炉心の時代",
+            "building", "建築とからくり");
+
+    private static final Map<String, String> CHAPTER_TITLES_EN = Map.of(
+            "tier1_steam", "1. Age of Steam",
+            "tier2_alloy", "2. Age of Alloys",
+            "tier3_rare_metal", "3. Age of Rare Metals",
+            "tier4_core", "4. Age of the Core",
+            "building", "Architecture & Contraptions");
+
+    /** Display tokens that introduce an item on a guide page. */
+    private static final Pattern INTRO_TOKEN =
+            Pattern.compile("\\{(spotlight|item_grid|item):([^}]*)}");
+
+    /** Recipe references; an embed/link of a bare item id introduces that item too. */
+    private static final Pattern RECIPE_TOKEN =
+            Pattern.compile("\\{(recipe|embed):([^} ]+)");
 
     private static final Map<String, Integer> TIER_ENTRY_MAX_INPUT_ERA = Map.of(
             "subterranean_bore", 2,
@@ -299,8 +331,234 @@ class ProgressionInvariantsTest {
     }
 
     // ------------------------------------------------------------------
+    // 5. Guide single source: chapters follow eras, introduction precedes requirement
+    // ------------------------------------------------------------------
+
+    @Test
+    void guideChaptersFollowErasAndIntroduceBeforeRequire() throws IOException {
+        JsonObject book = JsonParser.parseString(Files.readString(
+                guidePath("books/molta.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        List<String> chapters = new ArrayList<>();
+        for (JsonElement chapter : book.getAsJsonArray("chapters")) {
+            chapters.add(chapter.getAsString());
+        }
+        assertEquals(GUIDE_CHAPTERS, chapters,
+                "books/molta.json must list exactly the four era chapters and the building chapter");
+
+        Map<String, Integer> rank = new HashMap<>();
+        for (int i = 0; i < GUIDE_CHAPTERS.size(); i++) {
+            rank.put(GUIDE_CHAPTERS.get(i), i + 1);
+        }
+        for (Entry entry : MoltaProgression.ENTRIES) {
+            assertEquals(entry.era().sourceKey(), entry.guideChapter(),
+                    "progression entry must sit in its era's guide chapter: " + entry.id());
+        }
+
+        Map<String, Set<String>> ja = introducedByChapter("ja_jp");
+        Map<String, Set<String>> en = introducedByChapter("en_us");
+        Set<String> introducedSoFar = new HashSet<>();
+        List<Recipe> recipes = recipes();
+        for (String chapter : GUIDE_CHAPTERS.subList(0, 4)) {
+            assertEquals(en.get(chapter), ja.get(chapter),
+                    "ja_jp and en_us must show the same items in " + chapter);
+            int chapterRank = rank.get(chapter);
+
+            // Introduction precedes requirement: an item shown in chapter N is at most era N...
+            for (String id : en.get(chapter)) {
+                Entry entry = entryOrNull(id);
+                if (entry == null || entry.era() == Era.BUILDING) {
+                    continue;
+                }
+                assertTrue(entry.era().level() <= chapterRank,
+                        chapter + " introduces " + id + " (era " + entry.era().level()
+                                + ") before its own chapter " + entry.guideChapter());
+            }
+            // ...and its own materials come from chapter N or earlier.
+            for (String id : en.get(chapter)) {
+                for (Recipe recipe : recipes) {
+                    if (!recipe.outputs().contains("molta:" + id)) {
+                        continue;
+                    }
+                    for (String input : recipe.inputs()) {
+                        assertTrue(eraOfItem(input) <= chapterRank,
+                                chapter + " introduces " + id + " but " + recipe.id()
+                                        + " needs " + input + " from a later chapter");
+                    }
+                    for (String tag : recipe.tagInputs()) {
+                        assertTrue(ProgressionAuditPolicy.metalTagEra(tag) <= chapterRank,
+                                chapter + " introduces " + id + " but " + recipe.id()
+                                        + " needs tag " + tag + " from a later chapter");
+                    }
+                }
+            }
+
+            // Every machine and material of the era is introduced by the end of its chapter.
+            introducedSoFar.addAll(en.get(chapter));
+            for (Entry entry : MoltaProgression.ENTRIES) {
+                if (entry.era() != Era.BUILDING && entry.era().level() <= chapterRank) {
+                    assertTrue(introducedSoFar.contains(entry.id()),
+                            "the guide never introduces " + entry.id() + " by the end of " + chapter);
+                }
+            }
+        }
+    }
+
+    @Test
+    void guideNodesExistInBothLanguages() throws IOException {
+        JsonObject ja = langJson("ja_jp");
+        JsonObject en = langJson("en_us");
+        assertEquals(CHAPTER_TITLES_JA.get("building"), ja.get("progression.molta.building.title").getAsString());
+        assertEquals(CHAPTER_TITLES_EN.get("building"), en.get("progression.molta.building.title").getAsString());
+        for (String chapter : GUIDE_CHAPTERS) {
+            String chapterKey = "progression.molta." + chapter + ".title";
+            assertEquals(CHAPTER_TITLES_JA.get(chapter), ja.get(chapterKey).getAsString(),
+                    "chapter title (ja_jp): " + chapter);
+            assertEquals(CHAPTER_TITLES_EN.get(chapter), en.get(chapterKey).getAsString(),
+                    "chapter title (en_us): " + chapter);
+
+            JsonObject chapterJson = JsonParser.parseString(Files.readString(
+                    guidePath("chapters/" + chapter + ".json"), StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject nodes = chapterJson.getAsJsonObject("nodes");
+            assertTrue(nodes != null && !nodes.isEmpty(), "chapter " + chapter + " has no nodes");
+
+            Set<String> nodeIds = new HashSet<>();
+            for (String node : nodes.keySet()) {
+                nodeIds.add(node);
+                String base = "progression.molta." + chapter + "." + node;
+                for (Map.Entry<String, JsonObject> lang : Map.of("ja_jp", ja, "en_us", en).entrySet()) {
+                    assertTrue(lang.getValue().has(base + ".title"),
+                            "missing " + base + ".title in " + lang.getKey());
+                    assertTrue(lang.getValue().has(base + ".desc"),
+                            "missing " + base + ".desc in " + lang.getKey());
+                }
+            }
+
+            Pattern nodeKey = Pattern.compile(
+                    "progression\\.molta\\." + chapter + "\\.([a-z0-9_]+)\\.(?:title|desc)");
+            for (JsonObject lang : List.of(ja, en)) {
+                for (String key : lang.keySet()) {
+                    Matcher matcher = nodeKey.matcher(key);
+                    if (matcher.matches()) {
+                        assertTrue(nodeIds.contains(matcher.group(1)),
+                                "language key names a node that no longer exists: " + key);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void guideRecipeTargetsExist() throws IOException {
+        Path recipeDir = generated("data/molta/recipe");
+        Set<String> recipePaths = new HashSet<>();
+        for (Path json : jsonFilesUnder(recipeDir)) {
+            String relative = recipeDir.relativize(json).toString().replace('\\', '/');
+            recipePaths.add("molta:" + relative.substring(0, relative.length() - 5));
+        }
+        Set<String> outputs = new HashSet<>();
+        for (Recipe recipe : recipes()) {
+            outputs.addAll(recipe.outputs());
+        }
+        Set<String> registered = registeredNames();
+        List<String> dangling = new ArrayList<>();
+        for (String locale : List.of("ja_jp", "en_us")) {
+            JsonObject lang = langJson(locale);
+            for (Map.Entry<String, JsonElement> entry : lang.entrySet()) {
+                if (!entry.getValue().isJsonPrimitive()) {
+                    continue;
+                }
+                Matcher matcher = RECIPE_TOKEN.matcher(entry.getValue().getAsString());
+                while (matcher.find()) {
+                    String target = matcher.group(2);
+                    if (!target.startsWith("molta:")) {
+                        continue;
+                    }
+                    boolean known = target.contains("/")
+                            ? recipePaths.contains(target)
+                            : outputs.contains(target)
+                                    || registered.contains(target.substring("molta:".length()));
+                    if (!known) {
+                        dangling.add(locale + ": " + entry.getKey() + " -> {" + matcher.group(1) + ":" + target + "}");
+                    }
+                }
+            }
+        }
+        assertTrue(dangling.isEmpty(), "guide points at recipes that do not exist: " + dangling);
+    }
+
+    private static Map<String, Set<String>> introducedByChapter(String locale) throws IOException {
+        JsonObject lang = langJson(locale);
+        Map<String, Set<String>> result = new LinkedHashMap<>();
+        for (String chapter : GUIDE_CHAPTERS) {
+            Set<String> ids = new HashSet<>();
+            Pattern desc = Pattern.compile(
+                    "progression\\.molta\\." + chapter + "\\.[a-z0-9_]+\\.desc");
+            for (Map.Entry<String, JsonElement> entry : lang.entrySet()) {
+                if (desc.matcher(entry.getKey()).matches() && entry.getValue().isJsonPrimitive()) {
+                    collectIntroduced(entry.getValue().getAsString(), ids);
+                }
+            }
+            result.put(chapter, ids);
+        }
+        return result;
+    }
+
+    /** Items introduced by one page: spotlight/item_grid/item specs plus recipe targets naming an item. */
+    private static void collectIntroduced(String text, Set<String> into) {
+        Matcher intro = INTRO_TOKEN.matcher(text);
+        while (intro.find()) {
+            String body = intro.group(2).strip();
+            String first = body.isEmpty() ? "" : body.split("\\s+")[0];
+            if (intro.group(1).equals("item")) {
+                addItemSpec(into, first);
+            } else {
+                for (String part : first.split(",")) {
+                    addItemSpec(into, part);
+                }
+            }
+        }
+        Matcher recipe = RECIPE_TOKEN.matcher(text);
+        while (recipe.find()) {
+            addItemSpec(into, recipe.group(2));
+        }
+    }
+
+    private static void addItemSpec(Set<String> into, String spec) {
+        if (spec == null) {
+            return;
+        }
+        String id = spec.strip();
+        int count = id.indexOf('*');
+        if (count >= 0) {
+            id = id.substring(0, count);
+        }
+        if (id.isEmpty() || id.startsWith("#")) {
+            return;
+        }
+        into.add(id.startsWith("molta:") ? id.substring("molta:".length()) : id);
+    }
+
+    private static Entry entryOrNull(String id) {
+        for (Entry entry : MoltaProgression.ENTRIES) {
+            if (entry.id().equals(id)) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------
     // Shared file helpers
     // ------------------------------------------------------------------
+
+    private static Path guidePath(String relative) {
+        return modRoot().resolve("src/main/resources/data/molta/kuronami_guide").resolve(relative);
+    }
+
+    private static JsonObject langJson(String locale) throws IOException {
+        return JsonParser.parseString(Files.readString(
+                guidePath("lang/" + locale + ".json"), StandardCharsets.UTF_8)).getAsJsonObject();
+    }
 
     private static Path generated(String relative) {
         return modRoot().resolve("src/generated/resources").resolve(relative);
@@ -356,7 +614,7 @@ class ProgressionInvariantsTest {
 
     private static Set<String> sceneNames() throws IOException {
         Set<String> names = new HashSet<>();
-        Path scenes = modRoot().resolve("src/main/resources/data/molta/kuronami_guide/scenes");
+        Path scenes = guidePath("scenes");
         if (Files.isDirectory(scenes)) {
             try (Stream<Path> stream = Files.list(scenes)) {
                 stream.map(p -> p.getFileName().toString())
@@ -388,6 +646,6 @@ class ProgressionInvariantsTest {
     }
 
     private static List<Path> guideJsonFiles() throws IOException {
-        return jsonFilesUnder(modRoot().resolve("src/main/resources/data/molta/kuronami_guide"));
+        return jsonFilesUnder(guidePath(""));
     }
 }

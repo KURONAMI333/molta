@@ -1,16 +1,17 @@
 {
   "title": "Stoker Automaton Workshop",
-  "size": 5,
+  "size": 6,
   "scale": 0.95,
   "height": 122,
   "static": true,
   "yaw": -35.0,
   "pitch": 26.0,
   "blocks": [
-    { "pos": [0, 0, 1], "state": "minecraft:chest[facing=east,type=single,waterlogged=false]" },
-    { "pos": [3, 0, 2], "state": "molta:copper_bellows[facing=north]" },
-    { "pos": [3, 0, 1], "state": "molta:steam_boiler[facing=west,lit=true]" },
-    { "pos": [4, 0, 1], "state": "molta:steam_charging_stand[facing=west]" }
+    { "from": [0, 0, 0], "to": [5, 0, 3], "state": "minecraft:smooth_stone" },
+    { "pos": [0, 1, 1], "state": "minecraft:chest[facing=east,type=single,waterlogged=false]" },
+    { "pos": [3, 1, 1], "state": "molta:steam_boiler[facing=west,lit=true]" },
+    { "pos": [3, 1, 2], "state": "molta:copper_bellows[facing=north]" },
+    { "pos": [4, 1, 1], "state": "molta:steam_charging_stand[facing=west]" }
   ],
   "steps": []
 }

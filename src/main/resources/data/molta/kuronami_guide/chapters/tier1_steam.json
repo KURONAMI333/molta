@@ -4,47 +4,88 @@
   "icon": {
     "id": "molta:steam_boiler"
   },
-  "order": 1,
+  "order": 0,
   "layout": "index",
-  "autofocus": "steam_processing",
+  "autofocus": "manual",
   "defaults": {
     "shape": "square",
     "size": 1
   },
   "nodes": {
-    "steam_processing": {
+    "manual": {
       "x": 0,
       "y": 0,
-      "icon": {
-        "id": "molta:steam_crusher"
-      },
+      "icon": { "id": "molta:engineers_manual" },
       "tasks": [],
       "rewards": []
     },
-    "pipes_and_tanks": {
+    "first_steam": {
       "x": 0,
       "y": 1,
-      "icon": {
-        "id": "molta:cast_iron_fluid_pipe"
-      },
+      "icon": { "id": "molta:steam_boiler" },
       "tasks": [],
       "rewards": []
     },
-    "pressure_system": {
+    "hammer": {
       "x": 0,
       "y": 2,
-      "icon": {
-        "id": "molta:pressure_drum"
-      },
+      "icon": { "id": "molta:smithing_hammer" },
+      "tasks": [],
+      "rewards": []
+    },
+    "steam_machines": {
+      "x": 0,
+      "y": 3,
+      "icon": { "id": "molta:steam_crusher" },
+      "tasks": [],
+      "rewards": []
+    },
+    "pipes_and_valves": {
+      "x": 0,
+      "y": 4,
+      "icon": { "id": "molta:cast_iron_fluid_pipe" },
+      "tasks": [],
+      "rewards": []
+    },
+    "tank": {
+      "x": 0,
+      "y": 5,
+      "icon": { "id": "molta:cast_iron_tank" },
       "tasks": [],
       "rewards": []
     },
     "bellows_and_upgrades": {
       "x": 0,
-      "y": 3,
-      "icon": {
-        "id": "molta:copper_bellows"
-      },
+      "y": 6,
+      "icon": { "id": "molta:copper_bellows" },
+      "tasks": [],
+      "rewards": []
+    },
+    "ores_and_metals": {
+      "x": 0,
+      "y": 7,
+      "icon": { "id": "molta:tin_ore" },
+      "tasks": [],
+      "rewards": []
+    },
+    "dusts": {
+      "x": 0,
+      "y": 8,
+      "icon": { "id": "molta:iron_dust" },
+      "tasks": [],
+      "rewards": []
+    },
+    "forms": {
+      "x": 0,
+      "y": 9,
+      "icon": { "id": "molta:iron_gear" },
+      "tasks": [],
+      "rewards": []
+    },
+    "nuggets_and_buckets": {
+      "x": 0,
+      "y": 10,
+      "icon": { "id": "molta:copper_nugget" },
       "tasks": [],
       "rewards": []
     }

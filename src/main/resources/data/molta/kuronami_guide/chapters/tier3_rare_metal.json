@@ -1,0 +1,79 @@
+{
+  "book": "molta",
+  "group": "molta",
+  "icon": {
+    "id": "molta:high_pressure_boiler_controller"
+  },
+  "order": 2,
+  "layout": "index",
+  "autofocus": "high_pressure_boiler",
+  "defaults": {
+    "shape": "square",
+    "size": 1
+  },
+  "nodes": {
+    "high_pressure_boiler": {
+      "x": 0,
+      "y": 0,
+      "icon": { "id": "molta:high_pressure_boiler_controller" },
+      "tasks": [],
+      "rewards": []
+    },
+    "distillation": {
+      "x": 0,
+      "y": 1,
+      "icon": { "id": "molta:distillation_alembic" },
+      "tasks": [],
+      "rewards": []
+    },
+    "quenching": {
+      "x": 0,
+      "y": 2,
+      "icon": { "id": "molta:quenching_bath" },
+      "tasks": [],
+      "rewards": []
+    },
+    "rare_metals": {
+      "x": 0,
+      "y": 3,
+      "icon": { "id": "molta:tantalum_ingot" },
+      "tasks": [],
+      "rewards": []
+    },
+    "bore": {
+      "x": 0,
+      "y": 4,
+      "icon": { "id": "molta:subterranean_bore" },
+      "tasks": [],
+      "rewards": []
+    },
+    "magma_core": {
+      "x": 0,
+      "y": 5,
+      "icon": { "id": "molta:magma_core_controller" },
+      "tasks": [],
+      "rewards": []
+    },
+    "power": {
+      "x": 0,
+      "y": 6,
+      "icon": { "id": "molta:steam_dynamo" },
+      "tasks": [],
+      "rewards": []
+    },
+    "core_tools": {
+      "x": 0,
+      "y": 7,
+      "icon": { "id": "molta:steam_pile_hammer" },
+      "tasks": [],
+      "rewards": []
+    },
+    "buggy_upgrades": {
+      "x": 0,
+      "y": 8,
+      "icon": { "id": "molta:buggy_supercharger" },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}
