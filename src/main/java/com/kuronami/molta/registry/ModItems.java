@@ -261,7 +261,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> MOLTANIUM_TILES_STAIRS = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTANIUM_TILES_STAIRS);
     public static final DeferredItem<BlockItem> MOLTANIUM_TILES_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTANIUM_TILES_SLAB);
     public static final DeferredItem<BlockItem> MOLTANIUM_CORE_PILLAR = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTANIUM_CORE_PILLAR);
-    public static final DeferredItem<BlockItem> MAGMA_CORE_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_CONTROLLER);
+    public static final DeferredItem<GeoMachineBlockItem> MAGMA_CORE_CONTROLLER = ITEMS.registerItem("magma_core_controller",
+            props -> new GeoMachineBlockItem(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "magma_core_controller", props),
+            new Item.Properties());
     public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER);
     public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_VENT = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_VENT);
 

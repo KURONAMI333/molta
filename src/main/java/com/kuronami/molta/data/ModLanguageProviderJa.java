@@ -444,7 +444,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.slots", "スロット: %s / %s");
         add("tooltip.molta.coolant", "冷却液: %s / %s");
         add("tooltip.molta.nozzle", "ノズル: %s");
-        add("tooltip.molta.nozzle_mode_blaze", "ブレイズ");
+        add("tooltip.molta.nozzle_mode_blaze", "地熱火炎");
         add("tooltip.molta.nozzle_mode_steam", "蒸気");
         add("tooltip.molta.nozzle_mode_superheated", "過熱蒸気");
         add("tooltip.molta.nozzle_mode_growth", "成長ミスト");

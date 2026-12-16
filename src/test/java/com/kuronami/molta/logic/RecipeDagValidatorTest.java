@@ -34,7 +34,7 @@ class RecipeDagValidatorTest {
             "minecraft:stone_bricks", "minecraft:gravel", "minecraft:sand",
             "minecraft:oak_planks", "minecraft:oak_log",
             "minecraft:water", "minecraft:lava", "minecraft:ice", "minecraft:blue_ice", "minecraft:lapis_lazuli",
-            "minecraft:magma_cream", "minecraft:slime_ball",
+            "minecraft:slime_ball",
             "minecraft:bone_meal", "minecraft:wheat", "minecraft:sweet_berries", "minecraft:wheat_seeds",
             "minecraft:glistering_melon_slice", "minecraft:red_mushroom", "minecraft:golden_carrot");
 

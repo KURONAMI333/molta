@@ -32,6 +32,8 @@ public final class EndgameGearLogic {
 
     // -- overpressure chestplate hover & boost ------------------------------
 
+    /** Ticks of continuous airborne jump hold before the boost arms (a normal jump never boosts). */
+    public static final int BOOST_ARM_TICKS = 5;
     /** Steam the chestplate hover burns per tick, in mB. */
     public static final int HOVER_STEAM_COST_MB_PER_TICK = 3;
     /** Steam the chestplate vertical boost burns per tick, in mB. */
@@ -50,6 +52,20 @@ public final class EndgameGearLogic {
         NONE,
         HOVER,
         BOOST
+    }
+
+    /**
+     * Player state around the chestplate. Every flagged situation already has
+     * its own movement (a vehicle, swimming, climbing, creative flight, an
+     * elytra), so the chestplate stays off and burns no steam there.
+     */
+    public record FlightContext(boolean onGround, boolean passenger, boolean inWater, boolean inLava,
+            boolean onClimbable, boolean creativeFlying, boolean fallFlying) {
+
+        /** True when the chestplate must not act at all in this state. */
+        public boolean blocksFlight() {
+            return passenger || inWater || inLava || onClimbable || creativeFlying || fallFlying;
+        }
     }
 
     // -- steam pile hammer ---------------------------------------------------
@@ -107,20 +123,43 @@ public final class EndgameGearLogic {
 
     /**
      * Flight mode from the vanilla inputs: jump boosts upward, jump while
-     * sneaking hovers, and sneaking while falling also hovers. On the ground
-     * nothing happens (the normal jump takes over).
+     * sneaking hovers, and sneaking while falling also hovers. On the ground,
+     * or in any state of {@link FlightContext#blocksFlight()}, nothing happens
+     * (the normal jump, vehicle or swim takes over). The boost only arms after
+     * {@link #BOOST_ARM_TICKS} ticks of holding jump in the air, so a normal
+     * jump never fires it; the falling hover stays immediate.
      */
-    public static FlightMode flightMode(boolean jumping, boolean sneaking, double deltaY, boolean onGround) {
-        if (onGround) {
+    public static FlightMode flightMode(boolean jumping, boolean sneaking, double deltaY,
+            FlightContext context, int airborneJumpTicks) {
+        if (context.onGround() || context.blocksFlight()) {
             return FlightMode.NONE;
         }
         if (jumping) {
-            return sneaking ? FlightMode.HOVER : FlightMode.BOOST;
+            if (sneaking) {
+                return FlightMode.HOVER;
+            }
+            return airborneJumpTicks >= BOOST_ARM_TICKS ? FlightMode.BOOST : FlightMode.NONE;
         }
         if (sneaking && deltaY < 0.0) {
             return FlightMode.HOVER;
         }
         return FlightMode.NONE;
+    }
+
+    /**
+     * Next value of the airborne jump-hold counter. It restarts on landing or
+     * release, counts up while one press stays held after takeoff, and arms at
+     * once for a fresh press made in the air (a deliberate mid-air re-press).
+     */
+    public static int nextAirborneJumpTicks(boolean jumping, boolean wasJumping, boolean onGround,
+            int current) {
+        if (!jumping || onGround) {
+            return 0;
+        }
+        if (!wasJumping) {
+            return BOOST_ARM_TICKS;
+        }
+        return Math.min(BOOST_ARM_TICKS, Math.max(0, current) + 1);
     }
 
     /** Upward velocity after one boost tick, capped at {@link #BOOST_MAX_UP_SPEED}. */

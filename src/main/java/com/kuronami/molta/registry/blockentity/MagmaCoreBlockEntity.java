@@ -326,12 +326,13 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
             lastForgeRecipeId = null;
         }
         pushOutput(serverLevel);
-        if (forging != lastActiveSync) {
+        boolean activeChanged = forging != lastActiveSync;
+        if (activeChanged) {
             lastActiveSync = forging;
             com.kuronami.molta.machine.MachineAtmosphere.syncLitState(
                     serverLevel, worldPosition, getBlockState(), forging);
         }
-        if (serverLevel.getGameTime() % 10L == 0L || forging != lastActiveSync) {
+        if (serverLevel.getGameTime() % 10L == 0L || activeChanged) {
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
         setChanged();

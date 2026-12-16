@@ -149,8 +149,8 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                     Ingredient.CONTENTS_STREAM_CODEC.encode(buf, r.inputB);
                     ByteBufCodecs.VAR_INT.encode(buf, r.inputBCount);
                     FluidStack.STREAM_CODEC.encode(buf, r.inputFluid);
-                    FluidStack.STREAM_CODEC.encode(buf, r.outputFluid);
-                    ItemStack.STREAM_CODEC.encode(buf, r.result);
+                    FluidStack.OPTIONAL_STREAM_CODEC.encode(buf, r.outputFluid);
+                    ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, r.result);
                     ByteBufCodecs.VAR_INT.encode(buf, r.ticks);
                 },
                 buf -> new DistillingRecipe(
@@ -159,8 +159,8 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                         Ingredient.CONTENTS_STREAM_CODEC.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
                         FluidStack.STREAM_CODEC.decode(buf),
-                        FluidStack.STREAM_CODEC.decode(buf),
-                        ItemStack.STREAM_CODEC.decode(buf),
+                        FluidStack.OPTIONAL_STREAM_CODEC.decode(buf),
+                        ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf)));
 
         @Override

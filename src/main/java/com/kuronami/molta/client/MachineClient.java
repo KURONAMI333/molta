@@ -43,6 +43,7 @@ import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
 import com.kuronami.molta.registry.block.MagmaBoilerBlock;
+import com.kuronami.molta.registry.block.MagmaCoreControllerBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
@@ -150,6 +151,8 @@ public final class MachineClient {
                 GreatForgePressBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.PRESSURE_DRUM.get(), ModBlocks.PRESSURE_DRUM.get(),
                 com.kuronami.molta.registry.block.PressureDrumBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.MAGMA_CORE_CONTROLLER.get(),
+                ModBlocks.MAGMA_CORE_CONTROLLER.get(), MagmaCoreControllerBlock.FOOTPRINT);
     }
 
     @SubscribeEvent

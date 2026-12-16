@@ -1,6 +1,8 @@
 package com.kuronami.molta.compat.jade;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
@@ -21,7 +23,13 @@ import com.kuronami.molta.registry.block.HighPressureBoilerVentBlock;
 import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.block.MagmaCoreControllerBlock;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import snownee.jade.api.Accessor;
+import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
@@ -60,6 +68,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.addConfig(PLUGIN_UID, true);
+        registration.addRayTraceCallback((hitResult, originalAccessor, accessor) ->
+                redirectMachinePart(registration, accessor));
         var provider = new MoltaBlockComponentProvider();
         registration.registerBlockComponent(provider, SteamBoilerBlock.class);
         registration.registerBlockComponent(provider, SteamCrusherBlock.class);
@@ -81,5 +91,33 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, DistillationAlembicBlock.class);
         registration.registerBlockComponent(provider, QuenchingBathBlock.class);
         registration.registerBlockComponent(provider, MagmaCoreControllerBlock.class);
+    }
+
+    /**
+     * Shows a machine part as its controller, so the Jade header carries the
+     * real machine name (magma core, steam boiler, ...) instead of the generic
+     * proxy block name.
+     */
+    private static Accessor<?> redirectMachinePart(IWailaClientRegistration registration,
+            Accessor<?> accessor) {
+        if (!(accessor instanceof BlockAccessor blockAccessor)) {
+            return accessor;
+        }
+        BlockState state = blockAccessor.getBlockState();
+        if (!state.is(ModBlocks.MACHINE_PART.get()) && !state.is(ModBlocks.BLAST_DOOR_PART.get())) {
+            return accessor;
+        }
+        Level level = blockAccessor.getLevel();
+        BlockPos master = MachineFootprint.masterPos(blockAccessor.getPosition(), state);
+        if (level == null || !level.isLoaded(master)) {
+            return accessor;
+        }
+        BlockHitResult hit = blockAccessor.getHitResult();
+        return registration.blockAccessor()
+                .from(blockAccessor)
+                .hit(new BlockHitResult(hit.getLocation(), hit.getDirection(), master, hit.isInside()))
+                .blockState(level.getBlockState(master))
+                .blockEntity(() -> level.getBlockEntity(master))
+                .build();
     }
 }

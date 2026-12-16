@@ -18,412 +18,1936 @@
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_pillars_full"
-      },
-      "when": {
-        "bottom": "true",
-        "top": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_pillars_top"
-      },
-      "when": {
-        "bottom": "false",
-        "top": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_pillars_bottom"
-      },
-      "when": {
-        "bottom": "true",
-        "top": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_pillars_mid"
-      },
-      "when": {
-        "bottom": "false",
-        "top": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_full_open"
+        "model": "molta:block/cast_iron_tank_pillars_nw_full"
       },
       "when": {
         "bottom": "true",
         "top": "true",
         "wall_north": "true",
-        "window": "true"
+        "wall_west": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_top_open"
+        "model": "molta:block/cast_iron_tank_pillars_ne_full"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_se_full"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_sw_full"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_south": "true",
+        "wall_west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_nw_top"
       },
       "when": {
         "bottom": "false",
         "top": "true",
         "wall_north": "true",
-        "window": "true"
+        "wall_west": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_bottom_open"
+        "model": "molta:block/cast_iron_tank_pillars_ne_top"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_se_top"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_sw_top"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_south": "true",
+        "wall_west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_nw_bottom"
       },
       "when": {
         "bottom": "true",
         "top": "false",
         "wall_north": "true",
-        "window": "true"
+        "wall_west": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_mid_open"
+        "model": "molta:block/cast_iron_tank_pillars_ne_bottom"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_se_bottom"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_sw_bottom"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_south": "true",
+        "wall_west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_nw_mid"
       },
       "when": {
         "bottom": "false",
         "top": "false",
         "wall_north": "true",
-        "window": "true"
+        "wall_west": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_full_closed"
+        "model": "molta:block/cast_iron_tank_pillars_ne_mid"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_se_mid"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_pillars_sw_mid"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_south": "true",
+        "wall_west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sp_ep"
       },
       "when": {
         "bottom": "true",
         "top": "true",
+        "wall_east": "true",
         "wall_north": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_top_closed"
-      },
-      "when": {
-        "bottom": "false",
-        "top": "true",
-        "wall_north": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_bottom_closed"
-      },
-      "when": {
-        "bottom": "true",
-        "top": "false",
-        "wall_north": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_mid_closed"
-      },
-      "when": {
-        "bottom": "false",
-        "top": "false",
-        "wall_north": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_full_open",
-        "y": 90
-      },
-      "when": {
-        "bottom": "true",
-        "top": "true",
-        "wall_east": "true",
-        "window": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_top_open",
-        "y": 90
-      },
-      "when": {
-        "bottom": "false",
-        "top": "true",
-        "wall_east": "true",
-        "window": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_bottom_open",
-        "y": 90
-      },
-      "when": {
-        "bottom": "true",
-        "top": "false",
-        "wall_east": "true",
-        "window": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_mid_open",
-        "y": 90
-      },
-      "when": {
-        "bottom": "false",
-        "top": "false",
-        "wall_east": "true",
-        "window": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_full_closed",
-        "y": 90
-      },
-      "when": {
-        "bottom": "true",
-        "top": "true",
-        "wall_east": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_top_closed",
-        "y": 90
-      },
-      "when": {
-        "bottom": "false",
-        "top": "true",
-        "wall_east": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_bottom_closed",
-        "y": 90
-      },
-      "when": {
-        "bottom": "true",
-        "top": "false",
-        "wall_east": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_mid_closed",
-        "y": 90
-      },
-      "when": {
-        "bottom": "false",
-        "top": "false",
-        "wall_east": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_full_open",
-        "y": 180
-      },
-      "when": {
-        "bottom": "true",
-        "top": "true",
-        "wall_south": "true",
-        "window": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_top_open",
-        "y": 180
-      },
-      "when": {
-        "bottom": "false",
-        "top": "true",
-        "wall_south": "true",
-        "window": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_bottom_open",
-        "y": 180
-      },
-      "when": {
-        "bottom": "true",
-        "top": "false",
-        "wall_south": "true",
-        "window": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_mid_open",
-        "y": 180
-      },
-      "when": {
-        "bottom": "false",
-        "top": "false",
-        "wall_south": "true",
-        "window": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_full_closed",
-        "y": 180
-      },
-      "when": {
-        "bottom": "true",
-        "top": "true",
-        "wall_south": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_top_closed",
-        "y": 180
-      },
-      "when": {
-        "bottom": "false",
-        "top": "true",
-        "wall_south": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_bottom_closed",
-        "y": 180
-      },
-      "when": {
-        "bottom": "true",
-        "top": "false",
-        "wall_south": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_mid_closed",
-        "y": 180
-      },
-      "when": {
-        "bottom": "false",
-        "top": "false",
-        "wall_south": "true",
-        "window": "false"
-      }
-    },
-    {
-      "apply": {
-        "model": "molta:block/cast_iron_tank_wall_full_open",
-        "y": 270
-      },
-      "when": {
-        "bottom": "true",
-        "top": "true",
         "wall_west": "true",
         "window": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_top_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_wall_full_open_sp_ef"
       },
       "when": {
-        "bottom": "false",
+        "bottom": "true",
         "top": "true",
+        "wall_east": "false",
+        "wall_north": "true",
         "wall_west": "true",
         "window": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_bottom_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_wall_full_open_sf_ep"
       },
       "when": {
         "bottom": "true",
-        "top": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sf_ef"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sp_ep"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
         "wall_west": "true",
         "window": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_mid_open",
-        "y": 270
+        "model": "molta:block/cast_iron_tank_wall_top_open_sp_ef"
       },
       "when": {
         "bottom": "false",
-        "top": "false",
+        "top": "true",
+        "wall_east": "false",
+        "wall_north": "true",
         "wall_west": "true",
         "window": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_full_closed",
+        "model": "molta:block/cast_iron_tank_wall_top_open_sf_ep"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sf_ef"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sp_ep"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sp_ef"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sf_ep"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sf_ef"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sp_ep"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sp_ef"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sf_ep"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sf_ef"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sp_ep"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sp_ef"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sf_ep"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sf_ef"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sp_ep"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sp_ef"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sf_ep"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sf_ef"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sp_ep"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sp_ef"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sf_ep"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sf_ef"
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sp_ep"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sp_ef"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sf_ep"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sf_ef"
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "false",
+        "wall_north": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sp_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sp_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sf_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sf_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sp_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sp_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sf_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sf_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sp_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sp_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sf_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sf_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sp_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sp_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sf_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sf_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sp_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sp_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sf_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sf_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sp_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sp_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sf_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sf_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sp_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sp_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sf_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sf_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sp_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sp_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sf_ep",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sf_ef",
+        "y": 90
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sp_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sp_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sf_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sf_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sp_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sp_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sf_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sf_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sp_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sp_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sf_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sf_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sp_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sp_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sf_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sf_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sp_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sp_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sf_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sf_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sp_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sp_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sf_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sf_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sp_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sp_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sf_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sf_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sp_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sp_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "true",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sf_ep",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sf_ef",
+        "y": 180
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_east": "false",
+        "wall_south": "true",
+        "wall_west": "false",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sp_ep",
         "y": 270
       },
       "when": {
         "bottom": "true",
         "top": "true",
+        "wall_north": "true",
+        "wall_south": "true",
         "wall_west": "true",
-        "window": "false"
+        "window": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_top_closed",
+        "model": "molta:block/cast_iron_tank_wall_full_open_sp_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sf_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_open_sf_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sp_ep",
         "y": 270
       },
       "when": {
         "bottom": "false",
         "top": "true",
+        "wall_north": "true",
+        "wall_south": "true",
         "wall_west": "true",
-        "window": "false"
+        "window": "true"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_bottom_closed",
+        "model": "molta:block/cast_iron_tank_wall_top_open_sp_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sf_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_open_sf_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sp_ep",
         "y": 270
       },
       "when": {
         "bottom": "true",
         "top": "false",
+        "wall_north": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sp_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_north": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sf_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_north": "true",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_open_sf_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_north": "false",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sp_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_north": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sp_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_north": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sf_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_north": "true",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_open_sf_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_north": "false",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sp_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_north": "true",
+        "wall_south": "true",
         "wall_west": "true",
         "window": "false"
       }
     },
     {
       "apply": {
-        "model": "molta:block/cast_iron_tank_wall_mid_closed",
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sp_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sf_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_full_closed_sf_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sp_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_north": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sp_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_north": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sf_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_north": "true",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_top_closed_sf_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "wall_north": "false",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sp_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_north": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sp_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_north": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sf_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_north": "true",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_bottom_closed_sf_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "wall_north": "false",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sp_ep",
         "y": 270
       },
       "when": {
         "bottom": "false",
         "top": "false",
+        "wall_north": "true",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sp_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_north": "false",
+        "wall_south": "true",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sf_ep",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_north": "true",
+        "wall_south": "false",
+        "wall_west": "true",
+        "window": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cast_iron_tank_wall_mid_closed_sf_ef",
+        "y": 270
+      },
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "wall_north": "false",
+        "wall_south": "false",
         "wall_west": "true",
         "window": "false"
       }

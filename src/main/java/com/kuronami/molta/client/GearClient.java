@@ -31,6 +31,7 @@ public final class GearClient {
     private static boolean lastBoostSent;
     private static boolean lastHoverJumping;
     private static boolean lastHoverSneaking;
+    private static int airborneJumpTicks;
 
     private GearClient() {
     }
@@ -72,6 +73,9 @@ public final class GearClient {
         boolean wearing = chest != null && chest.getItem() instanceof OverpressureChestplateItem;
         boolean jumping = wearing && minecraft.options.keyJump.isDown();
         boolean sneaking = wearing && minecraft.options.keyShift.isDown();
+        boolean wasJumping = lastHoverJumping;
+        airborneJumpTicks = EndgameGearLogic.nextAirborneJumpTicks(jumping, wasJumping,
+                minecraft.player.onGround(), airborneJumpTicks);
         if (jumping != lastHoverJumping || sneaking != lastHoverSneaking) {
             PacketDistributor.sendToServer(new ModNetworking.HoverInputPayload(jumping, sneaking));
             lastHoverJumping = jumping;
@@ -80,8 +84,12 @@ public final class GearClient {
         if (!wearing || minecraft.level == null) {
             return;
         }
+        EndgameGearLogic.FlightContext context = new EndgameGearLogic.FlightContext(
+                minecraft.player.onGround(), minecraft.player.isPassenger(), minecraft.player.isInWater(),
+                minecraft.player.isInLava(), minecraft.player.onClimbable(),
+                minecraft.player.getAbilities().flying, minecraft.player.isFallFlying());
         EndgameGearLogic.FlightMode mode = EndgameGearLogic.flightMode(jumping, sneaking,
-                minecraft.player.getDeltaMovement().y, minecraft.player.onGround());
+                minecraft.player.getDeltaMovement().y, context, airborneJumpTicks);
         if (mode == EndgameGearLogic.FlightMode.NONE) {
             return;
         }

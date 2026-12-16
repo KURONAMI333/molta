@@ -1,0 +1,66 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "north": {
+          "texture": "#closed",
+          "uv": [
+            0.0,
+            5.0,
+            2.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#closed"
+        }
+      },
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        2,
+        11,
+        3
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#closed",
+          "uv": [
+            4.0,
+            5.0,
+            16.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#closed"
+        }
+      },
+      "from": [
+        4,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        11,
+        3
+      ]
+    }
+  ],
+  "textures": {
+    "base": "molta:block/cast_iron_tank_base",
+    "closed": "molta:block/cast_iron_tank_side_closed",
+    "dark": "molta:block/cast_iron_tank_dark",
+    "frame": "molta:block/cast_iron_tank_frame",
+    "hat": "molta:block/cast_iron_tank_hat",
+    "particle": "molta:block/cast_iron_tank_frame",
+    "stud": "molta:block/cast_iron_tank_stud"
+  }
+}

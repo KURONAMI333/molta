@@ -1,8 +1,11 @@
 package com.kuronami.molta.worldgen;
 
+import com.google.gson.JsonObject;
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.BoreOreWeightLogic;
 import com.kuronami.molta.logic.SubterraneanBoreLogic;
 import com.kuronami.molta.logic.SubterraneanBoreLogic.WeightedOutput;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -21,7 +25,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.OreFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -90,6 +96,10 @@ public final class OreWorldgenScanner {
             if (!(configured.feature() instanceof OreFeature) || !(configured.config() instanceof OreConfiguration config)) {
                 continue;
             }
+            // One vein places `size` ore blocks per placement: weight the drops by
+            // vein size times the number of placements, not by a flat one.
+            int featureWeight = BoreOreWeightLogic.safeMultiply(
+                    Math.max(1, config.size), placementCount(placed));
             for (OreConfiguration.TargetBlockState target : config.targetStates) {
                 BlockState state = target.state;
                 if (!isOreBlock(state)) {
@@ -100,7 +110,7 @@ public final class OreWorldgenScanner {
                         continue;
                     }
                     ResourceLocation key = BuiltInRegistries.ITEM.getKey(drop.getItem());
-                    weights.merge(key.toString(), 1, Integer::sum);
+                    weights.merge(key.toString(), featureWeight, Integer::sum);
                 }
             }
         }
@@ -109,6 +119,7 @@ public final class OreWorldgenScanner {
                 weights.putIfAbsent(fallback.itemId(), fallback.weight());
             }
         }
+        weights = BoreOreWeightLogic.capGemWeights(weights);
         List<WeightedOutput> table = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : weights.entrySet()) {
             table.add(new WeightedOutput(entry.getKey(), entry.getValue()));
@@ -118,10 +129,33 @@ public final class OreWorldgenScanner {
         return List.copyOf(table);
     }
 
-    /** Any ore-looking block: the common ore tag, or an ore loot table with an acceptable drop. */
-    private static boolean isOreBlock(BlockState state) {
-        return state.is(Tags.Blocks.ORES)
-                || !state.getBlock().getLootTable().equals(net.minecraft.world.level.storage.loot.BuiltInLootTables.EMPTY);
+    /** Estimated placements per chunk of one placed feature: the product of its count modifiers. */
+    private static int placementCount(PlacedFeature placed) {
+        int count = 1;
+        for (PlacementModifier modifier : placed.placement()) {
+            if (modifier instanceof CountPlacement countPlacement) {
+                count = BoreOreWeightLogic.safeMultiply(count, maxCount(countPlacement));
+            }
+        }
+        return count;
+    }
+
+    /** Upper bound of a count modifier, read through its public codec (the field itself is private). */
+    private static int maxCount(CountPlacement placement) {
+        return CountPlacement.CODEC.codec()
+                .encodeStart(JsonOps.INSTANCE, placement)
+                .result()
+                .filter(JsonObject.class::isInstance)
+                .map(JsonObject.class::cast)
+                .map(json -> json.get("count"))
+                .flatMap(json -> IntProvider.CODEC.parse(JsonOps.INSTANCE, json).result())
+                .map(IntProvider::getMaxValue)
+                .orElse(1);
+    }
+
+    /** Ore blocks only: the common ore tag. A loot table alone does not make a block an ore. */
+    public static boolean isOreBlock(BlockState state) {
+        return state.is(Tags.Blocks.ORES);
     }
 
     private static List<ItemStack> evaluateLoot(ServerLevel level, BlockState state) {

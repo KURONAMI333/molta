@@ -84,6 +84,9 @@ class ProgressionInvariantsTest {
                 continue;
             }
             for (String input : recipe.inputs()) {
+                if (ProgressionAuditPolicy.REUSABLE_TOOLS.contains(input)) {
+                    continue; // moulds and hammers are carried, never consumed
+                }
                 int inputEra = eraOfItem(input);
                 if (inputEra > era) {
                     violations.add(recipe.id() + ": era " + era + " needs " + input + " (era " + inputEra + ")");
@@ -134,6 +137,9 @@ class ProgressionInvariantsTest {
             }
             int recipeMax = 0;
             for (String input : recipe.inputs()) {
+                if (ProgressionAuditPolicy.REUSABLE_TOOLS.contains(input)) {
+                    continue; // moulds and hammers are carried, never consumed
+                }
                 recipeMax = Math.max(recipeMax, eraOfItem(input));
             }
             for (String tag : recipe.tagInputs()) {
@@ -286,12 +292,20 @@ class ProgressionInvariantsTest {
 
         List<Recipe> recipes = recipes();
         Map<String, List<String>> tags = tagMembers();
+
+        // 0. Nothing is free: an empty start reaches no core metal.
+        Set<String> fromNothing = RecipeDagValidator.reachableItems(recipes, Set.of(), tags);
+        assertFalse(fromNothing.contains("molta:moltanium_ingot"),
+                "moltanium is reachable without any resource: " + fromNothing);
+
+        // 1. The overworld-only start opens the Lv 2 doorway but no rare metal.
         Set<String> reached = RecipeDagValidator.reachableItems(
                 recipes, ProgressionAuditPolicy.OVERWORLD_BASE_RESOURCES, tags);
-
-        // 1. The Lv 2 doorway opens without any rare metal.
         assertTrue(reached.contains("molta:subterranean_bore"), "subterranean bore not reachable from overworld resources");
         assertTrue(reached.contains("molta:bronze_cinder_drill"), "bronze-cinder drill not reachable from overworld resources");
+        assertTrue(reached.contains("molta:geothermal_fuel"), "geothermal fuel must be an overworld recipe");
+        assertFalse(reached.contains("molta:tantalum_ingot"),
+                "tantalum is reachable without the bedrock-band drops");
 
         // 2. Bedrock-band rare metal drops unlock only after the bore exists.
         Set<String> withBedrock = new TreeSet<>(reached);
@@ -304,12 +318,40 @@ class ProgressionInvariantsTest {
             assertTrue(reached.contains(target), "unreachable without the nether: " + target);
         }
 
-        // 4. Lv 4 chain.
-        for (String target : List.of("molta:moltanium_ingot", "molta:anchor_core",
-                "molta:subterranean_relay", "molta:great_forge_press", "molta:parallel_chamber",
-                "molta:moltanium_drill", "molta:overpressure_chestplate")) {
-            assertTrue(reached.contains(target), "unreachable without the nether: " + target);
+        // 4. Lv 4 chain: every Lv 4 item of the single progression source.
+        for (Entry entry : MoltaProgression.ENTRIES) {
+            if (entry.era() == Era.LV4_CORE) {
+                assertTrue(reached.contains("molta:" + entry.id()),
+                        "unreachable without the nether: molta:" + entry.id());
+            }
         }
+    }
+
+    @Test
+    void everyMoltaRecipeConsumesAnInput() throws IOException {
+        List<String> free = new ArrayList<>();
+        for (Recipe recipe : recipes()) {
+            if (recipe.inputs().isEmpty() && recipe.tagInputs().isEmpty()) {
+                free.add(recipe.id());
+            }
+        }
+        assertTrue(free.isEmpty(), "Molta recipes with no input at all: " + free);
+    }
+
+    @Test
+    void everyPlayerFacingItemHasAProgressionEntry() throws IOException {
+        Set<String> entries = new HashSet<>();
+        for (Entry entry : MoltaProgression.ENTRIES) {
+            entries.add(entry.id());
+        }
+        List<String> missing = new ArrayList<>();
+        for (String item : playerFacingItemNames()) {
+            if (!entries.contains(item)) {
+                missing.add(item);
+            }
+        }
+        missing.sort(null);
+        assertTrue(missing.isEmpty(), "ModItems without a MoltaProgression entry: " + missing);
     }
 
     private static Map<String, List<String>> tagMembers() {
@@ -380,6 +422,9 @@ class ProgressionInvariantsTest {
                         continue;
                     }
                     for (String input : recipe.inputs()) {
+                        if (ProgressionAuditPolicy.REUSABLE_TOOLS.contains(input)) {
+                            continue; // moulds and hammers are carried, never consumed
+                        }
                         assertTrue(eraOfItem(input) <= chapterRank,
                                 chapter + " introduces " + id + " but " + recipe.id()
                                         + " needs " + input + " from a later chapter");
@@ -609,6 +654,42 @@ class ProgressionInvariantsTest {
         while (blockNames.find()) {
             names.add(blockNames.group(1));
         }
+        return names;
+    }
+
+    /** Internal multi-cell proxy items: never shown in the creative tab. */
+    private static final Set<String> INTERNAL_ITEMS = Set.of(
+            "machine_part", "blast_door_part", "hp_boiler_part");
+
+    /**
+     * Every single player-facing item registered in ModItems (loop-registered
+     * compat buckets are not single items and are left out), for the reverse
+     * check that the tab's progression source covers all of them.
+     */
+    private static Set<String> playerFacingItemNames() throws IOException {
+        String items = readSource("registry/ModItems.java");
+        Set<String> names = new HashSet<>();
+        Matcher direct = Pattern.compile("(?:registerItem|plain|stacksOne)\\(\\s*\"([a-z0-9_]+)\"\\s*[,)]")
+                .matcher(items);
+        while (direct.find()) {
+            names.add(direct.group(1));
+        }
+        Map<String, String> blockNames = new HashMap<>();
+        Matcher block = Pattern.compile(
+                "([A-Z][A-Z0-9_]+)\\s*=\\s*(?:[A-Za-z_]+\\.)?register(?:Block|StorageBlock|MetalBlock)\\(\\s*\"([a-z0-9_]+)\"",
+                Pattern.DOTALL).matcher(readSource("registry/ModBlocks.java"));
+        while (block.find()) {
+            blockNames.put(block.group(1), block.group(2));
+        }
+        Matcher blockItem = Pattern.compile("ITEMS\\.registerSimpleBlockItem\\(ModBlocks\\.([A-Z0-9_]+)\\)")
+                .matcher(items);
+        while (blockItem.find()) {
+            String name = blockNames.get(blockItem.group(1));
+            if (name != null) {
+                names.add(name);
+            }
+        }
+        names.removeAll(INTERNAL_ITEMS);
         return names;
     }
 

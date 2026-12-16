@@ -92,13 +92,31 @@ public final class RecipeDagValidator {
                 }
             }
             case "molta:distilling" -> {
-                collectIngredientObject(map.get("input_a"), inputs, tagInputs, inputCounts, 1);
+                collectIngredientObject(map.get("input_a"), inputs, tagInputs, inputCounts,
+                        Math.max(1, asInt(map.get("input_a_count"), 1)));
                 if (asInt(map.get("input_b_count"), 0) > 0) {
-                    collectIngredientObject(map.get("input_b"), inputs, tagInputs, inputCounts, 1);
+                    collectIngredientObject(map.get("input_b"), inputs, tagInputs, inputCounts,
+                            Math.max(1, asInt(map.get("input_b_count"), 1)));
                 }
                 collectFluidId(map.get("input_fluid"), inputs, inputCounts);
                 recordFluidAmount(map.get("input_fluid"), inputFluidAmounts);
                 recordFluidAmount(map.get("output_fluid"), outputFluidAmounts);
+                collectOutput(map.get("result_item"), outputs, outputCounts);
+            }
+            case "molta:casting" -> {
+                // The reusable mould is a real ingredient; the bath is a fluid tag.
+                collectIngredientObject(map.get("cast"), inputs, tagInputs, inputCounts, 1);
+                collectFluidTagId(map.get("fluid"), tagInputs);
+                recordTagFluidAmount(map.get("fluid"), map.get("amount"), inputFluidAmounts);
+            }
+            case "molta:alloying" -> {
+                // Alloying mixes two fluid tags into one fluid output.
+                collectFluidTagId(map.get("input_a"), tagInputs);
+                collectFluidTagId(map.get("input_b"), tagInputs);
+                recordTagFluidAmount(map.get("input_a"), map.get("amount_a"), inputFluidAmounts);
+                recordTagFluidAmount(map.get("input_b"), map.get("amount_b"), inputFluidAmounts);
+                collectOutput(map.get("output"), outputs, outputCounts);
+                recordFluidAmount(map.get("output"), outputFluidAmounts);
             }
             case "molta:quenching" -> {
                 collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
@@ -222,6 +240,13 @@ public final class RecipeDagValidator {
         if (node instanceof Map<?, ?> m && m.get("id") instanceof String id) {
             inputs.add(id);
             inputCounts.merge(id, 1, Integer::sum);
+        }
+    }
+
+    /** Adds a fluid tag string (casting bath / alloying inputs) to the tag inputs. */
+    private static void collectFluidTagId(Object node, Set<String> tagInputs) {
+        if (node instanceof String tag && !tag.isEmpty()) {
+            tagInputs.add(tag);
         }
     }
 

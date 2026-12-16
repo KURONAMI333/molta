@@ -89,20 +89,81 @@ class EndgameGearLogicTest {
         assertEquals(0, EndgameGearLogic.nextAirRecasts(true, 0));
     }
 
+    private static final EndgameGearLogic.FlightContext AIRBORNE =
+            new EndgameGearLogic.FlightContext(false, false, false, false, false, false, false);
+
     @Test
     void flightModeUsesOnlyVanillaKeys() {
+        EndgameGearLogic.FlightContext onGround =
+                new EndgameGearLogic.FlightContext(true, false, false, false, false, false, false);
         assertEquals(EndgameGearLogic.FlightMode.NONE,
-                EndgameGearLogic.flightMode(true, false, 0.0, true));
+                EndgameGearLogic.flightMode(true, false, 0.0, onGround, EndgameGearLogic.BOOST_ARM_TICKS));
         assertEquals(EndgameGearLogic.FlightMode.BOOST,
-                EndgameGearLogic.flightMode(true, false, -0.2, false));
+                EndgameGearLogic.flightMode(true, false, -0.2, AIRBORNE, EndgameGearLogic.BOOST_ARM_TICKS));
         assertEquals(EndgameGearLogic.FlightMode.HOVER,
-                EndgameGearLogic.flightMode(true, true, 0.1, false));
+                EndgameGearLogic.flightMode(true, true, 0.1, AIRBORNE, 0));
         assertEquals(EndgameGearLogic.FlightMode.HOVER,
-                EndgameGearLogic.flightMode(false, true, -0.3, false));
+                EndgameGearLogic.flightMode(false, true, -0.3, AIRBORNE, 0));
         assertEquals(EndgameGearLogic.FlightMode.NONE,
-                EndgameGearLogic.flightMode(false, true, 0.4, false));
+                EndgameGearLogic.flightMode(false, true, 0.4, AIRBORNE, 0));
         assertEquals(EndgameGearLogic.FlightMode.NONE,
-                EndgameGearLogic.flightMode(false, false, -0.3, false));
+                EndgameGearLogic.flightMode(false, false, -0.3, AIRBORNE, 0));
+    }
+
+    @Test
+    void boostArmsOnlyAfterFiveAirborneTicks() {
+        assertEquals(5, EndgameGearLogic.BOOST_ARM_TICKS);
+        for (int tick = 0; tick < EndgameGearLogic.BOOST_ARM_TICKS; tick++) {
+            assertEquals(EndgameGearLogic.FlightMode.NONE,
+                    EndgameGearLogic.flightMode(true, false, -0.2, AIRBORNE, tick),
+                    "boost fired after only " + tick + " airborne ticks");
+        }
+        assertEquals(EndgameGearLogic.FlightMode.BOOST,
+                EndgameGearLogic.flightMode(true, false, -0.2, AIRBORNE, EndgameGearLogic.BOOST_ARM_TICKS));
+    }
+
+    @Test
+    void hoverStaysImmediateWhileFalling() {
+        assertEquals(EndgameGearLogic.FlightMode.HOVER,
+                EndgameGearLogic.flightMode(false, true, -0.5, AIRBORNE, 0));
+    }
+
+    @Test
+    void blockedContextsDisableFlight() {
+        java.util.List<EndgameGearLogic.FlightContext> blocked = java.util.List.of(
+                new EndgameGearLogic.FlightContext(false, true, false, false, false, false, false),
+                new EndgameGearLogic.FlightContext(false, false, true, false, false, false, false),
+                new EndgameGearLogic.FlightContext(false, false, false, true, false, false, false),
+                new EndgameGearLogic.FlightContext(false, false, false, false, true, false, false),
+                new EndgameGearLogic.FlightContext(false, false, false, false, false, true, false),
+                new EndgameGearLogic.FlightContext(false, false, false, false, false, false, true));
+        for (EndgameGearLogic.FlightContext context : blocked) {
+            assertTrue(context.blocksFlight(), "context must block flight: " + context);
+            assertEquals(EndgameGearLogic.FlightMode.NONE,
+                    EndgameGearLogic.flightMode(true, false, -0.2, context, 20), "boost in " + context);
+            assertEquals(EndgameGearLogic.FlightMode.NONE,
+                    EndgameGearLogic.flightMode(true, true, 0.0, context, 20), "hover in " + context);
+            assertEquals(EndgameGearLogic.FlightMode.NONE,
+                    EndgameGearLogic.flightMode(false, true, -0.5, context, 20), "fall hover in " + context);
+        }
+        assertFalse(AIRBORNE.blocksFlight());
+    }
+
+    @Test
+    void airborneJumpCounterArmsAfterTakeoffHoldOrMidAirPress() {
+        int ticks = EndgameGearLogic.nextAirborneJumpTicks(true, false, true, 0);
+        assertEquals(0, ticks, "a press on the ground starts unarmed");
+        for (int expected = 1; expected <= EndgameGearLogic.BOOST_ARM_TICKS; expected++) {
+            ticks = EndgameGearLogic.nextAirborneJumpTicks(true, true, false, ticks);
+            assertEquals(expected, ticks);
+        }
+        assertEquals(EndgameGearLogic.BOOST_ARM_TICKS,
+                EndgameGearLogic.nextAirborneJumpTicks(true, true, false, ticks), "counter saturates");
+        assertEquals(0, EndgameGearLogic.nextAirborneJumpTicks(false, true, false, ticks), "release resets");
+        assertEquals(EndgameGearLogic.BOOST_ARM_TICKS,
+                EndgameGearLogic.nextAirborneJumpTicks(true, false, false, 0),
+                "a fresh press in the air arms at once");
+        assertEquals(0, EndgameGearLogic.nextAirborneJumpTicks(true, true, true, 3), "landing resets");
     }
 
     @Test

@@ -106,7 +106,11 @@ public final class ProgressionAuditPolicy {
             "gear", GEAR_MB,
             "block", BLOCK_MB);
 
-    /** Molten value of a solid item id, or -1 when the item has no molten form. */
+    /**
+     * Molten value of a solid item id, or -1 when the item has no molten form.
+     * Only native metals count: a {@code _dust} or {@code _gear} suffix alone is
+     * not enough, so {@code coal_dust} or {@code auto_eject_gear} stay unvalued.
+     */
     public static int moltenValueMb(String itemId) {
         Integer exception = MOLTEN_MB_EXCEPTIONS.get(itemId);
         if (exception != null) {
@@ -114,11 +118,19 @@ public final class ProgressionAuditPolicy {
         }
         String path = itemId.substring(itemId.indexOf(':') + 1);
         for (Map.Entry<String, Integer> form : MOLTEN_MB_BY_FORM.entrySet()) {
-            if (path.endsWith("_" + form.getKey())) {
-                return form.getValue();
+            String suffix = "_" + form.getKey();
+            if (!path.endsWith(suffix)) {
+                continue;
             }
+            String prefix = path.substring(0, path.length() - suffix.length());
+            if (prefix.startsWith("raw_")) {
+                prefix = prefix.substring("raw_".length());
+            } else if (prefix.startsWith("washed_")) {
+                prefix = prefix.substring("washed_".length());
+            }
+            return NATIVE_METALS.contains(prefix) ? form.getValue() : -1;
         }
-        if (path.startsWith("raw_")) {
+        if (path.startsWith("raw_") && NATIVE_METALS.contains(path.substring("raw_".length()))) {
             return STANDARD_MB;
         }
         return -1;

@@ -39,9 +39,17 @@ public final class SteamGearServer {
     /** Latest hover/boost input per player, mirrored from the client payload. */
     private static final Map<UUID, HoverInput> HOVER_INPUTS = new ConcurrentHashMap<>();
 
+    /** Jump-hold state per player: how long the current press has been held in the air. */
+    private static final Map<UUID, JumpHold> JUMP_HOLDS = new ConcurrentHashMap<>();
+
     /** One client input snapshot: jump and sneak held while flying the chestplate. */
     public record HoverInput(boolean jumping, boolean sneaking) {
         public static final HoverInput NONE = new HoverInput(false, false);
+    }
+
+    /** Previous tick's jump state and the airborne hold counter built from it. */
+    private record JumpHold(boolean jumping, int airborneTicks) {
+        static final JumpHold NONE = new JumpHold(false, 0);
     }
 
     private SteamGearServer() {
@@ -227,15 +235,20 @@ public final class SteamGearServer {
             return false;
         }
         HoverInput input = HOVER_INPUTS.getOrDefault(player.getUUID(), HoverInput.NONE);
+        JumpHold previous = JUMP_HOLDS.getOrDefault(player.getUUID(), JumpHold.NONE);
+        int airborneJumpTicks = EndgameGearLogic.nextAirborneJumpTicks(input.jumping(),
+                previous.jumping(), player.onGround(), previous.airborneTicks());
         if (input == HoverInput.NONE) {
+            JUMP_HOLDS.remove(player.getUUID());
             return false;
         }
+        JUMP_HOLDS.put(player.getUUID(), new JumpHold(input.jumping(), airborneJumpTicks));
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chest == null || !(chest.getItem() instanceof OverpressureChestplateItem)) {
             return false;
         }
         EndgameGearLogic.FlightMode mode = EndgameGearLogic.flightMode(input.jumping(),
-                input.sneaking(), player.getDeltaMovement().y, player.onGround());
+                input.sneaking(), player.getDeltaMovement().y, flightContext(player), airborneJumpTicks);
         if (mode == EndgameGearLogic.FlightMode.NONE) {
             return false;
         }
@@ -259,10 +272,18 @@ public final class SteamGearServer {
         return true;
     }
 
+    /** Flight context of the player: the chestplate stays off while something else moves them. */
+    private static EndgameGearLogic.FlightContext flightContext(Player player) {
+        return new EndgameGearLogic.FlightContext(player.onGround(), player.isPassenger(),
+                player.isInWater(), player.isInLava(), player.onClimbable(),
+                player.getAbilities().flying, player.isFallFlying());
+    }
+
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         HighPressureGrappleItem.forgetAirRecasts(event.getEntity().getUUID());
         clearHoverInput(event.getEntity().getUUID());
+        JUMP_HOLDS.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
@@ -273,6 +294,7 @@ public final class SteamGearServer {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         HighPressureGrappleItem.clearAirRecasts();
+        JUMP_HOLDS.clear();
     }
 
     private static void tickGoggles(Player player) {

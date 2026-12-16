@@ -138,7 +138,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.BRONZE_CINDER_DRILL.get());
         basicItem(ModItems.TANTALUM_QUENCHED_DRILL.get());
         basicItem(ModItems.MOLTANIUM_DRILL.get());
-        simpleBlockItem(ModBlocks.MAGMA_CORE_CONTROLLER.get());
+        geoMachineItem("magma_core_controller", 0.28F);
         for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
             basicItem(ModItems.distilledBucket(distilled).get());
         }

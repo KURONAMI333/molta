@@ -20,7 +20,7 @@
   "progression.molta.tier1_steam.bellows_and_upgrades.title": "ふいごと強化",
   "progression.molta.tier1_steam.bellows_and_upgrades.desc": "{item_grid:molta:copper_bellows,molta:steam_saver_valve,molta:auto_eject_gear cols=3}\n\n&f銅ふいご&rを機械へ向けて置くと、送風で働きが強まります。\n\n強化枠には&f省蒸気バルブ&rや&f自動搬出ギア&rを差し込めます。\n\n{embed:molta:copper_bellows}",
   "progression.molta.tier1_steam.ores_and_metals.title": "鉱石と金属",
-  "progression.molta.tier1_steam.ores_and_metals.desc": "{item_grid:molta:tin_ore,molta:deepslate_tin_ore,molta:lead_ore,molta:deepslate_lead_ore,molta:raw_tin,molta:raw_lead,molta:raw_tin_block,molta:raw_lead_block,molta:cast_iron_block,molta:tin_block,molta:lead_block cols=6}\n\n地下では&f錫&rと&f鉛&rの鉱石が見つかります。深層のものほど硬い岩に埋まっています。\n\n原石はそのまま、あるいは塊にまとめて保管でき、製錬するとインゴットになります。\n\n&f黒鉄&rは鉄と石炭から作るこの工房の基本金属です。",
+  "progression.molta.tier1_steam.ores_and_metals.desc": "{item_grid:molta:tin_ore,molta:deepslate_tin_ore,molta:lead_ore,molta:deepslate_lead_ore,molta:raw_tin,molta:raw_lead,molta:raw_tin_block,molta:raw_lead_block,molta:tin_ingot,molta:lead_ingot,molta:cast_iron_block,molta:tin_block,molta:lead_block cols=6}\n\n地下では&f錫&rと&f鉛&rの鉱石が見つかります。深層のものほど硬い岩に埋まっています。\n\n原石はそのまま、あるいは塊にまとめて保管でき、製錬するとインゴットになります。\n\n&f黒鉄&rは鉄と石炭から作るこの工房の基本金属です。",
   "progression.molta.tier1_steam.dusts.title": "粉と洗浄粉",
   "progression.molta.tier1_steam.dusts.desc": "{item_grid:molta:cast_iron_dust,molta:iron_dust,molta:copper_dust,molta:gold_dust,molta:tin_dust,molta:lead_dust,molta:coal_dust cols=4}\n\n{item_grid:molta:washed_iron_dust,molta:washed_copper_dust,molta:washed_gold_dust,molta:washed_tin_dust,molta:washed_lead_dust,molta:sawdust cols=3}\n\n粉砕機は鉱石やインゴットを粉に変え、製錬の歩留まりを上げます。\n\n洗われた粉は水で濯いだ粉で、製錬すると余分な不純物が出ません。おがくずは木材から出ます。",
   "progression.molta.tier1_steam.forms.title": "板と歯車",

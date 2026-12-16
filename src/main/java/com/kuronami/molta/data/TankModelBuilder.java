@@ -33,35 +33,77 @@ final class TankModelBuilder {
                 .condition(CastIronTankBlock.BOTTOM, true);
         builder.part().modelFile(crown).addModel()
                 .condition(CastIronTankBlock.TOP, true);
+        // One pillar model per outer corner, drawn only where both walls of that
+        // corner exist: a 1x1 tank still shows all four, while the inner grid of
+        // a 2x2/3x3 tank disappears and leaves one big glass tank.
         for (BuildVariant variant : BuildVariant.values()) {
-            ModelFile pillars = buildPillars(models, variant);
-            builder.part().modelFile(pillars).addModel()
-                    .condition(CastIronTankBlock.TOP, variant.top)
-                    .condition(CastIronTankBlock.BOTTOM, variant.bottom);
+            for (PillarCorner corner : PillarCorner.values()) {
+                ModelFile pillar = buildPillar(models, variant, corner);
+                builder.part().modelFile(pillar).addModel()
+                        .condition(CastIronTankBlock.TOP, variant.top)
+                        .condition(CastIronTankBlock.BOTTOM, variant.bottom)
+                        .condition(CastIronTankBlock.wallProperty(corner.sideA), true)
+                        .condition(CastIronTankBlock.wallProperty(corner.sideB), true);
+            }
         }
 
         Direction[] sides = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
         java.util.Map<String, ModelFile> wallModels = new java.util.HashMap<>();
         for (int i = 0; i < sides.length; i++) {
             Direction side = sides[i];
+            // The model's x=0 end lands on the counter-clockwise neighbour side
+            // and its x=16 end on the clockwise one after the y rotation.
+            Direction startSide = sides[(i + 3) % 4];
+            Direction endSide = sides[(i + 1) % 4];
             int rotation = i * 90;
             var wall = CastIronTankBlock.wallProperty(side);
             for (boolean window : new boolean[] {true, false}) {
                 for (BuildVariant variant : BuildVariant.values()) {
-                    String modelName = "cast_iron_tank_wall_" + variant.name + "_"
-                            + (window ? "open" : "closed");
-                    ModelFile model = wallModels.computeIfAbsent(modelName,
-                            key -> buildWall(models, key, variant, window));
-                    builder.part().modelFile(model).rotationY(rotation).addModel()
-                            .condition(wall, true)
-                            .condition(CastIronTankBlock.WINDOW, window)
-                            .condition(CastIronTankBlock.TOP, variant.top)
-                            .condition(CastIronTankBlock.BOTTOM, variant.bottom);
+                    for (boolean startPillar : new boolean[] {true, false}) {
+                        for (boolean endPillar : new boolean[] {true, false}) {
+                            String modelName = "cast_iron_tank_wall_" + variant.name + "_"
+                                    + (window ? "open" : "closed")
+                                    + (startPillar ? "_sp" : "_sf")
+                                    + (endPillar ? "_ep" : "_ef");
+                            ModelFile model = wallModels.computeIfAbsent(modelName,
+                                    key -> buildWall(models, key, variant, window, startPillar, endPillar));
+                            builder.part().modelFile(model).rotationY(rotation).addModel()
+                                    .condition(wall, true)
+                                    .condition(CastIronTankBlock.WINDOW, window)
+                                    .condition(CastIronTankBlock.TOP, variant.top)
+                                    .condition(CastIronTankBlock.BOTTOM, variant.bottom)
+                                    .condition(CastIronTankBlock.wallProperty(startSide), startPillar)
+                                    .condition(CastIronTankBlock.wallProperty(endSide), endPillar);
+                        }
+                    }
                 }
             }
         }
 
         buildTallItemModel(models, "cast_iron_tank_item");
+    }
+
+    /**
+     * The four outer corners of a cell with the y rotation that puts the
+     * pillar there, plus the two walls that must both exist for it to show.
+     */
+    private enum PillarCorner {
+        NW("nw", 0, Direction.NORTH, Direction.WEST),
+        NE("ne", 90, Direction.NORTH, Direction.EAST),
+        SE("se", 180, Direction.SOUTH, Direction.EAST),
+        SW("sw", 270, Direction.SOUTH, Direction.WEST);
+
+        final String name;
+        final int rotation;
+        final Direction sideA;
+        final Direction sideB;
+
+        PillarCorner(String name, int rotation, Direction sideA, Direction sideB) {
+            this.name = name;
+            this.rotation = rotation;
+            this.sideA = sideA;
+            this.sideB = sideB;
+        }
     }
 
     private enum BuildVariant {
@@ -86,7 +128,7 @@ final class TankModelBuilder {
     }
 
     private static ModelFile buildWall(BlockModelProvider models, String name, BuildVariant variant,
-            boolean window) {
+            boolean window, boolean startPillar, boolean endPillar) {
         var m = base(models, name);
         if (window) {
             String glassTex = (variant.top && variant.bottom) ? "cast_iron_tank_glass_single"
@@ -98,11 +140,17 @@ final class TankModelBuilder {
         int v0 = 16 - variant.yMax;
         int v1 = 16 - variant.yMin;
         String texKey = window ? "#glass" : "#closed";
-        // Three spans tile the full 16 px width around the 2 px corner pillars
-        // (0..2, 4..12, 14..16) so adjacent cells join into one continuous wall
-        // while no element ever overlaps a pillar face. Only the outer and
+        // The wall runs around the 2 px corner pillars: 0..2, 4..12, 14..16 so
+        // no element ever overlaps a pillar face. Where no pillar is drawn the
+        // neighbouring spans merge into a continuous wall. Only the outer and
         // inner faces exist: side slivers would z-fight between cells.
-        int[][] spans = {{0, 2}, {4, 12}, {14, 16}};
+        int[][] spans = startPillar && endPillar
+                ? new int[][] {{0, 2}, {4, 12}, {14, 16}}
+                : startPillar
+                        ? new int[][] {{0, 2}, {4, 16}}
+                        : endPillar
+                                ? new int[][] {{0, 12}, {14, 16}}
+                                : new int[][] {{0, 16}};
         for (int[] span : spans) {
             var wall = m.element().from(span[0], variant.yMin, 2).to(span[1], variant.yMax, 3);
             wall.face(Direction.NORTH).texture(texKey).uvs(span[0], v0, span[1], v1).end();
@@ -111,18 +159,18 @@ final class TankModelBuilder {
         return m;
     }
 
-    private static ModelFile buildPillars(BlockModelProvider models, BuildVariant variant) {
-        var m = base(models, "cast_iron_tank_pillars_" + variant.name);
+    private static ModelFile buildPillar(BlockModelProvider models, BuildVariant variant,
+            PillarCorner corner) {
+        var m = base(models, "cast_iron_tank_pillars_" + corner.name + "_" + variant.name);
         int v0 = 16 - variant.yMax;
         int v1 = 16 - variant.yMin;
-        for (int rot : new int[] {0, 90, 180, 270}) {
-            int[] pb = rotBox(rot, 2, variant.yMin, 2, 4, variant.yMax, 4);
-            var col = m.element().from(pb[0], pb[1], pb[2]).to(pb[3], pb[4], pb[5]);
-            col.face(rotDir(rot, Direction.NORTH)).texture("#frame").uvs(0, v0, 2, v1).end();
-            col.face(rotDir(rot, Direction.SOUTH)).texture("#frame").uvs(14, v0, 16, v1).end();
-            col.face(rotDir(rot, Direction.WEST)).texture("#frame").uvs(0, v0, 2, v1).end();
-            col.face(rotDir(rot, Direction.EAST)).texture("#frame").uvs(14, v0, 16, v1).end();
-        }
+        int rot = corner.rotation;
+        int[] pb = rotBox(rot, 2, variant.yMin, 2, 4, variant.yMax, 4);
+        var col = m.element().from(pb[0], pb[1], pb[2]).to(pb[3], pb[4], pb[5]);
+        col.face(rotDir(rot, Direction.NORTH)).texture("#frame").uvs(0, v0, 2, v1).end();
+        col.face(rotDir(rot, Direction.SOUTH)).texture("#frame").uvs(14, v0, 16, v1).end();
+        col.face(rotDir(rot, Direction.WEST)).texture("#frame").uvs(0, v0, 2, v1).end();
+        col.face(rotDir(rot, Direction.EAST)).texture("#frame").uvs(14, v0, 16, v1).end();
         return m;
     }
 
