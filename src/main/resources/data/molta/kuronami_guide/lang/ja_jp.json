@@ -2,7 +2,7 @@
   "progression.molta.group.molta.title": "Molta（モルタ）",
   "progression.molta.tier1_steam.title": "1. 蒸気の時代",
   "progression.molta.tier1_steam.era1_map.title": "この時代の見取り図",
-  "progression.molta.tier1_steam.era1_map.desc": "{item_grid:molta:steam_boiler,molta:steam_crusher,molta:steam_roller,molta:cast_iron_tank cols=4}\n\n主役は、蒸気を起こすボイラー、粉砕と圧延の2機、水と蒸気を溜めるタンクです。\n\n次の時代への扉：黒鉄と銅板が揃ったら、溶融炉で合金の時代へ。",
+  "progression.molta.tier1_steam.era1_map.desc": "{item_grid:molta:steam_boiler,molta:steam_crusher,molta:steam_roller,molta:cast_iron_tank cols=4}\n\n主役はボイラー、粉砕機、圧延機、黒鉄タンクです。\n\n次の扉：黒鉄と銅板が揃ったら溶融炉で合金の時代へ。",
   "progression.molta.tier2_alloy.title": "2. 合金の時代",
   "progression.molta.tier2_alloy.era2_map.title": "この時代の見取り図",
   "progression.molta.tier2_alloy.era2_map.desc": "{item_grid:molta:crucible_melter,molta:alloy_mixer,molta:casting_stamper,molta:steam_buggy cols=4}\n\n溶融炉で熔かし、合金ミキサーで混ぜ、鋳造スタンパーで形にする。溶融の川で湯を運び、装備とバギーで行動の幅を広げます。\n\n次の時代への扉：青銅と赤金が揃ったら、高圧ボイラーと青銅赤金ドリルでレアメタルの時代へ。",
