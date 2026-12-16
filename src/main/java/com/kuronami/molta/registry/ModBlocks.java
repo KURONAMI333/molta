@@ -212,6 +212,11 @@ public final class ModBlocks {
             BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS)
                     .mapColor(MapColor.STONE));
 
+    public static final DeferredBlock<com.kuronami.molta.registry.block.GrandSmokestackBlock> GRAND_SMOKESTACK =
+            BLOCKS.registerBlock("grand_smokestack",
+                    com.kuronami.molta.registry.block.GrandSmokestackBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
     public static final DeferredBlock<ForgedGlassBlock> FORGED_GLASS = BLOCKS.registerBlock(
             "forged_glass", ForgedGlassBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)
@@ -366,7 +371,8 @@ public final class ModBlocks {
     /** Proxy cell block shared by multi-cell machines; never sold on its own. */
     public static final DeferredBlock<MachinePartBlock> MACHINE_PART = BLOCKS.registerBlock(
             "machine_part", MachinePartBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
     public static final DeferredBlock<MagmaBoilerBlock> MAGMA_BOILER = BLOCKS.registerBlock(
             "magma_boiler", MagmaBoilerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 14 : 0));

@@ -122,9 +122,35 @@ public final class ModNetworking {
     private static final Map<ServerPlayer, Long> LAST_TELEMETRY_REQUEST_TICK = new WeakHashMap<>();
 
     /** Goggles HUD telemetry (server to client): pressure snapshot for one block. */
+    /** Client mirror of the vanilla jump/sneak keys while flying the overpressure chestplate. */
+    public record HoverInputPayload(boolean jumping, boolean sneaking) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<HoverInputPayload> TYPE =
+                new CustomPacketPayload.Type<>(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "hover_input"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, HoverInputPayload> STREAM_CODEC =
+                StreamCodec.composite(
+                        ByteBufCodecs.BOOL, HoverInputPayload::jumping,
+                        ByteBufCodecs.BOOL, HoverInputPayload::sneaking,
+                        HoverInputPayload::new);
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record GogglesTelemetryPayload(BlockPos pos, BlockPos requestedPos, float bar, float capBar,
             int bandOrdinal, int profileOrdinal, int steamMb, int capacityMb, boolean superheated,
-            int drillLevel, boolean bedrockBand) implements CustomPacketPayload {
+            int drillLevel, boolean bedrockBand, int temperatureK, int scramTicks,
+            int fuelMb, int coolantMb, int waterMb) implements CustomPacketPayload {
+
+        /** Plain machine snapshot without core-thermal extras. */
+        public GogglesTelemetryPayload(BlockPos pos, BlockPos requestedPos, float bar, float capBar,
+                int bandOrdinal, int profileOrdinal, int steamMb, int capacityMb, boolean superheated,
+                int drillLevel, boolean bedrockBand) {
+            this(pos, requestedPos, bar, capBar, bandOrdinal, profileOrdinal, steamMb, capacityMb,
+                    superheated, drillLevel, bedrockBand, 0, 0, 0, 0, 0);
+        }
         public static final CustomPacketPayload.Type<GogglesTelemetryPayload> TYPE =
                 new CustomPacketPayload.Type<>(
                         net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "goggles_telemetry"));
@@ -142,6 +168,11 @@ public final class ModNetworking {
                             buf.writeBoolean(payload.superheated());
                             buf.writeVarInt(payload.drillLevel());
                             buf.writeBoolean(payload.bedrockBand());
+                            buf.writeVarInt(payload.temperatureK());
+                            buf.writeVarInt(payload.scramTicks());
+                            buf.writeVarInt(payload.fuelMb());
+                            buf.writeVarInt(payload.coolantMb());
+                            buf.writeVarInt(payload.waterMb());
                         },
                         buf -> new GogglesTelemetryPayload(
                                 BlockPos.STREAM_CODEC.decode(buf),
@@ -154,7 +185,12 @@ public final class ModNetworking {
                                 buf.readVarInt(),
                                 buf.readBoolean(),
                                 buf.readVarInt(),
-                                buf.readBoolean()));
+                                buf.readBoolean(),
+                                buf.readVarInt(),
+                                buf.readVarInt(),
+                                buf.readVarInt(),
+                                buf.readVarInt(),
+                                buf.readVarInt()));
 
         @Override
         public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -275,6 +311,8 @@ public final class ModNetworking {
                 ModNetworking::handleToggleGoggles);
         registrar.playToServer(SteamDashPayload.TYPE, SteamDashPayload.STREAM_CODEC,
                 ModNetworking::handleSteamDash);
+        registrar.playToServer(HoverInputPayload.TYPE, HoverInputPayload.STREAM_CODEC,
+                ModNetworking::handleHoverInput);
         registrar.playToClient(GogglesTelemetryPayload.TYPE, GogglesTelemetryPayload.STREAM_CODEC,
                 ModNetworking::handleGogglesTelemetry);
         registrar.playToServer(RequestGogglesTelemetryPayload.TYPE, RequestGogglesTelemetryPayload.STREAM_CODEC,
@@ -334,6 +372,13 @@ public final class ModNetworking {
             return;
         }
         com.kuronami.molta.item.SteamGearServer.steamDash(player);
+    }
+
+    private static void handleHoverInput(HoverInputPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player) {
+            context.enqueueWork(() -> com.kuronami.molta.item.SteamGearServer.setHoverInput(
+                    player.getUUID(), payload.jumping(), payload.sneaking()));
+        }
     }
 
     private static void handleGogglesTelemetry(GogglesTelemetryPayload payload, IPayloadContext context) {
@@ -563,7 +608,13 @@ public final class ModNetworking {
         if (be instanceof MagmaCoreBlockEntity core) {
             boolean superheated = !core.getSteamTank().getFluid().isEmpty()
                     && core.getSteamTank().getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
-            return simple(pos, requestedPos, core.getSteamAmount(), MagmaCoreBlockEntity.STEAM_CAPACITY_MB, superheated);
+            double bar = SteamPressureLogic.computeBar(core.getSteamAmount(),
+                    MagmaCoreBlockEntity.STEAM_CAPACITY_MB, superheated, 0, 0.0);
+            return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, 0.0F,
+                    SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, superheated).ordinal(),
+                    0, core.getSteamAmount(), MagmaCoreBlockEntity.STEAM_CAPACITY_MB, superheated,
+                    0, false, core.getMaxTempK(), core.getScramCooldownTicks(),
+                    core.getFuelAmount(), core.getCoolantAmount(), core.getWaterAmount());
         }
         if (be instanceof PressureDrumBlockEntity drum) {
             SteamSegment segment = drum.poolSegment();

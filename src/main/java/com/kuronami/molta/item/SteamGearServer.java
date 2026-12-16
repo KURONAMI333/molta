@@ -24,6 +24,10 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Server-side tick logic for the steam gear set: goggles night vision,
  * greaves dash and boots lava protection. Costs are paid from the worn
@@ -32,7 +36,29 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = Molta.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class SteamGearServer {
 
+    /** Latest hover/boost input per player, mirrored from the client payload. */
+    private static final Map<UUID, HoverInput> HOVER_INPUTS = new ConcurrentHashMap<>();
+
+    /** One client input snapshot: jump and sneak held while flying the chestplate. */
+    public record HoverInput(boolean jumping, boolean sneaking) {
+        public static final HoverInput NONE = new HoverInput(false, false);
+    }
+
     private SteamGearServer() {
+    }
+
+    /** Stores the latest chestplate input sent by {@code player}'s client. */
+    public static void setHoverInput(UUID playerId, boolean jumping, boolean sneaking) {
+        if (!jumping && !sneaking) {
+            HOVER_INPUTS.remove(playerId);
+        } else {
+            HOVER_INPUTS.put(playerId, new HoverInput(jumping, sneaking));
+        }
+    }
+
+    /** Forgets a player's input (logout / world change). */
+    public static void clearHoverInput(UUID playerId) {
+        HOVER_INPUTS.remove(playerId);
     }
 
     /** Flips the night-vision toggle on the worn goggles. */
@@ -184,11 +210,59 @@ public final class SteamGearServer {
         }
         tickGoggles(player);
         tickBoots(player);
+        applyHoverTick(player);
+    }
+
+    /**
+     * One tick of overpressure chestplate flight using the vanilla inputs:
+     * jump boosts upward, jump+sneak (or sneak while falling) holds the
+     * height. Steam pays per tick; the flight-kick counters are reset so
+     * {@code allow-flight=false} servers never kick the player and fall
+     * damage is cleared on landing.
+     *
+     * @return true when a mode was applied this tick
+     */
+    public static boolean applyHoverTick(Player player) {
+        if (player == null) {
+            return false;
+        }
+        HoverInput input = HOVER_INPUTS.getOrDefault(player.getUUID(), HoverInput.NONE);
+        if (input == HoverInput.NONE) {
+            return false;
+        }
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (chest == null || !(chest.getItem() instanceof OverpressureChestplateItem)) {
+            return false;
+        }
+        EndgameGearLogic.FlightMode mode = EndgameGearLogic.flightMode(input.jumping(),
+                input.sneaking(), player.getDeltaMovement().y, player.onGround());
+        if (mode == EndgameGearLogic.FlightMode.NONE) {
+            return false;
+        }
+        boolean creative = player.getAbilities().instabuild;
+        if (!creative && !SteamBacktankItem.consumeFromPlayer(
+                player, EndgameGearLogic.steamCostPerTick(mode))) {
+            return false;
+        }
+        Vec3 velocity = player.getDeltaMovement();
+        double vy = mode == EndgameGearLogic.FlightMode.BOOST
+                ? EndgameGearLogic.boostedDeltaY(velocity.y)
+                : EndgameGearLogic.hoveredDeltaY(velocity.y);
+        player.setDeltaMovement(velocity.x, vy, velocity.z);
+        player.hurtMarked = true;
+        player.fallDistance = 0.0F;
+        if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
+            // Not flight to the server: keep the allow-flight=false kick counter at bay.
+            serverPlayer.connection.aboveGroundTickCount = 0;
+            serverPlayer.connection.clientIsFloating = false;
+        }
+        return true;
     }
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         HighPressureGrappleItem.forgetAirRecasts(event.getEntity().getUUID());
+        clearHoverInput(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

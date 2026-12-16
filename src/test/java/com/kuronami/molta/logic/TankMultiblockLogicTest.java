@@ -64,19 +64,22 @@ class TankMultiblockLogicTest {
     }
 
     @Test
-    void horizontalAdjacentBlocksRefuseToMerge() {
-        // Vertical-only tank (MAX_WIDTH == 1): horizontal neighbours never merge.
+    void horizontalFootprintMergesOnlyAsAFullSquare() {
+        // A single block beside a column is not a valid cuboid: no merge.
         Optional<MergePlan> beside = TankMultiblockLogic.planMerge(
                 p(1, 0, 0), null, 0, Set.of(p(0, 0, 0)), null, 0);
-        assertTrue(beside.isEmpty(), "horizontal adjacent block must not merge");
+        assertTrue(beside.isEmpty(), "a 2x1 footprint must not merge");
 
+        // Completing a 2x2 footprint merges into one 2x2x1 tank.
         List<StructureInput> twoByTwo = List.of(
                 new StructureInput(Set.of(p(0, 0, 0)), null, 0),
                 new StructureInput(Set.of(p(1, 0, 0)), null, 0),
                 new StructureInput(Set.of(p(0, 0, 1)), null, 0));
-        assertTrue(TankMultiblockLogic.planMergeAll(p(1, 0, 1), null, 0, twoByTwo).isEmpty(),
-                "2x2 footprint must not merge");
-        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 2, 2)).isEmpty());
+        Optional<MergePlan> square = TankMultiblockLogic.planMergeAll(p(1, 0, 1), null, 0, twoByTwo);
+        assertTrue(square.isPresent(), "2x2 footprint must merge");
+        assertEquals(2, square.get().prism().width());
+        assertEquals(1, square.get().prism().height());
+        assertEquals(32_000, square.get().prism().capacityMb());
     }
 
     @Test
@@ -151,13 +154,26 @@ class TankMultiblockLogicTest {
     }
 
     @Test
-    void tooWideRefuses() {
-        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 2, 1)).isEmpty());
-        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 3, 1)).isEmpty());
+    void widthUpToThreeIsValidAndFourRefuses() {
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 2, 1)).isPresent());
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 3, 1)).isPresent());
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 4, 1)).isEmpty());
         assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 1, 17)).isEmpty());
         assertFalse(TankMultiblockLogic.isValidSize(0, 1));
-        assertFalse(TankMultiblockLogic.isValidSize(2, 1));
+        assertTrue(TankMultiblockLogic.isValidSize(2, 1));
+        assertTrue(TankMultiblockLogic.isValidSize(3, 16));
+        assertFalse(TankMultiblockLogic.isValidSize(4, 1));
         assertFalse(TankMultiblockLogic.isValidSize(1, 17));
+    }
+
+    @Test
+    void maxThreeByThreeBySixteenHoldsOneMillionOneHundredFiftyTwoThousand() {
+        Set<Pos3i> all = prismBlocks(-2, 40, 7, 3, 16);
+        Optional<Prism> prism = TankMultiblockLogic.prismOf(all);
+        assertTrue(prism.isPresent());
+        assertEquals(144, prism.get().blockCount());
+        assertEquals(1_152_000, prism.get().capacityMb());
+        assertEquals(1_152_000, TankMultiblockLogic.capacityMb(144));
     }
 
     @Test

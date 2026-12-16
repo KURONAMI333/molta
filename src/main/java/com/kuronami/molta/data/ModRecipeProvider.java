@@ -197,6 +197,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(Items.STONE_BRICKS), has(Items.STONE_BRICKS))
                 .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.GRAND_SMOKESTACK.get())
+                .define('#', ModItems.CAST_IRON_INGOT.get())
+                .pattern("# #")
+                .pattern("# #")
+                .pattern("###")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.FORGED_GLASS.get(), 8)
                 .define('#', Items.GLASS)
                 .define('N', ModItems.CAST_IRON_NUGGET.get())

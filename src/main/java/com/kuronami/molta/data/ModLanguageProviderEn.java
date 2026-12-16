@@ -264,6 +264,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get(), "Copper-Trimmed Deepslate Bricks Slab");
         add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get(), "Copper-Trimmed Deepslate Bricks Wall");
         add(ModBlocks.DECORATIVE_CHIMNEY.get(), "Decorative Chimney");
+        add(ModBlocks.GRAND_SMOKESTACK.get(), "Grand Smokestack");
         add(ModBlocks.FORGED_GLASS.get(), "Forged Glass");
         add(ModBlocks.STEAM_LANTERN.get(), "Steam Lantern");
         add(ModBlocks.FORGED_PILLAR.get(), "Forged Pillar");
@@ -372,6 +373,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.output", "Output: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "Mode: %s");
+        add("tooltip.molta.scram", "Emergency vent");
         add("tooltip.molta.temperature", "%s K");
         add("tooltip.molta.fuel", "Fuel: %s / %s");
         add("tooltip.molta.upgrade_slot", "Upgrade Slot");

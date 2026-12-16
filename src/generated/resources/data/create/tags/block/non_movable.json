@@ -3,6 +3,7 @@
     "molta:high_pressure_boiler_controller",
     "molta:high_pressure_boiler_vent",
     "molta:hp_boiler_part",
+    "molta:machine_part",
     "molta:subterranean_bore",
     "molta:magma_core_controller",
     "molta:great_forge_press",

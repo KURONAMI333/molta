@@ -7,14 +7,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockModelProvider;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.VariantBlockStateBuilder;
+import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 
 /**
- * Generates strictly integer-unit, 1:1 explicit-UV block models (8 vertical-only
- * variants) and the 1x2 tall item model for {@link CastIronTankBlock}
- * (Design 2: Slate/Copper, slimmer 14x14 crown / 12x12 body, zero mid-height clamps).
+ * Generates strictly integer-unit, 1:1 explicit-UV block models for
+ * {@link CastIronTankBlock} (Design 2: Slate/Copper, slimmer 14x14 crown /
+ * 12x12 body, zero mid-height clamps) as a multipart: four frame pillars,
+ * a sculpted base, a crown, and per-side walls that disappear when the
+ * neighbouring cell is another tank block. Any 1x1..3x3x16 cuboid therefore
+ * shows a clean outer shell with no internal walls.
  */
 final class TankModelBuilder {
     private static final ResourceLocation BLOCK_PARENT =
@@ -23,82 +25,116 @@ final class TankModelBuilder {
     private TankModelBuilder() {
     }
 
-    static void build(BlockModelProvider models, VariantBlockStateBuilder builder) {
-        ModelFile singleOpen = buildSegment(models, "cast_iron_tank", true, true, true);
-        ModelFile topOpen = buildSegment(models, "cast_iron_tank_top", true, false, true);
-        ModelFile middleOpen = buildSegment(models, "cast_iron_tank_middle", false, false, true);
-        ModelFile bottomOpen = buildSegment(models, "cast_iron_tank_bottom", false, true, true);
+    static void build(BlockModelProvider models, MultiPartBlockStateBuilder builder) {
+        ModelFile base = buildBase(models);
+        ModelFile crown = buildCrown(models);
 
-        ModelFile singleClosed = buildSegment(models, "cast_iron_tank_closed", true, true, false);
-        ModelFile topClosed = buildSegment(models, "cast_iron_tank_top_closed", true, false, false);
-        ModelFile middleClosed = buildSegment(models, "cast_iron_tank_middle_closed", false, false, false);
-        ModelFile bottomClosed = buildSegment(models, "cast_iron_tank_bottom_closed", false, true, false);
+        builder.part().modelFile(base).addModel()
+                .condition(CastIronTankBlock.BOTTOM, true);
+        builder.part().modelFile(crown).addModel()
+                .condition(CastIronTankBlock.TOP, true);
+        for (BuildVariant variant : BuildVariant.values()) {
+            ModelFile pillars = buildPillars(models, variant);
+            builder.part().modelFile(pillars).addModel()
+                    .condition(CastIronTankBlock.TOP, variant.top)
+                    .condition(CastIronTankBlock.BOTTOM, variant.bottom);
+        }
 
-        builder.forAllStates(state -> {
-            boolean win = state.getValue(CastIronTankBlock.WINDOW);
-            boolean top = state.getValue(CastIronTankBlock.TOP);
-            boolean bot = state.getValue(CastIronTankBlock.BOTTOM);
-            ModelFile model;
-            if (top && bot) {
-                model = win ? singleOpen : singleClosed;
-            } else if (top) {
-                model = win ? topOpen : topClosed;
-            } else if (bot) {
-                model = win ? bottomOpen : bottomClosed;
-            } else {
-                model = win ? middleOpen : middleClosed;
+        Direction[] sides = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        java.util.Map<String, ModelFile> wallModels = new java.util.HashMap<>();
+        for (int i = 0; i < sides.length; i++) {
+            Direction side = sides[i];
+            int rotation = i * 90;
+            var wall = CastIronTankBlock.wallProperty(side);
+            for (boolean window : new boolean[] {true, false}) {
+                for (BuildVariant variant : BuildVariant.values()) {
+                    String modelName = "cast_iron_tank_wall_" + variant.name + "_"
+                            + (window ? "open" : "closed");
+                    ModelFile model = wallModels.computeIfAbsent(modelName,
+                            key -> buildWall(models, key, variant, window));
+                    builder.part().modelFile(model).rotationY(rotation).addModel()
+                            .condition(wall, true)
+                            .condition(CastIronTankBlock.WINDOW, window)
+                            .condition(CastIronTankBlock.TOP, variant.top)
+                            .condition(CastIronTankBlock.BOTTOM, variant.bottom);
+                }
             }
-            return ConfiguredModel.builder().modelFile(model).build();
-        });
+        }
 
         buildTallItemModel(models, "cast_iron_tank_item");
     }
 
-    private static ModelFile buildSegment(BlockModelProvider models, String name,
-            boolean hasTop, boolean hasBottom, boolean windowed) {
+    private enum BuildVariant {
+        FULL("full", true, true, 6, 11),
+        TOP("top", true, false, 0, 11),
+        BOTTOM("bottom", false, true, 6, 16),
+        MID("mid", false, false, 0, 16);
+
+        final String name;
+        final boolean top;
+        final boolean bottom;
+        final int yMin;
+        final int yMax;
+
+        BuildVariant(String name, boolean top, boolean bottom, int yMin, int yMax) {
+            this.name = name;
+            this.top = top;
+            this.bottom = bottom;
+            this.yMin = yMin;
+            this.yMax = yMax;
+        }
+    }
+
+    private static ModelFile buildWall(BlockModelProvider models, String name, BuildVariant variant,
+            boolean window) {
         var m = base(models, name);
-        if (windowed) {
-            String glassTex = (hasTop && hasBottom) ? "cast_iron_tank_glass_single"
-                    : hasTop ? "cast_iron_tank_glass_top"
-                    : hasBottom ? "cast_iron_tank_glass_bottom"
+        if (window) {
+            String glassTex = (variant.top && variant.bottom) ? "cast_iron_tank_glass_single"
+                    : variant.top ? "cast_iron_tank_glass_top"
+                    : variant.bottom ? "cast_iron_tank_glass_bottom"
                     : "cast_iron_tank_glass_middle";
             m.renderType("cutout").texture("glass", tex(glassTex));
         }
-
-        if (hasBottom) {
-            addBase(m, 0);
+        int v0 = 16 - variant.yMax;
+        int v1 = 16 - variant.yMin;
+        String texKey = window ? "#glass" : "#closed";
+        // Three spans tile the full 16 px width around the 2 px corner pillars
+        // (0..2, 4..12, 14..16) so adjacent cells join into one continuous wall
+        // while no element ever overlaps a pillar face. Only the outer and
+        // inner faces exist: side slivers would z-fight between cells.
+        int[][] spans = {{0, 2}, {4, 12}, {14, 16}};
+        for (int[] span : spans) {
+            var wall = m.element().from(span[0], variant.yMin, 2).to(span[1], variant.yMax, 3);
+            wall.face(Direction.NORTH).texture(texKey).uvs(span[0], v0, span[1], v1).end();
+            wall.face(Direction.SOUTH).texture(texKey).uvs(span[0], v0, span[1], v1).end();
         }
+        return m;
+    }
 
-        int yMin = hasBottom ? 6 : 0;
-        int yMax = hasTop ? 11 : 16;
-        int v0 = 16 - yMax;
-        int v1 = 16 - yMin;
-
-        // 4 straight continuous 12x12 corner pillars + 4 recessed walls (zero mid-height clamps!)
+    private static ModelFile buildPillars(BlockModelProvider models, BuildVariant variant) {
+        var m = base(models, "cast_iron_tank_pillars_" + variant.name);
+        int v0 = 16 - variant.yMax;
+        int v1 = 16 - variant.yMin;
         for (int rot : new int[] {0, 90, 180, 270}) {
-            int[] pb = rotBox(rot, 2, yMin, 2, 4, yMax, 4);
+            int[] pb = rotBox(rot, 2, variant.yMin, 2, 4, variant.yMax, 4);
             var col = m.element().from(pb[0], pb[1], pb[2]).to(pb[3], pb[4], pb[5]);
             col.face(rotDir(rot, Direction.NORTH)).texture("#frame").uvs(0, v0, 2, v1).end();
             col.face(rotDir(rot, Direction.SOUTH)).texture("#frame").uvs(14, v0, 16, v1).end();
             col.face(rotDir(rot, Direction.WEST)).texture("#frame").uvs(0, v0, 2, v1).end();
             col.face(rotDir(rot, Direction.EAST)).texture("#frame").uvs(14, v0, 16, v1).end();
-
-            int[] wb = rotBox(rot, 4, yMin, 2, 12, yMax, 3);
-            Direction outDir = rotDir(rot, Direction.NORTH);
-            Direction inDir = rotDir(rot, Direction.SOUTH);
-            var wall = m.element().from(wb[0], wb[1], wb[2]).to(wb[3], wb[4], wb[5]);
-            if (windowed) {
-                wall.face(outDir).texture("#glass").uvs(4, v0, 12, v1).end();
-                wall.face(inDir).texture("#glass").uvs(4, v0, 12, v1).end();
-            } else {
-                wall.face(outDir).texture("#closed").uvs(4, v0, 12, v1).end();
-                wall.face(inDir).texture("#closed").uvs(4, v0, 12, v1).end();
-            }
         }
+        return m;
+    }
 
-        if (hasTop) {
-            addCrown(m, 11);
-        }
+    private static ModelFile buildBase(BlockModelProvider models) {
+        var m = base(models, "cast_iron_tank_base");
+        addBase(m, 0);
+        return m;
+    }
+
+    private static ModelFile buildCrown(BlockModelProvider models) {
+        var m = base(models, "cast_iron_tank_crown");
+        addCrown(m, 11);
         return m;
     }
 

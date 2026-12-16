@@ -103,6 +103,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         var chimneyModel = models().cubeColumn("decorative_chimney",
                 modBlockTex("decorative_chimney_side"), modBlockTex("decorative_chimney_top"));
         simpleBlock(ModBlocks.DECORATIVE_CHIMNEY.get(), chimneyModel);
+        var smokestackModel = models().cubeColumn("grand_smokestack",
+                modBlockTex("grand_smokestack_side"), modBlockTex("grand_smokestack_top"));
+        simpleBlock(ModBlocks.GRAND_SMOKESTACK.get(), smokestackModel);
 
         var lanternTexture = modBlockTex("steam_lantern");
         var lanternModel = models().withExistingParent("steam_lantern",
@@ -177,7 +180,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(PressureRegulatorBlock.FACING).toYRot())
                         .build());
 
-        TankModelBuilder.build(models(), getVariantBuilder(ModBlocks.CAST_IRON_TANK.get()));
+        TankModelBuilder.build(models(), getMultipartBuilder(ModBlocks.CAST_IRON_TANK.get()));
 
         simpleBlock(ModBlocks.STEAM_BOILER.get(), emptyMachineModel("steam_boiler"));
         simpleBlock(ModBlocks.STEAM_CRUSHER.get(), emptyMachineModel("steam_crusher"));

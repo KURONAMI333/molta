@@ -7,6 +7,7 @@ import com.kuronami.molta.logic.TankMultiblockLogic.Pos3i;
 import com.kuronami.molta.logic.TankMultiblockLogic.Prism;
 import com.kuronami.molta.logic.TankMultiblockLogic.StructureInput;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.block.CastIronTankBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -260,6 +261,8 @@ public class CastIronTankBlockEntity extends BlockEntity {
     }
 
     private static final Direction[] VERTICAL_DIRS = {Direction.UP, Direction.DOWN};
+    /** All six neighbours: a 2x2 or 3x3 tank layer is connected horizontally too. */
+    private static final Direction[] ALL_DIRS = Direction.values();
 
     /**
      * Synchronises TOP/BOTTOM visual properties for every block in a merged
@@ -281,11 +284,46 @@ public class CastIronTankBlockEntity extends BlockEntity {
             BlockState desired = current
                     .setValue(CastIronTankBlock.TOP, logicPos.y() == maxY)
                     .setValue(CastIronTankBlock.BOTTOM, logicPos.y() == minY);
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                desired = desired.setValue(CastIronTankBlock.wallProperty(dir),
+                        !level.getBlockState(blockPos.relative(dir)).is(ModBlocks.CAST_IRON_TANK.get()));
+            }
             if (!desired.equals(current)) {
                 level.setBlock(blockPos, desired,
                         net.minecraft.world.level.block.Block.UPDATE_CLIENTS
                                 | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
             }
+        }
+    }
+
+    /**
+     * Recomputes the outer-wall properties of {@code pos} and its horizontal
+     * neighbours after a placement or break that did not merge.
+     */
+    public static void refreshWallStates(Level level, BlockPos pos) {
+        if (level.isClientSide()) {
+            return;
+        }
+        updateWallState(level, pos);
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            updateWallState(level, pos.relative(dir));
+        }
+    }
+
+    private static void updateWallState(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof CastIronTankBlock)) {
+            return;
+        }
+        BlockState desired = state;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            desired = desired.setValue(CastIronTankBlock.wallProperty(dir),
+                    !level.getBlockState(pos.relative(dir)).is(ModBlocks.CAST_IRON_TANK.get()));
+        }
+        if (!desired.equals(state)) {
+            level.setBlock(pos, desired,
+                    net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                            | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
         }
     }
 
@@ -514,7 +552,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
         queue.add(start);
         while (!queue.isEmpty()) {
             BlockPos current = queue.poll();
-            for (Direction dir : VERTICAL_DIRS) {
+            for (Direction dir : ALL_DIRS) {
                 BlockPos next = current.relative(dir);
                 if (!seen.contains(next) && level.isLoaded(next) && tankAt(level, next) != null) {
                     seen.add(next);
@@ -537,7 +575,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
             unvisited.remove(start);
             while (!queue.isEmpty()) {
                 BlockPos current = queue.poll();
-                for (Direction dir : VERTICAL_DIRS) {
+                for (Direction dir : ALL_DIRS) {
                     BlockPos next = current.relative(dir);
                     if (unvisited.remove(next)) {
                         component.add(next);

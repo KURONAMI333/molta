@@ -236,7 +236,8 @@ public final class MoltaProgression {
             new Entry("steam_lantern", Era.BUILDING, "architecture", 185),
             new Entry("heavy_blast_door", Era.BUILDING, "architecture", 186),
             new Entry("camo_piston_panel", Era.BUILDING, "architecture", 187),
-            new Entry("steam_whistle", Era.BUILDING, "architecture", 188)
+            new Entry("steam_whistle", Era.BUILDING, "architecture", 188),
+            new Entry("grand_smokestack", Era.BUILDING, "architecture", 189)
     );
 
     public static Entry entry(String id) {

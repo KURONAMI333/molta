@@ -97,6 +97,7 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
         dropSelf(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
         dropSelf(ModBlocks.DECORATIVE_CHIMNEY.get());
+        dropSelf(ModBlocks.GRAND_SMOKESTACK.get());
         dropSelf(ModBlocks.FORGED_GLASS.get());
         dropSelf(ModBlocks.STEAM_LANTERN.get());
         dropSelf(ModBlocks.FORGED_PILLAR.get());

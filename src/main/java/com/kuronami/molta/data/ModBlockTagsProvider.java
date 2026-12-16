@@ -40,6 +40,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
         pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
         pickaxe.add(ModBlocks.DECORATIVE_CHIMNEY.get());
+        pickaxe.add(ModBlocks.GRAND_SMOKESTACK.get());
         pickaxe.add(ModBlocks.STEAM_LANTERN.get());
         pickaxe.add(ModBlocks.FORGED_PILLAR.get(), ModBlocks.EMBER_GRATE.get(),
                 ModBlocks.GILDED_FORGE_TILES.get(), ModBlocks.GILDED_FORGE_TILES_STAIRS.get(),
@@ -107,6 +108,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.DECORATIVE_CHIMNEY.get());
+        this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.GRAND_SMOKESTACK.get());
 
         var needsIron = this.tag(BlockTags.NEEDS_IRON_TOOL);
         needsIron.add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());
@@ -172,7 +174,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath("create", "non_movable")))
                 .add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
-                        ModBlocks.HP_BOILER_PART.get(),
+                        ModBlocks.HP_BOILER_PART.get(), ModBlocks.MACHINE_PART.get(),
                         ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.MAGMA_CORE_CONTROLLER.get(),
                         ModBlocks.GREAT_FORGE_PRESS.get(),
                         ModBlocks.PRESSURE_DRUM.get());

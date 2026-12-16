@@ -259,12 +259,13 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         tag.putInt("water_capacity", MagmaCoreBlockEntity.WATER_CAPACITY_MB);
         tag.putInt("steam", core != null ? core.getSteamAmount() : 0);
         tag.putInt("steam_capacity", MagmaCoreBlockEntity.STEAM_CAPACITY_MB);
-        tag.putInt("blaze", core != null ? core.getBlazeAmount() : 0);
-        tag.putInt("blaze_capacity", MagmaCoreBlockEntity.BLAZE_CAPACITY_MB);
+        tag.putInt("blaze", core != null ? core.getFuelAmount() : 0);
+        tag.putInt("blaze_capacity", MagmaCoreBlockEntity.FUEL_CAPACITY_MB);
         tag.putInt("coolant", core != null ? core.getCoolantAmount() : 0);
         tag.putInt("coolant_capacity", MagmaCoreBlockEntity.COOLANT_CAPACITY_MB);
-        tag.putInt("catalyst", core != null ? core.getCatalystAmount() : 0);
-        tag.putInt("catalyst_capacity", MagmaCoreBlockEntity.CATALYST_CAPACITY_MB);
+        tag.putInt("output", core != null ? core.getOutputAmount() : 0);
+        tag.putInt("output_capacity", MagmaCoreBlockEntity.OUTPUT_CAPACITY_MB);
+        tag.putInt("scram", core != null ? core.getScramCooldownTicks() : 0);
         tag.putInt("temperature", core != null ? core.getMaxTempK() : 300);
         tag.putInt("progress_pct", core != null && core.getForgeDuration() > 0
                 ? Math.round(100.0F * core.getForgeProgress() / core.getForgeDuration()) : 0);

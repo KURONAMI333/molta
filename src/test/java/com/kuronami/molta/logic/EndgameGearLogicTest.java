@@ -90,6 +90,57 @@ class EndgameGearLogicTest {
     }
 
     @Test
+    void flightModeUsesOnlyVanillaKeys() {
+        assertEquals(EndgameGearLogic.FlightMode.NONE,
+                EndgameGearLogic.flightMode(true, false, 0.0, true));
+        assertEquals(EndgameGearLogic.FlightMode.BOOST,
+                EndgameGearLogic.flightMode(true, false, -0.2, false));
+        assertEquals(EndgameGearLogic.FlightMode.HOVER,
+                EndgameGearLogic.flightMode(true, true, 0.1, false));
+        assertEquals(EndgameGearLogic.FlightMode.HOVER,
+                EndgameGearLogic.flightMode(false, true, -0.3, false));
+        assertEquals(EndgameGearLogic.FlightMode.NONE,
+                EndgameGearLogic.flightMode(false, true, 0.4, false));
+        assertEquals(EndgameGearLogic.FlightMode.NONE,
+                EndgameGearLogic.flightMode(false, false, -0.3, false));
+    }
+
+    @Test
+    void boostClimbsAndCaps() {
+        double vy = 0.0;
+        for (int tick = 0; tick < 20; tick++) {
+            vy = EndgameGearLogic.boostedDeltaY(vy);
+            assertTrue(vy > 0.0, "boost did not climb at tick " + tick);
+            assertTrue(vy <= EndgameGearLogic.BOOST_MAX_UP_SPEED, "boost exceeded the cap: " + vy);
+        }
+        assertEquals(EndgameGearLogic.BOOST_MAX_UP_SPEED, vy, 1.0E-9);
+        assertEquals(EndgameGearLogic.BOOST_ACCEL, EndgameGearLogic.boostedDeltaY(-0.5), 1.0E-9);
+    }
+
+    @Test
+    void hoverDampsTowardsZeroAndCapsFall() {
+        assertEquals(0.0, EndgameGearLogic.hoveredDeltaY(0.0), 1.0E-9);
+        double damped = EndgameGearLogic.hoveredDeltaY(0.2);
+        assertTrue(damped > 0.0 && damped < 0.2, "hover did not damp upward motion: " + damped);
+        assertEquals(-EndgameGearLogic.HOVER_MAX_FALL_SPEED, EndgameGearLogic.hoveredDeltaY(-5.0), 1.0E-9);
+        double vy = -5.0;
+        for (int tick = 0; tick < 30; tick++) {
+            vy = EndgameGearLogic.hoveredDeltaY(vy);
+        }
+        assertTrue(Math.abs(vy) <= EndgameGearLogic.HOVER_MAX_FALL_SPEED + 1.0E-9,
+                "hover never reached a steady fall: " + vy);
+    }
+
+    @Test
+    void flightSteamCosts() {
+        assertEquals(3, EndgameGearLogic.steamCostPerTick(EndgameGearLogic.FlightMode.HOVER));
+        assertEquals(6, EndgameGearLogic.steamCostPerTick(EndgameGearLogic.FlightMode.BOOST));
+        assertEquals(0, EndgameGearLogic.steamCostPerTick(EndgameGearLogic.FlightMode.NONE));
+        assertTrue(EndgameGearLogic.BOOST_STEAM_COST_MB_PER_TICK
+                > EndgameGearLogic.HOVER_STEAM_COST_MB_PER_TICK);
+    }
+
+    @Test
     void threeLeapsArePossibleBeforeLanding() {
         int used = EndgameGearLogic.nextAirRecasts(true, 0);
         assertTrue(EndgameGearLogic.canAirRecast(false, used));

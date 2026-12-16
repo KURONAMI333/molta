@@ -30,6 +30,28 @@ public final class EndgameGearLogic {
     /** Steam one landing shockwave costs, in mB. */
     public static final int SHOCKWAVE_STEAM_COST_MB = 200;
 
+    // -- overpressure chestplate hover & boost ------------------------------
+
+    /** Steam the chestplate hover burns per tick, in mB. */
+    public static final int HOVER_STEAM_COST_MB_PER_TICK = 3;
+    /** Steam the chestplate vertical boost burns per tick, in mB. */
+    public static final int BOOST_STEAM_COST_MB_PER_TICK = 6;
+    /** Upward speed cap of the boost, in blocks per tick. */
+    public static final double BOOST_MAX_UP_SPEED = 0.32;
+    /** Upward acceleration added per boost tick. */
+    public static final double BOOST_ACCEL = 0.09;
+    /** Vertical damping while hovering: keeps the height steady. */
+    public static final double HOVER_DAMPING = 0.45;
+    /** Largest fall speed the hover lets through. */
+    public static final double HOVER_MAX_FALL_SPEED = 0.12;
+
+    /** How the chestplate acts this tick. */
+    public enum FlightMode {
+        NONE,
+        HOVER,
+        BOOST
+    }
+
     // -- steam pile hammer ---------------------------------------------------
 
     /** Melee attack damage of the steam pile hammer. */
@@ -81,6 +103,44 @@ public final class EndgameGearLogic {
         float span = SHOCKWAVE_FULL_FALL_HEIGHT - SHOCKWAVE_MIN_FALL_HEIGHT;
         float progress = Math.min(1.0F, (fallDistance - SHOCKWAVE_MIN_FALL_HEIGHT) / span);
         return SHOCKWAVE_MIN_DAMAGE + (SHOCKWAVE_MAX_DAMAGE - SHOCKWAVE_MIN_DAMAGE) * progress;
+    }
+
+    /**
+     * Flight mode from the vanilla inputs: jump boosts upward, jump while
+     * sneaking hovers, and sneaking while falling also hovers. On the ground
+     * nothing happens (the normal jump takes over).
+     */
+    public static FlightMode flightMode(boolean jumping, boolean sneaking, double deltaY, boolean onGround) {
+        if (onGround) {
+            return FlightMode.NONE;
+        }
+        if (jumping) {
+            return sneaking ? FlightMode.HOVER : FlightMode.BOOST;
+        }
+        if (sneaking && deltaY < 0.0) {
+            return FlightMode.HOVER;
+        }
+        return FlightMode.NONE;
+    }
+
+    /** Upward velocity after one boost tick, capped at {@link #BOOST_MAX_UP_SPEED}. */
+    public static double boostedDeltaY(double currentDeltaY) {
+        return Math.min(BOOST_MAX_UP_SPEED, Math.max(0.0, currentDeltaY) + BOOST_ACCEL);
+    }
+
+    /** Vertical velocity after one hover tick: damped towards zero, fall speed capped. */
+    public static double hoveredDeltaY(double currentDeltaY) {
+        double damped = currentDeltaY * HOVER_DAMPING;
+        return Math.max(-HOVER_MAX_FALL_SPEED, Math.min(HOVER_MAX_FALL_SPEED, damped));
+    }
+
+    /** Steam one tick of {@code mode} costs, in mB. */
+    public static int steamCostPerTick(FlightMode mode) {
+        return switch (mode) {
+            case BOOST -> BOOST_STEAM_COST_MB_PER_TICK;
+            case HOVER -> HOVER_STEAM_COST_MB_PER_TICK;
+            case NONE -> 0;
+        };
     }
 
     /** True when the grapple may fire: on the ground or with recasts left. */

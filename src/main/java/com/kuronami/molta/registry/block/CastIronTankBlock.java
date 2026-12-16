@@ -3,6 +3,7 @@ package com.kuronami.molta.registry.block;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.logic.TankMultiblockLogic;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModDataComponents;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
@@ -51,6 +52,11 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     public static final BooleanProperty WINDOW = BooleanProperty.create("window");
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
+    /** Outer wall present on each horizontal side (false when the neighbour is another tank cell). */
+    public static final BooleanProperty WALL_NORTH = BooleanProperty.create("wall_north");
+    public static final BooleanProperty WALL_EAST = BooleanProperty.create("wall_east");
+    public static final BooleanProperty WALL_SOUTH = BooleanProperty.create("wall_south");
+    public static final BooleanProperty WALL_WEST = BooleanProperty.create("wall_west");
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
     /** Set by {@link #playerWillDestroy} for creative breaks, consumed in onRemove. */
@@ -64,7 +70,11 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(WINDOW, true)
                 .setValue(TOP, true)
-                .setValue(BOTTOM, true));
+                .setValue(BOTTOM, true)
+                .setValue(WALL_NORTH, true)
+                .setValue(WALL_EAST, true)
+                .setValue(WALL_SOUTH, true)
+                .setValue(WALL_WEST, true));
     }
 
     @Override
@@ -74,7 +84,18 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WINDOW, TOP, BOTTOM);
+        builder.add(WINDOW, TOP, BOTTOM, WALL_NORTH, WALL_EAST, WALL_SOUTH, WALL_WEST);
+    }
+
+    /** Wall property of one horizontal side. */
+    public static BooleanProperty wallProperty(Direction dir) {
+        return switch (dir) {
+            case NORTH -> WALL_NORTH;
+            case EAST -> WALL_EAST;
+            case SOUTH -> WALL_SOUTH;
+            case WEST -> WALL_WEST;
+            default -> throw new IllegalArgumentException("not horizontal: " + dir);
+        };
     }
 
     @Nullable
@@ -260,7 +281,9 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.tick(state, level, pos, random);
         if (level.getBlockState(pos).is(this)) {
-            CastIronTankBlockEntity.tryMergeAt(level, pos);
+            if (!CastIronTankBlockEntity.tryMergeAt(level, pos)) {
+                CastIronTankBlockEntity.refreshWallStates(level, pos);
+            }
         }
     }
 
@@ -291,7 +314,8 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                     for (BlockPos neighbor : new BlockPos[] {pos.above(), pos.below()}) {
                         if (level.getBlockState(neighbor).is(this)
                                 && !level.getBlockState(neighbor.above()).is(this)
-                                && !level.getBlockState(neighbor.below()).is(this)) {
+                                && !level.getBlockState(neighbor.below()).is(this)
+                                && isHorizontallyIsolated(level, neighbor)) {
                             stubs.add(neighbor.immutable());
                         }
                     }
@@ -315,8 +339,19 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
             } finally {
                 SUPPRESS_NEXT_DROP.set(Boolean.FALSE);
             }
+            CastIronTankBlockEntity.refreshWallStates(level, pos);
         }
         super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    /** True when no tank block touches {@code pos} on its four horizontal sides. */
+    private static boolean isHorizontallyIsolated(Level level, BlockPos pos) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (level.getBlockState(pos.relative(dir)).is(ModBlocks.CAST_IRON_TANK.get())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override

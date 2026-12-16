@@ -68,6 +68,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB);
     public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL);
     public static final DeferredItem<BlockItem> DECORATIVE_CHIMNEY = ITEMS.registerSimpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY);
+    public static final DeferredItem<BlockItem> GRAND_SMOKESTACK = ITEMS.registerSimpleBlockItem(ModBlocks.GRAND_SMOKESTACK);
     public static final DeferredItem<BlockItem> FORGED_GLASS = ITEMS.registerSimpleBlockItem(ModBlocks.FORGED_GLASS);
     public static final DeferredItem<BlockItem> STEAM_LANTERN = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LANTERN);
     public static final DeferredItem<BlockItem> FORGED_PILLAR = ITEMS.registerSimpleBlockItem(ModBlocks.FORGED_PILLAR);

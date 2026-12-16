@@ -54,6 +54,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID,
                         "block/copper_trimmed_deepslate_bricks_wall_inventory"));
         simpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY.get());
+        simpleBlockItem(ModBlocks.GRAND_SMOKESTACK.get());
         simpleBlockItem(ModBlocks.FORGED_PILLAR.get());
         simpleBlockItem(ModBlocks.EMBER_GRATE.get());
         simpleBlockItem(ModBlocks.GILDED_FORGE_TILES.get());

@@ -316,9 +316,18 @@ public final class DwarvenGogglesHud {
             graphics.blit(TEXTURE, x + 112, y + 4, 124, 48, 12, 12, 256, 256);
         }
 
-        String value = String.format(Locale.ROOT, "%.1f BAR", data.bar());
-        if (data.capBar() > 0.0F) {
-            value += String.format(Locale.ROOT, " / %.1f", data.capBar());
+        boolean magmaCore = data.temperatureK() > 0;
+        String value;
+        if (magmaCore) {
+            value = String.format(Locale.ROOT, "%,d K", data.temperatureK());
+            if (data.scramTicks() > 0) {
+                value += " / " + Component.translatable("tooltip.molta.scram").getString();
+            }
+        } else {
+            value = String.format(Locale.ROOT, "%.1f BAR", data.bar());
+            if (data.capBar() > 0.0F) {
+                value += String.format(Locale.ROOT, " / %.1f", data.capBar());
+            }
         }
         graphics.drawString(minecraft.font, value, x + 8, y + 17, TEXT_COLOR, false);
         if (data.capacityMb() > 0) {
@@ -329,11 +338,29 @@ public final class DwarvenGogglesHud {
 
         int barX = x + 8;
         int barY = y + 29;
-        graphics.blit(TEXTURE, barX, barY, 0, 48, 96, 8, 256, 256);
-        int fillW = Math.max(0, Math.min(96, Math.round(data.bar() / 12.0F * 96.0F)));
-        if (fillW > 0) {
-            int bandV = BAND_V_LOW + Math.max(0, Math.min(3, data.bandOrdinal())) * BAND_STEP;
-            graphics.blit(TEXTURE, barX, barY, 0, bandV, fillW, 8, 256, 256);
+        int fillW;
+        if (magmaCore) {
+            // Three stacked supply strips: steam in / geothermal fuel / coolant.
+            int[] amounts = {data.steamMb(), data.fuelMb(), data.coolantMb()};
+            int[] caps = {MagmaCoreBlockEntity.STEAM_CAPACITY_MB,
+                    MagmaCoreBlockEntity.FUEL_CAPACITY_MB, MagmaCoreBlockEntity.COOLANT_CAPACITY_MB};
+            fillW = 0;
+            for (int i = 0; i < 3; i++) {
+                int segY = barY + i * 3;
+                graphics.blit(TEXTURE, barX, segY, 0, 48, 96, 2, 256, 256);
+                float ratio = caps[i] <= 0 ? 0.0F : Math.min(1.0F, (float) amounts[i] / caps[i]);
+                int segW = Math.round(ratio * 96.0F);
+                if (segW > 0) {
+                    graphics.blit(TEXTURE, barX, segY, 0, BAND_V_LOW + i * BAND_STEP, segW, 2, 256, 256);
+                }
+            }
+        } else {
+            graphics.blit(TEXTURE, barX, barY, 0, 48, 96, 8, 256, 256);
+            fillW = Math.max(0, Math.min(96, Math.round(data.bar() / 12.0F * 96.0F)));
+            if (fillW > 0) {
+                int bandV = BAND_V_LOW + Math.max(0, Math.min(3, data.bandOrdinal())) * BAND_STEP;
+                graphics.blit(TEXTURE, barX, barY, 0, bandV, fillW, 8, 256, 256);
+            }
         }
         if (data.profileOrdinal() == 2) {
             double sweetLow = data.superheated() ? 5.5 : 2.8;
@@ -343,8 +370,10 @@ public final class DwarvenGogglesHud {
             graphics.blit(TEXTURE, lowX, barY - 1, 100, 48, 3, 10, 256, 256);
             graphics.blit(TEXTURE, highX, barY - 1, 100, 48, 3, 10, 256, 256);
         }
-        int needleX = barX + fillW - 1;
-        graphics.blit(TEXTURE, needleX, barY - 1, 105, 48, 3, 10, 256, 256);
+        if (!magmaCore) {
+            int needleX = barX + fillW - 1;
+            graphics.blit(TEXTURE, needleX, barY - 1, 105, 48, 3, 10, 256, 256);
+        }
 
         if (data.drillLevel() > 0) {
             var tier = com.kuronami.molta.logic.SubterraneanBoreLogic.DrillTier.forLevel(data.drillLevel());

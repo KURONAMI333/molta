@@ -263,6 +263,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get(), "銅縁の深層岩レンガのハーフブロック");
         add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get(), "銅縁の深層岩レンガの塀");
         add(ModBlocks.DECORATIVE_CHIMNEY.get(), "鍛冶場の煙突");
+        add(ModBlocks.GRAND_SMOKESTACK.get(), "大排気煙突");
         add(ModBlocks.FORGED_GLASS.get(), "鍛造ガラス");
         add(ModBlocks.STEAM_LANTERN.get(), "蒸気ランタン");
         add(ModBlocks.FORGED_PILLAR.get(), "鍛造の柱");
@@ -371,6 +372,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.output", "出力: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "モード: %s");
+        add("tooltip.molta.scram", "緊急放熱停止");
         add("tooltip.molta.temperature", "%s K");
         add("tooltip.molta.fuel", "燃料: %s / %s");
         add("tooltip.molta.upgrade_slot", "強化スロット");

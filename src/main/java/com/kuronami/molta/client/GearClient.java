@@ -3,7 +3,10 @@ package com.kuronami.molta.client;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.entity.SteamBuggyEntity;
 import com.kuronami.molta.item.DwarvenGreavesItem;
+import com.kuronami.molta.item.OverpressureChestplateItem;
+import com.kuronami.molta.logic.EndgameGearLogic;
 import com.kuronami.molta.network.ModNetworking;
+import com.kuronami.molta.registry.ModParticles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -26,6 +29,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class GearClient {
 
     private static boolean lastBoostSent;
+    private static boolean lastHoverJumping;
+    private static boolean lastHoverSneaking;
 
     private GearClient() {
     }
@@ -54,6 +59,46 @@ public final class GearClient {
             PacketDistributor.sendToServer(new ModNetworking.BuggyBoostInputPayload(false));
             lastBoostSent = false;
         }
+        tickChestplateFlight(minecraft);
+    }
+
+    /**
+     * Overpressure chestplate flight: the vanilla jump / sneak keys drive the
+     * hover and vertical boost (no extra key binding). Only changes are sent to
+     * the server, and the local player sees a modest steam plume at the feet.
+     */
+    private static void tickChestplateFlight(Minecraft minecraft) {
+        ItemStack chest = minecraft.player.getItemBySlot(EquipmentSlot.CHEST);
+        boolean wearing = chest != null && chest.getItem() instanceof OverpressureChestplateItem;
+        boolean jumping = wearing && minecraft.options.keyJump.isDown();
+        boolean sneaking = wearing && minecraft.options.keyShift.isDown();
+        if (jumping != lastHoverJumping || sneaking != lastHoverSneaking) {
+            PacketDistributor.sendToServer(new ModNetworking.HoverInputPayload(jumping, sneaking));
+            lastHoverJumping = jumping;
+            lastHoverSneaking = sneaking;
+        }
+        if (!wearing || minecraft.level == null) {
+            return;
+        }
+        EndgameGearLogic.FlightMode mode = EndgameGearLogic.flightMode(jumping, sneaking,
+                minecraft.player.getDeltaMovement().y, minecraft.player.onGround());
+        if (mode == EndgameGearLogic.FlightMode.NONE) {
+            return;
+        }
+        double x = minecraft.player.getX();
+        double y = minecraft.player.getY() + 0.15D;
+        double z = minecraft.player.getZ();
+        double jitter = 0.18D;
+        if (mode == EndgameGearLogic.FlightMode.BOOST) {
+            minecraft.level.addParticle(ModParticles.STEAM_JET.get(),
+                    x + (minecraft.player.getRandom().nextDouble() - 0.5D) * jitter,
+                    y, z + (minecraft.player.getRandom().nextDouble() - 0.5D) * jitter,
+                    0.0D, -0.12D, 0.0D);
+        }
+        minecraft.level.addParticle(ModParticles.STEAM_WISP.get(),
+                x + (minecraft.player.getRandom().nextDouble() - 0.5D) * jitter,
+                y, z + (minecraft.player.getRandom().nextDouble() - 0.5D) * jitter,
+                0.0D, -0.04D, 0.0D);
     }
 
     /** Bare-handed right-click into the air while riding the buggy blows its whistle. */
