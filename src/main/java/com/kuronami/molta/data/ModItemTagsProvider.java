@@ -86,13 +86,23 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(cTag("tools/wrench")).add(ModItems.STEAM_PILE_HAMMER.get());
         this.tag(cTag("buckets/steam")).add(ModItems.STEAM_BUCKET.get());
         this.tag(cTag("buckets/superheated_steam")).add(ModItems.SUPERHEATED_STEAM_BUCKET.get());
-        this.tag(cTag("ingots/hot_steel")).add(ModItems.HOT_STEEL_INGOT.get());
-        this.tag(cTag("ingots/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
-        this.tag(cTag("ingots/core_alloy")).add(ModItems.CORE_ALLOY_INGOT.get());
-        this.tag(cTag("plates/core_alloy")).add(ModItems.CORE_ALLOY_PLATE.get());
-        this.tag(cTag("nuggets/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_NUGGET.get());
-        this.tag(cTag("plates/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_PLATE.get());
-        this.tag(cTag("gears/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_GEAR.get());
+        this.tag(cTag("raw_materials/tantalum")).add(ModItems.RAW_TANTALUM.get());
+        this.tag(cTag("raw_materials/palladium")).add(ModItems.RAW_PALLADIUM.get());
+        this.tag(cTag("ingots/tantalum")).add(ModItems.TANTALUM_INGOT.get());
+        this.tag(cTag("ingots/palladium")).add(ModItems.PALLADIUM_INGOT.get());
+        this.tag(cTag("ingots/moltanium")).add(ModItems.MOLTANIUM_INGOT.get());
+        this.tag(cTag("nuggets/tantalum")).add(ModItems.TANTALUM_NUGGET.get());
+        this.tag(cTag("nuggets/palladium")).add(ModItems.PALLADIUM_NUGGET.get());
+        this.tag(cTag("nuggets/moltanium")).add(ModItems.MOLTANIUM_NUGGET.get());
+        this.tag(cTag("dusts/tantalum")).add(ModItems.TANTALUM_DUST.get());
+        this.tag(cTag("dusts/palladium")).add(ModItems.PALLADIUM_DUST.get());
+        this.tag(cTag("dusts/moltanium")).add(ModItems.MOLTANIUM_DUST.get());
+        this.tag(cTag("plates/tantalum")).add(ModItems.TANTALUM_PLATE.get());
+        this.tag(cTag("plates/palladium")).add(ModItems.PALLADIUM_PLATE.get());
+        this.tag(cTag("plates/moltanium")).add(ModItems.MOLTANIUM_PLATE.get());
+        this.tag(cTag("gears/tantalum")).add(ModItems.TANTALUM_GEAR.get());
+        this.tag(cTag("gears/palladium")).add(ModItems.PALLADIUM_GEAR.get());
+        this.tag(cTag("gears/moltanium")).add(ModItems.MOLTANIUM_GEAR.get());
 
         var hammerIngots = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "hammer_plate_ingots"));
@@ -121,11 +131,14 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         copy(cBlockTag("storage_blocks/lead"), cTag("storage_blocks/lead"));
         copy(cBlockTag("storage_blocks/bronze"), cTag("storage_blocks/bronze"));
         copy(cBlockTag("storage_blocks/cinder_gold"), cTag("storage_blocks/cinder_gold"));
-        copy(cBlockTag("storage_blocks/tempered_blacksteel"), cTag("storage_blocks/tempered_blacksteel"));
-        copy(cBlockTag("storage_blocks/core_alloy"), cTag("storage_blocks/core_alloy"));
+        copy(cBlockTag("storage_blocks/tantalum"), cTag("storage_blocks/tantalum"));
+        copy(cBlockTag("storage_blocks/palladium"), cTag("storage_blocks/palladium"));
+        copy(cBlockTag("storage_blocks/moltanium"), cTag("storage_blocks/moltanium"));
 
         this.tag(ItemTags.STAIRS).add(ModItems.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         this.tag(ItemTags.STAIRS).add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
+        this.tag(ItemTags.STAIRS).add(ModItems.MOLTANIUM_TILES_STAIRS.get());
+        this.tag(ItemTags.SLABS).add(ModItems.MOLTANIUM_TILES_SLAB.get());
         this.tag(ItemTags.SLABS).add(ModItems.RIVETED_CAST_IRON_PLATE_SLAB.get());
         this.tag(ItemTags.SLABS).add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
         this.tag(ItemTags.WALLS).add(ModItems.RIVETED_CAST_IRON_PLATE_WALL.get());

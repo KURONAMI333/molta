@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_tempered_blacksteel_ingot": {
+    "has_tantalum_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "molta:tempered_blacksteel_ingot"
+            "items": "molta:tantalum_ingot"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_tempered_blacksteel_ingot"
+      "has_tantalum_ingot"
     ]
   ],
   "rewards": {

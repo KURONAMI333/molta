@@ -145,8 +145,14 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.CAMO_PISTON_PANEL.get());
         dropSelf(ModBlocks.STEAM_WHISTLE.get());
         dropSelf(ModBlocks.COPPER_PIPE_NOZZLE.get());
-        dropSelf(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
-        dropSelf(ModBlocks.BLACKSTEEL_CASING.get());
+        dropSelf(ModBlocks.TANTALUM_BLOCK.get());
+        dropSelf(ModBlocks.TANTALUM_CASING.get());
+        dropSelf(ModBlocks.PALLADIUM_BLOCK.get());
+        dropSelf(ModBlocks.MOLTANIUM_BLOCK.get());
+        dropSelf(ModBlocks.MOLTANIUM_TILES.get());
+        dropSelf(ModBlocks.MOLTANIUM_TILES_STAIRS.get());
+        dropSelf(ModBlocks.MOLTANIUM_TILES_SLAB.get());
+        dropSelf(ModBlocks.MOLTANIUM_CORE_PILLAR.get());
         dropSelf(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get());
         dropSelf(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get());
         // Placeholder cells drop their original block via HpBoilerPartBlock.onRemove.
@@ -157,7 +163,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.SUBTERRANEAN_BORE.get());
         dropSelf(ModBlocks.STEAM_DYNAMO.get());
         dropSelf(ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
-        dropSelf(ModBlocks.CORE_ALLOY_BLOCK.get());
         dropSelf(ModBlocks.MAGMA_CORE_CONTROLLER.get());
         // Molten fluid blocks use noLootTable() and need no generated table.
         // Machine parts drop nothing (the controller drops the machine).

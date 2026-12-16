@@ -1,5 +1,5 @@
 {
-  "parent": "molta:molta/tempered_blacksteel",
+  "parent": "molta:molta/tantalum",
   "criteria": {
     "has_copper_pipe_nozzle": {
       "conditions": {

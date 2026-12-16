@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_core_alloy_ingot": {
+    "has_palladium_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "molta:core_alloy_ingot"
+            "items": "molta:palladium_ingot"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_core_alloy_ingot"
+      "has_palladium_ingot"
     ]
   ],
   "rewards": {

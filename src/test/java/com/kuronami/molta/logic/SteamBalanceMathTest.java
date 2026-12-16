@@ -20,8 +20,8 @@ class SteamBalanceMathTest {
     }
 
     @Test
-    void blazeFuelPer1000MbIs240000Mb() {
-        assertEquals(240_000L, SteamBalanceMath.BLAZE_FUEL_PER_1000MB_STEAM);
+    void geothermalFuelPer1000MbIs240000Mb() {
+        assertEquals(240_000L, SteamBalanceMath.GEOTHERMAL_FUEL_PER_1000MB_STEAM);
     }
 
     @Test

@@ -7,7 +7,7 @@
   "yaw": 145.0,
   "pitch": 25.0,
   "blocks": [
-    { "from": [0, 0, 0], "to": [4, 4, 4], "state": "molta:blacksteel_casing" },
+    { "from": [0, 0, 0], "to": [4, 4, 4], "state": "molta:tantalum_casing" },
     { "from": [1, 1, 1], "to": [3, 3, 3], "state": "minecraft:air" },
     { "from": [1, 1, 0], "to": [3, 3, 0], "state": "molta:forged_glass" },
     { "from": [1, 1, 4], "to": [3, 3, 4], "state": "molta:forged_glass" },

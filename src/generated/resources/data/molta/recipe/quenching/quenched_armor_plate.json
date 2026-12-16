@@ -1,7 +1,7 @@
 {
   "type": "molta:quenching",
   "input": {
-    "item": "molta:tempered_blacksteel_plate"
+    "item": "molta:tantalum_plate"
   },
   "quench_fluid": {
     "amount": 100,

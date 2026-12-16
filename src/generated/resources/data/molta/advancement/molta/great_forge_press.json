@@ -1,5 +1,5 @@
 {
-  "parent": "molta:molta/core_alloy",
+  "parent": "molta:molta/moltanium",
   "criteria": {
     "has_great_forge_press": {
       "conditions": {

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "molta:block/geothermal_fuel_block"
+    }
+  }
+}

@@ -83,7 +83,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
             stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
     private final FluidTank fuelTank = new FluidTank(FUEL_CAPACITY_MB,
-            stack -> stack.getFluid() == Fluids.LAVA || stack.getFluid() == ModFluids.BLAZE_FUEL.get());
+            stack -> stack.getFluid() == Fluids.LAVA || stack.getFluid() == ModFluids.GEOTHERMAL_FUEL.get());
     private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get());
     private final IFluidHandler externalHandler = new MagmaHandler();
@@ -264,7 +264,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         boolean hasSolid = !inventory.getStackInSlot(0).isEmpty()
                 && inventory.getStackInSlot(0).getBurnTime(RecipeType.SMELTING) > 0;
         // Lava yields 120 base steam per mB; blaze fuel yields 240 (1 mB per 2 ticks at base rate).
-        double steamPerMb = fuelTank.getFluidInTank(0).getFluid() == ModFluids.BLAZE_FUEL.get() ? 240.0 : 120.0;
+        double steamPerMb = fuelTank.getFluidInTank(0).getFluid() == ModFluids.GEOTHERMAL_FUEL.get() ? 240.0 : 120.0;
         double lavaNeed = baseSteam / steamPerMb;
         int lavaUse = (int) Math.floor(lavaDebt + lavaNeed);
         boolean canProduce = steamOut > 0 && steamTank.getSpace() >= steamOut
@@ -522,7 +522,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
             if (com.kuronami.molta.machine.BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
-            if (resource.getFluid() == Fluids.LAVA || resource.getFluid() == ModFluids.BLAZE_FUEL.get()) {
+            if (resource.getFluid() == Fluids.LAVA || resource.getFluid() == ModFluids.GEOTHERMAL_FUEL.get()) {
                 return fuelTank.fill(resource, action);
             }
             return 0;

@@ -67,10 +67,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         pickaxe.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
-        pickaxe.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
+        pickaxe.add(ModBlocks.TANTALUM_BLOCK.get(), ModBlocks.TANTALUM_CASING.get(), ModBlocks.PALLADIUM_BLOCK.get());
+        pickaxe.add(ModBlocks.MOLTANIUM_BLOCK.get(), ModBlocks.MOLTANIUM_TILES.get(), ModBlocks.MOLTANIUM_TILES_STAIRS.get(), ModBlocks.MOLTANIUM_TILES_SLAB.get(), ModBlocks.MOLTANIUM_CORE_PILLAR.get());
         pickaxe.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
                 ModBlocks.HP_BOILER_PART.get());
-        pickaxe.add(ModBlocks.CORE_ALLOY_BLOCK.get());
         pickaxe.add(ModBlocks.MAGMA_CORE_CONTROLLER.get());
         pickaxe.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
         pickaxe.add(ModBlocks.COOLING_JACKET.get(),
@@ -136,10 +136,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
         needsIron.add(ModBlocks.CAMO_PISTON_PANEL.get(),
                 ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
-        needsIron.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
+        needsIron.add(ModBlocks.TANTALUM_BLOCK.get(), ModBlocks.TANTALUM_CASING.get(), ModBlocks.PALLADIUM_BLOCK.get());
+        needsIron.add(ModBlocks.MOLTANIUM_BLOCK.get(), ModBlocks.MOLTANIUM_TILES.get(), ModBlocks.MOLTANIUM_TILES_STAIRS.get(), ModBlocks.MOLTANIUM_TILES_SLAB.get(), ModBlocks.MOLTANIUM_CORE_PILLAR.get());
         needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
                 ModBlocks.HP_BOILER_PART.get());
-        needsIron.add(ModBlocks.CORE_ALLOY_BLOCK.get());
         needsIron.add(ModBlocks.MAGMA_CORE_CONTROLLER.get());
         needsIron.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
         needsIron.add(ModBlocks.COOLING_JACKET.get(),
@@ -165,10 +165,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         storage.add(ModBlocks.BRONZE_BLOCK.get(), ModBlocks.CINDER_GOLD_BLOCK.get());
         this.tag(cTag("storage_blocks/bronze")).add(ModBlocks.BRONZE_BLOCK.get());
         this.tag(cTag("storage_blocks/cinder_gold")).add(ModBlocks.CINDER_GOLD_BLOCK.get());
-        storage.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
-        this.tag(cTag("storage_blocks/tempered_blacksteel")).add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
-        storage.add(ModBlocks.CORE_ALLOY_BLOCK.get());
-        this.tag(cTag("storage_blocks/core_alloy")).add(ModBlocks.CORE_ALLOY_BLOCK.get());
+        storage.add(ModBlocks.TANTALUM_BLOCK.get(), ModBlocks.PALLADIUM_BLOCK.get(), ModBlocks.MOLTANIUM_BLOCK.get());
+        this.tag(cTag("storage_blocks/tantalum")).add(ModBlocks.TANTALUM_BLOCK.get());
+        this.tag(cTag("storage_blocks/palladium")).add(ModBlocks.PALLADIUM_BLOCK.get());
+        this.tag(cTag("storage_blocks/moltanium")).add(ModBlocks.MOLTANIUM_BLOCK.get());
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath("create", "non_movable")))
                 .add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),

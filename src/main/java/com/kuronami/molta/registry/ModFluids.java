@@ -44,11 +44,11 @@ public final class ModFluids {
 
     /** Distilled fluids produced by the distillation alembic (placeable liquids). */
     public static final java.util.List<String> DISTILLED = java.util.List.of(
-            "catalyst_oil", "coolant_fluid", "blaze_fuel", "growth_mist", "healing_mist");
+            "catalyst_oil", "coolant_fluid", "geothermal_fuel", "growth_mist", "healing_mist");
 
     public static final DeferredHolder<FluidType, FluidType> CATALYST_OIL_TYPE = registerDistilledType("catalyst_oil", 900, 310, 0);
     public static final DeferredHolder<FluidType, FluidType> COOLANT_FLUID_TYPE = registerDistilledType("coolant_fluid", 1050, 265, 0);
-    public static final DeferredHolder<FluidType, FluidType> BLAZE_FUEL_TYPE = registerDistilledType("blaze_fuel", 850, 600, 8);
+    public static final DeferredHolder<FluidType, FluidType> GEOTHERMAL_FUEL_TYPE = registerDistilledType("geothermal_fuel", 850, 600, 8);
     public static final DeferredHolder<FluidType, FluidType> GROWTH_MIST_TYPE = registerDistilledType("growth_mist", 950, 300, 0);
     public static final DeferredHolder<FluidType, FluidType> HEALING_MIST_TYPE = registerDistilledType("healing_mist", 950, 300, 0);
 
@@ -60,10 +60,10 @@ public final class ModFluids {
             FLUIDS.register("coolant_fluid", () -> new BaseFlowingFluid.Source(distilledProperties("coolant_fluid", COOLANT_FLUID_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> COOLANT_FLUID_FLOWING =
             FLUIDS.register("coolant_fluid_flowing", () -> new BaseFlowingFluid.Flowing(distilledProperties("coolant_fluid", COOLANT_FLUID_TYPE)));
-    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> BLAZE_FUEL =
-            FLUIDS.register("blaze_fuel", () -> new BaseFlowingFluid.Source(distilledProperties("blaze_fuel", BLAZE_FUEL_TYPE)));
-    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> BLAZE_FUEL_FLOWING =
-            FLUIDS.register("blaze_fuel_flowing", () -> new BaseFlowingFluid.Flowing(distilledProperties("blaze_fuel", BLAZE_FUEL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> GEOTHERMAL_FUEL =
+            FLUIDS.register("geothermal_fuel", () -> new BaseFlowingFluid.Source(distilledProperties("geothermal_fuel", GEOTHERMAL_FUEL_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> GEOTHERMAL_FUEL_FLOWING =
+            FLUIDS.register("geothermal_fuel_flowing", () -> new BaseFlowingFluid.Flowing(distilledProperties("geothermal_fuel", GEOTHERMAL_FUEL_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> GROWTH_MIST =
             FLUIDS.register("growth_mist", () -> new BaseFlowingFluid.Source(distilledProperties("growth_mist", GROWTH_MIST_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> GROWTH_MIST_FLOWING =
@@ -81,6 +81,9 @@ public final class ModFluids {
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_CAST_IRON_TYPE = registerMetalType("cast_iron", 1450);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_BRONZE_TYPE = registerMetalType("bronze", 1350);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_CINDER_GOLD_TYPE = registerMetalType("cinder_gold", 1350);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_TANTALUM_TYPE = registerMetalType("tantalum", 2200);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_PALLADIUM_TYPE = registerMetalType("palladium", 1850);
+    public static final DeferredHolder<FluidType, FluidType> MOLTEN_MOLTANIUM_TYPE = registerMetalType("moltanium", 2400);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_ZINC_TYPE = registerMetalType("zinc", 1200);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_SILVER_TYPE = registerMetalType("silver", 1250);
     public static final DeferredHolder<FluidType, FluidType> MOLTEN_NICKEL_TYPE = registerMetalType("nickel", 1450);
@@ -108,6 +111,12 @@ public final class ModFluids {
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_BRONZE_FLOWING = FLUIDS.register("molten_bronze_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("bronze", MOLTEN_BRONZE_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_CINDER_GOLD = FLUIDS.register("molten_cinder_gold", () -> new BaseFlowingFluid.Source(moltenProperties("cinder_gold", MOLTEN_CINDER_GOLD_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_CINDER_GOLD_FLOWING = FLUIDS.register("molten_cinder_gold_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("cinder_gold", MOLTEN_CINDER_GOLD_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_TANTALUM = FLUIDS.register("molten_tantalum", () -> new BaseFlowingFluid.Source(moltenProperties("tantalum", MOLTEN_TANTALUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_TANTALUM_FLOWING = FLUIDS.register("molten_tantalum_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("tantalum", MOLTEN_TANTALUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_PALLADIUM = FLUIDS.register("molten_palladium", () -> new BaseFlowingFluid.Source(moltenProperties("palladium", MOLTEN_PALLADIUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_PALLADIUM_FLOWING = FLUIDS.register("molten_palladium_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("palladium", MOLTEN_PALLADIUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTANIUM = FLUIDS.register("molten_moltanium", () -> new BaseFlowingFluid.Source(moltenProperties("moltanium", MOLTEN_MOLTANIUM_TYPE)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTANIUM_FLOWING = FLUIDS.register("molten_moltanium_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("moltanium", MOLTEN_MOLTANIUM_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_ZINC = FLUIDS.register("molten_zinc", () -> new BaseFlowingFluid.Source(moltenProperties("zinc", MOLTEN_ZINC_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> MOLTEN_ZINC_FLOWING = FLUIDS.register("molten_zinc_flowing", () -> new BaseFlowingFluid.Flowing(moltenProperties("zinc", MOLTEN_ZINC_TYPE)));
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> MOLTEN_SILVER = FLUIDS.register("molten_silver", () -> new BaseFlowingFluid.Source(moltenProperties("silver", MOLTEN_SILVER_TYPE)));
@@ -162,6 +171,9 @@ public final class ModFluids {
             case "cast_iron" -> MOLTEN_CAST_IRON;
             case "bronze" -> MOLTEN_BRONZE;
             case "cinder_gold" -> MOLTEN_CINDER_GOLD;
+            case "tantalum" -> MOLTEN_TANTALUM;
+            case "palladium" -> MOLTEN_PALLADIUM;
+            case "moltanium" -> MOLTANIUM;
             case "zinc" -> MOLTEN_ZINC;
             case "silver" -> MOLTEN_SILVER;
             case "nickel" -> MOLTEN_NICKEL;
@@ -186,6 +198,9 @@ public final class ModFluids {
             case "cast_iron" -> MOLTEN_CAST_IRON_FLOWING;
             case "bronze" -> MOLTEN_BRONZE_FLOWING;
             case "cinder_gold" -> MOLTEN_CINDER_GOLD_FLOWING;
+            case "tantalum" -> MOLTEN_TANTALUM_FLOWING;
+            case "palladium" -> MOLTEN_PALLADIUM_FLOWING;
+            case "moltanium" -> MOLTANIUM_FLOWING;
             case "zinc" -> MOLTEN_ZINC_FLOWING;
             case "silver" -> MOLTEN_SILVER_FLOWING;
             case "nickel" -> MOLTEN_NICKEL_FLOWING;
@@ -236,7 +251,7 @@ public final class ModFluids {
         return switch (name) {
             case "catalyst_oil" -> CATALYST_OIL;
             case "coolant_fluid" -> COOLANT_FLUID;
-            case "blaze_fuel" -> BLAZE_FUEL;
+            case "geothermal_fuel" -> GEOTHERMAL_FUEL;
             case "growth_mist" -> GROWTH_MIST;
             case "healing_mist" -> HEALING_MIST;
             default -> throw new IllegalArgumentException(name);
@@ -247,7 +262,7 @@ public final class ModFluids {
         return switch (name) {
             case "catalyst_oil" -> CATALYST_OIL_FLOWING;
             case "coolant_fluid" -> COOLANT_FLUID_FLOWING;
-            case "blaze_fuel" -> BLAZE_FUEL_FLOWING;
+            case "geothermal_fuel" -> GEOTHERMAL_FUEL_FLOWING;
             case "growth_mist" -> GROWTH_MIST_FLOWING;
             case "healing_mist" -> HEALING_MIST_FLOWING;
             default -> throw new IllegalArgumentException(name);

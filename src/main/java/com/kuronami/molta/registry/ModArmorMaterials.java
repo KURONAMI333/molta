@@ -59,7 +59,7 @@ public final class ModArmorMaterials {
                     }),
                     15,
                     SoundEvents.ARMOR_EQUIP_NETHERITE,
-                    memoizedCoreAlloyRepair(),
+                    memoizedMoltaniumRepair(),
                     List.of(new ArmorMaterial.Layer(
                             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "overpressure"))),
                     3.0F,
@@ -70,8 +70,8 @@ public final class ModArmorMaterials {
                 Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots/bronze"))));
     }
 
-    private static Supplier<Ingredient> memoizedCoreAlloyRepair() {
-        return Suppliers.memoize(() -> Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()));
+    private static Supplier<Ingredient> memoizedMoltaniumRepair() {
+        return Suppliers.memoize(() -> Ingredient.of(ModItems.MOLTANIUM_INGOT.get()));
     }
 
     private ModArmorMaterials() {

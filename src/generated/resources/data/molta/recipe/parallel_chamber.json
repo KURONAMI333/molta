@@ -6,10 +6,10 @@
       "item": "molta:cinder_gold_gear"
     },
     "P": {
-      "item": "molta:core_alloy_plate"
+      "item": "molta:moltanium_plate"
     },
     "T": {
-      "item": "molta:tempered_blacksteel_plate"
+      "item": "molta:tantalum_plate"
     }
   },
   "pattern": [

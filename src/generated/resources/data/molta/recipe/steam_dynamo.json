@@ -9,10 +9,10 @@
       "item": "molta:forged_glass"
     },
     "P": {
-      "item": "molta:bronze_plate"
+      "item": "molta:palladium_plate"
     },
     "R": {
-      "item": "molta:copper_gear"
+      "item": "molta:palladium_gear"
     }
   },
   "pattern": [

@@ -1,7 +1,7 @@
 {
   "type": "molta:quenching",
   "input": {
-    "item": "molta:cast_iron_block"
+    "item": "molta:palladium_ingot"
   },
   "quench_fluid": {
     "amount": 100,

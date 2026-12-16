@@ -37,7 +37,8 @@ public final class RecipeDagValidator {
     }
 
     public record Recipe(String id, String type, Set<String> inputs, Set<String> tagInputs,
-            Set<String> outputs, Map<String, Integer> inputCounts, Map<String, Integer> outputCounts) {
+            Set<String> outputs, Map<String, Integer> inputCounts, Map<String, Integer> outputCounts,
+            Map<String, Integer> inputFluidAmounts, Map<String, Integer> outputFluidAmounts) {
     }
 
     /** Loads every {@code .json} recipe under each directory (recursively, sorted by path). */
@@ -74,6 +75,8 @@ public final class RecipeDagValidator {
         Map<String, Integer> inputCounts = new LinkedHashMap<>();
         LinkedHashSet<String> outputs = new LinkedHashSet<>();
         Map<String, Integer> outputCounts = new LinkedHashMap<>();
+        Map<String, Integer> inputFluidAmounts = new LinkedHashMap<>();
+        Map<String, Integer> outputFluidAmounts = new LinkedHashMap<>();
 
         switch (type) {
             case "minecraft:crafting_shaped" -> {
@@ -94,33 +97,48 @@ public final class RecipeDagValidator {
                     collectIngredientObject(map.get("input_b"), inputs, tagInputs, inputCounts, 1);
                 }
                 collectFluidId(map.get("input_fluid"), inputs, inputCounts);
+                recordFluidAmount(map.get("input_fluid"), inputFluidAmounts);
+                recordFluidAmount(map.get("output_fluid"), outputFluidAmounts);
             }
             case "molta:quenching" -> {
                 collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
                 collectFluidId(map.get("quench_fluid"), inputs, inputCounts);
+                recordFluidAmount(map.get("quench_fluid"), inputFluidAmounts);
             }
             case "molta:crushing" -> collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
-            case "molta:rolling" -> collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
+            case "molta:rolling" -> collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts,
+                    Math.max(1, asInt(map.get("input_count"), 1)));
             case "minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking" ->
                     collectIngredientObject(map.get("ingredient"), inputs, tagInputs, inputCounts, 1);
             default -> {
                 collectIngredientObject(map.get("ingredient"), inputs, tagInputs, inputCounts, 1);
                 collectIngredientList(map.get("ingredients"), inputs, tagInputs, inputCounts);
-                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
+                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts,
+                        Math.max(1, asInt(map.get("input_count"), 1)));
                 collectIngredientObject(map.get("primary_ingredient"), inputs, tagInputs, inputCounts, 1);
+                // Fluid outputs (melting / alloying) also enter the graph.
+                collectOutput(map.get("output"), outputs, outputCounts);
+                recordFluidAmount(map.get("output"), outputFluidAmounts);
+                // Fluid-tag inputs (casting mould bath / alloying inputs) and their amounts.
+                recordTagFluidAmount(map.get("fluid"), map.get("amount"), inputFluidAmounts);
+                recordTagFluidAmount(map.get("input_a"), map.get("amount_a"), inputFluidAmounts);
+                recordTagFluidAmount(map.get("input_b"), map.get("amount_b"), inputFluidAmounts);
             }
         }
 
         collectOutput(map.get("result"), outputs, outputCounts);
         collectOutput(map.get("primary_output"), outputs, outputCounts);
-        if ("molta:crushing".equals(type)) {
+        if ("molta:crushing".equals(type)
+                && asInt(map.get("secondary_chance"), 0) >= 1.0F) {
+            // Chance byproducts are not guaranteed value; only deterministic outputs count.
             collectOutput(map.get("secondary_output"), outputs, outputCounts);
         }
         if ("molta:distilling".equals(type)) {
             collectOutput(map.get("output_fluid"), outputs, outputCounts);
         }
         return new Recipe(fileName, type, Set.copyOf(inputs), Set.copyOf(tagInputs),
-                Set.copyOf(outputs), Map.copyOf(inputCounts), Map.copyOf(outputCounts));
+                Set.copyOf(outputs), Map.copyOf(inputCounts), Map.copyOf(outputCounts),
+                Map.copyOf(inputFluidAmounts), Map.copyOf(outputFluidAmounts));
     }
 
     private static void countShapedInputs(Map<?, ?> map, Set<String> inputs, Set<String> tagInputs,
@@ -204,6 +222,20 @@ public final class RecipeDagValidator {
         if (node instanceof Map<?, ?> m && m.get("id") instanceof String id) {
             inputs.add(id);
             inputCounts.merge(id, 1, Integer::sum);
+        }
+    }
+
+    /** Records the mB amount of a FluidStack JSON object ({@code {"id": ..., "amount": ...}}). */
+    private static void recordFluidAmount(Object node, Map<String, Integer> amounts) {
+        if (node instanceof Map<?, ?> m && m.get("id") instanceof String id) {
+            amounts.merge(id, asInt(m.get("amount"), 0), Integer::sum);
+        }
+    }
+
+    /** Records the mB amount when a fluid input is a tag string with a separate amount field. */
+    private static void recordTagFluidAmount(Object node, Object amountNode, Map<String, Integer> amounts) {
+        if (node instanceof String tag && !tag.isEmpty()) {
+            amounts.merge(tag, asInt(amountNode, 0), Integer::sum);
         }
     }
 

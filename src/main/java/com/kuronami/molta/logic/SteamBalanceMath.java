@@ -14,8 +14,8 @@ public final class SteamBalanceMath {
     /** One lava bucket yields an explicit 120,000 mB of steam (not vanilla furnace time). */
     public static final int LAVA_BUCKET_STEAM_MB = 120_000;
 
-    /** 1,000 mB of blaze_fuel yields 240,000 mB of steam in the T2 lava boiler. */
-    public static final long BLAZE_FUEL_PER_1000MB_STEAM = 240_000L;
+    /** 1,000 mB of geothermal fuel yields 240,000 mB of steam in the T2 lava boiler. */
+    public static final long GEOTHERMAL_FUEL_PER_1000MB_STEAM = 240_000L;
 
     /** Water-to-steam expansion for ordinary steam: 1 mB water becomes 5 mB steam. */
     public static final int WATER_TO_STEAM_RATIO = 5;

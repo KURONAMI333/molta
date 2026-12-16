@@ -440,7 +440,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             case STOKER -> ModItems.AUTOMATON_STOKER_SHOVEL.get();
             case PORTER -> ModItems.AUTOMATON_PORTER_HARNESS.get();
             case MINER -> ModItems.AUTOMATON_DRILL_ARM.get();
-            case GUARD -> ModItems.AUTOMATON_BRASS_BUCKLER.get();
+            case GUARD -> ModItems.TANTALUM_BUCKLER.get();
             case NONE -> null;
         };
     }
@@ -457,7 +457,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         if (stack.is(ModItems.AUTOMATON_DRILL_ARM.get())) {
             return Attachment.MINER;
         }
-        if (stack.is(ModItems.AUTOMATON_BRASS_BUCKLER.get())) {
+        if (stack.is(ModItems.TANTALUM_BUCKLER.get())) {
             return Attachment.GUARD;
         }
         return null;

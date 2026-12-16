@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "molta:tantalum_ingot"
+    },
+    {
+      "item": "molta:tantalum_ingot"
+    },
+    {
+      "item": "molta:smithing_hammer"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:tantalum_plate"
+  }
+}

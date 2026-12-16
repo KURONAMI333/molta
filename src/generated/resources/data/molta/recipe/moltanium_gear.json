@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "molta:moltanium_plate"
+    },
+    "i": {
+      "item": "molta:moltanium_ingot"
+    }
+  },
+  "pattern": [
+    "P P",
+    " i ",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:moltanium_gear"
+  }
+}

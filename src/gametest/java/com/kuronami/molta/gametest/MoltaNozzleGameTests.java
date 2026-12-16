@@ -44,7 +44,7 @@ public class MoltaNozzleGameTests {
     public static void blazeFuelJetDamagesHostileWithoutIgnitingWood(GameTestHelper helper) {
         placeFloor(helper);
         BlockPos nozzlePos = new BlockPos(1, 2, 2);
-        placeNozzle(helper, nozzlePos, Direction.EAST, ModFluids.BLAZE_FUEL.get());
+        placeNozzle(helper, nozzlePos, Direction.EAST, ModFluids.GEOTHERMAL_FUEL.get());
         LivingEntity spider = helper.spawnWithNoFreeWill(EntityType.SPIDER, new BlockPos(3, 2, 2));
         BlockPos woodPos = new BlockPos(6, 2, 2);
         helper.setBlock(woodPos, Blocks.OAK_PLANKS);

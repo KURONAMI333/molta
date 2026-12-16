@@ -62,7 +62,8 @@ public final class ModBlocks {
 
     /** Metals Molta defines itself; always present. */
     public static final java.util.List<String> NATIVE_METALS = java.util.List.of(
-            "iron", "copper", "gold", "tin", "lead", "cast_iron", "bronze", "cinder_gold");
+            "iron", "copper", "gold", "tin", "lead", "cast_iron", "bronze", "cinder_gold",
+            "tantalum", "palladium", "moltanium");
     /** Metals only processed for other mods; shown only while {@code c:ingots/<metal>} exists. */
     public static final java.util.List<String> COMPAT_METALS = java.util.List.of(
             "zinc", "silver", "nickel", "aluminum", "osmium",
@@ -115,7 +116,7 @@ public final class ModBlocks {
         for (String name : ModFluids.DISTILLED) {
             BlockBehaviour.Properties props = BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
                     .noLootTable();
-            if ("blaze_fuel".equals(name)) {
+            if ("geothermal_fuel".equals(name)) {
                 props = props.lightLevel(state -> 8);
             }
             final BlockBehaviour.Properties fluidProps = props;
@@ -406,8 +407,23 @@ public final class ModBlocks {
             "steam_whistle", SteamWhistleBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
-    public static final DeferredBlock<Block> TEMPERED_BLACKSTEEL_BLOCK = registerStorageBlock("tempered_blacksteel_block");
-    public static final DeferredBlock<Block> BLACKSTEEL_CASING = registerMetalBlock("blacksteel_casing", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> TANTALUM_BLOCK = registerStorageBlock("tantalum_block");
+    public static final DeferredBlock<Block> TANTALUM_CASING = registerMetalBlock("tantalum_casing", Blocks.IRON_BLOCK);
+    public static final DeferredBlock<Block> PALLADIUM_BLOCK = registerStorageBlock("palladium_block");
+    public static final DeferredBlock<Block> MOLTANIUM_BLOCK = BLOCKS.registerBlock("moltanium_block", Block::new,
+            metalProps(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().lightLevel(state -> 6));
+    public static final DeferredBlock<Block> MOLTANIUM_TILES = BLOCKS.registerBlock("moltanium_tiles", Block::new,
+            metalProps(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().lightLevel(state -> 6));
+    public static final DeferredBlock<StairBlock> MOLTANIUM_TILES_STAIRS = BLOCKS.registerBlock(
+            "moltanium_tiles_stairs",
+            p -> new StairBlock(MOLTANIUM_TILES.get().defaultBlockState(), p),
+            metalProps(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().lightLevel(state -> 6));
+    public static final DeferredBlock<SlabBlock> MOLTANIUM_TILES_SLAB = BLOCKS.registerBlock(
+            "moltanium_tiles_slab", SlabBlock::new,
+            metalProps(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().lightLevel(state -> 6));
+    public static final DeferredBlock<RotatedPillarBlock> MOLTANIUM_CORE_PILLAR = BLOCKS.registerBlock(
+            "moltanium_core_pillar", RotatedPillarBlock::new,
+            metalProps(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().lightLevel(state -> 10));
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.HighPressureBoilerControllerBlock> HIGH_PRESSURE_BOILER_CONTROLLER =
             BLOCKS.registerBlock("high_pressure_boiler_controller",
@@ -492,8 +508,6 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.GreatForgePressBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
-
-    public static final DeferredBlock<Block> CORE_ALLOY_BLOCK = registerStorageBlock("core_alloy_block");
 
     public static final net.minecraft.tags.TagKey<Block> PIPE_CONNECTABLE = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.BLOCK,

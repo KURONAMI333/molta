@@ -473,39 +473,39 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
 
-        // Parallel chamber module: core alloy frame around a cinder gold heart.
+        // Parallel chamber module: moltanium frame around a cinder gold heart.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.PARALLEL_CHAMBER.get())
-                .define('P', ModItems.CORE_ALLOY_PLATE.get())
-                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('P', ModItems.MOLTANIUM_PLATE.get())
+                .define('T', ModItems.TANTALUM_PLATE.get())
                 .define('G', ModItems.CINDER_GOLD_GEAR.get())
                 .pattern("TPT")
                 .pattern("PGP")
                 .pattern("TPT")
-                .unlockedBy(getHasName(ModItems.CORE_ALLOY_PLATE.get()), has(ModItems.CORE_ALLOY_PLATE.get()))
+                .unlockedBy(getHasName(ModItems.MOLTANIUM_PLATE.get()), has(ModItems.MOLTANIUM_PLATE.get()))
                 .save(output);
 
-        // Buggy supercharger: bronze housing around a core alloy heart.
+        // Buggy supercharger: bronze housing around a palladium heart.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BUGGY_SUPERCHARGER.get())
                 .define('C', ModBlocks.BRONZE_CASING.get())
-                .define('I', ModItems.CORE_ALLOY_INGOT.get())
+                .define('I', ModItems.PALLADIUM_INGOT.get())
                 .define('G', ModItems.CINDER_GOLD_GEAR.get())
                 .pattern("CCC")
                 .pattern("CIC")
                 .pattern(" G ")
-                .unlockedBy(getHasName(ModItems.CORE_ALLOY_INGOT.get()), has(ModItems.CORE_ALLOY_INGOT.get()))
+                .unlockedBy(getHasName(ModItems.PALLADIUM_INGOT.get()), has(ModItems.PALLADIUM_INGOT.get()))
                 .save(output);
 
-        // Buggy tunnel drill module: blacksteel bit on a bronze drum.
+        // Buggy tunnel drill module: tantalum bit on a bronze drum.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BUGGY_DRILL_MODULE.get())
-                .define('K', ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+                .define('K', ModItems.TANTALUM_INGOT.get())
                 .define('B', ModBlocks.BRONZE_CASING.get())
-                .define('P', ModItems.CAST_IRON_PLATE.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
                 .define('G', ModItems.BRONZE_GEAR.get())
                 .pattern(" K ")
                 .pattern("PBP")
                 .pattern(" G ")
-                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()),
-                        has(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()))
+                .unlockedBy(getHasName(ModItems.TANTALUM_INGOT.get()),
+                        has(ModItems.TANTALUM_INGOT.get()))
                 .save(output);
 
         // Buggy fluid tank module: cast iron reservoir braced with bronze.
@@ -676,27 +676,80 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_INGOT.get()), has(ModItems.BRONZE_INGOT.get()))
                 .save(output);
 
-        // Drill arm attachment: tempered blacksteel bit on a bronze arm.
+        // Drill arm attachment: tantalum bit on a bronze arm.
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.AUTOMATON_DRILL_ARM.get())
-                .define('K', ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+                .define('K', ModItems.TANTALUM_INGOT.get())
                 .define('B', ModItems.BRONZE_INGOT.get())
                 .define('I', ModItems.CAST_IRON_INGOT.get())
                 .define('G', ModItems.BRONZE_GEAR.get())
                 .pattern(" K ")
                 .pattern("BGB")
                 .pattern("I I")
-                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()), has(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()))
+                .unlockedBy(getHasName(ModItems.TANTALUM_INGOT.get()), has(ModItems.TANTALUM_INGOT.get()))
                 .save(output);
 
-        // Brass buckler attachment: bronze shield plate over a leather strap.
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.AUTOMATON_BRASS_BUCKLER.get())
+        // Rare-metal drill line: Lv 2 entry drill, Lv 3 quenched drill, Lv 4 moltanium drill.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.BRONZE_CINDER_DRILL.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('C', ModItems.CINDER_GOLD_INGOT.get())
+                .define('G', ModItems.BRONZE_GEAR.get())
+                .pattern(" B ")
+                .pattern("BCB")
+                .pattern(" G ")
+                .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.TANTALUM_QUENCHED_DRILL.get())
+                .define('T', ModItems.TANTALUM_PLATE.get())
+                .define('Q', ModItems.QUENCHED_DRILL_BIT.get())
+                .define('P', ModItems.PALLADIUM_GEAR.get())
+                .pattern(" T ")
+                .pattern("TQT")
+                .pattern(" P ")
+                .unlockedBy(getHasName(ModItems.QUENCHED_DRILL_BIT.get()), has(ModItems.QUENCHED_DRILL_BIT.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.MOLTANIUM_DRILL.get())
+                .define('M', ModItems.MOLTANIUM_INGOT.get())
+                .define('D', ModItems.TANTALUM_QUENCHED_DRILL.get())
+                .define('G', ModItems.MOLTANIUM_GEAR.get())
+                .pattern(" M ")
+                .pattern("MDM")
+                .pattern(" G ")
+                .unlockedBy(getHasName(ModItems.TANTALUM_QUENCHED_DRILL.get()),
+                        has(ModItems.TANTALUM_QUENCHED_DRILL.get()))
+                .save(output);
+
+        // Moltanium building set: pulsing tiles with stairs and slab, plus the glowing core pillar.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.MOLTANIUM_TILES.get(), 4)
+                .define('#', ModItems.MOLTANIUM_PLATE.get())
+                .pattern("##")
+                .pattern("##")
+                .unlockedBy(getHasName(ModItems.MOLTANIUM_PLATE.get()), has(ModItems.MOLTANIUM_PLATE.get()))
+                .save(output);
+        stairBuilder(ModBlocks.MOLTANIUM_TILES_STAIRS.get(), Ingredient.of(ModBlocks.MOLTANIUM_TILES.get()))
+                .unlockedBy(getHasName(ModBlocks.MOLTANIUM_TILES.get()), has(ModBlocks.MOLTANIUM_TILES.get()))
+                .save(output);
+        slab(output, RecipeCategory.BUILDING_BLOCKS, ModBlocks.MOLTANIUM_TILES_SLAB.get(),
+                ModBlocks.MOLTANIUM_TILES.get());
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.MOLTANIUM_CORE_PILLAR.get(), 2)
+                .define('#', ModItems.MOLTANIUM_PLATE.get())
+                .define('C', ModItems.CINDER_GOLD_INGOT.get())
+                .pattern("#")
+                .pattern("C")
+                .pattern("#")
+                .unlockedBy(getHasName(ModItems.MOLTANIUM_PLATE.get()), has(ModItems.MOLTANIUM_PLATE.get()))
+                .save(output);
+
+        // Tantalum buckler attachment: tantalum shield plate over a leather strap.
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.TANTALUM_BUCKLER.get())
                 .define('B', ModItems.BRONZE_INGOT.get())
-                .define('K', ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+                .define('K', ModItems.TANTALUM_INGOT.get())
                 .define('L', Items.LEATHER)
                 .pattern("BBB")
                 .pattern("BKB")
                 .pattern(" L ")
-                .unlockedBy(getHasName(ModItems.BRONZE_INGOT.get()), has(ModItems.BRONZE_INGOT.get()))
+                .unlockedBy(getHasName(ModItems.TANTALUM_INGOT.get()), has(ModItems.TANTALUM_INGOT.get()))
                 .save(output);
 
 
@@ -721,10 +774,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
                 .save(output);
 
-        // Copper pipe nozzle: copper plate shell, tempered plates and a pipe core.
+        // Copper pipe nozzle: copper plate shell, tantalum plates and a pipe core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.COPPER_PIPE_NOZZLE.get())
                 .define('P', ModItems.COPPER_PLATE.get())
-                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('T', ModItems.TANTALUM_PLATE.get())
                 .define('C', ModItems.CINDER_GOLD_PLATE.get())
                 .define('F', ModBlocks.BRONZE_FLUID_PIPE.get())
                 .pattern("PTP")
@@ -736,7 +789,7 @@ public class ModRecipeProvider extends RecipeProvider {
         // Handheld nozzle mirrors the placed nozzle.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.HANDHELD_NOZZLE.get())
                 .define('P', ModItems.COPPER_PLATE.get())
-                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('T', ModItems.TANTALUM_PLATE.get())
                 .define('C', ModItems.CINDER_GOLD_PLATE.get())
                 .define('F', ModBlocks.BRONZE_FLUID_PIPE.get())
                 .pattern("PTP")
@@ -797,38 +850,38 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
                 .save(output);
 
-        // Anchor core: blacksteel casing body anchored by a tempered gear heart.
+        // Anchor core: tantalum casing body anchored by a moltanium gear heart.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.ANCHOR_CORE.get())
-                .define('#', ModBlocks.BLACKSTEEL_CASING.get())
-                .define('G', ModItems.TEMPERED_BLACKSTEEL_GEAR.get())
-                .define('P', ModItems.CORE_ALLOY_PLATE.get())
+                .define('#', ModBlocks.TANTALUM_CASING.get())
+                .define('G', ModItems.MOLTANIUM_GEAR.get())
+                .define('P', ModItems.MOLTANIUM_PLATE.get())
                 .pattern("###")
                 .pattern("#G#")
                 .pattern("PPP")
-                .unlockedBy(getHasName(ModItems.CORE_ALLOY_PLATE.get()), has(ModItems.CORE_ALLOY_PLATE.get()))
+                .unlockedBy(getHasName(ModItems.MOLTANIUM_PLATE.get()), has(ModItems.MOLTANIUM_PLATE.get()))
                 .save(output);
 
-        // Subterranean relay: blacksteel casing body regulated around a tempered gear heart.
+        // Subterranean relay: tantalum casing body regulated around a tantalum gear heart.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SUBTERRANEAN_RELAY.get())
-                .define('#', ModBlocks.BLACKSTEEL_CASING.get())
-                .define('G', ModItems.TEMPERED_BLACKSTEEL_GEAR.get())
-                .define('P', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+                .define('#', ModBlocks.TANTALUM_CASING.get())
+                .define('G', ModItems.TANTALUM_GEAR.get())
+                .define('P', ModItems.TANTALUM_PLATE.get())
                 .pattern("###")
                 .pattern("#G#")
                 .pattern("PPP")
-                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_GEAR.get()), has(ModItems.TEMPERED_BLACKSTEEL_GEAR.get()))
+                .unlockedBy(getHasName(ModItems.TANTALUM_GEAR.get()), has(ModItems.TANTALUM_GEAR.get()))
                 .save(output);
 
-        // Great forge press: blacksteel casing body, forged-glass sides and a tempered gear heart.
+        // Great forge press: tantalum casing body, forged-glass sides and a moltanium gear heart.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.GREAT_FORGE_PRESS.get())
-                .define('#', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('#', ModBlocks.TANTALUM_CASING.get())
                 .define('G', ModBlocks.FORGED_GLASS.get())
-                .define('R', ModItems.TEMPERED_BLACKSTEEL_GEAR.get())
-                .define('P', ModItems.CORE_ALLOY_PLATE.get())
+                .define('R', ModItems.MOLTANIUM_GEAR.get())
+                .define('P', ModItems.MOLTANIUM_PLATE.get())
                 .pattern("###")
                 .pattern("GRG")
                 .pattern("PPP")
-                .unlockedBy(getHasName(ModItems.CORE_ALLOY_PLATE.get()), has(ModItems.CORE_ALLOY_PLATE.get()))
+                .unlockedBy(getHasName(ModItems.MOLTANIUM_PLATE.get()), has(ModItems.MOLTANIUM_PLATE.get()))
                 .save(output);
 
         // Heavy blast door: lead plates over cast-iron casing, gear at the heart.
@@ -847,9 +900,18 @@ public class ModRecipeProvider extends RecipeProvider {
         moltaStorageBlock(output, ModItems.CINDER_GOLD_INGOT.get(), ModBlocks.CINDER_GOLD_BLOCK.get());
         nuggetRecipes(output, ModItems.BRONZE_NUGGET.get(), ModItems.BRONZE_INGOT.get());
         nuggetRecipes(output, ModItems.CINDER_GOLD_NUGGET.get(), ModItems.CINDER_GOLD_INGOT.get());
-        moltaStorageBlock(output, ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
-        moltaStorageBlock(output, ModItems.CORE_ALLOY_INGOT.get(), ModBlocks.CORE_ALLOY_BLOCK.get());
-        nuggetRecipes(output, ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
+        moltaStorageBlock(output, ModItems.TANTALUM_INGOT.get(), ModBlocks.TANTALUM_BLOCK.get());
+        moltaStorageBlock(output, ModItems.PALLADIUM_INGOT.get(), ModBlocks.PALLADIUM_BLOCK.get());
+        moltaStorageBlock(output, ModItems.MOLTANIUM_INGOT.get(), ModBlocks.MOLTANIUM_BLOCK.get());
+        nuggetRecipes(output, ModItems.TANTALUM_NUGGET.get(), ModItems.TANTALUM_INGOT.get());
+        nuggetRecipes(output, ModItems.PALLADIUM_NUGGET.get(), ModItems.PALLADIUM_INGOT.get());
+        nuggetRecipes(output, ModItems.MOLTANIUM_NUGGET.get(), ModItems.MOLTANIUM_INGOT.get());
+        hammerPlate(output, ModItems.TANTALUM_INGOT.get(), ModItems.TANTALUM_PLATE.get());
+        hammerPlate(output, ModItems.PALLADIUM_INGOT.get(), ModItems.PALLADIUM_PLATE.get());
+        hammerPlate(output, ModItems.MOLTANIUM_INGOT.get(), ModItems.MOLTANIUM_PLATE.get());
+        gear(output, ModItems.TANTALUM_PLATE.get(), ModItems.TANTALUM_INGOT.get(), ModItems.TANTALUM_GEAR.get());
+        gear(output, ModItems.PALLADIUM_PLATE.get(), ModItems.PALLADIUM_INGOT.get(), ModItems.PALLADIUM_GEAR.get());
+        gear(output, ModItems.MOLTANIUM_PLATE.get(), ModItems.MOLTANIUM_INGOT.get(), ModItems.MOLTANIUM_GEAR.get());
         moltaSmelting(output, List.of(ModItems.BRONZE_DUST.get()),
                 RecipeCategory.MISC, ModItems.BRONZE_INGOT.get(), 0.1F, 200, "bronze_dust");
         moltaSmelting(output, List.of(ModItems.CINDER_GOLD_DUST.get()),
@@ -981,15 +1043,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
-        // Blacksteel casing: tempered plates around a lead plate core.
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.BLACKSTEEL_CASING.get())
-                .define('T', ModItems.TEMPERED_BLACKSTEEL_PLATE.get())
+        // Tantalum casing: tantalum plates around a lead plate core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.TANTALUM_CASING.get())
+                .define('T', ModItems.TANTALUM_PLATE.get())
                 .define('L', ModItems.LEAD_PLATE.get())
                 .define('C', ModBlocks.CAST_IRON_CASING.get())
                 .pattern("TTT")
                 .pattern("LCL")
                 .pattern("TTT")
-                .unlockedBy(getHasName(ModItems.TEMPERED_BLACKSTEEL_PLATE.get()), has(ModItems.TEMPERED_BLACKSTEEL_PLATE.get()))
+                .unlockedBy(getHasName(ModItems.TANTALUM_PLATE.get()), has(ModItems.TANTALUM_PLATE.get()))
                 .save(output);
 
         // High-pressure boiler controller: bronze casing with a forged-glass window.
@@ -1014,15 +1076,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
-        // Magma Core shell parts (tempered blacksteel only; never core_alloy).
+        // Magma Core shell: tantalum casing with a palladium gear heart.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.MAGMA_CORE_CONTROLLER.get())
-                .define('B', ModBlocks.BLACKSTEEL_CASING.get())
+                .define('B', ModBlocks.TANTALUM_CASING.get())
                 .define('G', ModBlocks.FORGED_GLASS.get())
-                .define('P', ModItems.TEMPERED_BLACKSTEEL_GEAR.get())
+                .define('P', ModItems.PALLADIUM_GEAR.get())
                 .pattern("BBB")
                 .pattern("GPG")
                 .pattern("BBB")
-                .unlockedBy(getHasName(ModBlocks.BLACKSTEEL_CASING.get()), has(ModBlocks.BLACKSTEEL_CASING.get()))
+                .unlockedBy(getHasName(ModBlocks.TANTALUM_CASING.get()), has(ModBlocks.TANTALUM_CASING.get()))
                 .save(output);
 
 
@@ -1051,10 +1113,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
 
-        // Cooling jacket: cast-iron casing around a lead plate core.
+        // Cooling jacket: cast-iron casing around a palladium plate core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.COOLING_JACKET.get())
                 .define('#', ModBlocks.CAST_IRON_CASING.get())
-                .define('L', ModItems.LEAD_PLATE.get())
+                .define('L', ModItems.PALLADIUM_PLATE.get())
                 .define('P', ModItems.CAST_IRON_PLATE.get())
                 .pattern("###")
                 .pattern("PLP")
@@ -1085,22 +1147,22 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
                 .save(output);
 
-        // Steam dynamo: bronze casing body with a copper gear heart.
+        // Steam dynamo: bronze casing body with a palladium gear heart.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_DYNAMO.get())
                 .define('#', ModBlocks.BRONZE_CASING.get())
                 .define('G', ModBlocks.FORGED_GLASS.get())
-                .define('R', ModItems.COPPER_GEAR.get())
-                .define('P', ModItems.BRONZE_PLATE.get())
+                .define('R', ModItems.PALLADIUM_GEAR.get())
+                .define('P', ModItems.PALLADIUM_PLATE.get())
                 .pattern("###")
                 .pattern("GRG")
                 .pattern("PPP")
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
-        // Cinder gold fluid pipe: cinder-gold plate shell over a tin core.
+        // Cinder gold fluid pipe: cinder-gold plate shell over a palladium core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), 8)
                 .define('P', ModItems.CINDER_GOLD_PLATE.get())
-                .define('T', ModItems.TIN_NUGGET.get())
+                .define('T', ModItems.PALLADIUM_NUGGET.get())
                 .pattern("PPP")
                 .pattern(" T ")
                 .pattern("PPP")
@@ -1191,6 +1253,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 null, 0, 0.0F);
         crushing(output, "cinder_gold_ingot", ModItems.CINDER_GOLD_INGOT.get(), ModItems.CINDER_GOLD_DUST.get(), 1,
                 null, 0, 0.0F);
+        crushing(output, "raw_tantalum", ModItems.RAW_TANTALUM.get(), ModItems.TANTALUM_DUST.get(), 1,
+                ModItems.TANTALUM_DUST.get(), 1, 0.5F);
+        crushing(output, "raw_palladium", ModItems.RAW_PALLADIUM.get(), ModItems.PALLADIUM_DUST.get(), 1,
+                ModItems.PALLADIUM_DUST.get(), 1, 0.5F);
+        crushing(output, "tantalum_ingot", ModItems.TANTALUM_INGOT.get(), ModItems.TANTALUM_DUST.get(), 1,
+                null, 0, 0.0F);
+        crushing(output, "palladium_ingot", ModItems.PALLADIUM_INGOT.get(), ModItems.PALLADIUM_DUST.get(), 1,
+                null, 0, 0.0F);
+        crushing(output, "moltanium_ingot", ModItems.MOLTANIUM_INGOT.get(), ModItems.MOLTANIUM_DUST.get(), 1,
+                null, 0, 0.0F);
     }
 
     private static void buildRollingRecipes(RecipeOutput output) {
@@ -1211,9 +1283,12 @@ public class ModRecipeProvider extends RecipeProvider {
         rolling(output, "copper_gear", ModItems.COPPER_PLATE.get(), 4, ModItems.COPPER_GEAR.get(), 1);
         rolling(output, "bronze_gear", ModItems.BRONZE_PLATE.get(), 4, ModItems.BRONZE_GEAR.get(), 1);
         rolling(output, "cinder_gold_gear", ModItems.CINDER_GOLD_PLATE.get(), 4, ModItems.CINDER_GOLD_GEAR.get(), 1);
-        rolling(output, "tempered_blacksteel_plate", ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), 1, ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), 1);
-        rolling(output, "tempered_blacksteel_gear", ModItems.TEMPERED_BLACKSTEEL_PLATE.get(), 4, ModItems.TEMPERED_BLACKSTEEL_GEAR.get(), 1);
-        rolling(output, "core_alloy_plate", ModItems.CORE_ALLOY_INGOT.get(), 1, ModItems.CORE_ALLOY_PLATE.get(), 1);
+        rolling(output, "tantalum_plate", ModItems.TANTALUM_INGOT.get(), 1, ModItems.TANTALUM_PLATE.get(), 1);
+        rolling(output, "tantalum_gear", ModItems.TANTALUM_PLATE.get(), 4, ModItems.TANTALUM_GEAR.get(), 1);
+        rolling(output, "palladium_plate", ModItems.PALLADIUM_INGOT.get(), 1, ModItems.PALLADIUM_PLATE.get(), 1);
+        rolling(output, "palladium_gear", ModItems.PALLADIUM_PLATE.get(), 4, ModItems.PALLADIUM_GEAR.get(), 1);
+        rolling(output, "moltanium_plate", ModItems.MOLTANIUM_INGOT.get(), 1, ModItems.MOLTANIUM_PLATE.get(), 1);
+        rolling(output, "moltanium_gear", ModItems.MOLTANIUM_PLATE.get(), 4, ModItems.MOLTANIUM_GEAR.get(), 1);
     }
 
     private static void rolling(RecipeOutput output, String name, ItemLike input, int inputCount,
@@ -1229,11 +1304,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 Ingredient.of(Items.COAL), 1,
                 new ItemStack(ModItems.CAST_IRON_INGOT.get(), 2), 80);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_smelting/cast_iron"), recipe, null);
-        SteamSmeltingRecipe hotSteel = new SteamSmeltingRecipe(
-                Ingredient.of(ModItems.CAST_IRON_INGOT.get()), 1,
-                Ingredient.of(ModItems.COAL_DUST.get()), 1,
-                new ItemStack(ModItems.HOT_STEEL_INGOT.get(), 1), 80);
-        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_smelting/hot_steel"), hotSteel, null);
+
     }
 
     private static void crushing(RecipeOutput output, String name, ItemLike input,
@@ -1259,6 +1330,7 @@ public class ModRecipeProvider extends RecipeProvider {
     private static void buildDistillingRecipes(RecipeOutput output) {
         FluidStack water500 = new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500);
         FluidStack catalyst250 = new FluidStack(ModFluids.CATALYST_OIL.get(), 250);
+        FluidStack lava1000 = new FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000);
         distilling(output, "catalyst_oil", Ingredient.of(Items.COAL), 2,
                 Ingredient.of(itemTag("seeds")), 4, water500,
                 new FluidStack(ModFluids.CATALYST_OIL.get(), 500), 120);
@@ -1268,12 +1340,22 @@ public class ModRecipeProvider extends RecipeProvider {
         distilling(output, "coolant_fluid_alt", Ingredient.of(Items.BLUE_ICE), 1,
                 Ingredient.of(Items.SLIME_BALL), 1, water500,
                 new FluidStack(ModFluids.COOLANT_FLUID.get(), 500), 120);
-        distilling(output, "blaze_fuel", Ingredient.of(Items.BLAZE_POWDER), 1,
-                Ingredient.EMPTY, 0, catalyst250,
-                new FluidStack(ModFluids.BLAZE_FUEL.get(), 250), 120);
-        distilling(output, "blaze_fuel_alt", Ingredient.of(Items.MAGMA_CREAM), 1,
-                Ingredient.EMPTY, 0, catalyst250,
-                new FluidStack(ModFluids.BLAZE_FUEL.get(), 250), 120);
+        // Geothermal fuel, 100% overworld: lava + coal dust + a cinder-gold catalyst.
+        distilling(output, "geothermal_fuel", Ingredient.of(ModItems.COAL_DUST.get()), 2,
+                Ingredient.of(ModItems.CINDER_GOLD_DUST.get()), 1, lava1000,
+                new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
+        // Alternative: catalyst oil + coal dust over a magma block (no lava plumbing).
+        distilling(output, "geothermal_fuel_catalyst", Ingredient.of(ModItems.COAL_DUST.get()), 2,
+                Ingredient.of(Items.MAGMA_BLOCK), 1, catalyst250,
+                new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
+        // Rare-metal refining: dust + catalyst oil in the alembic yields molten metal,
+        // which the casting stamper casts into ingots, plates and gears.
+        distilling(output, "tantalum_refining", Ingredient.of(ModItems.TANTALUM_DUST.get()), 1,
+                Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
+                new FluidStack(ModFluids.sourceFor("tantalum").get(), 144), 120);
+        distilling(output, "palladium_refining", Ingredient.of(ModItems.PALLADIUM_DUST.get()), 1,
+                Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
+                new FluidStack(ModFluids.sourceFor("palladium").get(), 144), 120);
         distilling(output, "growth_mist", Ingredient.of(Items.BONE_MEAL), 2,
                 Ingredient.of(Items.WHEAT), 2, water500,
                 new FluidStack(ModFluids.GROWTH_MIST.get(), 500), 120);
@@ -1294,31 +1376,20 @@ public class ModRecipeProvider extends RecipeProvider {
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching/" + name), recipe, null);
     }
 
-    private static void quenching(RecipeOutput output, String name, FluidStack quenchFluid,
-            ItemStack result, int ticks) {
-        quenching(output, name, Ingredient.of(ModItems.HOT_STEEL_INGOT.get()), quenchFluid, result, ticks);
-    }
-
     private static void buildQuenchingRecipes(RecipeOutput output) {
-        quenching(output, "tempered_blacksteel_from_catalyst_oil",
-                new FluidStack(ModFluids.CATALYST_OIL.get(), 100),
-                new ItemStack(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), 1), 90);
-        quenching(output, "tempered_blacksteel_from_water",
+        // Hardened Lv 3 parts: each input is unique so no two baths can collide.
+        quenching(output, "quenched_drill_bit",
+                Ingredient.of(ModItems.TANTALUM_INGOT.get()),
                 new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
-                new ItemStack(ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), 1), 180);
-        // Core-forging intermediates: unique inputs, so none collides with the tempered steel bath.
+                new ItemStack(ModItems.QUENCHED_DRILL_BIT.get(), 1), 180);
         quenching(output, "quenched_pile_head",
-                Ingredient.of(ModBlocks.CAST_IRON_BLOCK.get()),
+                Ingredient.of(ModItems.PALLADIUM_INGOT.get()),
                 new FluidStack(ModFluids.CATALYST_OIL.get(), 100),
                 new ItemStack(ModItems.QUENCHED_PILE_HEAD.get(), 1), 90);
         quenching(output, "quenched_armor_plate",
-                Ingredient.of(ModItems.TEMPERED_BLACKSTEEL_PLATE.get()),
+                Ingredient.of(ModItems.TANTALUM_PLATE.get()),
                 new FluidStack(ModFluids.CATALYST_OIL.get(), 100),
                 new ItemStack(ModItems.QUENCHED_ARMOR_PLATE.get(), 1), 120);
-        quenching(output, "quenched_drill_bit",
-                Ingredient.of(ModItems.BRONZE_GEAR.get()),
-                new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
-                new ItemStack(ModItems.QUENCHED_DRILL_BIT.get(), 1), 180);
     }
 
     private static void coreForging(RecipeOutput output, String name, List<Ingredient> ingredients,
@@ -1329,46 +1400,47 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private static void buildCoreForgingRecipes(RecipeOutput output) {
-        coreForging(output, "core_alloy_ingot",
-                List.of(Ingredient.of(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()),
-                        Ingredient.of(ModItems.CINDER_GOLD_INGOT.get()),
-                        Ingredient.of(Items.NETHERITE_SCRAP)),
-                1600, 40, 200, new ItemStack(ModItems.CORE_ALLOY_INGOT.get()));
+        // Moltanium: overworld-only fusion of tantalum, palladium and cinder gold at 1,600 K.
+        coreForging(output, "moltanium_ingot",
+                List.of(Ingredient.of(ModItems.TANTALUM_INGOT.get()),
+                        Ingredient.of(ModItems.PALLADIUM_INGOT.get()),
+                        Ingredient.of(ModItems.CINDER_GOLD_INGOT.get())),
+                1600, 40, 200, new ItemStack(ModItems.MOLTANIUM_INGOT.get()));
 
         // Beta 0.9 killer rewards: every recipe states min_temp_k, steam_per_tick and duration_ticks.
         coreForging(output, "overpressure_goggles_helmet",
                 List.of(Ingredient.of(ModItems.DWARVEN_GOGGLES_HELMET.get()),
-                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.MOLTANIUM_INGOT.get()),
                         Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
                 1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_GOGGLES_HELMET.get()));
         coreForging(output, "overpressure_chestplate",
                 List.of(Ingredient.of(ModItems.STEAM_BACKTANK.get()),
-                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.MOLTANIUM_INGOT.get()),
                         Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
                 1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_CHESTPLATE.get()));
         coreForging(output, "overpressure_leggings",
                 List.of(Ingredient.of(ModItems.DWARVEN_GREAVES.get()),
-                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.MOLTANIUM_INGOT.get()),
                         Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
                 1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_LEGGINGS.get()));
         coreForging(output, "overpressure_boots",
                 List.of(Ingredient.of(ModItems.DWARVEN_BOOTS.get()),
-                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.MOLTANIUM_INGOT.get()),
                         Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
                 1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_BOOTS.get()));
         coreForging(output, "steam_pile_hammer",
                 List.of(Ingredient.of(ModItems.SMITHING_HAMMER.get()),
-                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.TANTALUM_INGOT.get()),
                         Ingredient.of(ModItems.QUENCHED_PILE_HEAD.get())),
                 1600, 60, 240, new ItemStack(ModItems.STEAM_PILE_HAMMER.get()));
         coreForging(output, "high_pressure_grapple",
                 List.of(Ingredient.of(ModItems.STEAM_GRAPPLE.get()),
-                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.TANTALUM_INGOT.get()),
                         Ingredient.of(ModItems.CINDER_GOLD_GEAR.get())),
                 1600, 50, 220, new ItemStack(ModItems.HIGH_PRESSURE_GRAPPLE.get()));
         coreForging(output, "core_automaton_upgrade",
                 List.of(Ingredient.of(ModItems.STEAM_AUTOMATON_CORE.get()),
-                        Ingredient.of(ModItems.CORE_ALLOY_INGOT.get()),
+                        Ingredient.of(ModItems.MOLTANIUM_INGOT.get()),
                         Ingredient.of(ModItems.QUENCHED_DRILL_BIT.get())),
                 1600, 60, 260, new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get()));
     }
@@ -1469,7 +1541,7 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "iron_nugget", Ingredient.of(Items.IRON_NUGGET), "iron", 16);
         melting(output, "iron_gear", Ingredient.of(ModItems.IRON_GEAR.get()), "iron", 576);
         melting(output, "iron_block", Ingredient.of(Items.IRON_BLOCK), "iron", 1296);
-        melting(output, "raw_iron", Ingredient.of(Items.RAW_IRON), "iron", 192);
+        melting(output, "raw_iron", Ingredient.of(Items.RAW_IRON), "iron", 144);
 
         melting(output, "copper_ingot", Ingredient.of(Items.COPPER_INGOT), "copper", 144);
         melting(output, "copper_plate", Ingredient.of(ModItems.COPPER_PLATE.get()), "copper", 144);
@@ -1477,7 +1549,7 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "copper_nugget", Ingredient.of(ModItems.COPPER_NUGGET.get()), "copper", 16);
         melting(output, "copper_gear", Ingredient.of(ModItems.COPPER_GEAR.get()), "copper", 576);
         melting(output, "copper_block", Ingredient.of(Items.COPPER_BLOCK), "copper", 1296);
-        melting(output, "raw_copper", Ingredient.of(Items.RAW_COPPER), "copper", 192);
+        melting(output, "raw_copper", Ingredient.of(Items.RAW_COPPER), "copper", 144);
 
         melting(output, "gold_ingot", Ingredient.of(Items.GOLD_INGOT), "gold", 144);
         melting(output, "gold_plate", Ingredient.of(ModItems.GOLD_PLATE.get()), "gold", 144);
@@ -1489,7 +1561,7 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "washed_lead_dust", Ingredient.of(ModItems.WASHED_LEAD_DUST.get()), "lead", 144);
         melting(output, "gold_nugget", Ingredient.of(Items.GOLD_NUGGET), "gold", 16);
         melting(output, "gold_block", Ingredient.of(Items.GOLD_BLOCK), "gold", 1296);
-        melting(output, "raw_gold", Ingredient.of(Items.RAW_GOLD), "gold", 192);
+        melting(output, "raw_gold", Ingredient.of(Items.RAW_GOLD), "gold", 144);
 
         melting(output, "tin_ingot", Ingredient.of(ModItems.TIN_INGOT.get()), "tin", 144);
         melting(output, "tin_plate", Ingredient.of(ModItems.TIN_PLATE.get()), "tin", 144);
@@ -1497,7 +1569,7 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "tin_nugget", Ingredient.of(ModItems.TIN_NUGGET.get()), "tin", 16);
         melting(output, "tin_gear", Ingredient.of(ModItems.TIN_GEAR.get()), "tin", 576);
         melting(output, "tin_block", Ingredient.of(ModBlocks.TIN_BLOCK.get()), "tin", 1296);
-        melting(output, "raw_tin", Ingredient.of(ModItems.RAW_TIN.get()), "tin", 192);
+        melting(output, "raw_tin", Ingredient.of(ModItems.RAW_TIN.get()), "tin", 144);
 
         melting(output, "lead_ingot", Ingredient.of(ModItems.LEAD_INGOT.get()), "lead", 144);
         melting(output, "lead_plate", Ingredient.of(ModItems.LEAD_PLATE.get()), "lead", 144);
@@ -1505,7 +1577,7 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "lead_nugget", Ingredient.of(ModItems.LEAD_NUGGET.get()), "lead", 16);
         melting(output, "lead_gear", Ingredient.of(ModItems.LEAD_GEAR.get()), "lead", 576);
         melting(output, "lead_block", Ingredient.of(ModBlocks.LEAD_BLOCK.get()), "lead", 1296);
-        melting(output, "raw_lead", Ingredient.of(ModItems.RAW_LEAD.get()), "lead", 192);
+        melting(output, "raw_lead", Ingredient.of(ModItems.RAW_LEAD.get()), "lead", 144);
 
         melting(output, "cast_iron_ingot", Ingredient.of(ModItems.CAST_IRON_INGOT.get()), "cast_iron", 144);
         melting(output, "cast_iron_plate", Ingredient.of(ModItems.CAST_IRON_PLATE.get()), "cast_iron", 144);
@@ -1527,6 +1599,29 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "cinder_gold_nugget", Ingredient.of(ModItems.CINDER_GOLD_NUGGET.get()), "cinder_gold", 16);
         melting(output, "cinder_gold_gear", Ingredient.of(ModItems.CINDER_GOLD_GEAR.get()), "cinder_gold", 576);
         melting(output, "cinder_gold_block", Ingredient.of(ModBlocks.CINDER_GOLD_BLOCK.get()), "cinder_gold", 1296);
+
+        melting(output, "tantalum_ingot", Ingredient.of(ModItems.TANTALUM_INGOT.get()), "tantalum", 144);
+        melting(output, "tantalum_plate", Ingredient.of(ModItems.TANTALUM_PLATE.get()), "tantalum", 144);
+        melting(output, "tantalum_dust", Ingredient.of(ModItems.TANTALUM_DUST.get()), "tantalum", 144);
+        melting(output, "tantalum_nugget", Ingredient.of(ModItems.TANTALUM_NUGGET.get()), "tantalum", 16);
+        melting(output, "tantalum_gear", Ingredient.of(ModItems.TANTALUM_GEAR.get()), "tantalum", 576);
+        melting(output, "tantalum_block", Ingredient.of(ModBlocks.TANTALUM_BLOCK.get()), "tantalum", 1296);
+        melting(output, "raw_tantalum", Ingredient.of(ModItems.RAW_TANTALUM.get()), "tantalum", 144);
+
+        melting(output, "palladium_ingot", Ingredient.of(ModItems.PALLADIUM_INGOT.get()), "palladium", 144);
+        melting(output, "palladium_plate", Ingredient.of(ModItems.PALLADIUM_PLATE.get()), "palladium", 144);
+        melting(output, "palladium_dust", Ingredient.of(ModItems.PALLADIUM_DUST.get()), "palladium", 144);
+        melting(output, "palladium_nugget", Ingredient.of(ModItems.PALLADIUM_NUGGET.get()), "palladium", 16);
+        melting(output, "palladium_gear", Ingredient.of(ModItems.PALLADIUM_GEAR.get()), "palladium", 576);
+        melting(output, "palladium_block", Ingredient.of(ModBlocks.PALLADIUM_BLOCK.get()), "palladium", 1296);
+        melting(output, "raw_palladium", Ingredient.of(ModItems.RAW_PALLADIUM.get()), "palladium", 144);
+
+        melting(output, "moltanium_ingot", Ingredient.of(ModItems.MOLTANIUM_INGOT.get()), "moltanium", 144);
+        melting(output, "moltanium_plate", Ingredient.of(ModItems.MOLTANIUM_PLATE.get()), "moltanium", 144);
+        melting(output, "moltanium_dust", Ingredient.of(ModItems.MOLTANIUM_DUST.get()), "moltanium", 144);
+        melting(output, "moltanium_nugget", Ingredient.of(ModItems.MOLTANIUM_NUGGET.get()), "moltanium", 16);
+        melting(output, "moltanium_gear", Ingredient.of(ModItems.MOLTANIUM_GEAR.get()), "moltanium", 576);
+        melting(output, "moltanium_block", Ingredient.of(ModBlocks.MOLTANIUM_BLOCK.get()), "moltanium", 1296);
 
         // Compat metals: same six forms via common tags, only loaded while the tag is non-empty.
         for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium")) {
@@ -1641,6 +1736,21 @@ public class ModRecipeProvider extends RecipeProvider {
         casting(output, "cinder_gold_plate", "cinder_gold", 144, ModItems.PLATE_CAST.get(), ModItems.CINDER_GOLD_PLATE.get());
         casting(output, "cinder_gold_nugget", "cinder_gold", 16, ModItems.NUGGET_CAST.get(), ModItems.CINDER_GOLD_NUGGET.get());
         casting(output, "cinder_gold_gear", "cinder_gold", 576, ModItems.GEAR_CAST.get(), ModItems.CINDER_GOLD_GEAR.get());
+
+        casting(output, "tantalum_ingot", "tantalum", 144, ModItems.INGOT_CAST.get(), ModItems.TANTALUM_INGOT.get());
+        casting(output, "tantalum_plate", "tantalum", 144, ModItems.PLATE_CAST.get(), ModItems.TANTALUM_PLATE.get());
+        casting(output, "tantalum_nugget", "tantalum", 16, ModItems.NUGGET_CAST.get(), ModItems.TANTALUM_NUGGET.get());
+        casting(output, "tantalum_gear", "tantalum", 576, ModItems.GEAR_CAST.get(), ModItems.TANTALUM_GEAR.get());
+
+        casting(output, "palladium_ingot", "palladium", 144, ModItems.INGOT_CAST.get(), ModItems.PALLADIUM_INGOT.get());
+        casting(output, "palladium_plate", "palladium", 144, ModItems.PLATE_CAST.get(), ModItems.PALLADIUM_PLATE.get());
+        casting(output, "palladium_nugget", "palladium", 16, ModItems.NUGGET_CAST.get(), ModItems.PALLADIUM_NUGGET.get());
+        casting(output, "palladium_gear", "palladium", 576, ModItems.GEAR_CAST.get(), ModItems.PALLADIUM_GEAR.get());
+
+        casting(output, "moltanium_ingot", "moltanium", 144, ModItems.INGOT_CAST.get(), ModItems.MOLTANIUM_INGOT.get());
+        casting(output, "moltanium_plate", "moltanium", 144, ModItems.PLATE_CAST.get(), ModItems.MOLTANIUM_PLATE.get());
+        casting(output, "moltanium_nugget", "moltanium", 16, ModItems.NUGGET_CAST.get(), ModItems.MOLTANIUM_NUGGET.get());
+        casting(output, "moltanium_gear", "moltanium", 576, ModItems.GEAR_CAST.get(), ModItems.MOLTANIUM_GEAR.get());
 
         // Compat metals: ingot only, resolved from the common ingot tag.
         for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium")) {

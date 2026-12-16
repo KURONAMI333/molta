@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_blacksteel_casing": {
+    "has_tantalum_casing": {
       "conditions": {
         "items": [
           {
-            "items": "molta:blacksteel_casing"
+            "items": "molta:tantalum_casing"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_blacksteel_casing"
+      "has_tantalum_casing"
     ]
   ],
   "rewards": {

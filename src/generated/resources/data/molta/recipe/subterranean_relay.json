@@ -3,13 +3,13 @@
   "category": "redstone",
   "key": {
     "#": {
-      "item": "molta:blacksteel_casing"
+      "item": "molta:tantalum_casing"
     },
     "G": {
-      "item": "molta:tempered_blacksteel_gear"
+      "item": "molta:tantalum_gear"
     },
     "P": {
-      "item": "molta:tempered_blacksteel_plate"
+      "item": "molta:tantalum_plate"
     }
   },
   "pattern": [

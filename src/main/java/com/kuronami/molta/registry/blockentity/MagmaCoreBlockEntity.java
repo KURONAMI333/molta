@@ -92,7 +92,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
     private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
             stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
     private final FluidTank steamTank = tank(STEAM_CAPACITY_MB, null);
-    private final FluidTank blazeTank = tank(BLAZE_CAPACITY_MB, ModFluids.BLAZE_FUEL.get());
+    private final FluidTank blazeTank = tank(BLAZE_CAPACITY_MB, ModFluids.GEOTHERMAL_FUEL.get());
     private final FluidTank coolantTank = tank(COOLANT_CAPACITY_MB, ModFluids.COOLANT_FLUID.get());
     private final FluidTank catalystTank = tank(CATALYST_CAPACITY_MB, ModFluids.CATALYST_OIL.get());
     private final IFluidHandler externalHandler = new CoreHandler();
@@ -533,7 +533,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine {
             if (fluid == Fluids.WATER) {
                 return waterTank;
             }
-            if (fluid == ModFluids.BLAZE_FUEL.get()) {
+            if (fluid == ModFluids.GEOTHERMAL_FUEL.get()) {
                 return blazeTank;
             }
             if (fluid == ModFluids.COOLANT_FLUID.get()) {

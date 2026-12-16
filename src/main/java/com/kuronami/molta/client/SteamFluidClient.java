@@ -46,7 +46,7 @@ public final class SteamFluidClient {
         }, ModFluids.SUPERHEATED_STEAM_TYPE.get());
         registerDistilled(event, ModFluids.CATALYST_OIL_TYPE.get(), 0xFF7B4CD8);
         registerDistilled(event, ModFluids.COOLANT_FLUID_TYPE.get(), 0xFF42C8E8);
-        registerDistilled(event, ModFluids.BLAZE_FUEL_TYPE.get(), 0xFFE86818);
+        registerDistilled(event, ModFluids.GEOTHERMAL_FUEL_TYPE.get(), 0xFFE86818);
         registerDistilled(event, ModFluids.GROWTH_MIST_TYPE.get(), 0xFF58D46A);
         registerDistilled(event, ModFluids.HEALING_MIST_TYPE.get(), 0xFFE868A8);
         registerMetal(event, ModFluids.MOLTEN_IRON_TYPE.get(), 0xFFEE7C42);
@@ -57,6 +57,9 @@ public final class SteamFluidClient {
         registerMetal(event, ModFluids.MOLTEN_CAST_IRON_TYPE.get(), 0xFF9C8680);
         registerMetal(event, ModFluids.MOLTEN_BRONZE_TYPE.get(), 0xFFB8BC76);
         registerMetal(event, ModFluids.MOLTEN_CINDER_GOLD_TYPE.get(), 0xFFE84644);
+        registerMetal(event, ModFluids.MOLTEN_TANTALUM_TYPE.get(), 0xFF4A78B8);
+        registerMetal(event, ModFluids.MOLTEN_PALLADIUM_TYPE.get(), 0xFFD4C8B2);
+        registerMetal(event, ModFluids.MOLTEN_MOLTANIUM_TYPE.get(), 0xFFFF6E24);
         registerMetal(event, ModFluids.MOLTEN_ZINC_TYPE.get(), 0xFFC0DACE);
         registerMetal(event, ModFluids.MOLTEN_SILVER_TYPE.get(), 0xFFE4ECF6);
         registerMetal(event, ModFluids.MOLTEN_NICKEL_TYPE.get(), 0xFFD6D2B6);

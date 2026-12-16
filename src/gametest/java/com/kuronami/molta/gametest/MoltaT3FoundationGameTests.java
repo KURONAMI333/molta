@@ -134,7 +134,7 @@ public class MoltaT3FoundationGameTests {
         alembic.getInputFluidTank().fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE);
 
         AtomicBoolean catalystDone = new AtomicBoolean(false);
-        AtomicBoolean blazeLoaded = new AtomicBoolean(false);
+        AtomicBoolean fuelLoaded = new AtomicBoolean(false);
         helper.succeedWhen(() -> {
             alembic.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                     IFluidHandler.FluidAction.EXECUTE);
@@ -143,23 +143,23 @@ public class MoltaT3FoundationGameTests {
                 if (out.is(ModFluids.sourceForDistilled("catalyst_oil").get()) && out.getAmount() >= 500) {
                     catalystDone.set(true);
                     alembic.getOutputTank().drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
-                    alembic.getInventory().setStackInSlot(0, new ItemStack(Items.BLAZE_POWDER, 1));
-                    alembic.getInventory().setStackInSlot(1, ItemStack.EMPTY);
+                    alembic.getInventory().setStackInSlot(0, new ItemStack(ModItems.COAL_DUST.get(), 2));
+                    alembic.getInventory().setStackInSlot(1, new ItemStack(Items.MAGMA_BLOCK, 1));
                     alembic.getInputFluidTank().fill(new FluidStack(ModFluids.sourceForDistilled("catalyst_oil").get(), 250),
                             IFluidHandler.FluidAction.EXECUTE);
-                    blazeLoaded.set(true);
-                    helper.assertTrue(false, "catalyst oil done; waiting blaze fuel");
+                    fuelLoaded.set(true);
+                    helper.assertTrue(false, "catalyst oil done; waiting geothermal fuel");
                 }
                 helper.assertTrue(false, "waiting catalyst oil");
             }
             FluidStack out = alembic.getOutputTank().getFluid();
-            helper.assertTrue(out.is(ModFluids.sourceForDistilled("blaze_fuel").get()) && out.getAmount() >= 250,
-                    "blaze fuel not produced");
+            helper.assertTrue(out.is(ModFluids.sourceForDistilled("geothermal_fuel").get()) && out.getAmount() >= 500,
+                    "geothermal fuel not produced");
         });
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void quenchingBathTempersHotSteel(GameTestHelper helper) {
+    public static void quenchingBathHardensTantalumPlate(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         placeQuench(helper, pos);
         QuenchingBathBlockEntity bath = helper.getBlockEntity(pos);
@@ -168,12 +168,17 @@ public class MoltaT3FoundationGameTests {
         helper.assertTrue(normalAccepted == 0, "quenching bath accepted normal steam");
         bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                 IFluidHandler.FluidAction.EXECUTE);
-        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.HOT_STEEL_INGOT.get(), 1));
+        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.TANTALUM_PLATE.get(), 1));
         bath.getQuenchFluidTank().fill(new FluidStack(ModFluids.sourceForDistilled("catalyst_oil").get(), 1000),
                 IFluidHandler.FluidAction.EXECUTE);
-        helper.succeedWhen(() -> helper.assertBlockEntityData(pos,
-                (QuenchingBathBlockEntity be) -> be.getInventory().getStackInSlot(1).is(ModItems.TEMPERED_BLACKSTEEL_INGOT.get()),
-                () -> "quenching bath did not temper hot steel"));
+        helper.succeedWhen(() -> {
+            // Keep the bath supplied: hardening a plate outlasts one tankful.
+            bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    IFluidHandler.FluidAction.EXECUTE);
+            helper.assertBlockEntityData(pos,
+                    (QuenchingBathBlockEntity be) -> be.getInventory().getStackInSlot(1).is(ModItems.QUENCHED_ARMOR_PLATE.get()),
+                    () -> "quenching bath did not harden tantalum plate");
+        });
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
@@ -187,19 +192,19 @@ public class MoltaT3FoundationGameTests {
                 new ItemStack(ModItems.PARALLEL_CHAMBER.get(), 3), false);
         helper.assertTrue(rejected.isEmpty(),
                 "quenching bath rejected parallel chambers: " + rejected);
-        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.HOT_STEEL_INGOT.get(), 4));
+        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.TANTALUM_PLATE.get(), 4));
         bath.getQuenchFluidTank().fill(new FluidStack(ModFluids.sourceForDistilled("catalyst_oil").get(), 100),
                 IFluidHandler.FluidAction.EXECUTE);
         helper.succeedWhen(() -> {
             // Parallel steam draw exceeds one tankful; keep the bath supplied.
             bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                     IFluidHandler.FluidAction.EXECUTE);
-            helper.assertTrue(bath.getInventory().getStackInSlot(1).is(ModItems.TEMPERED_BLACKSTEEL_INGOT.get())
+            helper.assertTrue(bath.getInventory().getStackInSlot(1).is(ModItems.QUENCHED_ARMOR_PLATE.get())
                             && bath.getInventory().getStackInSlot(1).getCount() == 1,
-                    "expected exactly one tempered ingot: output="
+                    "expected exactly one quenched armor plate: output="
                             + bath.getInventory().getStackInSlot(1));
             helper.assertTrue(bath.getInventory().getStackInSlot(0).getCount() == 3,
-                    "expected three hot steel remaining: input="
+                    "expected three tantalum plates remaining: input="
                             + bath.getInventory().getStackInSlot(0));
             helper.assertTrue(bath.getQuenchFluidTank().getFluidAmount() == 0,
                     "quench fluid not fully consumed: " + bath.getQuenchFluidTank().getFluidAmount());

@@ -248,20 +248,18 @@ public final class ModItems {
         return DISTILLED_BUCKETS.get(name);
     }
 
-    public static final DeferredItem<Item> HOT_STEEL_INGOT = plain("hot_steel_ingot");
-    public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_INGOT = plain("tempered_blacksteel_ingot");
     public static final DeferredItem<Item> QUENCHED_PILE_HEAD = plain("quenched_pile_head");
     public static final DeferredItem<Item> QUENCHED_ARMOR_PLATE = plain("quenched_armor_plate");
     public static final DeferredItem<Item> QUENCHED_DRILL_BIT = plain("quenched_drill_bit");
-    public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_NUGGET = plain("tempered_blacksteel_nugget");
-    public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_PLATE = plain("tempered_blacksteel_plate");
-    public static final DeferredItem<Item> TEMPERED_BLACKSTEEL_GEAR = plain("tempered_blacksteel_gear");
 
-    public static final DeferredItem<BlockItem> TEMPERED_BLACKSTEEL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK);
-    public static final DeferredItem<BlockItem> BLACKSTEEL_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.BLACKSTEEL_CASING);
-    public static final DeferredItem<Item> CORE_ALLOY_INGOT = plain("core_alloy_ingot");
-    public static final DeferredItem<Item> CORE_ALLOY_PLATE = plain("core_alloy_plate");
-    public static final DeferredItem<BlockItem> CORE_ALLOY_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_ALLOY_BLOCK);
+    public static final DeferredItem<BlockItem> TANTALUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TANTALUM_BLOCK);
+    public static final DeferredItem<BlockItem> TANTALUM_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.TANTALUM_CASING);
+    public static final DeferredItem<BlockItem> PALLADIUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.PALLADIUM_BLOCK);
+    public static final DeferredItem<BlockItem> MOLTANIUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTANIUM_BLOCK);
+    public static final DeferredItem<BlockItem> MOLTANIUM_TILES = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTANIUM_TILES);
+    public static final DeferredItem<BlockItem> MOLTANIUM_TILES_STAIRS = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTANIUM_TILES_STAIRS);
+    public static final DeferredItem<BlockItem> MOLTANIUM_TILES_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTANIUM_TILES_SLAB);
+    public static final DeferredItem<BlockItem> MOLTANIUM_CORE_PILLAR = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTANIUM_CORE_PILLAR);
     public static final DeferredItem<BlockItem> MAGMA_CORE_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_CONTROLLER);
     public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER);
     public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_VENT = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_VENT);
@@ -304,7 +302,7 @@ public final class ModItems {
     public static final DeferredItem<Item> AUTOMATON_DRILL_ARM = ITEMS.registerItem("automaton_drill_arm",
             Item::new, new Item.Properties().stacksTo(1));
 
-    public static final DeferredItem<Item> AUTOMATON_BRASS_BUCKLER = ITEMS.registerItem("automaton_brass_buckler",
+    public static final DeferredItem<Item> TANTALUM_BUCKLER = ITEMS.registerItem("tantalum_buckler",
             Item::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<BlockItem> CAMO_PISTON_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.CAMO_PISTON_PANEL);
@@ -373,6 +371,30 @@ public final class ModItems {
     public static final DeferredItem<Item> LEAD_GEAR = plain("lead_gear");
     public static final DeferredItem<Item> IRON_GEAR = plain("iron_gear");
     public static final DeferredItem<Item> COPPER_GEAR = plain("copper_gear");
+
+    public static final DeferredItem<Item> RAW_TANTALUM = plain("raw_tantalum");
+    public static final DeferredItem<Item> TANTALUM_INGOT = plain("tantalum_ingot");
+    public static final DeferredItem<Item> TANTALUM_NUGGET = plain("tantalum_nugget");
+    public static final DeferredItem<Item> TANTALUM_PLATE = plain("tantalum_plate");
+    public static final DeferredItem<Item> TANTALUM_GEAR = plain("tantalum_gear");
+    public static final DeferredItem<Item> TANTALUM_DUST = plain("tantalum_dust");
+
+    public static final DeferredItem<Item> RAW_PALLADIUM = plain("raw_palladium");
+    public static final DeferredItem<Item> PALLADIUM_INGOT = plain("palladium_ingot");
+    public static final DeferredItem<Item> PALLADIUM_NUGGET = plain("palladium_nugget");
+    public static final DeferredItem<Item> PALLADIUM_PLATE = plain("palladium_plate");
+    public static final DeferredItem<Item> PALLADIUM_GEAR = plain("palladium_gear");
+    public static final DeferredItem<Item> PALLADIUM_DUST = plain("palladium_dust");
+
+    public static final DeferredItem<Item> MOLTANIUM_INGOT = plain("moltanium_ingot");
+    public static final DeferredItem<Item> MOLTANIUM_NUGGET = plain("moltanium_nugget");
+    public static final DeferredItem<Item> MOLTANIUM_PLATE = plain("moltanium_plate");
+    public static final DeferredItem<Item> MOLTANIUM_GEAR = plain("moltanium_gear");
+    public static final DeferredItem<Item> MOLTANIUM_DUST = plain("moltanium_dust");
+
+    public static final DeferredItem<Item> BRONZE_CINDER_DRILL = stacksOne("bronze_cinder_drill");
+    public static final DeferredItem<Item> TANTALUM_QUENCHED_DRILL = stacksOne("tantalum_quenched_drill");
+    public static final DeferredItem<Item> MOLTANIUM_DRILL = stacksOne("moltanium_drill");
 
     private ModItems() {
     }

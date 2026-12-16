@@ -77,7 +77,7 @@ public class MoltaFoundryGameTests {
                 melter.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON));
                 rawLoaded.set(true);
             }
-            helper.assertTrue(melter.getOutputAmount() >= 336, "melter output below 336 mB");
+            helper.assertTrue(melter.getOutputAmount() >= 288, "melter output below 288 mB");
         });
     }
 

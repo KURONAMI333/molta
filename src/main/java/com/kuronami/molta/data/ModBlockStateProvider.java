@@ -56,8 +56,16 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.BRONZE_BLOCK.get());
         simpleBlock(ModBlocks.BRONZE_CASING.get());
         simpleBlock(ModBlocks.CINDER_GOLD_BLOCK.get());
-        simpleBlock(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
-        simpleBlock(ModBlocks.BLACKSTEEL_CASING.get());
+        simpleBlock(ModBlocks.TANTALUM_BLOCK.get());
+        simpleBlock(ModBlocks.TANTALUM_CASING.get());
+        simpleBlock(ModBlocks.PALLADIUM_BLOCK.get());
+        simpleBlock(ModBlocks.MOLTANIUM_BLOCK.get());
+        simpleBlock(ModBlocks.MOLTANIUM_TILES.get());
+        stairsBlock(ModBlocks.MOLTANIUM_TILES_STAIRS.get(), modBlockTex("moltanium_tiles"));
+        slabBlock(ModBlocks.MOLTANIUM_TILES_SLAB.get(), modBlockTex("moltanium_tiles"),
+                modBlockTex("moltanium_tiles"));
+        axisBlock(ModBlocks.MOLTANIUM_CORE_PILLAR.get(), modBlockTex("moltanium_core_pillar_side"),
+                modBlockTex("moltanium_core_pillar_top"));
         for (String distilled : ModFluids.DISTILLED) {
             var distilledModel = models().getBuilder(distilled + "_block")
                     .texture("particle", modBlockTex("distilled_fluid_still"));
@@ -236,8 +244,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(
                                 com.kuronami.molta.registry.block.MagmaCoreControllerBlock.FACING).toYRot())
                         .build());
-        var coreAlloyBlockModel = models().cubeAll("core_alloy_block", modBlockTex("core_alloy_block"));
-        simpleBlock(ModBlocks.CORE_ALLOY_BLOCK.get(), coreAlloyBlockModel);
 
         var camoExtendedModel = models().cubeAll("camo_piston_panel",
                 modBlockTex("camo_piston_panel"));

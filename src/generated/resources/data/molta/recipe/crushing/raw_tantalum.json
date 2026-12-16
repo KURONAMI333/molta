@@ -1,0 +1,15 @@
+{
+  "type": "molta:crushing",
+  "input": {
+    "item": "molta:raw_tantalum"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "molta:tantalum_dust"
+  },
+  "secondary_chance": 0.5,
+  "secondary_output": {
+    "count": 1,
+    "id": "molta:tantalum_dust"
+  }
+}

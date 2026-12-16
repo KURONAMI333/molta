@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_core_alloy_plate": {
+    "has_moltanium_plate": {
       "conditions": {
         "items": [
           {
-            "items": "molta:core_alloy_plate"
+            "items": "molta:moltanium_plate"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_core_alloy_plate"
+      "has_moltanium_plate"
     ]
   ],
   "rewards": {

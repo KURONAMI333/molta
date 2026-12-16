@@ -69,7 +69,7 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
     public static final double SUPERHEATED_PUSH_SPEED = 0.65;
 
     public enum Mode {
-        BLAZE(4, ModFluids.BLAZE_FUEL, ModFluids.BLAZE_FUEL_FLOWING),
+        BLAZE(4, ModFluids.GEOTHERMAL_FUEL, ModFluids.GEOTHERMAL_FUEL_FLOWING),
         STEAM(4, ModFluids.STEAM, ModFluids.STEAM_FLOWING),
         SUPERHEATED_STEAM(4, ModFluids.SUPERHEATED_STEAM, ModFluids.SUPERHEATED_STEAM_FLOWING),
         GROWTH_MIST(2, ModFluids.GROWTH_MIST, ModFluids.GROWTH_MIST_FLOWING),

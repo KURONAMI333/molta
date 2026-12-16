@@ -1,0 +1,150 @@
+package com.kuronami.molta.progression;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Independent audit policy for Molta's progression invariants.
+ *
+ * <p>This file is the auditor's own contract, written from the design
+ * documents rather than derived from the implementation: it deliberately does
+ * not import any registry class. The invariant test uses it as the yardstick
+ * for what counts as an overworld-obtainable start, where the bedrock-only
+ * rare-metal drops enter the graph, and how a molten-metal recipe is valued.
+ */
+public final class ProgressionAuditPolicy {
+
+    /**
+     * Everything a player can gather in the overworld before any Molta machine
+     * exists (vanilla overworld materials, overworld fluids, and Molta's own
+     * surface ores with their raw drops). Nether-only items are never listed:
+     * no netherite scrap, no blaze powder, no nether stems, no magma block.
+     */
+    public static final Set<String> OVERWORLD_BASE_RESOURCES = Set.of(
+            // vanilla metals, nuggets and raw ores from overworld mining
+            "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:gold_ingot",
+            "minecraft:iron_nugget", "minecraft:gold_nugget",
+            "minecraft:raw_iron", "minecraft:raw_copper", "minecraft:raw_gold",
+            "minecraft:iron_block", "minecraft:copper_block", "minecraft:gold_block",
+            // vanilla overworld fuels
+            "minecraft:coal", "minecraft:charcoal",
+            // vanilla overworld stone, wood and odds and ends used by Molta recipes
+            "minecraft:stone_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_tiles",
+            "minecraft:cobblestone", "minecraft:gravel", "minecraft:glass", "minecraft:ice",
+            "minecraft:blue_ice", "minecraft:lapis_lazuli", "minecraft:slime_ball",
+            "minecraft:leather", "minecraft:stick", "minecraft:book", "minecraft:chest",
+            "minecraft:piston", "minecraft:torch", "minecraft:iron_bars",
+            "minecraft:wheat", "minecraft:wheat_seeds", "minecraft:sweet_berries",
+            "minecraft:bone_meal", "minecraft:red_mushroom", "minecraft:glistering_melon_slice",
+            "minecraft:golden_carrot",
+            "minecraft:oak_log", "minecraft:spruce_log", "minecraft:birch_log", "minecraft:jungle_log",
+            "minecraft:acacia_log", "minecraft:dark_oak_log", "minecraft:mangrove_log",
+            "minecraft:cherry_log",
+            // overworld fluids (lava lakes, water)
+            "minecraft:water", "minecraft:lava",
+            // Molta surface ores (tin and lead are Lv 1 ores)
+            "molta:tin_ore", "molta:deepslate_tin_ore", "molta:lead_ore", "molta:deepslate_lead_ore",
+            "molta:raw_tin", "molta:raw_lead");
+
+    /**
+     * Bedrock-band drops of the subterranean bore. They are not worldgen ores
+     * and only enter the audit after the bore and its Lv 2 bronze-cinder drill
+     * are reachable, so they are kept separate from the base resources above.
+     */
+    public static final Set<String> BORE_BEDROCK_DROPS = Set.of(
+            "molta:raw_tantalum", "molta:raw_palladium");
+
+    /** Molten value of a nugget. */
+    public static final int NUGGET_MB = 16;
+    /** Molten value of an ingot, dust, plate or raw ore. */
+    public static final int STANDARD_MB = 144;
+    /** Molten value of a gear. */
+    public static final int GEAR_MB = 576;
+    /** Molten value of a storage block (9 ingots). */
+    public static final int BLOCK_MB = 1296;
+
+    /**
+     * Documented exceptions to the molten value table. Empty is the rule: no
+     * item is worth more mB than its form says.
+     */
+    public static final Map<String, Integer> MOLTEN_MB_EXCEPTIONS = Map.of();
+
+    /** Tags owned by other mods; recipes guarded by them sit outside the overworld audit. */
+    public static final Set<String> EXTERNAL_COMPAT_TAGS = Set.of(
+            "c:dusts/aluminum", "c:dusts/nickel", "c:dusts/osmium", "c:dusts/silver", "c:dusts/zinc",
+            "c:gears/aluminum", "c:gears/nickel", "c:gears/osmium", "c:gears/silver", "c:gears/zinc",
+            "c:ingots/aluminum", "c:ingots/brass", "c:ingots/constantan", "c:ingots/electrum",
+            "c:ingots/invar", "c:ingots/nickel", "c:ingots/osmium", "c:ingots/silver",
+            "c:ingots/steel", "c:ingots/zinc",
+            "c:nuggets/aluminum", "c:nuggets/nickel", "c:nuggets/osmium", "c:nuggets/silver",
+            "c:nuggets/zinc",
+            "c:plates/aluminum", "c:plates/nickel", "c:plates/osmium", "c:plates/silver",
+            "c:plates/zinc",
+            "c:storage_blocks/aluminum", "c:storage_blocks/nickel", "c:storage_blocks/osmium",
+            "c:storage_blocks/silver", "c:storage_blocks/zinc");
+
+    /**
+     * Reusable foundry tools: they are moulds and hammers, not consumed
+     * material, so they carry no molten value on either side of a recipe.
+     */
+    public static final Set<String> REUSABLE_TOOLS = Set.of(
+            "molta:ingot_cast", "molta:plate_cast", "molta:gear_cast", "molta:rod_cast",
+            "molta:nugget_cast", "molta:smithing_hammer");
+
+    /** Every native metal of the metal system, in solid and molten form. */
+    public static final List<String> NATIVE_METALS = List.of(
+            "iron", "copper", "gold", "tin", "lead", "cast_iron", "bronze", "cinder_gold",
+            "tantalum", "palladium", "moltanium");
+
+    /** Form suffixes with a molten value; a raw ore is recognised by its raw_ prefix. */
+    public static final Map<String, Integer> MOLTEN_MB_BY_FORM = Map.of(
+            "nugget", NUGGET_MB,
+            "ingot", STANDARD_MB,
+            "dust", STANDARD_MB,
+            "plate", STANDARD_MB,
+            "gear", GEAR_MB,
+            "block", BLOCK_MB);
+
+    /** Molten value of a solid item id, or -1 when the item has no molten form. */
+    public static int moltenValueMb(String itemId) {
+        Integer exception = MOLTEN_MB_EXCEPTIONS.get(itemId);
+        if (exception != null) {
+            return exception;
+        }
+        String path = itemId.substring(itemId.indexOf(':') + 1);
+        for (Map.Entry<String, Integer> form : MOLTEN_MB_BY_FORM.entrySet()) {
+            if (path.endsWith("_" + form.getKey())) {
+                return form.getValue();
+            }
+        }
+        if (path.startsWith("raw_")) {
+            return STANDARD_MB;
+        }
+        return -1;
+    }
+
+    /** Era level (1..4) of a tag naming a native metal, or 0 when it is not one. */
+    public static int metalTagEra(String tag) {
+        String path = tag.startsWith("c:") ? tag.substring(2) : tag;
+        for (String metal : NATIVE_METALS) {
+            if (path.equals("molten_" + metal) || path.endsWith("/" + metal)) {
+                return metalEra(metal);
+            }
+        }
+        return 0;
+    }
+
+    /** Era level of a native metal: 1 base, 2 bronze/cinder gold, 3 tantalum/palladium, 4 moltanium. */
+    public static int metalEra(String metal) {
+        return switch (metal) {
+            case "tantalum", "palladium" -> 3;
+            case "moltanium" -> 4;
+            case "bronze", "cinder_gold" -> 2;
+            default -> 1;
+        };
+    }
+
+    private ProgressionAuditPolicy() {
+    }
+}

@@ -201,7 +201,7 @@ public class MoltaAutomatonRolesGameTests {
         helper.assertTrue(automaton.getAttributeValue(Attributes.ATTACK_DAMAGE) == 9.0,
                 "base attack wrong: " + automaton.getAttributeValue(Attributes.ATTACK_DAMAGE));
 
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.AUTOMATON_BRASS_BUCKLER.get()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TANTALUM_BUCKLER.get()));
         automaton.mobInteract(player, InteractionHand.MAIN_HAND);
         helper.assertTrue(automaton.hasBrassBuckler(), "buckler was not fitted");
         helper.assertTrue(automaton.getAttributeValue(Attributes.MAX_HEALTH) == 90.0,

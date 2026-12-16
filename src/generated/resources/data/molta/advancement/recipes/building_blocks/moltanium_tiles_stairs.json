@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_moltanium_tiles": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:moltanium_tiles"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:moltanium_tiles_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moltanium_tiles"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:moltanium_tiles_stairs"
+    ]
+  }
+}

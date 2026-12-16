@@ -1,7 +1,7 @@
 {
   "type": "molta:quenching",
   "input": {
-    "item": "molta:bronze_gear"
+    "item": "molta:tantalum_ingot"
   },
   "quench_fluid": {
     "amount": 250,

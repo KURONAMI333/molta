@@ -128,16 +128,16 @@ public class HandheldNozzleItem extends Item {
                 continue;
             }
             FluidStack held = handler.getFluidInTank(0);
-            if (held.isEmpty() || held.getFluid() != ModFluids.BLAZE_FUEL.get()
+            if (held.isEmpty() || held.getFluid() != ModFluids.GEOTHERMAL_FUEL.get()
                     || held.getAmount() < BLAZE_CONTAINER_MB) {
                 continue;
             }
-            FluidStack exact = handler.drain(new FluidStack(ModFluids.BLAZE_FUEL.get(), BLAZE_CONTAINER_MB),
+            FluidStack exact = handler.drain(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), BLAZE_CONTAINER_MB),
                     IFluidHandler.FluidAction.SIMULATE);
             if (exact.getAmount() >= BLAZE_CONTAINER_MB) {
                 return new BlazeContainer(slot, handler, BLAZE_CONTAINER_MB);
             }
-            FluidStack whole = handler.drain(new FluidStack(ModFluids.BLAZE_FUEL.get(), held.getAmount()),
+            FluidStack whole = handler.drain(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), held.getAmount()),
                     IFluidHandler.FluidAction.SIMULATE);
             if (whole.getAmount() >= held.getAmount()) {
                 return new BlazeContainer(slot, handler, held.getAmount());
@@ -147,7 +147,7 @@ public class HandheldNozzleItem extends Item {
     }
 
     private static void drainBlazeContainer(Player player, BlazeContainer blaze) {
-        blaze.handler().drain(new FluidStack(ModFluids.BLAZE_FUEL.get(), blaze.drainAmount()),
+        blaze.handler().drain(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), blaze.drainAmount()),
                 IFluidHandler.FluidAction.EXECUTE);
         if (blaze.handler() instanceof IFluidHandlerItem itemHandler) {
             player.getInventory().setItem(blaze.slot(), itemHandler.getContainer());

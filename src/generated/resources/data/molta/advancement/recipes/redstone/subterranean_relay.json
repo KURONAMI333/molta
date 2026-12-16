@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_tempered_blacksteel_gear": {
+    "has_tantalum_gear": {
       "conditions": {
         "items": [
           {
-            "items": "molta:tempered_blacksteel_gear"
+            "items": "molta:tantalum_gear"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_tempered_blacksteel_gear"
+      "has_tantalum_gear"
     ]
   ],
   "rewards": {
