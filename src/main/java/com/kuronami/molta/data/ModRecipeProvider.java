@@ -603,6 +603,29 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
                 .save(output);
 
+        // Lv 3 rewards: bench-crafted from Lv 3 parts, not forged in the Lv 4 core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.HIGH_PRESSURE_GRAPPLE.get())
+                .define('T', ModItems.TANTALUM_INGOT.get())
+                .define('G', ModItems.STEAM_GRAPPLE.get())
+                .define('D', ModItems.PALLADIUM_GEAR.get())
+                .pattern(" T ")
+                .pattern("TGT")
+                .pattern(" D ")
+                .unlockedBy(getHasName(ModItems.STEAM_GRAPPLE.get()), has(ModItems.STEAM_GRAPPLE.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.STEAM_PILE_HAMMER.get())
+                .define('T', ModItems.TANTALUM_INGOT.get())
+                .define('P', ModItems.TANTALUM_PLATE.get())
+                .define('Q', ModItems.QUENCHED_PILE_HEAD.get())
+                .define('S', Items.STICK)
+                .pattern(" T ")
+                .pattern("PQP")
+                .pattern(" S ")
+                .unlockedBy(getHasName(ModItems.QUENCHED_PILE_HEAD.get()),
+                        has(ModItems.QUENCHED_PILE_HEAD.get()))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SEISMIC_SONAR_HAMMER.get())
                 .define('B', ModItems.BRONZE_PLATE.get())
                 .define('G', ModItems.CINDER_GOLD_GEAR.get())
@@ -1363,8 +1386,8 @@ public class ModRecipeProvider extends RecipeProvider {
         distilling(output, "geothermal_fuel_catalyst", Ingredient.of(ModItems.COAL_DUST.get()), 2,
                 Ingredient.of(Items.MAGMA_BLOCK), 1, catalyst250,
                 new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
-        // Rare-metal refining: dust + catalyst oil + superheated steam in the alembic
-        // yields the refined ingot directly; melting the dust stays as the casting route.
+        // Rare-metal refining: dust + coal dust + catalyst oil in the alembic
+        // yields the refined ingot; raw ore must be crushed and refined, never melted.
         distilling(output, "tantalum_refining", Ingredient.of(ModItems.TANTALUM_DUST.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
                 FluidStack.EMPTY, new ItemStack(ModItems.TANTALUM_INGOT.get()), 120);
@@ -1443,16 +1466,6 @@ public class ModRecipeProvider extends RecipeProvider {
                         Ingredient.of(ModItems.MOLTANIUM_INGOT.get()),
                         Ingredient.of(ModItems.QUENCHED_ARMOR_PLATE.get())),
                 1600, 40, 200, new ItemStack(ModItems.OVERPRESSURE_BOOTS.get()));
-        coreForging(output, "steam_pile_hammer",
-                List.of(Ingredient.of(ModItems.SMITHING_HAMMER.get()),
-                        Ingredient.of(ModItems.TANTALUM_INGOT.get()),
-                        Ingredient.of(ModItems.QUENCHED_PILE_HEAD.get())),
-                1600, 60, 240, new ItemStack(ModItems.STEAM_PILE_HAMMER.get()));
-        coreForging(output, "high_pressure_grapple",
-                List.of(Ingredient.of(ModItems.STEAM_GRAPPLE.get()),
-                        Ingredient.of(ModItems.TANTALUM_INGOT.get()),
-                        Ingredient.of(ModItems.CINDER_GOLD_GEAR.get())),
-                1600, 50, 220, new ItemStack(ModItems.HIGH_PRESSURE_GRAPPLE.get()));
         coreForging(output, "core_automaton_upgrade",
                 List.of(Ingredient.of(ModItems.STEAM_AUTOMATON_CORE.get()),
                         Ingredient.of(ModItems.MOLTANIUM_INGOT.get()),
@@ -1617,19 +1630,15 @@ public class ModRecipeProvider extends RecipeProvider {
 
         melting(output, "tantalum_ingot", Ingredient.of(ModItems.TANTALUM_INGOT.get()), "tantalum", 144);
         melting(output, "tantalum_plate", Ingredient.of(ModItems.TANTALUM_PLATE.get()), "tantalum", 144);
-        melting(output, "tantalum_dust", Ingredient.of(ModItems.TANTALUM_DUST.get()), "tantalum", 144);
         melting(output, "tantalum_nugget", Ingredient.of(ModItems.TANTALUM_NUGGET.get()), "tantalum", 16);
         melting(output, "tantalum_gear", Ingredient.of(ModItems.TANTALUM_GEAR.get()), "tantalum", 576);
         melting(output, "tantalum_block", Ingredient.of(ModBlocks.TANTALUM_BLOCK.get()), "tantalum", 1296);
-        melting(output, "raw_tantalum", Ingredient.of(ModItems.RAW_TANTALUM.get()), "tantalum", 144);
 
         melting(output, "palladium_ingot", Ingredient.of(ModItems.PALLADIUM_INGOT.get()), "palladium", 144);
         melting(output, "palladium_plate", Ingredient.of(ModItems.PALLADIUM_PLATE.get()), "palladium", 144);
-        melting(output, "palladium_dust", Ingredient.of(ModItems.PALLADIUM_DUST.get()), "palladium", 144);
         melting(output, "palladium_nugget", Ingredient.of(ModItems.PALLADIUM_NUGGET.get()), "palladium", 16);
         melting(output, "palladium_gear", Ingredient.of(ModItems.PALLADIUM_GEAR.get()), "palladium", 576);
         melting(output, "palladium_block", Ingredient.of(ModBlocks.PALLADIUM_BLOCK.get()), "palladium", 1296);
-        melting(output, "raw_palladium", Ingredient.of(ModItems.RAW_PALLADIUM.get()), "palladium", 144);
 
         melting(output, "moltanium_ingot", Ingredient.of(ModItems.MOLTANIUM_INGOT.get()), "moltanium", 144);
         melting(output, "moltanium_plate", Ingredient.of(ModItems.MOLTANIUM_PLATE.get()), "moltanium", 144);

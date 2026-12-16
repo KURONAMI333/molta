@@ -606,13 +606,13 @@ public final class ModNetworking {
             return simple(pos, requestedPos, stand.getSteamAmount(), SteamChargingStandBlockEntity.STEAM_CAPACITY_MB, false);
         }
         if (be instanceof MagmaCoreBlockEntity core) {
-            boolean superheated = !core.getSteamTank().getFluid().isEmpty()
-                    && core.getSteamTank().getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
-            double bar = SteamPressureLogic.computeBar(core.getSteamAmount(),
-                    MagmaCoreBlockEntity.STEAM_CAPACITY_MB, superheated, 0, 0.0);
+            boolean superheated = !core.getOutputTank().getFluid().isEmpty()
+                    && core.getOutputTank().getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
+            double bar = SteamPressureLogic.computeBar(core.getOutputAmount(),
+                    MagmaCoreBlockEntity.OUTPUT_CAPACITY_MB, superheated, 0, 0.0);
             return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, 0.0F,
                     SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, superheated).ordinal(),
-                    0, core.getSteamAmount(), MagmaCoreBlockEntity.STEAM_CAPACITY_MB, superheated,
+                    0, core.getOutputAmount(), MagmaCoreBlockEntity.OUTPUT_CAPACITY_MB, superheated,
                     0, false, core.getMaxTempK(), core.getScramCooldownTicks(),
                     core.getFuelAmount(), core.getCoolantAmount(), core.getWaterAmount());
         }

@@ -37,11 +37,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Subterranean bore: pays steam per tick and keeps extracting raw ores forever
- * while a drill head is fitted. The drill tier sets the steam cost, the cycle
- * speed, the drops per cycle and the rare-metal chance; tantalum and palladium
- * only appear when the bore sits inside the bedrock band (Y &lt;= -54). The
- * overworld ore table is learned at server start by {@link OreWorldgenScanner}.
+ * Subterranean bore: pays superheated steam per tick and keeps extracting raw
+ * ores forever while a drill head is fitted. The drill tier sets the steam
+ * cost, the cycle speed, the drops per cycle and the rare-metal chance;
+ * tantalum and palladium only appear when the bore sits inside the bedrock
+ * band (Y &lt;= -54). The overworld ore table is learned at server start by
+ * {@link OreWorldgenScanner}.
  *
  * <p>Inventory: slots 0-8 outputs, slots 9-10 upgrade modules, slot 11 drill head.
  */
@@ -68,8 +69,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
 
     @Override
     protected boolean isSteamTankFluid(FluidStack stack) {
-        return !stack.isEmpty()
-                && (stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get() || stack.is(STEAM_TAG));
+        return !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
     }
 
     @Override
@@ -225,10 +225,9 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
             return;
         }
         seed = level instanceof net.minecraft.server.level.ServerLevel serverLevel
-                ? serverLevel.getSeed() : 0L;
-        seed ^= (long) worldPosition.getX() * 0x9E3779B97F4A7C15L;
-        seed ^= (long) worldPosition.getZ() * 0xC2B2AE3D27D4EB4FL;
-        seed ^= (long) worldPosition.getY() * 0x165667B19E3779F9L;
+                ? SubterraneanBoreLogic.positionSeed(serverLevel.getSeed(),
+                        worldPosition.getX(), worldPosition.getY(), worldPosition.getZ())
+                : 0L;
         initialized = true;
         setChanged();
     }
@@ -262,11 +261,9 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
             }
             outputs.add(new ItemStack(item, 1));
         }
-        for (ItemStack output : outputs) {
-            if (!canFitInOutputs(output)) {
-                setActive(false);
-                return;
-            }
+        if (!canFitAll(outputs)) {
+            setActive(false);
+            return;
         }
         if (progress == 0) {
             effectiveTicks = effectiveTicksFor(tier.cycleTicks());
@@ -281,7 +278,6 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
             for (ItemStack output : outputs) {
                 ItemStack remainder = insertIntoOutputs(output);
                 if (!remainder.isEmpty()) {
-                    progress = effectiveTicks;
                     setActive(false);
                     return;
                 }
@@ -290,6 +286,43 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
             progress = 0;
             setChanged();
         }
+    }
+
+    /**
+     * True when every stack fits into the output slots together. The check runs
+     * on a virtual copy of the slots, so a partial insert can never happen: one
+     * stack that does not fit refuses the whole cycle instead of duplicating the
+     * stacks already inserted.
+     */
+    private boolean canFitAll(List<ItemStack> stacks) {
+        int[] slots = outputSlots();
+        ItemStack[] virtual = new ItemStack[slots.length];
+        for (int i = 0; i < slots.length; i++) {
+            virtual[i] = inventory.getStackInSlot(slots[i]).copy();
+        }
+        for (ItemStack stack : stacks) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = stack.copy();
+            for (int i = 0; i < virtual.length && !remaining.isEmpty(); i++) {
+                ItemStack existing = virtual[i];
+                int limit = Math.min(remaining.getMaxStackSize(), inventory.getSlotLimit(slots[i]));
+                if (existing.isEmpty()) {
+                    int moved = Math.min(remaining.getCount(), limit);
+                    virtual[i] = remaining.copyWithCount(moved);
+                    remaining.shrink(moved);
+                } else if (ItemStack.isSameItemSameComponents(existing, remaining)) {
+                    int moved = Math.min(Math.max(0, limit - existing.getCount()), remaining.getCount());
+                    existing.grow(moved);
+                    remaining.shrink(moved);
+                }
+            }
+            if (!remaining.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override

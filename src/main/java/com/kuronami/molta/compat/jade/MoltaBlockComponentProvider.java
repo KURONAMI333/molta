@@ -146,16 +146,15 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             tooltip.add(Component.translatable("tooltip.molta.coolant",
                     data.getInt("coolant"), data.getInt("coolant_capacity")));
         } else if ("magma_core".equals(kind)) {
-            tooltip.add(Component.translatable("tooltip.molta.temperature",
+            tooltip.add(Component.translatable("tooltip.molta.core_temperature",
                     data.getInt("temperature")));
-            addSteam(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.water",
                     data.getInt("water"), data.getInt("water_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.fuel",
                     data.getInt("blaze"), data.getInt("blaze_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.coolant",
                     data.getInt("coolant"), data.getInt("coolant_capacity")));
-            tooltip.add(Component.translatable("tooltip.molta.output",
+            tooltip.add(Component.translatable("tooltip.molta.superheated_steam",
                     data.getInt("output"), data.getInt("output_capacity")));
             if (data.getInt("scram") > 0) {
                 tooltip.add(Component.translatable("tooltip.molta.cooldown", data.getInt("scram")));

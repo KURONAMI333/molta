@@ -373,7 +373,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "モード: %s");
         add("tooltip.molta.scram", "緊急放熱停止");
-        add("tooltip.molta.temperature", "%s K");
+        add("tooltip.molta.core_temperature", "炉心温度: %s K");
+        add("tooltip.molta.superheated_steam", "過熱蒸気: %s / %s");
         add("tooltip.molta.fuel", "燃料: %s / %s");
         add("tooltip.molta.upgrade_slot", "強化スロット");
         add("tooltip.molta.overdrive_on", "過圧運転: ON");

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "item": "molta:tantalum_plate"
+    },
+    "Q": {
+      "item": "molta:quenched_pile_head"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "T": {
+      "item": "molta:tantalum_ingot"
+    }
+  },
+  "pattern": [
+    " T ",
+    "PQP",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_pile_hammer"
+  }
+}

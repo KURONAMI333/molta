@@ -48,12 +48,15 @@ import java.util.TreeMap;
  * Learns the overworld's ore distribution at server start: every
  * {@link OreFeature} placed feature of the overworld's biomes is read, its
  * target blocks are weighted by how often ore features place them, and each
- * ore block's real loot table is evaluated once with a virtual iron pickaxe
- * (fortune 0). Only raw ore / gem drops enter the bore table; ingots, nuggets
- * and storage blocks are rejected by tag and name.
+ * ore block's real loot table is evaluated once with a virtual netherite
+ * pickaxe (fortune 0), so ores that need a diamond tool or better still drop.
+ * Only raw ore / gem drops enter the bore table; ingots, nuggets and storage
+ * blocks are rejected by tag and name.
  */
 public final class OreWorldgenScanner {
     private static final int MIN_DISCOVERED_ENTRIES = 3;
+    /** Loot seeds tried per ore block before accepting an empty roll. */
+    private static final int LOOT_ROLL_ATTEMPTS = 5;
 
     private static volatile List<WeightedOutput> scanned = List.of();
 
@@ -168,7 +171,7 @@ public final class OreWorldgenScanner {
             return List.of();
         }
         FakePlayer virtualMiner = FakePlayerFactory.getMinecraft(level);
-        ItemStack virtualTool = new ItemStack(Items.IRON_PICKAXE);
+        ItemStack virtualTool = new ItemStack(Items.NETHERITE_PICKAXE);
         virtualMiner.setItemInHand(InteractionHand.MAIN_HAND, virtualTool);
         LootParams params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(BlockPos.ZERO))
@@ -177,7 +180,15 @@ public final class OreWorldgenScanner {
                 .withParameter(LootContextParams.BLOCK_STATE, state)
                 .create(LootContextParamSets.BLOCK);
         try {
-            return table.getRandomItems(params, RandomSource.create(0L));
+            // Chance-based drops can come back empty on one roll; retry a few
+            // seeds so a real drop is not lost to an unlucky first roll.
+            for (int attempt = 0; attempt < LOOT_ROLL_ATTEMPTS; attempt++) {
+                List<ItemStack> drops = table.getRandomItems(params, RandomSource.create(attempt));
+                if (!drops.isEmpty()) {
+                    return drops;
+                }
+            }
+            return List.of();
         } catch (RuntimeException error) {
             return List.of();
         }

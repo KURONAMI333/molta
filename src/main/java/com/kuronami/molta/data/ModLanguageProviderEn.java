@@ -374,7 +374,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "Mode: %s");
         add("tooltip.molta.scram", "Emergency vent");
-        add("tooltip.molta.temperature", "%s K");
+        add("tooltip.molta.core_temperature", "Core temperature: %s K");
+        add("tooltip.molta.superheated_steam", "Superheated Steam: %s / %s");
         add("tooltip.molta.fuel", "Fuel: %s / %s");
         add("tooltip.molta.upgrade_slot", "Upgrade Slot");
         add("tooltip.molta.overdrive_on", "Overdrive: ON");

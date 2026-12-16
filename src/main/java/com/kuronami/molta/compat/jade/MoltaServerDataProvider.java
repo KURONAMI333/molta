@@ -257,8 +257,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         tag.putInt("state", core != null ? core.stateCode() : MagmaCoreBlockEntity.STATE_INVALID);
         tag.putInt("water", core != null ? core.getWaterAmount() : 0);
         tag.putInt("water_capacity", MagmaCoreBlockEntity.WATER_CAPACITY_MB);
-        tag.putInt("steam", core != null ? core.getSteamAmount() : 0);
-        tag.putInt("steam_capacity", MagmaCoreBlockEntity.STEAM_CAPACITY_MB);
         tag.putInt("blaze", core != null ? core.getFuelAmount() : 0);
         tag.putInt("blaze_capacity", MagmaCoreBlockEntity.FUEL_CAPACITY_MB);
         tag.putInt("coolant", core != null ? core.getCoolantAmount() : 0);

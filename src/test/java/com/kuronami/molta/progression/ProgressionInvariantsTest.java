@@ -151,6 +151,58 @@ class ProgressionInvariantsTest {
     }
 
     // ------------------------------------------------------------------
+    // 1b. A recipe's machine era never gates a lower-era output
+    // ------------------------------------------------------------------
+
+    /** Era of the machine a recipe type runs in. Types not listed need no era check. */
+    private static final Map<String, Integer> MACHINE_ERA = Map.of(
+            "molta:core_forging", 4,
+            "molta:distilling", 3,
+            "molta:quenching", 3,
+            "molta:melting", 2,
+            "molta:alloying", 2,
+            "molta:casting", 2);
+
+    /**
+     * No item is gated behind a machine from a later era: when a recipe runs in
+     * an era-N machine but outputs an item of a lower era, the check only fails
+     * if that machine is also the earliest route to the item. An alternative
+     * route (a Lv 2 stamper casting a Lv 1 ingot that a furnace also makes) is
+     * not a gate; a Lv 4 core forging being the only source of a Lv 3 tool is.
+     */
+    @Test
+    void noRecipeNeedsALaterEraMachineThanItsOutput() throws IOException {
+        List<Recipe> recipes = recipes();
+        Map<String, Integer> earliestMachineEra = new HashMap<>();
+        for (Recipe recipe : recipes) {
+            Integer machineEra = MACHINE_ERA.get(recipe.type());
+            int required = machineEra == null ? 0 : machineEra;
+            for (String output : recipe.outputs()) {
+                earliestMachineEra.merge(output, required, Math::min);
+            }
+        }
+        List<String> violations = new ArrayList<>();
+        for (Recipe recipe : recipes) {
+            Integer machineEra = MACHINE_ERA.get(recipe.type());
+            if (machineEra == null) {
+                continue;
+            }
+            int outputEra = outputEra(recipe);
+            if (outputEra < 1 || machineEra <= outputEra) {
+                continue;
+            }
+            for (String output : recipe.outputs()) {
+                if (earliestMachineEra.getOrDefault(output, machineEra) > outputEra) {
+                    violations.add(recipe.id() + ": " + recipe.type() + " (era " + machineEra
+                            + ") is the earliest route to " + output + " (era " + outputEra + ")");
+                }
+            }
+        }
+        assertTrue(violations.isEmpty(),
+                "an item needs a later-era machine than its own era: " + violations);
+    }
+
+    // ------------------------------------------------------------------
     // 2. Single source: tab and guide integrity
     // ------------------------------------------------------------------
 

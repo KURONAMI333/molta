@@ -14,7 +14,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 /**
  * Magma Core menu. Slots match {@code magma_core_gui.png}: forge inputs
  * (71,23) (89,23) (107,23), output (89,51). Synced values via
- * {@link IntSplitContainerData}: [steam in, geothermal fuel, coolant, water,
+ * {@link IntSplitContainerData}: [water, geothermal fuel, coolant,
  * superheated steam out, temperature K, stateCode, forgeProgress,
  * forgeDuration, scramCooldownTicks].
  */
@@ -23,7 +23,7 @@ public class MagmaCoreMenu extends AbstractContainerMenu {
     public static final int[][] INPUT_SLOTS = {{71, 23}, {89, 23}, {107, 23}};
     public static final int OUTPUT_SLOT_X = 89;
     public static final int OUTPUT_SLOT_Y = 51;
-    public static final int DATA_COUNT = 10;
+    public static final int DATA_COUNT = 9;
 
     private final MagmaCoreBlockEntity core;
     private final IntSplitContainerData data = new IntSplitContainerData(DATA_COUNT);
@@ -77,16 +77,15 @@ public class MagmaCoreMenu extends AbstractContainerMenu {
         if (core == null) {
             return;
         }
-        data.setValue(0, core.getSteamAmount());
+        data.setValue(0, core.getWaterAmount());
         data.setValue(1, core.getFuelAmount());
         data.setValue(2, core.getCoolantAmount());
-        data.setValue(3, core.getWaterAmount());
-        data.setValue(4, core.getOutputAmount());
-        data.setValue(5, core.getMaxTempK());
-        data.setValue(6, core.stateCode());
-        data.setValue(7, core.getForgeProgress());
-        data.setValue(8, Math.max(1, core.getForgeDuration()));
-        data.setValue(9, core.getScramCooldownTicks());
+        data.setValue(3, core.getOutputAmount());
+        data.setValue(4, core.getMaxTempK());
+        data.setValue(5, core.stateCode());
+        data.setValue(6, core.getForgeProgress());
+        data.setValue(7, Math.max(1, core.getForgeDuration()));
+        data.setValue(8, core.getScramCooldownTicks());
     }
 
     @Override

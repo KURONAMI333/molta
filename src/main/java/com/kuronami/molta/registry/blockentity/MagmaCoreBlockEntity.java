@@ -51,19 +51,17 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 
 import javax.annotation.Nullable;
-import java.util.EnumMap;
 import java.util.Map;
 
 /**
  * Magma Core monument controller. One placed controller owns the whole
- * 3x3x3 crust-melting furnace: three supply systems (steam, geothermal
- * fuel, coolant), a 1,600 K thermal model ({@link MagmaCoreThermalLogic}),
+ * 3x3x3 crust-melting furnace: three supply systems (water, geothermal fuel,
+ * coolant), a 1,600 K thermal model ({@link MagmaCoreThermalLogic}),
  * moltanium core forging and a large superheated-steam output that is
  * pushed into adjacent pipes. Overheating dumps the core (SCRAM) without
  * destroying a single block.
  */
 public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, GeoBlockEntity {
-    public static final int STEAM_CAPACITY_MB = 64_000;
     public static final int FUEL_CAPACITY_MB = 16_000;
     public static final int COOLANT_CAPACITY_MB = 16_000;
     public static final int WATER_CAPACITY_MB = 16_000;
@@ -105,20 +103,17 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         }
     };
 
-    private final FluidTank steamTank = tank(STEAM_CAPACITY_MB,
-            stack -> stack.getFluid() == ModFluids.STEAM.get()
-                    || stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get());
     private final FluidTank fuelTank = tank(FUEL_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.GEOTHERMAL_FUEL.get());
     private final FluidTank coolantTank = tank(COOLANT_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.COOLANT_FLUID.get());
     private final FluidTank waterTank = tank(WATER_CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.WATER);
-    private final FluidTank outputTank = tank(OUTPUT_CAPACITY_MB,
+    private final FluidTank outputSteamTank = tank(OUTPUT_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get());
     private final IFluidHandler externalHandler = new CoreHandler();
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
-            new EnumMap<>(Direction.class);
+    private final Map<String, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+            new java.util.HashMap<>();
 
     /** The deployed deploy clip is 1.6 s (32 ticks) long. */
     private static final int DEPLOY_TICKS = 32;
@@ -134,6 +129,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     private boolean lastActiveSync;
     private int forgeProgress;
     private int forgeDuration = FORGE_BASE_TICKS;
+    /** Superheated steam made by the water consumed this tick (0 while not forging). */
+    private int steamMadeThisTick;
     @Nullable
     private ResourceLocation lastForgeRecipeId;
 
@@ -156,10 +153,6 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         return inventory;
     }
 
-    public FluidTank getSteamTank() {
-        return steamTank;
-    }
-
     public FluidTank getFuelTank() {
         return fuelTank;
     }
@@ -172,12 +165,9 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         return waterTank;
     }
 
+    /** Superheated-steam output tank: drained by pipes and the forge, never filled by pipes. */
     public FluidTank getOutputTank() {
-        return outputTank;
-    }
-
-    public int getSteamAmount() {
-        return steamTank.getFluidAmount();
+        return outputSteamTank;
     }
 
     public int getFuelAmount() {
@@ -198,7 +188,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     }
 
     public int getOutputAmount() {
-        return outputTank.getFluidAmount();
+        return outputSteamTank.getFluidAmount();
     }
 
     public int getTemperatureK() {
@@ -243,12 +233,12 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     }
 
     public int comparatorOutput() {
-        int capacity = outputTank.getCapacity();
+        int capacity = outputSteamTank.getCapacity();
         if (capacity <= 0) {
             return 0;
         }
         return Math.max(0, Math.min(15,
-                (int) Math.round(15.0 * outputTank.getFluidAmount() / capacity)));
+                (int) Math.round(15.0 * outputSteamTank.getFluidAmount() / capacity)));
     }
 
     @Override
@@ -262,7 +252,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
 
     @Override
     public float fillRatio() {
-        return Math.max(0.0F, Math.min(1.0F, (float) outputTank.getFluidAmount() / OUTPUT_CAPACITY_MB));
+        return Math.max(0.0F, Math.min(1.0F, (float) outputSteamTank.getFluidAmount() / OUTPUT_CAPACITY_MB));
     }
 
     @Override
@@ -340,35 +330,32 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
 
     private void stepThermal(ServerLevel serverLevel) {
         boolean fuel = fuelTank.getFluidAmount() >= MagmaCoreThermalLogic.THERMAL_FUEL_MB_PER_TICK;
-        boolean steam = steamTank.getFluidAmount() >= MagmaCoreThermalLogic.THERMAL_STEAM_MB_PER_TICK;
-        MagmaCoreThermalLogic.Coolant coolant = MagmaCoreThermalLogic.Coolant.NONE;
-        if (coolantTank.getFluidAmount() >= MagmaCoreThermalLogic.COOLANT_MB_PER_TICK) {
-            coolant = MagmaCoreThermalLogic.Coolant.COOLANT;
-        } else if (waterTank.getFluidAmount() >= MagmaCoreThermalLogic.WATER_MB_PER_TICK) {
-            coolant = MagmaCoreThermalLogic.Coolant.WATER;
-        }
+        boolean water = waterTank.getFluidAmount() > 0;
+        MagmaCoreThermalLogic.Coolant coolant =
+                coolantTank.getFluidAmount() >= MagmaCoreThermalLogic.COOLANT_MB_PER_TICK
+                        ? MagmaCoreThermalLogic.Coolant.COOLANT
+                        : MagmaCoreThermalLogic.Coolant.NONE;
 
-        boolean heating = fuel && steam && scramCooldownTicks <= 0;
+        boolean heating = fuel && water && scramCooldownTicks <= 0;
+        int waterUsed = 0;
         if (heating) {
             fuelTank.drain(MagmaCoreThermalLogic.THERMAL_FUEL_MB_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
-            steamTank.drain(MagmaCoreThermalLogic.THERMAL_STEAM_MB_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
+            waterUsed = Math.min(MagmaCoreThermalLogic.WATER_MB_PER_TICK, waterTank.getFluidAmount());
+            waterTank.drain(waterUsed, IFluidHandler.FluidAction.EXECUTE);
         }
         boolean cooling = temperatureK > MagmaCoreThermalLogic.NOMINAL_K
-                && coolant != MagmaCoreThermalLogic.Coolant.NONE;
+                && coolant == MagmaCoreThermalLogic.Coolant.COOLANT;
         if (cooling) {
-            if (coolant == MagmaCoreThermalLogic.Coolant.COOLANT) {
-                coolantTank.drain(MagmaCoreThermalLogic.COOLANT_MB_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
-            } else {
-                waterTank.drain(MagmaCoreThermalLogic.WATER_MB_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
-            }
+            coolantTank.drain(MagmaCoreThermalLogic.COOLANT_MB_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
         }
 
         MagmaCoreThermalLogic.StepResult step = MagmaCoreThermalLogic.step(
-                temperatureK, scramCooldownTicks, heating, heating, coolant);
+                temperatureK, scramCooldownTicks, water, fuel, coolant);
         temperatureK = step.temperatureK();
         scramCooldownTicks = step.scramCooldownTicks();
         overclock = step.overclock();
         active = step.forging();
+        steamMadeThisTick = active ? MagmaCoreThermalLogic.steamFromWaterMb(waterUsed) : 0;
         if (step.scramTriggered()) {
             onScram(serverLevel);
         } else if (scramCooldownTicks > 0 && scramCooldownTicks % 10 == 0) {
@@ -401,11 +388,11 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     }
 
     private void produceOutput() {
-        if (outputTank.getSpace() <= 0) {
+        int amount = Math.min(steamMadeThisTick, outputSteamTank.getSpace());
+        if (amount <= 0) {
             return;
         }
-        int amount = Math.min(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK, outputTank.getSpace());
-        outputTank.fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), amount),
+        outputSteamTank.fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), amount),
                 IFluidHandler.FluidAction.EXECUTE);
     }
 
@@ -435,7 +422,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
                 boolean canOutput = !result.isEmpty() && (out.isEmpty()
                         || (ItemStack.isSameItemSameComponents(out, result)
                                 && out.getCount() + result.getCount() <= out.getMaxStackSize()));
-                if (!canOutput || steamTank.getFluidAmount() < candidate.steamPerTick()) {
+                if (!canOutput || outputSteamTank.getFluidAmount() < candidate.steamPerTick()) {
                     continue;
                 }
                 recipe = candidate;
@@ -458,7 +445,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         }
         int baseDuration = Math.max(1, recipe.durationTicks());
         forgeDuration = MoltaConfig.scaleDurationPercent(baseDuration, MoltaConfig.coreForgingTimePercent());
-        steamTank.drain(recipe.steamPerTick(), IFluidHandler.FluidAction.EXECUTE);
+        outputSteamTank.drain(recipe.steamPerTick(), IFluidHandler.FluidAction.EXECUTE);
         forgeProgress++;
         if (forgeProgress >= forgeDuration) {
             forgeProgress = 0;
@@ -518,38 +505,49 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     // --------------------------------------------------------------- output
 
     private void pushOutput(ServerLevel serverLevel) {
-        int remaining = Math.min(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK, outputTank.getFluidAmount());
+        int remaining = Math.min(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK, outputSteamTank.getFluidAmount());
         if (remaining <= 0) {
             return;
         }
-        FluidStack stored = outputTank.getFluidInTank(0);
-        for (Direction dir : Direction.values()) {
-            if (remaining <= 0) {
-                return;
-            }
-            IFluidHandler dest = neighborHandler(dir, serverLevel);
-            if (dest == null || dest == externalHandler) {
-                continue;
-            }
-            FluidStack offer = stored.copy();
-            offer.setAmount(remaining);
-            int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
-            if (accepted <= 0) {
-                continue;
-            }
-            offer.setAmount(accepted);
-            int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
-            if (moved > 0) {
-                outputTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
-                remaining -= moved;
+        FluidStack stored = outputSteamTank.getFluidInTank(0);
+        var cells = com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
+                worldPosition, getBlockState().getValue(
+                        com.kuronami.molta.registry.block.MagmaCoreControllerBlock.FACING),
+                com.kuronami.molta.registry.block.MagmaCoreControllerBlock.FOOTPRINT);
+        var cellSet = new java.util.HashSet<>(cells);
+        for (BlockPos cell : cells) {
+            for (Direction dir : Direction.values()) {
+                if (remaining <= 0) {
+                    return;
+                }
+                BlockPos neighborPos = cell.relative(dir);
+                if (cellSet.contains(neighborPos)) {
+                    continue;
+                }
+                IFluidHandler dest = handlerAt(neighborPos, dir.getOpposite(), serverLevel);
+                if (dest == null || dest == externalHandler) {
+                    continue;
+                }
+                FluidStack offer = stored.copy();
+                offer.setAmount(remaining);
+                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                if (accepted <= 0) {
+                    continue;
+                }
+                offer.setAmount(accepted);
+                int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                if (moved > 0) {
+                    outputSteamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    remaining -= moved;
+                }
             }
         }
     }
 
-    private IFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
-        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
-                d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
-                        worldPosition.relative(d), d.getOpposite()));
+    private IFluidHandler handlerAt(BlockPos pos, Direction side, ServerLevel serverLevel) {
+        String key = pos + "|" + side.getSerializedName();
+        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(key,
+                k -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel, pos, side));
         return cache.getCapability();
     }
 
@@ -581,11 +579,10 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.put("Inventory", inventory.serializeNBT(provider));
-        tag.put("SteamTank", steamTank.writeToNBT(provider, new CompoundTag()));
         tag.put("FuelTank", fuelTank.writeToNBT(provider, new CompoundTag()));
         tag.put("CoolantTank", coolantTank.writeToNBT(provider, new CompoundTag()));
         tag.put("WaterTank", waterTank.writeToNBT(provider, new CompoundTag()));
-        tag.put("OutputTank", outputTank.writeToNBT(provider, new CompoundTag()));
+        tag.put("OutputTank", outputSteamTank.writeToNBT(provider, new CompoundTag()));
         tag.putInt("TemperatureK", temperatureK);
         tag.putInt("ScramCooldown", scramCooldownTicks);
         tag.putInt("ForgeProgress", forgeProgress);
@@ -603,9 +600,6 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         if (tag.contains("Inventory")) {
             inventory.deserializeNBT(provider, tag.getCompound("Inventory"));
         }
-        if (tag.contains("SteamTank")) {
-            steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
-        }
         if (tag.contains("FuelTank")) {
             fuelTank.readFromNBT(provider, tag.getCompound("FuelTank"));
         } else if (tag.contains("BlazeTank")) {
@@ -618,7 +612,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
             waterTank.readFromNBT(provider, tag.getCompound("WaterTank"));
         }
         if (tag.contains("OutputTank")) {
-            outputTank.readFromNBT(provider, tag.getCompound("OutputTank"));
+            outputSteamTank.readFromNBT(provider, tag.getCompound("OutputTank"));
         }
         temperatureK = tag.contains("TemperatureK")
                 ? tag.getInt("TemperatureK")
@@ -641,11 +635,10 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         tag.putBoolean("Overclock", overclock);
         tag.putInt("TempK", temperatureK);
         tag.putInt("Scram", scramCooldownTicks);
-        tag.putInt("SteamIn", steamTank.getFluidAmount());
         tag.putInt("Fuel", fuelTank.getFluidAmount());
         tag.putInt("Coolant", coolantTank.getFluidAmount());
         tag.putInt("Water", waterTank.getFluidAmount());
-        tag.putInt("Output", outputTank.getFluidAmount());
+        tag.putInt("Output", outputSteamTank.getFluidAmount());
         tag.putBoolean(MachineAnimation.DeploySyncGate.TAG_DEPLOYED, animation.isDeployFinished());
         animation.filterUpdateTag(tag);
         return tag;
@@ -679,13 +672,13 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     // ------------------------------------------------------- fluid handling
 
     /**
-     * Controller capability view: steam / fuel / coolant / water fill the
+     * Controller capability view: water / geothermal fuel / coolant fill the
      * matching supply tank and the superheated-steam output is drain-only.
      */
     private final class CoreHandler implements IFluidHandler {
         @Override
         public int getTanks() {
-            return 5;
+            return 4;
         }
 
         @Override
@@ -700,7 +693,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            if (tank == 4) {
+            if (tank == 3) {
                 return false;
             }
             return tankFluid(tank).isFluidValid(0, stack);
@@ -717,28 +710,24 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
             if (resource.isEmpty() || resource.getFluid() != ModFluids.SUPERHEATED_STEAM.get()) {
                 return FluidStack.EMPTY;
             }
-            return outputTank.drain(resource, action);
+            return outputSteamTank.drain(resource, action);
         }
 
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
-            return outputTank.drain(maxDrain, action);
+            return outputSteamTank.drain(maxDrain, action);
         }
 
         private FluidTank tankFluid(int tank) {
             return switch (tank) {
-                case 0 -> steamTank;
+                case 0 -> waterTank;
                 case 1 -> fuelTank;
                 case 2 -> coolantTank;
-                case 3 -> waterTank;
-                default -> outputTank;
+                default -> outputSteamTank;
             };
         }
 
         private FluidTank fillTarget(Fluid fluid) {
-            if (fluid == ModFluids.SUPERHEATED_STEAM.get() || fluid == ModFluids.STEAM.get()) {
-                return steamTank;
-            }
             if (fluid == ModFluids.GEOTHERMAL_FUEL.get()) {
                 return fuelTank;
             }

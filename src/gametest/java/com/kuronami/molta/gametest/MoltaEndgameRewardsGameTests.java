@@ -320,15 +320,14 @@ public class MoltaEndgameRewardsGameTests {
                 .sum();
         helper.assertValueEqual(upgradeDrops, 1L, "upgrade core drop count on pickup");
 
-        // All seven core-forging reward recipes load.
+        // All five core-forging reward recipes load (the Lv 3 tools are bench-crafted).
         Set<String> recipePaths = new HashSet<>();
         for (var holder : helper.getLevel().getRecipeManager()
                 .getAllRecipesFor(ModRecipeTypes.CORE_FORGING.get())) {
             recipePaths.add(holder.id().getPath());
         }
         for (String name : List.of("overpressure_goggles_helmet", "overpressure_chestplate",
-                "overpressure_leggings", "overpressure_boots", "steam_pile_hammer",
-                "high_pressure_grapple", "core_automaton_upgrade")) {
+                "overpressure_leggings", "overpressure_boots", "core_automaton_upgrade")) {
             helper.assertTrue(recipePaths.contains("core_forging/" + name),
                     "missing core_forging recipe: " + name + " (loaded: " + recipePaths + ")");
         }

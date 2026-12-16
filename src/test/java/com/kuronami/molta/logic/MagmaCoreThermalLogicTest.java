@@ -19,8 +19,8 @@ class MagmaCoreThermalLogicTest {
     }
 
     @Test
-    void fuelWithoutSteamDoesNotHeat() {
-        StepResult result = MagmaCoreThermalLogic.step(1000, 0, true, false, Coolant.NONE);
+    void fuelWithoutWaterDoesNotHeat() {
+        StepResult result = MagmaCoreThermalLogic.step(1000, 0, false, true, Coolant.NONE);
         assertEquals(998, result.temperatureK());
         assertFalse(result.forging());
     }
@@ -43,17 +43,17 @@ class MagmaCoreThermalLogicTest {
     }
 
     @Test
-    void waterAloneCannotStopTheClimbToScram() {
+    void noCoolantLetsTheFuelledCoreReachScram() {
         int temperature = 1600;
         int cooldown = 0;
         boolean scrammed = false;
         for (int tick = 0; tick < 500 && !scrammed; tick++) {
-            StepResult result = MagmaCoreThermalLogic.step(temperature, cooldown, true, true, Coolant.WATER);
+            StepResult result = MagmaCoreThermalLogic.step(temperature, cooldown, true, true, Coolant.NONE);
             temperature = result.temperatureK();
             cooldown = result.scramCooldownTicks();
             scrammed = result.scramTriggered();
         }
-        assertTrue(scrammed, "water cooling should let the fuelled core reach the emergency stop");
+        assertTrue(scrammed, "a fuelled core without coolant should reach the emergency stop");
         assertEquals(MagmaCoreThermalLogic.SCRAM_K, temperature);
         assertEquals(MagmaCoreThermalLogic.SCRAM_COOLDOWN_TICKS, cooldown);
     }
@@ -77,6 +77,15 @@ class MagmaCoreThermalLogicTest {
         StepResult restarted = MagmaCoreThermalLogic.step(temperature, cooldown, true, true, Coolant.COOLANT);
         assertFalse(restarted.scramTriggered());
         assertTrue(restarted.temperatureK() > temperature, "core must heat again after the cooldown");
+    }
+
+    @Test
+    void steamOutputScalesWithWater() {
+        assertEquals(0, MagmaCoreThermalLogic.steamFromWaterMb(0));
+        assertEquals(0, MagmaCoreThermalLogic.steamFromWaterMb(-5));
+        assertEquals(160, MagmaCoreThermalLogic.steamFromWaterMb(64));
+        assertEquals(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK,
+                MagmaCoreThermalLogic.steamFromWaterMb(MagmaCoreThermalLogic.WATER_MB_PER_TICK));
     }
 
     @Test

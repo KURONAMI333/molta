@@ -340,9 +340,9 @@ public final class DwarvenGogglesHud {
         int barY = y + 29;
         int fillW;
         if (magmaCore) {
-            // Three stacked supply strips: steam in / geothermal fuel / coolant.
-            int[] amounts = {data.steamMb(), data.fuelMb(), data.coolantMb()};
-            int[] caps = {MagmaCoreBlockEntity.STEAM_CAPACITY_MB,
+            // Three stacked supply strips: water / geothermal fuel / coolant.
+            int[] amounts = {data.waterMb(), data.fuelMb(), data.coolantMb()};
+            int[] caps = {MagmaCoreBlockEntity.WATER_CAPACITY_MB,
                     MagmaCoreBlockEntity.FUEL_CAPACITY_MB, MagmaCoreBlockEntity.COOLANT_CAPACITY_MB};
             fillW = 0;
             for (int i = 0; i < 3; i++) {

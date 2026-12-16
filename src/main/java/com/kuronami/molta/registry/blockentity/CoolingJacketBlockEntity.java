@@ -25,9 +25,9 @@ import javax.annotation.Nullable;
 
 /**
  * Cooling jacket: holds coolant and faces one machine cell. While that
- * machine is active with an overpressure core fitted, the jacket drains
- * {@link #COOLANT_PER_TICK} mB of coolant per tick (the machine then draws
- * less steam); otherwise it draws nothing.
+ * machine is running, the jacket drains {@link #COOLANT_PER_TICK} mB of
+ * coolant per tick (the machine then draws less steam); otherwise it draws
+ * nothing.
  */
 public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEntity {
     public static final int COOLANT_PER_TICK = 2;
@@ -97,7 +97,7 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
     }
 
     /**
-     * Drains coolant when the faced machine is active with overpressure.
+     * Drains coolant when the faced machine is running.
      *
      * @return whether cooling is being provided this tick
      */
@@ -106,7 +106,7 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
             return false;
         }
         if (!(resolveTargetMachine() instanceof AbstractSteamProcessingBlockEntity machine)
-                || !machine.isActive() || !machine.hasOverpressure()) {
+                || !machine.isActive()) {
             return false;
         }
         FluidStack drained = coolantTank.drain(new FluidStack(ModFluids.COOLANT_FLUID.get(), COOLANT_PER_TICK),

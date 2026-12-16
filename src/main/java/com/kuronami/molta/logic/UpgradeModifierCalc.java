@@ -23,7 +23,7 @@ public final class UpgradeModifierCalc {
     /** Steam-saver valve module: steam draw x 0.80. */
     public static final double STEAM_SAVER_MULT = 0.80;
 
-    /** Cooling jacket active on an overpressure machine: steam draw x 0.85. */
+    /** Cooling jacket active on a running machine: steam draw x 0.85. */
     public static final double COOLING_MULT = 0.85;
 
     /** Steam multiplier step per parallel chamber module (max 3 stacked in one slot). */
@@ -62,9 +62,9 @@ public final class UpgradeModifierCalc {
     }
 
     /** Efficiency multiplier applied to per-tick steam draw. */
-    public static double effMult(boolean hasSteamSaver, boolean hasOverpressure, boolean coolingJacketActive) {
+    public static double effMult(boolean hasSteamSaver, boolean coolingJacketActive) {
         return (hasSteamSaver ? STEAM_SAVER_MULT : 1.0)
-                * (hasOverpressure && coolingJacketActive ? COOLING_MULT : 1.0);
+                * (coolingJacketActive ? COOLING_MULT : 1.0);
     }
 
     /** Parallel steam multiplier (batch size is 1 + parallel count). */
@@ -85,7 +85,7 @@ public final class UpgradeModifierCalc {
             boolean hasOverpressure, boolean hasSteamSaver, boolean coolingJacketActive,
             int parallelCount) {
         double steamSpeed = steamSpeedMult(bellowsCount, hasOverpressure);
-        double eff = effMult(hasSteamSaver, hasOverpressure, coolingJacketActive);
+        double eff = effMult(hasSteamSaver, coolingJacketActive);
         double parallel = parallelSteamMult(parallelCount);
         return Math.max(1, (int) Math.round(baseSteamPerTick * steamSpeed * eff * parallel));
     }

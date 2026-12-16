@@ -7,6 +7,7 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
+import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -85,6 +86,43 @@ public class MoltaProcessingGameTests {
                     return false;
                 },
                 () -> "auto-eject did not move cast iron into the chest"));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void coolingJacketCutsSteamOnRunningMachine(GameTestHelper helper) {
+        BlockPos plainPos = new BlockPos(1, 2, 4);
+        BlockPos cooledPos = new BlockPos(5, 2, 4);
+        BlockPos jacketPos = cooledPos.relative(Direction.NORTH);
+        placeCrusher(helper, plainPos);
+        placeCrusher(helper, cooledPos);
+        helper.setBlock(jacketPos, ModBlocks.COOLING_JACKET.get().defaultBlockState()
+                .setValue(com.kuronami.molta.registry.block.CoolingJacketBlock.FACING, Direction.SOUTH));
+
+        SteamCrusherBlockEntity plain = helper.getBlockEntity(plainPos);
+        SteamCrusherBlockEntity cooled = helper.getBlockEntity(cooledPos);
+        CoolingJacketBlockEntity jacket = helper.getBlockEntity(jacketPos);
+        jacket.getCoolantTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+        plain.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+        cooled.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+        plain.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
+        cooled.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(outputHas(plain, ModItems.IRON_DUST.get()),
+                    "plain crusher produced no iron dust");
+            helper.assertTrue(outputHas(cooled, ModItems.IRON_DUST.get()),
+                    "cooled crusher produced no iron dust");
+            helper.assertTrue(jacket.getCoolantAmount() < 4000,
+                    "cooling jacket never consumed coolant");
+            double plainUsed = 2000 - plain.getSteamAmount();
+            double cooledUsed = 2000 - cooled.getSteamAmount();
+            helper.assertTrue(plainUsed > 0, "plain crusher consumed no steam");
+            double ratio = cooledUsed / plainUsed;
+            helper.assertTrue(ratio >= 0.78 && ratio <= 0.92,
+                    "cooling ratio out of range: " + ratio
+                            + " (plain=" + plainUsed + ", cooled=" + cooledUsed + ")");
+        });
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)

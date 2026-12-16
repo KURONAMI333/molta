@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_quenched_pile_head": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:quenched_pile_head"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:steam_pile_hammer"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_quenched_pile_head"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:steam_pile_hammer"
+    ]
+  }
+}

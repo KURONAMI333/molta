@@ -153,6 +153,15 @@ public final class SubterraneanBoreLogic {
         return y <= BEDROCK_BAND_MAX_Y;
     }
 
+    /** Per-position extraction seed from the world seed; the same position always mines the same sequence. */
+    public static long positionSeed(long worldSeed, int x, int y, int z) {
+        long seed = worldSeed;
+        seed ^= (long) x * 0x9E3779B97F4A7C15L;
+        seed ^= (long) z * 0xC2B2AE3D27D4EB4FL;
+        seed ^= (long) y * 0x165667B19E3779F9L;
+        return seed;
+    }
+
     public static int totalWeight(List<WeightedOutput> table) {
         int total = 0;
         for (WeightedOutput output : table) {
