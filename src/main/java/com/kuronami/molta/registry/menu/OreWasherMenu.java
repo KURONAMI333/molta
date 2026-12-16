@@ -58,18 +58,18 @@ public class OreWasherMenu extends AbstractContainerMenu {
                     return false;
                 }
             });
-            addSlot(new SlotItemHandler(machine.getInventory(), 4, 151, 18));
-            addSlot(new SlotItemHandler(machine.getInventory(), 5, 151, 38));
-            addSlot(new SlotItemHandler(machine.getInventory(), 6, 151, 58));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(machine.getInventory(), 4 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         } else {
             ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
             addSlot(new SlotItemHandler(dummy, 0, 51, 36));
             addSlot(new SlotItemHandler(dummy, 1, 102, 26));
             addSlot(new SlotItemHandler(dummy, 2, 102, 46));
             addSlot(new SlotItemHandler(dummy, 3, 122, 46));
-            addSlot(new SlotItemHandler(dummy, 4, 151, 18));
-            addSlot(new SlotItemHandler(dummy, 5, 151, 38));
-            addSlot(new SlotItemHandler(dummy, 6, 151, 58));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(dummy, 4 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

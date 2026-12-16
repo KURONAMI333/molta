@@ -39,14 +39,14 @@ public class SteamPumpMenu extends AbstractContainerMenu {
         super(ModMenus.STEAM_PUMP.get(), windowId);
         this.machine = machine;
         if (machine != null) {
-            addSlot(new SlotItemHandler(machine.getInventory(), 0, 151, 18));
-            addSlot(new SlotItemHandler(machine.getInventory(), 1, 151, 38));
-            addSlot(new SlotItemHandler(machine.getInventory(), 2, 151, 58));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(machine.getInventory(), i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         } else {
             ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
-            addSlot(new SlotItemHandler(dummy, 0, 151, 18));
-            addSlot(new SlotItemHandler(dummy, 1, 151, 38));
-            addSlot(new SlotItemHandler(dummy, 2, 151, 58));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(dummy, i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

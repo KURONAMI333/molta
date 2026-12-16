@@ -52,17 +52,17 @@ public class SteamSawMenu extends AbstractContainerMenu {
                     return false;
                 }
             });
-            addSlot(new SlotItemHandler(machine.getInventory(), 3, 151, 18));
-            addSlot(new SlotItemHandler(machine.getInventory(), 4, 151, 38));
-            addSlot(new SlotItemHandler(machine.getInventory(), 5, 151, 58));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(machine.getInventory(), 3 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         } else {
             ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
             addSlot(new SlotItemHandler(dummy, 0, 45, 36));
             addSlot(new SlotItemHandler(dummy, 1, 97, 36));
             addSlot(new SlotItemHandler(dummy, 2, 119, 36));
-            addSlot(new SlotItemHandler(dummy, 3, 151, 18));
-            addSlot(new SlotItemHandler(dummy, 4, 151, 38));
-            addSlot(new SlotItemHandler(dummy, 5, 151, 58));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(dummy, 3 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

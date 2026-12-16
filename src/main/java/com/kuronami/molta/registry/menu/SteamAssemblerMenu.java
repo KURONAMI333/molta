@@ -54,9 +54,9 @@ public class SteamAssemblerMenu extends AbstractContainerMenu {
                     return false;
                 }
             });
-            addSlot(new SlotItemHandler(machine.getInventory(), 10, 151, 18));
-            addSlot(new SlotItemHandler(machine.getInventory(), 11, 151, 38));
-            addSlot(new SlotItemHandler(machine.getInventory(), 12, 151, 58));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(machine.getInventory(), 10 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         } else {
             ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
             addSlot(new SlotItemHandler(dummy, 0, 36, 18));
@@ -69,9 +69,9 @@ public class SteamAssemblerMenu extends AbstractContainerMenu {
             addSlot(new SlotItemHandler(dummy, 7, 54, 54));
             addSlot(new SlotItemHandler(dummy, 8, 72, 54));
             addSlot(new SlotItemHandler(dummy, 9, 124, 36));
-            addSlot(new SlotItemHandler(dummy, 10, 151, 18));
-            addSlot(new SlotItemHandler(dummy, 11, 151, 38));
-            addSlot(new SlotItemHandler(dummy, 12, 151, 58));
+            for (int i = 0; i < MODULE_SLOTS.length; i++) {
+                addSlot(new SlotItemHandler(dummy, 10 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            }
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

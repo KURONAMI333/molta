@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:lead_ingot_from_smelting_washed_lead_dust"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_washed_lead_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:washed_lead_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_washed_lead_dust"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:lead_ingot_from_smelting_washed_lead_dust"
+    ]
+  }
+}

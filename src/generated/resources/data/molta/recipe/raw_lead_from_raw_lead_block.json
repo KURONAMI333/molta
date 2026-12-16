@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "molta:raw_lead_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "molta:raw_lead"
+  }
+}

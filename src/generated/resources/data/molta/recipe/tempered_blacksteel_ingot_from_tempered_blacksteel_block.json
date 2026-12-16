@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "molta:tempered_blacksteel_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "molta:tempered_blacksteel_ingot"
+  }
+}

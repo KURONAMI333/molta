@@ -63,56 +63,51 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(Items.BOOK), has(Items.BOOK))
                 .save(output);
 
-        // Smelting / blasting.
-        oreSmelting(output, List.of(ModItems.RAW_TIN.get(), ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get()),
+        // Smelting / blasting (all under molta namespace).
+        moltaSmelting(output, List.of(ModItems.RAW_TIN.get(), ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get()),
                 RecipeCategory.MISC, ModItems.TIN_INGOT.get(), 0.7F, 200, "tin");
-        oreBlasting(output, List.of(ModItems.RAW_TIN.get(), ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get()),
+        moltaBlasting(output, List.of(ModItems.RAW_TIN.get(), ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get()),
                 RecipeCategory.MISC, ModItems.TIN_INGOT.get(), 0.7F, 100, "tin");
-        oreSmelting(output, List.of(ModItems.RAW_LEAD.get(), ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get()),
+        moltaSmelting(output, List.of(ModItems.RAW_LEAD.get(), ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get()),
                 RecipeCategory.MISC, ModItems.LEAD_INGOT.get(), 0.7F, 200, "lead");
-        oreBlasting(output, List.of(ModItems.RAW_LEAD.get(), ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get()),
+        moltaBlasting(output, List.of(ModItems.RAW_LEAD.get(), ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get()),
                 RecipeCategory.MISC, ModItems.LEAD_INGOT.get(), 0.7F, 100, "lead");
 
-        oreSmelting(output, List.of(ModItems.CAST_IRON_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.CAST_IRON_DUST.get()),
                 RecipeCategory.MISC, ModItems.CAST_IRON_INGOT.get(), 0.1F, 200, "cast_iron_dust");
-        oreSmelting(output, List.of(ModItems.TIN_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.TIN_DUST.get()),
                 RecipeCategory.MISC, ModItems.TIN_INGOT.get(), 0.1F, 200, "tin_dust");
-        oreSmelting(output, List.of(ModItems.LEAD_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.LEAD_DUST.get()),
                 RecipeCategory.MISC, ModItems.LEAD_INGOT.get(), 0.1F, 200, "lead_dust");
-        oreSmelting(output, List.of(ModItems.IRON_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.IRON_DUST.get()),
                 RecipeCategory.MISC, Items.IRON_INGOT, 0.1F, 200, "iron_dust");
-        oreSmelting(output, List.of(ModItems.COPPER_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.COPPER_DUST.get()),
                 RecipeCategory.MISC, Items.COPPER_INGOT, 0.1F, 200, "copper_dust");
-        oreSmelting(output, List.of(ModItems.GOLD_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.GOLD_DUST.get()),
                 RecipeCategory.MISC, Items.GOLD_INGOT, 0.1F, 200, "gold_dust");
-        oreSmelting(output, List.of(ModItems.WASHED_IRON_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.WASHED_IRON_DUST.get()),
                 RecipeCategory.MISC, Items.IRON_INGOT, 0.1F, 200, "washed_iron_dust");
-        oreSmelting(output, List.of(ModItems.WASHED_COPPER_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.WASHED_COPPER_DUST.get()),
                 RecipeCategory.MISC, Items.COPPER_INGOT, 0.1F, 200, "washed_copper_dust");
-        oreSmelting(output, List.of(ModItems.WASHED_GOLD_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.WASHED_GOLD_DUST.get()),
                 RecipeCategory.MISC, Items.GOLD_INGOT, 0.1F, 200, "washed_gold_dust");
-        oreSmelting(output, List.of(ModItems.WASHED_TIN_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.WASHED_TIN_DUST.get()),
                 RecipeCategory.MISC, ModItems.TIN_INGOT.get(), 0.1F, 200, "washed_tin_dust");
-        oreSmelting(output, List.of(ModItems.WASHED_LEAD_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.WASHED_LEAD_DUST.get()),
                 RecipeCategory.MISC, ModItems.LEAD_INGOT.get(), 0.1F, 200, "washed_lead_dust");
 
         // Sawdust: 4 -> paper.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.PAPER)
                 .requires(ModItems.SAWDUST.get(), 4)
                 .unlockedBy(getHasName(ModItems.SAWDUST.get()), has(ModItems.SAWDUST.get()))
-                .save(output, "paper_from_sawdust");
+                .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID, "paper_from_sawdust"));
 
-        // 9 <-> block storage.
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.CAST_IRON_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.CAST_IRON_INGOT.get());
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.TIN_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.TIN_INGOT.get());
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.LEAD_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.LEAD_INGOT.get());
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.RAW_TIN_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.RAW_TIN.get());
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.RAW_LEAD_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.RAW_LEAD.get());
+        // 9 <-> block storage (unpacked 9 -> 1 block, 1 block -> 9 unpacked, under molta namespace).
+        moltaStorageBlock(output, ModItems.CAST_IRON_INGOT.get(), ModBlocks.CAST_IRON_BLOCK.get());
+        moltaStorageBlock(output, ModItems.TIN_INGOT.get(), ModBlocks.TIN_BLOCK.get());
+        moltaStorageBlock(output, ModItems.LEAD_INGOT.get(), ModBlocks.LEAD_BLOCK.get());
+        moltaStorageBlock(output, ModItems.RAW_TIN.get(), ModBlocks.RAW_TIN_BLOCK.get());
+        moltaStorageBlock(output, ModItems.RAW_LEAD.get(), ModBlocks.RAW_LEAD_BLOCK.get());
 
         // 9 nuggets <-> ingot.
         nuggetRecipes(output, ModItems.CAST_IRON_NUGGET.get(), ModItems.CAST_IRON_INGOT.get());
@@ -257,10 +252,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
         slab(output, RecipeCategory.BUILDING_BLOCKS, ModBlocks.GILDED_FORGE_TILES_SLAB.get(),
                 ModBlocks.GILDED_FORGE_TILES.get());
-        stonecutterResultFromBase(output, RecipeCategory.BUILDING_BLOCKS,
-                ModBlocks.GILDED_FORGE_TILES_STAIRS.get(), ModBlocks.GILDED_FORGE_TILES.get());
-        stonecutterResultFromBase(output, RecipeCategory.BUILDING_BLOCKS,
-                ModBlocks.GILDED_FORGE_TILES_SLAB.get(), ModBlocks.GILDED_FORGE_TILES.get());
+        moltaStonecutting(output, RecipeCategory.BUILDING_BLOCKS,
+                ModBlocks.GILDED_FORGE_TILES_STAIRS.get(), ModBlocks.GILDED_FORGE_TILES.get(), 1);
+        moltaStonecutting(output, RecipeCategory.BUILDING_BLOCKS,
+                ModBlocks.GILDED_FORGE_TILES_SLAB.get(), ModBlocks.GILDED_FORGE_TILES.get(), 2);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.BRASS_SCONCE.get(), 4)
                 .define('C', Items.COPPER_INGOT)
@@ -290,8 +285,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get()),
                         has(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get()))
                 .save(output);
-        stonecutterResultFromBase(output, RecipeCategory.BUILDING_BLOCKS,
-                ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
+        moltaStonecutting(output, RecipeCategory.BUILDING_BLOCKS,
+                ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get(), 1);
 
         // Logistics: one plate-and-tin-nugget batch makes eight pipes, no glass.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_FLUID_PIPE.get(), 8)
@@ -912,20 +907,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
         // Bronze / cinder gold material cycle.
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.BRONZE_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.BRONZE_INGOT.get());
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.CINDER_GOLD_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.CINDER_GOLD_INGOT.get());
+        moltaStorageBlock(output, ModItems.BRONZE_INGOT.get(), ModBlocks.BRONZE_BLOCK.get());
+        moltaStorageBlock(output, ModItems.CINDER_GOLD_INGOT.get(), ModBlocks.CINDER_GOLD_BLOCK.get());
         nuggetRecipes(output, ModItems.BRONZE_NUGGET.get(), ModItems.BRONZE_INGOT.get());
         nuggetRecipes(output, ModItems.CINDER_GOLD_NUGGET.get(), ModItems.CINDER_GOLD_INGOT.get());
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
-        nineBlockStorageRecipes(output, RecipeCategory.MISC, ModBlocks.CORE_ALLOY_BLOCK.get(),
-                RecipeCategory.MISC, ModItems.CORE_ALLOY_INGOT.get());
+        moltaStorageBlock(output, ModItems.TEMPERED_BLACKSTEEL_INGOT.get(), ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get());
+        moltaStorageBlock(output, ModItems.CORE_ALLOY_INGOT.get(), ModBlocks.CORE_ALLOY_BLOCK.get());
         nuggetRecipes(output, ModItems.TEMPERED_BLACKSTEEL_NUGGET.get(), ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
-        oreSmelting(output, List.of(ModItems.BRONZE_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.BRONZE_DUST.get()),
                 RecipeCategory.MISC, ModItems.BRONZE_INGOT.get(), 0.1F, 200, "bronze_dust");
-        oreSmelting(output, List.of(ModItems.CINDER_GOLD_DUST.get()),
+        moltaSmelting(output, List.of(ModItems.CINDER_GOLD_DUST.get()),
                 RecipeCategory.MISC, ModItems.CINDER_GOLD_INGOT.get(), 0.1F, 200, "cinder_gold_dust");
         hammerPlate(output, ModItems.BRONZE_INGOT.get(), ModItems.BRONZE_PLATE.get());
         hammerPlate(output, ModItems.CINDER_GOLD_INGOT.get(), ModItems.CINDER_GOLD_PLATE.get());
@@ -1553,15 +1544,65 @@ public class ModRecipeProvider extends RecipeProvider {
                 1600, 60, 260, new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get()));
     }
 
+    private static void moltaStorageBlock(RecipeOutput output, ItemLike unpacked, ItemLike packed) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, packed)
+                .define('#', unpacked)
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .unlockedBy(getHasName(unpacked), has(unpacked))
+                .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID, getSimpleRecipeName(packed)));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, unpacked, 9)
+                .requires(packed)
+                .unlockedBy(getHasName(packed), has(packed))
+                .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                        getSimpleRecipeName(unpacked) + "_from_" + getSimpleRecipeName(packed)));
+    }
+
+    private static void moltaSmelting(RecipeOutput output, List<ItemLike> ingredients, RecipeCategory category,
+            ItemLike result, float exp, int time, String group) {
+        for (ItemLike input : ingredients) {
+            net.minecraft.data.recipes.SimpleCookingRecipeBuilder.smelting(
+                            Ingredient.of(input), category, result, exp, time)
+                    .group(group)
+                    .unlockedBy(getHasName(input), has(input))
+                    .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                            getSimpleRecipeName(result) + "_from_smelting_" + getSimpleRecipeName(input)));
+        }
+    }
+
+    private static void moltaBlasting(RecipeOutput output, List<ItemLike> ingredients, RecipeCategory category,
+            ItemLike result, float exp, int time, String group) {
+        for (ItemLike input : ingredients) {
+            net.minecraft.data.recipes.SimpleCookingRecipeBuilder.blasting(
+                            Ingredient.of(input), category, result, exp, time)
+                    .group(group)
+                    .unlockedBy(getHasName(input), has(input))
+                    .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                            getSimpleRecipeName(result) + "_from_blasting_" + getSimpleRecipeName(input)));
+        }
+    }
+
+    private static void moltaStonecutting(RecipeOutput output, RecipeCategory category,
+            ItemLike result, ItemLike input, int count) {
+        net.minecraft.data.recipes.SingleItemRecipeBuilder.stonecutting(
+                        Ingredient.of(input), category, result, count)
+                .unlockedBy(getHasName(input), has(input))
+                .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                        getSimpleRecipeName(result) + "_from_" + getSimpleRecipeName(input) + "_stonecutting"));
+    }
+
     private static void nuggetRecipes(RecipeOutput output, ItemLike nugget, ItemLike ingot) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ingot)
                 .requires(nugget, 9)
                 .unlockedBy(getHasName(nugget), has(nugget))
-                .save(output, getSimpleRecipeName(ingot) + "_from_nuggets");
+                .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                        getSimpleRecipeName(ingot) + "_from_nuggets"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, nugget, 9)
                 .requires(ingot)
                 .unlockedBy(getHasName(ingot), has(ingot))
-                .save(output, getSimpleRecipeName(nugget) + "_from_ingot");
+                .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                        getSimpleRecipeName(nugget) + "_from_ingot"));
     }
 
     private static void hammerPlate(RecipeOutput output, ItemLike ingot, ItemLike plate) {

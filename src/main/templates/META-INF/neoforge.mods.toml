@@ -40,6 +40,6 @@ ${mod_description}
 [[dependencies.${mod_id}]]
     modId="kuronami_guide"
     type="required"
-    versionRange="[2.1.0,3.0.0)"
+    versionRange="[2.1.1,3.0.0)"
     ordering="AFTER"
     side="BOTH"
