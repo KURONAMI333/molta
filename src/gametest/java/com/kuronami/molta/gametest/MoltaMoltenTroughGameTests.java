@@ -139,6 +139,30 @@ public class MoltaMoltenTroughGameTests {
                 "stamper produced no copper ingot"));
     }
 
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void troughToSpoutCastsTantalumIngot(GameTestHelper helper) {
+        BlockPos troughPos = new BlockPos(1, 3, 2);
+        BlockPos spoutPos = new BlockPos(1, 3, 3);
+        BlockPos stamperPos = new BlockPos(1, 1, 3);
+        placeTrough(helper, troughPos);
+        placeSpout(helper, spoutPos, Direction.SOUTH);
+        placeStamper(helper, stamperPos);
+
+        MoltenTroughBlockEntity trough = helper.getBlockEntity(troughPos);
+        CastingStamperBlockEntity stamper = helper.getBlockEntity(stamperPos);
+        int filled = trough.getTank().fill(
+                new FluidStack(ModFluids.sourceFor("tantalum").get(), 1000),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(filled == 1000, "trough refused molten tantalum: " + filled);
+        stamper.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+        stamper.getInventory().setStackInSlot(0, new ItemStack(ModItems.INGOT_CAST.get()));
+
+        helper.succeedWhen(() -> helper.assertTrue(
+                stamper.getInventory().getStackInSlot(1).is(ModItems.TANTALUM_INGOT.get()),
+                "stamper produced no tantalum ingot: " + stamper.getInventory().getStackInSlot(1)));
+    }
+
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
     public static void troughRejectsColdFluidAndGateBlocksFlow(GameTestHelper helper) {
         BlockPos troughA = new BlockPos(1, 2, 1);

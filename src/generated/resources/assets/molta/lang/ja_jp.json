@@ -378,6 +378,7 @@
   "subtitles.molta.washer_slosh_loop": "鉱石洗浄機の水音",
   "subtitles.molta.whistle_blast": "蒸気ホイッスルの吹鳴",
   "tooltip.molta.auto": "自動",
+  "tooltip.molta.bedrock_band": "岩盤帯: %s",
   "tooltip.molta.bellows": "ふいご: %s",
   "tooltip.molta.chunks": "チャンク: %s",
   "tooltip.molta.closed": "閉",
@@ -385,6 +386,7 @@
   "tooltip.molta.cooldown": "冷却: %s",
   "tooltip.molta.depleted": "掘り尽くし",
   "tooltip.molta.door": "%s / %s",
+  "tooltip.molta.drill": "ドリル: %s",
   "tooltip.molta.energy": "エネルギー: %s / %s",
   "tooltip.molta.fluid": "流体: %s / %s",
   "tooltip.molta.fuel": "燃料: %s / %s",
@@ -396,6 +398,8 @@
   "tooltip.molta.mode": "モード: %s",
   "tooltip.molta.molten": "溶融金属: %s / %s",
   "tooltip.molta.molten_output": "溶融金属: %s / %s",
+  "tooltip.molta.no": "圏外",
+  "tooltip.molta.none": "未装着",
   "tooltip.molta.nozzle": "ノズル: %s",
   "tooltip.molta.nozzle_mode_blaze": "ブレイズ",
   "tooltip.molta.nozzle_mode_growth": "成長ミスト",
@@ -420,5 +424,6 @@
   "tooltip.molta.unlinked": "未接続",
   "tooltip.molta.upgrade_slot": "強化スロット",
   "tooltip.molta.water": "水: %s / %s",
-  "tooltip.molta.whistle_mode": "ホイッスル: %s"
+  "tooltip.molta.whistle_mode": "ホイッスル: %s",
+  "tooltip.molta.yes": "有効"
 }

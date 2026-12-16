@@ -1,73 +1,223 @@
 package com.kuronami.molta.logic;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pure-Java rules for the subterranean bore's underground reserves
- * (no Minecraft types). Each bore position deterministically holds
- * {@link #MIN_RESERVES}..{@link #MAX_RESERVES} units of extractable
- * material; every extraction operation yields one deterministic output
- * chosen from {@link #OUTPUT_TABLE} by (seed, extracted index).
+ * Pure-Java rules for the subterranean bore (no Minecraft types).
+ *
+ * <p>The bore has no reserves: it keeps extracting while it is fed steam and a
+ * drill head is fitted. A {@link DrillTier} sets the steam cost, the cycle
+ * speed, the number of raw drops per cycle and the rare-metal chance. Rare
+ * metals (tantalum, palladium) only enter the output table inside the bedrock
+ * band ({@link #BEDROCK_BAND_MAX_Y}).
  */
 public final class SubterraneanBoreLogic {
-    public static final int MIN_RESERVES = 4000;
-    public static final int MAX_RESERVES = 8000;
+    /** The bore must sit at or below this Y for natural rare-metal extraction. */
+    public static final int BEDROCK_BAND_MAX_Y = -54;
 
-    /** Output id and weight (weights sum to 100). Raw materials only. */
-    public record WeightedOutput(String itemId, int weight) {
+    public static final String RAW_TANTALUM = "molta:raw_tantalum";
+    public static final String RAW_PALLADIUM = "molta:raw_palladium";
+
+    /** Ticks one extraction cycle takes at drill speed 1.0x. */
+    public static final int BASE_CYCLE_TICKS = 60;
+
+    /** Drill heads, from none to the Lv 4 moltanium drill. */
+    public enum DrillTier {
+        NONE(0, "", 0.0, 0, 1, 1, 0),
+        BRONZE_CINDER(2, "bronze_cinder_drill", 1.0, 60, 1, 1, 15),
+        TANTALUM_QUENCHED(3, "tantalum_quenched_drill", 1.8, 90, 1, 1, 40),
+        MOLTANIUM(4, "moltanium_drill", 3.0, 140, 2, 3, 50);
+
+        private final int level;
+        private final String itemPath;
+        private final double speedMultiplier;
+        private final int steamPerTick;
+        private final int minYield;
+        private final int maxYield;
+        private final int rareChancePercent;
+
+        DrillTier(int level, String itemPath, double speedMultiplier, int steamPerTick,
+                int minYield, int maxYield, int rareChancePercent) {
+            this.level = level;
+            this.itemPath = itemPath;
+            this.speedMultiplier = speedMultiplier;
+            this.steamPerTick = steamPerTick;
+            this.minYield = minYield;
+            this.maxYield = maxYield;
+            this.rareChancePercent = rareChancePercent;
+        }
+
+        public int level() {
+            return level;
+        }
+
+        public String itemPath() {
+            return itemPath;
+        }
+
+        public double speedMultiplier() {
+            return speedMultiplier;
+        }
+
+        public int steamPerTick() {
+            return steamPerTick;
+        }
+
+        public int minYield() {
+            return minYield;
+        }
+
+        public int maxYield() {
+            return maxYield;
+        }
+
+        public int rareChancePercent() {
+            return rareChancePercent;
+        }
+
+        public boolean isFitted() {
+            return this != NONE;
+        }
+
+        /** Ticks one cycle takes at this tier's speed (at least 1). */
+        public int cycleTicks() {
+            if (!isFitted()) {
+                return BASE_CYCLE_TICKS;
+            }
+            return Math.max(1, (int) Math.round(BASE_CYCLE_TICKS / speedMultiplier));
+        }
+
+        /** Raw drops per cycle, deterministic from the position seed and cycle index. */
+        public int yieldFor(long seed, long cycle) {
+            if (minYield == maxYield) {
+                return minYield;
+            }
+            int span = maxYield - minYield + 1;
+            return minYield + (int) Math.floorMod(mix(seed, cycle, 0x5EED), span);
+        }
+
+        /** Resolves a drill by its level (0 for none). */
+        public static DrillTier forLevel(int level) {
+            for (DrillTier tier : values()) {
+                if (tier.level == level) {
+                    return tier;
+                }
+            }
+            return NONE;
+        }
+
+        /** Resolves a drill by item id or registry path; anything else is {@link #NONE}. */
+        public static DrillTier forItemId(String id) {
+            if (id == null || id.isEmpty()) {
+                return NONE;
+            }
+            String path = id.indexOf(':') >= 0 ? id.substring(id.indexOf(':') + 1) : id;
+            for (DrillTier tier : values()) {
+                if (!tier.itemPath.isEmpty() && tier.itemPath.equals(path)) {
+                    return tier;
+                }
+            }
+            return NONE;
+        }
     }
 
-    public static final List<WeightedOutput> OUTPUT_TABLE = List.of(
-            new WeightedOutput("minecraft:cobbled_deepslate", 30),
+    /** Output id and weight. Raw ores and gems only. */
+    public record WeightedOutput(String itemId, int weight) {
+        public WeightedOutput {
+            weight = Math.max(1, weight);
+        }
+    }
+
+    /**
+     * Guaranteed minimum table when worldgen scanning finds too little (GameTest
+     * flat worlds, datapacks without ores): vanilla overworld ores plus Molta's
+     * tin and lead. Weights sum to 100.
+     */
+    public static final List<WeightedOutput> FALLBACK_OUTPUT_TABLE = List.of(
             new WeightedOutput("minecraft:coal", 20),
-            new WeightedOutput("minecraft:raw_iron", 15),
-            new WeightedOutput("minecraft:raw_copper", 15),
-            new WeightedOutput("minecraft:raw_gold", 8),
+            new WeightedOutput("minecraft:raw_iron", 20),
+            new WeightedOutput("minecraft:raw_copper", 18),
+            new WeightedOutput("minecraft:raw_gold", 10),
+            new WeightedOutput("minecraft:redstone", 10),
+            new WeightedOutput("minecraft:lapis_lazuli", 6),
+            new WeightedOutput("minecraft:diamond", 4),
             new WeightedOutput("molta:raw_tin", 6),
             new WeightedOutput("molta:raw_lead", 6));
 
     private SubterraneanBoreLogic() {
     }
 
-    /** Deterministic initial reserves in [4000, 8000] for a position seed. */
-    public static int initialReserves(long seed) {
-        return initialReserves(seed, MIN_RESERVES, MAX_RESERVES);
+    /** True when natural rare metals may appear at this Y. */
+    public static boolean isBedrockBand(int y) {
+        return y <= BEDROCK_BAND_MAX_Y;
     }
 
-    /** Deterministic initial reserves in [minYield, max(minYield, maxYield)] for a position seed. */
-    public static int initialReserves(long seed, int minYield, int maxYield) {
-        int max = Math.max(minYield, maxYield);
-        int span = max - minYield + 1;
-        return minYield + (int) Math.floorMod(seed, span);
+    public static int totalWeight(List<WeightedOutput> table) {
+        int total = 0;
+        for (WeightedOutput output : table) {
+            total += output.weight();
+        }
+        return total;
     }
 
-    /** Deterministic output item id for extraction number {@code extractedIndex} (0-based). */
-    public static String outputForOp(long seed, long extractedIndex) {
-        long z = seed + extractedIndex * 0x9E3779B97F4A7C15L;
-        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-        z = z ^ (z >>> 31);
-        int roll = (int) Math.floorMod(z, 100);
+    /** Weighted pick from {@code table}, deterministic for (seed, cycle, itemIndex). */
+    public static String selectWeighted(List<WeightedOutput> table, long seed, long cycle, int itemIndex) {
+        if (table == null || table.isEmpty()) {
+            return null;
+        }
+        int total = totalWeight(table);
+        int roll = (int) Math.floorMod(mix(seed, cycle, itemIndex + 1), total);
         int cumulative = 0;
-        for (WeightedOutput output : OUTPUT_TABLE) {
+        for (WeightedOutput output : table) {
             cumulative += output.weight();
             if (roll < cumulative) {
                 return output.itemId();
             }
         }
-        return OUTPUT_TABLE.get(OUTPUT_TABLE.size() - 1).itemId();
+        return table.get(table.size() - 1).itemId();
     }
 
-    /** Remaining reserves as a percentage in [0, 100] (100 before any extraction). */
-    public static int remainingPct(int totalReserves, long extracted) {
-        if (totalReserves <= 0) {
-            return 0;
+    /** Whether this drop is a rare metal: only inside the bedrock band and only on the tier's chance roll. */
+    public static boolean rollsRareMetal(DrillTier tier, int y, long seed, long cycle, int itemIndex) {
+        if (tier == null || !tier.isFitted() || !isBedrockBand(y) || tier.rareChancePercent() <= 0) {
+            return false;
         }
-        long remaining = Math.max(0L, totalReserves - extracted);
-        return (int) Math.round(100.0 * remaining / totalReserves);
+        int roll = (int) Math.floorMod(mix(seed, cycle, 0x9A7E + itemIndex), 100);
+        return roll < tier.rareChancePercent();
     }
 
-    public static boolean isDepleted(int totalReserves, long extracted) {
-        return totalReserves > 0 && extracted >= totalReserves;
+    /** Which rare metal a winning roll yields: tantalum or palladium, deterministic. */
+    public static String rareMetal(long seed, long cycle, int itemIndex) {
+        return Math.floorMod(mix(seed, cycle, 0xB0DE + itemIndex), 2) == 0 ? RAW_TANTALUM : RAW_PALLADIUM;
+    }
+
+    /** The raw drops of one cycle: empty when no drill is fitted. */
+    public static List<String> outputsForCycle(List<WeightedOutput> table, DrillTier tier, int y,
+            long seed, long cycle) {
+        List<String> outputs = new ArrayList<>();
+        if (tier == null || !tier.isFitted()) {
+            return outputs;
+        }
+        int yield = tier.yieldFor(seed, cycle);
+        for (int i = 0; i < yield; i++) {
+            if (rollsRareMetal(tier, y, seed, cycle, i)) {
+                outputs.add(rareMetal(seed, cycle, i));
+            } else {
+                String normal = selectWeighted(table, seed, cycle, i);
+                if (normal != null) {
+                    outputs.add(normal);
+                }
+            }
+        }
+        return outputs;
+    }
+
+    /** SplitMix64-style finalizer; pure and platform-independent. */
+    static long mix(long seed, long cycle, long salt) {
+        long z = seed + cycle * 0x9E3779B97F4A7C15L + salt * 0xC2B2AE3D27D4EB4FL;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
     }
 }

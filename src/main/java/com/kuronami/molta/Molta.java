@@ -33,6 +33,7 @@ import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.ModStructures;
 import com.kuronami.molta.registry.menu.ModMenus;
 import com.kuronami.molta.worldgen.ModWorldgen;
+import com.kuronami.molta.worldgen.OreWorldgenScanner;
 import com.mojang.logging.LogUtils;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.resources.ResourceKey;
@@ -79,6 +80,8 @@ public final class Molta {
         modEventBus.addListener(AnchorCoreBlockEntity::registerTicketController);
         NeoForge.EVENT_BUS.addListener(Molta::onFurnaceFuel);
         NeoForge.EVENT_BUS.addListener(ManualStarterEvents::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(OreWorldgenScanner::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(OreWorldgenScanner::onServerStopped);
         LOGGER.info("Molta initialized");
     }
 

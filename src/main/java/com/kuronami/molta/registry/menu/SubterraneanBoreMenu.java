@@ -13,19 +13,22 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * Subterranean bore menu. Slots match {@code subterranean_bore_gui.png}:
- * outputs 3x3 at (57/75/93, 18/36/54), modules (151,18/38/58). Synced values
- * via {@link IntSplitContainerData}: [steam, progress, effectiveTicks, remainingPct].
+ * outputs 3x3 at (57/75/93, 18/36/54), modules (151,16/35), drill head (151,54).
+ * Synced values via {@link IntSplitContainerData}:
+ * [steam, progress, effectiveTicks, bedrockBand, drillLevel].
  */
 public class SubterraneanBoreMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 12;
+    public static final int DRILL_SLOT_INDEX = SubterraneanBoreBlockEntity.DRILL_SLOT;
     public static final int[][] OUTPUT_SLOTS = {
             {57, 18}, {75, 18}, {93, 18},
             {57, 36}, {75, 36}, {93, 36},
             {57, 54}, {75, 54}, {93, 54}};
-    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}};
+    public static final int[][] DRILL_SLOT = {{151, 54}};
 
     private final SubterraneanBoreBlockEntity bore;
-    private final IntSplitContainerData data = new IntSplitContainerData(4);
+    private final IntSplitContainerData data = new IntSplitContainerData(5);
 
     public SubterraneanBoreMenu(int windowId, Inventory playerInventory, BlockPos pos) {
         this(windowId, playerInventory, resolveBore(playerInventory, pos));
@@ -61,6 +64,8 @@ public class SubterraneanBoreMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(bore.getInventory(), 9 + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
+            addSlot(new SlotItemHandler(bore.getInventory(), DRILL_SLOT_INDEX,
+                    DRILL_SLOT[0][0], DRILL_SLOT[0][1]));
         } else {
             ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
             for (int i = 0; i < OUTPUT_SLOTS.length; i++) {
@@ -69,6 +74,7 @@ public class SubterraneanBoreMenu extends AbstractContainerMenu {
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
                 addSlot(new SlotItemHandler(dummy, 9 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
+            addSlot(new SlotItemHandler(dummy, DRILL_SLOT_INDEX, DRILL_SLOT[0][0], DRILL_SLOT[0][1]));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -97,7 +103,8 @@ public class SubterraneanBoreMenu extends AbstractContainerMenu {
         data.setValue(0, bore.getSteamAmount());
         data.setValue(1, bore.getProgress());
         data.setValue(2, bore.getEffectiveTicks());
-        data.setValue(3, bore.getRemainingPct());
+        data.setValue(3, bore.getBedrockBandFlag());
+        data.setValue(4, bore.getDrillTierLevel());
     }
 
     @Override

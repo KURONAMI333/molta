@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MoltaConfigTest {
@@ -16,13 +15,11 @@ class MoltaConfigTest {
         assertEquals(2, assertDoesNotThrow(MoltaConfig::steamDynamoFePerMbSuperheated));
         assertTrue(assertDoesNotThrow(MoltaConfig::anchorCoreEnabled));
         assertEquals(1, assertDoesNotThrow(MoltaConfig::anchorCoreChunkRadius));
-        assertEquals(4000, assertDoesNotThrow(MoltaConfig::subterraneanBoreMinYield));
-        assertEquals(8000, assertDoesNotThrow(MoltaConfig::subterraneanBoreMaxYield));
+        assertEquals(100, assertDoesNotThrow(MoltaConfig::subterraneanBoreSteamCostPercent));
         assertTrue(assertDoesNotThrow(MoltaConfig::magmaCoreScramEnabled));
         assertTrue(assertDoesNotThrow(MoltaConfig::dwarvenOutpostAutomatonEnabled));
         assertEquals(16, assertDoesNotThrow(MoltaConfig::waterIntakeRateMbPerTick));
         assertTrue(assertDoesNotThrow(MoltaConfig::overpressureVentKnockback));
-        assertFalse(assertDoesNotThrow(MoltaConfig::subterraneanBoreInfinite));
         assertEquals(100, assertDoesNotThrow(MoltaConfig::automatonWorkSpeedPercent));
         assertTrue(assertDoesNotThrow(MoltaConfig::automatonMinerEnabled));
         assertTrue(assertDoesNotThrow(MoltaConfig::buggyDrillEnabled));
@@ -51,14 +48,6 @@ class MoltaConfigTest {
         assertEquals(0, MoltaConfig.scaleBoilerOutput(0, 200));
         assertEquals(1, MoltaConfig.scaleBoilerOutput(1, 25));
         assertEquals(1, MoltaConfig.scaleBoilerOutput(3, 25));
-    }
-
-    @Test
-    void clampedBoreMaxYieldClampsToMin() {
-        assertEquals(8000, MoltaConfig.clampedBoreMaxYield(4000, 8000));
-        assertEquals(4000, MoltaConfig.clampedBoreMaxYield(4000, 4000));
-        assertEquals(4000, MoltaConfig.clampedBoreMaxYield(4000, 1000));
-        assertEquals(5000, MoltaConfig.clampedBoreMaxYield(5000, 100));
     }
 
     @Test

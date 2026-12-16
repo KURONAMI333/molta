@@ -20,6 +20,7 @@ import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -122,8 +123,8 @@ public final class ModNetworking {
 
     /** Goggles HUD telemetry (server to client): pressure snapshot for one block. */
     public record GogglesTelemetryPayload(BlockPos pos, BlockPos requestedPos, float bar, float capBar,
-            int bandOrdinal, int profileOrdinal, int steamMb, int capacityMb, boolean superheated)
-            implements CustomPacketPayload {
+            int bandOrdinal, int profileOrdinal, int steamMb, int capacityMb, boolean superheated,
+            int drillLevel, boolean bedrockBand) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<GogglesTelemetryPayload> TYPE =
                 new CustomPacketPayload.Type<>(
                         net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "goggles_telemetry"));
@@ -139,6 +140,8 @@ public final class ModNetworking {
                             buf.writeVarInt(payload.steamMb());
                             buf.writeVarInt(payload.capacityMb());
                             buf.writeBoolean(payload.superheated());
+                            buf.writeVarInt(payload.drillLevel());
+                            buf.writeBoolean(payload.bedrockBand());
                         },
                         buf -> new GogglesTelemetryPayload(
                                 BlockPos.STREAM_CODEC.decode(buf),
@@ -148,6 +151,8 @@ public final class ModNetworking {
                                 buf.readVarInt(),
                                 buf.readVarInt(),
                                 buf.readVarInt(),
+                                buf.readVarInt(),
+                                buf.readBoolean(),
                                 buf.readVarInt(),
                                 buf.readBoolean()));
 
@@ -483,6 +488,8 @@ public final class ModNetworking {
                 case HEAVY -> 1;
                 case PRECISION -> 2;
             };
+            int drillLevel = machine instanceof SubterraneanBoreBlockEntity bore ? bore.getDrillTierLevel() : 0;
+            boolean bedrockBand = machine instanceof SubterraneanBoreBlockEntity bore && bore.isBedrockBand();
             SteamSegment segment = machine.adjacentPoolSegment();
             if (segment != null) {
                 double bar = segment.pressureBar();
@@ -493,7 +500,7 @@ public final class ModNetworking {
                         profile,
                         (int) Math.min(segment.amountMb(), Integer.MAX_VALUE),
                         (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE),
-                        superheated);
+                        superheated, drillLevel, bedrockBand);
             }
             double bar = machine.currentPressureBar();
             boolean superheated = machine.isSuperheatedSteam();
@@ -501,7 +508,7 @@ public final class ModNetworking {
                     (float) machine.resolveRegulatorCapBar(),
                     machine.currentPressureBand().ordinal(), profile,
                     machine.getSteamAmount(), machine.getSteamCapacityMb(),
-                    superheated);
+                    superheated, drillLevel, bedrockBand);
         }
         if (be instanceof SteamBoilerBlockEntity boiler) {
             return simple(pos, requestedPos, boiler.getSteamAmount(), SteamBoilerBlockEntity.STEAM_CAPACITY_MB, false);
@@ -526,7 +533,7 @@ public final class ModNetworking {
                         0,
                         (int) Math.min(segment.amountMb(), Integer.MAX_VALUE),
                         (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE),
-                        superheated);
+                        superheated, 0, false);
             }
             boolean superheated = !pipe.getTank().getFluid().isEmpty()
                     && pipe.getTank().getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
@@ -542,13 +549,13 @@ public final class ModNetworking {
             double bar = gauge.getPressureBar();
             return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, 0.0F,
                     SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, false).ordinal(),
-                    0, 0, 0, false);
+                    0, 0, 0, false, 0, false);
         }
         if (be instanceof PressureRegulatorBlockEntity regulator) {
             double bar = regulator.getCurrentBar();
             return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, (float) regulator.getTargetBar(),
                     SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, false).ordinal(),
-                    0, 0, 0, false);
+                    0, 0, 0, false, 0, false);
         }
         if (be instanceof SteamChargingStandBlockEntity stand) {
             return simple(pos, requestedPos, stand.getSteamAmount(), SteamChargingStandBlockEntity.STEAM_CAPACITY_MB, false);
@@ -568,7 +575,7 @@ public final class ModNetworking {
                         0,
                         (int) Math.min(segment.amountMb(), Integer.MAX_VALUE),
                         (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE),
-                        superheated);
+                        superheated, 0, false);
             }
             FluidStack saved = drum.getSavedPoolShare();
             boolean superheated = !saved.isEmpty()
@@ -593,7 +600,7 @@ public final class ModNetworking {
                         : 0.0;
                 return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, 0.0F,
                         SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, superheated).ordinal(),
-                        0, fluid.getAmount(), capacity, superheated);
+                        0, fluid.getAmount(), capacity, superheated, 0, false);
             }
         }
         return null;
@@ -627,7 +634,7 @@ public final class ModNetworking {
         double bar = SteamPressureLogic.computeBar(steamMb, capacityMb, superheated, 0, 0.0);
         return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, 0.0F,
                 SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, superheated).ordinal(),
-                0, steamMb, capacityMb, superheated);
+                0, steamMb, capacityMb, superheated, 0, false);
     }
 
     /** Sends a sonar highlight to one player. */

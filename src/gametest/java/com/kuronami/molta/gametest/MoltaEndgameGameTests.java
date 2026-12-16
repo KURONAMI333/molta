@@ -273,7 +273,7 @@ public class MoltaEndgameGameTests {
                 "steamBoilerOutputPercent", "waterIntakeRateMbPerTick", "overpressureVentKnockback",
                 "steamDynamoFePerMbSteam", "steamDynamoFePerMbSuperheated",
                 "anchorCoreEnabled", "anchorCoreChunkRadius",
-                "subterraneanBoreMinYield", "subterraneanBoreMaxYield", "subterraneanBoreInfinite",
+                "subterraneanBoreSteamCostPercent",
                 "magmaCoreScramEnabled", "dwarvenOutpostAutomatonEnabled",
                 "automatonWorkSpeedPercent", "automatonMinerEnabled", "buggyDrillEnabled",
                 "coreForgingTimePercent", "tinOreEnabled", "leadOreEnabled");
@@ -302,12 +302,8 @@ public class MoltaEndgameGameTests {
                 "default anchorCoreEnabled mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.anchorCoreChunkRadius() == 1,
                 "default anchorCoreChunkRadius mismatch");
-        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.subterraneanBoreMinYield() == 4000,
-                "default bore min yield mismatch");
-        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.subterraneanBoreMaxYield() == 8000,
-                "default bore max yield mismatch");
-        helper.assertTrue(!com.kuronami.molta.config.MoltaConfig.subterraneanBoreInfinite(),
-                "default subterraneanBoreInfinite mismatch");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.subterraneanBoreSteamCostPercent() == 100,
+                "default subterraneanBoreSteamCostPercent mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.magmaCoreScramEnabled(),
                 "default magmaCoreScramEnabled mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.dwarvenOutpostAutomatonEnabled(),

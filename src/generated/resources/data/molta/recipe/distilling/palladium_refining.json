@@ -11,8 +11,8 @@
     "amount": 250,
     "id": "molta:catalyst_oil"
   },
-  "output_fluid": {
-    "amount": 144,
-    "id": "molta:molten_palladium"
+  "result_item": {
+    "count": 1,
+    "id": "molta:palladium_ingot"
   }
 }

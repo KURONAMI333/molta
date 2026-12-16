@@ -18,7 +18,12 @@ public class DistillingEmiRecipe extends MoltaEmiRecipe {
         if (!recipe.getInputFluid().isEmpty()) {
             inputs.add(fluid(recipe.getInputFluid()));
         }
-        outputs.add(fluid(recipe.getOutputFluid()));
+        if (!recipe.getOutputFluid().isEmpty()) {
+            outputs.add(fluid(recipe.getOutputFluid()));
+        }
+        if (!recipe.getResult().isEmpty()) {
+            outputs.add(stack(recipe.getResult()));
+        }
     }
 
     @Override
@@ -31,9 +36,14 @@ public class DistillingEmiRecipe extends MoltaEmiRecipe {
         if (!recipe.getInputFluid().isEmpty()) {
             tank(widgets, fluid(recipe.getInputFluid()), 34, 6, recipe.getInputFluid().getAmount());
         }
-        int outAmount = recipe.getOutputFluid().getAmount();
-        tank(widgets, fluid(recipe.getOutputFluid()), 98, 6, outAmount);
-        text(widgets, String.valueOf(outAmount), 118, 22);
+        if (!recipe.getOutputFluid().isEmpty()) {
+            int outAmount = recipe.getOutputFluid().getAmount();
+            tank(widgets, fluid(recipe.getOutputFluid()), 98, 6, outAmount);
+            text(widgets, String.valueOf(outAmount), 118, 22);
+        }
+        if (!recipe.getResult().isEmpty()) {
+            slot(widgets, stack(recipe.getResult()), 98, 28);
+        }
         arrow(widgets, 64, 17);
         footer(widgets, 48, true, recipe.getTicks(), true);
     }

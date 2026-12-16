@@ -431,6 +431,11 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.cooldown", "Cooldown: %s");
         add("tooltip.molta.energy", "Energy: %s / %s");
         add("tooltip.molta.remaining", "Remaining: %s%%");
+        add("tooltip.molta.drill", "Drill: %s");
+        add("tooltip.molta.bedrock_band", "Bedrock band: %s");
+        add("tooltip.molta.yes", "Yes");
+        add("tooltip.molta.no", "No");
+        add("tooltip.molta.none", "None");
         add("tooltip.molta.depleted", "Depleted");
         add("tooltip.molta.chunks", "Chunks: %s");
         add("tooltip.molta.linked", "Linked");

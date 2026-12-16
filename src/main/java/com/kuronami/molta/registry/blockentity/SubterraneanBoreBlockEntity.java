@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.logic.SubterraneanBoreLogic;
+import com.kuronami.molta.logic.SubterraneanBoreLogic.DrillTier;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -9,6 +10,7 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
 import com.kuronami.molta.registry.menu.SubterraneanBoreMenu;
+import com.kuronami.molta.worldgen.OreWorldgenScanner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -19,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -30,22 +33,25 @@ import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 
-import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Subterranean bore: draws 60 mB/t of superheated steam over 60 ticks per
- * extraction from fixed underground reserves at this position. Each cycle
- * yields one deterministic raw material into the output slots; at zero
- * reserves the bore stops.
+ * Subterranean bore: pays steam per tick and keeps extracting raw ores forever
+ * while a drill head is fitted. The drill tier sets the steam cost, the cycle
+ * speed, the drops per cycle and the rare-metal chance; tantalum and palladium
+ * only appear when the bore sits inside the bedrock band (Y &lt;= -54). The
+ * overworld ore table is learned at server start by {@link OreWorldgenScanner}.
  *
- * <p>Inventory: slots 0-8 outputs, slots 9-11 upgrade modules.
+ * <p>Inventory: slots 0-8 outputs, slots 9-10 upgrade modules, slot 11 drill head.
  */
 public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
+    public static final int DRILL_SLOT = 11;
     public static final int BASE_STEAM_PER_TICK = 60;
-    public static final int BASE_TICKS = 60;
+    public static final int BASE_TICKS = SubterraneanBoreLogic.BASE_CYCLE_TICKS;
 
     private static final int[] OUTPUT_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
-    private static final int[] MODULE_SLOTS = {9, 10, 11};
+    private static final int[] MODULE_SLOTS = {9, 10};
 
     private final MachineAnimation<SubterraneanBoreBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
@@ -53,8 +59,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
     private int progress;
     private int effectiveTicks = BASE_TICKS;
     private long seed;
-    private int totalReserves;
-    private long extracted;
+    private long cycle;
     private boolean initialized;
 
     public SubterraneanBoreBlockEntity(BlockPos pos, BlockState state) {
@@ -63,11 +68,15 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
 
     @Override
     protected boolean isSteamTankFluid(FluidStack stack) {
-        return !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
+        return !stack.isEmpty()
+                && (stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get() || stack.is(STEAM_TAG));
     }
 
     @Override
     protected boolean isInventoryItemValid(int slot, ItemStack stack) {
+        if (slot == DRILL_SLOT) {
+            return DrillTier.forItemId(itemId(stack)).isFitted();
+        }
         if (slot >= 9) {
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES) && !isParallelChamber(stack);
         }
@@ -81,7 +90,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
 
     @Override
     protected boolean isInputSlot(int slot) {
-        return false;
+        return slot == DRILL_SLOT;
     }
 
     @Override
@@ -101,7 +110,11 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
 
     @Override
     public int baseSteamPerTick() {
-        return BASE_STEAM_PER_TICK;
+        int tierSteam = drillTier().steamPerTick();
+        if (tierSteam <= 0) {
+            return BASE_STEAM_PER_TICK;
+        }
+        return Math.max(1, (int) Math.round(tierSteam * MoltaConfig.subterraneanBoreSteamCostPercent() / 100.0));
     }
 
     @Override
@@ -122,28 +135,79 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
         return effectiveTicks;
     }
 
-    public long getExtracted() {
-        return extracted;
+    /** Completed extraction cycles; the bore never depletes. */
+    public long getCycle() {
+        return cycle;
     }
 
-    public int getTotalReserves() {
-        return totalReserves;
+    public DrillTier drillTier() {
+        return DrillTier.forItemId(itemId(inventory.getStackInSlot(DRILL_SLOT)));
     }
 
-    public int getRemainingPct() {
-        ensureInitialized();
-        if (MoltaConfig.subterraneanBoreInfinite()) {
-            return 100;
-        }
-        return SubterraneanBoreLogic.remainingPct(totalReserves, extracted);
+    public int getDrillTierLevel() {
+        return drillTier().level();
     }
 
-    public boolean isDepleted() {
-        ensureInitialized();
-        if (MoltaConfig.subterraneanBoreInfinite()) {
+    /** The fitted drill's item id ({@code ""} when none), for the HUD. */
+    public String getDrillItemId() {
+        ItemStack stack = inventory.getStackInSlot(DRILL_SLOT);
+        return stack.isEmpty() ? "" : itemId(stack);
+    }
+
+    public boolean isBedrockBand() {
+        return SubterraneanBoreLogic.isBedrockBand(worldPosition.getY());
+    }
+
+    public int getBedrockBandFlag() {
+        return isBedrockBand() ? 1 : 0;
+    }
+
+    /** Installs a held drill, handing the previously fitted one back to the player. */
+    public boolean installDrill(Player player, ItemStack held) {
+        if (!DrillTier.forItemId(itemId(held)).isFitted()) {
             return false;
         }
-        return SubterraneanBoreLogic.isDepleted(totalReserves, extracted);
+        ItemStack current = inventory.getStackInSlot(DRILL_SLOT);
+        inventory.setStackInSlot(DRILL_SLOT, held.copyWithCount(1));
+        held.shrink(1);
+        if (!current.isEmpty()) {
+            if (!player.getInventory().add(current) && level != null) {
+                ItemEntity entity = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), current);
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+            }
+        }
+        setChanged();
+        return true;
+    }
+
+    /** Removes the fitted drill into {@code player}'s hand or inventory; true when one was removed. */
+    public boolean removeDrill(Player player) {
+        ItemStack current = inventory.getStackInSlot(DRILL_SLOT);
+        if (current.isEmpty()) {
+            return false;
+        }
+        inventory.setStackInSlot(DRILL_SLOT, ItemStack.EMPTY);
+        if (!player.getInventory().add(current) && level != null) {
+            ItemEntity entity = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), current);
+            entity.setDefaultPickUpDelay();
+            level.addFreshEntity(entity);
+        }
+        setChanged();
+        return true;
+    }
+
+    /** True when {@code stack} is one of the three drill heads. */
+    public static boolean isDrill(ItemStack stack) {
+        return DrillTier.forItemId(itemId(stack)).isFitted();
+    }
+
+    private static String itemId(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return "";
+        }
+        ResourceLocation key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return key == null ? "" : key.toString();
     }
 
     @Override
@@ -165,18 +229,8 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
         seed ^= (long) worldPosition.getX() * 0x9E3779B97F4A7C15L;
         seed ^= (long) worldPosition.getZ() * 0xC2B2AE3D27D4EB4FL;
         seed ^= (long) worldPosition.getY() * 0x165667B19E3779F9L;
-        totalReserves = SubterraneanBoreLogic.initialReserves(seed,
-                MoltaConfig.subterraneanBoreMinYield(), MoltaConfig.subterraneanBoreMaxYield());
-        extracted = 0L;
         initialized = true;
         setChanged();
-    }
-
-    @Nullable
-    private Item nextOutputItem() {
-        ensureInitialized();
-        String id = SubterraneanBoreLogic.outputForOp(seed, extracted);
-        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
     }
 
     @Override
@@ -186,38 +240,53 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
             return;
         }
         ensureInitialized();
-        if (isDepleted()) {
+        DrillTier tier = drillTier();
+        if (!tier.isFitted()) {
             progress = 0;
+            effectiveTicks = BASE_TICKS;
             setActive(false);
             return;
         }
-        Item outputItem = nextOutputItem();
-        if (outputItem == null) {
+        List<String> ids = SubterraneanBoreLogic.outputsForCycle(
+                OreWorldgenScanner.weights(), tier, worldPosition.getY(), seed, cycle);
+        if (ids.isEmpty()) {
             setActive(false);
             return;
         }
-        ItemStack output = new ItemStack(outputItem, 1);
+        List<ItemStack> outputs = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+            if (item == null) {
+                setActive(false);
+                return;
+            }
+            outputs.add(new ItemStack(item, 1));
+        }
+        for (ItemStack output : outputs) {
+            if (!canFitInOutputs(output)) {
+                setActive(false);
+                return;
+            }
+        }
         if (progress == 0) {
-            effectiveTicks = effectiveTicksFor(BASE_TICKS);
+            effectiveTicks = effectiveTicksFor(tier.cycleTicks());
         }
-        if (!canFitInOutputs(output)) {
-            setActive(false);
-            return;
-        }
-        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
+        if (!consumeSteam(steamPerTickFor(baseSteamPerTick()))) {
             setActive(false);
             return;
         }
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            ItemStack remainder = insertIntoOutputs(output);
-            if (!remainder.isEmpty()) {
-                progress = effectiveTicks;
-                setActive(false);
-                return;
+            for (ItemStack output : outputs) {
+                ItemStack remainder = insertIntoOutputs(output);
+                if (!remainder.isEmpty()) {
+                    progress = effectiveTicks;
+                    setActive(false);
+                    return;
+                }
             }
-            extracted++;
+            cycle++;
             progress = 0;
             setChanged();
         }
@@ -265,8 +334,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
         tag.putInt("EffectiveTicks", effectiveTicks);
         tag.putBoolean("Initialized", initialized);
         tag.putLong("Seed", seed);
-        tag.putInt("TotalReserves", totalReserves);
-        tag.putLong("Extracted", extracted);
+        tag.putLong("Cycle", cycle);
     }
 
     @Override
@@ -276,8 +344,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
         effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
         initialized = tag.getBoolean("Initialized");
         seed = tag.getLong("Seed");
-        totalReserves = tag.getInt("TotalReserves");
-        extracted = tag.getLong("Extracted");
+        cycle = tag.getLong("Cycle");
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }

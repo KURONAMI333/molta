@@ -24,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -344,5 +345,18 @@ public final class DwarvenGogglesHud {
         }
         int needleX = barX + fillW - 1;
         graphics.blit(TEXTURE, needleX, barY - 1, 105, 48, 3, 10, 256, 256);
+
+        if (data.drillLevel() > 0) {
+            var tier = com.kuronami.molta.logic.SubterraneanBoreLogic.DrillTier.forLevel(data.drillLevel());
+            Component drillName = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .get(ResourceLocation.fromNamespaceAndPath(Molta.MODID, tier.itemPath()))
+                    .getDescription();
+            String line = Component.translatable("tooltip.molta.drill", drillName).getString()
+                    + "  " + Component.translatable("tooltip.molta.bedrock_band",
+                            Component.translatable(data.bedrockBand()
+                                    ? "tooltip.molta.yes" : "tooltip.molta.no")).getString();
+            graphics.drawString(minecraft.font, line, x + 8, y + 46, TEXT_COLOR, false);
+        }
     }
+
 }

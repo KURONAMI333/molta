@@ -39,9 +39,15 @@ public class DistillingCategory extends AbstractRecipeCategory<RecipeHolder<Dist
                     .addFluidStack(inputFluid.getFluid(), inputFluid.getAmount());
         }
         var output = recipe.getOutputFluid();
-        card.tankFrame(builder.addOutputSlot(98, 6))
-                .setFluidRenderer(MoltaJeiCard.tankCapacity(output.getAmount()), true, 16, 40)
-                .addFluidStack(output.getFluid(), output.getAmount());
+        if (!output.isEmpty()) {
+            card.tankFrame(builder.addOutputSlot(98, 6))
+                    .setFluidRenderer(MoltaJeiCard.tankCapacity(output.getAmount()), true, 16, 40)
+                    .addFluidStack(output.getFluid(), output.getAmount());
+        }
+        var result = recipe.getResult();
+        if (!result.isEmpty()) {
+            builder.addOutputSlot(98, 28).addItemStack(result);
+        }
     }
 
     @Override
@@ -50,7 +56,9 @@ public class DistillingCategory extends AbstractRecipeCategory<RecipeHolder<Dist
         card.drawCard(guiGraphics);
         DistillingRecipe recipe = recipeHolder.value();
         card.drawArrow(guiGraphics, 64, 17);
-        MoltaJeiCard.text(guiGraphics, String.valueOf(recipe.getOutputFluid().getAmount()), 118, 22);
+        if (!recipe.getOutputFluid().isEmpty()) {
+            MoltaJeiCard.text(guiGraphics, String.valueOf(recipe.getOutputFluid().getAmount()), 118, 22);
+        }
         card.drawFooter(guiGraphics, 48, true, recipe.getTicks(), true);
     }
 

@@ -53,26 +53,27 @@ public class MoltaM3MachinesGameTests {
         BlockPos pos = new BlockPos(3, 2, 3);
         placeBore(helper, pos);
         SubterraneanBoreBlockEntity bore = helper.getBlockEntity(pos);
-        bore.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
-        helper.succeedWhen(() -> helper.assertBlockEntityData(pos,
-                (SubterraneanBoreBlockEntity be) -> {
-                    for (int slot = 0; slot < 9; slot++) {
-                        ItemStack stack = be.getInventory().getStackInSlot(slot);
-                        if (stack.isEmpty()) {
-                            continue;
-                        }
-                        if (stack.is(Items.COBBLED_DEEPSLATE) || stack.is(Items.COAL)
-                                || stack.is(Items.RAW_IRON) || stack.is(Items.RAW_COPPER)
-                                || stack.is(Items.RAW_GOLD) || stack.is(ModItems.RAW_TIN.get())
-                                || stack.is(ModItems.RAW_LEAD.get())) {
+        bore.getInventory().setStackInSlot(SubterraneanBoreBlockEntity.DRILL_SLOT,
+                new ItemStack(ModItems.BRONZE_CINDER_DRILL.get()));
+        helper.succeedWhen(() -> {
+            bore.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    IFluidHandler.FluidAction.EXECUTE);
+            helper.assertBlockEntityData(pos,
+                    (SubterraneanBoreBlockEntity be) -> {
+                        for (int slot = 0; slot < 9; slot++) {
+                            ItemStack stack = be.getInventory().getStackInSlot(slot);
+                            if (stack.isEmpty()) {
+                                continue;
+                            }
+                            if (stack.getItem().getDescriptionId().contains("ingot")) {
+                                return false;
+                            }
                             return true;
                         }
                         return false;
-                    }
-                    return false;
-                },
-                () -> "subterranean bore produced no raw output"));
+                    },
+                    () -> "subterranean bore produced no raw output");
+        });
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)

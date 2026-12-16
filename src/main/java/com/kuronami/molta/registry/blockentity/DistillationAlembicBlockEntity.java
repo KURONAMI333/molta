@@ -41,11 +41,11 @@ import java.util.Map;
 
 /**
  * Distillation alembic: two item inputs plus a fluid tank input produce a
- * fluid tank output at 48 mB/t of superheated steam. The input fluid tank is
- * fill-only from outside (never drained); the output tank is drain-only and
- * auto-pushes its fluid to adjacent handlers.
+ * fluid tank output, an item output, or both at 48 mB/t of superheated steam.
+ * The input fluid tank is fill-only from outside (never drained); the output
+ * tank is drain-only and auto-pushes its fluid to adjacent handlers.
  *
- * <p>Inventory: slot 0/1 inputs, slots 2-4 upgrade modules.
+ * <p>Inventory: slot 0/1 inputs, slots 2-3 upgrade modules, slot 4 item output.
  */
 public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
     public static final int BASE_STEAM_PER_TICK = 48;
@@ -53,7 +53,9 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
     public static final int TANK_CAPACITY_MB = 4000;
     public static final int PUSH_MB_PER_TICK = 200;
 
-    private static final int[] MODULE_SLOTS = {2, 3, 4};
+    public static final int OUTPUT_SLOT = 4;
+    private static final int[] OUTPUT_SLOTS = {OUTPUT_SLOT};
+    private static final int[] MODULE_SLOTS = {2, 3};
 
     private final MachineAnimation<DistillationAlembicBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
@@ -78,6 +80,9 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
 
     @Override
     protected boolean isInventoryItemValid(int slot, ItemStack stack) {
+        if (slot == OUTPUT_SLOT) {
+            return false;
+        }
         if (slot >= 2) {
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
         }
@@ -91,12 +96,12 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
 
     @Override
     protected boolean isOutputSlot(int slot) {
-        return false;
+        return slot == OUTPUT_SLOT;
     }
 
     @Override
     protected int[] outputSlots() {
-        return new int[0];
+        return OUTPUT_SLOTS;
     }
 
     @Override
@@ -163,6 +168,18 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
         return combinedFluidHandler;
     }
 
+    private boolean canHoldItemOutput(ItemStack out) {
+        if (out.isEmpty()) {
+            return true;
+        }
+        ItemStack current = inventory.getStackInSlot(OUTPUT_SLOT);
+        int limit = Math.min(out.getMaxStackSize(), inventory.getSlotLimit(OUTPUT_SLOT));
+        if (current.isEmpty()) {
+            return out.getCount() <= limit;
+        }
+        return ItemStack.isSameItemSameComponents(current, out) && current.getCount() + out.getCount() <= limit;
+    }
+
     private boolean canHoldOutput(FluidStack out) {
         if (out.isEmpty()) {
             return true;
@@ -209,7 +226,8 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
             batch = Math.min(batch, inputFluidTank.getFluidAmount() / fluidPer);
         }
         FluidStack batchOutput = scaledFluid(recipe.getOutputFluid(), batch);
-        if (batch <= 0 || !canHoldOutput(batchOutput)) {
+        ItemStack batchResult = scaled(recipe.getResult(), batch);
+        if (batch <= 0 || !canHoldOutput(batchOutput) || !canHoldItemOutput(batchResult)) {
             setActive(false);
             return;
         }
@@ -220,11 +238,21 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            int filled = outputTank.fill(batchOutput, IFluidHandler.FluidAction.EXECUTE);
-            if (filled < batchOutput.getAmount()) {
-                progress = effectiveTicks;
-                setActive(false);
-                return;
+            if (!batchOutput.isEmpty()) {
+                int filled = outputTank.fill(batchOutput, IFluidHandler.FluidAction.EXECUTE);
+                if (filled < batchOutput.getAmount()) {
+                    progress = effectiveTicks;
+                    setActive(false);
+                    return;
+                }
+            }
+            if (!batchResult.isEmpty()) {
+                ItemStack current = inventory.getStackInSlot(OUTPUT_SLOT);
+                if (current.isEmpty()) {
+                    inventory.setStackInSlot(OUTPUT_SLOT, batchResult.copy());
+                } else {
+                    current.grow(batchResult.getCount());
+                }
             }
             consumeFromSlot(0, recipe.getInputACount() * batch);
             if (recipe.getInputBCount() > 0) {

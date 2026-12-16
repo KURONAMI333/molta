@@ -430,6 +430,11 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.cooldown", "冷却: %s");
         add("tooltip.molta.energy", "エネルギー: %s / %s");
         add("tooltip.molta.remaining", "残量: %s%%");
+        add("tooltip.molta.drill", "ドリル: %s");
+        add("tooltip.molta.bedrock_band", "岩盤帯: %s");
+        add("tooltip.molta.yes", "有効");
+        add("tooltip.molta.no", "圏外");
+        add("tooltip.molta.none", "未装着");
         add("tooltip.molta.depleted", "掘り尽くし");
         add("tooltip.molta.chunks", "チャンク: %s");
         add("tooltip.molta.linked", "接続済み");

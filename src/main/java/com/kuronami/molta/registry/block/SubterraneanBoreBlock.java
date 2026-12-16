@@ -116,6 +116,9 @@ public class SubterraneanBoreBlock extends Block implements EntityBlock, IWrench
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         if (level.getBlockEntity(pos) instanceof SubterraneanBoreBlockEntity bore) {
+            if (player.isShiftKeyDown() && !level.isClientSide && bore.removeDrill(player)) {
+                return InteractionResult.SUCCESS;
+            }
             bore.openMenu(player);
             return InteractionResult.SUCCESS;
         }
@@ -126,6 +129,13 @@ public class SubterraneanBoreBlock extends Block implements EntityBlock, IWrench
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (MachineFluidInteraction.tryInteract(stack, level, pos, player, hand, hitResult.getDirection())) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (level.getBlockEntity(pos) instanceof SubterraneanBoreBlockEntity
+                && SubterraneanBoreBlockEntity.isDrill(stack)) {
+            if (!level.isClientSide) {
+                ((SubterraneanBoreBlockEntity) level.getBlockEntity(pos)).installDrill(player, stack);
+            }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);

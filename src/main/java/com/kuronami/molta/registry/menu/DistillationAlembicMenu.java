@@ -13,13 +13,14 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * Distillation alembic menu. Slots match {@code distillation_alembic_gui.png}:
- * inputs (49,26)/(49,46), modules (151,18/38/58). Synced values via
- * {@link IntSplitContainerData}: [steam, progress, effectiveTicks, inputFluid, output].
+ * inputs (49,26)/(49,46), modules (151,16/35), item output (151,54). Synced
+ * values via {@link IntSplitContainerData}: [steam, progress, effectiveTicks, inputFluid, output].
  */
 public class DistillationAlembicMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 5;
     public static final int[][] INPUT_SLOTS = {{49, 26}, {49, 46}};
-    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}};
+    public static final int[][] OUTPUT_ITEM_SLOT = {{151, 54}};
 
     private final DistillationAlembicBlockEntity alembic;
     private final IntSplitContainerData data = new IntSplitContainerData(5);
@@ -51,6 +52,14 @@ public class DistillationAlembicMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(alembic.getInventory(), 2 + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
+            addSlot(new SlotItemHandler(alembic.getInventory(),
+                    DistillationAlembicBlockEntity.OUTPUT_SLOT,
+                    OUTPUT_ITEM_SLOT[0][0], OUTPUT_ITEM_SLOT[0][1]) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+            });
         } else {
             ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
             addSlot(new SlotItemHandler(dummy, 0, INPUT_SLOTS[0][0], INPUT_SLOTS[0][1]));
@@ -58,6 +67,8 @@ public class DistillationAlembicMenu extends AbstractContainerMenu {
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
                 addSlot(new SlotItemHandler(dummy, 2 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
+            addSlot(new SlotItemHandler(dummy, DistillationAlembicBlockEntity.OUTPUT_SLOT,
+                    OUTPUT_ITEM_SLOT[0][0], OUTPUT_ITEM_SLOT[0][1]));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

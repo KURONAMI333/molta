@@ -129,12 +129,15 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
-            if (data.getInt("depleted") == 1) {
-                tooltip.add(Component.translatable("tooltip.molta.depleted"));
-            } else {
-                tooltip.add(Component.translatable("tooltip.molta.remaining",
-                        data.getInt("remaining_pct")));
-            }
+            String drill = data.getString("drill");
+            tooltip.add(Component.translatable("tooltip.molta.drill",
+                    drill.isEmpty() ? Component.translatable("tooltip.molta.none")
+                            : Component.translatable(
+                                    net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                            .get(ResourceLocation.parse(drill)).getDescriptionId())));
+            tooltip.add(Component.translatable("tooltip.molta.bedrock_band",
+                    Component.translatable(data.getInt("bedrock_band") == 1
+                            ? "tooltip.molta.yes" : "tooltip.molta.no")));
         } else if ("steam_dynamo".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.energy",

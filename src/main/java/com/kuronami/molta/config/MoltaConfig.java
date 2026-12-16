@@ -1,6 +1,5 @@
 package com.kuronami.molta.config;
 
-import com.kuronami.molta.logic.SubterraneanBoreLogic;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Server config. Defaults match the base balance; getters fall back to defaults before the spec is loaded. */
@@ -9,11 +8,9 @@ public final class MoltaConfig {
     public static final int DEFAULT_FE_PER_MB_STEAM = 1;
     public static final int DEFAULT_FE_PER_MB_SUPERHEATED = 2;
     public static final int DEFAULT_ANCHOR_RADIUS = 1;
-    public static final int DEFAULT_BORE_MIN_YIELD = SubterraneanBoreLogic.MIN_RESERVES;
-    public static final int DEFAULT_BORE_MAX_YIELD = SubterraneanBoreLogic.MAX_RESERVES;
+    public static final int DEFAULT_BORE_STEAM_COST_PERCENT = 100;
     public static final int DEFAULT_WATER_INTAKE_RATE_MB_PER_TICK = 16;
     public static final boolean DEFAULT_OVERPRESSURE_VENT_KNOCKBACK = true;
-    public static final boolean DEFAULT_SUBTERRANEAN_BORE_INFINITE = false;
     public static final int DEFAULT_AUTOMATON_WORK_SPEED_PERCENT = 100;
     public static final boolean DEFAULT_AUTOMATON_MINER_ENABLED = true;
     public static final boolean DEFAULT_BUGGY_DRILL_ENABLED = true;
@@ -49,15 +46,9 @@ public final class MoltaConfig {
         static final ModConfigSpec.IntValue ANCHOR_CORE_CHUNK_RADIUS = BUILDER
                 .comment("Anchor core force-load radius in chunks. 1 covers 3x3 chunks.")
                 .defineInRange("anchorCoreChunkRadius", DEFAULT_ANCHOR_RADIUS, 0, 3);
-        static final ModConfigSpec.IntValue SUBTERRANEAN_BORE_MIN_YIELD = BUILDER
-                .comment("Minimum initial reserves of a subterranean bore.")
-                .defineInRange("subterraneanBoreMinYield", DEFAULT_BORE_MIN_YIELD, 500, 100000);
-        static final ModConfigSpec.IntValue SUBTERRANEAN_BORE_MAX_YIELD = BUILDER
-                .comment("Maximum initial reserves of a subterranean bore.")
-                .defineInRange("subterraneanBoreMaxYield", DEFAULT_BORE_MAX_YIELD, 1000, 200000);
-        static final ModConfigSpec.BooleanValue SUBTERRANEAN_BORE_INFINITE = BUILDER
-                .comment("Subterranean bores never deplete their reserves.")
-                .define("subterraneanBoreInfinite", DEFAULT_SUBTERRANEAN_BORE_INFINITE);
+        static final ModConfigSpec.IntValue SUBTERRANEAN_BORE_STEAM_COST_PERCENT = BUILDER
+                .comment("Steam cost multiplier for the subterranean bore, as a percent. 100 is unchanged.")
+                .defineInRange("subterraneanBoreSteamCostPercent", DEFAULT_BORE_STEAM_COST_PERCENT, 25, 400);
         static final ModConfigSpec.BooleanValue MAGMA_CORE_SCRAM_ENABLED = BUILDER
                 .comment("Magma core scrams after sustained overheating.")
                 .define("magmaCoreScramEnabled", true);
@@ -134,21 +125,12 @@ public final class MoltaConfig {
         }
     }
 
-    public static int subterraneanBoreMinYield() {
+    public static int subterraneanBoreSteamCostPercent() {
         try {
-            return Holder.SPEC.isLoaded() ? Holder.SUBTERRANEAN_BORE_MIN_YIELD.get() : DEFAULT_BORE_MIN_YIELD;
+            return Holder.SPEC.isLoaded() ? Holder.SUBTERRANEAN_BORE_STEAM_COST_PERCENT.get()
+                    : DEFAULT_BORE_STEAM_COST_PERCENT;
         } catch (Throwable ignored) {
-            return DEFAULT_BORE_MIN_YIELD;
-        }
-    }
-
-    public static int subterraneanBoreMaxYield() {
-        try {
-            int min = Holder.SPEC.isLoaded() ? Holder.SUBTERRANEAN_BORE_MIN_YIELD.get() : DEFAULT_BORE_MIN_YIELD;
-            int max = Holder.SPEC.isLoaded() ? Holder.SUBTERRANEAN_BORE_MAX_YIELD.get() : DEFAULT_BORE_MAX_YIELD;
-            return clampedBoreMaxYield(min, max);
-        } catch (Throwable ignored) {
-            return DEFAULT_BORE_MAX_YIELD;
+            return DEFAULT_BORE_STEAM_COST_PERCENT;
         }
     }
 
@@ -182,14 +164,6 @@ public final class MoltaConfig {
             return !Holder.SPEC.isLoaded() || Holder.OVERPRESSURE_VENT_KNOCKBACK.get();
         } catch (Throwable ignored) {
             return DEFAULT_OVERPRESSURE_VENT_KNOCKBACK;
-        }
-    }
-
-    public static boolean subterraneanBoreInfinite() {
-        try {
-            return Holder.SPEC.isLoaded() && Holder.SUBTERRANEAN_BORE_INFINITE.get();
-        } catch (Throwable ignored) {
-            return DEFAULT_SUBTERRANEAN_BORE_INFINITE;
         }
     }
 
@@ -257,11 +231,6 @@ public final class MoltaConfig {
 
     public static int scaleBoilerOutput(int baseMb) {
         return scaleBoilerOutput(baseMb, steamBoilerOutputPercent());
-    }
-
-    /** Keeps the bore max yield at or above the min yield. */
-    public static int clampedBoreMaxYield(int minYield, int maxYield) {
-        return Math.max(minYield, maxYield);
     }
 
     /** Scales a duration in ticks by a percent: 100 keeps it, 25 makes it a quarter, 400 four times. */

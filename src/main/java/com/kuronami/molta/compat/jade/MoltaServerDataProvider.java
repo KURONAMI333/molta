@@ -163,8 +163,8 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("output_capacity", QuenchingBathBlockEntity.TANK_CAPACITY_MB);
         } else if (blockEntity instanceof SubterraneanBoreBlockEntity bore) {
             putProcessing(tag, "subterranean_bore", bore);
-            tag.putInt("remaining_pct", bore.getRemainingPct());
-            tag.putInt("depleted", bore.isDepleted() ? 1 : 0);
+            tag.putString("drill", bore.getDrillItemId());
+            tag.putInt("bedrock_band", bore.getBedrockBandFlag());
         } else if (blockEntity instanceof SteamDynamoBlockEntity dynamo) {
             tag.putString("kind", "steam_dynamo");
             tag.putInt("steam", dynamo.getSteamAmount());

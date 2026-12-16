@@ -1322,8 +1322,15 @@ public class ModRecipeProvider extends RecipeProvider {
 
     private static void distilling(RecipeOutput output, String name, Ingredient inputA, int inputACount,
             Ingredient inputB, int inputBCount, FluidStack inputFluid, FluidStack outputFluid, int ticks) {
+        distilling(output, name, inputA, inputACount, inputB, inputBCount, inputFluid, outputFluid,
+                ItemStack.EMPTY, ticks);
+    }
+
+    private static void distilling(RecipeOutput output, String name, Ingredient inputA, int inputACount,
+            Ingredient inputB, int inputBCount, FluidStack inputFluid, FluidStack outputFluid,
+            ItemStack result, int ticks) {
         DistillingRecipe recipe = new DistillingRecipe(inputA, inputACount, inputB, inputBCount,
-                inputFluid, outputFluid, ticks);
+                inputFluid, outputFluid, result, ticks);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "distilling/" + name), recipe, null);
     }
 
@@ -1348,14 +1355,14 @@ public class ModRecipeProvider extends RecipeProvider {
         distilling(output, "geothermal_fuel_catalyst", Ingredient.of(ModItems.COAL_DUST.get()), 2,
                 Ingredient.of(Items.MAGMA_BLOCK), 1, catalyst250,
                 new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
-        // Rare-metal refining: dust + catalyst oil in the alembic yields molten metal,
-        // which the casting stamper casts into ingots, plates and gears.
+        // Rare-metal refining: dust + catalyst oil + superheated steam in the alembic
+        // yields the refined ingot directly; melting the dust stays as the casting route.
         distilling(output, "tantalum_refining", Ingredient.of(ModItems.TANTALUM_DUST.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
-                new FluidStack(ModFluids.sourceFor("tantalum").get(), 144), 120);
+                FluidStack.EMPTY, new ItemStack(ModItems.TANTALUM_INGOT.get()), 120);
         distilling(output, "palladium_refining", Ingredient.of(ModItems.PALLADIUM_DUST.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
-                new FluidStack(ModFluids.sourceFor("palladium").get(), 144), 120);
+                FluidStack.EMPTY, new ItemStack(ModItems.PALLADIUM_INGOT.get()), 120);
         distilling(output, "growth_mist", Ingredient.of(Items.BONE_MEAL), 2,
                 Ingredient.of(Items.WHEAT), 2, water500,
                 new FluidStack(ModFluids.GROWTH_MIST.get(), 500), 120);

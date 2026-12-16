@@ -378,6 +378,7 @@
   "subtitles.molta.washer_slosh_loop": "Ore washer sloshes",
   "subtitles.molta.whistle_blast": "Steam whistle blows",
   "tooltip.molta.auto": "Auto",
+  "tooltip.molta.bedrock_band": "Bedrock band: %s",
   "tooltip.molta.bellows": "Bellows: %s",
   "tooltip.molta.chunks": "Chunks: %s",
   "tooltip.molta.closed": "Closed",
@@ -385,6 +386,7 @@
   "tooltip.molta.cooldown": "Cooldown: %s",
   "tooltip.molta.depleted": "Depleted",
   "tooltip.molta.door": "%s / %s",
+  "tooltip.molta.drill": "Drill: %s",
   "tooltip.molta.energy": "Energy: %s / %s",
   "tooltip.molta.fluid": "Fluid: %s / %s",
   "tooltip.molta.fuel": "Fuel: %s / %s",
@@ -396,6 +398,8 @@
   "tooltip.molta.mode": "Mode: %s",
   "tooltip.molta.molten": "Molten: %s / %s",
   "tooltip.molta.molten_output": "Molten: %s / %s",
+  "tooltip.molta.no": "No",
+  "tooltip.molta.none": "None",
   "tooltip.molta.nozzle": "Nozzle: %s",
   "tooltip.molta.nozzle_mode_blaze": "Blaze",
   "tooltip.molta.nozzle_mode_growth": "Growth Mist",
@@ -420,5 +424,6 @@
   "tooltip.molta.unlinked": "Unlinked",
   "tooltip.molta.upgrade_slot": "Upgrade Slot",
   "tooltip.molta.water": "Water: %s / %s",
-  "tooltip.molta.whistle_mode": "Whistle: %s"
+  "tooltip.molta.whistle_mode": "Whistle: %s",
+  "tooltip.molta.yes": "Yes"
 }

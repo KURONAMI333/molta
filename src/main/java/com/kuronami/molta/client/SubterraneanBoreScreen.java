@@ -9,12 +9,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-import java.util.Locale;
 
 /**
  * Subterranean bore screen: steam bar (14,17, U176). No progress arrow;
- * remaining reserves are shown as a value tooltip on the steam bar cycle
- * via the synced percentage slot only in Jade, not here.
+ * drill and bedrock-band state are labelled in Jade and the goggles HUD.
  */
 public class SubterraneanBoreScreen extends AbstractSteamMachineScreen<SubterraneanBoreMenu> {
     private static final ResourceLocation TEXTURE =
@@ -54,10 +52,5 @@ public class SubterraneanBoreScreen extends AbstractSteamMachineScreen<Subterran
             }
         }
         renderPressureReadout(guiGraphics, menu.bore(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
-    }
-
-    /** Remaining-reserve percentage label shown in Jade; kept off the GUI body. */
-    public static String formatRemainingPct(int pct) {
-        return String.format(Locale.ROOT, "%,d%%", pct);
     }
 }
