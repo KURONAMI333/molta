@@ -15,45 +15,49 @@
     "molten_waterfall": {
       "x": 0,
       "y": 0,
-      "icon": {
-        "id": "molta:molten_trough"
-      },
+      "icon": { "id": "molta:molten_trough" },
       "tasks": [],
       "rewards": []
     },
     "foundry_and_alloys": {
       "x": 0,
       "y": 1,
-      "icon": {
-        "id": "molta:crucible_melter"
-      },
+      "icon": { "id": "molta:crucible_melter" },
       "tasks": [],
       "rewards": []
     },
     "magma_and_automation": {
       "x": 0,
       "y": 2,
-      "icon": {
-        "id": "molta:magma_boiler"
-      },
+      "icon": { "id": "molta:magma_boiler" },
       "tasks": [],
       "rewards": []
     },
     "outpost_and_automaton": {
       "x": 0,
       "y": 3,
-      "icon": {
-        "id": "molta:steam_automaton_core"
-      },
+      "icon": { "id": "molta:steam_automaton_core" },
       "tasks": [],
       "rewards": []
     },
-    "dwarven_gear_and_buggy": {
+    "automaton_roles": {
       "x": 0,
       "y": 4,
-      "icon": {
-        "id": "molta:steam_buggy"
-      },
+      "icon": { "id": "molta:automaton_stoker_shovel" },
+      "tasks": [],
+      "rewards": []
+    },
+    "dwarven_gear": {
+      "x": 0,
+      "y": 5,
+      "icon": { "id": "molta:dwarven_goggles_helmet" },
+      "tasks": [],
+      "rewards": []
+    },
+    "steam_buggy_guide": {
+      "x": 0,
+      "y": 6,
+      "icon": { "id": "molta:steam_buggy" },
       "tasks": [],
       "rewards": []
     }

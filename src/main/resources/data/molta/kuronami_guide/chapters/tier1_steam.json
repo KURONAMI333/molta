@@ -15,36 +15,35 @@
     "steam_processing": {
       "x": 0,
       "y": 0,
-      "icon": {
-        "id": "molta:steam_crusher"
-      },
+      "icon": { "id": "molta:steam_crusher" },
       "tasks": [],
       "rewards": []
     },
     "pipes_and_tanks": {
       "x": 0,
       "y": 1,
-      "icon": {
-        "id": "molta:cast_iron_fluid_pipe"
-      },
+      "icon": { "id": "molta:cast_iron_fluid_pipe" },
       "tasks": [],
       "rewards": []
     },
     "pressure_system": {
       "x": 0,
       "y": 2,
-      "icon": {
-        "id": "molta:pressure_drum"
-      },
+      "icon": { "id": "molta:pressure_drum" },
+      "tasks": [],
+      "rewards": []
+    },
+    "condenser_loop": {
+      "x": 0,
+      "y": 3,
+      "icon": { "id": "molta:steam_condenser" },
       "tasks": [],
       "rewards": []
     },
     "bellows_and_upgrades": {
       "x": 0,
-      "y": 3,
-      "icon": {
-        "id": "molta:copper_bellows"
-      },
+      "y": 4,
+      "icon": { "id": "molta:copper_bellows" },
       "tasks": [],
       "rewards": []
     }

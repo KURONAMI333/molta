@@ -15,36 +15,42 @@
     "high_pressure_boiler": {
       "x": 0,
       "y": 0,
-      "icon": {
-        "id": "molta:high_pressure_boiler_controller"
-      },
+      "icon": { "id": "molta:high_pressure_boiler_controller" },
       "tasks": [],
       "rewards": []
     },
     "distillation_and_blacksteel": {
       "x": 0,
       "y": 1,
-      "icon": {
-        "id": "molta:distillation_alembic"
-      },
+      "icon": { "id": "molta:distillation_alembic" },
       "tasks": [],
       "rewards": []
     },
     "magma_core": {
       "x": 0,
       "y": 2,
-      "icon": {
-        "id": "molta:magma_core_controller"
-      },
+      "icon": { "id": "molta:magma_core_controller" },
+      "tasks": [],
+      "rewards": []
+    },
+    "overpressure_armor": {
+      "x": 0,
+      "y": 3,
+      "icon": { "id": "molta:overpressure_goggles_helmet" },
+      "tasks": [],
+      "rewards": []
+    },
+    "core_tools_and_upgrade": {
+      "x": 0,
+      "y": 4,
+      "icon": { "id": "molta:steam_pile_hammer" },
       "tasks": [],
       "rewards": []
     },
     "t3_nozzles_and_endgame": {
       "x": 0,
-      "y": 3,
-      "icon": {
-        "id": "molta:great_forge_press"
-      },
+      "y": 5,
+      "icon": { "id": "molta:great_forge_press" },
       "tasks": [],
       "rewards": []
     }
