@@ -544,14 +544,16 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
     @Override
     public boolean canJump() {
-        return getJumpCooldown() <= 0 && onGround();
+        // Keep true while ridden so Minecraft's HUD never flickers between the
+        // XP bar and the jump bar on bumps or during cooldown (same as AbstractHorse).
+        return true;
     }
 
     @Override
     public void onPlayerJump(int jumpPower) {
         // Client-side charge release: the local instance stores the impulse and
         // controlMovement applies it; the server mirrors it in handleStartJump.
-        if (!level().isClientSide() || jumpPower < 10 || !canJump()) {
+        if (!level().isClientSide() || jumpPower < 10 || getJumpCooldown() > 0 || !onGround()) {
             return;
         }
         pendingJumpPower = BuggyModuleLogic.clampJumpPower(jumpPower);
@@ -894,6 +896,10 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             }
         }
 
+        if (hasDrill() && !player.isShiftKeyDown() && held.getItem() instanceof SmithingHammerItem) {
+            return toggleDrillFromInteraction(player, client);
+        }
+
         if (player.isShiftKeyDown()) {
             if (held.getItem() instanceof SmithingHammerItem) {
                 if (!client) {
@@ -937,6 +943,26 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * Hammer right-click (or sneak + empty hand) on a drill-equipped buggy:
+     * reuses {@link #toggleDrill(Player)}, adds the off hiss and shows the
+     * resulting state on the action bar.
+     */
+    private InteractionResult toggleDrillFromInteraction(Player player, boolean client) {
+        if (client) {
+            return InteractionResult.SUCCESS;
+        }
+        if (toggleDrill(player)) {
+            if (!isDrillActive()) {
+                level().playSound(null, blockPosition(), ModSounds.RELIEF_HISS.get(),
+                        SoundSource.BLOCKS, 1.0F, 1.2F);
+            }
+            player.displayClientMessage(Component.translatable(
+                    isDrillActive() ? "message.molta.buggy_drill_on" : "message.molta.buggy_drill_off"), true);
+        }
+        return InteractionResult.CONSUME;
     }
 
     /** Fills the boiler from a steam bucket; false while the boiler has no room. */

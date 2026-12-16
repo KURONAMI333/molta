@@ -1,8 +1,10 @@
 package com.kuronami.molta.compat.emi.recipes;
 
+import com.kuronami.molta.compat.RecipeCardLayout;
 import com.kuronami.molta.compat.emi.MoltaCategories;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
 import dev.emi.emi.api.widget.WidgetHolder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -30,10 +32,12 @@ public class CoreForgingEmiRecipe extends MoltaEmiRecipe {
         slot(widgets, stack(recipe.result()), 108, 17);
         arrow(widgets, 66, 17);
 
-        widgets.addTexture(CARD_TEXTURE, 6, 54, 10, 10, 12, 72);
-        text(widgets, recipe.steamPerTick() + " mB/t", 18, 55);
-        widgets.addTexture(CARD_TEXTURE, 74, 54, 10, 10, 24, 72);
-        text(widgets, formatTicks(recipe.durationTicks()), 86, 55);
-        text(widgets, recipe.minTempK() + " K", 116, 55);
+        widgets.addTexture(CARD_TEXTURE, RecipeCardLayout.STEAM_ICON_X, RecipeCardLayout.FOOTER_ICON_Y, 10, 10, 12, 72);
+        text(widgets, recipe.steamPerTick() + " mB/t", RecipeCardLayout.STEAM_TEXT_X, RecipeCardLayout.FOOTER_TEXT_Y);
+        widgets.addTexture(CARD_TEXTURE, RecipeCardLayout.CLOCK_X, RecipeCardLayout.FOOTER_ICON_Y, 10, 10, 24, 72);
+        text(widgets, formatTicks(recipe.durationTicks()), RecipeCardLayout.SECONDS_X, RecipeCardLayout.FOOTER_TEXT_Y);
+        String tempText = recipe.minTempK() + " K";
+        text(widgets, tempText, RecipeCardLayout.rightAlignedX(Minecraft.getInstance().font.width(tempText)),
+                RecipeCardLayout.FOOTER_TEXT_Y);
     }
 }

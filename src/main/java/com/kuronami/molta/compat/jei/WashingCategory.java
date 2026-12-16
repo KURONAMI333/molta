@@ -52,7 +52,7 @@ public class WashingCategory extends AbstractRecipeCategory<RecipeHolder<Washing
             MoltaJeiCard.text(guiGraphics, MoltaJeiCard.chanceText(recipe.getBonusPrimaryChance()), 106, 30);
         }
         if (!recipe.getBonusByproductNugget().isEmpty() && recipe.getBonusByproductChance() > 0.0F) {
-            MoltaJeiCard.text(guiGraphics, MoltaJeiCard.chanceText(recipe.getBonusByproductChance()), 126, 30);
+            MoltaJeiCard.text(guiGraphics, MoltaJeiCard.chanceText(recipe.getBonusByproductChance()), 124, 30);
         }
         card.drawFooter(guiGraphics, 20, false, recipe.getTicks(), true);
     }

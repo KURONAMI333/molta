@@ -105,8 +105,8 @@ public class MoltaKuronamiGuideGameTests {
         JsonObject features = book != null ? book.getAsJsonObject("features") : null;
         helper.assertTrue(features != null, "books/molta.json has no features object");
         if (features != null) {
-            helper.assertTrue(!features.get("recipe_embeds").getAsBoolean(),
-                    "books/molta.json features.recipe_embeds must be false (recipes stay in JEI)");
+            helper.assertTrue(features.get("recipe_embeds").getAsBoolean(),
+                    "books/molta.json features.recipe_embeds must be true (key recipes are embedded in guide pages)");
             helper.assertTrue(!features.get("unread_marks").getAsBoolean(),
                     "books/molta.json features.unread_marks must be false");
         }

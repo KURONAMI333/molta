@@ -12,10 +12,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Dwarven goggles (helmet, defense 2). The night-vision toggle lives in
- * {@link ModDataComponents#GOGGLES_NIGHT_VISION}; flip it with the client
- * key or Shift+right-click. While on it burns 1 mB of steam per second
- * (handled server-side in {@link SteamGearServer}).
+ * Dwarven goggles (helmet, defense 2). Night vision is on by default while
+ * worn; the toggle lives in {@link ModDataComponents#GOGGLES_NIGHT_VISION} and
+ * only an explicit {@code false} turns it off (sneak + right-click in hand
+ * flips it). While on it burns 1 mB of steam per second (handled server-side
+ * in {@link SteamGearServer}).
  */
 public class DwarvenGogglesItem extends ArmorItem {
 
@@ -27,25 +28,25 @@ public class DwarvenGogglesItem extends ArmorItem {
         super(material, type, properties);
     }
 
-    public static boolean isNightVisionOn(ItemStack stack) {
-        return Boolean.TRUE.equals(stack.get(ModDataComponents.GOGGLES_NIGHT_VISION.get()));
+    /** Night vision is enabled unless the stack carries an explicit {@code false}. */
+    public static boolean isNightVisionEnabled(ItemStack stack) {
+        return !Boolean.FALSE.equals(stack.get(ModDataComponents.GOGGLES_NIGHT_VISION.get()));
     }
 
-    public static void setNightVision(ItemStack stack, boolean on) {
-        if (on) {
-            stack.set(ModDataComponents.GOGGLES_NIGHT_VISION.get(), Boolean.TRUE);
-        } else {
-            stack.remove(ModDataComponents.GOGGLES_NIGHT_VISION.get());
-        }
+    /** Writes the toggle; {@code false} is stored explicitly so it survives the default-on rule. */
+    public static void setNightVisionEnabled(ItemStack stack, boolean enabled) {
+        stack.set(ModDataComponents.GOGGLES_NIGHT_VISION.get(), enabled);
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide() && player.isShiftKeyDown()) {
-            setNightVision(stack, !isNightVisionOn(stack));
-            return InteractionResultHolder.success(stack);
+        if (!player.isShiftKeyDown()) {
+            return super.use(level, player, hand);
         }
-        return super.use(level, player, hand);
+        if (!level.isClientSide()) {
+            setNightVisionEnabled(stack, !isNightVisionEnabled(stack));
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 }

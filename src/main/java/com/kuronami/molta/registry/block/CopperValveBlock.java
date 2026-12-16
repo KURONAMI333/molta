@@ -63,7 +63,65 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState().setValue(FACING, resolveInlineHorizontalFacing(ctx));
+    }
+
+    /**
+     * Picks the horizontal facing that aligns an inline pipe fitting (valve,
+     * regulator, gauge) with adjacent pipes or fluid blocks automatically:
+     * 1) If clicked horizontally against a pipe/fluid block, align along that axis
+     *    (facing away from the clicked upstream block so regulators flow outward).
+     * 2) Otherwise scan East/West vs North/South neighbours and snap to whichever
+     *    axis already has fluid/pipe connections.
+     * 3) Fall back to facing the player.
+     */
+    static Direction resolveInlineHorizontalFacing(BlockPlaceContext ctx) {
+        Level level = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
+        Direction clicked = ctx.getClickedFace();
+        if (clicked.getAxis().isHorizontal()
+                && isFluidLineNeighbour(level, pos.relative(clicked.getOpposite()), clicked)) {
+            return clicked;
+        }
+        boolean east = isFluidLineNeighbour(level, pos.east(), Direction.WEST);
+        boolean west = isFluidLineNeighbour(level, pos.west(), Direction.EAST);
+        boolean north = isFluidLineNeighbour(level, pos.north(), Direction.SOUTH);
+        boolean south = isFluidLineNeighbour(level, pos.south(), Direction.NORTH);
+        int ewCount = (east ? 1 : 0) + (west ? 1 : 0);
+        int nsCount = (north ? 1 : 0) + (south ? 1 : 0);
+        Direction playerDir = ctx.getHorizontalDirection();
+        if (ewCount > nsCount) {
+            if (west && !east) {
+                return Direction.EAST;
+            }
+            if (east && !west) {
+                return Direction.WEST;
+            }
+            return playerDir.getAxis() == Direction.Axis.X ? playerDir : Direction.EAST;
+        }
+        if (nsCount > ewCount) {
+            if (north && !south) {
+                return Direction.SOUTH;
+            }
+            if (south && !north) {
+                return Direction.NORTH;
+            }
+            return playerDir.getAxis() == Direction.Axis.Z ? playerDir : Direction.SOUTH;
+        }
+        return playerDir.getOpposite();
+    }
+
+    private static boolean isFluidLineNeighbour(Level level, BlockPos neighbourPos, Direction faceTowardValve) {
+        BlockState state = level.getBlockState(neighbourPos);
+        Block block = state.getBlock();
+        if (block instanceof AbstractPipeBlock
+                || block instanceof CopperValveBlock
+                || block instanceof PressureRegulatorBlock
+                || block instanceof PressureGaugeBlock) {
+            return true;
+        }
+        return level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                neighbourPos, faceTowardValve) != null;
     }
 
     private void toggle(Level level, BlockPos pos, BlockState state) {
@@ -78,8 +136,19 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     public InteractionResult onHammerUse(UseOnContext ctx) {
         Level level = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
         if (!level.isClientSide()) {
-            toggle(level, ctx.getClickedPos(), level.getBlockState(ctx.getClickedPos()));
+            Player player = ctx.getPlayer();
+            BlockState state = level.getBlockState(pos);
+            if (player != null && player.isShiftKeyDown()) {
+                level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()), Block.UPDATE_ALL);
+                level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, 0.88F);
+                if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                    SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
+                }
+            } else {
+                toggle(level, pos, state);
+            }
         }
         return InteractionResult.SUCCESS;
     }

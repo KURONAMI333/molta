@@ -1,6 +1,7 @@
 package com.kuronami.molta.compat.jei;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.compat.RecipeCardLayout;
 import com.kuronami.molta.logic.SteamPressureLogic;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
@@ -22,8 +23,8 @@ import java.util.Locale;
  * Footer text is drawn dark on the light card interior, never white.
  */
 public final class MoltaJeiCard {
-    public static final int WIDTH = 152;
-    public static final int HEIGHT = 68;
+    public static final int WIDTH = RecipeCardLayout.WIDTH;
+    public static final int HEIGHT = RecipeCardLayout.HEIGHT;
     static final int TEXT_COLOR = 0xFF3A3630;
 
     private static final ResourceLocation TEXTURE =
@@ -107,21 +108,23 @@ public final class MoltaJeiCard {
     public void drawFooter(GuiGraphics guiGraphics, int steamMbPerTick, boolean superheated,
             int ticks, boolean precision) {
         var font = Minecraft.getInstance().font;
-        (superheated ? badgeSteamSuperheated : badgeSteamNormal).draw(guiGraphics, 6, 54);
-        guiGraphics.drawString(font, steamMbPerTick + " mB/t", 18, 55, TEXT_COLOR, false);
-        badgeClock.draw(guiGraphics, 74, 54);
-        guiGraphics.drawString(font, formatSeconds(ticks), 86, 55, TEXT_COLOR, false);
-        (precision ? badgePrecision : badgeHeavy).draw(guiGraphics, 136, 54);
+        (superheated ? badgeSteamSuperheated : badgeSteamNormal).draw(guiGraphics, RecipeCardLayout.STEAM_ICON_X, RecipeCardLayout.FOOTER_ICON_Y);
+        guiGraphics.drawString(font, steamMbPerTick + " mB/t", RecipeCardLayout.STEAM_TEXT_X, RecipeCardLayout.FOOTER_TEXT_Y, TEXT_COLOR, false);
+        badgeClock.draw(guiGraphics, RecipeCardLayout.CLOCK_X, RecipeCardLayout.FOOTER_ICON_Y);
+        guiGraphics.drawString(font, formatSeconds(ticks), RecipeCardLayout.SECONDS_X, RecipeCardLayout.FOOTER_TEXT_Y, TEXT_COLOR, false);
+        (precision ? badgePrecision : badgeHeavy).draw(guiGraphics, 136, RecipeCardLayout.FOOTER_ICON_Y);
     }
 
     /** Core-forging footer: superheated steam, time, and the minimum core temperature. */
     public void drawForgeFooter(GuiGraphics guiGraphics, int steamMbPerTick, int ticks, int minTempK) {
         var font = Minecraft.getInstance().font;
-        badgeSteamSuperheated.draw(guiGraphics, 6, 54);
-        guiGraphics.drawString(font, steamMbPerTick + " mB/t", 18, 55, TEXT_COLOR, false);
-        badgeClock.draw(guiGraphics, 74, 54);
-        guiGraphics.drawString(font, formatSeconds(ticks), 86, 55, TEXT_COLOR, false);
-        guiGraphics.drawString(font, minTempK + " K", 116, 55, TEXT_COLOR, false);
+        badgeSteamSuperheated.draw(guiGraphics, RecipeCardLayout.STEAM_ICON_X, RecipeCardLayout.FOOTER_ICON_Y);
+        guiGraphics.drawString(font, steamMbPerTick + " mB/t", RecipeCardLayout.STEAM_TEXT_X, RecipeCardLayout.FOOTER_TEXT_Y, TEXT_COLOR, false);
+        badgeClock.draw(guiGraphics, RecipeCardLayout.CLOCK_X, RecipeCardLayout.FOOTER_ICON_Y);
+        guiGraphics.drawString(font, formatSeconds(ticks), RecipeCardLayout.SECONDS_X, RecipeCardLayout.FOOTER_TEXT_Y, TEXT_COLOR, false);
+        String tempText = minTempK + " K";
+        guiGraphics.drawString(font, tempText, RecipeCardLayout.rightAlignedX(font.width(tempText)),
+                RecipeCardLayout.FOOTER_TEXT_Y, TEXT_COLOR, false);
     }
 
     /** Pure-number tooltip: the profile band range, only over the profile badge. */

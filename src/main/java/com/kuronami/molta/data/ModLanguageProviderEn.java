@@ -47,11 +47,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.overpressure_vent", "Steam vents");
         add("subtitles.molta.shockwave_blast", "Shockwave blasts");
         add("key.categories.molta", "Molta");
-        add("key.molta.toggle_goggles", "Toggle Goggles");
         add("key.molta.steam_dash", "Steam Dash");
-        add("key.molta.buggy_horn", "Steam Buggy Horn");
-        add("key.molta.buggy_boost", "Buggy Steam Boost");
-        add("key.molta.buggy_drill", "Toggle Buggy Drill");
+        add("message.molta.buggy_drill_on", "Drill: On");
+        add("message.molta.buggy_drill_off", "Drill: Off");
         add("fluid.molta.molten_iron", "Molten Iron");
         add("fluid.molta.molten_copper", "Molten Copper");
         add("fluid.molta.molten_gold", "Molten Gold");

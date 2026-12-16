@@ -24,7 +24,7 @@
     "click": "minecraft:ui.button.click"
   },
   "features": {
-    "recipe_embeds": false,
+    "recipe_embeds": true,
     "unread_marks": false
   }
 }

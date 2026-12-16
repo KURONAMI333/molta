@@ -53,7 +53,7 @@ public class PressureGaugeBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState().setValue(FACING, CopperValveBlock.resolveInlineHorizontalFacing(ctx));
     }
 
     @Override

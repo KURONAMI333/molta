@@ -1,6 +1,7 @@
 package com.kuronami.molta.compat.emi.recipes;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.compat.RecipeCardLayout;
 import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.compat.emi.EmiFluidTagResolver;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
@@ -27,8 +28,8 @@ import java.util.Locale;
  * This whole package is EMI-only and must stay unreferenced from common code.
  */
 public abstract class MoltaEmiRecipe extends BasicEmiRecipe {
-    protected static final int CARD_W = 152;
-    protected static final int CARD_H = 68;
+    protected static final int CARD_W = RecipeCardLayout.WIDTH;
+    protected static final int CARD_H = RecipeCardLayout.HEIGHT;
     protected static final int TEXT_COLOR = 0xFF3A3630;
 
     protected static final ResourceLocation CARD_TEXTURE =
@@ -112,13 +113,13 @@ public abstract class MoltaEmiRecipe extends BasicEmiRecipe {
     /** Numeric footer: steam draw left, time center, profile badge right (hover shows the band range). */
     protected void footer(WidgetHolder widgets, int steamMbPerTick, boolean superheated,
             int ticks, boolean precision) {
-        widgets.addTexture(CARD_TEXTURE, 6, 54, 10, 10, superheated ? 12 : 0, 72);
-        text(widgets, steamMbPerTick + " mB/t", 18, 55);
-        widgets.addTexture(CARD_TEXTURE, 74, 54, 10, 10, 24, 72);
-        text(widgets, formatTicks(ticks), 86, 55);
-        widgets.addTexture(CARD_TEXTURE, 136, 54, 10, 10, precision ? 48 : 36, 72);
+        widgets.addTexture(CARD_TEXTURE, RecipeCardLayout.STEAM_ICON_X, RecipeCardLayout.FOOTER_ICON_Y, 10, 10, superheated ? 12 : 0, 72);
+        text(widgets, steamMbPerTick + " mB/t", RecipeCardLayout.STEAM_TEXT_X, RecipeCardLayout.FOOTER_TEXT_Y);
+        widgets.addTexture(CARD_TEXTURE, RecipeCardLayout.CLOCK_X, RecipeCardLayout.FOOTER_ICON_Y, 10, 10, 24, 72);
+        text(widgets, formatTicks(ticks), RecipeCardLayout.SECONDS_X, RecipeCardLayout.FOOTER_TEXT_Y);
+        widgets.addTexture(CARD_TEXTURE, 136, RecipeCardLayout.FOOTER_ICON_Y, 10, 10, precision ? 48 : 36, 72);
         widgets.addTooltipText(List.of(Component.literal(profileRange(precision, superheated))),
-                136, 54, 10, 10);
+                136, RecipeCardLayout.FOOTER_ICON_Y, 10, 10);
     }
 
     protected static void text(WidgetHolder widgets, String value, int x, int y) {

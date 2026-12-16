@@ -58,7 +58,7 @@ public class PressureRegulatorBlock extends Block implements EntityBlock, IWrenc
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState().setValue(FACING, CopperValveBlock.resolveInlineHorizontalFacing(ctx));
     }
 
     private void cycle(Level level, BlockPos pos) {

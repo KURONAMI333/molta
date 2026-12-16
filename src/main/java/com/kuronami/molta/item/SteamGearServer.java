@@ -41,7 +41,7 @@ public final class SteamGearServer {
         if (worn == null || !(worn.getItem() instanceof DwarvenGogglesItem)) {
             return;
         }
-        DwarvenGogglesItem.setNightVision(worn, !DwarvenGogglesItem.isNightVisionOn(worn));
+        DwarvenGogglesItem.setNightVisionEnabled(worn, !DwarvenGogglesItem.isNightVisionEnabled(worn));
     }
 
     /** Horizontal steam dash while wearing greaves: 150 mB / 60 tick, or 120 mB / 40 tick for overpressure leggings. */
@@ -204,7 +204,7 @@ public final class SteamGearServer {
     private static void tickGoggles(Player player) {
         ItemStack worn = player.getItemBySlot(EquipmentSlot.HEAD);
         if (worn == null || !(worn.getItem() instanceof DwarvenGogglesItem)
-                || !DwarvenGogglesItem.isNightVisionOn(worn)) {
+                || !DwarvenGogglesItem.isNightVisionEnabled(worn)) {
             return;
         }
         boolean creative = player.getAbilities().instabuild;
@@ -212,7 +212,7 @@ public final class SteamGearServer {
             long tick = player.level().getGameTime();
             if (tick % 20L == 0L) {
                 if (!SteamBacktankItem.consumeFromPlayer(player, 1)) {
-                    DwarvenGogglesItem.setNightVision(worn, false);
+                    DwarvenGogglesItem.setNightVisionEnabled(worn, false);
                     return;
                 }
             }
@@ -222,7 +222,9 @@ public final class SteamGearServer {
                 // (consume above already handles the empty-tank case per second.)
             }
         }
-        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, true, false));
+        // 400 ticks (20 s), refreshed every tick: the remaining time never drops
+        // into vanilla's last-10-seconds flicker window for the screen and sky.
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false));
     }
 
     private static void tickBoots(Player player) {

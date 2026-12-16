@@ -43,7 +43,7 @@ public class WashingEmiRecipe extends MoltaEmiRecipe {
         if (!recipe.getBonusByproductNugget().isEmpty()) {
             slot(widgets, chanceStack(recipe.getBonusByproductNugget(), recipe.getBonusByproductChance()), 126, 10);
             if (recipe.getBonusByproductChance() > 0.0F) {
-                text(widgets, chanceText(recipe.getBonusByproductChance()), 126, 30);
+                text(widgets, chanceText(recipe.getBonusByproductChance()), 124, 30);
             }
         }
         arrow(widgets, 56, 17);
