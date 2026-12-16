@@ -9,7 +9,6 @@ import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
-import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
@@ -24,18 +23,14 @@ import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamCondenserBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
 import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamLiftControllerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
 import com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity;
 import com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity;
-import com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanRelayBlockEntity;
@@ -44,7 +39,6 @@ import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
 import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
-import com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
@@ -98,10 +92,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "charging_stand");
             tag.putInt("steam", stand.getSteamAmount());
             tag.putInt("steam_capacity", SteamChargingStandBlockEntity.STEAM_CAPACITY_MB);
-        } else if (blockEntity instanceof AuxiliaryBurnerBlockEntity aux) {
-            tag.putString("kind", "aux");
-            tag.putInt("progress_pct", aux.getBurnDuration() > 0
-                    ? Math.round(100.0F * aux.getBurnTime() / aux.getBurnDuration()) : 0);
         } else if (blockEntity instanceof ItemFilterBlockEntity itemFilter) {
             tag.putString("kind", "filter");
             tag.putInt("mode", itemFilter.isWhitelist() ? 1 : 0);
@@ -126,8 +116,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("input_b_capacity", mixer.getInputB().getCapacity());
             tag.putInt("molten", mixer.getOutputAmount());
             tag.putInt("molten_capacity", mixer.getOutputTank().getCapacity());
-        } else if (blockEntity instanceof SteamAssemblerBlockEntity assembler) {
-            putProcessing(tag, "assembler", assembler);
         } else if (blockEntity instanceof OreWasherBlockEntity washer) {
             putProcessing(tag, "washer", washer);
             tag.putInt("water", washer.getWaterAmount());
@@ -173,12 +161,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("input_capacity", QuenchingBathBlockEntity.TANK_CAPACITY_MB);
             tag.putInt("output", 0);
             tag.putInt("output_capacity", QuenchingBathBlockEntity.TANK_CAPACITY_MB);
-        } else if (blockEntity instanceof MetalCrystalGrowerBlockEntity grower) {
-            putProcessing(tag, "metal_crystal_grower", grower);
-            tag.putInt("input", grower.getCatalystOilAmount());
-            tag.putInt("input_capacity", grower.getCatalystOilTank().getCapacity());
-            tag.putInt("output", grower.getMoltenMetalAmount());
-            tag.putInt("output_capacity", grower.getMoltenMetalTank().getCapacity());
         } else if (blockEntity instanceof SubterraneanBoreBlockEntity bore) {
             putProcessing(tag, "subterranean_bore", bore);
             tag.putInt("remaining_pct", bore.getRemainingPct());
@@ -195,8 +177,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("coolant_capacity", jacket.getCoolantTank().getCapacity());
         } else if (blockEntity instanceof MagmaCoreBlockEntity core) {
             putMagmaCore(tag, core);
-        } else if (blockEntity instanceof MagmaCorePortBlockEntity port) {
-            putMagmaCore(tag, port.controller());
         } else if (blockEntity instanceof CastIronVaultBlockEntity vault) {
             tag.putString("kind", "cast_iron_vault");
             tag.putInt("used", vault.getUsedSlots());
@@ -232,12 +212,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "intake");
             tag.putInt("fluid", intake.getFluidAmount());
             tag.putInt("capacity", WaterIntakeBlockEntity.CAPACITY_MB);
-        } else if (blockEntity instanceof SteamLiftControllerBlockEntity lift) {
-            tag.putString("kind", "lift");
-            tag.putInt("steam", lift.getSteamAmount());
-            tag.putInt("steam_capacity", SteamLiftControllerBlockEntity.STEAM_CAPACITY_MB);
-            tag.putInt("height", (int) Math.round(lift.getTargetY()));
-            tag.putInt("moving", lift.isMovingNow() ? 1 : 0);
         } else if (blockEntity instanceof SteamWhistleBlockEntity whistle) {
             tag.putString("kind", "whistle");
             tag.putInt("mode", whistle.getMode().ordinal());
@@ -266,16 +240,11 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (blockEntity instanceof PressureGaugeBlockEntity gauge) {
             tag.putString("kind", "pressure_gauge");
             tag.putDouble("pressure_bar", gauge.getPressureBar());
+            tag.putInt("fill_pct", Math.round(gauge.getFillRatio() * 100.0F));
         } else if (blockEntity instanceof PressureRegulatorBlockEntity regulator) {
             tag.putString("kind", "pressure_regulator");
             tag.putDouble("target_bar", regulator.getTargetBar());
             tag.putDouble("current_bar", regulator.getCurrentBar());
-        } else if (blockEntity instanceof SteamCondenserBlockEntity condenser) {
-            tag.putString("kind", "steam_condenser");
-            tag.putInt("steam", condenser.getSteamAmount());
-            tag.putInt("steam_capacity", SteamCondenserBlockEntity.CAPACITY_MB);
-            tag.putInt("water", condenser.getWaterAmount());
-            tag.putInt("water_capacity", SteamCondenserBlockEntity.CAPACITY_MB);
         } else if (blockEntity instanceof HeavyBlastDoorBlockEntity door) {
             tag.putString("kind", "door");
             tag.putBoolean("open", door.isOpen());
@@ -333,9 +302,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (processing instanceof CastingStamperBlockEntity stamper) {
             progress = stamper.getProgress();
             effectiveTicks = stamper.getEffectiveTicks();
-        } else if (processing instanceof SteamAssemblerBlockEntity assembler) {
-            progress = assembler.getProgress();
-            effectiveTicks = assembler.getEffectiveTicks();
         } else if (processing instanceof OreWasherBlockEntity washer) {
             progress = washer.getProgress();
             effectiveTicks = washer.getEffectiveTicks();
@@ -348,9 +314,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (processing instanceof QuenchingBathBlockEntity bath) {
             progress = bath.getProgress();
             effectiveTicks = bath.getEffectiveTicks();
-        } else if (processing instanceof MetalCrystalGrowerBlockEntity grower) {
-            progress = grower.getProgress();
-            effectiveTicks = grower.getEffectiveTicks();
         } else if (processing instanceof SubterraneanBoreBlockEntity bore) {
             progress = bore.getProgress();
             effectiveTicks = bore.getEffectiveTicks();

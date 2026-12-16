@@ -30,12 +30,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -207,22 +205,8 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         return burnInitialMb > 0 ? (float) (burnMb / burnInitialMb) : 0.0F;
     }
 
-    /** True when a precision regulator module is fitted in a module slot (1-3). */
-    public boolean hasPrecisionRegulator() {
-        for (int slot = 1; slot <= 3; slot++) {
-            var key = BuiltInRegistries.ITEM.getKey(inventory.getStackInSlot(slot).getItem());
-            if (key != null && "precision_regulator".equals(key.getPath())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** Comparator signal: burn fraction x15, only with a precision regulator. */
+    /** Comparator signal: burn fraction x15. */
     public int comparatorOutput() {
-        if (!hasPrecisionRegulator()) {
-            return 0;
-        }
         float fraction = getBurnFraction();
         if (fraction <= 0.0F) {
             return 0;
@@ -363,11 +347,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
                     && steamTank.getSpace() >= steamOut) {
                 tryIgnite();
             }
-            boolean usingCondensate = com.kuronami.molta.machine.BoilerWater
-                    .isCondensate(waterTank.getFluidInTank(0));
-            double burnCost = com.kuronami.molta.logic.CondensateLoopLogic
-                    .effectiveBurnStep(steamOut, usingCondensate,
-                            com.kuronami.molta.config.MoltaConfig.condensateFuelBonusPercent());
+            double burnCost = steamOut;
             if (burnMb >= burnCost && tankFluidOk
                     && waterTank.getFluidAmount() >= waterNeed
                     && steamTank.getSpace() >= steamOut) {

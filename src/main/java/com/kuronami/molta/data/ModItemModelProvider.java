@@ -68,7 +68,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         withExistingParent("copper_valve", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/copper_valve_open"));
         simpleBlockItem(ModBlocks.PRESSURE_GAUGE.get());
         withExistingParent("pressure_regulator", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/pressure_regulator"));
-        simpleBlockItem(ModBlocks.STEAM_CONDENSER.get());
         withExistingParent("cast_iron_tank",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_tank_item"));
         geoMachineItem("steam_boiler", 0.84F);
@@ -77,25 +76,20 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("steam_roller", 0.72F);
         geoMachineItem("heavy_blast_door", 0.72F);
         geoMachineItem("copper_bellows", 0.66F);
-        geoMachineItem("gauge_dial", 0.66F);
         geoMachineItem("crucible_melter", 0.84F);
         geoMachineItem("alloy_mixer", 0.72F);
         geoMachineItem("casting_stamper", 0.84F);
-        geoMachineItem("steam_assembler", 0.66F);
         geoMachineItem("ore_washer", 0.72F);
         geoMachineItem("steam_saw", 0.72F);
         geoMachineItem("steam_pump", 0.84F);
         geoMachineItem("magma_boiler", 0.72F);
         geoMachineItem("waste_heat_boiler", 0.66F);
         geoMachineItem("steam_charging_stand", 0.66F);
-        geoMachineItem("auxiliary_burner", 0.66F);
         geoMachineItem("side_port", 0.66F);
-        geoMachineItem("steam_lift_controller", 0.66F);
         geoMachineItem("steam_whistle", 0.66F);
         geoMachineItem("copper_pipe_nozzle", 0.66F);
         geoMachineItem("distillation_alembic", 0.72F);
         geoMachineItem("quenching_bath", 0.72F);
-        geoMachineItem("metal_crystal_grower", 0.84F);
         geoMachineItem("cooling_jacket", 0.66F);
         geoMachineItem("subterranean_bore", 0.66F);
         geoMachineItem("steam_dynamo", 0.72F);
@@ -105,8 +99,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("pressure_drum", 0.66F);
         geoMachineItem("safety_relief_valve", 0.72F);
         simpleBlockItem(ModBlocks.CAST_IRON_VAULT.get());
-        simpleBlockItem(ModBlocks.STEAM_LIFT_RAIL.get());
-        simpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
         simpleBlockItem(ModBlocks.CAMO_PISTON_PANEL.get());
         pipeItem("bronze_fluid_pipe");
         pipeItem("bronze_item_pipe");
@@ -116,8 +108,6 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         basicItem(ModItems.STEAM_BUCKET.get());
         basicItem(ModItems.SUPERHEATED_STEAM_BUCKET.get());
-        basicItem(ModItems.EXHAUST_STEAM_BUCKET.get());
-        basicItem(ModItems.CONDENSATE_WATER_BUCKET.get());
         basicItem(ModItems.HOT_STEEL_INGOT.get());
         basicItem(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
         basicItem(ModItems.QUENCHED_PILE_HEAD.get());
@@ -130,15 +120,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.CORE_ALLOY_PLATE.get());
         simpleBlockItem(ModBlocks.CORE_ALLOY_BLOCK.get());
         simpleBlockItem(ModBlocks.MAGMA_CORE_CONTROLLER.get());
-        simpleBlockItem(ModBlocks.MAGMA_CORE_STEAM_PORT.get());
-        simpleBlockItem(ModBlocks.MAGMA_CORE_FLUID_PORT.get());
-        simpleBlockItem(ModBlocks.MAGMA_CORE_FORGE_PORT.get());
-        simpleBlockItem(ModBlocks.CORE_ROD.get());
-        simpleBlockItem(ModBlocks.CORE_REFLECTOR.get());
-        simpleBlockItem(ModBlocks.CORE_HEAT_PIPE.get());
-        simpleBlockItem(ModBlocks.CORE_EXCHANGER.get());
-        simpleBlockItem(ModBlocks.CORE_COOLANT_DUCT.get());
-        simpleBlockItem(ModBlocks.CORE_CATALYST_INJECTOR.get());
         for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
             basicItem(ModItems.distilledBucket(distilled).get());
         }
@@ -196,7 +177,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.STEAM_SAVER_VALVE.get());
         basicItem(ModItems.AUTO_EJECT_GEAR.get());
         basicItem(ModItems.BYPRODUCT_SIEVE.get());
-        basicItem(ModItems.OVERPRESSURE_CORE.get());
         basicItem(ModItems.PARALLEL_CHAMBER.get());
         basicItem(ModItems.BUGGY_SUPERCHARGER.get());
         basicItem(ModItems.BUGGY_DRILL_MODULE.get());
@@ -207,7 +187,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.BRONZE_DUST.get());
         basicItem(ModItems.BRONZE_PLATE.get());
         basicItem(ModItems.BRONZE_GEAR.get());
-        basicItem(ModItems.PRECISION_REGULATOR.get());
         basicItem(ModItems.CINDER_GOLD_INGOT.get());
         basicItem(ModItems.CINDER_GOLD_NUGGET.get());
         basicItem(ModItems.CINDER_GOLD_DUST.get());

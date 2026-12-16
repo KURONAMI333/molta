@@ -9,12 +9,10 @@ import com.kuronami.molta.logic.UpgradeModifierCalc;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.registry.ModBlockEntities;
-import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.menu.SteamBoilerMenu;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -33,7 +31,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -243,7 +240,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         Direction facing = getBlockState().getValue(SteamBoilerBlock.FACING);
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
-        boolean auxLit = IMoltaMachine.hasLitAuxBurner(level, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
+        boolean auxLit = false;
         double mult = UpgradeModifierCalc.steamSpeedMult(bellowsCount, false) * (auxLit ? 1.25 : 1.0);
         int steamOut = MoltaConfig.scaleBoilerOutput((int) Math.round(SteamBalanceMath.BOILER_STEAM_PER_TICK * mult));
 
@@ -256,11 +253,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
 
         if (burnTime > 0 && canProduce) {
-            boolean usingCondensate = com.kuronami.molta.machine.BoilerWater
-                    .isCondensate(waterTank.getFluidInTank(0));
-            burnDebt += com.kuronami.molta.logic.CondensateLoopLogic
-                    .effectiveBurnStep(mult, usingCondensate,
-                            com.kuronami.molta.config.MoltaConfig.condensateFuelBonusPercent());
+            burnDebt += mult;
             int fuelUse = Math.min(burnTime, (int) Math.floor(burnDebt));
             burnDebt -= fuelUse;
             burnTime -= fuelUse;
@@ -312,8 +305,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
                 .adjacentSegment(serverLevel, java.util.List.of(cells));
         if (segment != null) {
             Direction facing = getBlockState().getValue(SteamBoilerBlock.FACING);
-            boolean auxLit = IMoltaMachine.hasLitAuxBurner(
-                    serverLevel, worldPosition, facing, SteamBoilerBlock.FOOTPRINT);
+            boolean auxLit = false; // auxiliary burner removed
             int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
                     SteamPressureNetworkLogic.BoilerKind.STEAM_BOILER, bellowsCount, 0, false, overdriveBypass, auxLit);
             remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(

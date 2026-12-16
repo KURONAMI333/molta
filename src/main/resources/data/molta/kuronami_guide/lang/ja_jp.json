@@ -5,73 +5,48 @@
   "progression.molta.tier2_foundry.title": "2. 溶融と鋳造",
   "progression.molta.tier3_superheated.title": "3. 過熱蒸気と炉心",
   "progression.molta.architecture.title": "建築とギミック",
-
   "progression.molta.getting_started.welcome_and_goal.title": "鍛冶場のはじめに",
   "progression.molta.getting_started.welcome_and_goal.desc": "{spotlight:molta:engineers_manual}\n\n水と火から蒸気を起こし、金属を溶かし、巨大な炉心まで組み上げるための手帳です。\n\nページ内のアイコンをクリックするか &eR / U&r キーで作り方を引けます。\n\nまずは{quest:molta:getting_started/first_five_minutes 最初の蒸気を起こす}と{quest:molta:getting_started/tools_and_pipes 鍛冶ハンマーの使い方}から始めましょう。",
-
   "progression.molta.getting_started.first_five_minutes.title": "最初の蒸気を起こす",
   "progression.molta.getting_started.first_five_minutes.desc": "{item_grid:molta:cast_iron_ingot,molta:tin_ore,molta:lead_ore,molta:water_intake,molta:steam_boiler cols=5}\n\n鉄と石炭で&f黒鉄インゴット&rを鍛え、地下で&f錫&rと&f鉛&rを集めます。\n\n水源2マスに接して&f吸水口&rを置くと、動力なしで水を汲み上げます。\n\n水を&f蒸気ボイラー&rへ繋いで石炭や溶岩をくべれば、最初の蒸気が生まれます。\n\n{recipe:molta:cast_iron_ingot}\n\n{recipe:molta:steam_boiler}",
-
   "progression.molta.getting_started.tools_and_pipes.title": "鍛冶ハンマーの使い方",
   "progression.molta.getting_started.tools_and_pipes.desc": "{spotlight:molta:smithing_hammer}\n\n機械の向き直しも配管の切り替えも、この一本で行います。\n\n- 右クリック：機械を回転／パイプの枝を切替（&e通常→搬出→遮断&r）\n- スニーク＋右クリック：中身を保ったまま機械を回収\n\nタンクや溶融炉・鋳造機は、バケツや素材を持ったまま直接右クリックして出し入れできます。\n\n{recipe:molta:smithing_hammer}",
-
   "progression.molta.tier1_steam.steam_processing.title": "最初の蒸気機械",
   "progression.molta.tier1_steam.steam_processing.desc": "{item_grid:molta:steam_crusher,molta:steam_furnace,molta:steam_roller cols=3}\n\nボイラーから蒸気を引くだけで動く基本の3基です。\n\n&6蒸気粉砕機&rは原石を砕いて金属粉を増やし、&6蒸気炉&rは石炭なしで素早く焼き上げます。\n\n&6蒸気圧延機&rはインゴットを板に伸ばし、板から歯車を打ち抜きます。\n\n{recipe:molta:copper_plate}",
-
   "progression.molta.tier1_steam.pipes_and_tanks.title": "配管と縦型タンク",
   "progression.molta.tier1_steam.pipes_and_tanks.desc": "{scene:molta:cast_iron_tank}\n\n&f黒鉄流体パイプ&rはガラス窓から中の流れが見えます。引き抜く側の枝はハンマーで橙リングへ切り替えてください。\n\n&f黒鉄アイテムパイプ&rは真鍮管の中を品物が走ります。\n\n&f黒鉄タンク&rは上に重ねるほど縦に伸びて容量が増えます。\n\n{recipe:molta:water_intake}",
-
   "progression.molta.tier1_steam.pressure_system.title": "蒸気圧と耐圧ドラム",
   "progression.molta.tier1_steam.pressure_system.desc": "{scene:molta:pressure_drum_loop}\n\n配管の蒸気圧（&6BAR&r）に合わせて機械の調子が変わります。粉砕機などの&c重機械&rは高圧ほど力強く、鉱石洗浄機などの&b精密機械&rは落ち着いた中圧で効率よく動きます。\n\n&f耐圧蒸気ドラム&rに蒸気を溜めると圧が安定し、&f調圧バルブ&rで支線ごとの圧を絞れます。\n\n圧が高すぎると蒸気が噴き出すため、&f安全弁&rで逃がしましょう。",
-
-  "progression.molta.tier1_steam.condenser_loop.title": "排気と復水ループ",
-  "progression.molta.tier1_steam.condenser_loop.desc": "{scene:molta:condenser_closed_loop}\n\n稼働中の機械から出る&f排気蒸気&rを&f蒸気復水器&rへ集めると、温かい&b復水&rへ戻せます。\n\n復水をボイラーへ還流すると、通常の冷水より燃料の持ちが良くなります。\n\n蒸気復水器の上を空へ開けたり、隣に氷を置いたりすると回収効率が上がります。",
-
   "progression.molta.tier1_steam.bellows_and_upgrades.title": "ふいごと機械の強化",
-  "progression.molta.tier1_steam.bellows_and_upgrades.desc": "{item_grid:molta:copper_bellows,molta:gauge_dial,molta:steam_saver_valve,molta:auto_eject_gear cols=4}\n\n&f銅ふいご&rをボイラーや機械に向けて置くと、送風で働きが強まります（最大2基）。\n\n&f計器ダイヤル&rを側面へ付けると中身の溜まり具合を針で読めます。\n\n強化枠には&f省蒸気弁&rや&f自動搬出ギア&rを差し込めます。",
-
+  "progression.molta.tier1_steam.bellows_and_upgrades.desc": "{item_grid:molta:copper_bellows,molta:steam_saver_valve,molta:auto_eject_gear cols=3}\n\n&f銅ふいご&rをボイラーや機械に向けて置くと、送風で働きが強まります（最大2基）。\n\n&f圧力ゲージ&rを側面へ付けると蒸気圧や中身の溜まり具合を読めます。\n\n強化枠には&f省蒸気弁&rや&f自動搬出ギア&rを差し込めます。",
   "progression.molta.tier2_foundry.molten_waterfall.title": "溶融トラフと注湯の滝",
   "progression.molta.tier2_foundry.molten_waterfall.desc": "{scene:molta:molten_foundry_waterfall}\n\n&f溶融トラフ&rは溶岩や溶けた金属を流せる石と黒鉄の樋です。バケツで直接注げ、横のゲートはハンマーで開閉できます。\n\n端に&f溶融スパウト&rを繋ぐと、溜まった湯を下の樋や鋳型へ滝のように落とし込みます。",
-
   "progression.molta.tier2_foundry.foundry_and_alloys.title": "溶融炉と合金の鋳造",
   "progression.molta.tier2_foundry.foundry_and_alloys.desc": "{item_grid:molta:crucible_melter,molta:alloy_mixer,molta:casting_stamper,molta:ingot_cast,molta:plate_cast,molta:gear_cast,molta:rod_cast cols=4}\n\n&f溶融炉&rで金属を溶かし、&f合金ミキサー&rで混ぜると&6青銅&rや&e赤金&rが生まれます。\n\n&f鋳造スタンパー&rへ各種鋳型を載せて注げば完成です。鋳型は何度でも使えます。",
-
   "progression.molta.tier2_foundry.magma_and_automation.title": "大きな熱源と自動ライン",
-  "progression.molta.tier2_foundry.magma_and_automation.desc": "{item_grid:molta:magma_boiler,molta:auxiliary_burner,molta:waste_heat_boiler,molta:bronze_fluid_pipe,molta:item_filter,molta:fluid_filter cols=6}\n\n溶岩で沸かす&f溶岩ボイラー&r、隣から火力を足す&f補助バーナー&r、熱を拾う&f排熱ボイラー&rで蒸気を増強できます。ボイラー類は空バケツが別枠へ出るため自動化に向きます。\n\n{item_grid:molta:steam_assembler,molta:ore_washer,molta:steam_saw,molta:steam_pump cols=4}\n\n&f蒸気組立機&rは青銅で組む蒸気駆動の自動クラフト機です。3×3の作業台レシピをセットしておくと、パイプで素材を受けながら製品を自動で量産し、強化モジュールも差し込めます。\n\n{recipe:molta:steam_assembler}\n\n&fフィルター&rや&f青銅流体パイプ&rで仕分けを組み、組立・洗浄・製材・揚水を繋ぎましょう。",
-
+  "progression.molta.tier2_foundry.magma_and_automation.desc": "{item_grid:molta:magma_boiler,molta:waste_heat_boiler,molta:bronze_fluid_pipe,molta:item_filter,molta:fluid_filter cols=5}\n\n溶岩で沸かす&f溶岩ボイラー&rと、熱を拾う&f排熱ボイラー&rで蒸気を増強できます。ボイラー類は空バケツが別枠へ出るため自動化に向きます。\n\n{item_grid:molta:ore_washer,molta:steam_saw,molta:steam_pump cols=3}\n\n&fフィルター&rや&f青銅流体パイプ&rで仕分けを組み、洗浄・製材・揚水を繋ぎましょう。",
   "progression.molta.tier2_foundry.outpost_and_automaton.title": "前哨基地と相棒",
   "progression.molta.tier2_foundry.outpost_and_automaton.desc": "{entity_view:molta:steam_automaton scale=0.85 height=100}\n\n地上から煙突が覗く&fドワーフ前哨基地&rには、流れる溶岩の滝と眠る&f蒸気オートマトン&rが残っています。\n\n石炭を差し出すか鍛冶ハンマーで軽く叩くと目を覚まし、仲間になります（コアから自作も可能です）。\n\n蒸気が減ると自分で&f蒸気チャージ台&rへ戻って補給します。",
-
   "progression.molta.tier2_foundry.automaton_roles.title": "オートマトン4役",
   "progression.molta.tier2_foundry.automaton_roles.desc": "{scene:molta:automaton_stoker}\n\n{item_grid:molta:automaton_stoker_shovel,molta:automaton_porter_harness,molta:automaton_drill_arm,molta:automaton_brass_buckler cols=4}\n\n装備を渡すと役割が変わります。\n\n&6火夫のシャベル&rでボイラー給炭、&6荷役ハーネス&rで品物運搬、&6採掘ドリルアーム&rでハンマー指定した区画の掘削、&6真鍮バックラー&rで工房の護衛を任せられます。",
-
   "progression.molta.tier2_foundry.dwarven_gear.title": "ドワーフ蒸気装備",
   "progression.molta.tier2_foundry.dwarven_gear.desc": "{item_grid:molta:steam_charging_stand,molta:steam_backtank,molta:dwarven_goggles_helmet,molta:dwarven_greaves,molta:dwarven_boots,molta:steam_grapple,molta:seismic_sonar_hammer cols=4}\n\n&f蒸気チャージ台&rで&f蒸気バックタンク&rを満たすと、各種蒸気装備が動きます。\n\n&6ゴーグル&rは見つめた機械の圧力を映し、&6ブーツ&rと&6レギンス&rは落下衝撃の緩和と蒸気ダッシュをこなします。\n\n&6蒸気グラップル&rと&6鉱脈ソナーハンマー&rは探索と採掘の相棒です。",
-
   "progression.molta.tier2_foundry.steam_buggy_guide.title": "蒸気バギーと装備",
   "progression.molta.tier2_foundry.steam_buggy_guide.desc": "{entity_view:molta:steam_buggy scale=0.65 offset=0.15 height=96}\n\n{item_grid:molta:buggy_drill_module,molta:buggy_tank_module,molta:buggy_sonar_tower,molta:buggy_supercharger cols=4}\n\n2人乗りの重機バギーです。&eSpace&r長押しでジャンプ、&eCtrl&rでブースト。&e鍛冶ハンマー&r（またはスニーク＋素手）でドリルを切り替え、素手で右クリックすると汽笛を鳴らします。\n\n車体へ右クリックで&fトンネルドリル&r・&f大型タンク&r・&fソナー塔&rを取り付けられます。",
-
   "progression.molta.tier3_superheated.high_pressure_boiler.title": "高圧ボイラー",
   "progression.molta.tier3_superheated.high_pressure_boiler.desc": "{scene:molta:high_pressure_boiler}\n\n&f青銅ケーシング&rと四隅の&f鉛ブロック&rで中空3×3×3〜3×5×3を組み、コントローラとベントを据えると一体の巨大円筒ボイラーへ組み上がります。\n\n過熱モードへ切り替えると、蒸気蒸留器や炉心設備を動かす&6過熱蒸気&rが生まれます。",
-
   "progression.molta.tier3_superheated.distillation_and_blacksteel.title": "蒸気蒸留器と蒼鋼の焼入れ",
   "progression.molta.tier3_superheated.distillation_and_blacksteel.desc": "{item_grid:molta:distillation_alembic,molta:quenching_bath,molta:tempered_blacksteel_ingot,molta:quenched_pile_head,molta:quenched_armor_plate,molta:quenched_drill_bit cols=3}\n\n&f蒸気蒸留器&rへ過熱蒸気を送ると、触媒油・冷却液・ブレイズ燃料・成長ミスト・回復ミストを分け取れます。\n\n&f焼入れ槽&rに水や触媒油を張ると、&f蒼鋼&rや終盤装備の芯となる焼入れ部品を鍛えられます。",
-
   "progression.molta.tier3_superheated.magma_core.title": "地殻溶融炉",
-  "progression.molta.tier3_superheated.magma_core.desc": "{scene:molta:open_magma_core}\n\n5×5×5〜9×9×7の外殻と各種内部セルを釣り合わせ、高温を保つ巨大炉心です。四隅に&f鍛造柱&rを使って側壁中央を吹き抜けにもできます。\n\n> ! 熱い炉心の中へ踏み込むと火傷し、流れ込んだ水も蒸発します。\n\n鍛造ポートから&6炉心合金&rや終盤装備を鍛え出せます。",
-
+  "progression.molta.tier3_superheated.magma_core.desc": "{scene:molta:magma_core}\n\n&f地殻溶融炉&rの制御盤です。鍛造スロットと蒸気・燃料タンクを備えています。",
   "progression.molta.tier3_superheated.overpressure_armor.title": "過圧重装アーマー",
   "progression.molta.tier3_superheated.overpressure_armor.desc": "{spotlight:molta:overpressure_goggles_helmet,molta:overpressure_chestplate,molta:overpressure_leggings,molta:overpressure_boots}\n\n炉心鍛造で仕上げる最上位の蒸気重装一式です。\n\n胴に大容量の蒸気を内蔵し、長距離の蒸気ダッシュ、落下ダメージ無効、高所着地時の&c敵限定&r衝撃波を備えます。\n\n元の装備に付いたエンチャントは鍛造時にそのまま引き継がれます。",
-
   "progression.molta.tier3_superheated.core_tools_and_upgrade.title": "炉心鍛造の道具",
   "progression.molta.tier3_superheated.core_tools_and_upgrade.desc": "{item_grid:molta:steam_pile_hammer,molta:high_pressure_grapple,molta:core_automaton_upgrade cols=3}\n\n&6蒸気パイルハンマー&rは壊れない万能レンチ兼大槌。右クリック溜めで前方の敵を吹き飛ばします。\n\n&6高圧蒸気グラップル&rは長射程で、空中でも連続2回まで撃ち直せます。\n\n&6炉心オートマトン強化核&rは相棒の容量・足・作業を一段引き上げます。",
-
   "progression.molta.tier3_superheated.t3_nozzles_and_endgame.title": "ノズルと大型設備",
-  "progression.molta.tier3_superheated.t3_nozzles_and_endgame.desc": "{item_grid:molta:copper_pipe_nozzle,molta:handheld_nozzle,molta:subterranean_bore,molta:metal_crystal_grower,molta:great_forge_press,molta:steam_dynamo,molta:cast_iron_vault,molta:anchor_core cols=4}\n\n&6ノズル類&rは流し込む流体しだいで上昇気流・火炎・成長ミスト・回復ミストを吹き出します。\n\n&f地下掘削機&r・&f金属結晶成長機&r・&f大型鍛造プレス&rで量産を担い、&f蒸気ダイナモ&rや&fアンカーコア&rで大工場を支えます。",
-
+  "progression.molta.tier3_superheated.t3_nozzles_and_endgame.desc": "{item_grid:molta:copper_pipe_nozzle,molta:handheld_nozzle,molta:subterranean_bore,molta:great_forge_press,molta:steam_dynamo,molta:cast_iron_vault,molta:anchor_core cols=4}\n\n&6ノズル類&rは流し込む流体しだいで上昇気流・火炎・成長ミスト・回復ミストを吹き出します。\n\n&f地下掘削機&r・&f大型鍛造プレス&rで量産を担い、&f蒸気ダイナモ&rや&fアンカーコア&rで大工場を支えます。",
   "progression.molta.architecture.dwarven_masonry.title": "工房の石材と灯り",
-  "progression.molta.architecture.dwarven_masonry.desc": "{scene:molta:dwarven_workshop}\n\n{item_grid:molta:forged_pillar,molta:gilded_forge_tiles,molta:copper_trimmed_deepslate_bricks,molta:carved_dwarven_keystone,molta:ember_grate,molta:steam_vent_grate,molta:brass_sconce cols=7}\n\n黒鉄と赤銅の石材・火の粉が舞う格子床・壁掛け灯でドワーフ工房を組み上げられます。",
-
-  "progression.molta.architecture.workshop_gimmicks.title": "重装甲ゲートと蒸気リフト",
-  "progression.molta.architecture.workshop_gimmicks.desc": "{item_grid:molta:heavy_blast_door,molta:steam_lift_controller,molta:steam_lift_rail,molta:steam_lift_call_button,molta:camo_piston_panel,molta:steam_whistle cols=6}\n\n&f重装甲ゲート&rは大きく開くスライド扉で、ハンマーで自動開閉へ切り替えられます。\n\n&f蒸気リフト&rで上下階を結び、&f隠しピストンパネル&rや&f蒸気ホイッスル&rも備えています。"
+  "progression.molta.architecture.dwarven_masonry.desc": "{scene:molta:dwarven_workshop}\n\n{item_grid:molta:forged_pillar,molta:gilded_forge_tiles,molta:copper_trimmed_deepslate_bricks,molta:carved_dwarven_keystone,molta:ember_grate,molta:steam_vent_grate,molta:brass_sconce cols=7}\n\n黒鉄と赤銅の石材・火の粉が舞う格子床・赤金の壁掛けランタンでドワーフ工房を組み上げられます。",
+  "progression.molta.architecture.workshop_gimmicks.title": "重装甲ゲートと工房の仕掛け",
+  "progression.molta.architecture.workshop_gimmicks.desc": "{item_grid:molta:heavy_blast_door,molta:camo_piston_panel,molta:steam_whistle cols=3}\n\n&f重装甲ゲート&rは大きく開くスライド扉で、ハンマーで自動開閉へ切り替えられます。\n\n&f隠しピストンパネル&rや&f蒸気ホイッスル&rも備えています。"
 }

@@ -21,29 +21,24 @@ class GeoVoxelShapeLoaderTest {
     private static final List<String> MACHINE_IDS = List.of(
             "alloy_mixer",
             "anchor_core",
-            "auxiliary_burner",
             "casting_stamper",
             "cooling_jacket",
             "copper_bellows",
             "copper_pipe_nozzle",
             "crucible_melter",
             "distillation_alembic",
-            "gauge_dial",
             "great_forge_press",
             "magma_boiler",
-            "metal_crystal_grower",
             "ore_washer",
             "pressure_drum",
             "quenching_bath",
             "safety_relief_valve",
             "side_port",
-            "steam_assembler",
             "steam_boiler",
             "steam_charging_stand",
             "steam_crusher",
             "steam_dynamo",
             "steam_furnace",
-            "steam_lift_controller",
             "steam_pump",
             "steam_roller",
             "steam_saw",
@@ -81,7 +76,7 @@ class GeoVoxelShapeLoaderTest {
 
     @Test
     void everyMachineModelLoadsAndControllerCellIsNotFullBlock() {
-        assertEquals(32, MACHINE_IDS.size());
+        assertEquals(27, MACHINE_IDS.size());
         for (String machineId : MACHINE_IDS) {
             List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth(machineId);
             assertFalse(north.isEmpty(), machineId + ": geo model did not load");
@@ -99,21 +94,6 @@ class GeoVoxelShapeLoaderTest {
         List<BoxPx> upper = GeoVoxelShapeLoader.clipToCell(north, 0, 1, 0);
         assertFalse(upper.isEmpty(), "steam_boiler upper cell has no boxes");
         assertInCell(upper, "steam_boiler upper");
-    }
-
-    @Test
-    void steamAssemblerAllEightCellsClip() {
-        List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth("steam_assembler");
-        for (int right = 0; right <= 1; right++) {
-            for (int up = 0; up <= 1; up++) {
-                for (int back = 0; back <= 1; back++) {
-                    List<BoxPx> cell = GeoVoxelShapeLoader.clipToCell(north, right, up, back);
-                    assertFalse(cell.isEmpty(),
-                            "steam_assembler cell (" + right + "," + up + "," + back + ") has no boxes");
-                    assertInCell(cell, "steam_assembler (" + right + "," + up + "," + back + ")");
-                }
-            }
-        }
     }
 
     @Test

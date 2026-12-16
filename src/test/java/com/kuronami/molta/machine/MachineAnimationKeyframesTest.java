@@ -37,12 +37,10 @@ class MachineAnimationKeyframesTest {
             "steam_furnace",
             "crucible_melter",
             "alloy_mixer",
-            "steam_assembler",
             "ore_washer",
             "steam_saw",
             "distillation_alembic",
             "quenching_bath",
-            "metal_crystal_grower",
             "steam_pump",
             "subterranean_bore");
 
@@ -103,8 +101,8 @@ class MachineAnimationKeyframesTest {
 
     @Test
     void workingMachinesHaveSoundKeyframesWhileRunning() {
-        assertTrue(WORKING_MACHINES.size() >= 17,
-                "expected at least 17 working machines, got " + WORKING_MACHINES.size());
+        assertTrue(WORKING_MACHINES.size() >= 15,
+                "expected at least 15 working machines, got " + WORKING_MACHINES.size());
         for (String machineId : WORKING_MACHINES) {
             JsonObject animations = animationsOf(machineId);
             int soundCount = 0;
@@ -155,7 +153,7 @@ class MachineAnimationKeyframesTest {
         // The animation files of these machines call the work clip "working";
         // MachineVisualState must resolve the WORK phase to that name, and the
         // resolved clip must exist in the file.
-        assertEquals(8, MachineVisualState.WORKING_CLIP_MACHINES.size());
+        assertEquals(6, MachineVisualState.WORKING_CLIP_MACHINES.size());
         for (String machineId : MachineVisualState.WORKING_CLIP_MACHINES) {
             String resolved = MachineVisualState.animationName(
                     machineId, MachineVisualState.Phase.WORK);

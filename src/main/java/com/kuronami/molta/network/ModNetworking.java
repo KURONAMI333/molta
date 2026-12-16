@@ -21,7 +21,6 @@ import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamCondenserBlockEntity;
 import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -550,10 +549,6 @@ public final class ModNetworking {
             return new GogglesTelemetryPayload(pos, requestedPos, (float) bar, (float) regulator.getTargetBar(),
                     SteamPressureLogic.classify(bar, SteamPressureLogic.Profile.HEAVY, false).ordinal(),
                     0, 0, 0, false);
-        }
-        if (be instanceof SteamCondenserBlockEntity condenser) {
-            return simple(pos, requestedPos, condenser.getSteamAmount(), SteamCondenserBlockEntity.STEAM_CAPACITY_MB,
-                    condenser.isSuperheatedSteam());
         }
         if (be instanceof SteamChargingStandBlockEntity stand) {
             return simple(pos, requestedPos, stand.getSteamAmount(), SteamChargingStandBlockEntity.STEAM_CAPACITY_MB, false);

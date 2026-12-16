@@ -10,11 +10,9 @@ import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.CopperPipeNozzleBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
-import com.kuronami.molta.registry.block.GaugeDialBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.BlastDoorPartBlock;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
-import com.kuronami.molta.registry.block.AuxiliaryBurnerBlock;
 import com.kuronami.molta.registry.block.BronzeFluidPipeBlock;
 import com.kuronami.molta.registry.block.BronzeItemPipeBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
@@ -25,7 +23,6 @@ import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamChargingStandBlock;
 import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
-import com.kuronami.molta.registry.block.SteamAssemblerBlock;
 import com.kuronami.molta.registry.block.OreWasherBlock;
 import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.block.SteamPumpBlock;
@@ -39,13 +36,9 @@ import com.kuronami.molta.registry.block.SteamLanternBlock;
 import com.kuronami.molta.registry.block.BrassSconceBlock;
 import com.kuronami.molta.registry.block.EmberGrateBlock;
 import com.kuronami.molta.registry.block.SteamVentGrateBlock;
-import com.kuronami.molta.registry.block.SteamLiftCallButtonBlock;
-import com.kuronami.molta.registry.block.SteamLiftControllerBlock;
-import com.kuronami.molta.registry.block.SteamLiftRailBlock;
 import com.kuronami.molta.registry.block.SteamWhistleBlock;
 import com.kuronami.molta.registry.block.WaterIntakeBlock;
 import com.kuronami.molta.registry.block.PressureRegulatorBlock;
-import com.kuronami.molta.registry.block.SteamCondenserBlock;
 import com.kuronami.molta.registry.block.HpBoilerPartBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -302,9 +295,6 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.SafetyReliefValveBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
-    public static final DeferredBlock<SteamCondenserBlock> STEAM_CONDENSER = BLOCKS.registerBlock(
-            "steam_condenser", SteamCondenserBlock::new, metalProps(Blocks.IRON_BLOCK));
-
     public static final DeferredBlock<CastIronTankBlock> CAST_IRON_TANK = BLOCKS.registerBlock(
             "cast_iron_tank", CastIronTankBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
@@ -337,10 +327,6 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SteamRollerBlock> STEAM_ROLLER = BLOCKS.registerBlock(
             "steam_roller", SteamRollerBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
-
-    public static final DeferredBlock<SteamAssemblerBlock> STEAM_ASSEMBLER = BLOCKS.registerBlock(
-            "steam_assembler", SteamAssemblerBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<OreWasherBlock> ORE_WASHER = BLOCKS.registerBlock(
@@ -387,9 +373,6 @@ public final class ModBlocks {
     public static final DeferredBlock<WasteHeatBoilerBlock> WASTE_HEAT_BOILER = BLOCKS.registerBlock(
             "waste_heat_boiler", WasteHeatBoilerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
-    public static final DeferredBlock<AuxiliaryBurnerBlock> AUXILIARY_BURNER = BLOCKS.registerBlock(
-            "auxiliary_burner", AuxiliaryBurnerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0));
-
     public static final DeferredBlock<SidePortBlock> SIDE_PORT = BLOCKS.registerBlock(
             "side_port", SidePortBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
@@ -411,24 +394,8 @@ public final class ModBlocks {
             "copper_bellows", CopperBellowsBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
-    public static final DeferredBlock<GaugeDialBlock> GAUGE_DIAL = BLOCKS.registerBlock(
-            "gauge_dial", GaugeDialBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
-
     public static final DeferredBlock<SteamChargingStandBlock> STEAM_CHARGING_STAND = BLOCKS.registerBlock(
             "steam_charging_stand", SteamChargingStandBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
-
-    public static final DeferredBlock<SteamLiftControllerBlock> STEAM_LIFT_CONTROLLER = BLOCKS.registerBlock(
-            "steam_lift_controller", SteamLiftControllerBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
-
-    public static final DeferredBlock<SteamLiftRailBlock> STEAM_LIFT_RAIL = BLOCKS.registerBlock(
-            "steam_lift_rail", SteamLiftRailBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
-
-    public static final DeferredBlock<SteamLiftCallButtonBlock> STEAM_LIFT_CALL_BUTTON = BLOCKS.registerBlock(
-            "steam_lift_call_button", SteamLiftCallButtonBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<CamoPistonPanelBlock> CAMO_PISTON_PANEL = BLOCKS.registerBlock(
@@ -473,11 +440,6 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.QuenchingBathBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
-    public static final DeferredBlock<com.kuronami.molta.registry.block.MetalCrystalGrowerBlock> METAL_CRYSTAL_GROWER =
-            BLOCKS.registerBlock("metal_crystal_grower",
-                    com.kuronami.molta.registry.block.MetalCrystalGrowerBlock::new,
-                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
-
     public static final DeferredBlock<com.kuronami.molta.registry.block.CoolingJacketBlock> COOLING_JACKET =
             BLOCKS.registerBlock("cooling_jacket",
                     com.kuronami.molta.registry.block.CoolingJacketBlock::new,
@@ -515,27 +477,6 @@ public final class ModBlocks {
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
                             .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0));
 
-    public static final DeferredBlock<com.kuronami.molta.registry.block.MagmaCorePortBlock> MAGMA_CORE_STEAM_PORT =
-            BLOCKS.registerBlock("magma_core_steam_port",
-                    p -> new com.kuronami.molta.registry.block.MagmaCorePortBlock(p,
-                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.STEAM),
-                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
-                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
-
-    public static final DeferredBlock<com.kuronami.molta.registry.block.MagmaCorePortBlock> MAGMA_CORE_FLUID_PORT =
-            BLOCKS.registerBlock("magma_core_fluid_port",
-                    p -> new com.kuronami.molta.registry.block.MagmaCorePortBlock(p,
-                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FLUID),
-                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
-                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
-
-    public static final DeferredBlock<com.kuronami.molta.registry.block.MagmaCorePortBlock> MAGMA_CORE_FORGE_PORT =
-            BLOCKS.registerBlock("magma_core_forge_port",
-                    p -> new com.kuronami.molta.registry.block.MagmaCorePortBlock(p,
-                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FORGE),
-                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
-                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
-
     public static final DeferredBlock<com.kuronami.molta.registry.block.AnchorCoreBlock> ANCHOR_CORE =
             BLOCKS.registerBlock("anchor_core",
                     com.kuronami.molta.registry.block.AnchorCoreBlock::new,
@@ -551,13 +492,6 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.GreatForgePressBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
-
-    public static final DeferredBlock<Block> CORE_ROD = registerMetalBlock("core_rod", Blocks.IRON_BLOCK);
-    public static final DeferredBlock<Block> CORE_REFLECTOR = registerMetalBlock("core_reflector", Blocks.IRON_BLOCK);
-    public static final DeferredBlock<Block> CORE_HEAT_PIPE = registerMetalBlock("core_heat_pipe", Blocks.IRON_BLOCK);
-    public static final DeferredBlock<Block> CORE_EXCHANGER = registerMetalBlock("core_exchanger", Blocks.IRON_BLOCK);
-    public static final DeferredBlock<Block> CORE_COOLANT_DUCT = registerMetalBlock("core_coolant_duct", Blocks.IRON_BLOCK);
-    public static final DeferredBlock<Block> CORE_CATALYST_INJECTOR = registerMetalBlock("core_catalyst_injector", Blocks.IRON_BLOCK);
 
     public static final DeferredBlock<Block> CORE_ALLOY_BLOCK = registerStorageBlock("core_alloy_block");
 

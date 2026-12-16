@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_precision_regulator": {
+    "has_tempered_blacksteel_gear": {
       "conditions": {
         "items": [
           {
-            "items": "molta:precision_regulator"
+            "items": "molta:tempered_blacksteel_gear"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_precision_regulator"
+      "has_tempered_blacksteel_gear"
     ]
   ],
   "rewards": {

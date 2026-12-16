@@ -72,26 +72,8 @@ class MachineSocketFootprintTest {
     }
 
     @Test
-    void auxiliaryBurnerSocketCellsMatchFootprint() throws IOException {
-        assertEquals(Set.of("0,0,0"), socketCells("auxiliary_burner"));
-    }
-
-    @Test
     void sidePortSocketCellsMatchFootprint() throws IOException {
         assertEquals(Set.of("0,0,0"), socketCells("side_port"));
-    }
-
-    @Test
-    void steamAssemblerSocketCellsMatchFootprint() throws IOException {
-        Set<String> expected = new LinkedHashSet<>();
-        for (int right = 0; right <= 1; right++) {
-            for (int up = 0; up <= 1; up++) {
-                for (int back = 0; back <= 1; back++) {
-                    expected.add(right + "," + up + "," + back);
-                }
-            }
-        }
-        assertEquals(expected, socketCells("steam_assembler"));
     }
 
     @Test
@@ -112,11 +94,6 @@ class MachineSocketFootprintTest {
     @Test
     void chargingStandSocketCellsMatchFootprint() throws IOException {
         assertEquals(Set.of("0,0,0"), socketCells("steam_charging_stand"));
-    }
-
-    @Test
-    void steamLiftControllerSocketCellsMatchFootprint() throws IOException {
-        assertEquals(Set.of("0,0,0"), socketCells("steam_lift_controller"));
     }
 
     @Test
@@ -148,11 +125,6 @@ class MachineSocketFootprintTest {
             }
         }
         assertEquals(expected, socketCells("heavy_blast_door"));
-    }
-
-    @Test
-    void metalCrystalGrowerSocketCellsMatchFootprint() throws IOException {
-        assertEquals(Set.of("0,0,0", "0,1,0"), socketCells("metal_crystal_grower"));
     }
 
     @Test

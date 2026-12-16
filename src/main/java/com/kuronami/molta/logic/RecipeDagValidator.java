@@ -52,6 +52,8 @@ public final class RecipeDagValidator {
                 files = stream.filter(p -> p.getFileName().toString().endsWith(".json"))
                         .sorted(Comparator.comparing(Path::toString))
                         .toList();
+            } catch (java.nio.file.NoSuchFileException absent) {
+                continue;
             }
             for (Path file : files) {
                 recipes.add(parseRecipe(file.getFileName().toString(),
@@ -229,9 +231,11 @@ public final class RecipeDagValidator {
             }
             String in = a.inputs().iterator().next();
             String out = a.outputs().iterator().next();
-            boolean ninefold = a.outputCounts().getOrDefault(out, 1) == 9
-                    || a.inputCounts().getOrDefault(in, 1) >= 9;
-            if (!ninefold) {
+            // Only the 1 -> 9 expansion (one block into nine units) is a storage
+            // conversion. The 9 -> 1 compression stays under value verification.
+            boolean expansion = a.inputCounts().getOrDefault(in, 1) == 1
+                    && a.outputCounts().getOrDefault(out, 1) == 9;
+            if (!expansion) {
                 continue;
             }
             for (Recipe b : recipes) {

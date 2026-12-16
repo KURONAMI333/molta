@@ -8,13 +8,12 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
-import com.kuronami.molta.registry.block.GaugeDialBlock;
+import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.MagmaBoilerBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
-import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
-import com.kuronami.molta.registry.blockentity.GaugeDialBlockEntity;
+import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
@@ -104,15 +103,15 @@ public class MoltaBoilerGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
-    public static void bellowsBoostsBoilerAndGaugeDialOutputsSignal(GameTestHelper helper) {
+    public static void bellowsBoostsBoilerAndPressureGaugeOutputsSignal(GameTestHelper helper) {
         placeBoiler(helper);
         // Bellows west of the boiler, facing east into the boiler controller cell.
         helper.setBlock(PIPE_UPSTREAM, ModBlocks.COPPER_BELLOWS.get().defaultBlockState()
                 .setValue(CopperBellowsBlock.FACING, Direction.EAST));
-        // Gauge south of the boiler, facing south so it measures the boiler behind it.
+        // Pressure gauge south of the boiler.
         BlockPos gaugePos = new BlockPos(3, 2, 3);
-        helper.setBlock(gaugePos, ModBlocks.GAUGE_DIAL.get().defaultBlockState()
-                .setValue(GaugeDialBlock.FACING, Direction.SOUTH));
+        helper.setBlock(gaugePos, ModBlocks.PRESSURE_GAUGE.get().defaultBlockState()
+                .setValue(PressureGaugeBlock.FACING, Direction.SOUTH));
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(BOILER);
         boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.COAL, 1));
@@ -125,8 +124,8 @@ public class MoltaBoilerGameTests {
                 helper.assertValueEqual(delta, 1120,
                         "boosted boiler output over 20 ticks (expected 20 x 56 mB)");
                 helper.assertBlockEntityData(gaugePos,
-                        (GaugeDialBlockEntity be) -> be.getAnalogSignal() > 0,
-                        () -> "gauge dial behind the boiler output no comparator signal");
+                        (PressureGaugeBlockEntity be) -> be.getAnalogSignal() > 0,
+                        () -> "pressure gauge next to the boiler output no comparator signal");
                 helper.succeed();
             });
         });
@@ -227,14 +226,6 @@ public class MoltaBoilerGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
-    public static void auxiliaryBurnerItemHandlerAcceptsFuelOnly(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 2, 2);
-        helper.setBlock(pos, ModBlocks.AUXILIARY_BURNER.get());
-        assertBoilerItemHandlerRules(helper, itemHandlerAt(helper, pos), "auxiliary burner");
-        helper.succeed();
-    }
-
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
     public static void magmaBoilerLavaBucketReturnsBucketToOutput(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
@@ -288,22 +279,6 @@ public class MoltaBoilerGameTests {
             helper.assertTrue(boiler.getInventory().getStackInSlot(0).isEmpty(),
                     "high-pressure boiler slot 0 should be empty after the lava bucket burned, got "
                             + boiler.getInventory().getStackInSlot(0));
-        });
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
-    public static void auxiliaryBurnerLavaBucketReturnsBucketToOutput(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 2, 2);
-        helper.setBlock(pos, ModBlocks.AUXILIARY_BURNER.get());
-        AuxiliaryBurnerBlockEntity burner = helper.getBlockEntity(pos);
-        burner.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
-        helper.succeedWhen(() -> {
-            helper.assertTrue(burner.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),
-                    "auxiliary burner empty bucket should be in the container output, got "
-                            + burner.getContainerOutput().getStackInSlot(0));
-            helper.assertTrue(burner.getInventory().getStackInSlot(0).isEmpty(),
-                    "auxiliary burner slot 0 should be empty after the lava bucket burned, got "
-                            + burner.getInventory().getStackInSlot(0));
         });
     }
 

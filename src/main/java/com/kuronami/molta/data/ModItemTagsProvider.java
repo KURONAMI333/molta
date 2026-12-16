@@ -86,8 +86,6 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(cTag("tools/wrench")).add(ModItems.STEAM_PILE_HAMMER.get());
         this.tag(cTag("buckets/steam")).add(ModItems.STEAM_BUCKET.get());
         this.tag(cTag("buckets/superheated_steam")).add(ModItems.SUPERHEATED_STEAM_BUCKET.get());
-        this.tag(cTag("buckets/exhaust_steam")).add(ModItems.EXHAUST_STEAM_BUCKET.get());
-        this.tag(cTag("buckets/condensate_water")).add(ModItems.CONDENSATE_WATER_BUCKET.get());
         this.tag(cTag("ingots/hot_steel")).add(ModItems.HOT_STEEL_INGOT.get());
         this.tag(cTag("ingots/tempered_blacksteel")).add(ModItems.TEMPERED_BLACKSTEEL_INGOT.get());
         this.tag(cTag("ingots/core_alloy")).add(ModItems.CORE_ALLOY_INGOT.get());
@@ -104,16 +102,12 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
         this.tag(ModItems.MACHINE_UPGRADE_MODULES).add(ModItems.STEAM_SAVER_VALVE.get(),
                 ModItems.AUTO_EJECT_GEAR.get(), ModItems.BYPRODUCT_SIEVE.get(),
-                ModItems.OVERPRESSURE_CORE.get(), ModItems.PRECISION_REGULATOR.get(),
                 ModItems.PARALLEL_CHAMBER.get());
 
         // Curios "back" slot: lets the chestplate armor also be worn as a curio.
         this.tag(TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath("curios", "back")))
                 .add(ModItems.STEAM_BACKTANK.get());
-        this.tag(ModItems.CRYSTAL_GROWER_METALS).add(Items.IRON_INGOT, Items.COPPER_INGOT, Items.GOLD_INGOT,
-                ModItems.TIN_INGOT.get(), ModItems.LEAD_INGOT.get());
-
         copy(cBlockTag("ores"), cTag("ores"));
         copy(cBlockTag("ores/tin"), cTag("ores/tin"));
         copy(cBlockTag("ores/lead"), cTag("ores/lead"));

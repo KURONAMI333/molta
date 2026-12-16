@@ -2,7 +2,6 @@ package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
-import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
 import com.kuronami.molta.registry.blockentity.BronzeFluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.BronzeItemPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
@@ -15,7 +14,6 @@ import com.kuronami.molta.registry.blockentity.CopperBellowsBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
-import com.kuronami.molta.registry.blockentity.GaugeDialBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
@@ -26,18 +24,15 @@ import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
 import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamLiftControllerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamCondenserBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -66,9 +61,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PressureRegulatorBlockEntity>> PRESSURE_REGULATOR =
             BLOCK_ENTITY_TYPES.register("pressure_regulator", () -> BlockEntityType.Builder
                     .of(PressureRegulatorBlockEntity::new, ModBlocks.PRESSURE_REGULATOR.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamCondenserBlockEntity>> STEAM_CONDENSER =
-            BLOCK_ENTITY_TYPES.register("steam_condenser", () -> BlockEntityType.Builder
-                    .of(SteamCondenserBlockEntity::new, ModBlocks.STEAM_CONDENSER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastIronTankBlockEntity>> CAST_IRON_TANK =
             BLOCK_ENTITY_TYPES.register("cast_iron_tank", () -> BlockEntityType.Builder
                     .of(CastIronTankBlockEntity::new, ModBlocks.CAST_IRON_TANK.get()).build(null));
@@ -84,9 +76,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamRollerBlockEntity>> STEAM_ROLLER =
             BLOCK_ENTITY_TYPES.register("steam_roller", () -> BlockEntityType.Builder
                     .of(SteamRollerBlockEntity::new, ModBlocks.STEAM_ROLLER.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamAssemblerBlockEntity>> STEAM_ASSEMBLER =
-            BLOCK_ENTITY_TYPES.register("steam_assembler", () -> BlockEntityType.Builder
-                    .of(SteamAssemblerBlockEntity::new, ModBlocks.STEAM_ASSEMBLER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OreWasherBlockEntity>> ORE_WASHER =
             BLOCK_ENTITY_TYPES.register("ore_washer", () -> BlockEntityType.Builder
                     .of(OreWasherBlockEntity::new, ModBlocks.ORE_WASHER.get()).build(null));
@@ -102,9 +91,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopperBellowsBlockEntity>> COPPER_BELLOWS =
             BLOCK_ENTITY_TYPES.register("copper_bellows", () -> BlockEntityType.Builder
                     .of(CopperBellowsBlockEntity::new, ModBlocks.COPPER_BELLOWS.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GaugeDialBlockEntity>> GAUGE_DIAL =
-            BLOCK_ENTITY_TYPES.register("gauge_dial", () -> BlockEntityType.Builder
-                    .of(GaugeDialBlockEntity::new, ModBlocks.GAUGE_DIAL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrucibleMelterBlockEntity>> CRUCIBLE_MELTER =
             BLOCK_ENTITY_TYPES.register("crucible_melter", () -> BlockEntityType.Builder
                     .of(CrucibleMelterBlockEntity::new, ModBlocks.CRUCIBLE_MELTER.get()).build(null));
@@ -127,9 +113,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WasteHeatBoilerBlockEntity>> WASTE_HEAT_BOILER =
             BLOCK_ENTITY_TYPES.register("waste_heat_boiler", () -> BlockEntityType.Builder
                     .of(WasteHeatBoilerBlockEntity::new, ModBlocks.WASTE_HEAT_BOILER.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AuxiliaryBurnerBlockEntity>> AUXILIARY_BURNER =
-            BLOCK_ENTITY_TYPES.register("auxiliary_burner", () -> BlockEntityType.Builder
-                    .of(AuxiliaryBurnerBlockEntity::new, ModBlocks.AUXILIARY_BURNER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SidePortBlockEntity>> SIDE_PORT =
             BLOCK_ENTITY_TYPES.register("side_port", () -> BlockEntityType.Builder
                     .of(SidePortBlockEntity::new, ModBlocks.SIDE_PORT.get()).build(null));
@@ -148,9 +131,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamChargingStandBlockEntity>> STEAM_CHARGING_STAND =
             BLOCK_ENTITY_TYPES.register("steam_charging_stand", () -> BlockEntityType.Builder
                     .of(SteamChargingStandBlockEntity::new, ModBlocks.STEAM_CHARGING_STAND.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamLiftControllerBlockEntity>> STEAM_LIFT_CONTROLLER =
-            BLOCK_ENTITY_TYPES.register("steam_lift_controller", () -> BlockEntityType.Builder
-                    .of(SteamLiftControllerBlockEntity::new, ModBlocks.STEAM_LIFT_CONTROLLER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CamoPistonPanelBlockEntity>> CAMO_PISTON_PANEL =
             BLOCK_ENTITY_TYPES.register("camo_piston_panel", () -> BlockEntityType.Builder
                     .of(CamoPistonPanelBlockEntity::new, ModBlocks.CAMO_PISTON_PANEL.get()).build(null));
@@ -177,10 +157,6 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("quenching_bath", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity::new,
                             ModBlocks.QUENCHING_BATH.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity>> METAL_CRYSTAL_GROWER =
-            BLOCK_ENTITY_TYPES.register("metal_crystal_grower", () -> BlockEntityType.Builder
-                    .of(com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity::new,
-                            ModBlocks.METAL_CRYSTAL_GROWER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity>> COOLING_JACKET =
             BLOCK_ENTITY_TYPES.register("cooling_jacket", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity::new,
@@ -210,21 +186,6 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("magma_core_controller", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity::new,
                             ModBlocks.MAGMA_CORE_CONTROLLER.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity>> MAGMA_CORE_STEAM_PORT =
-            BLOCK_ENTITY_TYPES.register("magma_core_steam_port", () -> BlockEntityType.Builder
-                    .of((p, s) -> new com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity(p, s,
-                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.STEAM),
-                            ModBlocks.MAGMA_CORE_STEAM_PORT.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity>> MAGMA_CORE_FLUID_PORT =
-            BLOCK_ENTITY_TYPES.register("magma_core_fluid_port", () -> BlockEntityType.Builder
-                    .of((p, s) -> new com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity(p, s,
-                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FLUID),
-                            ModBlocks.MAGMA_CORE_FLUID_PORT.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity>> MAGMA_CORE_FORGE_PORT =
-            BLOCK_ENTITY_TYPES.register("magma_core_forge_port", () -> BlockEntityType.Builder
-                    .of((p, s) -> new com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity(p, s,
-                            com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity.Kind.FORGE),
-                            ModBlocks.MAGMA_CORE_FORGE_PORT.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity>> ANCHOR_CORE =
             BLOCK_ENTITY_TYPES.register("anchor_core", () -> BlockEntityType.Builder

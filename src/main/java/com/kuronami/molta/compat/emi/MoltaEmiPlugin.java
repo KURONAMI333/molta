@@ -58,9 +58,7 @@ public class MoltaEmiPlugin implements EmiPlugin {
         registry.addWorkstation(MoltaCategories.DISTILLING, EmiStack.of(ModBlocks.DISTILLATION_ALEMBIC.get()));
         registry.addWorkstation(MoltaCategories.QUENCHING, EmiStack.of(ModBlocks.QUENCHING_BATH.get()));
         registry.addWorkstation(MoltaCategories.CORE_FORGING, EmiStack.of(ModBlocks.MAGMA_CORE_CONTROLLER.get()));
-        registry.addWorkstation(MoltaCategories.CORE_FORGING, EmiStack.of(ModBlocks.MAGMA_CORE_FORGE_PORT.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.SMELTING, EmiStack.of(ModBlocks.STEAM_FURNACE.get()));
-        registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(ModBlocks.STEAM_ASSEMBLER.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.STONECUTTING, EmiStack.of(ModBlocks.STEAM_SAW.get()));
 
         var recipeManager = registry.getRecipeManager();

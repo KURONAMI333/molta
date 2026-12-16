@@ -1,6 +1,5 @@
 package com.kuronami.molta.config;
 
-import com.kuronami.molta.logic.CondensateLoopLogic;
 import com.kuronami.molta.logic.SubterraneanBoreLogic;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -12,12 +11,8 @@ public final class MoltaConfig {
     public static final int DEFAULT_ANCHOR_RADIUS = 1;
     public static final int DEFAULT_BORE_MIN_YIELD = SubterraneanBoreLogic.MIN_RESERVES;
     public static final int DEFAULT_BORE_MAX_YIELD = SubterraneanBoreLogic.MAX_RESERVES;
-    public static final int DEFAULT_WATER_INTAKE_RATE_MB_PER_TICK =
-            CondensateLoopLogic.WATER_INTAKE_RATE_MB_PER_TICK;
+    public static final int DEFAULT_WATER_INTAKE_RATE_MB_PER_TICK = 16;
     public static final boolean DEFAULT_OVERPRESSURE_VENT_KNOCKBACK = true;
-    public static final int DEFAULT_CONDENSER_RECOVERY_BONUS_PERCENT = 100;
-    public static final int DEFAULT_CONDENSATE_FUEL_BONUS_PERCENT =
-            CondensateLoopLogic.DEFAULT_CONDENSATE_FUEL_BONUS_PERCENT;
     public static final boolean DEFAULT_SUBTERRANEAN_BORE_INFINITE = false;
     public static final int DEFAULT_AUTOMATON_WORK_SPEED_PERCENT = 100;
     public static final boolean DEFAULT_AUTOMATON_MINER_ENABLED = true;
@@ -42,12 +37,6 @@ public final class MoltaConfig {
         static final ModConfigSpec.BooleanValue OVERPRESSURE_VENT_KNOCKBACK = BUILDER
                 .comment("Overpressure vents knock nearby entities back. False keeps the bleed and effects only.")
                 .define("overpressureVentKnockback", DEFAULT_OVERPRESSURE_VENT_KNOCKBACK);
-        static final ModConfigSpec.IntValue CONDENSER_RECOVERY_BONUS_PERCENT = BUILDER
-                .comment("Condenser recovery bonus as a percent. 100 is the base rate; exhaust stays capped at 95% and raw steam at 80%.")
-                .defineInRange("condenserRecoveryBonusPercent", DEFAULT_CONDENSER_RECOVERY_BONUS_PERCENT, 25, 200);
-        static final ModConfigSpec.IntValue CONDENSATE_FUEL_BONUS_PERCENT = BUILDER
-                .comment("Fuel-efficiency bonus while a boiler runs on preheated condensate, as a percent. 20 is the base bonus, 0 disables it.")
-                .defineInRange("condensateFuelBonusPercent", DEFAULT_CONDENSATE_FUEL_BONUS_PERCENT, 0, 100);
         static final ModConfigSpec.IntValue STEAM_DYNAMO_FE_PER_MB_STEAM = BUILDER
                 .comment("FE generated per mB of steam in the steam dynamo.")
                 .defineInRange("steamDynamoFePerMbSteam", DEFAULT_FE_PER_MB_STEAM, 1, 100);
@@ -196,24 +185,6 @@ public final class MoltaConfig {
         }
     }
 
-    public static int condenserRecoveryBonusPercent() {
-        try {
-            return Holder.SPEC.isLoaded() ? Holder.CONDENSER_RECOVERY_BONUS_PERCENT.get()
-                    : DEFAULT_CONDENSER_RECOVERY_BONUS_PERCENT;
-        } catch (Throwable ignored) {
-            return DEFAULT_CONDENSER_RECOVERY_BONUS_PERCENT;
-        }
-    }
-
-    public static int condensateFuelBonusPercent() {
-        try {
-            return Holder.SPEC.isLoaded() ? Holder.CONDENSATE_FUEL_BONUS_PERCENT.get()
-                    : DEFAULT_CONDENSATE_FUEL_BONUS_PERCENT;
-        } catch (Throwable ignored) {
-            return DEFAULT_CONDENSATE_FUEL_BONUS_PERCENT;
-        }
-    }
-
     public static boolean subterraneanBoreInfinite() {
         try {
             return Holder.SPEC.isLoaded() && Holder.SUBTERRANEAN_BORE_INFINITE.get();
@@ -291,11 +262,6 @@ public final class MoltaConfig {
     /** Keeps the bore max yield at or above the min yield. */
     public static int clampedBoreMaxYield(int minYield, int maxYield) {
         return Math.max(minYield, maxYield);
-    }
-
-    /** Condenser recovery percent after the bonus, capped at the exhaust limit (95%). */
-    public static int scaleCondenserRecovery(int basePercent, int bonusPercent) {
-        return CondensateLoopLogic.scaleRecoveryPercent(basePercent, bonusPercent);
     }
 
     /** Scales a duration in ticks by a percent: 100 keeps it, 25 makes it a quarter, 400 four times. */

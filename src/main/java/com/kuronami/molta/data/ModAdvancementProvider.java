@@ -51,7 +51,6 @@ public class ModAdvancementProvider extends AdvancementProvider {
                 "steam_backtank", null, true, true);
         AdvancementHolder buggy = save(saver, backtank, ModItems.STEAM_BUGGY.get(),
                 "steam_buggy", null, true, true);
-        save(saver, buggy, ModBlocks.STEAM_LIFT_CONTROLLER.get(), "steam_lift", null, true, true);
         AdvancementHolder highPressure = save(saver, bronzeAlloy, ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(),
                 "high_pressure_boiler", null, true, true);
         AdvancementHolder alembic = save(saver, highPressure, ModBlocks.DISTILLATION_ALEMBIC.get(),

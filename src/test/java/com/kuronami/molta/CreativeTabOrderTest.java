@@ -33,12 +33,10 @@ class CreativeTabOrderTest {
             "SAFETY_RELIEF_VALVE",
             "MOLTEN_TROUGH",
             "MOLTEN_SPOUT",
-            "STEAM_CONDENSER",
             "STEAM_CRUSHER",
             "STEAM_FURNACE",
             "STEAM_ROLLER",
             "COPPER_BELLOWS",
-            "GAUGE_DIAL",
             "STEAM_SAVER_VALVE",
             "AUTO_EJECT_GEAR",
             "CRUCIBLE_MELTER",
@@ -51,18 +49,15 @@ class CreativeTabOrderTest {
             "NUGGET_CAST",
             "MAGMA_BOILER",
             "WASTE_HEAT_BOILER",
-            "AUXILIARY_BURNER",
             "SIDE_PORT",
             "BRONZE_FLUID_PIPE",
             "BRONZE_ITEM_PIPE",
             "FLUID_FILTER",
             "ITEM_FILTER",
-            "STEAM_ASSEMBLER",
             "ORE_WASHER",
             "STEAM_SAW",
             "STEAM_PUMP",
             "BYPRODUCT_SIEVE",
-            "OVERPRESSURE_CORE",
             "STEAM_CHARGING_STAND",
             "STEAM_BACKTANK",
             "DWARVEN_GOGGLES_HELMET",
@@ -87,7 +82,6 @@ class CreativeTabOrderTest {
             "HIGH_PRESSURE_BOILER_VENT",
             "DISTILLATION_ALEMBIC",
             "QUENCHING_BATH",
-            "METAL_CRYSTAL_GROWER",
             "COOLING_JACKET",
             "SUBTERRANEAN_BORE",
             "CAST_IRON_VAULT",
@@ -96,19 +90,9 @@ class CreativeTabOrderTest {
             "COPPER_PIPE_NOZZLE",
             "HANDHELD_NOZZLE",
             "MAGMA_CORE_CONTROLLER",
-            "MAGMA_CORE_STEAM_PORT",
-            "MAGMA_CORE_FLUID_PORT",
-            "MAGMA_CORE_FORGE_PORT",
-            "CORE_ROD",
-            "CORE_REFLECTOR",
-            "CORE_HEAT_PIPE",
-            "CORE_EXCHANGER",
-            "CORE_COOLANT_DUCT",
-            "CORE_CATALYST_INJECTOR",
             "ANCHOR_CORE",
             "SUBTERRANEAN_RELAY",
             "GREAT_FORGE_PRESS",
-            "PRECISION_REGULATOR",
             "PARALLEL_CHAMBER",
             "BUGGY_SUPERCHARGER",
             "BUGGY_DRILL_MODULE",
@@ -138,9 +122,6 @@ class CreativeTabOrderTest {
             "FORGED_GLASS",
             "STEAM_LANTERN",
             "HEAVY_BLAST_DOOR",
-            "STEAM_LIFT_CONTROLLER",
-            "STEAM_LIFT_RAIL",
-            "STEAM_LIFT_CALL_BUTTON",
             "CAMO_PISTON_PANEL",
             "STEAM_WHISTLE",
             "TIN_ORE",
@@ -210,9 +191,7 @@ class CreativeTabOrderTest {
             "TEMPERED_BLACKSTEEL_BLOCK",
             "CORE_ALLOY_BLOCK",
             "STEAM_BUCKET",
-            "SUPERHEATED_STEAM_BUCKET",
-            "EXHAUST_STEAM_BUCKET",
-            "CONDENSATE_WATER_BUCKET");
+            "SUPERHEATED_STEAM_BUCKET");
 
     private static String tabSource() throws Exception {
         Path path = Path.of("src/main/java/com/kuronami/molta/registry/ModCreativeTabs.java");
@@ -230,7 +209,7 @@ class CreativeTabOrderTest {
         while (matcher.find()) {
             actual.add(matcher.group(1));
         }
-        assertEquals(194, actual.size());
+        assertEquals(173, actual.size());
         assertEquals(actual.size(), new HashSet<>(actual).size(), "duplicate item in creative tab");
         assertEquals(EXPECTED, actual);
     }

@@ -8,7 +8,6 @@ import com.kuronami.molta.client.CrucibleMelterScreen;
 import com.kuronami.molta.client.SteamCrusherScreen;
 import com.kuronami.molta.client.SteamFurnaceScreen;
 import com.kuronami.molta.client.SteamRollerScreen;
-import com.kuronami.molta.client.SteamAssemblerScreen;
 import com.kuronami.molta.client.OreWasherScreen;
 import com.kuronami.molta.client.SteamSawScreen;
 import com.kuronami.molta.client.DistillationAlembicScreen;
@@ -214,8 +213,7 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipeCatalysts(DISTILLING_TYPE, ModBlocks.DISTILLATION_ALEMBIC.get());
         registration.addRecipeCatalysts(QUENCHING_TYPE, ModBlocks.QUENCHING_BATH.get());
         registration.addRecipeCatalysts(CORE_FORGING_TYPE,
-                ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get());
-        registration.addRecipeCatalysts(RecipeTypes.CRAFTING, ModBlocks.STEAM_ASSEMBLER.get());
+                ModBlocks.MAGMA_CORE_CONTROLLER.get());
         registration.addRecipeCatalysts(RecipeTypes.STONECUTTING, ModBlocks.STEAM_SAW.get());
     }
 
@@ -227,7 +225,6 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipeClickArea(CrucibleMelterScreen.class, 76, 35, 22, 16, MELTING_TYPE);
         registration.addRecipeClickArea(AlloyMixerScreen.class, 84, 35, 22, 16, ALLOYING_TYPE);
         registration.addRecipeClickArea(CastingStamperScreen.class, 84, 35, 22, 16, CASTING_TYPE);
-        registration.addRecipeClickArea(SteamAssemblerScreen.class, 95, 35, 23, 17, RecipeTypes.CRAFTING);
         registration.addRecipeClickArea(OreWasherScreen.class, 73, 35, 23, 17, WASHING_TYPE);
         registration.addRecipeClickArea(SteamSawScreen.class, 68, 35, 23, 17, SAWING_TYPE);
         registration.addRecipeClickArea(DistillationAlembicScreen.class, 74, 36, 23, 17, DISTILLING_TYPE);

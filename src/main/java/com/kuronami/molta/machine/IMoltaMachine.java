@@ -1,10 +1,8 @@
 package com.kuronami.molta.machine;
 
 import com.kuronami.molta.registry.ModBlocks;
-import com.kuronami.molta.registry.block.AuxiliaryBurnerBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
-import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +14,7 @@ import javax.annotation.Nullable;
 
 /**
  * Common view of a Molta machine for external parts (bellows boost, gauge
- * dial readout). The boost aggregation lives here so every machine counts
+ * readout). The boost aggregation lives here so every machine counts
  * facing bellows the same way.
  */
 public interface IMoltaMachine {
@@ -72,28 +70,6 @@ public interface IMoltaMachine {
             return level.isLoaded(master) ? master : null;
         }
         return pos;
-    }
-
-    /** True when a lit auxiliary burner backs onto any footprint cell of the machine. */
-    static boolean hasLitAuxBurner(Level level, BlockPos masterPos, Direction facing, MachineFootprint footprint) {
-        return countFacingAuxBurnerLit(level, masterPos, facing, footprint) > 0;
-    }
-
-    static int countFacingAuxBurnerLit(Level level, BlockPos masterPos, Direction facing, MachineFootprint footprint) {
-        int count = 0;
-        for (BlockPos cell : MachinePlacementSupport.occupiedPositions(masterPos, facing, footprint)) {
-            for (Direction dir : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
-                BlockPos neighborPos = cell.relative(dir);
-                BlockState neighbor = level.getBlockState(neighborPos);
-                if (neighbor.is(ModBlocks.AUXILIARY_BURNER.get())
-                        && neighbor.getValue(AuxiliaryBurnerBlock.FACING) == dir
-                        && level.getBlockEntity(neighborPos) instanceof AuxiliaryBurnerBlockEntity burner
-                        && burner.isLit()) {
-                    count++;
-                }
-            }
-        }
-        return count;
     }
 
     /**

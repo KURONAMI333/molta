@@ -47,11 +47,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.STEAM_VENT_GRATE.get(), ModBlocks.CARVED_DWARVEN_KEYSTONE.get());
         pickaxe.add(ModBlocks.WATER_INTAKE.get(), ModBlocks.CAST_IRON_FLUID_PIPE.get(),
                 ModBlocks.CAST_IRON_ITEM_PIPE.get(), ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get(),
-                ModBlocks.PRESSURE_REGULATOR.get(), ModBlocks.PRESSURE_DRUM.get(), ModBlocks.SAFETY_RELIEF_VALVE.get(),
-                ModBlocks.STEAM_CONDENSER.get());
+                ModBlocks.PRESSURE_REGULATOR.get(), ModBlocks.PRESSURE_DRUM.get(), ModBlocks.SAFETY_RELIEF_VALVE.get());
         pickaxe.add(ModBlocks.CAST_IRON_TANK.get());
-        pickaxe.add(ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
-                ModBlocks.MACHINE_PART.get());
+        pickaxe.add(ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.MACHINE_PART.get());
         pickaxe.add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get());
         pickaxe.add(ModBlocks.STEAM_ROLLER.get(), ModBlocks.HEAVY_BLAST_DOOR.get(),
                 ModBlocks.BLAST_DOOR_PART.get(), ModBlocks.ANCHOR_CORE.get(), ModBlocks.SUBTERRANEAN_RELAY.get(),
@@ -60,13 +58,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CINDER_GOLD_BLOCK.get());
         pickaxe.add(ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
                 ModBlocks.CASTING_STAMPER.get());
-        pickaxe.add(ModBlocks.STEAM_ASSEMBLER.get(), ModBlocks.ORE_WASHER.get(),
+        pickaxe.add(ModBlocks.ORE_WASHER.get(),
                 ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get());
         pickaxe.add(ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(),
-                ModBlocks.AUXILIARY_BURNER.get(), ModBlocks.SIDE_PORT.get());
+                ModBlocks.SIDE_PORT.get());
         pickaxe.add(ModBlocks.STEAM_CHARGING_STAND.get());
-        pickaxe.add(ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_LIFT_RAIL.get(),
-                ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), ModBlocks.CAMO_PISTON_PANEL.get(),
+        pickaxe.add(ModBlocks.CAMO_PISTON_PANEL.get(),
                 ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         pickaxe.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
@@ -74,12 +71,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
                 ModBlocks.HP_BOILER_PART.get());
         pickaxe.add(ModBlocks.CORE_ALLOY_BLOCK.get());
-        pickaxe.add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),
-                ModBlocks.MAGMA_CORE_FLUID_PORT.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get());
-        pickaxe.add(ModBlocks.CORE_ROD.get(), ModBlocks.CORE_REFLECTOR.get(), ModBlocks.CORE_HEAT_PIPE.get(),
-                ModBlocks.CORE_EXCHANGER.get(), ModBlocks.CORE_COOLANT_DUCT.get(), ModBlocks.CORE_CATALYST_INJECTOR.get());
+        pickaxe.add(ModBlocks.MAGMA_CORE_CONTROLLER.get());
         pickaxe.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
-        pickaxe.add(ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
+        pickaxe.add(ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
                 ModBlocks.CAST_IRON_VAULT.get(), ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         for (String metal : ModBlocks.METALS) {
@@ -93,19 +87,17 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CAST_IRON_FLUID_PIPE.get(), ModBlocks.CAST_IRON_ITEM_PIPE.get(),
                 ModBlocks.COPPER_VALVE.get(), ModBlocks.PRESSURE_GAUGE.get(), ModBlocks.PRESSURE_REGULATOR.get(),
                 ModBlocks.PRESSURE_DRUM.get(), ModBlocks.SAFETY_RELIEF_VALVE.get(),
-                ModBlocks.STEAM_CONDENSER.get(), ModBlocks.CAST_IRON_TANK.get(),
-                ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
-                ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get(), ModBlocks.STEAM_ROLLER.get(),
+                ModBlocks.CAST_IRON_TANK.get(),
+                ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get(), ModBlocks.STEAM_ROLLER.get(),
                 ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(), ModBlocks.CASTING_STAMPER.get(),
-                ModBlocks.STEAM_ASSEMBLER.get(), ModBlocks.ORE_WASHER.get(),
+                ModBlocks.ORE_WASHER.get(),
                 ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get(),
-                ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(), ModBlocks.AUXILIARY_BURNER.get(),
-                ModBlocks.SIDE_PORT.get(), ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
+                ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(), ModBlocks.SIDE_PORT.get(), ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get(), ModBlocks.STEAM_CHARGING_STAND.get(),
-                ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_WHISTLE.get(),
+                ModBlocks.STEAM_WHISTLE.get(),
                 ModBlocks.COPPER_PIPE_NOZZLE.get(),
                 ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(),
-                ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
+                ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
 
@@ -124,10 +116,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         needsIron.add(ModBlocks.RIVETED_CAST_IRON_PLATE.get(), ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         needsIron.add(ModBlocks.RIVETED_CAST_IRON_PLATE_SLAB.get(), ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get());
         needsIron.add(ModBlocks.CAST_IRON_GRATE.get());
-        needsIron.add(ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.GAUGE_DIAL.get(),
-                ModBlocks.MACHINE_PART.get());
+        needsIron.add(ModBlocks.STEAM_BOILER.get(), ModBlocks.COPPER_BELLOWS.get(), ModBlocks.MACHINE_PART.get());
         needsIron.add(ModBlocks.PRESSURE_REGULATOR.get(), ModBlocks.PRESSURE_DRUM.get(),
-                ModBlocks.SAFETY_RELIEF_VALVE.get(), ModBlocks.STEAM_CONDENSER.get());
+                ModBlocks.SAFETY_RELIEF_VALVE.get());
         needsIron.add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get());
         needsIron.add(ModBlocks.STEAM_ROLLER.get(), ModBlocks.HEAVY_BLAST_DOOR.get(),
                 ModBlocks.BLAST_DOOR_PART.get(), ModBlocks.ANCHOR_CORE.get(), ModBlocks.SUBTERRANEAN_RELAY.get(),
@@ -136,26 +127,22 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CINDER_GOLD_BLOCK.get());
         needsIron.add(ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
                 ModBlocks.CASTING_STAMPER.get());
-        needsIron.add(ModBlocks.STEAM_ASSEMBLER.get(), ModBlocks.ORE_WASHER.get(),
+        needsIron.add(ModBlocks.ORE_WASHER.get(),
                 ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get());
         needsIron.add(ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(),
-                ModBlocks.AUXILIARY_BURNER.get(), ModBlocks.SIDE_PORT.get());
+                ModBlocks.SIDE_PORT.get());
         needsIron.add(ModBlocks.STEAM_CHARGING_STAND.get());
         needsIron.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
-        needsIron.add(ModBlocks.STEAM_LIFT_CONTROLLER.get(), ModBlocks.STEAM_LIFT_RAIL.get(),
-                ModBlocks.STEAM_LIFT_CALL_BUTTON.get(), ModBlocks.CAMO_PISTON_PANEL.get(),
+        needsIron.add(ModBlocks.CAMO_PISTON_PANEL.get(),
                 ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         needsIron.add(ModBlocks.TEMPERED_BLACKSTEEL_BLOCK.get(), ModBlocks.BLACKSTEEL_CASING.get());
         needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
                 ModBlocks.HP_BOILER_PART.get());
         needsIron.add(ModBlocks.CORE_ALLOY_BLOCK.get());
-        needsIron.add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),
-                ModBlocks.MAGMA_CORE_FLUID_PORT.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get());
-        needsIron.add(ModBlocks.CORE_ROD.get(), ModBlocks.CORE_REFLECTOR.get(), ModBlocks.CORE_HEAT_PIPE.get(),
-                ModBlocks.CORE_EXCHANGER.get(), ModBlocks.CORE_COOLANT_DUCT.get(), ModBlocks.CORE_CATALYST_INJECTOR.get());
+        needsIron.add(ModBlocks.MAGMA_CORE_CONTROLLER.get());
         needsIron.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
-        needsIron.add(ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.COOLING_JACKET.get(),
+        needsIron.add(ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.STEAM_DYNAMO.get(),
                 ModBlocks.CAST_IRON_VAULT.get(), ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
 
@@ -187,28 +174,16 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
                         ModBlocks.HP_BOILER_PART.get(),
                         ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.MAGMA_CORE_CONTROLLER.get(),
-                        ModBlocks.MAGMA_CORE_STEAM_PORT.get(), ModBlocks.MAGMA_CORE_FLUID_PORT.get(),
-                        ModBlocks.MAGMA_CORE_FORGE_PORT.get(), ModBlocks.GREAT_FORGE_PRESS.get(),
+                        ModBlocks.GREAT_FORGE_PRESS.get(),
                         ModBlocks.PRESSURE_DRUM.get());
-        this.tag(TagKey.create(Registries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "magma_core_shell")))
-                .add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), ModBlocks.MAGMA_CORE_STEAM_PORT.get(),
-                        ModBlocks.MAGMA_CORE_FLUID_PORT.get(), ModBlocks.MAGMA_CORE_FORGE_PORT.get(),
-                        ModBlocks.BLACKSTEEL_CASING.get(), ModBlocks.FORGED_GLASS.get());
-        this.tag(TagKey.create(Registries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "magma_core_interior")))
-                .add(ModBlocks.CORE_ROD.get(), ModBlocks.CORE_REFLECTOR.get(), ModBlocks.CORE_HEAT_PIPE.get(),
-                        ModBlocks.CORE_EXCHANGER.get(), ModBlocks.CORE_COOLANT_DUCT.get(),
-                        ModBlocks.CORE_CATALYST_INJECTOR.get());
 
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "waste_heat_sources")))
                 .add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get(), ModBlocks.STEAM_ROLLER.get(),
                         ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
-                        ModBlocks.CASTING_STAMPER.get(), ModBlocks.STEAM_ASSEMBLER.get(),
-                        ModBlocks.ORE_WASHER.get(), ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get(),
+                        ModBlocks.CASTING_STAMPER.get(), ModBlocks.ORE_WASHER.get(), ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get(),
                         ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(),
-                        ModBlocks.METAL_CRYSTAL_GROWER.get(), ModBlocks.SUBTERRANEAN_BORE.get());
+                        ModBlocks.SUBTERRANEAN_BORE.get());
 
         this.tag(BlockTags.STAIRS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());
         this.tag(BlockTags.STAIRS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());

@@ -4,7 +4,6 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.GogglesTargetContinuityLogic;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.network.ModNetworking;
-import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
@@ -14,13 +13,11 @@ import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity
 import com.kuronami.molta.registry.blockentity.HpBoilerPartBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
-import com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamCondenserBlockEntity;
 import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -48,9 +45,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Dwarven goggles instrument card: while aiming at a steam machine with the
@@ -77,7 +72,6 @@ public final class DwarvenGogglesHud {
     @Nullable
     private static BlockPos lastRequestedCanonical;
     /** Controller resolutions for magma-core ports (the server-side scan is far too big per frame). */
-    private static final Map<BlockPos, BlockPos> MAGMA_CORE_CACHE = new HashMap<>();
 
     private DwarvenGogglesHud() {
     }
@@ -108,7 +102,6 @@ public final class DwarvenGogglesHud {
             telemetry = null;
             receivedTick = -1000L;
             lastRequestedCanonical = null;
-            MAGMA_CORE_CACHE.clear();
         }
     }
 
@@ -195,16 +188,6 @@ public final class DwarvenGogglesHud {
                     resolved = boiler;
                 }
             }
-        } else if (be instanceof MagmaCorePortBlockEntity port) {
-            BlockPos controller = port.getControllerPos();
-            if (controller != null) {
-                resolved = controller;
-            } else {
-                BlockPos core = findMagmaCoreCached(level, resolved);
-                if (core != null) {
-                    resolved = core;
-                }
-            }
         }
         return resolved;
     }
@@ -232,39 +215,6 @@ public final class DwarvenGogglesHud {
             }
         }
         return best == null ? null : best.getBlockPos();
-    }
-
-    /** Same scan box the server uses, cached per port so the 17^3 scan runs once. */
-    @Nullable
-    private static BlockPos findMagmaCoreCached(Level level, BlockPos portPos) {
-        BlockPos cached = MAGMA_CORE_CACHE.get(portPos);
-        if (cached != null) {
-            return cached;
-        }
-        MagmaCoreBlockEntity best = null;
-        int bestDist = Integer.MAX_VALUE;
-        for (int dx = -8; dx <= 8; dx++) {
-            for (int dy = -8; dy <= 8; dy++) {
-                for (int dz = -8; dz <= 8; dz++) {
-                    BlockPos candidate = portPos.offset(dx, dy, dz);
-                    if (!level.isLoaded(candidate)) {
-                        continue;
-                    }
-                    if (level.getBlockEntity(candidate) instanceof MagmaCoreBlockEntity core) {
-                        int dist = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
-                        if (dist < bestDist) {
-                            bestDist = dist;
-                            best = core;
-                        }
-                    }
-                }
-            }
-        }
-        if (best == null) {
-            return null;
-        }
-        MAGMA_CORE_CACHE.put(portPos, best.getBlockPos());
-        return best.getBlockPos();
     }
 
     private static boolean isTelemetryTargetAt(Level level, BlockPos raw) {
@@ -310,7 +260,6 @@ public final class DwarvenGogglesHud {
                 || be instanceof PressureDrumBlockEntity
                 || be instanceof PressureGaugeBlockEntity
                 || be instanceof PressureRegulatorBlockEntity
-                || be instanceof SteamCondenserBlockEntity
                 || be instanceof SteamChargingStandBlockEntity
                 || be instanceof WaterIntakeBlockEntity
                 || be instanceof MagmaCoreBlockEntity;

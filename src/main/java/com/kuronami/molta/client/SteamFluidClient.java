@@ -44,23 +44,6 @@ public final class SteamFluidClient {
                 return 0xE8FFE8C8;
             }
         }, ModFluids.SUPERHEATED_STEAM_TYPE.get());
-        event.registerFluidType(new IClientFluidTypeExtensions() {
-            @Override
-            public ResourceLocation getStillTexture() {
-                return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/steam_still");
-            }
-
-            @Override
-            public ResourceLocation getFlowingTexture() {
-                return ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/steam_flow");
-            }
-
-            @Override
-            public int getTintColor() {
-                return 0xC8B8C4CC;
-            }
-        }, ModFluids.EXHAUST_STEAM_TYPE.get());
-        registerDistilled(event, ModFluids.CONDENSATE_WATER_TYPE.get(), 0xFF68B8E8);
         registerDistilled(event, ModFluids.CATALYST_OIL_TYPE.get(), 0xFF7B4CD8);
         registerDistilled(event, ModFluids.COOLANT_FLUID_TYPE.get(), 0xFF42C8E8);
         registerDistilled(event, ModFluids.BLAZE_FUEL_TYPE.get(), 0xFFE86818);

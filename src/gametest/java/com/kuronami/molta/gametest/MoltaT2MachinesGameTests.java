@@ -6,11 +6,9 @@ import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.OreWasherBlock;
-import com.kuronami.molta.registry.block.SteamAssemblerBlock;
 import com.kuronami.molta.registry.block.SteamPumpBlock;
 import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamAssemblerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -33,26 +31,6 @@ import java.util.concurrent.atomic.AtomicLong;
 @GameTestHolder(Molta.MODID)
 @PrefixGameTestTemplate(false)
 public class MoltaT2MachinesGameTests {
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void steamAssemblerCraftsRecipeAutomatically(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 2, 2);
-        Direction facing = Direction.EAST;
-        helper.setBlock(pos, ModBlocks.STEAM_ASSEMBLER.get().defaultBlockState()
-                .setValue(SteamAssemblerBlock.FACING, facing));
-        for (Vec3i offset : SteamAssemblerBlock.FOOTPRINT.worldOffsets(facing)) {
-            helper.setBlock(pos.offset(offset),
-                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
-        }
-        SteamAssemblerBlockEntity assembler = helper.getBlockEntity(pos);
-        assembler.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
-        for (int slot = 0; slot < 9; slot++) {
-            assembler.getInventory().setStackInSlot(slot, new ItemStack(Items.IRON_INGOT, 1));
-        }
-        helper.succeedWhen(() -> helper.assertBlockEntityData(pos,
-                (SteamAssemblerBlockEntity be) -> be.getInventory().getStackInSlot(9).is(Items.IRON_BLOCK),
-                () -> "steam assembler did not craft iron block from 3x3 iron ingots"));
-    }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 700)
     public static void oreWasherProducesWashedDustAndDoesNotLoop(GameTestHelper helper) {

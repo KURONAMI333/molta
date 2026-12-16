@@ -42,36 +42,6 @@ public final class ModFluids {
     public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> SUPERHEATED_STEAM_FLOWING =
             FLUIDS.register("superheated_steam_flowing", () -> new BaseFlowingFluid.Flowing(superheatedSteamProperties()));
 
-    /** Spent steam leaving a processing machine; only the condenser accepts it. Never in {@code c:steam}. */
-    public static final DeferredHolder<FluidType, FluidType> EXHAUST_STEAM_TYPE = FLUID_TYPES.register("exhaust_steam",
-            () -> new FluidType(FluidType.Properties.create()
-                    .descriptionId("fluid." + Molta.MODID + ".exhaust_steam")
-                    .density(-600)
-                    .temperature(370)
-                    .viscosity(450)
-                    .canConvertToSource(false)));
-
-    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> EXHAUST_STEAM =
-            FLUIDS.register("exhaust_steam", () -> new BaseFlowingFluid.Source(exhaustSteamProperties()));
-    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> EXHAUST_STEAM_FLOWING =
-            FLUIDS.register("exhaust_steam_flowing", () -> new BaseFlowingFluid.Flowing(exhaustSteamProperties()));
-
-    /** Preheated condensate produced by the condenser; boilers burn fuel 20% slower on it. */
-    public static final DeferredHolder<FluidType, FluidType> CONDENSATE_WATER_TYPE = FLUID_TYPES.register("condensate_water",
-            () -> new FluidType(FluidType.Properties.create()
-                    .descriptionId("fluid." + Molta.MODID + ".condensate_water")
-                    .density(990)
-                    .temperature(355)
-                    .viscosity(900)
-                    .canConvertToSource(false)
-                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
-
-    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Source> CONDENSATE_WATER =
-            FLUIDS.register("condensate_water", () -> new BaseFlowingFluid.Source(condensateWaterProperties()));
-    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, BaseFlowingFluid.Flowing> CONDENSATE_WATER_FLOWING =
-            FLUIDS.register("condensate_water_flowing", () -> new BaseFlowingFluid.Flowing(condensateWaterProperties()));
-
     /** Distilled fluids produced by the distillation alembic (placeable liquids). */
     public static final java.util.List<String> DISTILLED = java.util.List.of(
             "catalyst_oil", "coolant_fluid", "blaze_fuel", "growth_mist", "healing_mist");
@@ -238,16 +208,6 @@ public final class ModFluids {
     private static BaseFlowingFluid.Properties superheatedSteamProperties() {
         return new BaseFlowingFluid.Properties(SUPERHEATED_STEAM_TYPE, SUPERHEATED_STEAM, SUPERHEATED_STEAM_FLOWING)
                 .bucket(() -> ModItems.SUPERHEATED_STEAM_BUCKET.get());
-    }
-
-    private static BaseFlowingFluid.Properties exhaustSteamProperties() {
-        return new BaseFlowingFluid.Properties(EXHAUST_STEAM_TYPE, EXHAUST_STEAM, EXHAUST_STEAM_FLOWING)
-                .bucket(() -> ModItems.EXHAUST_STEAM_BUCKET.get());
-    }
-
-    private static BaseFlowingFluid.Properties condensateWaterProperties() {
-        return new BaseFlowingFluid.Properties(CONDENSATE_WATER_TYPE, CONDENSATE_WATER, CONDENSATE_WATER_FLOWING)
-                .bucket(() -> ModItems.CONDENSATE_WATER_BUCKET.get());
     }
 
     private static DeferredHolder<FluidType, FluidType> registerDistilledType(String name, int density,

@@ -1,10 +1,13 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.logic.SteamPressureLogic;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
@@ -30,6 +33,7 @@ public class PressureGaugeBlockEntity extends BlockEntity {
 
     private int signal;
     private double pressureBar;
+    private float fillRatio;
 
     private static boolean isSteamFluid(FluidStack stack) {
         if (stack.isEmpty()) {
@@ -53,12 +57,18 @@ public class PressureGaugeBlockEntity extends BlockEntity {
         return pressureBar;
     }
 
+    /** Fill ratio [0, 1] of the block behind the dial (machine or fluid tank). */
+    public float getFillRatio() {
+        return fillRatio;
+    }
+
     public void serverTick() {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int computed = computeSignal(serverLevel);
+        fillRatio = computeBehindFill(serverLevel);
         pressureBar = computePressureBar(serverLevel);
+        int computed = computeSignal(serverLevel);
         int dialLevel = computed == 0 ? 0 : Math.min(4, 1 + (computed - 1) / 4);
         BlockState gaugeState = getBlockState();
         if (gaugeState.getValue(PressureGaugeBlock.LEVEL) != dialLevel) {
@@ -97,11 +107,6 @@ public class PressureGaugeBlockEntity extends BlockEntity {
                 best = Math.max(best, regulator.getCurrentBar());
                 continue;
             }
-            if (serverLevel.getBlockEntity(neighborPos) instanceof SteamCondenserBlockEntity condenser) {
-                best = Math.max(best, SteamPressureLogic.computeBar(condenser.getSteamAmount(),
-                        SteamCondenserBlockEntity.STEAM_CAPACITY_MB, condenser.isSuperheatedSteam(), 0, 0.0));
-                continue;
-            }
             IFluidHandler handler = serverLevel.getCapability(Capabilities.FluidHandler.BLOCK,
                     neighborPos, dir.getOpposite());
             if (handler == null) {
@@ -122,6 +127,41 @@ public class PressureGaugeBlockEntity extends BlockEntity {
             }
         }
         return best;
+    }
+
+    /** Fill ratio of the block behind the dial: machine fill or fullest tank. */
+    private float computeBehindFill(ServerLevel serverLevel) {
+        Direction facing = getBlockState().getValue(PressureGaugeBlock.FACING);
+        BlockPos behindPos = worldPosition.relative(facing.getOpposite());
+        if (!serverLevel.isLoaded(behindPos)) {
+            return 0.0F;
+        }
+        BlockEntity behind = serverLevel.getBlockEntity(behindPos);
+        if (behind == null && serverLevel.getBlockState(behindPos).getBlock() instanceof MachinePartBlock) {
+            BlockPos masterPos = MachineFootprint.masterPos(behindPos, serverLevel.getBlockState(behindPos));
+            if (serverLevel.isLoaded(masterPos)) {
+                behind = serverLevel.getBlockEntity(masterPos);
+            }
+        }
+        if (behind instanceof IMoltaMachine machine) {
+            return clamp01(machine.fillRatio());
+        }
+        IFluidHandler handler = serverLevel.getCapability(Capabilities.FluidHandler.BLOCK, behindPos, facing);
+        if (handler != null && handler.getTanks() > 0) {
+            float max = 0.0F;
+            for (int i = 0; i < handler.getTanks(); i++) {
+                int capacity = handler.getTankCapacity(i);
+                if (capacity > 0) {
+                    max = Math.max(max, (float) handler.getFluidInTank(i).getAmount() / (float) capacity);
+                }
+            }
+            return clamp01(max);
+        }
+        return 0.0F;
+    }
+
+    private static float clamp01(float value) {
+        return Math.max(0.0F, Math.min(1.0F, value));
     }
 
     private int computeSignal(ServerLevel serverLevel) {
@@ -154,6 +194,7 @@ public class PressureGaugeBlockEntity extends BlockEntity {
                 }
             }
         }
+        maxRatio = Math.max(maxRatio, fillRatio);
         int result = (int) Math.round(maxRatio * 15.0);
         return Math.max(0, Math.min(15, result));
     }

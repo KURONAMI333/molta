@@ -5,7 +5,6 @@ import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
-import com.kuronami.molta.registry.block.AuxiliaryBurnerBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
 import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.block.MagmaBoilerBlock;
@@ -14,7 +13,6 @@ import com.kuronami.molta.registry.block.SidePortBlock;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
-import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
@@ -90,9 +88,6 @@ public class MoltaPowerAndLogisticsGameTests {
         BlockPos wasteHeatPos = new BlockPos(2, 2, 2);
         helper.setBlock(wasteHeatPos, ModBlocks.WASTE_HEAT_BOILER.get().defaultBlockState()
                 .setValue(WasteHeatBoilerBlock.FACING, Direction.WEST));
-        BlockPos auxPos = new BlockPos(3, 2, 1);
-        helper.setBlock(auxPos, ModBlocks.AUXILIARY_BURNER.get().defaultBlockState()
-                .setValue(AuxiliaryBurnerBlock.FACING, Direction.NORTH));
 
         SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
         crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
@@ -100,16 +95,12 @@ public class MoltaPowerAndLogisticsGameTests {
         crusher.getInventory().setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 4));
         WasteHeatBoilerBlockEntity wasteHeat = helper.getBlockEntity(wasteHeatPos);
         wasteHeat.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
-        AuxiliaryBurnerBlockEntity aux = helper.getBlockEntity(auxPos);
-        aux.getInventory().setStackInSlot(0, new ItemStack(Items.COAL, 1));
 
         helper.succeedWhen(() -> {
             helper.assertTrue(crusher.isActive(), "crusher never became active steam="
                     + crusher.getSteamAmount() + " progress=" + crusher.getProgress()
                     + " slot0=" + crusher.getInventory().getStackInSlot(0)
                     + " out1=" + crusher.getInventory().getStackInSlot(1));
-            helper.assertTrue(aux.isLit(), "auxiliary burner never lit");
-            helper.assertTrue(crusher.isAuxBurnerLit(), "crusher did not see the lit auxiliary burner");
             helper.assertBlockEntityData(wasteHeatPos,
                     (WasteHeatBoilerBlockEntity be) -> be.getLastRecoveredPerTick() > 0,
                     () -> "waste heat boiler recovered no steam from the active crusher");
@@ -203,33 +194,25 @@ public class MoltaPowerAndLogisticsGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
-    public static void filterAndBurnerDropContentsOnBreak(GameTestHelper helper) {
+    public static void filterDropContentsOnBreak(GameTestHelper helper) {
         BlockPos itemFilterPos = new BlockPos(1, 2, 2);
         BlockPos fluidFilterPos = new BlockPos(2, 2, 2);
-        BlockPos burnerPos = new BlockPos(3, 2, 2);
         helper.setBlock(itemFilterPos, ModBlocks.ITEM_FILTER.get().defaultBlockState()
                 .setValue(ItemFilterBlock.FACING, Direction.EAST));
         helper.setBlock(fluidFilterPos, ModBlocks.FLUID_FILTER.get().defaultBlockState()
                 .setValue(FluidFilterBlock.FACING, Direction.EAST));
-        helper.setBlock(burnerPos, ModBlocks.AUXILIARY_BURNER.get().defaultBlockState()
-                .setValue(AuxiliaryBurnerBlock.FACING, Direction.NORTH));
         ItemFilterBlockEntity itemFilter = helper.getBlockEntity(itemFilterPos);
         itemFilter.getInventory().setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 3));
         FluidFilterBlockEntity fluidFilter = helper.getBlockEntity(fluidFilterPos);
         fluidFilter.getInventory().setStackInSlot(0, new ItemStack(Items.WATER_BUCKET, 1));
-        AuxiliaryBurnerBlockEntity burner = helper.getBlockEntity(burnerPos);
-        burner.getInventory().setStackInSlot(0, new ItemStack(Items.COAL, 2));
 
         helper.getLevel().destroyBlock(helper.absolutePos(itemFilterPos), false);
         helper.getLevel().destroyBlock(helper.absolutePos(fluidFilterPos), false);
-        helper.getLevel().destroyBlock(helper.absolutePos(burnerPos), false);
 
         helper.assertTrue(hasDroppedItem(helper, itemFilterPos, Items.COBBLESTONE),
                 "item filter contents vanished on break");
         helper.assertTrue(hasDroppedItem(helper, fluidFilterPos, Items.WATER_BUCKET),
                 "fluid filter contents vanished on break");
-        helper.assertTrue(hasDroppedItem(helper, burnerPos, Items.COAL),
-                "auxiliary burner contents vanished on break");
         helper.succeed();
     }
 

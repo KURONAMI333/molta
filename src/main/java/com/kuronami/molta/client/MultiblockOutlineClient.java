@@ -12,8 +12,6 @@ import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
-import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
-import com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -42,8 +40,8 @@ public final class MultiblockOutlineClient {
 
     private static final Set<String> GEO_MACHINES = Set.of(
             "steam_boiler", "magma_boiler", "steam_crusher", "steam_roller", "steam_furnace",
-            "crucible_melter", "alloy_mixer", "casting_stamper", "steam_assembler", "ore_washer",
-            "steam_saw", "steam_pump", "distillation_alembic", "quenching_bath", "metal_crystal_grower",
+            "crucible_melter", "alloy_mixer", "casting_stamper", "ore_washer",
+            "steam_saw", "steam_pump", "distillation_alembic", "quenching_bath",
             "subterranean_bore", "steam_dynamo", "anchor_core", "subterranean_relay", "great_forge_press");
 
     private MultiblockOutlineClient() {
@@ -103,18 +101,6 @@ public final class MultiblockOutlineClient {
                 anchor = boiler.getStructureOriginPos();
                 int h = boiler.getStructureHeight();
                 shape = Block.box(0, 0, 0, 48, h * 16.0, 48);
-            } else if (be instanceof MagmaCoreBlockEntity core && core.isFormed()
-                    && core.getOrigin() != null) {
-                anchor = core.getOrigin().immutable();
-                shape = Block.box(0, 0, 0, Math.max(1, core.getExtX()) * 16.0,
-                        Math.max(1, core.getExtY()) * 16.0, Math.max(1, core.getExtZ()) * 16.0);
-            } else if (be instanceof MagmaCorePortBlockEntity port) {
-                MagmaCoreBlockEntity core = port.controller();
-                if (core != null && core.isFormed() && core.getOrigin() != null) {
-                    anchor = core.getOrigin().immutable();
-                    shape = Block.box(0, 0, 0, Math.max(1, core.getExtX()) * 16.0,
-                            Math.max(1, core.getExtY()) * 16.0, Math.max(1, core.getExtZ()) * 16.0);
-                }
             } else if (be instanceof CastIronVaultBlockEntity vault
                     && (vault.getWidth() > 1 || vault.getHeight() > 1)) {
                 anchor = vault.getControllerPos();

@@ -28,9 +28,7 @@ public final class MachineVisualState {
     public static final Set<String> WORKING_CLIP_MACHINES = Set.of(
             "distillation_alembic",
             "magma_boiler",
-            "metal_crystal_grower",
             "quenching_bath",
-            "steam_assembler",
             "steam_dynamo",
             "steam_pump",
             "subterranean_bore");

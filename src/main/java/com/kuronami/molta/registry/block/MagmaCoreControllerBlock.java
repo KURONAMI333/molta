@@ -30,8 +30,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 
 /**
- * Magma Core controller cell: the single required controller of the
- * 5x5x5..9x9x7 shell. Owns the core block entity.
+ * Magma Core controller: owns the core block entity. The v2.0 Wave 4
+ * monument rebuild replaces this standalone cell.
  */
 public class MagmaCoreControllerBlock extends Block implements EntityBlock {
     public static final MapCodec<MagmaCoreControllerBlock> CODEC =

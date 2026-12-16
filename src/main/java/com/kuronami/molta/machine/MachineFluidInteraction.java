@@ -5,7 +5,6 @@ import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
-import com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity;
 import com.kuronami.molta.registry.blockentity.OreWasherBlockEntity;
 import com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -80,7 +79,7 @@ public final class MachineFluidInteraction {
             be.setChanged();
             if (be instanceof CastingStamperBlockEntity || be instanceof CrucibleMelterBlockEntity
                     || be instanceof QuenchingBathBlockEntity || be instanceof AlloyMixerBlockEntity
-                    || be instanceof OreWasherBlockEntity || be instanceof MetalCrystalGrowerBlockEntity) {
+                    || be instanceof OreWasherBlockEntity) {
                 serverLevel.sendBlockUpdated(targetPos, be.getBlockState(), be.getBlockState(), 3);
             }
         }

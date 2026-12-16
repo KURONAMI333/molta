@@ -5,7 +5,6 @@ import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
-import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
 import com.kuronami.molta.registry.block.ItemFilterBlock;
@@ -15,7 +14,6 @@ import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.BrassSconceBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import com.kuronami.molta.registry.block.PressureRegulatorBlock;
-import com.kuronami.molta.registry.block.SteamLiftCallButtonBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -28,7 +26,6 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-import java.util.Set;
 
 public class ModBlockStateProvider extends BlockStateProvider {
     public ModBlockStateProvider(PackOutput output, String modid, ExistingFileHelper existingFileHelper) {
@@ -172,20 +169,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(PressureRegulatorBlock.FACING).toYRot())
                         .build());
 
-        var condenserModel = models().withExistingParent("steam_condenser", mcLoc("block/block"))
-                .texture("particle", modBlockTex("steam_condenser_side"))
-                .texture("side", modBlockTex("steam_condenser_side"))
-                .texture("top", modBlockTex("steam_condenser_top"))
-                .texture("bottom", modBlockTex("steam_condenser_bottom"));
-        var condenserBody = condenserModel.element().from(0, 0, 0).to(16, 16, 16);
-        condenserBody.face(Direction.NORTH).texture("#side").uvs(0, 0, 16, 16).end();
-        condenserBody.face(Direction.SOUTH).texture("#side").uvs(0, 0, 16, 16).end();
-        condenserBody.face(Direction.EAST).texture("#side").uvs(0, 0, 16, 16).end();
-        condenserBody.face(Direction.WEST).texture("#side").uvs(0, 0, 16, 16).end();
-        condenserBody.face(Direction.UP).texture("#top").uvs(0, 0, 16, 16).end();
-        condenserBody.face(Direction.DOWN).texture("#bottom").uvs(0, 0, 16, 16).end();
-        simpleBlock(ModBlocks.STEAM_CONDENSER.get(), condenserModel);
-
         TankModelBuilder.build(models(), getVariantBuilder(ModBlocks.CAST_IRON_TANK.get()));
 
         simpleBlock(ModBlocks.STEAM_BOILER.get(), emptyMachineModel("steam_boiler"));
@@ -201,11 +184,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.MACHINE_PART.get(), emptyMachineModel("machine_part"));
         simpleBlock(ModBlocks.BLAST_DOOR_PART.get(), emptyMachineModel("blast_door_part"));
         simpleBlock(ModBlocks.COPPER_BELLOWS.get(), emptyMachineModel("copper_bellows"));
-        simpleBlock(ModBlocks.GAUGE_DIAL.get(), emptyMachineModel("gauge_dial"));
         simpleBlock(ModBlocks.CRUCIBLE_MELTER.get(), emptyMachineModel("crucible_melter"));
         simpleBlock(ModBlocks.ALLOY_MIXER.get(), emptyMachineModel("alloy_mixer"));
         simpleBlock(ModBlocks.CASTING_STAMPER.get(), emptyMachineModel("casting_stamper"));
-        simpleBlock(ModBlocks.STEAM_ASSEMBLER.get(), emptyMachineModel("steam_assembler"));
         simpleBlock(ModBlocks.ORE_WASHER.get(), emptyMachineModel("ore_washer"));
         simpleBlock(ModBlocks.STEAM_SAW.get(), emptyMachineModel("steam_saw"));
         simpleBlock(ModBlocks.STEAM_PUMP.get(), emptyMachineModel("steam_pump"));
@@ -219,14 +200,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.MAGMA_BOILER.get(), emptyMachineModel("magma_boiler"));
         simpleBlock(ModBlocks.WASTE_HEAT_BOILER.get(), emptyMachineModel("waste_heat_boiler"));
         simpleBlock(ModBlocks.STEAM_CHARGING_STAND.get(), emptyMachineModel("steam_charging_stand"));
-        simpleBlock(ModBlocks.AUXILIARY_BURNER.get(), emptyMachineModel("auxiliary_burner"));
         simpleBlock(ModBlocks.SIDE_PORT.get(), emptyMachineModel("side_port"));
-        simpleBlock(ModBlocks.STEAM_LIFT_CONTROLLER.get(), emptyMachineModel("steam_lift_controller"));
         simpleBlock(ModBlocks.STEAM_WHISTLE.get(), emptyMachineModel("steam_whistle"));
         simpleBlock(ModBlocks.COPPER_PIPE_NOZZLE.get(), emptyMachineModel("copper_pipe_nozzle"));
         simpleBlock(ModBlocks.DISTILLATION_ALEMBIC.get(), emptyMachineModel("distillation_alembic"));
         simpleBlock(ModBlocks.QUENCHING_BATH.get(), emptyMachineModel("quenching_bath"));
-        simpleBlock(ModBlocks.METAL_CRYSTAL_GROWER.get(), emptyMachineModel("metal_crystal_grower"));
         simpleBlock(ModBlocks.COOLING_JACKET.get(), emptyMachineModel("cooling_jacket"));
         simpleBlock(ModBlocks.SUBTERRANEAN_BORE.get(), emptyMachineModel("subterranean_bore"));
         simpleBlock(ModBlocks.STEAM_DYNAMO.get(), emptyMachineModel("steam_dynamo"));
@@ -258,55 +236,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .rotationY((int) state.getValue(
                                 com.kuronami.molta.registry.block.MagmaCoreControllerBlock.FACING).toYRot())
                         .build());
-        for (String portName : java.util.List.of("magma_core_steam_port", "magma_core_fluid_port", "magma_core_forge_port")) {
-            var portModel = models().cubeAll(portName, modBlockTex(portName));
-            var portBlock = switch (portName) {
-                case "magma_core_steam_port" -> ModBlocks.MAGMA_CORE_STEAM_PORT.get();
-                case "magma_core_fluid_port" -> ModBlocks.MAGMA_CORE_FLUID_PORT.get();
-                default -> ModBlocks.MAGMA_CORE_FORGE_PORT.get();
-            };
-            getVariantBuilder(portBlock)
-                    .forAllStates(state -> ConfiguredModel.builder()
-                            .modelFile(portModel)
-                            .rotationY((int) state.getValue(
-                                    com.kuronami.molta.registry.block.MagmaCorePortBlock.FACING).toYRot())
-                            .build());
-        }
-        for (String cellName : java.util.List.of("core_rod", "core_reflector", "core_heat_pipe",
-                "core_exchanger", "core_coolant_duct", "core_catalyst_injector")) {
-            var cellModel = models().cubeAll(cellName, modBlockTex(cellName));
-            var cellBlock = switch (cellName) {
-                case "core_rod" -> ModBlocks.CORE_ROD.get();
-                case "core_reflector" -> ModBlocks.CORE_REFLECTOR.get();
-                case "core_heat_pipe" -> ModBlocks.CORE_HEAT_PIPE.get();
-                case "core_exchanger" -> ModBlocks.CORE_EXCHANGER.get();
-                case "core_coolant_duct" -> ModBlocks.CORE_COOLANT_DUCT.get();
-                default -> ModBlocks.CORE_CATALYST_INJECTOR.get();
-            };
-            simpleBlock(cellBlock, cellModel);
-        }
         var coreAlloyBlockModel = models().cubeAll("core_alloy_block", modBlockTex("core_alloy_block"));
         simpleBlock(ModBlocks.CORE_ALLOY_BLOCK.get(), coreAlloyBlockModel);
-
-        var railModel = models().withExistingParent("steam_lift_rail", mcLoc("block/block"))
-                .texture("particle", modBlockTex("steam_lift_rail"))
-                .texture("rail", modBlockTex("steam_lift_rail"));
-        var railElement = railModel.element().from(6, 0, 6).to(10, 16, 10);
-        railElement.face(Direction.NORTH).texture("#rail").uvs(6, 0, 10, 16).end();
-        railElement.face(Direction.SOUTH).texture("#rail").uvs(6, 0, 10, 16).end();
-        railElement.face(Direction.EAST).texture("#rail").uvs(6, 0, 10, 16).end();
-        railElement.face(Direction.WEST).texture("#rail").uvs(6, 0, 10, 16).end();
-        railElement.face(Direction.UP).texture("#rail").uvs(6, 6, 10, 10).end();
-        railElement.face(Direction.DOWN).texture("#rail").uvs(6, 6, 10, 10).end();
-        simpleBlock(ModBlocks.STEAM_LIFT_RAIL.get(), railModel);
-
-        var callButtonModel = models().cubeAll("steam_lift_call_button",
-                modBlockTex("steam_lift_call_button"));
-        getVariantBuilder(ModBlocks.STEAM_LIFT_CALL_BUTTON.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(callButtonModel)
-                        .rotationY((int) state.getValue(SteamLiftCallButtonBlock.FACING).toYRot())
-                        .build());
 
         var camoExtendedModel = models().cubeAll("camo_piston_panel",
                 modBlockTex("camo_piston_panel"));

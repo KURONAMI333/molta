@@ -5,73 +5,48 @@
   "progression.molta.tier2_foundry.title": "2. Molten Foundry",
   "progression.molta.tier3_superheated.title": "3. Superheated & Core",
   "progression.molta.architecture.title": "Workshop & Building",
-
   "progression.molta.getting_started.welcome_and_goal.title": "Opening the Forge",
   "progression.molta.getting_started.welcome_and_goal.desc": "{spotlight:molta:engineers_manual}\n\nField notes for building a dwarven steam forge, from your first boiler up to a molten core.\n\nClick any item slot or press &eR / U&r to inspect recipes.\n\nStart with {quest:molta:getting_started/first_five_minutes Raising First Steam} and {quest:molta:getting_started/tools_and_pipes Using the Smithing Hammer}.",
-
   "progression.molta.getting_started.first_five_minutes.title": "Raising First Steam",
   "progression.molta.getting_started.first_five_minutes.desc": "{item_grid:molta:cast_iron_ingot,molta:tin_ore,molta:lead_ore,molta:water_intake,molta:steam_boiler cols=5}\n\nCraft &fCast Iron&r from iron and coal, and mine &fTin&r and &fLead&r underground.\n\nSet a &fWater Intake&r beside two water sources for passive supply.\n\nPipe water into a &fSteam Boiler&r and burn coal or lava to raise your first steam.\n\n{recipe:molta:cast_iron_ingot}\n\n{recipe:molta:steam_boiler}",
-
   "progression.molta.getting_started.tools_and_pipes.title": "Using the Smithing Hammer",
   "progression.molta.getting_started.tools_and_pipes.desc": "{spotlight:molta:smithing_hammer}\n\nOne hammer handles every machine and pipe in the shop.\n\n- Right-click: rotate machines or cycle pipe arms (&eNormal -> Extract -> Closed&r)\n- Sneak + right-click: pick up a machine with its contents\n\nTanks, melters, and stampers also take buckets and items directly by right-click.\n\n{recipe:molta:smithing_hammer}",
-
   "progression.molta.tier1_steam.steam_processing.title": "First Steam Machines",
   "progression.molta.tier1_steam.steam_processing.desc": "{item_grid:molta:steam_crusher,molta:steam_furnace,molta:steam_roller cols=3}\n\nThree core machines powered straight from your first boiler.\n\nThe &6Steam Crusher&r grinds raw ore into extra dust, and the &6Steam Furnace&r smelts rapidly on steam alone.\n\nThe &6Steam Roller&r presses ingots into plates and plates into gears.\n\n{recipe:molta:copper_plate}",
-
   "progression.molta.tier1_steam.pipes_and_tanks.title": "Pipes & Vertical Tanks",
   "progression.molta.tier1_steam.pipes_and_tanks.desc": "{scene:molta:cast_iron_tank}\n\n&fCast Iron Fluid Pipes&r show live flow through sight-glass windows. Hammer pulling arms to orange Extract.\n\n&fCast Iron Item Pipes&r shoot items through visible brass tubes.\n\nStack &fCast Iron Tanks&r upwards to build taller storage columns.\n\n{recipe:molta:water_intake}",
-
   "progression.molta.tier1_steam.pressure_system.title": "Steam Pressure & Drums",
   "progression.molta.tier1_steam.pressure_system.desc": "{scene:molta:pressure_drum_loop}\n\nMachines respond to live &6BAR&r pressure. &cHeavy&r machines thrive on high pressure, while &bprecision&r machines run best at steady mid pressure.\n\nStore reserve steam in a &fPressure Drum&r and cap branch lines with a &fPressure Regulator&r.\n\nFit a &fSafety Relief Valve&r to vent overpressured lines cleanly.",
-
-  "progression.molta.tier1_steam.condenser_loop.title": "Exhaust & Condensate Loop",
-  "progression.molta.tier1_steam.condenser_loop.desc": "{scene:molta:condenser_closed_loop}\n\nRoute spent &fExhaust Steam&r from working machines into a &fSteam Condenser&r to reclaim warm &bCondensate Water&r.\n\nFeeding warm condensate back into boilers stretches your fuel further than cold water.\n\nOpen sky above or ice beside the condenser boosts recovery.",
-
   "progression.molta.tier1_steam.bellows_and_upgrades.title": "Bellows & Upgrades",
-  "progression.molta.tier1_steam.bellows_and_upgrades.desc": "{item_grid:molta:copper_bellows,molta:gauge_dial,molta:steam_saver_valve,molta:auto_eject_gear cols=4}\n\nPoint up to two &fCopper Bellows&r at a boiler or machine to push output higher.\n\nMount a &fGauge Dial&r on any side to read fill levels at a glance.\n\nFit upgrade slots with a &fSteam Saver Valve&r or &fAuto Eject Gear&r.",
-
+  "progression.molta.tier1_steam.bellows_and_upgrades.desc": "{item_grid:molta:copper_bellows,molta:steam_saver_valve,molta:auto_eject_gear cols=3}\n\nPoint up to two &fCopper Bellows&r at a boiler or machine to push output higher.\n\nMount a &fPressure Gauge&r on any side to read steam pressure and fill levels at a glance.\n\nFit upgrade slots with a &fSteam Saver Valve&r or &fAuto Eject Gear&r.",
   "progression.molta.tier2_foundry.molten_waterfall.title": "Molten Troughs & Spouts",
   "progression.molta.tier2_foundry.molten_waterfall.desc": "{scene:molta:molten_foundry_waterfall}\n\n&fMolten Troughs&r carry lava or molten metal in open channels. Pour straight from buckets and toggle side gates with a hammer.\n\nCap an end with a &fMolten Spout&r to pour a molten waterfall into lower troughs or casts.",
-
   "progression.molta.tier2_foundry.foundry_and_alloys.title": "Melting & Alloy Casting",
   "progression.molta.tier2_foundry.foundry_and_alloys.desc": "{item_grid:molta:crucible_melter,molta:alloy_mixer,molta:casting_stamper,molta:ingot_cast,molta:plate_cast,molta:gear_cast,molta:rod_cast cols=4}\n\nMelt metals in the &fCrucible Melter&r and blend &6Bronze&r or &eCinder Gold&r inside the &fAlloy Mixer&r.\n\nPour into the &fCasting Stamper&r with reusable casts.",
-
   "progression.molta.tier2_foundry.magma_and_automation.title": "Heavier Boilers & Routing",
-  "progression.molta.tier2_foundry.magma_and_automation.desc": "{item_grid:molta:magma_boiler,molta:auxiliary_burner,molta:waste_heat_boiler,molta:bronze_fluid_pipe,molta:item_filter,molta:fluid_filter cols=6}\n\nScale steam with the &fMagma Boiler&r, &fAuxiliary Burner&r, and &fWaste Heat Boiler&r. Empty buckets exit a separate slot for clean automation.\n\n{item_grid:molta:steam_assembler,molta:ore_washer,molta:steam_saw,molta:steam_pump cols=4}\n\nThe &fSteam Assembler&r is a bronze-built, steam-driven autocrafter: set a 3x3 crafting recipe and it keeps producing while pipes feed it materials, with room for upgrade modules.\n\n{recipe:molta:steam_assembler}\n\nSort lines with &fFilters&r and &fBronze Pipes&r to feed assembly, washing, sawing, and pumping.",
-
+  "progression.molta.tier2_foundry.magma_and_automation.desc": "{item_grid:molta:magma_boiler,molta:waste_heat_boiler,molta:bronze_fluid_pipe,molta:item_filter,molta:fluid_filter cols=5}\n\nScale steam with the &fMagma Boiler&r and &fWaste Heat Boiler&r. Boilers exit empty buckets in a separate slot for clean automation.\n\n{item_grid:molta:ore_washer,molta:steam_saw,molta:steam_pump cols=3}\n\nSort lines with &fFilters&r and &fBronze Pipes&r to feed washing, sawing, and pumping.",
   "progression.molta.tier2_foundry.outpost_and_automaton.title": "Outposts & Automatons",
   "progression.molta.tier2_foundry.outpost_and_automaton.desc": "{entity_view:molta:steam_automaton scale=0.85 height=100}\n\nFollow smoking chimneys on the surface to &fDwarven Outposts&r holding a live lava fall and a sleeping &fSteam Automaton&r.\n\nOffer coal or tap it with a Smithing Hammer to wake it (or craft one from a core).\n\nWhen low on steam, it walks back to a &fSteam Charging Stand&r to refill on its own.",
-
   "progression.molta.tier2_foundry.automaton_roles.title": "Four Automaton Roles",
   "progression.molta.tier2_foundry.automaton_roles.desc": "{scene:molta:automaton_stoker}\n\n{item_grid:molta:automaton_stoker_shovel,molta:automaton_porter_harness,molta:automaton_drill_arm,molta:automaton_brass_buckler cols=4}\n\nHand it an attachment to assign its job.\n\n&6Stoker Shovel&r feeds boilers, &6Porter Harness&r hauls items, &6Drill Arm&r mines a hammer-marked zone, and &6Brass Buckler&r guards the shop.",
-
   "progression.molta.tier2_foundry.dwarven_gear.title": "Dwarven Steam Gear",
   "progression.molta.tier2_foundry.dwarven_gear.desc": "{item_grid:molta:steam_charging_stand,molta:steam_backtank,molta:dwarven_goggles_helmet,molta:dwarven_greaves,molta:dwarven_boots,molta:steam_grapple,molta:seismic_sonar_hammer cols=4}\n\nCharge a &fSteam Backtank&r on a &fCharging Stand&r to power your personal gear.\n\n&6Goggles&r show live pressure, while &6Boots&r and &6Greaves&r cushion falls and power a steam dash.\n\nThe &6Steam Grapple&r and &6Sonar Hammer&r cover vertical travel and prospecting.",
-
   "progression.molta.tier2_foundry.steam_buggy_guide.title": "Steam Buggy & Modules",
   "progression.molta.tier2_foundry.steam_buggy_guide.desc": "{entity_view:molta:steam_buggy scale=0.65 offset=0.15 height=96}\n\n{item_grid:molta:buggy_drill_module,molta:buggy_tank_module,molta:buggy_sonar_tower,molta:buggy_supercharger cols=4}\n\nA two-seat heavy vehicle: hold &eSpace&r to jump and use &eCtrl&r to boost. Toggle the drill with a &eSmithing Hammer&r (or sneak + empty hand), and right-click bare-handed for the horn.\n\nRight-click the chassis to mount the &fTunnel Drill&r, &fFluid Tank&r, or &fSonar Tower&r.",
-
   "progression.molta.tier3_superheated.high_pressure_boiler.title": "High-Pressure Boiler",
   "progression.molta.tier3_superheated.high_pressure_boiler.desc": "{scene:molta:high_pressure_boiler}\n\nBuild a hollow 3x3x3 to 3x5x3 shell of &fBronze Casing&r and &fLead&r corners with a controller and vent to unite a cylindrical monument boiler.\n\nSwitch to Superheated mode to produce &6Superheated Steam&r for distillation and heavy forging.",
-
   "progression.molta.tier3_superheated.distillation_and_blacksteel.title": "Distilling & Quenching",
   "progression.molta.tier3_superheated.distillation_and_blacksteel.desc": "{item_grid:molta:distillation_alembic,molta:quenching_bath,molta:tempered_blacksteel_ingot,molta:quenched_pile_head,molta:quenched_armor_plate,molta:quenched_drill_bit cols=3}\n\nFeed superheated steam to the &fDistillation Alembic&r for Catalyst Oil, Coolant, Blaze Fuel, Growth Mist, and Healing Mist.\n\nQuench &fTempered Blacksteel&r and forged endgame parts in the &fQuenching Bath&r.",
-
   "progression.molta.tier3_superheated.magma_core.title": "Magma Core",
-  "progression.molta.tier3_superheated.magma_core.desc": "{scene:molta:open_magma_core}\n\nA 5x5x5 to 9x9x7 thermal puzzle core. You can frame corners with &fForged Pillars&r and leave central side windows open.\n\n> ! Stepping inside a hot core burns you, and flowing water evaporates on contact.\n\nDraw &6Core Alloy&r and endgame gear from the Forge Port.",
-
+  "progression.molta.tier3_superheated.magma_core.desc": "{scene:molta:magma_core}\n\nThe &fMagma Core&r controller. It holds forge slots and steam and fuel tanks.",
   "progression.molta.tier3_superheated.overpressure_armor.title": "Overpressure Heavy Armor",
   "progression.molta.tier3_superheated.overpressure_armor.desc": "{spotlight:molta:overpressure_goggles_helmet,molta:overpressure_chestplate,molta:overpressure_leggings,molta:overpressure_boots}\n\nTop-tier steam armor forged in the Magma Core.\n\nPacks high-capacity steam in the chest, long-range dash, zero fall damage, and an &cenemy-only&r landing shockwave.\n\nEnchantments on the base gear carry straight over.",
-
   "progression.molta.tier3_superheated.core_tools_and_upgrade.title": "Core Tools & Upgrade",
   "progression.molta.tier3_superheated.core_tools_and_upgrade.desc": "{item_grid:molta:steam_pile_hammer,molta:high_pressure_grapple,molta:core_automaton_upgrade cols=3}\n\n&6Steam Pile Hammer&r is an unbreakable universal wrench and warhammer with a charged shockwave.\n\n&6High-Pressure Grapple&r reaches far and allows two mid-air recasts before landing.\n\n&6Core Automaton Upgrade&r boosts an automaton's capacity, pace, and work speed.",
-
   "progression.molta.tier3_superheated.t3_nozzles_and_endgame.title": "Nozzles & Heavy Works",
-  "progression.molta.tier3_superheated.t3_nozzles_and_endgame.desc": "{item_grid:molta:copper_pipe_nozzle,molta:handheld_nozzle,molta:subterranean_bore,molta:metal_crystal_grower,molta:great_forge_press,molta:steam_dynamo,molta:cast_iron_vault,molta:anchor_core cols=4}\n\n&6Nozzles&r spray updrafts, fire, growth mist, or healing mist based on the fluid supplied.\n\nThe &fSubterranean Bore&r, &fCrystal Grower&r, and &fGreat Forge Press&r drive late-game output alongside &fDynamos&r and &fAnchor Cores&r.",
-
+  "progression.molta.tier3_superheated.t3_nozzles_and_endgame.desc": "{item_grid:molta:copper_pipe_nozzle,molta:handheld_nozzle,molta:subterranean_bore,molta:great_forge_press,molta:steam_dynamo,molta:cast_iron_vault,molta:anchor_core cols=4}\n\n&6Nozzles&r spray updrafts, fire, growth mist, or healing mist based on the fluid supplied.\n\nThe &fSubterranean Bore&r and &fGreat Forge Press&r drive late-game output alongside &fDynamos&r and &fAnchor Cores&r.",
   "progression.molta.architecture.dwarven_masonry.title": "Forge Stone & Lighting",
-  "progression.molta.architecture.dwarven_masonry.desc": "{scene:molta:dwarven_workshop}\n\n{item_grid:molta:forged_pillar,molta:gilded_forge_tiles,molta:copper_trimmed_deepslate_bricks,molta:carved_dwarven_keystone,molta:ember_grate,molta:steam_vent_grate,molta:brass_sconce cols=7}\n\nShape your forge hall with dark iron masonry, glowing ember grates, steam vents, and brass sconces.",
-
-  "progression.molta.architecture.workshop_gimmicks.title": "Blast Doors & Lifts",
-  "progression.molta.architecture.workshop_gimmicks.desc": "{item_grid:molta:heavy_blast_door,molta:steam_lift_controller,molta:steam_lift_rail,molta:steam_lift_call_button,molta:camo_piston_panel,molta:steam_whistle cols=6}\n\nThe &fHeavy Blast Door&r slides wide open and toggles proximity mode with a hammer.\n\nConnect floors with &fSteam Lifts&r, hide walls with &fCamo Panels&r, and sound warnings with &fWhistles&r."
+  "progression.molta.architecture.dwarven_masonry.desc": "{scene:molta:dwarven_workshop}\n\n{item_grid:molta:forged_pillar,molta:gilded_forge_tiles,molta:copper_trimmed_deepslate_bricks,molta:carved_dwarven_keystone,molta:ember_grate,molta:steam_vent_grate,molta:brass_sconce cols=7}\n\nShape your forge hall with dark iron masonry, glowing ember grates, steam vents, and cinder gold wall sconces.",
+  "progression.molta.architecture.workshop_gimmicks.title": "Blast Doors & Workshop Tricks",
+  "progression.molta.architecture.workshop_gimmicks.desc": "{item_grid:molta:heavy_blast_door,molta:camo_piston_panel,molta:steam_whistle cols=3}\n\nThe &fHeavy Blast Door&r slides wide open and toggles proximity mode with a hammer.\n\nHide walls with &fCamo Panels&r and sound warnings with &fWhistles&r."
 }

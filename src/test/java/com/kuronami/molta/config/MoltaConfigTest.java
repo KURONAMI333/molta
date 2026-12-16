@@ -22,8 +22,6 @@ class MoltaConfigTest {
         assertTrue(assertDoesNotThrow(MoltaConfig::dwarvenOutpostAutomatonEnabled));
         assertEquals(16, assertDoesNotThrow(MoltaConfig::waterIntakeRateMbPerTick));
         assertTrue(assertDoesNotThrow(MoltaConfig::overpressureVentKnockback));
-        assertEquals(100, assertDoesNotThrow(MoltaConfig::condenserRecoveryBonusPercent));
-        assertEquals(20, assertDoesNotThrow(MoltaConfig::condensateFuelBonusPercent));
         assertFalse(assertDoesNotThrow(MoltaConfig::subterraneanBoreInfinite));
         assertEquals(100, assertDoesNotThrow(MoltaConfig::automatonWorkSpeedPercent));
         assertTrue(assertDoesNotThrow(MoltaConfig::automatonMinerEnabled));
@@ -61,18 +59,6 @@ class MoltaConfigTest {
         assertEquals(4000, MoltaConfig.clampedBoreMaxYield(4000, 4000));
         assertEquals(4000, MoltaConfig.clampedBoreMaxYield(4000, 1000));
         assertEquals(5000, MoltaConfig.clampedBoreMaxYield(5000, 100));
-    }
-
-    @Test
-    void scaleCondenserRecoveryAppliesBonusAndKeepsExhaustCap() {
-        assertEquals(80, MoltaConfig.scaleCondenserRecovery(80, 100));
-        assertEquals(85, MoltaConfig.scaleCondenserRecovery(85, 100));
-        assertEquals(95, MoltaConfig.scaleCondenserRecovery(95, 100));
-        assertEquals(20, MoltaConfig.scaleCondenserRecovery(80, 25));
-        assertEquals(95, MoltaConfig.scaleCondenserRecovery(80, 200));
-        assertEquals(95, MoltaConfig.scaleCondenserRecovery(95, 200));
-        assertEquals(23, MoltaConfig.scaleCondenserRecovery(95, 25));
-        assertEquals(0, MoltaConfig.scaleCondenserRecovery(0, 100));
     }
 
     @Test

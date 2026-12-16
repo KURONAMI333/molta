@@ -13,7 +13,6 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.MagmaBoilerBlock;
 import com.kuronami.molta.registry.menu.MagmaBoilerMenu;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -255,7 +254,7 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         Direction facing = getBlockState().getValue(MagmaBoilerBlock.FACING);
         bellowsCount = IMoltaMachine.countFacingBellows(level, worldPosition, facing, MagmaBoilerBlock.FOOTPRINT);
-        auxLit = IMoltaMachine.hasLitAuxBurner(level, worldPosition, facing, MagmaBoilerBlock.FOOTPRINT);
+        auxLit = false;
         double mult = UpgradeModifierCalc.steamSpeedMult(bellowsCount, false) * (auxLit ? 1.25 : 1.0);
         int baseSteam = (int) Math.round(BASE_STEAM_PER_TICK * mult);
         int steamOut = MoltaConfig.scaleBoilerOutput(baseSteam);
@@ -267,10 +266,6 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         // Lava yields 120 base steam per mB; blaze fuel yields 240 (1 mB per 2 ticks at base rate).
         double steamPerMb = fuelTank.getFluidInTank(0).getFluid() == ModFluids.BLAZE_FUEL.get() ? 240.0 : 120.0;
         double lavaNeed = baseSteam / steamPerMb;
-        if (com.kuronami.molta.machine.BoilerWater.isCondensate(waterTank.getFluidInTank(0))) {
-            lavaNeed = com.kuronami.molta.logic.CondensateLoopLogic.effectiveBurnStep(lavaNeed, true,
-                    com.kuronami.molta.config.MoltaConfig.condensateFuelBonusPercent());
-        }
         int lavaUse = (int) Math.floor(lavaDebt + lavaNeed);
         boolean canProduce = steamOut > 0 && steamTank.getSpace() >= steamOut
                 && waterTank.getFluidAmount() >= waterUse
@@ -282,12 +277,8 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
 
         boolean burning = burnTime > 0 || fuelTank.getFluidAmount() > 0;
         if (canProduce && burning) {
-            boolean usingCondensate = com.kuronami.molta.machine.BoilerWater
-                    .isCondensate(waterTank.getFluidInTank(0));
             if (burnTime > 0) {
-                burnDebt += com.kuronami.molta.logic.CondensateLoopLogic
-                        .effectiveBurnStep(mult, usingCondensate,
-                                com.kuronami.molta.config.MoltaConfig.condensateFuelBonusPercent());
+                burnDebt += mult;
                 int fuelUse = Math.min(burnTime, (int) Math.floor(burnDebt));
                 burnDebt -= fuelUse;
                 burnTime -= fuelUse;

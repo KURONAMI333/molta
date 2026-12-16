@@ -6,7 +6,6 @@ import com.kuronami.molta.logic.AutomatonRoleLogic;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
-import com.kuronami.molta.registry.blockentity.AuxiliaryBurnerBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
@@ -615,8 +614,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                     BlockPos immutable = pos.immutable();
                     if (blockEntity instanceof SteamBoilerBlockEntity
                             || blockEntity instanceof MagmaBoilerBlockEntity
-                            || blockEntity instanceof HighPressureBoilerBlockEntity
-                            || blockEntity instanceof AuxiliaryBurnerBlockEntity) {
+                            || blockEntity instanceof HighPressureBoilerBlockEntity) {
                         if (distSq <= CACHE_RADIUS_BLOCKS * CACHE_RADIUS_BLOCKS) {
                             cachedBoilerPositions.add(immutable);
                         }

@@ -13,20 +13,7 @@
     { "from": [1, 1, 4], "to": [3, 3, 4], "state": "molta:forged_glass" },
     { "from": [0, 1, 1], "to": [0, 3, 3], "state": "molta:forged_glass" },
     { "from": [4, 1, 1], "to": [4, 3, 3], "state": "molta:forged_glass" },
-    { "pos": [2, 1, 0], "state": "molta:magma_core_controller[facing=north,lit=true]" },
-    { "pos": [1, 1, 0], "state": "molta:magma_core_forge_port" },
-    { "pos": [3, 1, 0], "state": "molta:magma_core_fluid_port" },
-    { "pos": [2, 4, 2], "state": "molta:magma_core_steam_port" },
-    { "pos": [2, 1, 2], "state": "molta:core_rod" },
-    { "pos": [2, 2, 2], "state": "molta:core_rod" },
-    { "pos": [2, 3, 2], "state": "molta:core_reflector" },
-    { "pos": [1, 2, 2], "state": "molta:core_heat_pipe" },
-    { "pos": [3, 2, 2], "state": "molta:core_heat_pipe" },
-    { "pos": [1, 1, 2], "state": "molta:core_exchanger" },
-    { "pos": [3, 1, 2], "state": "molta:core_exchanger" },
-    { "pos": [1, 3, 2], "state": "molta:core_coolant_duct" },
-    { "pos": [3, 3, 2], "state": "molta:core_coolant_duct" },
-    { "pos": [2, 2, 3], "state": "molta:core_catalyst_injector" }
+    { "pos": [2, 1, 0], "state": "molta:magma_core_controller[facing=north,lit=true]" }
   ],
   "steps": []
 }

@@ -271,7 +271,6 @@ public class MoltaEndgameGameTests {
         helper.assertTrue(spec.isLoaded(), "MoltaConfig SERVER spec did not load on server");
         java.util.Set<String> expectedKeys = java.util.Set.of(
                 "steamBoilerOutputPercent", "waterIntakeRateMbPerTick", "overpressureVentKnockback",
-                "condenserRecoveryBonusPercent", "condensateFuelBonusPercent",
                 "steamDynamoFePerMbSteam", "steamDynamoFePerMbSuperheated",
                 "anchorCoreEnabled", "anchorCoreChunkRadius",
                 "subterraneanBoreMinYield", "subterraneanBoreMaxYield", "subterraneanBoreInfinite",
@@ -295,10 +294,6 @@ public class MoltaEndgameGameTests {
                 "default water intake rate mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.overpressureVentKnockback(),
                 "default overpressureVentKnockback mismatch");
-        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.condenserRecoveryBonusPercent() == 100,
-                "default condenser recovery bonus mismatch");
-        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.condensateFuelBonusPercent() == 20,
-                "default condensate fuel bonus mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamDynamoFePerMbSteam() == 1,
                 "default steam dynamo FE/mB mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamDynamoFePerMbSuperheated() == 2,

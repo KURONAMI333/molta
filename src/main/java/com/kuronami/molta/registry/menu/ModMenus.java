@@ -39,13 +39,6 @@ public final class ModMenus {
                         return new SteamRollerMenu(windowId, playerInventory, pos);
                     }));
 
-    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamAssemblerMenu>>
-            STEAM_ASSEMBLER = MENUS.register("steam_assembler", () -> IMenuTypeExtension.create(
-                    (windowId, playerInventory, buf) -> {
-                        BlockPos pos = buf.readBlockPos();
-                        return new SteamAssemblerMenu(windowId, playerInventory, pos);
-                    }));
-
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<OreWasherMenu>>
             ORE_WASHER = MENUS.register("ore_washer", () -> IMenuTypeExtension.create(
                     (windowId, playerInventory, buf) -> {
@@ -95,13 +88,6 @@ public final class ModMenus {
                         return new MagmaBoilerMenu(windowId, playerInventory, pos);
                     }));
 
-    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<AuxiliaryBurnerMenu>>
-            AUXILIARY_BURNER = MENUS.register("auxiliary_burner", () -> IMenuTypeExtension.create(
-                    (windowId, playerInventory, buf) -> {
-                        BlockPos pos = buf.readBlockPos();
-                        return new AuxiliaryBurnerMenu(windowId, playerInventory, pos);
-                    }));
-
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<ItemFilterMenu>>
             ITEM_FILTER = MENUS.register("item_filter", () -> IMenuTypeExtension.create(
                     (windowId, playerInventory, buf) -> {
@@ -135,13 +121,6 @@ public final class ModMenus {
                     (windowId, playerInventory, buf) -> {
                         BlockPos pos = buf.readBlockPos();
                         return new QuenchingBathMenu(windowId, playerInventory, pos);
-                    }));
-
-    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<MetalCrystalGrowerMenu>>
-            METAL_CRYSTAL_GROWER = MENUS.register("metal_crystal_grower", () -> IMenuTypeExtension.create(
-                    (windowId, playerInventory, buf) -> {
-                        BlockPos pos = buf.readBlockPos();
-                        return new MetalCrystalGrowerMenu(windowId, playerInventory, pos);
                     }));
 
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SubterraneanBoreMenu>>

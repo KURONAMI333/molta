@@ -1,8 +1,6 @@
 {
   "values": [
     "minecraft:water",
-    "minecraft:flowing_water",
-    "molta:condensate_water",
-    "molta:condensate_water_flowing"
+    "minecraft:flowing_water"
   ]
 }

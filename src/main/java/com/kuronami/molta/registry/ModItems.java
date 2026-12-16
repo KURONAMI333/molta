@@ -84,7 +84,6 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COPPER_VALVE = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_VALVE);
     public static final DeferredItem<BlockItem> PRESSURE_GAUGE = ITEMS.registerSimpleBlockItem(ModBlocks.PRESSURE_GAUGE);
     public static final DeferredItem<BlockItem> PRESSURE_REGULATOR = ITEMS.registerSimpleBlockItem(ModBlocks.PRESSURE_REGULATOR);
-    public static final DeferredItem<BlockItem> STEAM_CONDENSER = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_CONDENSER);
     public static final DeferredItem<BlockItem> CAST_IRON_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_TANK);
     public static final DeferredItem<BlockItem> MOLTEN_TROUGH = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTEN_TROUGH);
     public static final DeferredItem<BlockItem> MOLTEN_SPOUT = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTEN_SPOUT);
@@ -115,9 +114,6 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> SAFETY_RELIEF_VALVE = ITEMS.registerItem("safety_relief_valve",
             props -> new GeoMachineBlockItem(ModBlocks.SAFETY_RELIEF_VALVE.get(), "safety_relief_valve", props),
             new Item.Properties());
-    public static final DeferredItem<GeoMachineBlockItem> STEAM_ASSEMBLER = ITEMS.registerItem("steam_assembler",
-            props -> new GeoMachineBlockItem(ModBlocks.STEAM_ASSEMBLER.get(), "steam_assembler", props),
-            new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> ORE_WASHER = ITEMS.registerItem("ore_washer",
             props -> new GeoMachineBlockItem(ModBlocks.ORE_WASHER.get(), "ore_washer", props),
             new Item.Properties());
@@ -146,9 +142,6 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> WASTE_HEAT_BOILER = ITEMS.registerItem("waste_heat_boiler",
             props -> new GeoMachineBlockItem(ModBlocks.WASTE_HEAT_BOILER.get(), "waste_heat_boiler", props),
             new Item.Properties());
-    public static final DeferredItem<GeoMachineBlockItem> AUXILIARY_BURNER = ITEMS.registerItem("auxiliary_burner",
-            props -> new GeoMachineBlockItem(ModBlocks.AUXILIARY_BURNER.get(), "auxiliary_burner", props),
-            new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> SIDE_PORT = ITEMS.registerItem("side_port",
             props -> new GeoMachineBlockItem(ModBlocks.SIDE_PORT.get(), "side_port", props),
             new Item.Properties());
@@ -160,8 +153,6 @@ public final class ModItems {
     public static final DeferredItem<Item> STEAM_SAVER_VALVE = ITEMS.registerItem("steam_saver_valve",
             Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BYPRODUCT_SIEVE = ITEMS.registerItem("byproduct_sieve",
-            Item::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> OVERPRESSURE_CORE = ITEMS.registerItem("overpressure_core",
             Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> AUTO_EJECT_GEAR = ITEMS.registerItem("auto_eject_gear",
             Item::new, new Item.Properties().stacksTo(1));
@@ -177,9 +168,6 @@ public final class ModItems {
             Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<GeoMachineBlockItem> COPPER_BELLOWS = ITEMS.registerItem("copper_bellows",
             props -> new GeoMachineBlockItem(ModBlocks.COPPER_BELLOWS.get(), "copper_bellows", props),
-            new Item.Properties());
-    public static final DeferredItem<GeoMachineBlockItem> GAUGE_DIAL = ITEMS.registerItem("gauge_dial",
-            props -> new GeoMachineBlockItem(ModBlocks.GAUGE_DIAL.get(), "gauge_dial", props),
             new Item.Properties());
 
     /** GUI module slot whitelist: only items in this tag may enter a machine module slot. */
@@ -244,12 +232,6 @@ public final class ModItems {
     public static final DeferredItem<SteamBucketItem> SUPERHEATED_STEAM_BUCKET = ITEMS.registerItem("superheated_steam_bucket",
             props -> new SteamBucketItem(ModFluids.SUPERHEATED_STEAM, props), new Item.Properties().stacksTo(1));
 
-    public static final DeferredItem<SteamBucketItem> EXHAUST_STEAM_BUCKET = ITEMS.registerItem("exhaust_steam_bucket",
-            props -> new SteamBucketItem(ModFluids.EXHAUST_STEAM, props), new Item.Properties().stacksTo(1));
-
-    public static final DeferredItem<SteamBucketItem> CONDENSATE_WATER_BUCKET = ITEMS.registerItem("condensate_water_bucket",
-            props -> new SteamBucketItem(ModFluids.CONDENSATE_WATER, props), new Item.Properties().stacksTo(1));
-
     public static final java.util.Map<String, DeferredItem<net.minecraft.world.item.BucketItem>> DISTILLED_BUCKETS =
             new java.util.LinkedHashMap<>();
 
@@ -281,15 +263,6 @@ public final class ModItems {
     public static final DeferredItem<Item> CORE_ALLOY_PLATE = plain("core_alloy_plate");
     public static final DeferredItem<BlockItem> CORE_ALLOY_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_ALLOY_BLOCK);
     public static final DeferredItem<BlockItem> MAGMA_CORE_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_CONTROLLER);
-    public static final DeferredItem<BlockItem> MAGMA_CORE_STEAM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_STEAM_PORT);
-    public static final DeferredItem<BlockItem> MAGMA_CORE_FLUID_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_FLUID_PORT);
-    public static final DeferredItem<BlockItem> MAGMA_CORE_FORGE_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_CORE_FORGE_PORT);
-    public static final DeferredItem<BlockItem> CORE_ROD = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_ROD);
-    public static final DeferredItem<BlockItem> CORE_REFLECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_REFLECTOR);
-    public static final DeferredItem<BlockItem> CORE_HEAT_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_HEAT_PIPE);
-    public static final DeferredItem<BlockItem> CORE_EXCHANGER = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_EXCHANGER);
-    public static final DeferredItem<BlockItem> CORE_COOLANT_DUCT = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_COOLANT_DUCT);
-    public static final DeferredItem<BlockItem> CORE_CATALYST_INJECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CORE_CATALYST_INJECTOR);
     public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER);
     public static final DeferredItem<BlockItem> HIGH_PRESSURE_BOILER_VENT = ITEMS.registerSimpleBlockItem(ModBlocks.HIGH_PRESSURE_BOILER_VENT);
 
@@ -298,9 +271,6 @@ public final class ModItems {
             new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> QUENCHING_BATH = ITEMS.registerItem("quenching_bath",
             props -> new GeoMachineBlockItem(ModBlocks.QUENCHING_BATH.get(), "quenching_bath", props),
-            new Item.Properties());
-    public static final DeferredItem<GeoMachineBlockItem> METAL_CRYSTAL_GROWER = ITEMS.registerItem("metal_crystal_grower",
-            props -> new GeoMachineBlockItem(ModBlocks.METAL_CRYSTAL_GROWER.get(), "metal_crystal_grower", props),
             new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> COOLING_JACKET = ITEMS.registerItem("cooling_jacket",
             props -> new GeoMachineBlockItem(ModBlocks.COOLING_JACKET.get(), "cooling_jacket", props),
@@ -313,14 +283,6 @@ public final class ModItems {
             new Item.Properties());
     public static final DeferredItem<BlockItem> CAST_IRON_VAULT = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_VAULT);
     public static final DeferredItem<BlockItem> CINDER_GOLD_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CINDER_GOLD_FLUID_PIPE);
-    public static final DeferredItem<Item> PRECISION_REGULATOR = ITEMS.registerItem("precision_regulator",
-            Item::new, new Item.Properties().stacksTo(1));
-
-    /** Whitelist of ingot samples accepted by the metal crystal grower. */
-    public static final net.minecraft.tags.TagKey<Item> CRYSTAL_GROWER_METALS = net.minecraft.tags.TagKey.create(
-            net.minecraft.core.registries.Registries.ITEM,
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "crystal_grower_metals"));
-
     public static final DeferredItem<EngineersManualItem> ENGINEERS_MANUAL = ITEMS.registerItem("engineers_manual",
             EngineersManualItem::new, new Item.Properties().stacksTo(1));
 
@@ -345,11 +307,6 @@ public final class ModItems {
     public static final DeferredItem<Item> AUTOMATON_BRASS_BUCKLER = ITEMS.registerItem("automaton_brass_buckler",
             Item::new, new Item.Properties().stacksTo(1));
 
-    public static final DeferredItem<GeoMachineBlockItem> STEAM_LIFT_CONTROLLER = ITEMS.registerItem("steam_lift_controller",
-            props -> new GeoMachineBlockItem(ModBlocks.STEAM_LIFT_CONTROLLER.get(), "steam_lift_controller", props),
-            new Item.Properties());
-    public static final DeferredItem<BlockItem> STEAM_LIFT_RAIL = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LIFT_RAIL);
-    public static final DeferredItem<BlockItem> STEAM_LIFT_CALL_BUTTON = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LIFT_CALL_BUTTON);
     public static final DeferredItem<BlockItem> CAMO_PISTON_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.CAMO_PISTON_PANEL);
     public static final DeferredItem<GeoMachineBlockItem> STEAM_WHISTLE = ITEMS.registerItem("steam_whistle",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_WHISTLE.get(), "steam_whistle", props),

@@ -33,12 +33,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SAFETY_RELIEF_VALVE.get());
                         output.accept(ModItems.MOLTEN_TROUGH.get());
                         output.accept(ModItems.MOLTEN_SPOUT.get());
-                        output.accept(ModItems.STEAM_CONDENSER.get());
                         output.accept(ModItems.STEAM_CRUSHER.get());
                         output.accept(ModItems.STEAM_FURNACE.get());
                         output.accept(ModItems.STEAM_ROLLER.get());
                         output.accept(ModItems.COPPER_BELLOWS.get());
-                        output.accept(ModItems.GAUGE_DIAL.get());
                         output.accept(ModItems.STEAM_SAVER_VALVE.get());
                         output.accept(ModItems.AUTO_EJECT_GEAR.get());
 
@@ -53,18 +51,15 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.NUGGET_CAST.get());
                         output.accept(ModItems.MAGMA_BOILER.get());
                         output.accept(ModItems.WASTE_HEAT_BOILER.get());
-                        output.accept(ModItems.AUXILIARY_BURNER.get());
                         output.accept(ModItems.SIDE_PORT.get());
                         output.accept(ModItems.BRONZE_FLUID_PIPE.get());
                         output.accept(ModItems.BRONZE_ITEM_PIPE.get());
                         output.accept(ModItems.FLUID_FILTER.get());
                         output.accept(ModItems.ITEM_FILTER.get());
-                        output.accept(ModItems.STEAM_ASSEMBLER.get());
                         output.accept(ModItems.ORE_WASHER.get());
                         output.accept(ModItems.STEAM_SAW.get());
                         output.accept(ModItems.STEAM_PUMP.get());
                         output.accept(ModItems.BYPRODUCT_SIEVE.get());
-                        output.accept(ModItems.OVERPRESSURE_CORE.get());
                         output.accept(ModItems.STEAM_CHARGING_STAND.get());
                         output.accept(ModItems.STEAM_BACKTANK.get());
                         output.accept(ModItems.DWARVEN_GOGGLES_HELMET.get());
@@ -91,7 +86,6 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.HIGH_PRESSURE_BOILER_VENT.get());
                         output.accept(ModItems.DISTILLATION_ALEMBIC.get());
                         output.accept(ModItems.QUENCHING_BATH.get());
-                        output.accept(ModItems.METAL_CRYSTAL_GROWER.get());
                         output.accept(ModItems.COOLING_JACKET.get());
                         output.accept(ModItems.SUBTERRANEAN_BORE.get());
                         output.accept(ModItems.CAST_IRON_VAULT.get());
@@ -100,19 +94,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COPPER_PIPE_NOZZLE.get());
                         output.accept(ModItems.HANDHELD_NOZZLE.get());
                         output.accept(ModItems.MAGMA_CORE_CONTROLLER.get());
-                        output.accept(ModItems.MAGMA_CORE_STEAM_PORT.get());
-                        output.accept(ModItems.MAGMA_CORE_FLUID_PORT.get());
-                        output.accept(ModItems.MAGMA_CORE_FORGE_PORT.get());
-                        output.accept(ModItems.CORE_ROD.get());
-                        output.accept(ModItems.CORE_REFLECTOR.get());
-                        output.accept(ModItems.CORE_HEAT_PIPE.get());
-                        output.accept(ModItems.CORE_EXCHANGER.get());
-                        output.accept(ModItems.CORE_COOLANT_DUCT.get());
-                        output.accept(ModItems.CORE_CATALYST_INJECTOR.get());
                         output.accept(ModItems.ANCHOR_CORE.get());
                         output.accept(ModItems.SUBTERRANEAN_RELAY.get());
                         output.accept(ModItems.GREAT_FORGE_PRESS.get());
-                        output.accept(ModItems.PRECISION_REGULATOR.get());
                         output.accept(ModItems.PARALLEL_CHAMBER.get());
                         output.accept(ModItems.BUGGY_SUPERCHARGER.get());
                         output.accept(ModItems.BUGGY_DRILL_MODULE.get());
@@ -144,9 +128,6 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.FORGED_GLASS.get());
                         output.accept(ModItems.STEAM_LANTERN.get());
                         output.accept(ModItems.HEAVY_BLAST_DOOR.get());
-                        output.accept(ModItems.STEAM_LIFT_CONTROLLER.get());
-                        output.accept(ModItems.STEAM_LIFT_RAIL.get());
-                        output.accept(ModItems.STEAM_LIFT_CALL_BUTTON.get());
                         output.accept(ModItems.CAMO_PISTON_PANEL.get());
                         output.accept(ModItems.STEAM_WHISTLE.get());
 
@@ -219,8 +200,6 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CORE_ALLOY_BLOCK.get());
                         output.accept(ModItems.STEAM_BUCKET.get());
                         output.accept(ModItems.SUPERHEATED_STEAM_BUCKET.get());
-                        output.accept(ModItems.EXHAUST_STEAM_BUCKET.get());
-                        output.accept(ModItems.CONDENSATE_WATER_BUCKET.get());
                         for (String distilled : ModFluids.DISTILLED) {
                             output.accept(ModItems.distilledBucket(distilled).get());
                         }

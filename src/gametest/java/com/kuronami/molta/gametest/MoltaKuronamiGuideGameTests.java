@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kuronami.guide.server.ProgressData;
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.logic.MagmaCoreSolver;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -44,10 +43,8 @@ public class MoltaKuronamiGuideGameTests {
             "dwarven_workshop",
             "high_pressure_boiler",
             "magma_core",
-            "open_magma_core",
             "molten_foundry_waterfall",
             "pressure_drum_loop",
-            "condenser_closed_loop",
             "automaton_stoker");
 
     private static final Map<String, List<String>> REQUIRED_SCENE_BLOCKS = Map.ofEntries(
@@ -62,22 +59,11 @@ public class MoltaKuronamiGuideGameTests {
                     "molta:safety_relief_valve",
                     "molta:pressure_regulator",
                     "molta:pressure_gauge")),
-            Map.entry("condenser_closed_loop", List.of(
-                    "molta:steam_boiler",
-                    "molta:steam_furnace",
-                    "molta:steam_condenser",
-                    "minecraft:packed_ice")),
             Map.entry("automaton_stoker", List.of(
                     "minecraft:chest",
                     "molta:steam_boiler",
                     "molta:steam_charging_stand",
-                    "molta:copper_bellows")),
-            Map.entry("open_magma_core", List.of(
-                    "molta:forged_pillar",
-                    "molta:blacksteel_casing",
-                    "molta:magma_core_controller",
-                    "molta:magma_core_forge_port",
-                    "molta:core_rod")));
+                    "molta:copper_bellows")));
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void kuronamiGuideDataIsValid(GameTestHelper helper) {
@@ -176,52 +162,6 @@ public class MoltaKuronamiGuideGameTests {
             }
         }
         helper.succeed();
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void openMagmaCoreSceneSolvesAsOpenTower(GameTestHelper helper) {
-        JsonObject scene = readGuideJson(helper, "scenes/open_magma_core.json");
-        if (scene == null) {
-            return;
-        }
-        int size = scene.get("size").getAsInt();
-        helper.assertValueEqual(size, 5, "open_magma_core scene size");
-        String[] blocks = new String[size * size * size];
-        java.util.Arrays.fill(blocks, MagmaCoreSolver.ID_AIR);
-        for (JsonElement element : scene.getAsJsonArray("blocks")) {
-            JsonObject entry = element.getAsJsonObject();
-            String state = entry.get("state").getAsString();
-            int bracket = state.indexOf('[');
-            String blockId = bracket >= 0 ? state.substring(0, bracket) : state;
-            if (entry.has("pos")) {
-                JsonArray pos = entry.getAsJsonArray("pos");
-                setSceneBlock(blocks, size, pos.get(0).getAsInt(), pos.get(1).getAsInt(),
-                        pos.get(2).getAsInt(), blockId);
-                continue;
-            }
-            JsonArray from = entry.getAsJsonArray("from");
-            JsonArray to = entry.getAsJsonArray("to");
-            for (int y = from.get(1).getAsInt(); y <= to.get(1).getAsInt(); y++) {
-                for (int z = from.get(2).getAsInt(); z <= to.get(2).getAsInt(); z++) {
-                    for (int x = from.get(0).getAsInt(); x <= to.get(0).getAsInt(); x++) {
-                        setSceneBlock(blocks, size, x, y, z, blockId);
-                    }
-                }
-            }
-        }
-        MagmaCoreSolver.BlockView view = (x, y, z) -> blocks[(y * size + z) * size + x];
-        MagmaCoreSolver.Result result = MagmaCoreSolver.validateShell(view, size, size, size);
-        helper.assertTrue(result.valid(), "open_magma_core scene must form a valid shell: "
-                + result.error() + " at " + result.ex() + "," + result.ey() + "," + result.ez());
-        helper.assertTrue(result.openTower(), "open_magma_core scene must be an open tower");
-        helper.succeed();
-    }
-
-    private static void setSceneBlock(String[] blocks, int size, int x, int y, int z, String blockId) {
-        if (x < 0 || y < 0 || z < 0 || x >= size || y >= size || z >= size) {
-            return;
-        }
-        blocks[(y * size + z) * size + x] = blockId;
     }
 
     private static JsonObject readGuideJson(GameTestHelper helper, String relative) {

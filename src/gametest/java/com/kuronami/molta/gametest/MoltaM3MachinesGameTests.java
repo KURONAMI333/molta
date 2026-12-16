@@ -5,11 +5,9 @@ import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
-import com.kuronami.molta.registry.block.MetalCrystalGrowerBlock;
 import com.kuronami.molta.registry.block.SteamDynamoBlock;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
-import com.kuronami.molta.registry.blockentity.MetalCrystalGrowerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -30,16 +28,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class MoltaM3MachinesGameTests {
 
-    private static void placeGrower(GameTestHelper helper, BlockPos pos) {
-        Direction facing = Direction.EAST;
-        helper.setBlock(pos, ModBlocks.METAL_CRYSTAL_GROWER.get().defaultBlockState()
-                .setValue(MetalCrystalGrowerBlock.FACING, facing));
-        for (Vec3i offset : MetalCrystalGrowerBlock.FOOTPRINT.worldOffsets(facing)) {
-            helper.setBlock(pos.offset(offset),
-                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
-        }
-    }
-
     private static void placeBore(GameTestHelper helper, BlockPos pos) {
         Direction facing = Direction.EAST;
         helper.setBlock(pos, ModBlocks.SUBTERRANEAN_BORE.get().defaultBlockState()
@@ -58,48 +46,6 @@ public class MoltaM3MachinesGameTests {
             helper.setBlock(pos.offset(offset),
                     MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
         }
-    }
-
-    private static void fillGrower(MetalCrystalGrowerBlockEntity grower) {
-        grower.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
-        grower.getCatalystOilTank().fill(new FluidStack(ModFluids.CATALYST_OIL.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
-        grower.getMoltenMetalTank().fill(new FluidStack(ModFluids.sourceFor("iron").get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
-    public static void metalCrystalGrowerGrowsIronAndRejectsAlloy(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 2, 2);
-        placeGrower(helper, pos);
-        MetalCrystalGrowerBlockEntity grower = helper.getBlockEntity(pos);
-        grower.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 1));
-        fillGrower(grower);
-        BlockPos alloyPos = new BlockPos(4, 2, 2);
-        placeGrower(helper, alloyPos);
-        MetalCrystalGrowerBlockEntity alloy = helper.getBlockEntity(alloyPos);
-        alloy.getInventory().setStackInSlot(0, new ItemStack(ModItems.BRONZE_INGOT.get(), 1));
-        fillGrower(alloy);
-        // One cycle needs 200 ticks x 40 mB/t = 8000 mB, more than the 4000 mB
-        // tank holds, so top the steam up the way a pipe feed would.
-        helper.succeedWhen(() -> {
-            if (grower.getSteamAmount() < 400) {
-                grower.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                        IFluidHandler.FluidAction.EXECUTE);
-            }
-            helper.assertTrue(grower.getInventory().getStackInSlot(1).is(Items.IRON_NUGGET),
-                    "crystal grower produced no iron nuggets: out=" + grower.getInventory().getStackInSlot(1)
-                            + " sample=" + grower.getInventory().getStackInSlot(0)
-                            + " steam=" + grower.getSteamAmount()
-                            + " catalyst=" + grower.getCatalystOilAmount()
-                            + " molten=" + grower.getMoltenMetalAmount()
-                            + " progress=" + grower.getProgress() + "/" + grower.getEffectiveTicks());
-            helper.assertTrue(grower.getInventory().getStackInSlot(0).is(Items.IRON_INGOT),
-                    "sample ingot was consumed");
-            helper.assertTrue(alloy.getInventory().getStackInSlot(1).isEmpty(),
-                    "crystal grower accepted a bronze alloy sample");
-        });
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)

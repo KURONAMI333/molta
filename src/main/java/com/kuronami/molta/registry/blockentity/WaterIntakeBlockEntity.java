@@ -29,7 +29,7 @@ import java.util.Map;
  */
 public class WaterIntakeBlockEntity extends BlockEntity {
     public static final int CAPACITY_MB = 2000;
-    public static final int RATE_MB_PER_TICK = com.kuronami.molta.logic.CondensateLoopLogic.WATER_INTAKE_RATE_MB_PER_TICK;
+    public static final int RATE_MB_PER_TICK = 16;
 
     private final FluidTank tank = new FluidTank(CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.WATER);

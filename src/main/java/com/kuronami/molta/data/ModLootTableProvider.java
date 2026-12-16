@@ -56,11 +56,9 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.PRESSURE_REGULATOR.get());
         items.add(ModItems.PRESSURE_DRUM.get());
         items.add(ModItems.SAFETY_RELIEF_VALVE.get());
-        items.add(ModItems.STEAM_CONDENSER.get());
         items.add(ModItems.MAGMA_BOILER.get());
         items.add(ModItems.WASTE_HEAT_BOILER.get());
         items.add(ModItems.STEAM_CHARGING_STAND.get());
-        items.add(ModItems.AUXILIARY_BURNER.get());
         items.add(ModItems.SIDE_PORT.get());
         items.add(ModItems.BRONZE_FLUID_PIPE.get());
         items.add(ModItems.BRONZE_ITEM_PIPE.get());
@@ -116,7 +114,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.PRESSURE_REGULATOR.get());
         dropSelf(ModBlocks.PRESSURE_DRUM.get());
         dropSelf(ModBlocks.SAFETY_RELIEF_VALVE.get());
-        dropSelf(ModBlocks.STEAM_CONDENSER.get());
         dropSelf(ModBlocks.STEAM_BOILER.get());
         dropSelf(ModBlocks.STEAM_CRUSHER.get());
         dropSelf(ModBlocks.STEAM_FURNACE.get());
@@ -126,7 +123,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.GREAT_FORGE_PRESS.get());
         dropSelf(ModBlocks.HEAVY_BLAST_DOOR.get());
         dropSelf(ModBlocks.COPPER_BELLOWS.get());
-        dropSelf(ModBlocks.GAUGE_DIAL.get());
         dropSelf(ModBlocks.BRONZE_BLOCK.get());
         dropSelf(ModBlocks.BRONZE_CASING.get());
         dropSelf(ModBlocks.CINDER_GOLD_BLOCK.get());
@@ -135,22 +131,17 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.CASTING_STAMPER.get());
         dropSelf(ModBlocks.MOLTEN_TROUGH.get());
         dropSelf(ModBlocks.MOLTEN_SPOUT.get());
-        dropSelf(ModBlocks.STEAM_ASSEMBLER.get());
         dropSelf(ModBlocks.ORE_WASHER.get());
         dropSelf(ModBlocks.STEAM_SAW.get());
         dropSelf(ModBlocks.STEAM_PUMP.get());
         dropSelf(ModBlocks.MAGMA_BOILER.get());
         dropSelf(ModBlocks.WASTE_HEAT_BOILER.get());
         dropSelf(ModBlocks.STEAM_CHARGING_STAND.get());
-        dropSelf(ModBlocks.AUXILIARY_BURNER.get());
         dropSelf(ModBlocks.SIDE_PORT.get());
         dropSelf(ModBlocks.BRONZE_FLUID_PIPE.get());
         dropSelf(ModBlocks.BRONZE_ITEM_PIPE.get());
         dropSelf(ModBlocks.ITEM_FILTER.get());
         dropSelf(ModBlocks.FLUID_FILTER.get());
-        dropSelf(ModBlocks.STEAM_LIFT_CONTROLLER.get());
-        dropSelf(ModBlocks.STEAM_LIFT_RAIL.get());
-        dropSelf(ModBlocks.STEAM_LIFT_CALL_BUTTON.get());
         dropSelf(ModBlocks.CAMO_PISTON_PANEL.get());
         dropSelf(ModBlocks.STEAM_WHISTLE.get());
         dropSelf(ModBlocks.COPPER_PIPE_NOZZLE.get());
@@ -162,22 +153,12 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         add(ModBlocks.HP_BOILER_PART.get(), noDrop());
         dropSelf(ModBlocks.DISTILLATION_ALEMBIC.get());
         dropSelf(ModBlocks.QUENCHING_BATH.get());
-        dropSelf(ModBlocks.METAL_CRYSTAL_GROWER.get());
         dropSelf(ModBlocks.COOLING_JACKET.get());
         dropSelf(ModBlocks.SUBTERRANEAN_BORE.get());
         dropSelf(ModBlocks.STEAM_DYNAMO.get());
         dropSelf(ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         dropSelf(ModBlocks.CORE_ALLOY_BLOCK.get());
         dropSelf(ModBlocks.MAGMA_CORE_CONTROLLER.get());
-        dropSelf(ModBlocks.MAGMA_CORE_STEAM_PORT.get());
-        dropSelf(ModBlocks.MAGMA_CORE_FLUID_PORT.get());
-        dropSelf(ModBlocks.MAGMA_CORE_FORGE_PORT.get());
-        dropSelf(ModBlocks.CORE_ROD.get());
-        dropSelf(ModBlocks.CORE_REFLECTOR.get());
-        dropSelf(ModBlocks.CORE_HEAT_PIPE.get());
-        dropSelf(ModBlocks.CORE_EXCHANGER.get());
-        dropSelf(ModBlocks.CORE_COOLANT_DUCT.get());
-        dropSelf(ModBlocks.CORE_CATALYST_INJECTOR.get());
         // Molten fluid blocks use noLootTable() and need no generated table.
         // Machine parts drop nothing (the controller drops the machine).
         add(ModBlocks.MACHINE_PART.get(), block -> LootTable.lootTable());

@@ -7,7 +7,6 @@ import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamLiftControllerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -37,8 +36,6 @@ public final class ModCapabilities {
                 (be, side) -> be.handler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.PRESSURE_DRUM.get(),
                 (be, side) -> be.handler(side));
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_CONDENSER.get(),
-                (be, side) -> be.externalHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CAST_IRON_TANK.get(),
                 (be, side) -> be.getFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.MOLTEN_TROUGH.get(),
@@ -53,8 +50,6 @@ public final class ModCapabilities {
                 (be, side) -> be.externalItemHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER.get(),
                 (be, side) -> be.externalItemHandler());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.AUXILIARY_BURNER.get(),
-                (be, side) -> be.externalItemHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_CRUSHER.get(),
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_FURNACE.get(),
@@ -66,10 +61,6 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_FURNACE.get(),
                 (be, side) -> be.externalItemHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_ROLLER.get(),
-                (be, side) -> be.externalItemHandler());
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_ASSEMBLER.get(),
-                (be, side) -> be.externalFluidHandler());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_ASSEMBLER.get(),
                 (be, side) -> be.externalItemHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.ORE_WASHER.get(),
                 (be, side) -> be.externalFluidHandler());
@@ -101,8 +92,6 @@ public final class ModCapabilities {
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_CHARGING_STAND.get(),
                 (be, side) -> be.externalFluidHandler());
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_LIFT_CONTROLLER.get(),
-                (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.BRONZE_FLUID_PIPE.get(),
                 (be, side) -> be.handler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.SIDE_PORT.get(),
@@ -131,10 +120,6 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.QUENCHING_BATH.get(),
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.QUENCHING_BATH.get(),
-                (be, side) -> be.externalItemHandler());
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.METAL_CRYSTAL_GROWER.get(),
-                (be, side) -> be.externalFluidHandler());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.METAL_CRYSTAL_GROWER.get(),
                 (be, side) -> be.externalItemHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.SUBTERRANEAN_BORE.get(),
                 (be, side) -> be.externalFluidHandler());
@@ -168,12 +153,6 @@ public final class ModCapabilities {
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MAGMA_CORE_CONTROLLER.get(),
                 (be, side) -> null);
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.MAGMA_CORE_STEAM_PORT.get(),
-                (be, side) -> be.steamHandler());
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.MAGMA_CORE_FLUID_PORT.get(),
-                (be, side) -> be.fluidHandler());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MAGMA_CORE_FORGE_PORT.get(),
-                (be, side) -> be.itemHandler());
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> new SteamBucketHandler(stack), ModItems.STEAM_BUCKET.get());
         event.registerItem(Capabilities.FluidHandler.ITEM,
