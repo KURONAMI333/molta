@@ -1,10 +1,12 @@
 package com.kuronami.molta.client;
 
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.menu.IntSplitContainerData;
 import com.kuronami.molta.registry.menu.SteamBoilerMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -44,7 +46,8 @@ public class SteamBoilerScreen extends AbstractSteamMachineScreen<SteamBoilerMen
         drawFlame(guiGraphics);
         IntSplitContainerData toggleData = menu.data();
         if (toggleData != null) {
-            drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, toggleData.value(4) != 0);
+            drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, toggleData.value(4) != 0,
+                    mouseX, mouseY);
         }
         // Container-output slot frame reuses the fuel-slot frame sprite.
         guiGraphics.blit(TEXTURE, leftPos + SteamBoilerMenu.SLOT_OUTPUT_X - 1,
@@ -78,6 +81,8 @@ public class SteamBoilerScreen extends AbstractSteamMachineScreen<SteamBoilerMen
                 && mouseY >= topPos + OVERDRIVE_Y && mouseY < topPos + OVERDRIVE_Y + OVERDRIVE_SIZE) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft != null && minecraft.gameMode != null) {
+                minecraft.getSoundManager().play(
+                        SimpleSoundInstance.forUI(ModSounds.VALVE_TURN.get(), 1.35F, 0.55F));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
                 return true;
             }

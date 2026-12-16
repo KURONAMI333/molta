@@ -246,4 +246,35 @@ class CreativeTabOrderTest {
         assertTrue(buckets >= 0 && buckets < distilled, "named buckets must precede bucket loops");
         assertTrue(distilled >= 0 && distilled < molten, "distilled bucket loop must precede molten bucket loop");
     }
+
+    private static String blocksSource() throws Exception {
+        Path path = Path.of("src/main/java/com/kuronami/molta/registry/ModBlocks.java");
+        if (!Files.exists(path)) {
+            path = Path.of("mod-183-molta/src/main/java/com/kuronami/molta/registry/ModBlocks.java");
+        }
+        return Files.readString(path);
+    }
+
+    @Test
+    void compatMetalBucketsAreHiddenWhenAbsent() throws Exception {
+        String tab = tabSource();
+        // The molten bucket loop must be gated by metal presence, not added unconditionally.
+        Matcher loop = Pattern.compile(
+                "for \\(String metal : ModBlocks\\.METALS\\) \\{([^}]*)}", Pattern.DOTALL)
+                .matcher(tab);
+        assertTrue(loop.find(), "molten bucket loop must exist");
+        assertTrue(loop.group(1).contains("ModBlocks.isMetalPresent(parameters.holders(), metal)"),
+                "molten bucket loop must filter by isMetalPresent");
+
+        String blocks = blocksSource();
+        assertTrue(blocks.contains("NATIVE_METALS"), "native metal list must exist");
+        assertTrue(blocks.contains("COMPAT_METALS"), "compat metal list must exist");
+        assertTrue(blocks.contains("public static boolean isMetalPresent("),
+                "isMetalPresent helper must exist");
+        // The eight self-defined metals are always present.
+        for (String nativeMetal : List.of("iron", "copper", "gold", "tin", "lead",
+                "cast_iron", "bronze", "cinder_gold")) {
+            assertTrue(blocks.contains("\"" + nativeMetal + "\""), nativeMetal + " must be listed");
+        }
+    }
 }

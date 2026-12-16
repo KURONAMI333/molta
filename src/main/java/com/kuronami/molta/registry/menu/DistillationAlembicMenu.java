@@ -19,7 +19,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public class DistillationAlembicMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 5;
     public static final int[][] INPUT_SLOTS = {{49, 26}, {49, 46}};
-    public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
 
     private final DistillationAlembicBlockEntity alembic;
     private final IntSplitContainerData data = new IntSplitContainerData(5);

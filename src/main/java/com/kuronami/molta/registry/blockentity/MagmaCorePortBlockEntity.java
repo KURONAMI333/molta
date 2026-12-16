@@ -85,6 +85,12 @@ public class MagmaCorePortBlockEntity extends BlockEntity {
         return forgeHandler;
     }
 
+    /** Controller cell last resolved on the server, or null before the first scan. */
+    @Nullable
+    public BlockPos getControllerPos() {
+        return controllerPos;
+    }
+
     @Nullable
     public MagmaCoreBlockEntity controller() {
         if (level == null || controllerPos == null) {

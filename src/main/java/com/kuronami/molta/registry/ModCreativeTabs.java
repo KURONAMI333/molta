@@ -225,7 +225,9 @@ public final class ModCreativeTabs {
                             output.accept(ModItems.distilledBucket(distilled).get());
                         }
                         for (String metal : ModBlocks.METALS) {
-                            output.accept(ModItems.moltenBucket(metal).get());
+                            if (ModBlocks.isMetalPresent(parameters.holders(), metal)) {
+                                output.accept(ModItems.moltenBucket(metal).get());
+                            }
                         }
                     })
                     .build());

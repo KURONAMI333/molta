@@ -24,7 +24,7 @@ public class GreatForgePressMenu extends AbstractContainerMenu {
             {31, 51}, {49, 51}, {67, 51}, {85, 51}};
     public static final int OUTPUT_X = 129;
     public static final int OUTPUT_Y = 35;
-    public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
 
     private final GreatForgePressBlockEntity press;
     private final IntSplitContainerData data = new IntSplitContainerData(3);

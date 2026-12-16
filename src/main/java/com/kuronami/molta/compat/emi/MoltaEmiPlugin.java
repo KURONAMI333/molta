@@ -11,6 +11,7 @@ import com.kuronami.molta.compat.emi.recipes.RollingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.SawingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.SteamSmeltingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.WashingEmiRecipe;
+import com.kuronami.molta.compat.CompatMetalVisibility;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import dev.emi.emi.api.EmiEntrypoint;
@@ -19,6 +20,12 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluid;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * EMI entrypoint. Only ever loaded by EMI itself when EMI is present; no
@@ -57,17 +64,31 @@ public class MoltaEmiPlugin implements EmiPlugin {
         registry.addWorkstation(VanillaEmiRecipeCategories.STONECUTTING, EmiStack.of(ModBlocks.STEAM_SAW.get()));
 
         var recipeManager = registry.getRecipeManager();
+        var emiLevel = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;
+        HolderLookup.Provider provider = emiLevel == null ? null : emiLevel.registryAccess();
+        if (provider != null) {
+            Set<Item> hiddenItems = new HashSet<>(CompatMetalVisibility.hiddenBucketItems(provider));
+            Set<Fluid> hiddenFluids = new HashSet<>(CompatMetalVisibility.hiddenFluids(provider));
+            registry.removeEmiStacks(stack -> {
+                Object key = stack.getKey();
+                return (key instanceof Item item && hiddenItems.contains(item))
+                        || (key instanceof Fluid fluid && hiddenFluids.contains(fluid));
+            });
+        }
         recipeManager.getAllRecipesFor(ModRecipeTypes.CRUSHING.get())
                 .forEach(holder -> registry.addRecipe(new CrushingEmiRecipe(holder)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.STEAM_SMELTING.get())
                 .forEach(holder -> registry.addRecipe(new SteamSmeltingEmiRecipe(holder)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.ROLLING.get())
                 .forEach(holder -> registry.addRecipe(new RollingEmiRecipe(holder)));
-        recipeManager.getAllRecipesFor(ModRecipeTypes.MELTING.get())
+        recipeManager.getAllRecipesFor(ModRecipeTypes.MELTING.get()).stream()
+                .filter(holder -> provider == null
+                        || CompatMetalVisibility.isMeltingVisible(provider, holder.value()))
                 .forEach(holder -> registry.addRecipe(new MeltingEmiRecipe(holder)));
-        recipeManager.getAllRecipesFor(ModRecipeTypes.ALLOYING.get())
+        recipeManager.getAllRecipesFor(ModRecipeTypes.ALLOYING.get()).stream()
+                .filter(holder -> provider == null
+                        || CompatMetalVisibility.isAlloyingVisible(provider, holder.value()))
                 .forEach(holder -> registry.addRecipe(new AlloyingEmiRecipe(holder)));
-        var emiLevel = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;
         recipeManager.getAllRecipesFor(ModRecipeTypes.CASTING.get()).stream()
                 .filter(holder -> emiLevel == null || !holder.value().resolveResult(emiLevel).isEmpty())
                 .forEach(holder -> registry.addRecipe(new CastingEmiRecipe(holder)));

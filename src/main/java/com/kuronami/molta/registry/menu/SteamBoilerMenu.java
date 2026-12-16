@@ -23,7 +23,7 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
     public static final int SLOT_OUTPUT_Y = 46;
     /** Menu index of the container-output slot (after fuel + 3 modules). */
     public static final int OUTPUT_INDEX = 4;
-    public static final int[][] MODULE_SLOTS = {{151, 17}, {151, 37}, {151, 57}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
 
     private final SteamBoilerBlockEntity boiler;
     private final IntSplitContainerData data = new IntSplitContainerData(5);

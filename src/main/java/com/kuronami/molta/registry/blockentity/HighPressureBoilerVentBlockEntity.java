@@ -42,6 +42,12 @@ public class HighPressureBoilerVentBlockEntity extends BlockEntity {
         return ventHandler;
     }
 
+    /** Controller cell last resolved on the server, or null before the first scan. */
+    @Nullable
+    public BlockPos getControllerPos() {
+        return controllerPos;
+    }
+
     @Nullable
     public HighPressureBoilerBlockEntity controller() {
         if (level == null || controllerPos == null) {

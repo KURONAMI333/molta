@@ -1,6 +1,7 @@
 package com.kuronami.molta.compat.jei;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.compat.CompatMetalVisibility;
 import com.kuronami.molta.client.AlloyMixerScreen;
 import com.kuronami.molta.client.CastingStamperScreen;
 import com.kuronami.molta.client.CrucibleMelterScreen;
@@ -28,16 +29,21 @@ import com.kuronami.molta.registry.ModRecipeTypes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+import java.util.List;
 
 @JeiPlugin
 public class MoltaJeiPlugin implements IModPlugin {
@@ -145,9 +151,15 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipes(ROLLING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.ROLLING.get()));
         registration.addRecipes(MELTING_TYPE,
-                recipeManager.getAllRecipesFor(ModRecipeTypes.MELTING.get()));
+                recipeManager.getAllRecipesFor(ModRecipeTypes.MELTING.get()).stream()
+                        .filter(holder -> CompatMetalVisibility.isMeltingVisible(
+                                level.registryAccess(), holder.value()))
+                        .toList());
         registration.addRecipes(ALLOYING_TYPE,
-                recipeManager.getAllRecipesFor(ModRecipeTypes.ALLOYING.get()));
+                recipeManager.getAllRecipesFor(ModRecipeTypes.ALLOYING.get()).stream()
+                        .filter(holder -> CompatMetalVisibility.isAlloyingVisible(
+                                level.registryAccess(), holder.value()))
+                        .toList());
         registration.addRecipes(CASTING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.CASTING.get()).stream()
                         .filter(holder -> !holder.value().resolveResult(level).isEmpty())
@@ -162,6 +174,30 @@ public class MoltaJeiPlugin implements IModPlugin {
                 recipeManager.getAllRecipesFor(ModRecipeTypes.QUENCHING.get()));
         registration.addRecipes(CORE_FORGING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.CORE_FORGING.get()));
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) {
+            return;
+        }
+        var provider = minecraft.level.registryAccess();
+        List<ItemStack> hiddenItems = CompatMetalVisibility.hiddenBucketItems(provider).stream()
+                .map(ItemStack::new)
+                .toList();
+        List<FluidStack> hiddenFluids = CompatMetalVisibility.hiddenFluids(provider).stream()
+                .map(fluid -> new FluidStack(fluid, 1000))
+                .toList();
+        if (!hiddenItems.isEmpty()) {
+            jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(
+                    VanillaTypes.ITEM_STACK, hiddenItems);
+        }
+        if (!hiddenFluids.isEmpty()) {
+            jeiRuntime.getIngredientManager().getIngredientTypeChecked(hiddenFluids.get(0))
+                    .ifPresent(type -> jeiRuntime.getIngredientManager()
+                            .removeIngredientsAtRuntime(type, hiddenFluids));
+        }
     }
 
     @Override

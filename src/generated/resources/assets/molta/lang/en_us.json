@@ -409,6 +409,8 @@
   "tooltip.molta.nozzle_mode_superheated": "Superheated Steam",
   "tooltip.molta.open": "Open",
   "tooltip.molta.output": "Output: %s / %s",
+  "tooltip.molta.overdrive_off": "Overdrive: OFF",
+  "tooltip.molta.overdrive_on": "Overdrive: ON",
   "tooltip.molta.pressure": "Pressure: %s BAR",
   "tooltip.molta.pressure_set": "Set: %s BAR",
   "tooltip.molta.progress": "Progress: %s",
@@ -417,8 +419,11 @@
   "tooltip.molta.size": "Size: %s x %s",
   "tooltip.molta.slots": "Slots: %s / %s",
   "tooltip.molta.steam": "Steam: %s / %s",
+  "tooltip.molta.superheat_off": "Superheat: OFF",
+  "tooltip.molta.superheat_on": "Superheat: ON",
   "tooltip.molta.temperature": "%s K",
   "tooltip.molta.unlinked": "Unlinked",
+  "tooltip.molta.upgrade_slot": "Upgrade Slot",
   "tooltip.molta.water": "Water: %s / %s",
   "tooltip.molta.whistle_mode": "Whistle: %s"
 }

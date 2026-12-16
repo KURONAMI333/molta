@@ -375,6 +375,11 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.mode", "Mode: %s");
         add("tooltip.molta.temperature", "%s K");
         add("tooltip.molta.fuel", "Fuel: %s / %s");
+        add("tooltip.molta.upgrade_slot", "Upgrade Slot");
+        add("tooltip.molta.overdrive_on", "Overdrive: ON");
+        add("tooltip.molta.overdrive_off", "Overdrive: OFF");
+        add("tooltip.molta.superheat_on", "Superheat: ON");
+        add("tooltip.molta.superheat_off", "Superheat: OFF");
 
         add("advancements.molta.root.title", "Molta");
         add("advancements.molta.root.description", "Cast iron and steam");

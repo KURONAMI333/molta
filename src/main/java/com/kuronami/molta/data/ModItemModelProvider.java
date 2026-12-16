@@ -157,14 +157,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.OVERPRESSURE_LEGGINGS.get());
         basicItem(ModItems.OVERPRESSURE_BOOTS.get());
         basicItem(ModItems.CORE_AUTOMATON_UPGRADE.get());
-        handheldItem(ModItems.STEAM_GRAPPLE.get());
-        handheldItem(ModItems.HIGH_PRESSURE_GRAPPLE.get());
-        handheldItem(ModItems.HANDHELD_NOZZLE.get());
-        handheldItem(ModItems.SEISMIC_SONAR_HAMMER.get());
-        handheldItem(ModItems.STEAM_PILE_HAMMER.get());
 
         basicItem(ModItems.ENGINEERS_MANUAL.get());
-        handheldItem(ModItems.SMITHING_HAMMER.get());
 
         basicItem(ModItems.RAW_TIN.get());
         basicItem(ModItems.RAW_LEAD.get());

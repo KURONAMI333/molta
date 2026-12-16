@@ -22,7 +22,7 @@ public class SubterraneanBoreMenu extends AbstractContainerMenu {
             {57, 18}, {75, 18}, {93, 18},
             {57, 36}, {75, 36}, {93, 36},
             {57, 54}, {75, 54}, {93, 54}};
-    public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
 
     private final SubterraneanBoreBlockEntity bore;
     private final IntSplitContainerData data = new IntSplitContainerData(4);

@@ -18,7 +18,7 @@ public class MagmaBoilerMenu extends AbstractContainerMenu {
     public static final int SLOT_OUTPUT_Y = 53;
     /** Menu index of the container-output slot (after fuel + 3 modules). */
     public static final int OUTPUT_INDEX = 4;
-    public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
 
     private final MagmaBoilerBlockEntity boiler;
     private final IntSplitContainerData data = new IntSplitContainerData(6);

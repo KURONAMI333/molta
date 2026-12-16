@@ -13,7 +13,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class SteamAssemblerMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 13;
-    public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
 
     private final SteamAssemblerBlockEntity machine;
     private final IntSplitContainerData data = new IntSplitContainerData(3);

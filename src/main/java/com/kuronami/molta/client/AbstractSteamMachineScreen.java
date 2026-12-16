@@ -54,6 +54,12 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     private static final int GAUGE_FACE = 0xFF14181E;
     private static final int GAUGE_NEEDLE = 0xFFE8DFC8;
 
+    /** Inner 16x16 origin of the three 18x18 upgrade-slot frames on every machine GUI. */
+    protected static final int UPGRADE_SLOT_X = 151;
+    protected static final int UPGRADE_SLOT_Y0 = 16;
+    protected static final int UPGRADE_SLOT_Y1 = 35;
+    protected static final int UPGRADE_SLOT_Y2 = 54;
+
     /** Tooltip queued during {@code renderBg}; drawn in the tooltip phase so it stays on top. */
     private Component pendingTooltip;
 
@@ -74,6 +80,12 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     @Override
     protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderTooltip(guiGraphics, mouseX, mouseY);
+        if (menu.getCarried().isEmpty() && hoveredSlot != null && !hoveredSlot.hasItem()
+                && hoveredSlot.x == UPGRADE_SLOT_X
+                && (hoveredSlot.y == UPGRADE_SLOT_Y0 || hoveredSlot.y == UPGRADE_SLOT_Y1
+                        || hoveredSlot.y == UPGRADE_SLOT_Y2)) {
+            pendingTooltip = Component.translatable("tooltip.molta.upgrade_slot");
+        }
         if (pendingTooltip != null) {
             guiGraphics.renderTooltip(font, pendingTooltip, mouseX, mouseY);
             pendingTooltip = null;
@@ -128,18 +140,42 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
         guiGraphics.blit(guiTexture(), x, y, BAR_OVERLAY_U, 0, BAR_W, BAR_H, 256, 256);
     }
 
-    /** Compact 14x14 toggle plate: brass while off, red while on, vent slits only. */
-    protected void drawOverdriveToggle(GuiGraphics guiGraphics, int relX, int relY, boolean on) {
+    /**
+     * Compact brass switch: dark iron housing, brass rim (brightened while
+     * hovered), a vertical lever riding up when on, and a lamp that glows red
+     * hot while on. Hovering queues the state tooltip.
+     */
+    protected void drawToggleSwitch(GuiGraphics guiGraphics, int relX, int relY, int width,
+            int height, boolean on, int mouseX, int mouseY, Component hoverLabel) {
         int x = leftPos + relX;
         int y = topPos + relY;
-        guiGraphics.fill(x, y, x + 14, y + 14, 0xFF2B2118);
-        guiGraphics.fill(x + 1, y + 1, x + 13, y + 13, on ? 0xFFA82018 : 0xFF8A6D22);
-        guiGraphics.fill(x + 3, y + 4, x + 11, y + 5, 0xFF17110C);
-        guiGraphics.fill(x + 3, y + 6, x + 11, y + 7, 0xFF17110C);
-        guiGraphics.fill(x + 3, y + 8, x + 11, y + 9, 0xFF17110C);
+        boolean hovered = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+        int rim = hovered ? 0xFFE8B54A : 0xFFB8843C;
+        guiGraphics.fill(x, y, x + width, y + height, 0xFF2B2118);
+        guiGraphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, rim);
+        guiGraphics.fill(x + 2, y + 2, x + width - 2, y + height - 2, 0xFF1B1610);
+        int trackX0 = x + width / 2 - 2;
+        int trackX1 = x + width / 2 + 2;
+        guiGraphics.fill(trackX0, y + 3, trackX1, y + height - 3, 0xFF0E0B08);
+        int leverHeight = Math.max(3, height / 2 - 2);
+        int leverY = on ? y + 3 : y + height - 3 - leverHeight;
+        guiGraphics.fill(trackX0 - 1, leverY, trackX1 + 1, leverY + leverHeight,
+                on ? 0xFFE3D7BE : 0xFF9A8A6B);
+        int lampX = x + width - 5;
+        int lampY = y + height - 5;
+        guiGraphics.fill(lampX, lampY, lampX + 3, lampY + 3, on ? 0xFFFF5A3C : 0xFF3A2A1E);
         if (on) {
-            guiGraphics.fill(x + 5, y + 10, x + 9, y + 11, 0xFFFFD98A);
+            guiGraphics.fill(lampX + 1, lampY + 1, lampX + 2, lampY + 2, 0xFFFFD98A);
         }
+        if (hovered) {
+            pendingTooltip = hoverLabel;
+        }
+    }
+
+    protected void drawOverdriveToggle(GuiGraphics guiGraphics, int relX, int relY, boolean on,
+            int mouseX, int mouseY) {
+        drawToggleSwitch(guiGraphics, relX, relY, 14, 14, on, mouseX, mouseY,
+                Component.translatable(on ? "tooltip.molta.overdrive_on" : "tooltip.molta.overdrive_off"));
     }
 
     /** Draws only the steam bar (processing machines have no water tank). */

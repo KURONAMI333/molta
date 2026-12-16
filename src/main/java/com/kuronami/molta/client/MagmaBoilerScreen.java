@@ -1,11 +1,13 @@
 package com.kuronami.molta.client;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.menu.IntSplitContainerData;
 import com.kuronami.molta.registry.menu.MagmaBoilerMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -66,7 +68,8 @@ public class MagmaBoilerScreen extends AbstractSteamMachineScreen<MagmaBoilerMen
             guiGraphics.renderTooltip(font, Component.literal(formatAmount(data.value(2), barCapacity(2))), mouseX, mouseY);
         }
         drawFlame(guiGraphics, data);
-        drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, data.value(5) != 0);
+        drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, data.value(5) != 0,
+                mouseX, mouseY);
         // Container-output slot frame reuses the fuel-slot frame sprite.
         guiGraphics.blit(TEXTURE_MAGMA, leftPos + MagmaBoilerMenu.SLOT_OUTPUT_X - 1,
                 topPos + MagmaBoilerMenu.SLOT_OUTPUT_Y - 1,
@@ -94,6 +97,8 @@ public class MagmaBoilerScreen extends AbstractSteamMachineScreen<MagmaBoilerMen
                 && mouseY >= topPos + OVERDRIVE_Y && mouseY < topPos + OVERDRIVE_Y + OVERDRIVE_SIZE) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft != null && minecraft.gameMode != null) {
+                minecraft.getSoundManager().play(
+                        SimpleSoundInstance.forUI(ModSounds.VALVE_TURN.get(), 1.35F, 0.55F));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
                 return true;
             }

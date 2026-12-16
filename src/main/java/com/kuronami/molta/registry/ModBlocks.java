@@ -67,10 +67,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Molta.MODID);
 
-    public static final java.util.List<String> METALS = java.util.List.of(
-            "iron", "copper", "gold", "tin", "lead", "cast_iron", "bronze", "cinder_gold",
+    /** Metals Molta defines itself; always present. */
+    public static final java.util.List<String> NATIVE_METALS = java.util.List.of(
+            "iron", "copper", "gold", "tin", "lead", "cast_iron", "bronze", "cinder_gold");
+    /** Metals only processed for other mods; shown only while {@code c:ingots/<metal>} exists. */
+    public static final java.util.List<String> COMPAT_METALS = java.util.List.of(
             "zinc", "silver", "nickel", "aluminum", "osmium",
             "brass", "electrum", "invar", "constantan", "steel");
+    public static final java.util.List<String> METALS = java.util.stream.Stream.concat(
+            NATIVE_METALS.stream(), COMPAT_METALS.stream()).toList();
     public static final java.util.Map<String, DeferredBlock<LiquidBlock>> MOLTEN_BLOCKS = new java.util.LinkedHashMap<>();
 
     static {
@@ -85,6 +90,30 @@ public final class ModBlocks {
 
     public static DeferredBlock<LiquidBlock> moltenBlock(String metal) {
         return MOLTEN_BLOCKS.get(metal);
+    }
+
+    public static boolean isNativeMetal(String metal) {
+        return NATIVE_METALS.contains(metal);
+    }
+
+    /**
+     * Whether {@code metal} exists in this world: native metals always do,
+     * compat metals only while another mod provides {@code c:ingots/<metal>}.
+     */
+    public static boolean isMetalPresent(net.minecraft.core.HolderLookup.Provider provider, String metal) {
+        if (isNativeMetal(metal)) {
+            return true;
+        }
+        if (provider == null) {
+            return false;
+        }
+        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal));
+        return provider.lookupOrThrow(net.minecraft.core.registries.Registries.ITEM)
+                .get(tag)
+                .map(set -> set.size() > 0)
+                .orElse(false);
     }
 
     public static final java.util.Map<String, DeferredBlock<LiquidBlock>> DISTILLED_BLOCKS = new java.util.LinkedHashMap<>();

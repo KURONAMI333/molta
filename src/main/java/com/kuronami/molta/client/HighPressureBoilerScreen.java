@@ -1,11 +1,13 @@
 package com.kuronami.molta.client;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.menu.HighPressureBoilerMenu;
 import com.kuronami.molta.registry.menu.IntSplitContainerData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -72,7 +74,12 @@ public class HighPressureBoilerScreen extends AbstractSteamMachineScreen<HighPre
                         HighPressureBoilerBlockEntity.STEAM_CAPACITY_MB)), mouseX, mouseY);
             }
             drawFlame(guiGraphics, data);
-            drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, data.value(5) != 0);
+            boolean superheated = menu.mode() != 0;
+            drawToggleSwitch(guiGraphics, TOGGLE_X, TOGGLE_Y, TOGGLE_W, TOGGLE_H, superheated,
+                    mouseX, mouseY, Component.translatable(superheated
+                            ? "tooltip.molta.superheat_on" : "tooltip.molta.superheat_off"));
+            drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, data.value(5) != 0,
+                    mouseX, mouseY);
             // Container-output slot frame reuses the fuel-slot frame sprite.
             guiGraphics.blit(TEXTURE_BOILER, leftPos + HighPressureBoilerMenu.SLOT_OUTPUT_X - 1,
                     topPos + HighPressureBoilerMenu.SLOT_OUTPUT_Y - 1,
@@ -100,6 +107,8 @@ public class HighPressureBoilerScreen extends AbstractSteamMachineScreen<HighPre
                 && mouseY >= topPos + TOGGLE_Y && mouseY < topPos + TOGGLE_Y + TOGGLE_H) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft != null && minecraft.gameMode != null) {
+                minecraft.getSoundManager().play(
+                        SimpleSoundInstance.forUI(ModSounds.VALVE_TURN.get(), 1.35F, 0.55F));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
                 return true;
             }
@@ -109,6 +118,8 @@ public class HighPressureBoilerScreen extends AbstractSteamMachineScreen<HighPre
                 && mouseY >= topPos + OVERDRIVE_Y && mouseY < topPos + OVERDRIVE_Y + OVERDRIVE_SIZE) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft != null && minecraft.gameMode != null) {
+                minecraft.getSoundManager().play(
+                        SimpleSoundInstance.forUI(ModSounds.VALVE_TURN.get(), 1.35F, 0.55F));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1);
                 return true;
             }

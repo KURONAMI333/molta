@@ -22,7 +22,7 @@ public class QuenchingBathMenu extends AbstractContainerMenu {
     public static final int INPUT_Y = 36;
     public static final int OUTPUT_X = 105;
     public static final int OUTPUT_Y = 36;
-    public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
 
     private final QuenchingBathBlockEntity bath;
     private final IntSplitContainerData data = new IntSplitContainerData(4);

@@ -136,5 +136,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.SLABS).add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
         this.tag(ItemTags.WALLS).add(ModItems.RIVETED_CAST_IRON_PLATE_WALL.get());
         this.tag(ItemTags.WALLS).add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
+        this.tag(net.neoforged.neoforge.common.Tags.Items.GLASS_BLOCKS).add(ModItems.FORGED_GLASS.get());
+        this.tag(net.neoforged.neoforge.common.Tags.Items.GLASS_BLOCKS_COLORLESS)
+                .add(ModItems.FORGED_GLASS.get());
     }
 }

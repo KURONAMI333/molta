@@ -22,7 +22,7 @@ public class MetalCrystalGrowerMenu extends AbstractContainerMenu {
     public static final int SAMPLE_Y = 36;
     public static final int OUTPUT_X = 113;
     public static final int OUTPUT_Y = 36;
-    public static final int[][] MODULE_SLOTS = {{151, 18}, {151, 38}, {151, 58}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
 
     private final MetalCrystalGrowerBlockEntity grower;
     private final IntSplitContainerData data = new IntSplitContainerData(5);

@@ -219,6 +219,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         this.tag(BlockTags.WALLS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_WALL.get());
         this.tag(BlockTags.WALLS).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
 
+        this.tag(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS).add(ModBlocks.FORGED_GLASS.get());
+        this.tag(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS_COLORLESS)
+                .add(ModBlocks.FORGED_GLASS.get());
+        this.tag(BlockTags.IMPERMEABLE).add(ModBlocks.FORGED_GLASS.get());
+
         // Drill arm refusal list: unbreakable, bed-like and container blocks the miner never touches.
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "drill_blacklist")))

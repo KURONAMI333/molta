@@ -1,6 +1,7 @@
 package com.kuronami.molta.client;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.GogglesTargetContinuityLogic;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.network.ModNetworking;
 import com.kuronami.molta.registry.ModItems;
@@ -10,8 +11,10 @@ import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
+import com.kuronami.molta.registry.blockentity.HpBoilerPartBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
+import com.kuronami.molta.registry.blockentity.MagmaCorePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
@@ -45,7 +48,9 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Dwarven goggles instrument card: while aiming at a steam machine with the
@@ -68,6 +73,11 @@ public final class DwarvenGogglesHud {
     private static long receivedTick = -1000L;
     @Nullable
     private static Level lastLevel;
+    /** Canonical target of the last request, so a multiblock move can request at once. */
+    @Nullable
+    private static BlockPos lastRequestedCanonical;
+    /** Controller resolutions for magma-core ports (the server-side scan is far too big per frame). */
+    private static final Map<BlockPos, BlockPos> MAGMA_CORE_CACHE = new HashMap<>();
 
     private DwarvenGogglesHud() {
     }
@@ -97,6 +107,8 @@ public final class DwarvenGogglesHud {
             lastLevel = minecraft.level;
             telemetry = null;
             receivedTick = -1000L;
+            lastRequestedCanonical = null;
+            MAGMA_CORE_CACHE.clear();
         }
     }
 
@@ -106,22 +118,30 @@ public final class DwarvenGogglesHud {
             return;
         }
         clearOnWorldChange(minecraft);
-        if (minecraft.player.tickCount % 5 != 0) {
-            return;
-        }
         if (!wearingGoggles(minecraft)) {
             telemetry = null;
+            lastRequestedCanonical = null;
             return;
         }
         BlockPos raw = targetedPos(minecraft);
         if (raw == null) {
             telemetry = null;
+            lastRequestedCanonical = null;
             return;
         }
         if (!isTelemetryTargetAt(minecraft.level, raw)) {
             telemetry = null;
+            lastRequestedCanonical = null;
             return;
         }
+        BlockPos canonical = resolveCanonicalPos(minecraft.level, raw);
+        boolean moved = GogglesTargetContinuityLogic.shouldRequestNow(
+                toLogicPos(lastRequestedCanonical), toLogicPos(canonical));
+        // A multiblock move fires at once (one request per tick at most); otherwise keep the 5-tick cadence.
+        if (!moved && minecraft.player.tickCount % 5 != 0) {
+            return;
+        }
+        lastRequestedCanonical = canonical;
         PacketDistributor.sendToServer(new ModNetworking.RequestGogglesTelemetryPayload(raw));
     }
 
@@ -139,22 +159,116 @@ public final class DwarvenGogglesHud {
         return hit.getBlockPos();
     }
 
-    /** Client-side resolution used only to decide whether a request is worth sending. */
-    private static BlockPos resolveForCheck(Level level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        BlockPos resolved = pos;
+    private static GogglesTargetContinuityLogic.Pos toLogicPos(@Nullable BlockPos pos) {
+        return pos == null ? null : GogglesTargetContinuityLogic.of(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    /**
+     * Canonical (controller) position of a multiblock cell. Mirrors the
+     * server-side resolution so the HUD can tell "same machine, other cell"
+     * from "different machine" before the next server response arrives.
+     */
+    private static BlockPos resolveCanonicalPos(Level level, BlockPos raw) {
+        if (raw == null || !level.isLoaded(raw)) {
+            return raw;
+        }
+        BlockPos resolved = raw;
+        BlockState state = level.getBlockState(raw);
         if (state.getBlock() instanceof MachinePartBlock) {
-            resolved = MachineFootprint.masterPos(pos, state);
+            resolved = MachineFootprint.masterPos(raw, state);
+            if (!level.isLoaded(resolved)) {
+                return raw;
+            }
         }
         BlockEntity be = level.getBlockEntity(resolved);
         if (be instanceof CastIronTankBlockEntity tank) {
             resolved = tank.getControllerPos();
+        } else if (be instanceof HpBoilerPartBlockEntity part) {
+            resolved = part.controllerPos();
+        } else if (be instanceof HighPressureBoilerVentBlockEntity vent) {
+            BlockPos controller = vent.getControllerPos();
+            if (controller != null) {
+                resolved = controller;
+            } else {
+                BlockPos boiler = findHighPressureBoilerNear(level, resolved);
+                if (boiler != null) {
+                    resolved = boiler;
+                }
+            }
+        } else if (be instanceof MagmaCorePortBlockEntity port) {
+            BlockPos controller = port.getControllerPos();
+            if (controller != null) {
+                resolved = controller;
+            } else {
+                BlockPos core = findMagmaCoreCached(level, resolved);
+                if (core != null) {
+                    resolved = core;
+                }
+            }
         }
         return resolved;
     }
 
+    /** Same scan box the server uses to resolve a vent to its boiler. */
+    @Nullable
+    private static BlockPos findHighPressureBoilerNear(Level level, BlockPos ventPos) {
+        HighPressureBoilerBlockEntity best = null;
+        int bestDist = Integer.MAX_VALUE;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -4; dy <= 4; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    BlockPos candidate = ventPos.offset(dx, dy, dz);
+                    if (!level.isLoaded(candidate)) {
+                        continue;
+                    }
+                    if (level.getBlockEntity(candidate) instanceof HighPressureBoilerBlockEntity boiler) {
+                        int dist = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            best = boiler;
+                        }
+                    }
+                }
+            }
+        }
+        return best == null ? null : best.getBlockPos();
+    }
+
+    /** Same scan box the server uses, cached per port so the 17^3 scan runs once. */
+    @Nullable
+    private static BlockPos findMagmaCoreCached(Level level, BlockPos portPos) {
+        BlockPos cached = MAGMA_CORE_CACHE.get(portPos);
+        if (cached != null) {
+            return cached;
+        }
+        MagmaCoreBlockEntity best = null;
+        int bestDist = Integer.MAX_VALUE;
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int dy = -8; dy <= 8; dy++) {
+                for (int dz = -8; dz <= 8; dz++) {
+                    BlockPos candidate = portPos.offset(dx, dy, dz);
+                    if (!level.isLoaded(candidate)) {
+                        continue;
+                    }
+                    if (level.getBlockEntity(candidate) instanceof MagmaCoreBlockEntity core) {
+                        int dist = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            best = core;
+                        }
+                    }
+                }
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        MAGMA_CORE_CACHE.put(portPos, best.getBlockPos());
+        return best.getBlockPos();
+    }
+
     private static boolean isTelemetryTargetAt(Level level, BlockPos raw) {
-        BlockPos resolved = resolveForCheck(level, raw);
+        BlockPos resolved = resolveCanonicalPos(level, raw);
         if (isTelemetryTarget(level.getBlockEntity(resolved))
                 || isTelemetryTarget(level.getBlockEntity(raw))) {
             return true;
@@ -219,7 +333,15 @@ public final class DwarvenGogglesHud {
             return;
         }
         BlockPos raw = targetedPos(minecraft);
-        if (raw == null || !raw.equals(data.requestedPos())) {
+        if (raw == null) {
+            return;
+        }
+        BlockPos canonicalRaw = resolveCanonicalPos(minecraft.level, raw);
+        boolean continues = GogglesTargetContinuityLogic.shouldContinue(
+                toLogicPos(raw), toLogicPos(data.requestedPos()), toLogicPos(canonicalRaw),
+                toLogicPos(resolveCanonicalPos(minecraft.level, data.requestedPos())),
+                toLogicPos(data.pos()));
+        if (!continues) {
             return;
         }
         if (!isTelemetryTargetAt(minecraft.level, raw)) {
