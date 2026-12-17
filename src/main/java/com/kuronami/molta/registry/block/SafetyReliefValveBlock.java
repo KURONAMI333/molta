@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -75,7 +76,7 @@ public class SafetyReliefValveBlock extends Block implements EntityBlock, IWrenc
         if (level.getBlockEntity(pos) instanceof SafetyReliefValveBlockEntity valve) {
             int index = valve.cycleDetent();
             float pitch = 0.90F + index * 0.05F;
-            level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.40F, pitch);
+            MoltaSoundCues.playValveTurn(level, pos, SoundSource.BLOCKS, 0.40F, pitch);
         }
     }
 
@@ -89,7 +90,7 @@ public class SafetyReliefValveBlock extends Block implements EntityBlock, IWrenc
                 BlockState state = level.getBlockState(pos);
                 level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()),
                         Block.UPDATE_ALL);
-                level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.40F, 0.88F);
+                MoltaSoundCues.playValveTurn(level, pos, SoundSource.BLOCKS, 0.40F, 0.88F);
             } else {
                 cycle(level, pos);
             }

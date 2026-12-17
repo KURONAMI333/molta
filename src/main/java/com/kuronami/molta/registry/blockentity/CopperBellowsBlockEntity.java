@@ -1,5 +1,7 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.SoundKit;
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -62,8 +64,7 @@ public class CopperBellowsBlockEntity extends BlockEntity implements GeoBlockEnt
             puffCounter++;
             if (puffCounter >= 36) {
                 puffCounter = 0;
-                float pitch = 0.95F + level.random.nextFloat() * 0.10F;
-                level.playSound(null, worldPosition, ModSounds.BELLOWS_PUFF.get(), SoundSource.BLOCKS, 0.35F, pitch);
+                MoltaSoundCues.playBellowsPuff(level, worldPosition, SoundSource.BLOCKS, 0.35F, 1.0F);
             }
         } else {
             puffCounter = 0;
@@ -122,9 +123,8 @@ public class CopperBellowsBlockEntity extends BlockEntity implements GeoBlockEnt
         }
         lastSoundTick = now;
         float volume = 0.14F * MachineVisualState.factoryMixGain();
-        float pitch = 0.95F + level.getRandom().nextFloat() * 0.10F;
-        level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
-                sound, SoundSource.BLOCKS, volume, pitch, false);
+        SoundKit.playLocal(level, worldPosition, sound, SoundSource.BLOCKS, volume, 1.0F,
+                SoundKit.SPREAD_MECHANISM);
     }
 
     private PlayState handleAnimation(AnimationState<CopperBellowsBlockEntity> state) {

@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModSounds;
@@ -80,7 +81,7 @@ public class HeavyBlastDoorBlockEntity extends BlockEntity implements GeoBlockEn
         }
         level.setBlock(worldPosition, state.setValue(HeavyBlastDoorBlock.OPEN, open), Block.UPDATE_ALL);
         syncPartsOpenState(open);
-        level.playSound(null, worldPosition, ModSounds.BLAST_DOOR_SLIDE.get(), SoundSource.BLOCKS, 0.50F, 1.0F);
+        MoltaSoundCues.playBlastDoorSlide(level, worldPosition, SoundSource.BLOCKS, 0.50F, 1.0F);
         setChanged();
         return true;
     }

@@ -1,5 +1,6 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.registry.ModDataComponents;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModParticles;
@@ -196,7 +197,7 @@ public class HandheldNozzleItem extends Item {
             FluidStack drained = handler.drain(available.copyWithAmount(accepted),
                     IFluidHandler.FluidAction.EXECUTE);
             fillInternal(nozzle, drained, false);
-            level.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 0.4F, 1.2F);
+            MoltaSoundCues.playSteamPuff(level, pos, SoundSource.PLAYERS, 0.4F, 1.2F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -215,8 +216,7 @@ public class HandheldNozzleItem extends Item {
             chargeFromInventory(player, stack);
         }
         if (!creative && getStoredAmount(stack) < MB_PER_SHOT) {
-            level.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 0.35F, 0.6F);
+            MoltaSoundCues.playSteamPuff(level, player.blockPosition(), SoundSource.PLAYERS, 0.35F, 0.6F);
             return InteractionResultHolder.fail(stack);
         }
         FluidStack fuel = getStoredFluid(stack);
@@ -228,8 +228,7 @@ public class HandheldNozzleItem extends Item {
         player.getCooldowns().addCooldown(stack.getItem(), COOLDOWN_TICKS);
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getViewVector(1.0F).normalize();
-        level.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                SoundSource.PLAYERS, 0.5F, blazeMode ? 0.9F : 1.0F);
+        MoltaSoundCues.playSteamPuff(level, player.blockPosition(), SoundSource.PLAYERS, 0.5F, blazeMode ? 0.9F : 1.0F);
 
         if (blazeMode) {
             List<BlockPos> cells = rayCells(level, eye, look, BLAZE_RANGE);

@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.PressStrikeLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.machine.MachineAnimation;
@@ -253,7 +254,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             }
             consumeUnits(anchor, perUnit, units);
             MachineAtmosphere.burstStampImpact(level, worldPosition);
-            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 0.55F, 0.75F);
+            MoltaSoundCues.playStamperClang(level, worldPosition, SoundSource.BLOCKS, 0.55F, 0.75F);
             burstImpactParticles();
             progress = 0;
         }
@@ -311,7 +312,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             }
             progress = 0;
             MachineAtmosphere.burstStampImpact(level, worldPosition);
-            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 0.55F, 0.75F);
+            MoltaSoundCues.playStamperClang(level, worldPosition, SoundSource.BLOCKS, 0.55F, 0.75F);
             burstImpactParticles();
         }
     }

@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -151,7 +152,7 @@ public final class MachineAtmosphere {
         double y = pos.getY() + 0.9;
         double z = pos.getZ() + 0.5;
         serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), x, y, z, 8, 0.4, 0.15, 0.3, 0.1);
-        serverLevel.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.BLOCKS, 0.40F, 1.25F);
+        MoltaSoundCues.playSteamPuff(serverLevel, pos, SoundSource.BLOCKS, 0.40F, 1.25F);
     }
 
     /** Crit sparks when the smithing hammer strikes a machine. */

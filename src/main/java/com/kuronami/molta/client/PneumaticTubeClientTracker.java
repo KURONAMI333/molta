@@ -1,5 +1,6 @@
 package com.kuronami.molta.client;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.TubePathLogic;
 import com.kuronami.molta.registry.ModParticles;
@@ -164,7 +165,7 @@ public final class PneumaticTubeClientTracker {
         level.addParticle(ModParticles.STEAM_JET.get(), x - 0.08D, y, z, -0.03D, 0.03D, 0.0D);
         if (nowTick - lastWhooshTick >= WHOOSH_COOLDOWN_TICKS) {
             lastWhooshTick = nowTick;
-            level.playLocalSound(x, y, z, ModSounds.TUBE_WHOOSH.get(), SoundSource.BLOCKS, 0.45F, 1.0F, false);
+            MoltaSoundCues.playTubeWhooshLocal(level, BlockPos.containing(x, y, z), 0.45F);
         }
     }
 }

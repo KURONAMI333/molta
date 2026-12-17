@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.MoltenTroughLogic;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
@@ -164,8 +165,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             lvl.setBlock(worldPosition, state.setValue(property, next),
                     net.minecraft.world.level.block.Block.UPDATE_ALL);
         }
-        lvl.playSound(null, worldPosition, ModSounds.HAMMER_STRIKE.get(),
-                net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.05F);
+        MoltaSoundCues.playHammerStrike(lvl, worldPosition, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.05F);
         return true;
     }
 

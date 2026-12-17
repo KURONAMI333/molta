@@ -1,5 +1,6 @@
 package com.kuronami.molta.network.steam;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic.PoolState;
 import com.kuronami.molta.config.MoltaConfig;
@@ -270,10 +271,8 @@ public class SteamSegment {
 
         long nowTick = serverLevel.getGameTime();
         if (nowTick - lastWhistleTick() >= SteamPressureNetworkLogic.WHISTLE_COOLDOWN_TICKS) {
-            serverLevel.playSound(null, chosen, ModSounds.OVERPRESSURE_VENT.get(),
-                    SoundSource.BLOCKS, 0.6F, 1.0F);
-            serverLevel.playSound(null, chosen, ModSounds.WHISTLE_BLAST.get(),
-                    SoundSource.BLOCKS, 0.6F, 1.2F);
+            MoltaSoundCues.playOverpressureVent(serverLevel, chosen, SoundSource.BLOCKS, 0.6F, 1.0F);
+            MoltaSoundCues.playWhistleBlast(serverLevel, chosen, SoundSource.BLOCKS, 0.6F, 1.2F);
             setLastWhistleTick(nowTick);
         }
     }

@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -92,7 +93,7 @@ public class SteamBuggyRenderer extends GeoEntityRenderer<SteamBuggyEntity> {
         if (running) {
             if (loop == null) {
                 loop = MachineLoopSound.forEntity(ModSounds.BUGGY_ENGINE_LOOP.get(), buggy,
-                        0.35F, buggy.isBoosting() ? 1.15F : 1.0F);
+                        SoundSource.NEUTRAL, 0.35F, buggy.isBoosting() ? 1.15F : 1.0F);
                 ENGINE_LOOPS.put(id, loop);
                 Minecraft.getInstance().getSoundManager().play(loop);
             } else {

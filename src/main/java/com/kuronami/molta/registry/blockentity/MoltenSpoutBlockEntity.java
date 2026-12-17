@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.MoltenTroughLogic;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModParticles;
@@ -135,7 +136,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
             remainingBatch = Math.min(tank.getFluidAmount(), MoltenTroughLogic.SPOUT_BATCH_THRESHOLD_MB);
             pouring = true;
             setPouringState(true);
-            lvl.playSound(null, worldPosition, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 0.50F, 1.0F);
+            MoltaSoundCues.playMoltenPour(lvl, worldPosition, SoundSource.BLOCKS, 0.50F, 1.0F);
             pourTick(found);
         }
     }

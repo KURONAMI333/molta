@@ -1,5 +1,6 @@
 package com.kuronami.molta.entity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -199,8 +200,7 @@ public class AutomatonPorterGoal extends Goal {
         automaton.consumeSteamMb(SteamAutomatonEntity.WORK_STEAM_MB);
         workCooldown = automaton.effectiveWorkDelay(WORK_INTERVAL_TICKS);
         if (automaton.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, destPos, ModSounds.AUTOMATON_SHOVEL.get(),
-                    SoundSource.BLOCKS, 0.5F, 1.0F);
+            MoltaSoundCues.playAutomatonShovel(serverLevel, destPos, SoundSource.BLOCKS, 0.5F, 1.0F);
             Vec3 center = Vec3.atCenterOf(destPos);
             serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), center.x, center.y + 0.5D, center.z,
                     8, 0.3D, 0.3D, 0.3D, 0.04D);

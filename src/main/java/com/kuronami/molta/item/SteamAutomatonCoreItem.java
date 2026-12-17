@@ -1,5 +1,6 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.entity.SteamAutomatonEntity;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModSounds;
@@ -42,7 +43,7 @@ public class SteamAutomatonCoreItem extends Item {
             automaton.setPlayerCreated(true);
             automaton.setPersistenceRequired();
             level.addFreshEntity(automaton);
-            level.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 0.40F, 1.0F);
+            MoltaSoundCues.playSteamPuff(level, pos, SoundSource.PLAYERS, 0.40F, 1.0F);
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
@@ -105,8 +106,7 @@ public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBloc
             bleeding = true;
             spawnVentParticles(serverLevel, facing);
             if (tickCount % HISS_PERIOD_TICKS == 0) {
-                serverLevel.playSound(null, worldPosition, ModSounds.RELIEF_HISS.get(),
-                        SoundSource.BLOCKS, 0.5F, 1.0F);
+                MoltaSoundCues.playReliefHiss(serverLevel, worldPosition, SoundSource.BLOCKS, 0.5F, 1.0F);
             }
         }
         if (bleeding) {

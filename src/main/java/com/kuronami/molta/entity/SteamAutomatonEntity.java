@@ -1,5 +1,6 @@
 package com.kuronami.molta.entity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.logic.AutomatonRoleLogic;
@@ -823,7 +824,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
 
     /** Steam-wake effects shared by the coal and emergency-hammer paths. */
     private void playWakeEffects(boolean ring) {
-        level().playSound(null, blockPosition(), ModSounds.AUTOMATON_CHARGE.get(), SoundSource.PLAYERS, 0.50F, 1.0F);
+        MoltaSoundCues.playAutomatonCharge(level(), blockPosition(), SoundSource.PLAYERS, 0.50F, 1.0F);
         if (level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
                     12, 0.3D, 0.3D, 0.3D, 0.05D);
@@ -863,8 +864,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             if (!player.getAbilities().instabuild) {
                 held.shrink(1);
             }
-            level().playSound(null, blockPosition(), ModSounds.AUTOMATON_SHOVEL.get(),
-                    SoundSource.PLAYERS, 0.5F, 1.0F);
+            MoltaSoundCues.playAutomatonShovel(level(), blockPosition(), SoundSource.PLAYERS, 0.5F, 1.0F);
             if (level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.0D, getZ(),
                         8, 0.3D, 0.3D, 0.3D, 0.04D);
@@ -883,8 +883,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
             if (!player.getAbilities().instabuild) {
                 held.shrink(1);
             }
-            level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(),
-                    SoundSource.PLAYERS, 0.5F, 1.0F);
+            MoltaSoundCues.playDeployLock(level(), blockPosition(), SoundSource.PLAYERS, 0.5F, 1.0F);
             if (level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ModParticles.EMBER_MOTE.get(), getX(), getY() + 1.0D, getZ(),
                         16, 0.4D, 0.4D, 0.4D, 0.05D);
@@ -916,8 +915,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 cfg.putString(CFG_AUTOMATON_UUID, getUUID().toString());
                 cfg.putString(CFG_MODE, getAttachment().name());
                 held.set(DataComponents.CUSTOM_DATA, CustomData.of(cfg));
-                level().playSound(null, blockPosition(), ModSounds.VALVE_TURN.get(),
-                        SoundSource.PLAYERS, 0.4F, 1.0F);
+                MoltaSoundCues.playValveTurn(level(), blockPosition(), SoundSource.PLAYERS, 0.4F, 1.0F);
                 if (level() instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
                             10, 0.3D, 0.3D, 0.3D, 0.05D);
@@ -933,13 +931,13 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 if (!player.getInventory().add(core)) {
                     player.drop(core, false);
                 }
-                level().playSound(null, blockPosition(), ModSounds.VALVE_TURN.get(), SoundSource.PLAYERS, 0.40F, 1.0F);
+                MoltaSoundCues.playValveTurn(level(), blockPosition(), SoundSource.PLAYERS, 0.40F, 1.0F);
                 discard();
                 return InteractionResult.CONSUME;
             }
             setGuarding(!isGuarding());
             setHomePos(blockPosition());
-            level().playSound(null, blockPosition(), ModSounds.VALVE_TURN.get(), SoundSource.PLAYERS, 0.40F, 1.0F);
+            MoltaSoundCues.playValveTurn(level(), blockPosition(), SoundSource.PLAYERS, 0.40F, 1.0F);
             return InteractionResult.CONSUME;
         }
 
@@ -959,8 +957,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 if (wasDormant) {
                     playWakeEffects(true);
                 } else {
-                    level().playSound(null, blockPosition(), ModSounds.STEAM_PUFF.get(),
-                            SoundSource.PLAYERS, 0.45F, 1.0F);
+                    MoltaSoundCues.playSteamPuff(level(), blockPosition(), SoundSource.PLAYERS, 0.45F, 1.0F);
                     if (level() instanceof ServerLevel serverLevel) {
                         serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
                                 12, 0.3D, 0.3D, 0.3D, 0.05D);
@@ -983,7 +980,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         if (result && !level().isClientSide) {
             consumeSteamMb(WORK_STEAM_MB);
             entityData.set(ATTACK_ANIM_TICKS, ATTACK_ANIM_DURATION);
-            level().playSound(null, blockPosition(), ModSounds.HAMMER_STRIKE.get(), SoundSource.HOSTILE, 0.55F, 1.0F);
+            MoltaSoundCues.playHammerStrike(level(), blockPosition(), SoundSource.HOSTILE, 0.55F, 1.0F);
             boolean guard = hasBrassBuckler();
             Vec3 away = target.position().subtract(position());
             Vec3 horizontal = new Vec3(away.x, 0.0D, away.z);

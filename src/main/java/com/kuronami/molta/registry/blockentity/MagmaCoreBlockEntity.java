@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamGrappleItem;
@@ -368,10 +369,8 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         double x = worldPosition.getX() + 0.5D;
         double y = worldPosition.getY() + 1.5D;
         double z = worldPosition.getZ() + 0.5D;
-        serverLevel.playSound(null, worldPosition, ModSounds.SHOCKWAVE_BLAST.get(),
-                SoundSource.BLOCKS, 0.65F, 0.75F);
-        serverLevel.playSound(null, worldPosition, ModSounds.STEAM_PUFF.get(),
-                SoundSource.BLOCKS, 0.55F, 0.65F);
+        MoltaSoundCues.playShockwaveBlast(serverLevel, worldPosition, SoundSource.BLOCKS, 0.65F, 0.75F);
+        MoltaSoundCues.playSteamPuff(serverLevel, worldPosition, SoundSource.BLOCKS, 0.55F, 0.65F);
         serverLevel.sendParticles(ModParticles.STEAM_JET.get(), x, y, z,
                 60, 1.4D, 1.0D, 1.4D, 0.16D);
         serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), x, y, z,

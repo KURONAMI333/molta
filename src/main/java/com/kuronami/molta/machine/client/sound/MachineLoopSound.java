@@ -50,9 +50,9 @@ public final class MachineLoopSound extends AbstractTickableSoundInstance {
     private float fadeStep;
     private boolean fadingOut;
 
-    private MachineLoopSound(SoundEvent event, float volume, float pitch,
+    private MachineLoopSound(SoundEvent event, SoundSource source, float volume, float pitch,
             BlockEntity blockEntity, Entity entity) {
-        super(event, SoundSource.BLOCKS, RandomSource.create());
+        super(event, source, RandomSource.create());
         this.blockEntity = blockEntity;
         this.entity = entity;
         this.looping = true;
@@ -66,13 +66,19 @@ public final class MachineLoopSound extends AbstractTickableSoundInstance {
     /** A loop anchored to the centre of {@code blockEntity}'s block. */
     public static MachineLoopSound forBlock(SoundEvent event, BlockEntity blockEntity,
             float volume, float pitch) {
-        return new MachineLoopSound(event, volume, pitch, blockEntity, null);
+        return new MachineLoopSound(event, SoundSource.BLOCKS, volume, pitch, blockEntity, null);
     }
 
-    /** A loop that follows {@code entity}. */
+    /** A loop that follows {@code entity}, in the neutral category. */
     public static MachineLoopSound forEntity(SoundEvent event, Entity entity,
             float volume, float pitch) {
-        return new MachineLoopSound(event, volume, pitch, null, entity);
+        return forEntity(event, entity, SoundSource.NEUTRAL, volume, pitch);
+    }
+
+    /** A loop that follows {@code entity} in the given category. */
+    public static MachineLoopSound forEntity(SoundEvent event, Entity entity, SoundSource source,
+            float volume, float pitch) {
+        return new MachineLoopSound(event, source, volume, pitch, null, entity);
     }
 
     /** True while the synced state wants this loop and it is not fading out. */

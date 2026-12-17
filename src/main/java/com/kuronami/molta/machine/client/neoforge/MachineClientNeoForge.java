@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.neoforge;
 
+import com.kuronami.molta.client.sound.MachineSoundPool;
 import com.kuronami.molta.machine.client.render.MachinePlacementPreviewRenderer;
 import com.kuronami.molta.machine.client.render.MachineSocketReloadListener;
 import com.kuronami.molta.machine.client.render.MachineSocketStore;
@@ -48,7 +49,10 @@ public final class MachineClientNeoForge {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class,
-                    logoutEvent -> MachineLoopSounds.clear());
+                    logoutEvent -> {
+                        MachineLoopSounds.clear();
+                        MachineSoundPool.clear();
+                    });
             NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, renderEvent -> {
                 if (renderEvent.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
                     return;

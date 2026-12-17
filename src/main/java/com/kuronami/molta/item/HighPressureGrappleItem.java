@@ -1,5 +1,6 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.EndgameGearLogic;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -110,8 +111,7 @@ public class HighPressureGrappleItem extends SteamGrappleItem {
         }
         tryUseAirRecast(player);
         player.getCooldowns().addCooldown(stack.getItem(), 10);
-        level.playSound(null, player.blockPosition(), ModSounds.GRAPPLE_LAUNCH.get(),
-                SoundSource.PLAYERS, 0.6F, 1.2F);
+        MoltaSoundCues.playGrappleLaunch(level, player.blockPosition(), SoundSource.PLAYERS, 0.6F, 1.2F);
         Vec3 target = hit.getLocation();
         Vec3 toTarget = target.subtract(player.position()).normalize();
         Vec3 velocity = toTarget.scale(1.5 * EndgameGearLogic.HIGH_PRESSURE_GRAPPLE_REEL_MULT)

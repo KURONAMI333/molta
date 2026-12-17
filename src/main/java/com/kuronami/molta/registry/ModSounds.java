@@ -96,6 +96,30 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SHOCKWAVE_BLAST =
             SOUND_EVENTS.register("shockwave_blast", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "shockwave_blast")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> VALVE_TURN_LAYER =
+            SOUND_EVENTS.register("valve_turn_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "valve_turn_layer")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> VALVE_TURN_LAYER2 =
+            SOUND_EVENTS.register("valve_turn_layer2", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "valve_turn_layer2")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY_EXTEND_LAYER =
+            SOUND_EVENTS.register("deploy_extend_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "deploy_extend_layer")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY_LOCK_LAYER =
+            SOUND_EVENTS.register("deploy_lock_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "deploy_lock_layer")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> AUTOMATON_SHOVEL_LAYER =
+            SOUND_EVENTS.register("automaton_shovel_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "automaton_shovel_layer")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> AUTOMATON_CHARGE_LAYER =
+            SOUND_EVENTS.register("automaton_charge_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "automaton_charge_layer")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> TUBE_WHOOSH_LAYER =
+            SOUND_EVENTS.register("tube_whoosh_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "tube_whoosh_layer")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> BELLOWS_PUFF_LAYER =
+            SOUND_EVENTS.register("bellows_puff_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "bellows_puff_layer")));
 
     private ModSounds() {
     }

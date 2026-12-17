@@ -1,5 +1,6 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamGearLogic;
 import com.kuronami.molta.network.ModNetworking;
 import com.kuronami.molta.registry.ModSounds;
@@ -49,8 +50,7 @@ public class SeismicSonarHammerItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         player.getCooldowns().addCooldown(stack.getItem(), SteamGearLogic.SONAR_COOLDOWN_TICKS);
-        level.playSound(null, player.blockPosition(), ModSounds.SONAR_PING.get(),
-                SoundSource.PLAYERS, 0.6F, 1.0F);
+        MoltaSoundCues.playSonarPing(level, player.blockPosition(), SoundSource.PLAYERS, 0.6F, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             List<BlockPos> ores = collectOres(level, player.blockPosition());
             ModNetworking.sendSonarHighlight(serverPlayer, ores, SteamGearLogic.SONAR_HIGHLIGHT_TICKS);

@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.network.steam.ISteamPoolMember;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
@@ -59,7 +60,7 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
         BlockState state = getBlockState();
         if (state.getValue(CopperValveBlock.OPEN) == nowPowered) {
             level.setBlock(worldPosition, state.setValue(CopperValveBlock.OPEN, !nowPowered), 3);
-            level.playSound(null, worldPosition, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.40F, 1.0F);
+            MoltaSoundCues.playValveTurn(level, worldPosition, SoundSource.BLOCKS, 0.40F, 1.0F);
             if (level instanceof ServerLevel serverLevel) {
                 SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, worldPosition);
             }

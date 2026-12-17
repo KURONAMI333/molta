@@ -1,5 +1,6 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.EndgameGearLogic;
 import com.kuronami.molta.logic.SteamGearLogic;
@@ -111,8 +112,7 @@ public final class SteamGearServer {
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
         if (player.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 0.5F, overpressure ? 1.4F : 1.0F);
+            MoltaSoundCues.playSteamPuff(serverLevel, player.blockPosition(), SoundSource.PLAYERS, 0.5F, overpressure ? 1.4F : 1.0F);
             Vec3 pos = player.position().add(0.0, 0.8, 0.0);
             if (overpressure) {
                 serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
@@ -150,8 +150,7 @@ public final class SteamGearServer {
         }
         event.setDamageMultiplier(event.getDamageMultiplier() * 0.65F);
         if (player.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 0.5F, 1.2F);
+            MoltaSoundCues.playSteamPuff(serverLevel, player.blockPosition(), SoundSource.PLAYERS, 0.5F, 1.2F);
             Vec3 pos = player.position();
             for (int i = 0; i < 8; i++) {
                 double angle = i * Math.PI / 4.0D;
@@ -194,10 +193,8 @@ public final class SteamGearServer {
         }
         if (player.level() instanceof ServerLevel serverLevel) {
             Vec3 pos = player.position();
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.SHOCKWAVE_BLAST.get(),
-                    SoundSource.PLAYERS, 0.65F, 1.0F);
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 0.55F, 0.8F);
+            MoltaSoundCues.playShockwaveBlast(serverLevel, player.blockPosition(), SoundSource.PLAYERS, 0.65F, 1.0F);
+            MoltaSoundCues.playSteamPuff(serverLevel, player.blockPosition(), SoundSource.PLAYERS, 0.55F, 0.8F);
             serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), pos.x, pos.y + 0.2D, pos.z,
                     24, EndgameGearLogic.SHOCKWAVE_RADIUS * 0.4D, 0.1D,
                     EndgameGearLogic.SHOCKWAVE_RADIUS * 0.4D, 0.08D);
@@ -305,8 +302,7 @@ public final class SteamGearServer {
             }
         }
         if (player.tickCount % 12 == 0) {
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 0.35F, boost ? 1.35F : 1.15F);
+            MoltaSoundCues.playSteamPuff(serverLevel, player.blockPosition(), SoundSource.PLAYERS, 0.35F, boost ? 1.35F : 1.15F);
         }
     }
 

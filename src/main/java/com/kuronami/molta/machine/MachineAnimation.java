@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine;
 
+import com.kuronami.molta.sound.SoundKit;
 import com.kuronami.molta.registry.ModParticles;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
@@ -369,10 +370,9 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
         if (phase != MachineVisualState.Phase.DEPLOY) {
             volume *= MachineVisualState.factoryMixGain();
         }
-        float pitch = 0.95F + level.getRandom().nextFloat() * 0.10F;
         BlockPos pos = owner.getBlockPos();
-        level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                sound, SoundSource.BLOCKS, volume, pitch, false);
+        SoundKit.playLocal(level, pos, sound, SoundSource.BLOCKS, volume, 1.0F,
+                SoundKit.SPREAD_MECHANISM);
     }
 
     /**

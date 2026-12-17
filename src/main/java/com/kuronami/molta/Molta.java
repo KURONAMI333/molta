@@ -31,6 +31,8 @@ import com.kuronami.molta.registry.ModRecipeSerializers;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.ModStructures;
+import com.kuronami.molta.sound.MoltaSoundCues;
+import com.kuronami.molta.sound.SoundKit;
 import com.kuronami.molta.registry.menu.ModMenus;
 import com.kuronami.molta.worldgen.ModWorldgen;
 import com.kuronami.molta.worldgen.OreWorldgenScanner;
@@ -48,6 +50,8 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -82,6 +86,12 @@ public final class Molta {
         NeoForge.EVENT_BUS.addListener(ManualStarterEvents::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(OreWorldgenScanner::onServerStarted);
         NeoForge.EVENT_BUS.addListener(OreWorldgenScanner::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class,
+                event -> SoundKit.tickDelayed(event.getServer()));
+        NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, event -> {
+            SoundKit.clearDelayed();
+            MoltaSoundCues.clearCooldowns();
+        });
         LOGGER.info("Molta initialized");
     }
 

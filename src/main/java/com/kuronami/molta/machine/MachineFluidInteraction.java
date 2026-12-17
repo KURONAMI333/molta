@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
@@ -137,7 +138,7 @@ public final class MachineFluidInteraction {
         if (lavaLike || molten) {
             level.sendParticles(ParticleTypes.LAVA, x, y, z, 3, 0.25, 0.15, 0.25, 0.05);
             if (molten) {
-                level.playSound(null, pos, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 0.55F, 1.0F);
+                MoltaSoundCues.playMoltenPour(level, pos, SoundSource.BLOCKS, 0.55F, 1.0F);
             }
         } else {
             level.sendParticles(ParticleTypes.SPLASH, x, y, z, 4, 0.25, 0.15, 0.25, 0.08);

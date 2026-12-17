@@ -1,5 +1,6 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.EndgameGearLogic;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
@@ -98,8 +99,7 @@ public class SteamPileHammerItem extends SmithingHammerItem {
         if (!creative && !SteamBacktankItem.consumeFromPlayer(
                 player, EndgameGearLogic.PILE_HAMMER_WAVE_STEAM_COST_MB)) {
             // No steam: a short low hiss plus a hint instead of a silent miss.
-            level.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 0.35F, 0.6F);
+            MoltaSoundCues.playSteamPuff(level, player.blockPosition(), SoundSource.PLAYERS, 0.35F, 0.6F);
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                 serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
                         player.getX(), player.getY() + 1.0D, player.getZ(),
@@ -125,10 +125,8 @@ public class SteamPileHammerItem extends SmithingHammerItem {
             target.push(push.x, 0.55D, push.z);
         }
 
-        level.playSound(null, player.blockPosition(), ModSounds.HAMMER_STRIKE.get(),
-                SoundSource.PLAYERS, 0.6F, 0.8F);
-        level.playSound(null, player.blockPosition(), ModSounds.SHOCKWAVE_BLAST.get(),
-                SoundSource.PLAYERS, 0.6F, 1.2F);
+        MoltaSoundCues.playHammerStrike(level, player.blockPosition(), SoundSource.PLAYERS, 0.6F, 0.8F);
+        MoltaSoundCues.playShockwaveBlast(level, player.blockPosition(), SoundSource.PLAYERS, 0.6F, 1.2F);
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             Vec3 front = player.position().add(look.scale(2.0D)).add(0.0D, 1.0D, 0.0D);
             serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), front.x, front.y, front.z,

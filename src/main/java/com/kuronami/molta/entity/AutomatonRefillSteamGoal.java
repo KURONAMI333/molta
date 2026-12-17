@@ -1,5 +1,6 @@
 package com.kuronami.molta.entity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
@@ -129,8 +130,7 @@ public class AutomatonRefillSteamGoal extends Goal {
                     automaton.getX(), automaton.getY() + 1.2D, automaton.getZ(),
                     2, 0.2D, 0.2D, 0.2D, 0.03D);
             if (soundCooldown <= 0) {
-                serverLevel.playSound(null, automaton.blockPosition(), ModSounds.AUTOMATON_CHARGE.get(),
-                        SoundSource.HOSTILE, 0.5F, 1.0F);
+                MoltaSoundCues.playAutomatonCharge(serverLevel, automaton.blockPosition(), SoundSource.HOSTILE, 0.5F, 1.0F);
                 soundCooldown = automaton.effectiveWorkDelay(20);
             }
         }

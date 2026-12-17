@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.logic.WhistleLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
@@ -148,8 +149,8 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
 
     private void playBlastSound() {
         if (level != null) {
-            level.playSound(null, worldPosition, ModSounds.WHISTLE_BLAST.get(), SoundSource.BLOCKS,
-                    0.65F, WhistleLogic.semitoneToPitch(semitone));
+            MoltaSoundCues.playWhistleBlast(level, worldPosition, SoundSource.BLOCKS, 0.65F,
+                    WhistleLogic.semitoneToPitch(semitone));
         }
     }
 

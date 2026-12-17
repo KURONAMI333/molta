@@ -1,17 +1,17 @@
 package com.kuronami.molta.machine.client.sound;
 
+import com.kuronami.molta.client.sound.MachineSoundPool;
 import com.kuronami.molta.logic.LoopAttenuationLogic;
 import com.kuronami.molta.machine.MachineVisualState;
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -29,14 +29,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  *         new MachineLoopSounds.LoopSpec(MySounds.MACHINE_BOOST, 0.20F));
  * }</pre>
  *
- * <p>A loop that stops being wanted is not cut: it stays for the hysteresis window inside
- * {@link MachineLoopSound#tick()} and then fades out, so a machine that pauses for a moment keeps
- * one continuous loop instead of restarting it. Every machine block gets its own small pitch
- * offset from {@link #posPitch(BlockPos)}, because a row of identical machines at one pitch beats
- * against itself instead of sounding like separate machines.
+ * <p>Block machine loops are handed to {@link MachineSoundPool}, so any number of identical
+ * machines share one channel per (event, {@code SoundSource}). Entity loops keep their own
+ * {@link MachineLoopSound}, which still fades in and out with hysteresis. Every machine block
+ * gets its own small pitch offset from {@link #posPitch(BlockPos)}, because a row of identical
+ * machines at one pitch beats against itself instead of sounding like separate machines.
  *
- * <p>{@link #clear()} is called by the loader registration files in this template on disconnect /
- * logout, and automatically when the client level changes.
+ * <p>{@link #clear()} is called by the loader registration files on disconnect / logout, and
+ * automatically when the client level changes.
  */
 public final class MachineLoopSounds {
 
@@ -60,11 +60,13 @@ public final class MachineLoopSounds {
     public record LoopSpec(SoundEvent event, float volume) {
     }
 
+    /** The two loops reported for one machine position, owned by one block entity. */
+    private record MachineLoops(BlockEntity owner, SoundEvent primaryEvent, SoundEvent secondaryEvent) {
+    }
+
     /** Halts and drops all tracked loops (call on client disconnect or level change). */
     public static void clear() {
-        for (MachineLoops loops : MACHINES.values()) {
-            loops.haltAll();
-        }
+        MachineSoundPool.clear();
         MACHINES.clear();
         for (MachineLoopSound sound : ENTITIES.values()) {
             sound.halt();
@@ -95,51 +97,54 @@ public final class MachineLoopSounds {
      */
     public static void updateMachine(BlockEntity machine, MachineLoopSelection selection,
             LoopSpec primary, LoopSpec secondary) {
-        SoundManager manager = soundManager();
-        if (manager == null || machine == null || selection == null) {
+        if (soundManager() == null || machine == null || selection == null) {
             return;
         }
         pruneStopped();
         BlockPos pos = machine.getBlockPos().immutable();
+        SoundEvent wantPrimary = selection.primary() && primary != null ? primary.event() : null;
+        SoundEvent wantSecondary = selection.secondary() && secondary != null ? secondary.event() : null;
         MachineLoops loops = MACHINES.get(pos);
-        if (loops == null) {
-            if (!selection.primary() && !selection.secondary()) {
-                return;
+        if (loops == null && wantPrimary == null && wantSecondary == null) {
+            return;
+        }
+        boolean unchanged = loops != null
+                && loops.owner() == machine
+                && loops.primaryEvent() == wantPrimary
+                && loops.secondaryEvent() == wantSecondary;
+        if (!unchanged) {
+            MachineSoundPool.stop(machine);
+            if (wantPrimary == null && wantSecondary == null) {
+                MACHINES.remove(pos);
+            } else {
+                MACHINES.put(pos, new MachineLoops(machine, wantPrimary, wantSecondary));
             }
-            loops = new MachineLoops();
-            MACHINES.put(pos, loops);
         }
         float pitch = posPitch(pos);
-        loops.primary = maintain(manager, loops.primary, selection.primary(), primary,
-                machine, pitch);
-        loops.secondary = maintain(manager, loops.secondary, selection.secondary(), secondary,
-                machine, pitch);
-        if (loops.isStopped()) {
-            MACHINES.remove(pos);
+        if (wantPrimary != null) {
+            MachineSoundPool.update(machine, wantPrimary, SoundSource.BLOCKS, primary.volume(), pitch);
+        }
+        if (wantSecondary != null) {
+            MachineSoundPool.update(machine, wantSecondary, SoundSource.BLOCKS, secondary.volume(), pitch);
         }
         applyMixAttenuation();
     }
 
     /**
-     * Applies the factory mix: with {@code N} sounding loops each gets
-     * {@code 1 / sqrt(N)} gain, and only the nearest
-     * {@link LoopAttenuationLogic#MAX_AUDIBLE_LOOPS} stay audible.
+     * Keeps the shared factory mix gain in step with the number of sounded machine loops. Block
+     * loops themselves are attenuated per channel by {@link MachineSoundPool}; the gain is used by
+     * the animation sound keyframes so they stay in balance with the loops.
      */
     private static void applyMixAttenuation() {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || minecraft.player == null) {
-            return;
-        }
-        List<MachineLoopSound> sounding = new ArrayList<>();
-        List<Double> distances = new ArrayList<>();
-        for (Map.Entry<BlockPos, MachineLoops> entry : MACHINES.entrySet()) {
-            double distance = entry.getKey().distSqr(minecraft.player.blockPosition());
-            for (MachineLoopSound sound : entry.getValue().sounding()) {
-                sounding.add(sound);
-                distances.add(distance);
+        int count = 0;
+        for (MachineLoops loops : MACHINES.values()) {
+            if (loops.primaryEvent() != null) {
+                count++;
+            }
+            if (loops.secondaryEvent() != null) {
+                count++;
             }
         }
-        int count = sounding.size();
         if (count == 0) {
             latestMixGain = 1.0F;
             MachineVisualState.setFactoryMixGain(1.0F);
@@ -148,15 +153,6 @@ public final class MachineLoopSounds {
         float gain = LoopAttenuationLogic.gainForActiveLoops(count);
         latestMixGain = gain;
         MachineVisualState.setFactoryMixGain(gain);
-        double[] distanceArray = new double[count];
-        for (int i = 0; i < count; i++) {
-            distanceArray[i] = distances.get(i);
-        }
-        int[] nearest = LoopAttenuationLogic.nearestAudible(distanceArray);
-        for (int i = 0; i < count; i++) {
-            sounding.get(i).applyExternalGain(
-                    LoopAttenuationLogic.isAudible(nearest, i) ? gain : 0.0F);
-        }
     }
 
     /** Starts or refreshes the loop of a moving entity (for example a cage or a vehicle). */
@@ -180,35 +176,20 @@ public final class MachineLoopSounds {
         manager.play(sound);
     }
 
-    /**
-     * Keeps one loop slot in step with the synced state. A wanted slot revives its loop or starts
-     * a new one; an unwanted slot keeps the running loop for the hysteresis window so a short
-     * pause does not restart the sound.
-     */
-    private static MachineLoopSound maintain(SoundManager manager, MachineLoopSound current,
-            boolean wanted, LoopSpec spec, BlockEntity owner, float pitch) {
-        if (current != null && current.isOwnedBy(owner) && !current.isStopped()) {
-            if (wanted && spec != null) {
-                current.revive();
-            } else {
-                current.requestQuiet();
-            }
-            return current;
-        }
-        if (current != null && !current.isStopped()) {
-            current.halt();
-        }
-        if (!wanted || spec == null || spec.event() == null) {
-            return null;
-        }
-        MachineLoopSound sound = MachineLoopSound.forBlock(spec.event(), owner, spec.volume(), pitch);
-        manager.play(sound);
-        return sound;
-    }
-
-    /** Drops the bookkeeping of loops that stopped themselves after their fade-out. */
+    /** Drops the bookkeeping of machines that were removed or unloaded, and stopped entities. */
     private static void pruneStopped() {
-        MACHINES.entrySet().removeIf(entry -> entry.getValue().isStopped());
+        MACHINES.entrySet().removeIf(entry -> {
+            MachineLoops loops = entry.getValue();
+            BlockEntity owner = loops.owner();
+            boolean gone = owner.isRemoved()
+                    || owner.getLevel() == null
+                    || !owner.getLevel().isLoaded(entry.getKey())
+                    || owner.getLevel().getBlockEntity(entry.getKey()) != owner;
+            if (gone) {
+                MachineSoundPool.stop(owner);
+            }
+            return gone;
+        });
         ENTITIES.values().removeIf(MachineLoopSound::isStopped);
     }
 
@@ -222,39 +203,5 @@ public final class MachineLoopSounds {
             activeLevel = new WeakReference<>(minecraft.level);
         }
         return minecraft.getSoundManager();
-    }
-
-    /** The two loops of one machine position. */
-    private static final class MachineLoops {
-        private MachineLoopSound primary;
-        private MachineLoopSound secondary;
-
-        private boolean isStopped() {
-            return stopped(primary) && stopped(secondary);
-        }
-
-        private List<MachineLoopSound> sounding() {
-            List<MachineLoopSound> result = new ArrayList<>(2);
-            if (!stopped(primary) && primary.isSounding()) {
-                result.add(primary);
-            }
-            if (!stopped(secondary) && secondary.isSounding()) {
-                result.add(secondary);
-            }
-            return result;
-        }
-
-        private void haltAll() {
-            if (!stopped(primary)) {
-                primary.halt();
-            }
-            if (!stopped(secondary)) {
-                secondary.halt();
-            }
-        }
-
-        private static boolean stopped(MachineLoopSound sound) {
-            return sound == null || sound.isStopped();
-        }
     }
 }

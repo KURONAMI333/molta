@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -206,7 +207,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
                 return;
             }
             consumeFromSlot(0, batch);
-            level.playSound(null, worldPosition, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 0.50F, 1.0F);
+            MoltaSoundCues.playMoltenPour(level, worldPosition, SoundSource.BLOCKS, 0.50F, 1.0F);
             progress = 0;
             setChanged();
         }

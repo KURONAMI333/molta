@@ -1,5 +1,6 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamGearLogic;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -54,8 +55,7 @@ public class SteamGrappleItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         player.getCooldowns().addCooldown(stack.getItem(), SteamGearLogic.GRAPPLE_COOLDOWN_TICKS);
-        level.playSound(null, player.blockPosition(), ModSounds.GRAPPLE_LAUNCH.get(),
-                SoundSource.PLAYERS, 0.6F, 1.0F);
+        MoltaSoundCues.playGrappleLaunch(level, player.blockPosition(), SoundSource.PLAYERS, 0.6F, 1.0F);
         Vec3 target = hit.getLocation();
         Vec3 toTarget = target.subtract(player.position()).normalize();
         Vec3 velocity = toTarget.scale(1.5).add(0.0, 0.35, 0.0);

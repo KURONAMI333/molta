@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
@@ -127,7 +128,7 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
     private void toggle(Level level, BlockPos pos, BlockState state) {
         boolean open = state.getValue(OPEN);
         level.setBlock(pos, state.setValue(OPEN, !open), Block.UPDATE_ALL);
-        level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.40F, 1.0F);
+        MoltaSoundCues.playValveTurn(level, pos, SoundSource.BLOCKS, 0.40F, 1.0F);
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
         }
@@ -142,7 +143,7 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
             BlockState state = level.getBlockState(pos);
             if (player != null && player.isShiftKeyDown()) {
                 level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()), Block.UPDATE_ALL);
-                level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.40F, 0.88F);
+                MoltaSoundCues.playValveTurn(level, pos, SoundSource.BLOCKS, 0.40F, 0.88F);
                 if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                     SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
                 }

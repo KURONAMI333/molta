@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.logic.RelayMode;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
@@ -175,7 +176,7 @@ public class SubterraneanRelayBlock extends Block implements EntityBlock, IWrenc
     }
 
     private void playLock(Level level, BlockPos pos) {
-        level.playSound(null, pos, ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 0.40F, 1.0F);
+        MoltaSoundCues.playDeployLock(level, pos, SoundSource.BLOCKS, 0.40F, 1.0F);
     }
 
     @Nullable
