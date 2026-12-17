@@ -9,7 +9,7 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
@@ -138,16 +138,21 @@ public class LargeBronzeVaultMenu extends AbstractContainerMenu {
         return result;
     }
 
-    /** 54-slot window onto one page of the 540-slot handler. */
-    private final class PagedHandler implements IItemHandler {
-        private final IItemHandler delegate;
+    /** 54-slot modifiable window onto one page of the 540-slot handler. */
+    private final class PagedHandler implements IItemHandlerModifiable {
+        private final IItemHandlerModifiable delegate;
 
-        private PagedHandler(IItemHandler delegate) {
+        private PagedHandler(IItemHandlerModifiable delegate) {
             this.delegate = delegate;
         }
 
         private int global(int slot) {
             return page() * SLOTS_PER_PAGE + slot;
+        }
+
+        @Override
+        public void setStackInSlot(int slot, ItemStack stack) {
+            delegate.setStackInSlot(global(slot), stack);
         }
 
         @Override
