@@ -30,65 +30,6 @@
       }
     ]
   },
-  "deploy_anchor": {
-    "subtitle": "subtitles.molta.deploy_anchor",
-    "sounds": [
-      {
-        "name": "minecraft:block.heavy_core.place",
-        "type": "event",
-        "volume": 0.65,
-        "pitch": 0.78
-      },
-      {
-        "name": "minecraft:block.deepslate.place",
-        "type": "event",
-        "volume": 0.5,
-        "pitch": 0.72
-      }
-    ]
-  },
-  "deploy_extend": {
-    "subtitle": "subtitles.molta.deploy_extend",
-    "sounds": [
-      {
-        "name": "minecraft:block.piston.extend",
-        "type": "event",
-        "volume": 0.5,
-        "pitch": 0.85
-      }
-    ]
-  },
-  "deploy_extend_layer": {
-    "sounds": [
-      {
-        "name": "minecraft:block.chain.place",
-        "type": "event",
-        "volume": 0.35,
-        "pitch": 1.12
-      }
-    ]
-  },
-  "deploy_lock": {
-    "subtitle": "subtitles.molta.deploy_lock",
-    "sounds": [
-      {
-        "name": "minecraft:block.iron_trapdoor.close",
-        "type": "event",
-        "volume": 0.55,
-        "pitch": 0.8
-      }
-    ]
-  },
-  "deploy_lock_layer": {
-    "sounds": [
-      {
-        "name": "minecraft:block.copper_bulb.turn_on",
-        "type": "event",
-        "volume": 0.45,
-        "pitch": 0.9
-      }
-    ]
-  },
   "automaton_shovel": {
     "subtitle": "subtitles.molta.automaton_shovel",
     "sounds": [
@@ -170,6 +111,45 @@
         "type": "event",
         "volume": 0.28,
         "pitch": 0.78
+      }
+    ]
+  },
+  "deploy_anchor": {
+    "subtitle": "subtitles.molta.deploy_anchor",
+    "sounds": [
+      {
+        "name": "molta:deploy_anchor1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "molta:deploy_anchor2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "deploy_extend": {
+    "subtitle": "subtitles.molta.deploy_extend",
+    "sounds": [
+      {
+        "name": "molta:deploy_extend1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "molta:deploy_extend2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "deploy_lock": {
+    "subtitle": "subtitles.molta.deploy_lock",
+    "sounds": [
+      {
+        "name": "molta:deploy_lock1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "molta:deploy_lock2",
+        "attenuation_distance": 16
       }
     ]
   },

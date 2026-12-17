@@ -383,8 +383,6 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
 
     private static @Nullable SoundEvent companionLayerFor(String effect) {
         return switch (effect) {
-            case "molta:deploy_extend" -> ModSounds.DEPLOY_EXTEND_LAYER.get();
-            case "molta:deploy_lock" -> ModSounds.DEPLOY_LOCK_LAYER.get();
             case "molta:bellows_puff" -> ModSounds.BELLOWS_PUFF_LAYER.get();
             case "molta:valve_turn" -> ModSounds.VALVE_TURN_LAYER.get();
             case "molta:automaton_shovel" -> ModSounds.AUTOMATON_SHOVEL_LAYER.get();
