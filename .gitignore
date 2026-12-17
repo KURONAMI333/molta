@@ -48,9 +48,8 @@ libs-local/
 **/libs-local/
 
 ### 3rd-party assets (NOT redistributable) ###
-# ロゴ制作の入力（他アドオンのロゴ・本体テクスチャのクローン）。ローカルには要るが追跡しない
-branding/_ref/
-branding/_cobblemon_assets/
+# branding = ロゴ制作物・落選候補・台帳（公開 repo には src/main/resources/logo.png のみ）
+branding/
 
 ### Logs ###
 # gradle / dev client のログは C:\Users\<name>\ の絶対パスを含む

@@ -635,16 +635,17 @@ class ProgressionInvariantsTest {
     }
 
     /**
-     * Every inline {@code {item:molta:<id>}} in the guidebook must be
-     * immediately followed by the exact in-game display name from
-     * {@code assets/molta/lang/<locale>.json}, so bare icons and naming drift
-     * between the game and the guide are mechanically prevented.
+     * Inline item tokens in the guidebook must use Kuronami's Guide 2.1.3's
+     * label syntax and name only items that exist in the game:
+     * {@code {item:molta:<id> label}} renders the icon with the real in-game
+     * display name (never a bare token or a hand-written name), and
+     * {@code {item_name:molta:<id>}} injects the display name directly.
      */
     @Test
     void guideInlineItemNamesMatchInGameLang() throws IOException {
-        Pattern inlineItem = Pattern.compile("\\{item:molta:([a-z0-9_]+)}");
-        Pattern colorCode = Pattern.compile("&[0-9a-fr]");
-        List<String> mismatches = new ArrayList<>();
+        Pattern itemToken = Pattern.compile("\\{item:([^}]*)}");
+        Pattern itemNameToken = Pattern.compile("\\{item_name:([^}]*)}");
+        List<String> problems = new ArrayList<>();
         for (String locale : List.of("ja_jp", "en_us")) {
             JsonObject inGame = JsonParser.parseString(Files.readString(
                     generated("assets/molta/lang/" + locale + ".json"), StandardCharsets.UTF_8))
@@ -655,28 +656,55 @@ class ProgressionInvariantsTest {
                     continue;
                 }
                 String text = entry.getValue().getAsString();
-                Matcher matcher = inlineItem.matcher(text);
+                Matcher matcher = itemToken.matcher(text);
                 while (matcher.find()) {
-                    String id = matcher.group(1);
-                    JsonElement nameEl = inGame.has("block.molta." + id)
-                            ? inGame.get("block.molta." + id)
-                            : inGame.get("item.molta." + id);
-                    if (nameEl == null || !nameEl.isJsonPrimitive()) {
-                        mismatches.add(locale + " " + entry.getKey() + ": no in-game lang for molta:" + id);
+                    String body = matcher.group(1).strip();
+                    String[] parts = body.isEmpty() ? new String[0] : body.split("\\s+");
+                    if (parts.length < 2 || !parts[0].startsWith("molta:")) {
+                        problems.add(locale + " " + entry.getKey()
+                                + ": malformed inline item token '" + matcher.group() + "'");
                         continue;
                     }
-                    String expected = nameEl.getAsString();
-                    String tail = colorCode.matcher(text.substring(matcher.end())).replaceAll("").stripLeading();
-                    if (!tail.startsWith(expected)) {
-                        String preview = tail.length() > 24 ? tail.substring(0, 24) : tail;
-                        mismatches.add(locale + " " + entry.getKey() + " {item:molta:" + id + "} expected '"
-                                + expected + "' but saw '" + preview + "'");
+                    boolean labelled = false;
+                    for (int i = 1; i < parts.length; i++) {
+                        String part = parts[i];
+                        if (part.equals("label") || part.equals("label=true") || part.equals("name")) {
+                            labelled = true;
+                        }
+                    }
+                    if (!labelled) {
+                        problems.add(locale + " " + entry.getKey()
+                                + ": inline item token must use label syntax: " + matcher.group());
+                    }
+                    String id = parts[0].substring("molta:".length());
+                    if (!hasInGameLang(inGame, id)) {
+                        problems.add(locale + " " + entry.getKey()
+                                + ": no in-game lang for molta:" + id);
+                    }
+                }
+                Matcher nameMatcher = itemNameToken.matcher(text);
+                while (nameMatcher.find()) {
+                    String target = nameMatcher.group(1).strip();
+                    if (!target.startsWith("molta:")) {
+                        problems.add(locale + " " + entry.getKey()
+                                + ": malformed item name token '" + nameMatcher.group() + "'");
+                        continue;
+                    }
+                    String id = target.substring("molta:".length());
+                    if (!id.matches("[a-z0-9_]+") || !hasInGameLang(inGame, id)) {
+                        problems.add(locale + " " + entry.getKey()
+                                + ": no in-game lang for molta:" + id);
                     }
                 }
             }
         }
-        assertTrue(mismatches.isEmpty(),
-                "inline {item:...} tokens missing or mismatched with in-game item names: " + mismatches);
+        assertTrue(problems.isEmpty(),
+                "inline {item:... label} / {item_name:...} tokens malformed or missing in-game names: " + problems);
+    }
+
+    private static boolean hasInGameLang(JsonObject inGame, String id) {
+        return (inGame.has("block.molta." + id) && inGame.get("block.molta." + id).isJsonPrimitive())
+                || (inGame.has("item.molta." + id) && inGame.get("item.molta." + id).isJsonPrimitive());
     }
 
     /**
