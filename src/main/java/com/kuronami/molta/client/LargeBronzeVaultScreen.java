@@ -20,15 +20,15 @@ public class LargeBronzeVaultScreen extends AbstractContainerScreen<LargeBronzeV
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/large_bronze_vault_gui.png");
 
     private static final int ARROW_SIZE = 10;
-    private static final int PREV_ARROW_X = 124;
-    private static final int NEXT_ARROW_X = 154;
+    private static final int PREV_ARROW_X = 120;
+    private static final int NEXT_ARROW_X = 160;
     private static final int ARROW_Y = 6;
 
     public LargeBronzeVaultScreen(LargeBronzeVaultMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth = 176;
         this.imageHeight = 222;
-        this.inventoryLabelY = 128;
+        this.inventoryLabelY = 130;
     }
 
     @Override
@@ -46,10 +46,10 @@ public class LargeBronzeVaultScreen extends AbstractContainerScreen<LargeBronzeV
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         int page = menu.page();
-        Component label = Component.translatable("gui.molta.vault_page", page + 1, LargeBronzeVaultMenu.PAGE_COUNT);
+        Component label = Component.literal((page + 1) + " / " + LargeBronzeVaultMenu.PAGE_COUNT);
         guiGraphics.drawString(font, "<", leftPos + PREV_ARROW_X + 1, topPos + ARROW_Y,
                 AbstractSteamMachineScreen.LABEL_COLOR, false);
-        guiGraphics.drawString(font, ">", leftPos + NEXT_ARROW_X, topPos + ARROW_Y,
+        guiGraphics.drawString(font, ">", leftPos + NEXT_ARROW_X + 2, topPos + ARROW_Y,
                 AbstractSteamMachineScreen.LABEL_COLOR, false);
         guiGraphics.drawCenteredString(font, label, leftPos + (PREV_ARROW_X + NEXT_ARROW_X + ARROW_SIZE) / 2,
                 topPos + ARROW_Y, AbstractSteamMachineScreen.LABEL_COLOR);
