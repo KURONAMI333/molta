@@ -1,7 +1,8 @@
 package com.kuronami.molta.machine;
 
-import com.kuronami.molta.sound.SoundKit;
 import com.kuronami.molta.registry.ModParticles;
+import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.sound.SoundKit;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import net.minecraft.core.BlockPos;
@@ -373,6 +374,23 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
         BlockPos pos = owner.getBlockPos();
         SoundKit.playLocal(level, pos, sound, SoundSource.BLOCKS, volume, 1.0F,
                 SoundKit.SPREAD_MECHANISM);
+        SoundEvent layer = companionLayerFor(effect);
+        if (layer != null) {
+            SoundKit.playLocal(level, pos, layer, SoundSource.BLOCKS, volume, 1.0F,
+                    SoundKit.SPREAD_MECHANISM);
+        }
+    }
+
+    private static @Nullable SoundEvent companionLayerFor(String effect) {
+        return switch (effect) {
+            case "molta:deploy_extend" -> ModSounds.DEPLOY_EXTEND_LAYER.get();
+            case "molta:deploy_lock" -> ModSounds.DEPLOY_LOCK_LAYER.get();
+            case "molta:bellows_puff" -> ModSounds.BELLOWS_PUFF_LAYER.get();
+            case "molta:valve_turn" -> ModSounds.VALVE_TURN_LAYER.get();
+            case "molta:automaton_shovel" -> ModSounds.AUTOMATON_SHOVEL_LAYER.get();
+            case "molta:automaton_charge" -> ModSounds.AUTOMATON_CHARGE_LAYER.get();
+            default -> null;
+        };
     }
 
     /**
