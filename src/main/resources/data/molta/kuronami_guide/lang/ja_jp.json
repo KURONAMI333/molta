@@ -70,7 +70,7 @@
   "progression.molta.tier3_rare_metal.buggy_upgrades.title": "バギーの強化",
   "progression.molta.tier3_rare_metal.buggy_upgrades.desc": "{item_grid:molta:buggy_drill_module,molta:buggy_tank_module,molta:buggy_sonar_tower,molta:buggy_supercharger cols=4 scale=1.25}\n\n蒸気バギーへ取り付ける4種のモジュールです。\n\n3×3 トンネルドリル・64,000 mB 大型タンク・ソナー塔・スーパーチャージャーを組み合わせて、掘削と探索の主力にします。",
   "progression.molta.tier3_rare_metal.magma_core.title": "地殻溶融炉",
-  "progression.molta.tier3_rare_metal.magma_core.desc": "{scene:molta:magma_core}\n\n&f地殻溶融炉&rは1マス置くと 3×3×3 へ展開します。外周のどの面からでも配管を繋げます。\n\n&b水&r・&e地熱燃料&r・&d冷却液&rの3系統を送り、1,550〜1,700 K を保つと&fモルタニウム&rを鍛造し過熱蒸気を生み出します。過熱時は周囲を壊さず緊急冷却へ入ります。\n\n{spotlight:molta:magma_core_controller scale=1.5}",
+  "progression.molta.tier3_rare_metal.magma_core.desc": "{scene:molta:magma_core}\n\n{item:molta:magma_core_controller} は1マス置くと 3×3×3 へ展開し、外周のどの面からでも配管を繋げます。\n\n&b水&r・&e地熱燃料&r・&d冷却液&rの3系統を送り、1,550〜1,700 K を保つと&fモルタニウム&rを鍛造し過熱蒸気を生み出します。過熱時は周囲を壊さず緊急冷却へ入ります。",
   "progression.molta.tier4_core.moltanium.title": "モルタニウムと炉心鍛造",
   "progression.molta.tier4_core.moltanium.desc": "{item_grid:molta:moltanium_ingot,molta:moltanium_nugget,molta:moltanium_dust,molta:moltanium_plate,molta:moltanium_gear,molta:moltanium_block cols=6}\n\n地殻溶融炉の 1,550〜1,700 K 帯でタンタル・パラジウム・赤金が熔け合い&fモルタニウム&rが生まれます。\n\n同じ炉心で石炭ブロックからダイヤモンド、古代の残骸からネザライトの欠片、さらに黒曜石やエンドストーンも量産できます。\n\n{embed:molta:core_forging/moltanium_ingot}",
   "progression.molta.tier4_core.overpressure.title": "過圧重装アーマー",

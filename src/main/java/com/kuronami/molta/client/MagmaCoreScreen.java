@@ -45,7 +45,7 @@ public class MagmaCoreScreen extends AbstractSteamMachineScreen<MagmaCoreMenu> {
     public MagmaCoreScreen(MagmaCoreMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageHeight = 197;
-        this.inventoryLabelY = 109;
+        this.inventoryLabelY = 106;
     }
 
     @Override
