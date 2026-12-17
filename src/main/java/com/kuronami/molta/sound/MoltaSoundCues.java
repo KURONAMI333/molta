@@ -72,8 +72,10 @@ public final class MoltaSoundCues {
         if (level.isClientSide()) {
             return;
         }
-        SoundKit.play(level, pos, ModSounds.DEPLOY_EXTEND.get(), source, volume, pitchCenter,
-                SoundKit.SPREAD_MECHANISM);
+        SoundKit.playLayered(level, pos, source, volume, pitchCenter, SoundKit.SPREAD_MECHANISM,
+                List.of(
+                        new SoundKit.Layer(ModSounds.DEPLOY_EXTEND.get(), 0),
+                        new SoundKit.Layer(ModSounds.DEPLOY_EXTEND_LAYER.get(), 1)));
     }
 
     public static void playDeployLock(Level level, BlockPos pos, SoundSource source, float volume,
@@ -81,8 +83,10 @@ public final class MoltaSoundCues {
         if (level.isClientSide()) {
             return;
         }
-        SoundKit.play(level, pos, ModSounds.DEPLOY_LOCK.get(), source, volume, pitchCenter,
-                SoundKit.SPREAD_IMPACT);
+        SoundKit.playLayered(level, pos, source, volume, pitchCenter, SoundKit.SPREAD_MECHANISM,
+                List.of(
+                        new SoundKit.Layer(ModSounds.DEPLOY_LOCK.get(), 0),
+                        new SoundKit.Layer(ModSounds.DEPLOY_LOCK_LAYER.get(), 1)));
     }
 
     public static void playAutomatonShovel(Level level, BlockPos pos, SoundSource source,

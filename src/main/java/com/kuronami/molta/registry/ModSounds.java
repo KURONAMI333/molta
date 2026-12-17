@@ -102,6 +102,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> VALVE_TURN_LAYER2 =
             SOUND_EVENTS.register("valve_turn_layer2", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "valve_turn_layer2")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY_EXTEND_LAYER =
+            SOUND_EVENTS.register("deploy_extend_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "deploy_extend_layer")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY_LOCK_LAYER =
+            SOUND_EVENTS.register("deploy_lock_layer", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "deploy_lock_layer")));
     public static final DeferredHolder<SoundEvent, SoundEvent> AUTOMATON_SHOVEL_LAYER =
             SOUND_EVENTS.register("automaton_shovel_layer", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "automaton_shovel_layer")));
