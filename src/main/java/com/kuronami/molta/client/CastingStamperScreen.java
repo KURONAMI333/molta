@@ -69,7 +69,7 @@ public class CastingStamperScreen extends AbstractSteamMachineScreen<CastingStam
             drawBar(guiGraphics, leftPos + MOLTEN_BAR_X, topPos + BAR_Y, MOLTEN_U, data.value(3), CAPACITY);
             if (mouseX >= leftPos + MOLTEN_BAR_X && mouseX < leftPos + MOLTEN_BAR_X + BAR_W
                     && mouseY >= topPos + BAR_Y && mouseY < topPos + BAR_Y + BAR_H) {
-                guiGraphics.renderTooltip(font, Component.literal(formatAmount(data.value(3), CAPACITY)),
+                guiGraphics.renderTooltip(font, fluidTooltip(null, "molten", data.value(3), CAPACITY),
                         mouseX, mouseY);
             }
             drawArrow(guiGraphics, data.value(1), data.value(2));

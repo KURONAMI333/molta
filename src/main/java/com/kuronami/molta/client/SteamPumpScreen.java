@@ -65,8 +65,8 @@ public class SteamPumpScreen extends AbstractSteamMachineScreen<SteamPumpMenu> {
                     SteamPumpBlockEntity.OUTPUT_CAPACITY_MB);
             if (mouseX >= leftPos + OUTPUT_BAR_X && mouseX < leftPos + OUTPUT_BAR_X + BAR_W
                     && mouseY >= topPos + OUTPUT_BAR_Y && mouseY < topPos + OUTPUT_BAR_Y + BAR_H) {
-                guiGraphics.renderTooltip(font, Component.literal(
-                        formatAmount(data.value(1), SteamPumpBlockEntity.OUTPUT_CAPACITY_MB)), mouseX, mouseY);
+                guiGraphics.renderTooltip(font, fluidTooltip(null, data.value(2) == 1 ? "lava" : "water",
+                        data.value(1), SteamPumpBlockEntity.OUTPUT_CAPACITY_MB), mouseX, mouseY);
             }
         }
         renderPressureReadout(guiGraphics, menu.machine(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);

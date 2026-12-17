@@ -1,0 +1,10 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "minecraft:stone"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:stone_bricks"
+  }
+}

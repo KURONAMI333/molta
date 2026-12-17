@@ -157,6 +157,29 @@ public class MoltaWave3GameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void quenchingBathRepairsWornToolWithCoolant(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        placeQuench(helper, pos);
+        QuenchingBathBlockEntity bath = helper.getBlockEntity(pos);
+        ItemStack worn = new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+        int before = worn.getMaxDamage() - 10;
+        worn.setDamageValue(before);
+        bath.getInventory().setStackInSlot(0, worn);
+        bath.getQuenchFluidTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(), 1000),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.succeedWhen(() -> {
+            bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    IFluidHandler.FluidAction.EXECUTE);
+            ItemStack out = bath.getInventory().getStackInSlot(1);
+            helper.assertTrue(out.is(net.minecraft.world.item.Items.IRON_PICKAXE)
+                            && out.getDamageValue() < before,
+                    "quenching bath did not repair the worn tool: " + out);
+            helper.assertTrue(bath.getQuenchFluidAmount() <= 1000 - QuenchingBathBlockEntity.REPAIR_COOLANT_MB,
+                    "repair did not spend coolant: " + bath.getQuenchFluidAmount());
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
     public static void quenchingBathHardensDrillBit(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         placeQuench(helper, pos);

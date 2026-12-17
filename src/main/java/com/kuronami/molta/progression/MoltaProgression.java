@@ -240,6 +240,7 @@ public final class MoltaProgression {
             new Entry("washed_tin_dust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 153),
             new Entry("washed_lead_dust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 154),
             new Entry("sawdust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 155),
+            new Entry("sawdust_briquette", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 156),
             new Entry("bronze_ingot", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 156),
             new Entry("bronze_nugget", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 157),
             new Entry("bronze_dust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 158),

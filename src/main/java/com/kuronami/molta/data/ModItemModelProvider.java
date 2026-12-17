@@ -182,6 +182,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.WASHED_TIN_DUST.get());
         basicItem(ModItems.WASHED_LEAD_DUST.get());
         basicItem(ModItems.SAWDUST.get());
+        basicItem(ModItems.SAWDUST_BRIQUETTE.get());
         basicItem(ModItems.CAST_IRON_PLATE.get());
         basicItem(ModItems.TIN_PLATE.get());
         basicItem(ModItems.LEAD_PLATE.get());

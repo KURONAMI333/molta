@@ -8,6 +8,8 @@ import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModDataComponents;
+import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -39,6 +41,9 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nullable;
 
@@ -56,6 +61,9 @@ public class LargeBronzeTankBlock extends HorizontalDirectionalBlock implements 
 
     /** Bottom centre controller plus 26 proxy cells: 3 wide, 3 deep, 3 tall. */
     public static final MachineFootprint FOOTPRINT = MachineFootprint.box(-1, 1, 0, 2, -1, 1);
+
+    /** Set by {@link #playerWillDestroy} for creative breaks, consumed in onRemove. */
+    private static final ThreadLocal<Boolean> SUPPRESS_NEXT_DROP = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     public LargeBronzeTankBlock(Properties properties) {
         super(properties);
@@ -114,6 +122,12 @@ public class LargeBronzeTankBlock extends HorizontalDirectionalBlock implements 
         if (!FOOTPRINT.placeParts(level, pos, facing, ModBlocks.MACHINE_PART.get())) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             MachinePlacementSupport.notifyBlocked(level, placer instanceof Player player ? player : null);
+            return;
+        }
+        SimpleFluidContent saved = stack.get(ModDataComponents.TANK_FLUID.get());
+        if (saved != null && !saved.isEmpty()
+                && level.getBlockEntity(pos) instanceof LargeBronzeTankBlockEntity tank) {
+            tank.getTank().fill(saved.copy(), IFluidHandler.FluidAction.EXECUTE);
         }
     }
 
@@ -142,10 +156,38 @@ public class LargeBronzeTankBlock extends HorizontalDirectionalBlock implements 
     }
 
     @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (player.isCreative()) {
+            SUPPRESS_NEXT_DROP.set(Boolean.TRUE);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /**
+     * Breaking any cell destroys the controller, so the whole 256,000 mB
+     * contents ride out on the dropped controller item (the loot table is
+     * empty) and are restored on placement, exactly like the cast iron tank.
+     */
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!movedByPiston && !MachineFootprint.isCascadeSuppressed() && !newState.is(state.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof LargeBronzeTankBlockEntity tank) {
-                tank.dropMachineContents(level, pos);
+            boolean suppressed = false;
+            try {
+                FluidStack stored = FluidStack.EMPTY;
+                if (level.getBlockEntity(pos) instanceof LargeBronzeTankBlockEntity tank) {
+                    stored = tank.getFluid().copy();
+                    tank.dropMachineContents(level, pos);
+                }
+                suppressed = Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
+                if (!suppressed && !level.isClientSide()) {
+                    ItemStack drop = new ItemStack(ModItems.LARGE_BRONZE_TANK.get());
+                    if (!stored.isEmpty()) {
+                        drop.set(ModDataComponents.TANK_FLUID.get(), SimpleFluidContent.copyOf(stored));
+                    }
+                    Block.popResource(level, pos, drop);
+                }
+            } finally {
+                SUPPRESS_NEXT_DROP.set(Boolean.FALSE);
             }
             FOOTPRINT.removeParts(level, pos, state.getValue(FACING), ModBlocks.MACHINE_PART.get());
         }

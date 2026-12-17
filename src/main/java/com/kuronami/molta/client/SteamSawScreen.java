@@ -14,7 +14,7 @@ public class SteamSawScreen extends AbstractSteamMachineScreen<SteamSawMenu> {
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/steam_saw_gui.png");
     private static final int ARROW_X = 68;
     private static final int ARROW_Y = 35;
-    private static final int ARROW_U = 188;
+    private static final int ARROW_U = 176;
     private static final int ARROW_V = 52;
     private static final int ARROW_W = 23;
     private static final int ARROW_H = 17;

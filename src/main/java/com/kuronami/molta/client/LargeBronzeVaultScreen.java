@@ -4,8 +4,10 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.menu.LargeBronzeVaultMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
@@ -35,14 +37,23 @@ public class LargeBronzeVaultScreen extends AbstractContainerScreen<LargeBronzeV
     }
 
     @Override
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        guiGraphics.drawString(font, title, titleLabelX, titleLabelY, AbstractSteamMachineScreen.LABEL_COLOR, false);
+        guiGraphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
+    }
+
+    @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         int page = menu.page();
         Component label = Component.translatable("gui.molta.vault_page", page + 1, LargeBronzeVaultMenu.PAGE_COUNT);
-        guiGraphics.drawString(font, "<", leftPos + PREV_ARROW_X + 1, topPos + ARROW_Y, 0xFF52150A, false);
-        guiGraphics.drawString(font, ">", leftPos + NEXT_ARROW_X, topPos + ARROW_Y, 0xFF52150A, false);
+        guiGraphics.drawString(font, "<", leftPos + PREV_ARROW_X + 1, topPos + ARROW_Y,
+                AbstractSteamMachineScreen.LABEL_COLOR, false);
+        guiGraphics.drawString(font, ">", leftPos + NEXT_ARROW_X, topPos + ARROW_Y,
+                AbstractSteamMachineScreen.LABEL_COLOR, false);
         guiGraphics.drawCenteredString(font, label, leftPos + (PREV_ARROW_X + NEXT_ARROW_X + ARROW_SIZE) / 2,
-                topPos + ARROW_Y, 0xFF52150A);
+                topPos + ARROW_Y, AbstractSteamMachineScreen.LABEL_COLOR);
+        renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
@@ -69,6 +80,7 @@ public class LargeBronzeVaultScreen extends AbstractContainerScreen<LargeBronzeV
     private void sendButton(int id) {
         if (minecraft != null && minecraft.gameMode != null) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     }
 }

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /**
  * Distillation alembic screen: steam bar (14,17), input fluid bar (30,17),
- * output bar (108,17), progress arrow (74,36, sprite 176,52).
+ * output fluid bar (126,17), progress arrow (74,35, sprite 176,52).
  */
 public class DistillationAlembicScreen extends AbstractSteamMachineScreen<DistillationAlembicMenu> {
     private static final ResourceLocation TEXTURE_ALEMBIC =
@@ -21,7 +21,7 @@ public class DistillationAlembicScreen extends AbstractSteamMachineScreen<Distil
     private static final int INPUT_U = 188;
     private static final int OUTPUT_U = 200;
     private static final int ARROW_X = 74;
-    private static final int ARROW_Y = 36;
+    private static final int ARROW_Y = 35;
     private static final int ARROW_U = 176;
     private static final int ARROW_V = 52;
     private static final int ARROW_W = 23;
@@ -55,7 +55,7 @@ public class DistillationAlembicScreen extends AbstractSteamMachineScreen<Distil
             drawFluidBar(guiGraphics, mouseX, mouseY, 14, STEAM_U, data.value(0), barCapacity(0));
             drawFluidBar(guiGraphics, mouseX, mouseY, 30, INPUT_U, data.value(3),
                     DistillationAlembicBlockEntity.TANK_CAPACITY_MB);
-            drawFluidBar(guiGraphics, mouseX, mouseY, 108, OUTPUT_U, data.value(4),
+            drawFluidBar(guiGraphics, mouseX, mouseY, 126, OUTPUT_U, data.value(4),
                     DistillationAlembicBlockEntity.TANK_CAPACITY_MB);
             drawArrow(guiGraphics, data.value(1), data.value(2));
         }
@@ -67,7 +67,8 @@ public class DistillationAlembicScreen extends AbstractSteamMachineScreen<Distil
         drawBar(guiGraphics, leftPos + x, topPos + 17, u, amount, capacity);
         if (mouseX >= leftPos + x && mouseX < leftPos + x + BAR_W
                 && mouseY >= topPos + 17 && mouseY < topPos + 17 + BAR_H) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(amount, capacity)),
+            guiGraphics.renderTooltip(font, fluidTooltip(null,
+                    u == STEAM_U ? "steam" : u == INPUT_U ? "fluid_in" : "fluid_out", amount, capacity),
                     mouseX, mouseY);
         }
     }

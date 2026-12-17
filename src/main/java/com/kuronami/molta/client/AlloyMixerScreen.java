@@ -80,7 +80,7 @@ public class AlloyMixerScreen extends AbstractSteamMachineScreen<AlloyMixerMenu>
         drawBar(guiGraphics, leftPos + x, topPos + BAR_Y, MOLTEN_U, amount, CAPACITY);
         if (mouseX >= leftPos + x && mouseX < leftPos + x + BAR_W
                 && mouseY >= topPos + BAR_Y && mouseY < topPos + BAR_Y + BAR_H) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(amount, CAPACITY)),
+            guiGraphics.renderTooltip(font, fluidTooltip(null, "molten", amount, CAPACITY),
                     mouseX, mouseY);
         }
     }

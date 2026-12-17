@@ -66,12 +66,12 @@ public class HighPressureBoilerScreen extends AbstractSteamMachineScreen<HighPre
                     HighPressureBoilerBlockEntity.STEAM_CAPACITY_MB);
             if (mouseX >= leftPos + 14 && mouseX < leftPos + 24
                     && mouseY >= topPos + 17 && mouseY < topPos + 67) {
-                guiGraphics.renderTooltip(font, Component.literal(formatAmount(data.value(0),
-                        HighPressureBoilerBlockEntity.WATER_CAPACITY_MB)), mouseX, mouseY);
+                guiGraphics.renderTooltip(font, fluidTooltip(null, "water", data.value(0),
+                        HighPressureBoilerBlockEntity.WATER_CAPACITY_MB), mouseX, mouseY);
             } else if (mouseX >= leftPos + 118 && mouseX < leftPos + 128
                     && mouseY >= topPos + 17 && mouseY < topPos + 67) {
-                guiGraphics.renderTooltip(font, Component.literal(formatAmount(data.value(1),
-                        HighPressureBoilerBlockEntity.STEAM_CAPACITY_MB)), mouseX, mouseY);
+                guiGraphics.renderTooltip(font, fluidTooltip(null, "superheated_steam", data.value(1),
+                        HighPressureBoilerBlockEntity.STEAM_CAPACITY_MB), mouseX, mouseY);
             }
             drawFlame(guiGraphics, data);
             boolean superheated = menu.mode() != 0;

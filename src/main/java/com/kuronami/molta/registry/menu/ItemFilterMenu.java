@@ -12,6 +12,8 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class ItemFilterMenu extends AbstractContainerMenu {
+    public static final int BUTTON_TOGGLE_MODE = 0;
+
     private final ItemFilterBlockEntity filter;
     private final IntSplitContainerData data = new IntSplitContainerData(1);
 
@@ -65,6 +67,16 @@ public class ItemFilterMenu extends AbstractContainerMenu {
             return;
         }
         data.setValue(0, filter.isWhitelist() ? 1 : 0);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_TOGGLE_MODE && filter != null) {
+            filter.toggleMode();
+            refreshFromFilter();
+            return true;
+        }
+        return super.clickMenuButton(player, id);
     }
 
     @Override

@@ -53,9 +53,9 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
     public static final int TANK_CAPACITY_MB = 4000;
     public static final int PUSH_MB_PER_TICK = 200;
 
-    public static final int OUTPUT_SLOT = 4;
+    public static final int OUTPUT_SLOT = 5;
     private static final int[] OUTPUT_SLOTS = {OUTPUT_SLOT};
-    private static final int[] MODULE_SLOTS = {2, 3};
+    private static final int[] MODULE_SLOTS = {2, 3, 4};
 
     private final MachineAnimation<DistillationAlembicBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
@@ -70,7 +70,7 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
     private int effectiveTicks = BASE_TICKS;
 
     public DistillationAlembicBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.DISTILLATION_ALEMBIC.get(), pos, state, 5);
+        super(ModBlockEntities.DISTILLATION_ALEMBIC.get(), pos, state, 6);
     }
 
     @Override

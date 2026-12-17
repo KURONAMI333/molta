@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /**
  * Quenching bath screen: steam bar (14,17), quench fluid bar (30,17),
- * progress arrow (74,36, sprite 176,52).
+ * progress arrow (74,35, sprite 176,52).
  */
 public class QuenchingBathScreen extends AbstractSteamMachineScreen<QuenchingBathMenu> {
     private static final ResourceLocation TEXTURE_BATH =
@@ -20,7 +20,7 @@ public class QuenchingBathScreen extends AbstractSteamMachineScreen<QuenchingBat
     private static final int STEAM_U = 176;
     private static final int QUENCH_U = 188;
     private static final int ARROW_X = 74;
-    private static final int ARROW_Y = 36;
+    private static final int ARROW_Y = 35;
     private static final int ARROW_U = 176;
     private static final int ARROW_V = 52;
     private static final int ARROW_W = 23;
@@ -64,8 +64,8 @@ public class QuenchingBathScreen extends AbstractSteamMachineScreen<QuenchingBat
         drawBar(guiGraphics, leftPos + x, topPos + 17, u, amount, capacity);
         if (mouseX >= leftPos + x && mouseX < leftPos + x + BAR_W
                 && mouseY >= topPos + 17 && mouseY < topPos + 17 + BAR_H) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(amount, capacity)),
-                    mouseX, mouseY);
+            guiGraphics.renderTooltip(font, fluidTooltip(null, u == STEAM_U ? "steam" : "coolant",
+                    amount, capacity), mouseX, mouseY);
         }
     }
 

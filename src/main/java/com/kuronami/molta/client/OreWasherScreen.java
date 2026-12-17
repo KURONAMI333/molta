@@ -18,7 +18,7 @@ public class OreWasherScreen extends AbstractSteamMachineScreen<OreWasherMenu> {
     private static final int WATER_U = 188;
     private static final int ARROW_X = 73;
     private static final int ARROW_Y = 35;
-    private static final int ARROW_U = 188;
+    private static final int ARROW_U = 176;
     private static final int ARROW_V = 52;
     private static final int ARROW_W = 23;
     private static final int ARROW_H = 17;
@@ -69,8 +69,8 @@ public class OreWasherScreen extends AbstractSteamMachineScreen<OreWasherMenu> {
                     OreWasherBlockEntity.WATER_CAPACITY_MB);
             if (mouseX >= leftPos + WATER_BAR_X && mouseX < leftPos + WATER_BAR_X + BAR_W
                     && mouseY >= topPos + WATER_BAR_Y && mouseY < topPos + WATER_BAR_Y + BAR_H) {
-                guiGraphics.renderTooltip(font, Component.literal(
-                        formatAmount(data.value(1), OreWasherBlockEntity.WATER_CAPACITY_MB)), mouseX, mouseY);
+                guiGraphics.renderTooltip(font, fluidTooltip(null, "water", data.value(1),
+                        OreWasherBlockEntity.WATER_CAPACITY_MB), mouseX, mouseY);
             }
             drawArrow(guiGraphics, data.value(2), data.value(3));
         }

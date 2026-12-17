@@ -13,19 +13,20 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * Subterranean bore menu. Slots match {@code subterranean_bore_gui.png}:
- * outputs 3x3 at (57/75/93, 18/36/54), modules (151,16/35), drill head (151,54).
- * Synced values via {@link IntSplitContainerData}:
+ * drill head in its own large frame at (43,35), outputs 3x3 at
+ * (75/93/111, 17/35/53), modules (151,16/35) matching the block entity's two
+ * upgrade slots. Synced values via {@link IntSplitContainerData}:
  * [steam, progress, effectiveTicks, bedrockBand, drillLevel].
  */
 public class SubterraneanBoreMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 12;
     public static final int DRILL_SLOT_INDEX = SubterraneanBoreBlockEntity.DRILL_SLOT;
     public static final int[][] OUTPUT_SLOTS = {
-            {57, 18}, {75, 18}, {93, 18},
-            {57, 36}, {75, 36}, {93, 36},
-            {57, 54}, {75, 54}, {93, 54}};
+            {75, 17}, {93, 17}, {111, 17},
+            {75, 35}, {93, 35}, {111, 35},
+            {75, 53}, {93, 53}, {111, 53}};
     public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}};
-    public static final int[][] DRILL_SLOT = {{151, 54}};
+    public static final int[][] DRILL_SLOT = {{43, 35}};
 
     private final SubterraneanBoreBlockEntity bore;
     private final IntSplitContainerData data = new IntSplitContainerData(5);

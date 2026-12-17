@@ -102,6 +102,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.SAWDUST.get()), has(ModItems.SAWDUST.get()))
                 .save(output, ResourceLocation.fromNamespaceAndPath(Molta.MODID, "paper_from_sawdust"));
 
+        // Sawdust briquette: 4 sawdust pressed by hand (the roller gives 3 -> 1).
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SAWDUST_BRIQUETTE.get())
+                .requires(ModItems.SAWDUST.get(), 4)
+                .unlockedBy(getHasName(ModItems.SAWDUST.get()), has(ModItems.SAWDUST.get()))
+                .save(output);
+
+        // A briquette burns like charcoal and also chars into it in a furnace.
+        moltaSmelting(output, List.of(ModItems.SAWDUST_BRIQUETTE.get()),
+                RecipeCategory.MISC, Items.CHARCOAL, 0.15F, 200, "sawdust_briquette");
+
         // 9 <-> block storage (unpacked 9 -> 1 block, 1 block -> 9 unpacked, under molta namespace).
         moltaStorageBlock(output, ModItems.CAST_IRON_INGOT.get(), ModBlocks.CAST_IRON_BLOCK.get());
         moltaStorageBlock(output, ModItems.TIN_INGOT.get(), ModBlocks.TIN_BLOCK.get());
@@ -1225,8 +1235,13 @@ public class ModRecipeProvider extends RecipeProvider {
 
     private static void washing(RecipeOutput output, String name, TagKey<Item> inputTag,
             ItemLike primary, ItemLike bonusPrimary, ItemLike bonusByproduct) {
+        washing(output, name, Ingredient.of(inputTag), primary, bonusPrimary, bonusByproduct);
+    }
+
+    private static void washing(RecipeOutput output, String name, Ingredient input,
+            ItemLike primary, ItemLike bonusPrimary, ItemLike bonusByproduct) {
         WashingRecipe recipe = new WashingRecipe(
-                Ingredient.of(inputTag),
+                input,
                 new ItemStack(primary),
                 bonusPrimary == null ? ItemStack.EMPTY : new ItemStack(bonusPrimary, 2),
                 0.33F,
@@ -1246,6 +1261,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 ModItems.TIN_NUGGET.get(), ModItems.LEAD_NUGGET.get());
         washing(output, "lead", itemTag("dusts/lead"), ModItems.WASHED_LEAD_DUST.get(),
                 ModItems.LEAD_NUGGET.get(), Items.IRON_NUGGET);
+        // Vanilla-material washing: gravel sifts to flint with iron flecks.
+        washing(output, "gravel", Ingredient.of(Items.GRAVEL), Items.FLINT, Items.IRON_NUGGET, null);
+        washing(output, "sand", Ingredient.of(Items.SAND), Items.CLAY_BALL, null, null);
+        washing(output, "soul_sand", Ingredient.of(Items.SOUL_SAND), Items.QUARTZ, Items.GOLD_NUGGET, null);
     }
 
     private static void sawing(RecipeOutput output, String name, ItemLike input, ItemLike outputItem) {
@@ -1281,6 +1300,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 ModItems.LEAD_DUST.get(), 1, 0.5F);
         crushing(output, "cobblestone", Items.COBBLESTONE, Items.GRAVEL, 1, null, 0, 0.0F);
         crushing(output, "gravel", Items.GRAVEL, Items.SAND, 1, null, 0, 0.0F);
+        crushing(output, "sandstone", Items.SANDSTONE, Items.SAND, 4, null, 0, 0.0F);
+        crushing(output, "netherrack", Items.NETHERRACK, Items.GLOWSTONE_DUST, 1, Items.QUARTZ, 1, 0.25F);
         crushing(output, "coal", Items.COAL, ModItems.COAL_DUST.get(), 1, null, 0, 0.0F);
         crushing(output, "iron_ingot", Items.IRON_INGOT, ModItems.IRON_DUST.get(), 1, null, 0, 0.0F);
         crushing(output, "copper_ingot", Items.COPPER_INGOT, ModItems.COPPER_DUST.get(), 1, null, 0, 0.0F);
@@ -1329,6 +1350,13 @@ public class ModRecipeProvider extends RecipeProvider {
         rolling(output, "palladium_gear", ModItems.PALLADIUM_PLATE.get(), 4, ModItems.PALLADIUM_GEAR.get(), 1);
         rolling(output, "moltanium_plate", ModItems.MOLTANIUM_INGOT.get(), 1, ModItems.MOLTANIUM_PLATE.get(), 1);
         rolling(output, "moltanium_gear", ModItems.MOLTANIUM_PLATE.get(), 4, ModItems.MOLTANIUM_GEAR.get(), 1);
+        // Sawdust briquette: the roller presses 3 sawdust instead of 4.
+        rolling(output, "sawdust_briquette", ModItems.SAWDUST.get(), 3, ModItems.SAWDUST_BRIQUETTE.get(), 1);
+        // Vanilla resources and building blocks, batch-pressed.
+        rolling(output, "smooth_stone", Items.COBBLESTONE, 1, Items.SMOOTH_STONE, 1);
+        rolling(output, "stone_bricks", Items.STONE, 1, Items.STONE_BRICKS, 1);
+        rolling(output, "deepslate_bricks", Items.COBBLED_DEEPSLATE, 1, Items.DEEPSLATE_BRICKS, 1);
+        rolling(output, "deepslate_tiles", Items.DEEPSLATE_BRICKS, 1, Items.DEEPSLATE_TILES, 1);
     }
 
     private static void rolling(RecipeOutput output, String name, ItemLike input, int inputCount,
@@ -1345,6 +1373,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 new ItemStack(ModItems.CAST_IRON_INGOT.get(), 2), 80);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_smelting/cast_iron"), recipe, null);
 
+        SteamSmeltingRecipe briquetteToCharcoal = new SteamSmeltingRecipe(
+                Ingredient.of(ModItems.SAWDUST_BRIQUETTE.get()), 1,
+                Ingredient.EMPTY, 0,
+                new ItemStack(Items.CHARCOAL, 2), 80);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID,
+                "steam_smelting/sawdust_charcoal"), briquetteToCharcoal, null);
     }
 
     private static void crushing(RecipeOutput output, String name, ItemLike input,
@@ -1404,7 +1438,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
                 FluidStack.EMPTY, new ItemStack(ModItems.PALLADIUM_INGOT.get()), 120);
         distilling(output, "growth_mist", Ingredient.of(Items.BONE_MEAL), 2,
-                Ingredient.of(Items.WHEAT), 2, water500,
+                Ingredient.of(ModItems.SAWDUST.get()), 2, water500,
                 new FluidStack(ModFluids.GROWTH_MIST.get(), 500), 120);
         distilling(output, "growth_mist_alt", Ingredient.of(Items.SWEET_BERRIES), 2,
                 Ingredient.of(Items.WHEAT), 2, water500,
@@ -1415,6 +1449,20 @@ public class ModRecipeProvider extends RecipeProvider {
         distilling(output, "healing_mist_alt", Ingredient.of(Items.GOLDEN_CARROT), 1,
                 Ingredient.of(Items.RED_MUSHROOM), 1, water500,
                 new FluidStack(ModFluids.HEALING_MIST.get(), 500), 120);
+        // Industrial vanilla reagents. Every output is a dead end for these
+        // inputs, so no recipe loop can close.
+        distilling(output, "slime_ball", Ingredient.of(Items.WHEAT), 2,
+                Ingredient.of(ModItems.SAWDUST.get()), 2, water500,
+                FluidStack.EMPTY, new ItemStack(Items.SLIME_BALL, 2), 120);
+        distilling(output, "gunpowder", Ingredient.of(ModItems.COAL_DUST.get()), 2,
+                Ingredient.of(Items.SAND), 1, catalyst250,
+                FluidStack.EMPTY, new ItemStack(Items.GUNPOWDER, 3), 120);
+        distilling(output, "blaze_powder", Ingredient.of(ModItems.GOLD_DUST.get()), 1,
+                Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
+                FluidStack.EMPTY, new ItemStack(Items.BLAZE_POWDER, 2), 120);
+        distilling(output, "bone_meal", Ingredient.of(Items.BONE), 1,
+                Ingredient.of(ModItems.SAWDUST.get()), 1, water500,
+                FluidStack.EMPTY, new ItemStack(Items.BONE_MEAL, 4), 120);
     }
 
     private static void quenching(RecipeOutput output, String name, Ingredient input, FluidStack quenchFluid,
@@ -1480,6 +1528,35 @@ public class ModRecipeProvider extends RecipeProvider {
                         Ingredient.of(ModItems.MOLTANIUM_INGOT.get()),
                         Ingredient.of(ModItems.QUENCHED_DRILL_BIT.get())),
                 1600, 60, 260, new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get()));
+
+        // Vanilla resource synthesis at core temperature. The core consumes
+        // one item per ingredient slot, so "4 coal blocks" is three slots of
+        // coal blocks (27 coal) for one diamond.
+        coreForging(output, "industrial_diamond",
+                List.of(Ingredient.of(Items.COAL_BLOCK),
+                        Ingredient.of(Items.COAL_BLOCK),
+                        Ingredient.of(Items.COAL_BLOCK)),
+                1600, 40, 200, new ItemStack(Items.DIAMOND));
+        coreForging(output, "netherite_scrap",
+                List.of(Ingredient.of(Items.ANCIENT_DEBRIS),
+                        Ingredient.of(ModItems.CAST_IRON_INGOT.get())),
+                1600, 40, 200, new ItemStack(Items.NETHERITE_SCRAP, 2));
+        coreForging(output, "obsidian",
+                List.of(Ingredient.of(Items.DEEPSLATE),
+                        Ingredient.of(Items.MAGMA_BLOCK)),
+                1600, 40, 160, new ItemStack(Items.OBSIDIAN, 2));
+        coreForging(output, "crying_obsidian",
+                List.of(Ingredient.of(Items.OBSIDIAN),
+                        Ingredient.of(Items.GHAST_TEAR)),
+                1600, 40, 160, new ItemStack(Items.CRYING_OBSIDIAN));
+        coreForging(output, "end_stone",
+                List.of(Ingredient.of(Items.SANDSTONE),
+                        Ingredient.of(Items.QUARTZ)),
+                1600, 40, 160, new ItemStack(Items.END_STONE, 2));
+        coreForging(output, "magma_block",
+                List.of(Ingredient.of(Items.NETHERRACK),
+                        Ingredient.of(Items.BLAZE_POWDER)),
+                1600, 40, 160, new ItemStack(Items.MAGMA_BLOCK));
     }
 
     private static void moltaStorageBlock(RecipeOutput output, ItemLike unpacked, ItemLike packed) {

@@ -7,11 +7,16 @@ import com.kuronami.molta.registry.menu.IntSplitContainerData;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.neoforged.neoforge.fluids.FluidStack;
 
+import javax.annotation.Nullable;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -60,8 +65,8 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
     protected static final int UPGRADE_SLOT_Y1 = 35;
     protected static final int UPGRADE_SLOT_Y2 = 54;
 
-    /** Tooltip queued during {@code renderBg}; drawn in the tooltip phase so it stays on top. */
-    private Component pendingTooltip;
+    /** Tooltip lines queued during {@code renderBg}; drawn in the tooltip phase so they stay on top. */
+    protected List<Component> pendingTooltip;
 
     protected AbstractSteamMachineScreen(T menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -84,12 +89,17 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
                 && hoveredSlot.x == UPGRADE_SLOT_X
                 && (hoveredSlot.y == UPGRADE_SLOT_Y0 || hoveredSlot.y == UPGRADE_SLOT_Y1
                         || hoveredSlot.y == UPGRADE_SLOT_Y2)) {
-            pendingTooltip = Component.translatable("tooltip.molta.upgrade_slot");
+            pendingTooltip = List.of(Component.translatable("tooltip.molta.upgrade_slot"));
         }
         if (pendingTooltip != null) {
-            guiGraphics.renderTooltip(font, pendingTooltip, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(font, pendingTooltip, mouseX, mouseY);
             pendingTooltip = null;
         }
+    }
+
+    /** Queues a tooltip from {@code renderBg} to be drawn in the tooltip phase. */
+    protected void queueTooltip(Component tooltip) {
+        pendingTooltip = List.of(tooltip);
     }
 
     /** Synced fluid/burn values from the menu data. */
@@ -168,7 +178,13 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
             guiGraphics.fill(lampX + 1, lampY + 1, lampX + 2, lampY + 2, 0xFFFFD98A);
         }
         if (hovered) {
-            pendingTooltip = hoverLabel;
+            pendingTooltip = List.of(hoverLabel);
+        }
+    }
+
+    protected void playToggleClick() {
+        if (minecraft != null) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     }
 
@@ -183,7 +199,7 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
         drawBar(guiGraphics, leftPos + steamBarX(), topPos + steamBarY(), steamBarU(), steam, capacity);
         if (mouseX >= leftPos + steamBarX() && mouseX < leftPos + steamBarX() + BAR_W
                 && mouseY >= topPos + steamBarY() && mouseY < topPos + steamBarY() + BAR_H) {
-            pendingTooltip = Component.literal(formatAmount(steam, capacity));
+            pendingTooltip = List.of(fluidTooltip(null, "steam", steam, capacity));
         }
     }
 
@@ -200,10 +216,10 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
                 barCapacity(1));
         if (mouseX >= leftPos + WATER_BAR_X && mouseX < leftPos + WATER_BAR_X + BAR_W
                 && mouseY >= topPos + WATER_BAR_Y && mouseY < topPos + WATER_BAR_Y + BAR_H) {
-            pendingTooltip = Component.literal(formatAmount(water, barCapacity(0)));
+            pendingTooltip = List.of(fluidTooltip(null, "water", water, barCapacity(0)));
         } else if (mouseX >= leftPos + steamBarX() && mouseX < leftPos + steamBarX() + BAR_W
                 && mouseY >= topPos + steamBarY() && mouseY < topPos + steamBarY() + BAR_H) {
-            pendingTooltip = Component.literal(formatAmount(steam, barCapacity(1)));
+            pendingTooltip = List.of(fluidTooltip(null, "steam", steam, barCapacity(1)));
         }
     }
 
@@ -240,7 +256,7 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
             } else {
                 tip = SteamPressureLogic.rangeLabel(profile, superheated);
             }
-            pendingTooltip = Component.literal(tip);
+            pendingTooltip = List.of(Component.literal(tip));
         }
     }
 
@@ -287,5 +303,19 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
 
     protected static String formatAmount(int amount, int capacity) {
         return String.format(Locale.ROOT, "%,d / %,d mB", amount, capacity);
+    }
+
+    /**
+     * One fluid-bar hover line: the fluid's display name when the stack is
+     * known, else the bar's role name, then {@code current / max mB}.
+     */
+    protected static Component fluidTooltip(@Nullable FluidStack fluid, String roleKey,
+            int amount, int capacity) {
+        Component name = fluid != null && !fluid.isEmpty()
+                ? fluid.getHoverName()
+                : Component.translatable("tooltip.molta.role." + roleKey);
+        return Component.translatable("tooltip.molta.fluid_bar", name,
+                String.format(Locale.ROOT, "%,d", amount),
+                String.format(Locale.ROOT, "%,d", capacity));
     }
 }

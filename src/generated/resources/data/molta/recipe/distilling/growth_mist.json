@@ -5,7 +5,7 @@
   },
   "input_a_count": 2,
   "input_b": {
-    "item": "minecraft:wheat"
+    "item": "molta:sawdust"
   },
   "input_b_count": 2,
   "input_fluid": {

@@ -1,0 +1,19 @@
+{
+  "type": "molta:distilling",
+  "input_a": {
+    "item": "molta:coal_dust"
+  },
+  "input_a_count": 2,
+  "input_b": {
+    "item": "minecraft:sand"
+  },
+  "input_b_count": 1,
+  "input_fluid": {
+    "amount": 250,
+    "id": "molta:catalyst_oil"
+  },
+  "result_item": {
+    "count": 3,
+    "id": "minecraft:gunpowder"
+  }
+}

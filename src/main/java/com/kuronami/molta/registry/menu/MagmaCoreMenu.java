@@ -13,16 +13,16 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * Magma Core menu. Slots match {@code magma_core_gui.png}: forge inputs
- * (71,23) (89,23) (107,23), output (89,51). Synced values via
+ * (66,26) (86,26) (106,26), output (86,66). Synced values via
  * {@link IntSplitContainerData}: [water, geothermal fuel, coolant,
  * superheated steam out, temperature K, stateCode, forgeProgress,
  * forgeDuration, scramCooldownTicks].
  */
 public class MagmaCoreMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 4;
-    public static final int[][] INPUT_SLOTS = {{71, 23}, {89, 23}, {107, 23}};
-    public static final int OUTPUT_SLOT_X = 89;
-    public static final int OUTPUT_SLOT_Y = 51;
+    public static final int[][] INPUT_SLOTS = {{66, 26}, {86, 26}, {106, 26}};
+    public static final int OUTPUT_SLOT_X = 86;
+    public static final int OUTPUT_SLOT_Y = 66;
     public static final int DATA_COUNT = 9;
 
     private final MagmaCoreBlockEntity core;
@@ -55,11 +55,11 @@ public class MagmaCoreMenu extends AbstractContainerMenu {
         addSlot(new SlotItemHandler(inventory, 3, OUTPUT_SLOT_X, OUTPUT_SLOT_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, 115 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, 173));
         }
         addDataSlots(data);
         refreshFromCore();

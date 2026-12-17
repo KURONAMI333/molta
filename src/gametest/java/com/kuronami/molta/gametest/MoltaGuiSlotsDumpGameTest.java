@@ -71,7 +71,7 @@ public final class MoltaGuiSlotsDumpGameTest {
     /** Player inventory band drawn live under every Molta machine plate. */
     private static final int BAND_X0 = 8;
     private static final int BAND_X1 = 152;
-    private static final int[] BAND_ROWS = {84, 102, 120, 142, 140, 158, 176, 198};
+    private static final int[] BAND_ROWS = {84, 102, 120, 142, 140, 158, 176, 198, 115, 133, 151, 173};
 
     /** Why the machine-plate slots are outside the pixel gate's reach. */
     private static final String PLATE_REASON =

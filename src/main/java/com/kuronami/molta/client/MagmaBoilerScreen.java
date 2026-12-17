@@ -61,11 +61,11 @@ public class MagmaBoilerScreen extends AbstractSteamMachineScreen<MagmaBoilerMen
         drawBar(guiGraphics, leftPos + 34, topPos + 17, FUEL_U, data.value(1), barCapacity(1));
         drawBar(guiGraphics, leftPos + 118, topPos + 17, STEAM_U, data.value(2), barCapacity(2));
         if (mouseX >= leftPos + 14 && mouseX < leftPos + 24 && mouseY >= topPos + 17 && mouseY < topPos + 67) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(data.value(0), barCapacity(0))), mouseX, mouseY);
+            guiGraphics.renderTooltip(font, fluidTooltip(null, "water", data.value(0), barCapacity(0)), mouseX, mouseY);
         } else if (mouseX >= leftPos + 34 && mouseX < leftPos + 44 && mouseY >= topPos + 17 && mouseY < topPos + 67) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(data.value(1), barCapacity(1))), mouseX, mouseY);
+            guiGraphics.renderTooltip(font, fluidTooltip(null, "fuel", data.value(1), barCapacity(1)), mouseX, mouseY);
         } else if (mouseX >= leftPos + 118 && mouseX < leftPos + 128 && mouseY >= topPos + 17 && mouseY < topPos + 67) {
-            guiGraphics.renderTooltip(font, Component.literal(formatAmount(data.value(2), barCapacity(2))), mouseX, mouseY);
+            guiGraphics.renderTooltip(font, fluidTooltip(null, "steam", data.value(2), barCapacity(2)), mouseX, mouseY);
         }
         drawFlame(guiGraphics, data);
         drawOverdriveToggle(guiGraphics, OVERDRIVE_X, OVERDRIVE_Y, data.value(5) != 0,

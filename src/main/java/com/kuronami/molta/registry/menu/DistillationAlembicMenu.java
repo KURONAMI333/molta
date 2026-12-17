@@ -13,14 +13,15 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * Distillation alembic menu. Slots match {@code distillation_alembic_gui.png}:
- * inputs (49,26)/(49,46), modules (151,16/35), item output (151,54). Synced
- * values via {@link IntSplitContainerData}: [steam, progress, effectiveTicks, inputFluid, output].
+ * inputs (49,26)/(49,46), modules (151,16/35/54), item output (102,35) right
+ * of the progress arrow. Synced values via {@link IntSplitContainerData}:
+ * [steam, progress, effectiveTicks, inputFluid, output].
  */
 public class DistillationAlembicMenu extends AbstractContainerMenu {
-    public static final int MACHINE_SLOTS = 5;
+    public static final int MACHINE_SLOTS = 6;
     public static final int[][] INPUT_SLOTS = {{49, 26}, {49, 46}};
-    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}};
-    public static final int[][] OUTPUT_ITEM_SLOT = {{151, 54}};
+    public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}, {151, 54}};
+    public static final int[][] OUTPUT_ITEM_SLOT = {{102, 35}};
 
     private final DistillationAlembicBlockEntity alembic;
     private final IntSplitContainerData data = new IntSplitContainerData(5);

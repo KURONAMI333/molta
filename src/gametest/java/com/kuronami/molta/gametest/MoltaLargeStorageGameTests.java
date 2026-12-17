@@ -2,6 +2,8 @@ package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModDataComponents;
+import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
 import com.kuronami.molta.registry.menu.LargeBronzeVaultMenu;
@@ -18,6 +20,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -104,6 +107,35 @@ public class MoltaLargeStorageGameTests {
             }
         }
         helper.assertBlockNotPresent(ModBlocks.LARGE_BRONZE_TANK.get(), CORE);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void largeBronzeTankKeepsItsFluidWhenMoved(GameTestHelper helper) {
+        placeTank(helper);
+        LargeBronzeTankBlockEntity tank = helper.getBlockEntity(CORE);
+        int stored = 64_000;
+        tank.externalFluidHandler().fill(new FluidStack(Fluids.WATER, stored), IFluidHandler.FluidAction.EXECUTE);
+        BlockPos abs = helper.absolutePos(CORE);
+        helper.destroyBlock(CORE);
+        ItemStack dropped = ItemStack.EMPTY;
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(abs).inflate(3.0))) {
+            if (entity.getItem().is(ModItems.LARGE_BRONZE_TANK.get())) {
+                dropped = entity.getItem().copy();
+                entity.discard();
+            }
+        }
+        helper.assertTrue(!dropped.isEmpty(), "tank controller item was not dropped");
+        SimpleFluidContent saved = dropped.get(ModDataComponents.TANK_FLUID.get());
+        helper.assertTrue(saved != null && saved.copy().getAmount() == stored,
+                "the tank's fluid was not saved on the dropped item");
+        helper.setBlock(CORE, ModBlocks.LARGE_BRONZE_TANK.get());
+        ModBlocks.LARGE_BRONZE_TANK.get().setPlacedBy(helper.getLevel(), abs,
+                helper.getBlockState(CORE), null, dropped);
+        LargeBronzeTankBlockEntity restored = helper.getBlockEntity(CORE);
+        helper.assertValueEqual(stored, restored.getFluidAmount(),
+                "the tank did not restore its saved fluid on placement");
         helper.succeed();
     }
 

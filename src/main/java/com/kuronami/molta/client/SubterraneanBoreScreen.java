@@ -47,7 +47,7 @@ public class SubterraneanBoreScreen extends AbstractSteamMachineScreen<Subterran
             if (mouseX >= leftPos + 14 && mouseX < leftPos + 14 + BAR_W
                     && mouseY >= topPos + 17 && mouseY < topPos + 17 + BAR_H) {
                 guiGraphics.renderTooltip(font,
-                        Component.literal(formatAmount(data.value(0), barCapacity(0))),
+                        fluidTooltip(null, "steam", data.value(0), barCapacity(0)),
                         mouseX, mouseY);
             }
         }

@@ -345,6 +345,7 @@ public final class ModItems {
     public static final DeferredItem<Item> WASHED_TIN_DUST = plain("washed_tin_dust");
     public static final DeferredItem<Item> WASHED_LEAD_DUST = plain("washed_lead_dust");
     public static final DeferredItem<Item> SAWDUST = plain("sawdust");
+    public static final DeferredItem<Item> SAWDUST_BRIQUETTE = plain("sawdust_briquette");
 
     public static final DeferredItem<Item> CAST_IRON_PLATE = plain("cast_iron_plate");
     public static final DeferredItem<Item> TIN_PLATE = plain("tin_plate");

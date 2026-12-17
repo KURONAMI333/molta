@@ -45,6 +45,10 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
     public static final int BASE_STEAM_PER_TICK = 32;
     public static final int BASE_TICKS = 90;
     public static final int TANK_CAPACITY_MB = 4000;
+    /** Coolant spent per emergency repair of a worn tool. */
+    public static final int REPAIR_COOLANT_MB = 250;
+    /** Durability restored per repair, as a fraction of the item's max damage. */
+    public static final float REPAIR_FRACTION = 0.5F;
 
     private static final int[] OUTPUT_SLOTS = {1};
     private static final int[] MODULE_SLOTS = {2, 3, 4};
@@ -173,6 +177,9 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
             }
         }
         if (recipe == null) {
+            if (repairTick(input)) {
+                return;
+            }
             progress = 0;
             effectiveTicks = BASE_TICKS;
             setActive(false);
@@ -207,6 +214,56 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
             progress = 0;
             setChanged();
         }
+    }
+
+    /**
+     * Emergency quench repair when no quenching recipe matches: a damaged
+     * damageable input plus at least {@link #REPAIR_COOLANT_MB} of coolant in
+     * the tank restores half the item's max durability (capped at full) into
+     * the output slot, spending superheated steam each tick and the coolant
+     * at completion.
+     *
+     * @return true when the repair path owns the tick (even while waiting for
+     *         steam or output space), false when the input is not repairable
+     */
+    private boolean repairTick(ItemStack input) {
+        if (input.isEmpty() || !input.isDamageableItem() || !input.isDamaged() || !hasRepairCoolant()) {
+            return false;
+        }
+        ItemStack repaired = input.copy();
+        int repairAmount = Math.max(1, Math.round(repaired.getMaxDamage() * REPAIR_FRACTION));
+        repaired.setDamageValue(Math.max(0, repaired.getDamageValue() - repairAmount));
+        if (!canFitInOutputs(repaired)) {
+            setActive(false);
+            return true;
+        }
+        effectiveTicks = BASE_TICKS;
+        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
+            setActive(false);
+            return true;
+        }
+        progress++;
+        setActive(true);
+        if (progress >= effectiveTicks) {
+            ItemStack remainder = insertIntoOutputs(repaired);
+            if (!remainder.isEmpty()) {
+                progress = effectiveTicks;
+                setActive(false);
+                return true;
+            }
+            consumeFromSlot(0, 1);
+            drainTank(quenchFluidTank, REPAIR_COOLANT_MB);
+            MachineAtmosphere.burstQuenchSteam(level, worldPosition);
+            progress = 0;
+            setChanged();
+        }
+        return true;
+    }
+
+    private boolean hasRepairCoolant() {
+        FluidStack fluid = quenchFluidTank.getFluidInTank(0);
+        return !fluid.isEmpty() && fluid.getFluid() == ModFluids.COOLANT_FLUID.get()
+                && fluid.getAmount() >= REPAIR_COOLANT_MB;
     }
 
     private void drainTank(FluidTank tank, int amount) {

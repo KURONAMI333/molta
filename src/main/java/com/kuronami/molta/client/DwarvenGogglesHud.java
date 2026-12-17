@@ -304,6 +304,12 @@ public final class DwarvenGogglesHud {
         int y = graphics.guiHeight() / 2 - 22;
 
         graphics.blit(TEXTURE, x, y, 0, 0, 128, 44, 256, 256);
+        if (data.drillLevel() > 0) {
+            // Extend the card downwards so the drill line sits on the panel:
+            // the card's lower interior slice paints over its bottom border
+            // and re-ends with the same brass edge 18px lower.
+            graphics.blit(TEXTURE, x, y + 40, 0, 22, 128, 22, 256, 256);
+        }
 
         boolean hasProfileIcon = data.profileOrdinal() == 1 || data.profileOrdinal() == 2;
         int nameAvail = hasProfileIcon ? 100 : 112;
