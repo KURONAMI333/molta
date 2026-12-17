@@ -69,9 +69,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ALEMBIC_BUBBLE_LOOP =
             SOUND_EVENTS.register("alembic_bubble_loop", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alembic_bubble_loop")));
-    public static final DeferredHolder<SoundEvent, SoundEvent> DYNAMO_HUM_LOOP =
-            SOUND_EVENTS.register("dynamo_hum_loop", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "dynamo_hum_loop")));
     public static final DeferredHolder<SoundEvent, SoundEvent> ALLOY_CHURN_LOOP =
             SOUND_EVENTS.register("alloy_churn_loop", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alloy_churn_loop")));

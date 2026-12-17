@@ -181,7 +181,7 @@ public class AutomatonStokeBoilerGoal extends Goal {
         workCooldown = automaton.effectiveWorkDelay(WORK_INTERVAL_TICKS);
         if (automaton.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, targetBoilerPos, ModSounds.AUTOMATON_SHOVEL.get(),
-                    SoundSource.BLOCKS, 1.0F, 1.0F);
+                    SoundSource.BLOCKS, 0.5F, 1.0F);
             Vec3 center = Vec3.atCenterOf(targetBoilerPos);
             serverLevel.sendParticles(ModParticles.EMBER_MOTE.get(), center.x, center.y + 0.5D, center.z,
                     8, 0.3D, 0.3D, 0.3D, 0.04D);

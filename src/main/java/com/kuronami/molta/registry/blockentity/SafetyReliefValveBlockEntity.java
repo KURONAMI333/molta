@@ -106,7 +106,7 @@ public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBloc
             spawnVentParticles(serverLevel, facing);
             if (tickCount % HISS_PERIOD_TICKS == 0) {
                 serverLevel.playSound(null, worldPosition, ModSounds.RELIEF_HISS.get(),
-                        SoundSource.BLOCKS, 0.9F, 1.0F);
+                        SoundSource.BLOCKS, 0.5F, 1.0F);
             }
         }
         if (bleeding) {

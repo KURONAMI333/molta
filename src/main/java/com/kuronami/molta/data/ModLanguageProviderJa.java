@@ -35,13 +35,12 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.saw_spin_loop", "蒸気ノコギリの回転音");
         add("subtitles.molta.washer_slosh_loop", "鉱石洗浄機の水音");
         add("subtitles.molta.alembic_bubble_loop", "蒸留釜の沸騰音");
-        add("subtitles.molta.dynamo_hum_loop", "蒸気ダイナモの稼働音");
         add("subtitles.molta.alloy_churn_loop", "合金ミキサーの撹拌音");
         add("subtitles.molta.bellows_puff", "銅ふいごの送風音");
         add("subtitles.molta.roller_press_thud", "圧延プレスの打撃音");
         add("subtitles.molta.tube_whoosh", "チューブの通過音");
         add("subtitles.molta.relief_hiss", "安全弁の排気音");
-        add("subtitles.molta.automaton_charge", "オートマトンの補給音");
+        add("subtitles.molta.automaton_charge", "蒸気ゴーレムの補給音");
         add("subtitles.molta.automaton_shovel", "シャベルの当たる音");
         add("subtitles.molta.overpressure_vent", "過圧ベントの排気音");
         add("subtitles.molta.shockwave_blast", "衝撃波の音");
@@ -116,23 +115,23 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.HANDHELD_NOZZLE.get(), "手持ち蒸気ノズル");
         add(ModItems.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
         add(ModEntities.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
-        add(ModItems.STEAM_AUTOMATON_CORE.get(), "蒸気オートマトンコア");
+        add(ModItems.STEAM_AUTOMATON_CORE.get(), "蒸気ゴーレムコア");
         add(ModItems.AUTOMATON_STOKER_SHOVEL.get(), "火夫のシャベル");
         add(ModItems.AUTOMATON_PORTER_HARNESS.get(), "運搬バスケット");
         add(ModItems.AUTOMATON_DRILL_ARM.get(), "採掘ドリルアーム");
         add(ModItems.TANTALUM_BUCKLER.get(), "タンタルバックラー");
-        add(ModEntities.STEAM_AUTOMATON.get(), "蒸気オートマトン");
+        add(ModEntities.STEAM_AUTOMATON.get(), "蒸気ゴーレム");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "鉱脈ソナーハンマー");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "ドワーフゴーグル");
         add(ModItems.DWARVEN_GREAVES.get(), "ドワーフレギンス");
         add(ModItems.DWARVEN_BOOTS.get(), "ドワーフブーツ");
         add(ModItems.OVERPRESSURE_GOGGLES_HELMET.get(), "過圧ゴーグルヘルメット");
-        add(ModItems.OVERPRESSURE_CHESTPLATE.get(), "過圧チェストプレート");
+        add(ModItems.OVERPRESSURE_CHESTPLATE.get(), "過圧ジェットアーマー");
         add(ModItems.OVERPRESSURE_LEGGINGS.get(), "過圧レギンス");
         add(ModItems.OVERPRESSURE_BOOTS.get(), "過圧ブーツ");
         add(ModItems.STEAM_PILE_HAMMER.get(), "蒸気パイルハンマー");
         add(ModItems.HIGH_PRESSURE_GRAPPLE.get(), "高圧蒸気グラップル");
-        add(ModItems.CORE_AUTOMATON_UPGRADE.get(), "炉心オートマトン強化コア");
+        add(ModItems.CORE_AUTOMATON_UPGRADE.get(), "炉心ゴーレム強化コア");
         add(ModItems.STEAM_SAVER_VALVE.get(), "省蒸気バルブ");
         add(ModItems.BYPRODUCT_SIEVE.get(), "副産物ふるい");
         add(ModItems.AUTO_EJECT_GEAR.get(), "自動搬出ギア");
@@ -291,7 +290,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.STEAM_FURNACE.get(), "蒸気炉");
         add(ModBlocks.STEAM_ROLLER.get(), "蒸気圧延機");
         add(ModBlocks.ANCHOR_CORE.get(), "アンカーコア");
-        add(ModBlocks.SUBTERRANEAN_RELAY.get(), "地下中継機");
+        add(ModBlocks.SUBTERRANEAN_RELAY.get(), "蒸気転送器");
         add(ModBlocks.GREAT_FORGE_PRESS.get(), "大型鍛造プレス");
         add(ModBlocks.HEAVY_BLAST_DOOR.get(), "重装甲ゲート");
         add(ModBlocks.MACHINE_PART.get(), "蒸気機械");
@@ -324,7 +323,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.LARGE_BRONZE_VAULT.get(), "大型青銅倉庫");
         add(ModBlocks.LARGE_BRONZE_TANK.get(), "大型青銅タンク");
         add("gui.molta.vault_page", "倉庫 %s / %s ページ");
-        add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "赤金流体パイプ");
+        add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "タンタル耐熱パイプ");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "地殻溶融炉");
 
 

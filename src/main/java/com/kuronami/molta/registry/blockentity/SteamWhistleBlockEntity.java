@@ -149,7 +149,7 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
     private void playBlastSound() {
         if (level != null) {
             level.playSound(null, worldPosition, ModSounds.WHISTLE_BLAST.get(), SoundSource.BLOCKS,
-                    1.0F, WhistleLogic.semitoneToPitch(semitone));
+                    0.65F, WhistleLogic.semitoneToPitch(semitone));
         }
     }
 

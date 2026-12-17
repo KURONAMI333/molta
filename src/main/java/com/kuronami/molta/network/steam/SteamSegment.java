@@ -271,9 +271,9 @@ public class SteamSegment {
         long nowTick = serverLevel.getGameTime();
         if (nowTick - lastWhistleTick() >= SteamPressureNetworkLogic.WHISTLE_COOLDOWN_TICKS) {
             serverLevel.playSound(null, chosen, ModSounds.OVERPRESSURE_VENT.get(),
-                    SoundSource.BLOCKS, 0.9F, 1.0F);
+                    SoundSource.BLOCKS, 0.6F, 1.0F);
             serverLevel.playSound(null, chosen, ModSounds.WHISTLE_BLAST.get(),
-                    SoundSource.BLOCKS, 0.7F, 1.2F);
+                    SoundSource.BLOCKS, 0.6F, 1.2F);
             setLastWhistleTick(nowTick);
         }
     }

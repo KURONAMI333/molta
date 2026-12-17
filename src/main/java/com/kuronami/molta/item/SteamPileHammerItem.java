@@ -126,9 +126,9 @@ public class SteamPileHammerItem extends SmithingHammerItem {
         }
 
         level.playSound(null, player.blockPosition(), ModSounds.HAMMER_STRIKE.get(),
-                SoundSource.PLAYERS, 1.0F, 0.8F);
+                SoundSource.PLAYERS, 0.6F, 0.8F);
         level.playSound(null, player.blockPosition(), ModSounds.SHOCKWAVE_BLAST.get(),
-                SoundSource.PLAYERS, 0.7F, 1.2F);
+                SoundSource.PLAYERS, 0.6F, 1.2F);
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             Vec3 front = player.position().add(look.scale(2.0D)).add(0.0D, 1.0D, 0.0D);
             serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), front.x, front.y, front.z,

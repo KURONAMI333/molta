@@ -148,15 +148,6 @@
       }
     ]
   },
-  "dynamo_hum_loop": {
-    "subtitle": "subtitles.molta.dynamo_hum_loop",
-    "sounds": [
-      {
-        "name": "molta:molta_dynamo_hum_loop1",
-        "stream": false
-      }
-    ]
-  },
   "alloy_churn_loop": {
     "subtitle": "subtitles.molta.alloy_churn_loop",
     "sounds": [

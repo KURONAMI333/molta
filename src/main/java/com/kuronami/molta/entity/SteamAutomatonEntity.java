@@ -864,7 +864,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 held.shrink(1);
             }
             level().playSound(null, blockPosition(), ModSounds.AUTOMATON_SHOVEL.get(),
-                    SoundSource.PLAYERS, 1.0F, 1.0F);
+                    SoundSource.PLAYERS, 0.5F, 1.0F);
             if (level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.0D, getZ(),
                         8, 0.3D, 0.3D, 0.3D, 0.04D);
@@ -884,7 +884,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 held.shrink(1);
             }
             level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(),
-                    SoundSource.PLAYERS, 1.0F, 1.0F);
+                    SoundSource.PLAYERS, 0.5F, 1.0F);
             if (level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ModParticles.EMBER_MOTE.get(), getX(), getY() + 1.0D, getZ(),
                         16, 0.4D, 0.4D, 0.4D, 0.05D);
@@ -917,7 +917,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                 cfg.putString(CFG_MODE, getAttachment().name());
                 held.set(DataComponents.CUSTOM_DATA, CustomData.of(cfg));
                 level().playSound(null, blockPosition(), ModSounds.VALVE_TURN.get(),
-                        SoundSource.PLAYERS, 1.0F, 1.0F);
+                        SoundSource.PLAYERS, 0.4F, 1.0F);
                 if (level() instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
                             10, 0.3D, 0.3D, 0.3D, 0.05D);
@@ -960,7 +960,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                     playWakeEffects(true);
                 } else {
                     level().playSound(null, blockPosition(), ModSounds.STEAM_PUFF.get(),
-                            SoundSource.PLAYERS, 1.0F, 1.0F);
+                            SoundSource.PLAYERS, 0.45F, 1.0F);
                     if (level() instanceof ServerLevel serverLevel) {
                         serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), getX(), getY() + 1.2D, getZ(),
                                 12, 0.3D, 0.3D, 0.3D, 0.05D);

@@ -165,7 +165,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
                     net.minecraft.world.level.block.Block.UPDATE_ALL);
         }
         lvl.playSound(null, worldPosition, ModSounds.HAMMER_STRIKE.get(),
-                net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.05F);
+                net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.05F);
         return true;
     }
 

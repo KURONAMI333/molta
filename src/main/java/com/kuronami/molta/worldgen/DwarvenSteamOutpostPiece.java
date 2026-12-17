@@ -47,7 +47,7 @@ import java.util.Map;
  * Handcrafted 17x22x15 Dwarven Steam Forge Outpost loaded from the
  * {@code molta:dwarven_steam_outpost} NBT structure template. Adds a weathered
  * deepslate foundation skirt on sloped terrain and spawns a patrolling
- * Steam Automaton guardian inside the hall.
+ * Steam Golem guardian inside the hall.
  */
 public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
     public static final ResourceLocation TEMPLATE_ID =
@@ -150,7 +150,7 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
 
         placeLavaFalls(level, box);
 
-        // Spawn one dormant Steam Automaton guardian inside the hall (strictly once via box guard).
+        // Spawn one dormant Steam Golem guardian inside the hall (strictly once via box guard).
         BlockPos spawnPos = StructureTemplate.transform(
                 AUTOMATON_LOCAL_POS, this.placeSettings.getMirror(),
                 this.placeSettings.getRotation(), this.placeSettings.getRotationPivot())

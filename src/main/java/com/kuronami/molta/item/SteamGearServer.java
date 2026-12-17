@@ -112,7 +112,7 @@ public final class SteamGearServer {
         player.fallDistance = 0.0F;
         if (player.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 1.0F, overpressure ? 1.4F : 1.0F);
+                    SoundSource.PLAYERS, 0.5F, overpressure ? 1.4F : 1.0F);
             Vec3 pos = player.position().add(0.0, 0.8, 0.0);
             if (overpressure) {
                 serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
@@ -151,7 +151,7 @@ public final class SteamGearServer {
         event.setDamageMultiplier(event.getDamageMultiplier() * 0.65F);
         if (player.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 0.7F, 1.2F);
+                    SoundSource.PLAYERS, 0.5F, 1.2F);
             Vec3 pos = player.position();
             for (int i = 0; i < 8; i++) {
                 double angle = i * Math.PI / 4.0D;
@@ -195,9 +195,9 @@ public final class SteamGearServer {
         if (player.level() instanceof ServerLevel serverLevel) {
             Vec3 pos = player.position();
             serverLevel.playSound(null, player.blockPosition(), ModSounds.SHOCKWAVE_BLAST.get(),
-                    SoundSource.PLAYERS, 1.0F, 1.0F);
+                    SoundSource.PLAYERS, 0.65F, 1.0F);
             serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                    SoundSource.PLAYERS, 1.0F, 0.8F);
+                    SoundSource.PLAYERS, 0.55F, 0.8F);
             serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), pos.x, pos.y + 0.2D, pos.z,
                     24, EndgameGearLogic.SHOCKWAVE_RADIUS * 0.4D, 0.1D,
                     EndgameGearLogic.SHOCKWAVE_RADIUS * 0.4D, 0.08D);
@@ -264,6 +264,9 @@ public final class SteamGearServer {
         player.setDeltaMovement(velocity.x, vy, velocity.z);
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
+        if (player.level() instanceof ServerLevel serverLevel) {
+            spawnThrusterJets(serverLevel, player, mode);
+        }
         if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
             // Not flight to the server: keep the allow-flight=false kick counter at bay.
             serverPlayer.connection.aboveGroundTickCount = 0;
@@ -277,6 +280,34 @@ public final class SteamGearServer {
         return new EndgameGearLogic.FlightContext(player.onGround(), player.isPassenger(),
                 player.isInWater(), player.isInLava(), player.onClimbable(),
                 player.getAbilities().flying, player.isFallFlying());
+    }
+
+    /**
+     * Back twin-thruster exhaust while the jet armor flies: a steam jet from
+     * both nozzles every 2 ticks on boost and every 3 on hover (boost adds a
+     * few forge sparks), plus a light puff of sound every 12 ticks.
+     */
+    private static void spawnThrusterJets(ServerLevel serverLevel, Player player,
+            EndgameGearLogic.FlightMode mode) {
+        boolean boost = mode == EndgameGearLogic.FlightMode.BOOST;
+        if (player.tickCount % (boost ? 2 : 3) == 0) {
+            EndgameGearLogic.ThrusterNozzles nozzles = EndgameGearLogic.thrusterOffsets(player.yBodyRot);
+            for (EndgameGearLogic.Nozzle nozzle : nozzles.all()) {
+                double x = player.getX() + nozzle.x();
+                double y = player.getY() + nozzle.y();
+                double z = player.getZ() + nozzle.z();
+                serverLevel.sendParticles(ModParticles.STEAM_JET.get(), x, y, z,
+                        boost ? 3 : 2, 0.04D, -0.12D, 0.04D, 0.01D);
+                if (boost) {
+                    serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), x, y, z,
+                            1, 0.03D, -0.08D, 0.03D, 0.01D);
+                }
+            }
+        }
+        if (player.tickCount % 12 == 0) {
+            serverLevel.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
+                    SoundSource.PLAYERS, 0.35F, boost ? 1.35F : 1.15F);
+        }
     }
 
     @SubscribeEvent

@@ -78,7 +78,7 @@ public class SubterraneanRelayRenderer extends GeoBlockRenderer<SubterraneanRela
     private void updateLoopSound(SubterraneanRelayBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getSteamAmount() > 0 ? 1 : 0),
-                new MachineLoopSounds.LoopSpec(ModSounds.DYNAMO_HUM_LOOP.get(), 0.18F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
 
     @Override

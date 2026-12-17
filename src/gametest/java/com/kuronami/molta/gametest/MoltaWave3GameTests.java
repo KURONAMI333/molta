@@ -126,11 +126,11 @@ public class MoltaWave3GameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
-    public static void distillationAlembicRefinesRareMetalDustIntoIngots(GameTestHelper helper) {
+    public static void distillationAlembicRefinesRareRawOresIntoTwoIngots(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         placeAlembic(helper, pos);
         DistillationAlembicBlockEntity alembic = helper.getBlockEntity(pos);
-        alembic.getInventory().setStackInSlot(0, new ItemStack(ModItems.TANTALUM_DUST.get()));
+        alembic.getInventory().setStackInSlot(0, new ItemStack(ModItems.RAW_TANTALUM.get()));
         alembic.getInventory().setStackInSlot(1, new ItemStack(ModItems.COAL_DUST.get()));
         alembic.getInputFluidTank().fill(new FluidStack(ModFluids.CATALYST_OIL.get(), 250),
                 IFluidHandler.FluidAction.EXECUTE);
@@ -141,18 +141,18 @@ public class MoltaWave3GameTests {
                     IFluidHandler.FluidAction.EXECUTE);
             ItemStack out = alembic.getInventory().getStackInSlot(DistillationAlembicBlockEntity.OUTPUT_SLOT);
             if (!tantalumDone.get()) {
-                helper.assertTrue(out.is(ModItems.TANTALUM_INGOT.get()),
-                        "distillation did not refine tantalum dust into an ingot: " + out);
+                helper.assertTrue(out.is(ModItems.TANTALUM_INGOT.get()) && out.getCount() == 2,
+                        "distillation did not refine raw tantalum into two ingots: " + out);
                 alembic.getInventory().setStackInSlot(DistillationAlembicBlockEntity.OUTPUT_SLOT, ItemStack.EMPTY);
-                alembic.getInventory().setStackInSlot(0, new ItemStack(ModItems.PALLADIUM_DUST.get()));
+                alembic.getInventory().setStackInSlot(0, new ItemStack(ModItems.RAW_PALLADIUM.get()));
                 alembic.getInventory().setStackInSlot(1, new ItemStack(ModItems.COAL_DUST.get()));
                 alembic.getInputFluidTank().fill(new FluidStack(ModFluids.CATALYST_OIL.get(), 250),
                         IFluidHandler.FluidAction.EXECUTE);
                 tantalumDone.set(true);
                 helper.assertTrue(false, "tantalum refined; waiting palladium");
             }
-            helper.assertTrue(out.is(ModItems.PALLADIUM_INGOT.get()),
-                    "distillation did not refine palladium dust into an ingot: " + out);
+            helper.assertTrue(out.is(ModItems.PALLADIUM_INGOT.get()) && out.getCount() == 2,
+                    "distillation did not refine raw palladium into two ingots: " + out);
         });
     }
 

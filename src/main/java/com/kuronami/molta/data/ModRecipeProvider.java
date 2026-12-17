@@ -963,6 +963,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 RecipeCategory.MISC, ModItems.BRONZE_INGOT.get(), 0.1F, 200, "bronze_dust");
         moltaSmelting(output, List.of(ModItems.CINDER_GOLD_DUST.get()),
                 RecipeCategory.MISC, ModItems.CINDER_GOLD_INGOT.get(), 0.1F, 200, "cinder_gold_dust");
+        moltaSmelting(output, List.of(ModItems.TANTALUM_DUST.get()),
+                RecipeCategory.MISC, ModItems.TANTALUM_INGOT.get(), 0.1F, 200, "tantalum_dust");
+        moltaBlasting(output, List.of(ModItems.TANTALUM_DUST.get()),
+                RecipeCategory.MISC, ModItems.TANTALUM_INGOT.get(), 0.1F, 100, "tantalum_dust");
+        moltaSmelting(output, List.of(ModItems.PALLADIUM_DUST.get()),
+                RecipeCategory.MISC, ModItems.PALLADIUM_INGOT.get(), 0.1F, 200, "palladium_dust");
+        moltaBlasting(output, List.of(ModItems.PALLADIUM_DUST.get()),
+                RecipeCategory.MISC, ModItems.PALLADIUM_INGOT.get(), 0.1F, 100, "palladium_dust");
         hammerPlate(output, ModItems.BRONZE_INGOT.get(), ModItems.BRONZE_PLATE.get());
         hammerPlate(output, ModItems.CINDER_GOLD_INGOT.get(), ModItems.CINDER_GOLD_PLATE.get());
         gear(output, ModItems.BRONZE_PLATE.get(), ModItems.BRONZE_INGOT.get(), ModItems.BRONZE_GEAR.get());
@@ -1209,14 +1217,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
 
-        // Cinder gold fluid pipe: cinder-gold plate shell over a cinder-gold core.
+        // Tantalum heatproof fluid pipe (Lv 3): tantalum shell over a cinder-gold seal.
+        // The internal id stays cinder_gold_fluid_pipe for world compatibility.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), 8)
-                .define('P', ModItems.CINDER_GOLD_PLATE.get())
+                .define('P', ModItems.TANTALUM_PLATE.get())
                 .define('T', ModItems.CINDER_GOLD_NUGGET.get())
                 .pattern("PPP")
                 .pattern(" T ")
                 .pattern("PPP")
-                .unlockedBy(getHasName(ModItems.CINDER_GOLD_PLATE.get()), has(ModItems.CINDER_GOLD_PLATE.get()))
+                .unlockedBy(getHasName(ModItems.TANTALUM_PLATE.get()), has(ModItems.TANTALUM_PLATE.get()))
                 .save(output);
 
 
@@ -1314,10 +1323,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 null, 0, 0.0F);
         crushing(output, "cinder_gold_ingot", ModItems.CINDER_GOLD_INGOT.get(), ModItems.CINDER_GOLD_DUST.get(), 1,
                 null, 0, 0.0F);
-        crushing(output, "raw_tantalum", ModItems.RAW_TANTALUM.get(), ModItems.TANTALUM_DUST.get(), 1,
-                ModItems.TANTALUM_DUST.get(), 1, 0.5F);
-        crushing(output, "raw_palladium", ModItems.RAW_PALLADIUM.get(), ModItems.PALLADIUM_DUST.get(), 1,
-                ModItems.PALLADIUM_DUST.get(), 1, 0.5F);
         crushing(output, "tantalum_ingot", ModItems.TANTALUM_INGOT.get(), ModItems.TANTALUM_DUST.get(), 1,
                 null, 0, 0.0F);
         crushing(output, "palladium_ingot", ModItems.PALLADIUM_INGOT.get(), ModItems.PALLADIUM_DUST.get(), 1,
@@ -1429,14 +1434,15 @@ public class ModRecipeProvider extends RecipeProvider {
         distilling(output, "geothermal_fuel_catalyst", Ingredient.of(ModItems.COAL_DUST.get()), 2,
                 Ingredient.of(Items.MAGMA_BLOCK), 1, catalyst250,
                 new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
-        // Rare-metal refining: dust + coal dust + catalyst oil in the alembic
-        // yields the refined ingot; raw ore must be crushed and refined, never melted.
-        distilling(output, "tantalum_refining", Ingredient.of(ModItems.TANTALUM_DUST.get()), 1,
+        // Rare-metal refining: raw ore + coal dust + catalyst oil in the alembic
+        // yields two refined ingots. The dust keeps the same 1:1 reversible
+        // route every other metal dust has (crush an ingot, smelt it back).
+        distilling(output, "tantalum_refining", Ingredient.of(ModItems.RAW_TANTALUM.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
-                FluidStack.EMPTY, new ItemStack(ModItems.TANTALUM_INGOT.get()), 120);
-        distilling(output, "palladium_refining", Ingredient.of(ModItems.PALLADIUM_DUST.get()), 1,
+                FluidStack.EMPTY, new ItemStack(ModItems.TANTALUM_INGOT.get(), 2), 120);
+        distilling(output, "palladium_refining", Ingredient.of(ModItems.RAW_PALLADIUM.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
-                FluidStack.EMPTY, new ItemStack(ModItems.PALLADIUM_INGOT.get()), 120);
+                FluidStack.EMPTY, new ItemStack(ModItems.PALLADIUM_INGOT.get(), 2), 120);
         distilling(output, "growth_mist", Ingredient.of(Items.BONE_MEAL), 1,
                 Ingredient.of(ModItems.SAWDUST.get()), 2, water500,
                 new FluidStack(ModFluids.GROWTH_MIST.get(), 1000), 120);
@@ -1716,12 +1722,14 @@ public class ModRecipeProvider extends RecipeProvider {
 
         melting(output, "tantalum_ingot", Ingredient.of(ModItems.TANTALUM_INGOT.get()), "tantalum", 144);
         melting(output, "tantalum_plate", Ingredient.of(ModItems.TANTALUM_PLATE.get()), "tantalum", 144);
+        melting(output, "tantalum_dust", Ingredient.of(ModItems.TANTALUM_DUST.get()), "tantalum", 144);
         melting(output, "tantalum_nugget", Ingredient.of(ModItems.TANTALUM_NUGGET.get()), "tantalum", 16);
         melting(output, "tantalum_gear", Ingredient.of(ModItems.TANTALUM_GEAR.get()), "tantalum", 576);
         melting(output, "tantalum_block", Ingredient.of(ModBlocks.TANTALUM_BLOCK.get()), "tantalum", 1296);
 
         melting(output, "palladium_ingot", Ingredient.of(ModItems.PALLADIUM_INGOT.get()), "palladium", 144);
         melting(output, "palladium_plate", Ingredient.of(ModItems.PALLADIUM_PLATE.get()), "palladium", 144);
+        melting(output, "palladium_dust", Ingredient.of(ModItems.PALLADIUM_DUST.get()), "palladium", 144);
         melting(output, "palladium_nugget", Ingredient.of(ModItems.PALLADIUM_NUGGET.get()), "palladium", 16);
         melting(output, "palladium_gear", Ingredient.of(ModItems.PALLADIUM_GEAR.get()), "palladium", 576);
         melting(output, "palladium_block", Ingredient.of(ModBlocks.PALLADIUM_BLOCK.get()), "palladium", 1296);

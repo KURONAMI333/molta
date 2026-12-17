@@ -283,7 +283,7 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
                 setFaceBlocked(level, pos, targetDir, blocked);
                 level.setBlock(pos, withComputedShape(state.setValue(prop, next)), Block.UPDATE_ALL);
             }
-            level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.85F, pitch);
+            level.playSound(null, pos, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.5F, pitch);
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                 SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
             }

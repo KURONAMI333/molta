@@ -47,6 +47,43 @@ public final class EndgameGearLogic {
     /** Largest fall speed the hover lets through. */
     public static final double HOVER_MAX_FALL_SPEED = 0.12;
 
+    // -- jet armor thruster nozzles -----------------------------------------
+
+    /** Distance behind the body center to the twin thruster nozzles, in blocks. */
+    public static final double THRUSTER_BACK_OFFSET = 0.36;
+    /** Sideways distance from the body center to each thruster nozzle, in blocks. */
+    public static final double THRUSTER_SIDE_OFFSET = 0.22;
+    /** Height above the player's feet of the twin thruster nozzles, in blocks. */
+    public static final double THRUSTER_HEIGHT = 1.02;
+
+    /** One thruster nozzle offset from the player's position, in blocks. */
+    public record Nozzle(double x, double y, double z) {
+    }
+
+    /** The two back-mounted thruster nozzles, left and right of the spine. */
+    public record ThrusterNozzles(Nozzle left, Nozzle right) {
+        public java.util.List<Nozzle> all() {
+            return java.util.List.of(left, right);
+        }
+    }
+
+    /**
+     * Twin thruster nozzle offsets for a body yaw in degrees. Forward on the
+     * x/z plane is {@code (-sin, cos)} and right is {@code (-cos, -sin)}; both
+     * nozzles sit {@link #THRUSTER_BACK_OFFSET} behind the body at
+     * {@link #THRUSTER_HEIGHT}, {@link #THRUSTER_SIDE_OFFSET} to each side.
+     */
+    public static ThrusterNozzles thrusterOffsets(float bodyYawDeg) {
+        double rad = Math.toRadians(bodyYawDeg);
+        double backX = Math.sin(rad) * THRUSTER_BACK_OFFSET;
+        double backZ = -Math.cos(rad) * THRUSTER_BACK_OFFSET;
+        double rightX = -Math.cos(rad) * THRUSTER_SIDE_OFFSET;
+        double rightZ = -Math.sin(rad) * THRUSTER_SIDE_OFFSET;
+        return new ThrusterNozzles(
+                new Nozzle(backX - rightX, THRUSTER_HEIGHT, backZ - rightZ),
+                new Nozzle(backX + rightX, THRUSTER_HEIGHT, backZ + rightZ));
+    }
+
     /** How the chestplate acts this tick. */
     public enum FlightMode {
         NONE,

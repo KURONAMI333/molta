@@ -96,17 +96,23 @@ public class MoltaLargeStorageGameTests {
         helper.succeed();
     }
 
+    /**
+     * The bronze tank's refractory lining holds every fluid, including lava and
+     * molten metal; only the cast-iron tank stays below 1,000 K.
+     */
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void largeBronzeTankRejectsHotFluidsButAcceptsWaterAndSteam(GameTestHelper helper) {
+    public static void largeBronzeTankAcceptsHotFluidsLikeLavaAndMoltenIron(GameTestHelper helper) {
         placeTank(helper);
         LargeBronzeTankBlockEntity tank = helper.getBlockEntity(CORE);
         IFluidHandler handler = tank.externalFluidHandler();
-        helper.assertValueEqual(0,
+        helper.assertValueEqual(1000,
                 handler.fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE),
-                "tank accepted lava");
-        helper.assertValueEqual(0,
+                "tank rejected lava");
+        handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        helper.assertValueEqual(1000,
                 handler.fill(new FluidStack(ModFluids.MOLTEN_IRON.get(), 1000), IFluidHandler.FluidAction.EXECUTE),
-                "tank accepted molten iron");
+                "tank rejected molten iron");
+        handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(1000,
                 handler.fill(new FluidStack(ModFluids.STEAM.get(), 1000), IFluidHandler.FluidAction.EXECUTE),
                 "tank rejected steam");

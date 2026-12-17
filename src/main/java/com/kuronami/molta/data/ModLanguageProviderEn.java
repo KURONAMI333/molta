@@ -36,13 +36,12 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.saw_spin_loop", "Steam saw spins");
         add("subtitles.molta.washer_slosh_loop", "Ore washer sloshes");
         add("subtitles.molta.alembic_bubble_loop", "Alembic bubbles");
-        add("subtitles.molta.dynamo_hum_loop", "Steam dynamo hums");
         add("subtitles.molta.alloy_churn_loop", "Alloy mixer churns");
         add("subtitles.molta.bellows_puff", "Copper bellows puffs");
         add("subtitles.molta.roller_press_thud", "Forge press thuds");
         add("subtitles.molta.tube_whoosh", "Tube whooshes");
         add("subtitles.molta.relief_hiss", "Relief valve hisses");
-        add("subtitles.molta.automaton_charge", "Automaton charges");
+        add("subtitles.molta.automaton_charge", "Steam golem charges");
         add("subtitles.molta.automaton_shovel", "Shovel scrapes");
         add("subtitles.molta.overpressure_vent", "Steam vents");
         add("subtitles.molta.shockwave_blast", "Shockwave blasts");
@@ -117,24 +116,24 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.HANDHELD_NOZZLE.get(), "Handheld Nozzle");
         add(ModItems.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModEntities.STEAM_BUGGY.get(), "Steam Buggy");
-        add(ModItems.STEAM_AUTOMATON_CORE.get(), "Steam Automaton Core");
+        add(ModItems.STEAM_AUTOMATON_CORE.get(), "Steam Golem Core");
         add(ModItems.AUTOMATON_STOKER_SHOVEL.get(), "Stoker Shovel");
         add(ModItems.AUTOMATON_PORTER_HARNESS.get(), "Porter Harness");
         add("tooltip.molta.not_enough_steam", "Not enough steam");
         add(ModItems.AUTOMATON_DRILL_ARM.get(), "Drill Arm");
         add(ModItems.TANTALUM_BUCKLER.get(), "Tantalum Buckler");
-        add(ModEntities.STEAM_AUTOMATON.get(), "Steam Automaton");
+        add(ModEntities.STEAM_AUTOMATON.get(), "Steam Golem");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "Seismic Sonar Hammer");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Dwarven Goggles");
         add(ModItems.DWARVEN_GREAVES.get(), "Dwarven Greaves");
         add(ModItems.DWARVEN_BOOTS.get(), "Dwarven Boots");
         add(ModItems.OVERPRESSURE_GOGGLES_HELMET.get(), "Overpressure Goggles Helmet");
-        add(ModItems.OVERPRESSURE_CHESTPLATE.get(), "Overpressure Steam Chestplate");
+        add(ModItems.OVERPRESSURE_CHESTPLATE.get(), "Overpressure Jet Armor");
         add(ModItems.OVERPRESSURE_LEGGINGS.get(), "Overpressure Steam Leggings");
         add(ModItems.OVERPRESSURE_BOOTS.get(), "Overpressure Impact Boots");
         add(ModItems.STEAM_PILE_HAMMER.get(), "Steam Pile Hammer");
         add(ModItems.HIGH_PRESSURE_GRAPPLE.get(), "High-Pressure Grapple");
-        add(ModItems.CORE_AUTOMATON_UPGRADE.get(), "Core Automaton Upgrade");
+        add(ModItems.CORE_AUTOMATON_UPGRADE.get(), "Core Golem Upgrade");
         add(ModItems.STEAM_SAVER_VALVE.get(), "Steam Saver Valve");
         add(ModItems.BYPRODUCT_SIEVE.get(), "Byproduct Sieve");
         add(ModItems.AUTO_EJECT_GEAR.get(), "Auto Eject Gear");
@@ -293,7 +292,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.STEAM_FURNACE.get(), "Steam Furnace");
         add(ModBlocks.STEAM_ROLLER.get(), "Steam Roller");
         add(ModBlocks.ANCHOR_CORE.get(), "Anchor Core");
-        add(ModBlocks.SUBTERRANEAN_RELAY.get(), "Subterranean Relay");
+        add(ModBlocks.SUBTERRANEAN_RELAY.get(), "Steam Teleporter");
         add(ModBlocks.GREAT_FORGE_PRESS.get(), "Great Forge Press");
         add(ModBlocks.HEAVY_BLAST_DOOR.get(), "Heavy Blast Door");
         add(ModBlocks.MACHINE_PART.get(), "Steam Machine");
@@ -326,7 +325,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.LARGE_BRONZE_VAULT.get(), "Large Bronze Vault");
         add(ModBlocks.LARGE_BRONZE_TANK.get(), "Large Bronze Tank");
         add("gui.molta.vault_page", "Vault page %s / %s");
-        add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "Cinder Gold Fluid Pipe");
+        add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "Tantalum Heatproof Pipe");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "Magma Core");
 
 

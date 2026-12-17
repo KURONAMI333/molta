@@ -175,7 +175,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
             }
             level.playSound(null, cursor,
                     this.defaultBlockState().getSoundType(level, cursor, player).getPlaceSound(),
-                    SoundSource.BLOCKS, 1.0F, 1.0F);
+                    SoundSource.BLOCKS, 0.5F, 1.0F);
             return ItemInteractionResult.CONSUME;
         }
         if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {

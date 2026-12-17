@@ -202,6 +202,29 @@ class EndgameGearLogicTest {
     }
 
     @Test
+    void thrusterNozzlesSitBehindTheBodyOnBothSides() {
+        EndgameGearLogic.ThrusterNozzles south = EndgameGearLogic.thrusterOffsets(0.0F);
+        assertEquals(0.22, south.left().x(), 1.0E-9);
+        assertEquals(-0.22, south.right().x(), 1.0E-9);
+        assertEquals(EndgameGearLogic.THRUSTER_HEIGHT, south.left().y(), 1.0E-9);
+        assertEquals(-EndgameGearLogic.THRUSTER_BACK_OFFSET, south.left().z(), 1.0E-9);
+        assertEquals(-EndgameGearLogic.THRUSTER_BACK_OFFSET, south.right().z(), 1.0E-9);
+        assertEquals(2, south.all().size());
+
+        EndgameGearLogic.ThrusterNozzles west = EndgameGearLogic.thrusterOffsets(90.0F);
+        assertEquals(EndgameGearLogic.THRUSTER_BACK_OFFSET, west.left().x(), 1.0E-9);
+        assertEquals(EndgameGearLogic.THRUSTER_BACK_OFFSET, west.right().x(), 1.0E-9);
+        assertEquals(-0.22, west.right().z(), 1.0E-9);
+        assertEquals(0.22, west.left().z(), 1.0E-9);
+        double expectedRadius = Math.hypot(EndgameGearLogic.THRUSTER_BACK_OFFSET,
+                EndgameGearLogic.THRUSTER_SIDE_OFFSET);
+        for (EndgameGearLogic.Nozzle nozzle : west.all()) {
+            assertEquals(expectedRadius, Math.hypot(nozzle.x(), nozzle.z()), 1.0E-9,
+                    "nozzle must keep its distance from the body center: " + nozzle);
+        }
+    }
+
+    @Test
     void threeLeapsArePossibleBeforeLanding() {
         int used = EndgameGearLogic.nextAirRecasts(true, 0);
         assertTrue(EndgameGearLogic.canAirRecast(false, used));

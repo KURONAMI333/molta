@@ -330,7 +330,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
         hornCooldown = 20;
         level().playSound(null, blockPosition(), ModSounds.WHISTLE_BLAST.get(),
-                SoundSource.BLOCKS, 1.15F, 0.72F);
+                SoundSource.BLOCKS, 0.65F, 0.72F);
         if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             Vec3 rear = position().add(getLookAngle().scale(-0.7));
             double x = rear.x;
@@ -785,7 +785,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         if (driver instanceof ServerPlayer serverPlayer) {
             ModNetworking.sendSonarHighlight(serverPlayer, collectOres(), 100);
         }
-        level().playSound(null, blockPosition(), ModSounds.SONAR_PING.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
+        level().playSound(null, blockPosition(), ModSounds.SONAR_PING.get(), SoundSource.BLOCKS, 0.55F, 1.0F);
         if (level() instanceof ServerLevel serverLevel) {
             Vec3 look = Vec3.directionFromRotation(0.0F, getYRot());
             serverLevel.sendParticles(ModParticles.EMBER_MOTE.get(),
@@ -953,7 +953,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         if (toggleDrill(player)) {
             if (!isDrillActive()) {
                 level().playSound(null, blockPosition(), ModSounds.RELIEF_HISS.get(),
-                        SoundSource.BLOCKS, 1.0F, 1.2F);
+                        SoundSource.BLOCKS, 0.5F, 1.2F);
             }
             player.displayClientMessage(Component.translatable(
                     isDrillActive() ? "message.molta.buggy_drill_on" : "message.molta.buggy_drill_off"), true);

@@ -229,7 +229,7 @@ public class HandheldNozzleItem extends Item {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getViewVector(1.0F).normalize();
         level.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                SoundSource.PLAYERS, 1.0F, blazeMode ? 0.9F : 1.0F);
+                SoundSource.PLAYERS, 0.5F, blazeMode ? 0.9F : 1.0F);
 
         if (blazeMode) {
             List<BlockPos> cells = rayCells(level, eye, look, BLAZE_RANGE);

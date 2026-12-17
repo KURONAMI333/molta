@@ -369,9 +369,9 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         double y = worldPosition.getY() + 1.5D;
         double z = worldPosition.getZ() + 0.5D;
         serverLevel.playSound(null, worldPosition, ModSounds.SHOCKWAVE_BLAST.get(),
-                SoundSource.BLOCKS, 1.0F, 0.75F);
+                SoundSource.BLOCKS, 0.65F, 0.75F);
         serverLevel.playSound(null, worldPosition, ModSounds.STEAM_PUFF.get(),
-                SoundSource.BLOCKS, 1.0F, 0.65F);
+                SoundSource.BLOCKS, 0.55F, 0.65F);
         serverLevel.sendParticles(ModParticles.STEAM_JET.get(), x, y, z,
                 60, 1.4D, 1.0D, 1.4D, 0.16D);
         serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), x, y, z,

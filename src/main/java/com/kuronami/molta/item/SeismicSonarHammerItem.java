@@ -50,7 +50,7 @@ public class SeismicSonarHammerItem extends Item {
         }
         player.getCooldowns().addCooldown(stack.getItem(), SteamGearLogic.SONAR_COOLDOWN_TICKS);
         level.playSound(null, player.blockPosition(), ModSounds.SONAR_PING.get(),
-                SoundSource.PLAYERS, 1.0F, 1.0F);
+                SoundSource.PLAYERS, 0.6F, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             List<BlockPos> ores = collectOres(level, player.blockPosition());
             ModNetworking.sendSonarHighlight(serverPlayer, ores, SteamGearLogic.SONAR_HIGHLIGHT_TICKS);

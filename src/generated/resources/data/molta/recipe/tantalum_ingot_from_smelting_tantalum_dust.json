@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "group": "tantalum_dust",
+  "ingredient": {
+    "item": "molta:tantalum_dust"
+  },
+  "result": {
+    "count": 1,
+    "id": "molta:tantalum_ingot"
+  }
+}

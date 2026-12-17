@@ -679,6 +679,33 @@ class ProgressionInvariantsTest {
                 "inline {item:...} tokens missing or mismatched with in-game item names: " + mismatches);
     }
 
+    /**
+     * Display names retired by renames. They must never come back into the
+     * generated in-game lang or the guidebook.
+     */
+    private static final List<String> DEPRECATED_NAMES = List.of(
+            "蒸気オートマトン", "過圧チェストプレート", "地下中継機", "蒸気ダイナモ", "赤金流体パイプ",
+            "Steam Automaton", "Overpressure Chestplate", "Subterranean Relay", "Steam Dynamo",
+            "Cinder Gold Fluid Pipe", "Cinder-Gold Fluid Pipe");
+
+    @Test
+    void noDeprecatedNamesInLangOrGuide() throws IOException {
+        List<String> hits = new ArrayList<>();
+        for (String locale : List.of("ja_jp", "en_us")) {
+            for (Path file : List.of(
+                    generated("assets/molta/lang/" + locale + ".json"),
+                    guidePath("lang/" + locale + ".json"))) {
+                String text = Files.readString(file, StandardCharsets.UTF_8);
+                for (String deprecated : DEPRECATED_NAMES) {
+                    if (text.contains(deprecated)) {
+                        hits.add(file.getFileName() + " still says '" + deprecated + "'");
+                    }
+                }
+            }
+        }
+        assertTrue(hits.isEmpty(), "deprecated display names came back: " + hits);
+    }
+
     private static Map<String, Set<String>> introducedByChapter(String locale) throws IOException {
         JsonObject lang = langJson(locale);
         Map<String, Set<String>> result = new LinkedHashMap<>();
