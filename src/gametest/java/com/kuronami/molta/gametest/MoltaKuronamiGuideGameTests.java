@@ -59,10 +59,12 @@ public class MoltaKuronamiGuideGameTests {
             "cast_iron_tank",
             "dwarven_workshop",
             "high_pressure_boiler",
+            "large_bronze_tank",
             "magma_core",
             "molten_foundry_waterfall",
             "pressure_drum_loop",
-            "steam_starter_loop");
+            "steam_starter_loop",
+            "subterranean_bore");
 
     /** The one scene allowed to use Molta's own decorative blocks as its floor. */
     private static final String BUILDING_SCENE = "dwarven_workshop";
@@ -75,7 +77,8 @@ public class MoltaKuronamiGuideGameTests {
             "minecraft:stone_bricks",
             "minecraft:polished_andesite",
             "minecraft:cobbled_deepslate",
-            "minecraft:deepslate_tiles");
+            "minecraft:deepslate_tiles",
+            "minecraft:bedrock");
 
     private static final List<String> GUIDE_CHAPTERS = List.of(
             "tier1_steam", "tier2_alloy", "tier3_rare_metal", "tier4_core", "building");
@@ -110,11 +113,19 @@ public class MoltaKuronamiGuideGameTests {
                     "molta:lead_block",
                     "molta:high_pressure_boiler_controller",
                     "molta:high_pressure_boiler_vent")),
+            Map.entry("large_bronze_tank", List.of(
+                    "molta:large_bronze_tank",
+                    "molta:bronze_fluid_pipe",
+                    "molta:pressure_gauge")),
             Map.entry("magma_core", List.of(
                     "molta:magma_core_controller",
                     "molta:cinder_gold_fluid_pipe",
                     "molta:bronze_fluid_pipe",
                     "molta:cast_iron_fluid_pipe")),
+            Map.entry("subterranean_bore", List.of(
+                    "minecraft:bedrock",
+                    "molta:subterranean_bore",
+                    "molta:cinder_gold_fluid_pipe")),
             Map.entry("dwarven_workshop", List.of(
                     "molta:grand_smokestack",
                     "molta:forged_pillar",

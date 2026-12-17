@@ -47,17 +47,17 @@
       "tasks": [],
       "rewards": []
     },
-    "steam_machines": {
+    "tank": {
       "x": 0,
       "y": 5,
-      "icon": { "id": "molta:steam_crusher" },
+      "icon": { "id": "molta:cast_iron_tank" },
       "tasks": [],
       "rewards": []
     },
-    "tank": {
+    "steam_machines": {
       "x": 0,
       "y": 6,
-      "icon": { "id": "molta:cast_iron_tank" },
+      "icon": { "id": "molta:steam_crusher" },
       "tasks": [],
       "rewards": []
     },

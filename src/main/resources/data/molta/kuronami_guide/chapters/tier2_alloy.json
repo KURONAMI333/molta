@@ -26,17 +26,17 @@
       "tasks": [],
       "rewards": []
     },
-    "alloys": {
+    "molten_river": {
       "x": 0,
       "y": 2,
-      "icon": { "id": "molta:alloy_mixer" },
+      "icon": { "id": "molta:molten_trough" },
       "tasks": [],
       "rewards": []
     },
-    "molten_river": {
+    "alloys": {
       "x": 0,
       "y": 3,
-      "icon": { "id": "molta:molten_trough" },
+      "icon": { "id": "molta:alloy_mixer" },
       "tasks": [],
       "rewards": []
     },
@@ -47,58 +47,65 @@
       "tasks": [],
       "rewards": []
     },
-    "pipes_and_filters": {
+    "large_storage": {
       "x": 0,
       "y": 5,
+      "icon": { "id": "molta:large_bronze_tank" },
+      "tasks": [],
+      "rewards": []
+    },
+    "pipes_and_filters": {
+      "x": 0,
+      "y": 6,
       "icon": { "id": "molta:bronze_fluid_pipe" },
       "tasks": [],
       "rewards": []
     },
     "big_boilers": {
       "x": 0,
-      "y": 6,
+      "y": 7,
       "icon": { "id": "molta:magma_boiler" },
       "tasks": [],
       "rewards": []
     },
     "pressure_loop": {
       "x": 0,
-      "y": 7,
+      "y": 8,
       "icon": { "id": "molta:pressure_drum" },
       "tasks": [],
       "rewards": []
     },
     "workshop_machines": {
       "x": 0,
-      "y": 8,
+      "y": 9,
       "icon": { "id": "molta:ore_washer" },
       "tasks": [],
       "rewards": []
     },
     "dwarven_gear": {
       "x": 0,
-      "y": 9,
+      "y": 10,
       "icon": { "id": "molta:dwarven_goggles_helmet" },
       "tasks": [],
       "rewards": []
     },
     "automaton": {
       "x": 0,
-      "y": 10,
+      "y": 11,
       "icon": { "id": "molta:steam_automaton_core" },
       "tasks": [],
       "rewards": []
     },
     "steam_buggy": {
       "x": 0,
-      "y": 11,
+      "y": 12,
       "icon": { "id": "molta:steam_buggy" },
       "tasks": [],
       "rewards": []
     },
     "drill_entry": {
       "x": 0,
-      "y": 12,
+      "y": 13,
       "icon": { "id": "molta:bronze_cinder_drill" },
       "tasks": [],
       "rewards": []

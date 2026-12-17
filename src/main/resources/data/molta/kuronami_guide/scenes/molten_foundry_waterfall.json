@@ -13,6 +13,7 @@
     { "pos": [2, 2, 2], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=molten,lit=true]" },
     { "pos": [3, 2, 2], "state": "molta:molten_spout[facing=east,pouring=true]" },
     { "pos": [3, 1, 2], "state": "molta:molten_trough[east=open,west=wall,north=wall,south=wall,fluid_visual=molten,lit=true]" },
+    { "pos": [4, 1, 2], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=molten,lit=true]" },
     { "pos": [5, 1, 2], "state": "molta:casting_stamper[facing=west]" }
   ],
   "steps": []
