@@ -403,9 +403,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CAST_IRON_TANK.get()), has(ModBlocks.CAST_IRON_TANK.get()))
                 .save(output);
 
-        // Safety relief valve: bronze cap over a copper-plated body.
+        // Safety relief valve (Era 1): cast-iron cap over a copper-plated body.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SAFETY_RELIEF_VALVE.get())
-                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('B', ModItems.CAST_IRON_PLATE.get())
                 .define('P', ModItems.COPPER_PLATE.get())
                 .define('C', Items.COPPER_INGOT)
                 .pattern(" B ")
@@ -1209,10 +1209,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
 
-        // Cinder gold fluid pipe: cinder-gold plate shell over a palladium core.
+        // Cinder gold fluid pipe: cinder-gold plate shell over a cinder-gold core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), 8)
                 .define('P', ModItems.CINDER_GOLD_PLATE.get())
-                .define('T', ModItems.PALLADIUM_NUGGET.get())
+                .define('T', ModItems.CINDER_GOLD_NUGGET.get())
                 .pattern("PPP")
                 .pattern(" T ")
                 .pattern("PPP")
@@ -1416,11 +1416,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 Ingredient.of(itemTag("seeds")), 4, water500,
                 new FluidStack(ModFluids.CATALYST_OIL.get(), 500), 120);
         distilling(output, "coolant_fluid", Ingredient.of(Items.ICE), 2,
-                Ingredient.of(Items.LAPIS_LAZULI), 2, water500,
-                new FluidStack(ModFluids.COOLANT_FLUID.get(), 500), 120);
-        distilling(output, "coolant_fluid_alt", Ingredient.of(Items.BLUE_ICE), 1,
-                Ingredient.of(Items.SLIME_BALL), 1, water500,
-                new FluidStack(ModFluids.COOLANT_FLUID.get(), 500), 120);
+                Ingredient.of(Items.LAPIS_LAZULI), 1, water500,
+                new FluidStack(ModFluids.COOLANT_FLUID.get(), 1000), 120);
+        distilling(output, "coolant_fluid_alt", Ingredient.of(Items.SNOWBALL), 4,
+                Ingredient.of(Items.LAPIS_LAZULI), 1, water500,
+                new FluidStack(ModFluids.COOLANT_FLUID.get(), 1000), 120);
         // Geothermal fuel, 100% overworld: lava + coal dust + a cinder-gold catalyst.
         distilling(output, "geothermal_fuel", Ingredient.of(ModItems.COAL_DUST.get()), 2,
                 Ingredient.of(ModItems.CINDER_GOLD_DUST.get()), 1, lava1000,
@@ -1437,18 +1437,18 @@ public class ModRecipeProvider extends RecipeProvider {
         distilling(output, "palladium_refining", Ingredient.of(ModItems.PALLADIUM_DUST.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
                 FluidStack.EMPTY, new ItemStack(ModItems.PALLADIUM_INGOT.get()), 120);
-        distilling(output, "growth_mist", Ingredient.of(Items.BONE_MEAL), 2,
+        distilling(output, "growth_mist", Ingredient.of(Items.BONE_MEAL), 1,
                 Ingredient.of(ModItems.SAWDUST.get()), 2, water500,
-                new FluidStack(ModFluids.GROWTH_MIST.get(), 500), 120);
+                new FluidStack(ModFluids.GROWTH_MIST.get(), 1000), 120);
         distilling(output, "growth_mist_alt", Ingredient.of(Items.SWEET_BERRIES), 2,
                 Ingredient.of(Items.WHEAT), 2, water500,
-                new FluidStack(ModFluids.GROWTH_MIST.get(), 500), 120);
-        distilling(output, "healing_mist", Ingredient.of(Items.GLISTERING_MELON_SLICE), 1,
-                Ingredient.of(Items.RED_MUSHROOM), 1, water500,
-                new FluidStack(ModFluids.HEALING_MIST.get(), 500), 120);
-        distilling(output, "healing_mist_alt", Ingredient.of(Items.GOLDEN_CARROT), 1,
-                Ingredient.of(Items.RED_MUSHROOM), 1, water500,
-                new FluidStack(ModFluids.HEALING_MIST.get(), 500), 120);
+                new FluidStack(ModFluids.GROWTH_MIST.get(), 1000), 120);
+        distilling(output, "healing_mist", Ingredient.of(Items.APPLE), 1,
+                Ingredient.of(Items.SUGAR), 2, water500,
+                new FluidStack(ModFluids.HEALING_MIST.get(), 1000), 120);
+        distilling(output, "healing_mist_alt", Ingredient.of(Items.MELON_SLICE), 2,
+                Ingredient.of(Items.SUGAR), 1, water500,
+                new FluidStack(ModFluids.HEALING_MIST.get(), 1000), 120);
         // Industrial vanilla reagents. Every output is a dead end for these
         // inputs, so no recipe loop can close.
         distilling(output, "slime_ball", Ingredient.of(Items.WHEAT), 2,

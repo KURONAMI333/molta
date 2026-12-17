@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "B": {
-      "item": "molta:bronze_plate"
+      "item": "molta:cast_iron_plate"
     },
     "C": {
       "item": "minecraft:copper_ingot"

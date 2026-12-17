@@ -278,13 +278,13 @@ public class ModBlockStateProvider extends BlockStateProvider {
         pipeBlock(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "cinder_gold_fluid_pipe",
                 modBlockTex("cinder_gold_fluid_pipe"), modBlockTex("cinder_gold_fluid_pipe_flange"),
                 modBlockTex("cinder_gold_fluid_pipe_extract"), modBlockTex("cinder_gold_fluid_pipe_window"));
-        var itemFilterModel = models().cubeAll("item_filter", modBlockTex("item_filter"));
+        var itemFilterModel = models().getExistingFile(modLoc("block/item_filter"));
         getVariantBuilder(ModBlocks.ITEM_FILTER.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(itemFilterModel)
                         .rotationY((int) state.getValue(ItemFilterBlock.FACING).toYRot())
                         .build());
-        var fluidFilterModel = models().cubeAll("fluid_filter", modBlockTex("fluid_filter"));
+        var fluidFilterModel = models().getExistingFile(modLoc("block/fluid_filter"));
         getVariantBuilder(ModBlocks.FLUID_FILTER.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(fluidFilterModel)

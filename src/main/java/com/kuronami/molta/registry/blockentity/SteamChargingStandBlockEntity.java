@@ -1,6 +1,8 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.entity.SteamBuggyEntity;
 import com.kuronami.molta.item.SteamBacktankItem;
+import com.kuronami.molta.logic.BuggyPhysicsLogic;
 import com.kuronami.molta.logic.SteamGearLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
@@ -69,6 +71,9 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
     public void setDocked(ItemStack stack) {
         this.docked = stack == null ? ItemStack.EMPTY : stack;
         setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     public boolean hasDocked() {
@@ -117,6 +122,21 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
                 ItemStack worn = SteamBacktankItem.wornBacktank(player);
                 if (worn != null) {
                     charging |= chargeInto(worn);
+                }
+            }
+        }
+        // Near a steam buggy, top up its boiler from this stand's tank.
+        List<SteamBuggyEntity> buggies = serverLevel.getEntitiesOfClass(SteamBuggyEntity.class,
+                new net.minecraft.world.phys.AABB(worldPosition).inflate(2.5));
+        for (SteamBuggyEntity buggy : buggies) {
+            int space = BuggyPhysicsLogic.BOILER_CAPACITY_MB - buggy.getSteamMb();
+            int moved = Math.min(space,
+                    Math.min(SteamGearLogic.CHARGE_RATE_MB_PER_TICK, steamTank.getFluidAmount()));
+            if (moved > 0) {
+                FluidStack drained = steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                if (!drained.isEmpty()) {
+                    buggy.setSteamMb(buggy.getSteamMb() + drained.getAmount());
+                    charging = true;
                 }
             }
         }

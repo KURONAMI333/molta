@@ -17,6 +17,17 @@ class SubterraneanBoreLogicTest {
 
 
     @Test
+    void onlyTheOverworldCountsAsABedrockBandDimension() {
+        assertTrue(SubterraneanBoreLogic.isOverworldDimensionId("minecraft:overworld"));
+        assertTrue(SubterraneanBoreLogic.isOverworldDimensionId("overworld"));
+        assertFalse(SubterraneanBoreLogic.isOverworldDimensionId("minecraft:the_nether"));
+        assertFalse(SubterraneanBoreLogic.isOverworldDimensionId("minecraft:the_end"));
+        assertFalse(SubterraneanBoreLogic.isOverworldDimensionId("null"));
+        assertFalse(SubterraneanBoreLogic.isOverworldDimensionId(""));
+        assertFalse(SubterraneanBoreLogic.isOverworldDimensionId(null));
+    }
+
+    @Test
     void drillTiersCarrySpecValues() {
         assertFalse(DrillTier.NONE.isFitted());
         assertEquals(0, DrillTier.NONE.steamPerTick());

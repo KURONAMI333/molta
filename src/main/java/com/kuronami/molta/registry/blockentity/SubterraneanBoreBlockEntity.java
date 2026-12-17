@@ -155,7 +155,8 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
     }
 
     public boolean isBedrockBand() {
-        if (level == null) {
+        if (level == null
+                || !SubterraneanBoreLogic.isOverworldDimensionId(level.dimension().location().toString())) {
             return false;
         }
         Direction facing = getBlockState().getValue(SubterraneanBoreBlock.FACING);

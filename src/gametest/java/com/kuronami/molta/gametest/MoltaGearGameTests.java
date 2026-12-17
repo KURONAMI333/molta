@@ -5,11 +5,19 @@ import com.kuronami.molta.item.SeismicSonarHammerItem;
 import com.kuronami.molta.item.SteamBacktankItem;
 import com.kuronami.molta.item.SteamGearServer;
 import com.kuronami.molta.item.SteamGrappleItem;
+import com.kuronami.molta.entity.SteamBuggyEntity;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.block.MachinePartBlock;
+import com.kuronami.molta.registry.block.SteamChargingStandBlock;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -50,6 +58,72 @@ public class MoltaGearGameTests {
             helper.assertValueEqual(steam, 2000,
                     "docked backtank after 10 ticks at 200 mB/tick (expected 2000 mB)");
             helper.assertTrue(steam <= 24_000, "backtank exceeded its 24,000 mB capacity");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void chargingStandPlacesAsTallMachineAndBreaksBothCells(GameTestHelper helper) {
+        BlockPos standPos = new BlockPos(2, 1, 2);
+        SteamChargingStandBlock stand = ModBlocks.STEAM_CHARGING_STAND.get();
+        helper.setBlock(standPos, stand);
+        stand.setPlacedBy(helper.getLevel(), helper.absolutePos(standPos),
+                helper.getBlockState(standPos), null, ItemStack.EMPTY);
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), standPos.above());
+        helper.destroyBlock(standPos);
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), standPos.above());
+        helper.assertBlockNotPresent(ModBlocks.STEAM_CHARGING_STAND.get(), standPos);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void chargingStandUpperCellDocksAndReturnsBacktank(GameTestHelper helper) {
+        BlockPos standPos = new BlockPos(2, 1, 2);
+        SteamChargingStandBlock stand = ModBlocks.STEAM_CHARGING_STAND.get();
+        helper.setBlock(standPos, stand);
+        stand.setPlacedBy(helper.getLevel(), helper.absolutePos(standPos),
+                helper.getBlockState(standPos), null, ItemStack.EMPTY);
+        BlockPos partPos = standPos.above();
+        BlockPos absPart = helper.absolutePos(partPos);
+        BlockState partState = helper.getBlockState(partPos);
+        MachinePartBlock part = ModBlocks.MACHINE_PART.get();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absPart), Direction.UP, absPart, false);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STEAM_BACKTANK.get()));
+        ItemInteractionResult docked = part.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND),
+                partState, helper.getLevel(), absPart, player, InteractionHand.MAIN_HAND, hit);
+        SteamChargingStandBlockEntity standEntity = helper.getBlockEntity(standPos);
+        helper.assertTrue(standEntity.hasDocked(), "upper cell did not dock the backtank");
+        helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
+                "backtank was not consumed from the hand");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        part.useWithoutItem(partState, helper.getLevel(), absPart, player, hit);
+        helper.assertTrue(!standEntity.hasDocked(), "upper cell did not return the docked backtank");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(ModItems.STEAM_BACKTANK.get())),
+                "returned backtank did not reach the player inventory");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void chargingStandRefuelsNearbyBuggy(GameTestHelper helper) {
+        BlockPos standPos = new BlockPos(2, 1, 2);
+        helper.setBlock(standPos, ModBlocks.STEAM_CHARGING_STAND.get());
+        SteamChargingStandBlockEntity stand = helper.getBlockEntity(standPos);
+        stand.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+
+        SteamBuggyEntity buggy = ModEntities.STEAM_BUGGY.get().create(helper.getLevel());
+        BlockPos abs = helper.absolutePos(new BlockPos(3, 1, 2));
+        buggy.moveTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5);
+        buggy.setSteamMb(0);
+        helper.getLevel().addFreshEntity(buggy);
+
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(buggy.getSteamMb() > 0,
+                    "nearby buggy was not refuelled: " + buggy.getSteamMb());
+            helper.assertTrue(stand.getSteamTank().getFluidAmount() < 4000,
+                    "stand tank did not feed the buggy");
             helper.succeed();
         });
     }

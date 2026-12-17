@@ -609,7 +609,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            if (tank != 0 || stack.isEmpty()) {
+            if (tank != 0 || stack.isEmpty() || FluidPipeBlockEntity.isHotFluid(stack)) {
                 return false;
             }
             FluidStack current = combinedFluidInternal();

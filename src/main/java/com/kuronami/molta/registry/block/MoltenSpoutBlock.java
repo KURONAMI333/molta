@@ -48,13 +48,18 @@ public class MoltenSpoutBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty POURING = BooleanProperty.create("pouring");
 
-    /** North-facing solid elements of the authored model, as (x0,y0,z0)-(x1,y1,z1) in pixels. */
+    /** North-facing solid elements of the flush trough-mating model, in pixels. */
     private static final double[][] ELEMENTS = {
-            {3.5, 0, 13, 12.5, 8, 16},
-            {5, 5, 5, 11, 10.5, 13},
-            {11, 6, 7.5, 12.5, 9.5, 11},
-            {4.5, 2, 4.5, 11.5, 5.5, 11.5},
-            {5.5, 0.5, 5.5, 10.5, 2, 10.5},
+            {0, 0, 12, 16, 2, 16},
+            {0, 2, 12, 3, 8, 16},
+            {13, 2, 12, 16, 8, 16},
+            {3, 2, 4, 13, 3.5, 12},
+            {3, 3.5, 4, 5, 8, 12},
+            {11, 3.5, 4, 13, 8, 12},
+            {5, 3.5, 4, 11, 7.5, 5},
+            {13, 3.5, 6.5, 14.5, 7, 10},
+            {4.5, 1, 4.5, 11.5, 2, 11.5},
+            {5.5, 0, 5.5, 10.5, 1, 10.5},
     };
 
     private static final Map<Direction, VoxelShape> SHAPE_CACHE = new ConcurrentHashMap<>();

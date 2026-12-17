@@ -1,19 +1,19 @@
 {
   "title": "Cast Iron Tank 1x1x3",
-  "size": 7,
-  "scale": 0.95,
-  "height": 126,
+  "size": 5,
+  "scale": 1.25,
+  "height": 130,
   "static": true,
   "yaw": -35.0,
-  "pitch": 26.0,
+  "pitch": 24.0,
   "blocks": [
-    { "from": [0, 0, 0], "to": [6, 0, 6], "state": "minecraft:smooth_stone" },
-    { "pos": [3, 1, 3], "state": "molta:cast_iron_tank[bottom=true,top=false,window=true]" },
-    { "pos": [3, 2, 3], "state": "molta:cast_iron_tank[bottom=false,top=false,window=true]" },
-    { "pos": [3, 3, 3], "state": "molta:cast_iron_tank[bottom=false,top=true,window=true]" },
-    { "pos": [4, 2, 3], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
-    { "pos": [5, 2, 3], "state": "molta:copper_valve[facing=west,open=true]" },
-    { "pos": [4, 3, 3], "state": "molta:pressure_gauge[facing=south]" }
+    { "from": [0, 0, 0], "to": [4, 0, 4], "state": "minecraft:smooth_stone" },
+    { "pos": [2, 1, 2], "state": "molta:cast_iron_tank[bottom=true,top=false,window=true]" },
+    { "pos": [2, 2, 2], "state": "molta:cast_iron_tank[bottom=false,top=false,window=true]" },
+    { "pos": [2, 3, 2], "state": "molta:cast_iron_tank[bottom=false,top=true,window=true]" },
+    { "pos": [3, 2, 2], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
+    { "pos": [4, 2, 2], "state": "molta:copper_valve[facing=west,open=true]" },
+    { "pos": [3, 3, 2], "state": "molta:pressure_gauge[facing=south]" }
   ],
   "steps": []
 }

@@ -1,10 +1,11 @@
 {
   "type": "molta:distilling",
   "input_a": {
-    "item": "minecraft:golden_carrot"
+    "item": "minecraft:melon_slice"
   },
+  "input_a_count": 2,
   "input_b": {
-    "item": "minecraft:red_mushroom"
+    "item": "minecraft:sugar"
   },
   "input_b_count": 1,
   "input_fluid": {
@@ -12,7 +13,7 @@
     "id": "minecraft:water"
   },
   "output_fluid": {
-    "amount": 500,
+    "amount": 1000,
     "id": "molta:healing_mist"
   }
 }

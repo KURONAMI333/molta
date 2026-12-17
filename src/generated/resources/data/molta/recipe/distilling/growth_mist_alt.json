@@ -13,7 +13,7 @@
     "id": "minecraft:water"
   },
   "output_fluid": {
-    "amount": 500,
+    "amount": 1000,
     "id": "molta:growth_mist"
   }
 }

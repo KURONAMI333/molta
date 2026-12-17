@@ -40,30 +40,37 @@
       "tasks": [],
       "rewards": []
     },
-    "pipes_and_valves": {
+    "pressure_control": {
       "x": 0,
       "y": 4,
+      "icon": { "id": "molta:safety_relief_valve" },
+      "tasks": [],
+      "rewards": []
+    },
+    "pipes_and_valves": {
+      "x": 0,
+      "y": 5,
       "icon": { "id": "molta:cast_iron_fluid_pipe" },
       "tasks": [],
       "rewards": []
     },
     "tank": {
       "x": 0,
-      "y": 5,
+      "y": 6,
       "icon": { "id": "molta:cast_iron_tank" },
       "tasks": [],
       "rewards": []
     },
     "steam_machines": {
       "x": 0,
-      "y": 6,
+      "y": 7,
       "icon": { "id": "molta:steam_crusher" },
       "tasks": [],
       "rewards": []
     },
     "bellows_and_upgrades": {
       "x": 0,
-      "y": 7,
+      "y": 8,
       "icon": { "id": "molta:copper_bellows" },
       "tasks": [],
       "rewards": []

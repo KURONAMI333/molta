@@ -1,13 +1,13 @@
 {
   "title": "Large Bronze Tank 3x3x3",
   "size": 7,
-  "scale": 0.9,
-  "height": 128,
+  "scale": 1.18,
+  "height": 132,
   "static": true,
   "yaw": 145.0,
-  "pitch": 25.0,
+  "pitch": 24.0,
   "blocks": [
-    { "from": [0, 0, 0], "to": [6, 0, 6], "state": "minecraft:smooth_stone" },
+    { "from": [0, 0, 1], "to": [6, 0, 5], "state": "minecraft:smooth_stone" },
     { "pos": [3, 1, 3], "state": "molta:large_bronze_tank[facing=north]" },
     { "pos": [1, 1, 3], "state": "molta:bronze_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
     { "pos": [0, 1, 3], "state": "molta:copper_valve[facing=east,open=true]" },

@@ -131,6 +131,7 @@ public class MoltaM3MachinesGameTests {
             helper.assertTrue(bore.getInventory().getStackInSlot(0).isEmpty(),
                     "a partial drop was inserted into the only free slot");
             helper.assertValueEqual(found, bore.getCycle(), "cycle advanced despite a refused drop set");
+            bore.getInventory().setStackInSlot(7, ItemStack.EMPTY);
             bore.getInventory().setStackInSlot(8, ItemStack.EMPTY);
             helper.succeedWhen(() -> {
                 int inserted = 0;

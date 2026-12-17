@@ -93,9 +93,10 @@ public class MoltaKuronamiGuideGameTests {
                     "molta:cast_iron_fluid_pipe",
                     "molta:copper_valve")),
             Map.entry("molten_foundry_waterfall", List.of(
-                    "molta:cast_iron_tank",
+                    "molta:crucible_melter",
                     "molta:molten_trough",
-                    "molta:molten_spout")),
+                    "molta:molten_spout",
+                    "molta:casting_stamper")),
             Map.entry("pressure_drum_loop", List.of(
                     "molta:steam_boiler",
                     "molta:cast_iron_fluid_pipe",

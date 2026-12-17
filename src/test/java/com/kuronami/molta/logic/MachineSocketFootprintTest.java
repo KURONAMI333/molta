@@ -93,7 +93,7 @@ class MachineSocketFootprintTest {
 
     @Test
     void chargingStandSocketCellsMatchFootprint() throws IOException {
-        assertEquals(Set.of("0,0,0"), socketCells("steam_charging_stand"));
+        assertEquals(Set.of("0,0,0", "0,1,0"), socketCells("steam_charging_stand"));
     }
 
     @Test

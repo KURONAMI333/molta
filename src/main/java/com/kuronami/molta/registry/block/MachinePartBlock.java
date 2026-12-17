@@ -125,11 +125,14 @@ public class MachinePartBlock extends Block {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         BlockPos masterPos = MachineFootprint.masterPos(pos, state);
         if (!level.isLoaded(masterPos)) {
             return InteractionResult.PASS;
+        }
+        if (level.getBlockState(masterPos).getBlock() instanceof SteamChargingStandBlock stand) {
+            return stand.interactDock(level, masterPos, player, InteractionHand.MAIN_HAND);
         }
         if (level.getBlockEntity(masterPos) instanceof IMoltaMachine machine) {
             machine.openMenu(player);
@@ -151,9 +154,16 @@ public class MachinePartBlock extends Block {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (MachineFluidInteraction.tryInteract(stack, level, MachineFootprint.masterPos(pos, state), player, hand, null)) {
+        BlockPos masterPos = MachineFootprint.masterPos(pos, state);
+        if (level.getBlockState(masterPos).getBlock() instanceof SteamChargingStandBlock stand) {
+            InteractionResult dock = stand.interactDock(level, masterPos, player, hand);
+            if (dock == InteractionResult.SUCCESS) {
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            }
+        }
+        if (MachineFluidInteraction.tryInteract(stack, level, masterPos, player, hand, null)) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);

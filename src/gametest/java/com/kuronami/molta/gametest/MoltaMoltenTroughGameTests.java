@@ -9,7 +9,6 @@ import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import com.kuronami.molta.registry.block.MoltenSpoutBlock;
 import com.kuronami.molta.registry.block.MoltenTroughBlock;
-import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
@@ -59,25 +58,23 @@ public class MoltaMoltenTroughGameTests {
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
     public static void lavaWaterfallFlowsThroughTroughAndSpout(GameTestHelper helper) {
-        BlockPos tankPos = new BlockPos(1, 3, 2);
         BlockPos troughA = new BlockPos(2, 3, 2);
         BlockPos troughB = new BlockPos(3, 3, 2);
         BlockPos spoutPos = new BlockPos(3, 3, 3);
         BlockPos lowerTrough = new BlockPos(3, 1, 3);
-        helper.setBlock(tankPos, ModBlocks.CAST_IRON_TANK.get().defaultBlockState());
         placeTrough(helper, troughA);
         placeTrough(helper, troughB);
         placeSpout(helper, spoutPos, Direction.SOUTH);
         placeTrough(helper, lowerTrough);
 
-        CastIronTankBlockEntity tank = helper.getBlockEntity(tankPos);
+        MoltenTroughBlockEntity source = helper.getBlockEntity(troughA);
         MoltenTroughBlockEntity lower = helper.getBlockEntity(lowerTrough);
         AtomicBoolean filled = new AtomicBoolean();
         helper.succeedWhen(() -> {
             if (!filled.get()) {
-                int accepted = tank.getFluidHandler().fill(
+                int accepted = source.getTank().fill(
                         new FluidStack(Fluids.LAVA, 3000), IFluidHandler.FluidAction.EXECUTE);
-                helper.assertTrue(accepted > 0, "tank refused lava");
+                helper.assertTrue(accepted > 0, "trough refused lava");
                 filled.set(true);
             }
             helper.assertTrue(lower.getAmount() > 0, "lava never reached the lower trough");
@@ -259,19 +256,19 @@ public class MoltaMoltenTroughGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
-    public static void troughPushesMoltenMetalIntoAdjacentTank(GameTestHelper helper) {
+    public static void troughPushesMoltenMetalIntoAdjacentTrough(GameTestHelper helper) {
         BlockPos troughPos = new BlockPos(1, 2, 1);
-        BlockPos tankPos = new BlockPos(2, 2, 1);
+        BlockPos acceptorPos = new BlockPos(2, 2, 1);
         placeTrough(helper, troughPos);
-        helper.setBlock(tankPos, ModBlocks.CAST_IRON_TANK.get());
+        placeTrough(helper, acceptorPos);
         MoltenTroughBlockEntity trough = helper.getBlockEntity(troughPos);
-        CastIronTankBlockEntity tank = helper.getBlockEntity(tankPos);
+        MoltenTroughBlockEntity acceptor = helper.getBlockEntity(acceptorPos);
         int filled = trough.getTank().fill(
                 new FluidStack(ModFluids.sourceFor("copper").get(), 500),
                 IFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(filled == 500, "trough refused molten copper: " + filled);
-        helper.succeedWhen(() -> helper.assertTrue(tank.getFluidAmountMb() > 0,
-                "trough never pushed molten metal into the adjacent tank: " + tank.getFluidAmountMb()));
+        helper.succeedWhen(() -> helper.assertTrue(acceptor.getAmount() > 0,
+                "trough never pushed molten metal into the adjacent trough: " + acceptor.getAmount()));
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)

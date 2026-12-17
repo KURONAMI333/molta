@@ -261,7 +261,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
     @Override
     public boolean canAddPassenger(Entity entity) {
-        return entity instanceof Player && getPassengers().size() < 2;
+        return entity instanceof Player && getPassengers().isEmpty();
     }
 
     @Override
@@ -276,11 +276,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
-        float xOffset = 0.0F;
-        if (getPassengers().size() > 1) {
-            xOffset = getPassengers().indexOf(entity) == 0 ? -0.35F : 0.35F;
-        }
-        return new Vec3(xOffset, BuggyPhysicsLogic.SEAT_Y, 0.0)
+        return new Vec3(0.0, BuggyPhysicsLogic.SEAT_Y, 0.0)
                 .yRot(-getYRot() * ((float) Math.PI / 180.0F));
     }
 

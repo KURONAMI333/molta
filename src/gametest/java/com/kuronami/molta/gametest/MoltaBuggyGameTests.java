@@ -55,7 +55,7 @@ public class MoltaBuggyGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void buggyRejectsMobPassengerAndAllowsTwoPlayers(GameTestHelper helper) {
+    public static void buggyRejectsMobPassengerAndAllowsOnePlayer(GameTestHelper helper) {
         SteamBuggyEntity buggy = spawnBuggy(helper, new BlockPos(2, 1, 2));
         BlockPos abs = helper.absolutePos(new BlockPos(3, 1, 2));
         var pig = EntityType.PIG.create(helper.getLevel());
@@ -67,10 +67,10 @@ public class MoltaBuggyGameTests {
         Player p2 = helper.makeMockPlayer(GameType.SURVIVAL);
         Player p3 = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.assertTrue(p1.startRiding(buggy), "first player could not ride");
-        helper.assertTrue(p2.startRiding(buggy), "second player could not ride");
-        helper.assertTrue(buggy.getPassengers().size() == 2,
-                "passenger count is not 2: " + buggy.getPassengers().size());
-        helper.assertTrue(!buggy.canAddPassenger(p3), "third player was accepted");
+        helper.assertTrue(!p2.startRiding(buggy), "second player was accepted");
+        helper.assertTrue(buggy.getPassengers().size() == 1,
+                "passenger count is not 1: " + buggy.getPassengers().size());
+        helper.assertTrue(!buggy.canAddPassenger(p3), "another player was accepted");
         helper.succeed();
     }
 

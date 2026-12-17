@@ -3,6 +3,7 @@ package com.kuronami.molta.gametest;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModDataComponents;
+import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
@@ -92,6 +93,27 @@ public class MoltaLargeStorageGameTests {
         helper.assertValueEqual(4000, drained.getAmount(), "perimeter drain did not reach the tank");
         helper.assertValueEqual(LargeBronzeTankBlockEntity.CAPACITY_MB - 4000, tank.getFluidAmount(),
                 "tank amount after perimeter drain is wrong");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void largeBronzeTankRejectsHotFluidsButAcceptsWaterAndSteam(GameTestHelper helper) {
+        placeTank(helper);
+        LargeBronzeTankBlockEntity tank = helper.getBlockEntity(CORE);
+        IFluidHandler handler = tank.externalFluidHandler();
+        helper.assertValueEqual(0,
+                handler.fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE),
+                "tank accepted lava");
+        helper.assertValueEqual(0,
+                handler.fill(new FluidStack(ModFluids.MOLTEN_IRON.get(), 1000), IFluidHandler.FluidAction.EXECUTE),
+                "tank accepted molten iron");
+        helper.assertValueEqual(1000,
+                handler.fill(new FluidStack(ModFluids.STEAM.get(), 1000), IFluidHandler.FluidAction.EXECUTE),
+                "tank rejected steam");
+        handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        helper.assertValueEqual(1000,
+                handler.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE),
+                "tank rejected water");
         helper.succeed();
     }
 

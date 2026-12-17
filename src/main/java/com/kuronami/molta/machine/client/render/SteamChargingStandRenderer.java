@@ -5,11 +5,16 @@ import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.registry.block.SteamChargingStandBlock;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import com.mojang.math.Axis;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
@@ -48,7 +53,47 @@ public class SteamChargingStandRenderer extends GeoBlockRenderer<SteamChargingSt
     public void render(SteamChargingStandBlockEntity animatable, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        renderDocked(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         renderSockets(animatable, poseStack, bufferSource);
+    }
+
+    /** Draws the docked backtank / chestplate in the middle of the two-cell open bay. */
+    private void renderDocked(SteamChargingStandBlockEntity animatable, float partialTick,
+            PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        ItemStack docked = animatable.getDocked();
+        if (docked.isEmpty()) {
+            return;
+        }
+        Direction facing = animatable.getBlockState().getValue(SteamChargingStandBlock.FACING);
+        float time = animatable.getLevel() == null ? 0.0F
+                : animatable.getLevel().getGameTime() + partialTick;
+        float bob = animatable.isActive() ? (float) Math.sin(time * 0.12F) * 0.04F : 0.0F;
+        float[] point = rotatePoint(0.5F, 0.45F, facing);
+        poseStack.pushPose();
+        poseStack.translate(point[0], 1.02D + bob, point[1]);
+        poseStack.mulPose(Axis.YP.rotationDegrees(facingYaw(facing)));
+        poseStack.scale(0.78F, 0.78F, 0.78F);
+        Minecraft.getInstance().getItemRenderer().renderStatic(docked, ItemDisplayContext.FIXED,
+                packedLight, packedOverlay, poseStack, bufferSource, animatable.getLevel(), 0);
+        poseStack.popPose();
+    }
+
+    private static float[] rotatePoint(float x, float z, Direction facing) {
+        return switch (facing) {
+            case EAST -> new float[] {1.0F - z, x};
+            case SOUTH -> new float[] {1.0F - x, 1.0F - z};
+            case WEST -> new float[] {z, 1.0F - x};
+            default -> new float[] {x, z};
+        };
+    }
+
+    private static float facingYaw(Direction facing) {
+        return switch (facing) {
+            case EAST -> -90.0F;
+            case SOUTH -> 180.0F;
+            case WEST -> 90.0F;
+            default -> 0.0F;
+        };
     }
 
     private void renderSockets(SteamChargingStandBlockEntity animatable, PoseStack poseStack,
@@ -63,6 +108,6 @@ public class SteamChargingStandRenderer extends GeoBlockRenderer<SteamChargingSt
     @Override
     public AABB getRenderBoundingBox(SteamChargingStandBlockEntity be) {
         BlockPos pos = be.getBlockPos();
-        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(0.5);
+        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1).inflate(0.5);
     }
 }

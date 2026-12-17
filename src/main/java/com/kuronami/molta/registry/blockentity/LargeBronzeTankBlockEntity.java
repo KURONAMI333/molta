@@ -36,7 +36,8 @@ public class LargeBronzeTankBlockEntity extends BlockEntity implements IMoltaMac
 
     private static final int SYNC_INTERVAL_TICKS = 10;
 
-    private final FluidTank tank = new FluidTank(CAPACITY_MB) {
+    private final FluidTank tank = new FluidTank(CAPACITY_MB,
+            stack -> !FluidPipeBlockEntity.isHotFluid(stack)) {
         @Override
         protected void onContentsChanged() {
             pulse();

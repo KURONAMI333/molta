@@ -156,6 +156,12 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     public static final int STOKE_ANIM_DURATION = 18;
     private static final double HOME_RETURN_DISTANCE_SQ = 14.0D * 14.0D;
 
+    /** Guide-screen preview: loop the walk animation and stay silent. */
+    private boolean previewWalk;
+
+    private final AutoPlayingSoundKeyframeHandler<SteamAutomatonEntity> soundKeyframeHandler =
+            new AutoPlayingSoundKeyframeHandler<>();
+
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.steam_automaton.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.steam_automaton.walk");
     private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("animation.steam_automaton.attack");
@@ -1057,6 +1063,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        previewWalk = tag.getBoolean("PreviewWalk");
         setGuarding(tag.getBoolean("Guarding"));
         setPlayerCreated(tag.getBoolean("PlayerCreated"));
         boolean coreUpgraded = tag.getBoolean("CoreUpgraded");
@@ -1110,11 +1117,21 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
 
     // -- GeckoLib -------------------------------------------------------------------
 
+    /** True for non-world preview instances (e.g., guidebook entity view) or explicit PreviewWalk NBT. */
+    private boolean isGuidePreview() {
+        return previewWalk || (level().isClientSide() && !isAddedToLevel());
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<SteamAutomatonEntity> controller =
                 new AnimationController<>(this, "controller", 0, this::predicate);
-        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
+        controller.setSoundKeyframeHandler(event -> {
+            if (isGuidePreview()) {
+                return;
+            }
+            soundKeyframeHandler.handle(event);
+        });
         controllers.add(controller);
     }
 
@@ -1133,6 +1150,9 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         }
         if (getAttackAnimTicks() > 0) {
             return state.setAndContinue(ATTACK);
+        }
+        if (isGuidePreview()) {
+            return state.setAndContinue(WALK);
         }
         if (state.isMoving()) {
             return state.setAndContinue(WALK);

@@ -3,6 +3,7 @@ package com.kuronami.molta.gametest;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModDataComponents;
+import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -76,9 +77,13 @@ public class MoltaTankGameTests {
             helper.assertTrue(right.isController() && right.getWidth() == 1 && right.getHeight() == 1,
                     "right block did not stay an independent 1x1");
             left.getFluidHandler().fill(new FluidStack(Fluids.WATER, 10000), IFluidHandler.FluidAction.EXECUTE);
-            right.getFluidHandler().fill(new FluidStack(Fluids.LAVA, 6000), IFluidHandler.FluidAction.EXECUTE);
+            right.getFluidHandler().fill(new FluidStack(ModFluids.CATALYST_OIL.get(), 6000), IFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(left.getFluidAmountMb() == 10000 && right.getFluidAmountMb() == 6000,
                     "side-by-side tanks did not keep independent fluids");
+            int refusedLava = right.getFluidHandler().fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
+            int refusedMolten = right.getFluidHandler().fill(new FluidStack(ModFluids.MOLTEN_IRON.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+            helper.assertTrue(refusedLava == 0 && refusedMolten == 0,
+                    "cast iron tank must reject hot fluids (>=1000K), accepted lava=" + refusedLava + " molten=" + refusedMolten);
             helper.succeed();
         });
     }
@@ -246,7 +251,7 @@ public class MoltaTankGameTests {
             player.setShiftKeyDown(false);
             ItemStack stack = new ItemStack(ModItems.CAST_IRON_TANK.get(), 1);
             stack.set(ModDataComponents.TANK_FLUID.get(),
-                    SimpleFluidContent.copyOf(new FluidStack(Fluids.LAVA, 1000)));
+                    SimpleFluidContent.copyOf(new FluidStack(ModFluids.CATALYST_OIL.get(), 1000)));
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
             BlockPos clicked = helper.absolutePos(new BlockPos(2, 1, 2));
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false);

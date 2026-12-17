@@ -3,7 +3,6 @@
   "input_a": {
     "item": "minecraft:bone_meal"
   },
-  "input_a_count": 2,
   "input_b": {
     "item": "molta:sawdust"
   },
@@ -13,7 +12,7 @@
     "id": "minecraft:water"
   },
   "output_fluid": {
-    "amount": 500,
+    "amount": 1000,
     "id": "molta:growth_mist"
   }
 }

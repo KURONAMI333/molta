@@ -143,7 +143,21 @@ public final class SubterraneanBoreLogic {
             new WeightedOutput("molta:raw_tin", 6),
             new WeightedOutput("molta:raw_lead", 6));
 
+    /** Canonical overworld dimension id. */
+    public static final String OVERWORLD_DIMENSION = "minecraft:overworld";
+
     private SubterraneanBoreLogic() {
+    }
+
+    /**
+     * True only for the overworld dimension, given a full id ("minecraft:overworld")
+     * or a bare path ("overworld"). Null, the nether, the end and anything else are false.
+     */
+    public static boolean isOverworldDimensionId(String dimensionPathOrId) {
+        if (dimensionPathOrId == null || dimensionPathOrId.isEmpty()) {
+            return false;
+        }
+        return OVERWORLD_DIMENSION.equals(dimensionPathOrId) || "overworld".equals(dimensionPathOrId);
     }
 
     /** Per-position extraction seed from the world seed; the same position always mines the same sequence. */
