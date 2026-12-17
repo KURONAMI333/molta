@@ -36,7 +36,8 @@ import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanRelayBlockEntity;
 import com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity;
 import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
-import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
+import com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
+import com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
@@ -175,10 +176,14 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("coolant_capacity", jacket.getCoolantTank().getCapacity());
         } else if (blockEntity instanceof MagmaCoreBlockEntity core) {
             putMagmaCore(tag, core);
-        } else if (blockEntity instanceof CastIronVaultBlockEntity vault) {
-            tag.putString("kind", "cast_iron_vault");
+        } else if (blockEntity instanceof LargeBronzeVaultBlockEntity vault) {
+            tag.putString("kind", "large_bronze_vault");
             tag.putInt("used", vault.getUsedSlots());
-            tag.putInt("total", vault.getTotalSlots());
+            tag.putInt("total", LargeBronzeVaultBlockEntity.TOTAL_SLOTS);
+        } else if (blockEntity instanceof LargeBronzeTankBlockEntity tank) {
+            tag.putString("kind", "large_bronze_tank");
+            tag.putInt("fluid", tank.getFluidAmount());
+            tag.putInt("capacity", LargeBronzeTankBlockEntity.CAPACITY_MB);
         } else if (blockEntity instanceof AbstractSteamProcessingBlockEntity processing) {
             tag.putString("kind", "processing");
             tag.putInt("steam", processing.getSteamAmount());

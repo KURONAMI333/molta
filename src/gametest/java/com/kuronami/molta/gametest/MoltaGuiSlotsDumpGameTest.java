@@ -13,6 +13,7 @@ import com.kuronami.molta.registry.menu.FluidFilterMenu;
 import com.kuronami.molta.registry.menu.GreatForgePressMenu;
 import com.kuronami.molta.registry.menu.HighPressureBoilerMenu;
 import com.kuronami.molta.registry.menu.ItemFilterMenu;
+import com.kuronami.molta.registry.menu.LargeBronzeVaultMenu;
 import com.kuronami.molta.registry.menu.MagmaBoilerMenu;
 import com.kuronami.molta.registry.menu.MagmaCoreMenu;
 import com.kuronami.molta.registry.menu.OreWasherMenu;
@@ -70,7 +71,7 @@ public final class MoltaGuiSlotsDumpGameTest {
     /** Player inventory band drawn live under every Molta machine plate. */
     private static final int BAND_X0 = 8;
     private static final int BAND_X1 = 152;
-    private static final int[] BAND_ROWS = {84, 102, 120, 142};
+    private static final int[] BAND_ROWS = {84, 102, 120, 142, 140, 158, 176, 198};
 
     /** Why the machine-plate slots are outside the pixel gate's reach. */
     private static final String PLATE_REASON =
@@ -130,6 +131,8 @@ public final class MoltaGuiSlotsDumpGameTest {
                 new SubterraneanBoreMenu(window++, player.getInventory(), BlockPos.ZERO));
         menus.put("FluidFilterMenu", new FluidFilterMenu(window++, player.getInventory(), BlockPos.ZERO));
         menus.put("ItemFilterMenu", new ItemFilterMenu(window++, player.getInventory(), BlockPos.ZERO));
+        menus.put("LargeBronzeVaultMenu",
+                new LargeBronzeVaultMenu(window++, player.getInventory(), BlockPos.ZERO));
         return menus;
     }
 
@@ -214,6 +217,7 @@ public final class MoltaGuiSlotsDumpGameTest {
         TEXTURES.put("SubterraneanBoreMenu", "subterranean_bore_gui.png");
         TEXTURES.put("FluidFilterMenu", "fluid_filter_gui.png");
         TEXTURES.put("ItemFilterMenu", "item_filter_gui.png");
+        TEXTURES.put("LargeBronzeVaultMenu", "large_bronze_vault_gui.png");
     }
 
     /**

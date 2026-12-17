@@ -108,6 +108,13 @@ public class SteamAutomatonRenderer extends GeoEntityRenderer<SteamAutomatonEnti
             int packedLight, int packedOverlay, int colour) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick,
                 packedLight, packedOverlay, colour);
+        model.getBone("steam_level").ifPresent(bone -> {
+            int max = animatable.getMaxSteamMb();
+            float ratio = max <= 0 ? 0.0F
+                    : Math.max(0.0F, Math.min(1.0F, animatable.getSteamMb() / (float) max));
+            bone.setHidden(ratio <= 0.01F);
+            bone.setScaleY(ratio);
+        });
         model.getBone("stoker_shovel").ifPresent(bone -> bone.setHidden(!animatable.hasStokerShovel()));
         model.getBone("porter_harness").ifPresent(bone -> bone.setHidden(!animatable.hasPorterHarness()));
         model.getBone("drill_arm").ifPresent(bone -> bone.setHidden(!animatable.hasDrillArm()));

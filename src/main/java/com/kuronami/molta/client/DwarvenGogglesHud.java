@@ -263,7 +263,9 @@ public final class DwarvenGogglesHud {
                 || be instanceof PressureRegulatorBlockEntity
                 || be instanceof SteamChargingStandBlockEntity
                 || be instanceof WaterIntakeBlockEntity
-                || be instanceof MagmaCoreBlockEntity;
+                || be instanceof MagmaCoreBlockEntity
+                || be instanceof com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity
+                || be instanceof com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
     }
 
     private static void render(GuiGraphics graphics) {

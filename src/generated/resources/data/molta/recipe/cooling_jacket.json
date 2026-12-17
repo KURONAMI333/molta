@@ -9,12 +9,15 @@
       "item": "molta:palladium_plate"
     },
     "P": {
-      "item": "molta:cast_iron_plate"
+      "item": "molta:palladium_ingot"
+    },
+    "T": {
+      "item": "molta:tantalum_plate"
     }
   },
   "pattern": [
-    "###",
-    "PLP",
+    "#T#",
+    "TLT",
     "PPP"
   ],
   "result": {

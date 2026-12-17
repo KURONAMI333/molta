@@ -322,7 +322,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.QUENCHING_BATH.get(), "Quenching Bath");
         add(ModBlocks.COOLING_JACKET.get(), "Cooling Jacket");
         add(ModBlocks.SUBTERRANEAN_BORE.get(), "Subterranean Bore");
-        add(ModBlocks.CAST_IRON_VAULT.get(), "Cast Iron Vault");
+        add(ModBlocks.LARGE_BRONZE_VAULT.get(), "Large Bronze Vault");
+        add(ModBlocks.LARGE_BRONZE_TANK.get(), "Large Bronze Tank");
+        add("gui.molta.vault_page", "Vault page %s / %s");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "Cinder Gold Fluid Pipe");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "Magma Core");
 
@@ -355,7 +357,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("config.jade.plugin_molta.title", "Molta");
         add("tooltip.molta.water", "Water: %s / %s");
         add("tooltip.molta.steam", "Steam: %s / %s");
-        add("tooltip.molta.nozzle.empty", "Empty - right-click a steam tank or hold a steam bucket to charge");
+        add("tooltip.molta.nozzle.empty", "No steam charge");
         add("tooltip.molta.nozzle.shots", "Uses %s mB per shot - %s shots left");
         add("tooltip.molta.pressure", "Pressure: %s BAR");
         add("tooltip.molta.pressure_boost", "Pressure: %s BAR ×%s");

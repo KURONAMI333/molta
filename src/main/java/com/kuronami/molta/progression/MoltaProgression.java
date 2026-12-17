@@ -130,6 +130,8 @@ public final class MoltaProgression {
             new Entry("automaton_stoker_shovel", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 48),
             new Entry("automaton_porter_harness", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 49),
             new Entry("bronze_cinder_drill", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 50),
+            new Entry("large_bronze_tank", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 51),
+            new Entry("large_bronze_vault", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 52),
             // ---- Machines, equipment and pipelines: era 3 ----
             new Entry("high_pressure_boiler_controller", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 51),
             new Entry("high_pressure_boiler_vent", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 52),
@@ -137,7 +139,6 @@ public final class MoltaProgression {
             new Entry("quenching_bath", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 54),
             new Entry("cooling_jacket", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 55),
             new Entry("subterranean_bore", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 56),
-            new Entry("cast_iron_vault", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 57),
             new Entry("cinder_gold_fluid_pipe", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 59),
             new Entry("copper_pipe_nozzle", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 60),
             new Entry("handheld_nozzle", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 61),

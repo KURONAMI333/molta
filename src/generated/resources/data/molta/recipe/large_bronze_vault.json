@@ -3,22 +3,25 @@
   "category": "redstone",
   "key": {
     "#": {
-      "item": "molta:cast_iron_casing"
+      "item": "molta:bronze_casing"
     },
-    "L": {
-      "item": "molta:lead_plate"
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "I": {
+      "item": "molta:cast_iron_plate"
     },
     "P": {
-      "item": "molta:cast_iron_plate"
+      "item": "molta:bronze_plate"
     }
   },
   "pattern": [
     "###",
-    "PLP",
-    "PPP"
+    "PCP",
+    "III"
   ],
   "result": {
     "count": 1,
-    "id": "molta:cast_iron_vault"
+    "id": "molta:large_bronze_vault"
   }
 }

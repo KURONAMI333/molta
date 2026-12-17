@@ -2,8 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
+    "A": {
+      "item": "molta:tantalum_plate"
+    },
     "B": {
       "item": "molta:bronze_casing"
+    },
+    "D": {
+      "item": "molta:palladium_ingot"
     },
     "P": {
       "item": "molta:bronze_plate"
@@ -15,7 +21,7 @@
   "pattern": [
     "PBP",
     "BTB",
-    "PBP"
+    "ADA"
   ],
   "result": {
     "count": 1,

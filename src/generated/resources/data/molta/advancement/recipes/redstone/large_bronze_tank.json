@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_cast_iron_casing": {
+    "has_bronze_casing": {
       "conditions": {
         "items": [
           {
-            "items": "molta:cast_iron_casing"
+            "items": "molta:bronze_casing"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "molta:cast_iron_vault"
+        "recipe": "molta:large_bronze_tank"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_cast_iron_casing"
+      "has_bronze_casing"
     ]
   ],
   "rewards": {
     "recipes": [
-      "molta:cast_iron_vault"
+      "molta:large_bronze_tank"
     ]
   }
 }

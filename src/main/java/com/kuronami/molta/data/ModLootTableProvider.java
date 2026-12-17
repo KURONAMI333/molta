@@ -171,7 +171,8 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         add(ModBlocks.BLAST_DOOR_PART.get(), block -> LootTable.lootTable());
         // Tank drops are spawned by the block itself (fluid share on the item).
         add(ModBlocks.CAST_IRON_TANK.get(), block -> LootTable.lootTable());
-        add(ModBlocks.CAST_IRON_VAULT.get(), block -> LootTable.lootTable());
+        dropSelf(ModBlocks.LARGE_BRONZE_VAULT.get());
+        dropSelf(ModBlocks.LARGE_BRONZE_TANK.get());
     }
 
     @Override

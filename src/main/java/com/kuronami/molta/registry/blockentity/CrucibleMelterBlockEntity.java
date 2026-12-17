@@ -206,7 +206,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
                 return;
             }
             consumeFromSlot(0, batch);
-            level.playSound(null, worldPosition, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, worldPosition, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 0.50F, 1.0F);
             progress = 0;
             setChanged();
         }

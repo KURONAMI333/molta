@@ -40,6 +40,9 @@ public final class MachineLoopSound extends AbstractTickableSoundInstance {
     private final Entity entity;
     private final float targetVolume;
 
+    /** Mix gain from {@link MachineLoopSounds} (1 / sqrt(active loops), 0 when too far). */
+    private float externalGain = 1.0F;
+
     /** False while the synced state no longer wants this loop. */
     private boolean wanted = true;
     private int quietTicks;
@@ -70,6 +73,28 @@ public final class MachineLoopSound extends AbstractTickableSoundInstance {
     public static MachineLoopSound forEntity(SoundEvent event, Entity entity,
             float volume, float pitch) {
         return new MachineLoopSound(event, volume, pitch, null, entity);
+    }
+
+    /** True while the synced state wants this loop and it is not fading out. */
+    public boolean isSounding() {
+        return wanted && !fadingOut && !isStopped();
+    }
+
+    /**
+     * Mix gain applied on top of the loop's own volume. Distant loops in a big
+     * factory get 0, the nearest ones share {@code 1 / sqrt(N)}.
+     */
+    public void applyExternalGain(float gain) {
+        float clamped = Math.max(0.0F, Math.min(1.0F, gain));
+        if (Math.abs(clamped - externalGain) < 1.0E-3F) {
+            return;
+        }
+        externalGain = clamped;
+        retarget();
+    }
+
+    private float effectiveTargetVolume() {
+        return targetVolume * externalGain;
     }
 
     /**
@@ -137,12 +162,22 @@ public final class MachineLoopSound extends AbstractTickableSoundInstance {
 
     private void beginFadeIn() {
         fadingOut = false;
-        if (this.volume >= targetVolume) {
+        retarget();
+    }
+
+    /** Fades towards the current target (loop volume times the external mix gain). */
+    private void retarget() {
+        if (fadingOut) {
+            return;
+        }
+        float target = effectiveTargetVolume();
+        if (Math.abs(this.volume - target) < 1.0E-3F) {
+            this.volume = target;
             fadeTicksLeft = 0;
             return;
         }
         fadeTicksLeft = FADE_IN_TICKS;
-        fadeStep = (targetVolume - this.volume) / FADE_IN_TICKS;
+        fadeStep = (target - this.volume) / FADE_IN_TICKS;
     }
 
     private void beginFadeOut() {
@@ -167,7 +202,7 @@ public final class MachineLoopSound extends AbstractTickableSoundInstance {
             this.volume = 0.0F;
             stop();
         } else {
-            this.volume = targetVolume;
+            this.volume = effectiveTargetVolume();
         }
     }
 

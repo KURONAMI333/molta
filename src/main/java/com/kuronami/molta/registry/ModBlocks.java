@@ -473,10 +473,17 @@ public final class ModBlocks {
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
-    public static final DeferredBlock<com.kuronami.molta.registry.block.CastIronVaultBlock> CAST_IRON_VAULT =
-            BLOCKS.registerBlock("cast_iron_vault",
-                    com.kuronami.molta.registry.block.CastIronVaultBlock::new,
-                    metalProps(Blocks.IRON_BLOCK));
+    public static final DeferredBlock<com.kuronami.molta.registry.block.LargeBronzeVaultBlock> LARGE_BRONZE_VAULT =
+            BLOCKS.registerBlock("large_bronze_vault",
+                    com.kuronami.molta.registry.block.LargeBronzeVaultBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.LargeBronzeTankBlock> LARGE_BRONZE_TANK =
+            BLOCKS.registerBlock("large_bronze_tank",
+                    com.kuronami.molta.registry.block.LargeBronzeTankBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock> CINDER_GOLD_FLUID_PIPE =
             BLOCKS.registerBlock("cinder_gold_fluid_pipe",

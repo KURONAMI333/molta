@@ -320,7 +320,9 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.QUENCHING_BATH.get(), "焼入れ槽");
         add(ModBlocks.COOLING_JACKET.get(), "冷却ジャケット");
         add(ModBlocks.SUBTERRANEAN_BORE.get(), "地下掘削機");
-        add(ModBlocks.CAST_IRON_VAULT.get(), "黒鉄金庫");
+        add(ModBlocks.LARGE_BRONZE_VAULT.get(), "大型青銅倉庫");
+        add(ModBlocks.LARGE_BRONZE_TANK.get(), "大型青銅タンク");
+        add("gui.molta.vault_page", "倉庫 %s / %s ページ");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "赤金流体パイプ");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "地殻溶融炉");
 
@@ -354,7 +356,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.water", "水: %s / %s");
         add("tooltip.molta.steam", "蒸気: %s / %s");
         add("tooltip.molta.not_enough_steam", "蒸気が足りない");
-        add("tooltip.molta.nozzle.empty", "空 - 蒸気タンクを右クリックするか、蒸気入りバケツを持って装填");
+        add("tooltip.molta.nozzle.empty", "空 - 蒸気なし");
         add("tooltip.molta.nozzle.shots", "1発 %s mB 消費 - 残り %s 発");
         add("tooltip.molta.pressure", "圧力: %s BAR");
         add("tooltip.molta.pressure_boost", "圧力: %s BAR ×%s");

@@ -215,7 +215,7 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         if (!level.isClientSide()) {
             boolean next = !state.getValue(WINDOWED);
             level.setBlock(pos, withComputedShape(state.setValue(WINDOWED, next)), Block.UPDATE_ALL);
-            level.playSound(null, pos, ModSounds.HAMMER_STRIKE.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
+            level.playSound(null, pos, ModSounds.HAMMER_STRIKE.get(), SoundSource.BLOCKS, 0.50F, 1.0F);
         }
         return InteractionResult.SUCCESS;
     }

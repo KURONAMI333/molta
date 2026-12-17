@@ -171,7 +171,7 @@ public class AutomatonMineGoal extends Goal {
         automaton.consumeSteamMb(SteamAutomatonEntity.WORK_STEAM_MB);
         automaton.triggerMineAnim();
         mineCooldown = automaton.effectiveWorkDelay(MINE_INTERVAL_TICKS);
-        serverLevel.playSound(null, targetPos, ModSounds.HAMMER_STRIKE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        serverLevel.playSound(null, targetPos, ModSounds.HAMMER_STRIKE.get(), SoundSource.BLOCKS, 0.55F, 1.0F);
         serverLevel.sendParticles(ModParticles.STEAM_JET.get(), targetPos.getX() + 0.5D,
                 targetPos.getY() + 0.5D, targetPos.getZ() + 0.5D, 8, 0.3D, 0.3D, 0.3D, 0.05D);
         for (ItemStack drop : drops) {

@@ -52,7 +52,7 @@ public class SmithingHammerItem extends Item {
         if (state.getBlock() instanceof IWrenchable wrenchable) {
             InteractionResult result = wrenchable.onHammerUse(ctx);
             if (result.consumesAction() && !level.isClientSide()) {
-                level.playSound(null, pos, ModSounds.HAMMER_STRIKE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                level.playSound(null, pos, ModSounds.HAMMER_STRIKE.get(), SoundSource.PLAYERS, 0.50F, 1.0F);
                 MachineAtmosphere.burstHammerSpark(level, pos);
             }
             return result;
@@ -108,7 +108,7 @@ public class SmithingHammerItem extends Item {
                 finished = true;
             } else {
                 // Oversized box rejected: keep corner 1, refuse corner 2.
-                level.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 1.0F, 0.7F);
+                level.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 0.40F, 0.7F);
                 return true;
             }
         } else {
@@ -116,7 +116,7 @@ public class SmithingHammerItem extends Item {
             return true;
         }
 
-        level.playSound(null, pos, ModSounds.HAMMER_STRIKE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        level.playSound(null, pos, ModSounds.HAMMER_STRIKE.get(), SoundSource.PLAYERS, 0.50F, 1.0F);
         serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(),
                 pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 3, 0.25D, 0.25D, 0.25D, 0.04D);
         serverLevel.sendParticles(ModParticles.STEAM_WISP.get(),

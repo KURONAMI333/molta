@@ -1,7 +1,10 @@
 package com.kuronami.molta.machine.client.sound;
 
+import com.kuronami.molta.logic.LoopAttenuationLogic;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -105,6 +108,42 @@ public final class MachineLoopSounds {
         if (loops.isStopped()) {
             MACHINES.remove(pos);
         }
+        applyMixAttenuation();
+    }
+
+    /**
+     * Applies the factory mix: with {@code N} sounding loops each gets
+     * {@code 1 / sqrt(N)} gain, and only the nearest
+     * {@link LoopAttenuationLogic#MAX_AUDIBLE_LOOPS} stay audible.
+     */
+    private static void applyMixAttenuation() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft == null || minecraft.player == null) {
+            return;
+        }
+        List<MachineLoopSound> sounding = new ArrayList<>();
+        List<Double> distances = new ArrayList<>();
+        for (Map.Entry<BlockPos, MachineLoops> entry : MACHINES.entrySet()) {
+            double distance = entry.getKey().distSqr(minecraft.player.blockPosition());
+            for (MachineLoopSound sound : entry.getValue().sounding()) {
+                sounding.add(sound);
+                distances.add(distance);
+            }
+        }
+        int count = sounding.size();
+        if (count == 0) {
+            return;
+        }
+        float gain = LoopAttenuationLogic.gainForActiveLoops(count);
+        double[] distanceArray = new double[count];
+        for (int i = 0; i < count; i++) {
+            distanceArray[i] = distances.get(i);
+        }
+        int[] nearest = LoopAttenuationLogic.nearestAudible(distanceArray);
+        for (int i = 0; i < count; i++) {
+            sounding.get(i).applyExternalGain(
+                    LoopAttenuationLogic.isAudible(nearest, i) ? gain : 0.0F);
+        }
     }
 
     /** Starts or refreshes the loop of a moving entity (for example a cage or a vehicle). */
@@ -179,6 +218,17 @@ public final class MachineLoopSounds {
 
         private boolean isStopped() {
             return stopped(primary) && stopped(secondary);
+        }
+
+        private List<MachineLoopSound> sounding() {
+            List<MachineLoopSound> result = new ArrayList<>(2);
+            if (!stopped(primary) && primary.isSounding()) {
+                result.add(primary);
+            }
+            if (!stopped(secondary) && secondary.isSounding()) {
+                result.add(secondary);
+            }
+            return result;
         }
 
         private void haltAll() {

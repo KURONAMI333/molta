@@ -80,7 +80,7 @@ public class HeavyBlastDoorBlockEntity extends BlockEntity implements GeoBlockEn
         }
         level.setBlock(worldPosition, state.setValue(HeavyBlastDoorBlock.OPEN, open), Block.UPDATE_ALL);
         syncPartsOpenState(open);
-        level.playSound(null, worldPosition, ModSounds.BLAST_DOOR_SLIDE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, worldPosition, ModSounds.BLAST_DOOR_SLIDE.get(), SoundSource.BLOCKS, 0.50F, 1.0F);
         setChanged();
         return true;
     }

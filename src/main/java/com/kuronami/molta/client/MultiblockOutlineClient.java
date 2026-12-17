@@ -9,7 +9,6 @@ import com.kuronami.molta.registry.block.CastIronTankBlock;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
-import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -42,7 +41,8 @@ public final class MultiblockOutlineClient {
             "steam_boiler", "magma_boiler", "steam_crusher", "steam_roller", "steam_furnace",
             "crucible_melter", "alloy_mixer", "casting_stamper", "ore_washer",
             "steam_saw", "steam_pump", "distillation_alembic", "quenching_bath",
-            "subterranean_bore", "anchor_core", "subterranean_relay", "great_forge_press");
+            "subterranean_bore", "anchor_core", "subterranean_relay", "great_forge_press",
+            "large_bronze_tank", "large_bronze_vault");
 
     private MultiblockOutlineClient() {
     }
@@ -101,11 +101,6 @@ public final class MultiblockOutlineClient {
                 anchor = boiler.getStructureOriginPos();
                 int h = boiler.getStructureHeight();
                 shape = Block.box(0, 0, 0, 48, h * 16.0, 48);
-            } else if (be instanceof CastIronVaultBlockEntity vault
-                    && (vault.getWidth() > 1 || vault.getHeight() > 1)) {
-                anchor = vault.getControllerPos();
-                shape = Block.box(0, 0, 0, vault.getWidth() * 16.0,
-                        vault.getHeight() * 16.0, vault.getWidth() * 16.0);
             }
         }
 

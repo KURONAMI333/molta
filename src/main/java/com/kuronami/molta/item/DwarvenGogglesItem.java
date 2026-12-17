@@ -18,7 +18,10 @@ import net.minecraft.world.level.Level;
  * flips it). While on it burns 1 mB of steam per second (handled server-side
  * in {@link SteamGearServer}).
  */
-public class DwarvenGogglesItem extends ArmorItem {
+public class DwarvenGogglesItem extends ArmorItem implements software.bernie.geckolib.animatable.GeoItem {
+
+    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache geoCache =
+            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public DwarvenGogglesItem(Properties properties) {
         this(ModArmorMaterials.DWARVEN, ArmorItem.Type.HELMET, properties);
@@ -26,6 +29,31 @@ public class DwarvenGogglesItem extends ArmorItem {
 
     protected DwarvenGogglesItem(Holder<ArmorMaterial> material, ArmorItem.Type type, Properties properties) {
         super(material, type, properties);
+    }
+
+    /** GeoLib armor model id under {@code geo/}, {@code textures/armor/} and {@code animations/}. */
+    protected String armorGeoId() {
+        return "dwarven_goggles_armor";
+    }
+
+    /** True when the armor has a {@code <id>_glowmask.png} emissive layer. */
+    protected boolean armorGlows() {
+        return true;
+    }
+
+    @Override
+    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+        MoltaGeoArmor.registerIdleController(this, controllers, armorGeoId());
+    }
+
+    @Override
+    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    @Override
+    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        MoltaGeoArmor.createRenderer(consumer, armorGeoId(), armorGlows());
     }
 
     /** Night vision is enabled unless the stack carries an explicit {@code false}. */

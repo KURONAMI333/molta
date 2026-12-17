@@ -144,6 +144,13 @@ public final class ModMenus {
                         return new GreatForgePressMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<LargeBronzeVaultMenu>>
+            LARGE_BRONZE_VAULT = MENUS.register("large_bronze_vault", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new LargeBronzeVaultMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

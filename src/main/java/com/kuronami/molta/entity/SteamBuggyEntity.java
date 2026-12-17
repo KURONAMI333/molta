@@ -585,7 +585,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             serverLevel.sendParticles(ModParticles.STEAM_JET.get(), getX(), getY(), getZ(),
                     12, 0.2D, 0.1D, 0.2D, 0.05D);
         }
-        level().playSound(null, blockPosition(), ModSounds.STEAM_PUFF.get(), SoundSource.NEUTRAL, 1.0F, 0.8F);
+        level().playSound(null, blockPosition(), ModSounds.STEAM_PUFF.get(), SoundSource.NEUTRAL, 0.50F, 0.8F);
     }
 
     @Override
@@ -614,12 +614,12 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             return false;
         }
         entityData.set(DRILL_ACTIVE, true);
-        level().playSound(null, blockPosition(), ModSounds.DEPLOY_EXTEND.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
+        level().playSound(null, blockPosition(), ModSounds.DEPLOY_EXTEND.get(), SoundSource.BLOCKS, 0.50F, 0.8F);
         return true;
     }
 
     private void warnDrill() {
-        level().playSound(null, blockPosition(), ModSounds.RELIEF_HISS.get(), SoundSource.BLOCKS, 1.0F, 1.4F);
+        level().playSound(null, blockPosition(), ModSounds.RELIEF_HISS.get(), SoundSource.BLOCKS, 0.50F, 1.4F);
     }
 
     private void stopDrill(boolean warn) {
@@ -832,7 +832,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
                 if (!player.getAbilities().instabuild) {
                     held.shrink(1);
                 }
-                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
+                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 0.45F, 0.8F);
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -847,7 +847,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
                 if (!player.getAbilities().instabuild) {
                     held.shrink(1);
                 }
-                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 0.9F);
+                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 0.45F, 0.9F);
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -861,7 +861,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
                 if (!player.getAbilities().instabuild) {
                     held.shrink(1);
                 }
-                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 1.1F);
+                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 0.45F, 1.1F);
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -872,7 +872,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
                 if (!player.getAbilities().instabuild) {
                     held.shrink(1);
                 }
-                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                level().playSound(null, blockPosition(), ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 0.45F, 1.0F);
             }
             return InteractionResult.sidedSuccess(client);
         }

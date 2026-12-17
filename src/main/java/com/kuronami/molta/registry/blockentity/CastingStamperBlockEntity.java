@@ -209,7 +209,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
                 return;
             }
             moltenTank.drain(new FluidStack(molten.getFluid(), found.getAmount() * batch), IFluidHandler.FluidAction.EXECUTE);
-            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 0.50F, 1.0F);
             MachineAtmosphere.burstStampImpact(level, worldPosition);
             progress = 0;
             setChanged();

@@ -135,7 +135,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
             remainingBatch = Math.min(tank.getFluidAmount(), MoltenTroughLogic.SPOUT_BATCH_THRESHOLD_MB);
             pouring = true;
             setPouringState(true);
-            lvl.playSound(null, worldPosition, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            lvl.playSound(null, worldPosition, ModSounds.MOLTEN_POUR.get(), SoundSource.BLOCKS, 0.50F, 1.0F);
             pourTick(found);
         }
     }

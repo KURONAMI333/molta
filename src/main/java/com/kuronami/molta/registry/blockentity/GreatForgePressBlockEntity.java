@@ -253,7 +253,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             }
             consumeUnits(anchor, perUnit, units);
             MachineAtmosphere.burstStampImpact(level, worldPosition);
-            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 0.75F);
+            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 0.55F, 0.75F);
             burstImpactParticles();
             progress = 0;
         }
@@ -311,7 +311,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             }
             progress = 0;
             MachineAtmosphere.burstStampImpact(level, worldPosition);
-            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 0.75F);
+            level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 0.55F, 0.75F);
             burstImpactParticles();
         }
     }

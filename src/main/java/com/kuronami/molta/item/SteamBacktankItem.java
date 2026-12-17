@@ -26,7 +26,10 @@ import java.util.Locale;
  * chestplate extends this class with a
  * {@link EndgameGearLogic#OVERPRESSURE_CHEST_CAPACITY_MB} reservoir.
  */
-public class SteamBacktankItem extends ArmorItem {
+public class SteamBacktankItem extends ArmorItem implements software.bernie.geckolib.animatable.GeoItem {
+
+    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache geoCache =
+            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     public SteamBacktankItem(Properties properties) {
         this(ModArmorMaterials.DWARVEN, ArmorItem.Type.CHESTPLATE, properties);
@@ -34,6 +37,31 @@ public class SteamBacktankItem extends ArmorItem {
 
     protected SteamBacktankItem(Holder<ArmorMaterial> material, ArmorItem.Type type, Properties properties) {
         super(material, type, properties);
+    }
+
+    /** GeoLib armor model id under {@code geo/}, {@code textures/armor/} and {@code animations/}. */
+    protected String armorGeoId() {
+        return "steam_backtank_armor";
+    }
+
+    /** True when the armor has a {@code <id>_glowmask.png} emissive layer. */
+    protected boolean armorGlows() {
+        return false;
+    }
+
+    @Override
+    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+        MoltaGeoArmor.registerIdleController(this, controllers, armorGeoId());
+    }
+
+    @Override
+    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    @Override
+    public void createGeoRenderer(java.util.function.Consumer<software.bernie.geckolib.animatable.client.GeoRenderProvider> consumer) {
+        MoltaGeoArmor.createRenderer(consumer, armorGeoId(), armorGlows());
     }
 
     /** Steam capacity (mB) of the given tank stack. */

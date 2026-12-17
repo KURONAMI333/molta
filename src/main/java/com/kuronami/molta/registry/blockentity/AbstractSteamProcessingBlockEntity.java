@@ -436,7 +436,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             return;
         }
         steamTank.drain(vented, IFluidHandler.FluidAction.EXECUTE);
-        serverLevel.playSound(null, worldPosition, ModSounds.STEAM_PUFF.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
+        serverLevel.playSound(null, worldPosition, ModSounds.STEAM_PUFF.get(), SoundSource.BLOCKS, 0.40F, 1.0F);
         serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
                 worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
                 8, 0.2, 0.3, 0.2, 0.05);

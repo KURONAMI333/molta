@@ -42,7 +42,7 @@ public class SteamAutomatonCoreItem extends Item {
             automaton.setPlayerCreated(true);
             automaton.setPersistenceRequired();
             level.addFreshEntity(automaton);
-            level.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            level.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 0.40F, 1.0F);
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

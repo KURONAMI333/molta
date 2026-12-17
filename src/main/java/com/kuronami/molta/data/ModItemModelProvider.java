@@ -104,7 +104,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("great_forge_press", 0.66F);
         geoMachineItem("pressure_drum", 0.66F);
         geoMachineItem("safety_relief_valve", 0.72F);
-        simpleBlockItem(ModBlocks.CAST_IRON_VAULT.get());
         simpleBlockItem(ModBlocks.CAMO_PISTON_PANEL.get());
         pipeItem("bronze_fluid_pipe");
         pipeItem("bronze_item_pipe");
@@ -137,7 +136,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.BRONZE_CINDER_DRILL.get());
         basicItem(ModItems.TANTALUM_QUENCHED_DRILL.get());
         basicItem(ModItems.MOLTANIUM_DRILL.get());
-        geoMachineItem("magma_core_controller", 0.28F);
+        geoMachineItem("magma_core_controller", 0.80F);
+        geoMachineItem("large_bronze_tank", 0.80F);
+        geoMachineItem("large_bronze_vault", 0.80F);
         for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
             basicItem(ModItems.distilledBucket(distilled).get());
         }

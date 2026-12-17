@@ -175,7 +175,7 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
                 return;
             }
             consumeFromSlot(0, batch);
-            level.playSound(null, worldPosition, ModSounds.ROLLER_PRESS_THUD.get(), SoundSource.BLOCKS, 0.40F, 1.35F);
+            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 0.50F, 1.15F);
             float secChance = secondaryChance + (hasByproductSieve() ? 0.20F : 0.0F);
             if (!secondary.isEmpty() && secChance > 0.0F) {
                 for (int i = 0; i < batch; i++) {

@@ -218,8 +218,21 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.QUENCHING_BATH.get(), emptyMachineModel("quenching_bath"));
         simpleBlock(ModBlocks.COOLING_JACKET.get(), emptyMachineModel("cooling_jacket"));
         simpleBlock(ModBlocks.SUBTERRANEAN_BORE.get(), emptyMachineModel("subterranean_bore"));
-        var vaultModel = models().cubeAll("cast_iron_vault", modBlockTex("cast_iron_vault"));
-        simpleBlock(ModBlocks.CAST_IRON_VAULT.get(), vaultModel);
+        // 3x3x3 monument controllers: the cube model only supplies the particle/break texture.
+        var bronzeVaultModel = models().cubeAll("large_bronze_vault", modBlockTex("large_bronze_vault"));
+        getVariantBuilder(ModBlocks.LARGE_BRONZE_VAULT.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(bronzeVaultModel)
+                        .rotationY((int) state.getValue(
+                                com.kuronami.molta.registry.block.LargeBronzeVaultBlock.FACING).toYRot())
+                        .build());
+        var bronzeTankModel = models().cubeAll("large_bronze_tank", modBlockTex("large_bronze_tank"));
+        getVariantBuilder(ModBlocks.LARGE_BRONZE_TANK.get())
+                .forAllStates(state -> ConfiguredModel.builder()
+                        .modelFile(bronzeTankModel)
+                        .rotationY((int) state.getValue(
+                                com.kuronami.molta.registry.block.LargeBronzeTankBlock.FACING).toYRot())
+                        .build());
         var hpControllerModel = models().cubeAll("high_pressure_boiler_controller",
                 modBlockTex("high_pressure_boiler_controller"));
         getVariantBuilder(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get())

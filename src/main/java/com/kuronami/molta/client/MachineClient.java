@@ -103,6 +103,10 @@ public final class MachineClient {
                 HighPressureBoilerMonumentRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SAFETY_RELIEF_VALVE.get(), SafetyReliefValveRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MAGMA_CORE_CONTROLLER.get(), MagmaCoreRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.LARGE_BRONZE_TANK.get(),
+                com.kuronami.molta.machine.client.render.LargeBronzeTankRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.LARGE_BRONZE_VAULT.get(),
+                com.kuronami.molta.machine.client.render.LargeBronzeVaultRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_TROUGH.get(), MoltenTroughRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_SPOUT.get(), MoltenSpoutRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeRenderer::new);
@@ -148,6 +152,12 @@ public final class MachineClient {
                 com.kuronami.molta.registry.block.PressureDrumBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.MAGMA_CORE_CONTROLLER.get(),
                 ModBlocks.MAGMA_CORE_CONTROLLER.get(), MagmaCoreControllerBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.LARGE_BRONZE_TANK.get(),
+                ModBlocks.LARGE_BRONZE_TANK.get(),
+                com.kuronami.molta.registry.block.LargeBronzeTankBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.LARGE_BRONZE_VAULT.get(),
+                ModBlocks.LARGE_BRONZE_VAULT.get(),
+                com.kuronami.molta.registry.block.LargeBronzeVaultBlock.FOOTPRINT);
     }
 
     @SubscribeEvent
@@ -171,5 +181,6 @@ public final class MachineClient {
         event.register(ModMenus.SUBTERRANEAN_BORE.get(), SubterraneanBoreScreen::new);
         event.register(ModMenus.MAGMA_CORE.get(), MagmaCoreScreen::new);
         event.register(ModMenus.GREAT_FORGE_PRESS.get(), GreatForgePressScreen::new);
+        event.register(ModMenus.LARGE_BRONZE_VAULT.get(), LargeBronzeVaultScreen::new);
     }
 }

@@ -521,20 +521,23 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('T', ModItems.CAST_IRON_TANK.get())
                 .define('B', ModBlocks.BRONZE_CASING.get())
                 .define('P', ModItems.BRONZE_PLATE.get())
+                .define('A', ModItems.TANTALUM_PLATE.get())
+                .define('D', ModItems.PALLADIUM_INGOT.get())
                 .pattern("PBP")
                 .pattern("BTB")
-                .pattern("PBP")
+                .pattern("ADA")
                 .unlockedBy(getHasName(ModItems.CAST_IRON_TANK.get()), has(ModItems.CAST_IRON_TANK.get()))
                 .save(output);
 
         // Buggy sonar tower: cinder gold sensor behind forged glass.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BUGGY_SONAR_TOWER.get())
                 .define('G', ModItems.CINDER_GOLD_GEAR.get())
-                .define('P', ModItems.BRONZE_PLATE.get())
                 .define('L', ModItems.FORGED_GLASS.get())
                 .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('A', ModItems.TANTALUM_PLATE.get())
+                .define('D', ModItems.PALLADIUM_INGOT.get())
                 .pattern(" G ")
-                .pattern("PLP")
+                .pattern("ALD")
                 .pattern(" B ")
                 .unlockedBy(getHasName(ModItems.CINDER_GOLD_GEAR.get()), has(ModItems.CINDER_GOLD_GEAR.get()))
                 .save(output);
@@ -1134,28 +1137,29 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
-        // Quenching bath: bronze casing, lead and cast-iron plates, cinder-gold gear.
+        // Quenching bath: bronze casing with a tantalum quench basin and palladium lining.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.QUENCHING_BATH.get())
                 .define('B', ModBlocks.BRONZE_CASING.get())
-                .define('L', ModItems.LEAD_PLATE.get())
+                .define('T', ModItems.TANTALUM_PLATE.get())
                 .define('G', ModItems.CINDER_GOLD_GEAR.get())
-                .define('P', ModItems.CAST_IRON_PLATE.get())
-                .pattern("BBB")
-                .pattern("LGL")
+                .define('P', ModItems.PALLADIUM_INGOT.get())
+                .pattern("BTB")
+                .pattern("TGT")
                 .pattern("PPP")
-                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .unlockedBy(getHasName(ModItems.TANTALUM_PLATE.get()), has(ModItems.TANTALUM_PLATE.get()))
                 .save(output);
 
 
-        // Cooling jacket: cast-iron casing around a palladium plate core.
+        // Cooling jacket: cast-iron casing with a tantalum frame around a palladium core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.COOLING_JACKET.get())
                 .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('T', ModItems.TANTALUM_PLATE.get())
                 .define('L', ModItems.PALLADIUM_PLATE.get())
-                .define('P', ModItems.CAST_IRON_PLATE.get())
-                .pattern("###")
-                .pattern("PLP")
+                .define('P', ModItems.PALLADIUM_INGOT.get())
+                .pattern("#T#")
+                .pattern("TLT")
                 .pattern("PPP")
-                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .unlockedBy(getHasName(ModItems.TANTALUM_PLATE.get()), has(ModItems.TANTALUM_PLATE.get()))
                 .save(output);
 
         // Subterranean bore: bronze casing body with a bronze gear heart.
@@ -1170,15 +1174,28 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
-        // Cast iron vault: cast-iron casing around a lead plate core.
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_VAULT.get())
-                .define('#', ModBlocks.CAST_IRON_CASING.get())
-                .define('L', ModItems.LEAD_PLATE.get())
-                .define('P', ModItems.CAST_IRON_PLATE.get())
+        // Large bronze vault: bronze shell around a chest core, cast-iron base.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.LARGE_BRONZE_VAULT.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .define('I', ModItems.CAST_IRON_PLATE.get())
+                .define('C', net.minecraft.world.level.block.Blocks.CHEST)
                 .pattern("###")
-                .pattern("PLP")
+                .pattern("PCP")
+                .pattern("III")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
+
+        // Large bronze tank: glass windows over a bronze shell with a cast-iron reservoir.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.LARGE_BRONZE_TANK.get())
+                .define('#', ModBlocks.BRONZE_CASING.get())
+                .define('G', ModBlocks.FORGED_GLASS.get())
+                .define('P', ModItems.BRONZE_PLATE.get())
+                .define('T', ModBlocks.CAST_IRON_TANK.get())
+                .pattern("G#G")
+                .pattern("GTG")
                 .pattern("PPP")
-                .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
 

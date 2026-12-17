@@ -76,7 +76,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
         pickaxe.add(ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(),
-                ModBlocks.CAST_IRON_VAULT.get(), ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
+                ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
+                ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         for (String metal : ModBlocks.METALS) {
             pickaxe.add(ModBlocks.moltenBlock(metal).get());
         }
@@ -146,7 +147,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         needsIron.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
         needsIron.add(ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(),
-                ModBlocks.CAST_IRON_VAULT.get(), ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
+                ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
+                ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
 
         this.tag(cTag("ores")).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(cTag("ores")).add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());

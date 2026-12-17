@@ -165,9 +165,12 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             }
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
-        } else if ("cast_iron_vault".equals(kind)) {
+        } else if ("large_bronze_vault".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.slots",
                     data.getInt("used"), data.getInt("total")));
+        } else if ("large_bronze_tank".equals(kind)) {
+            tooltip.add(Component.translatable("tooltip.molta.fluid",
+                    data.getInt("fluid"), data.getInt("capacity")));
         } else if ("copper_pipe_nozzle".equals(kind)) {
             String[] modes = {
                     "tooltip.molta.nozzle_mode_blaze",

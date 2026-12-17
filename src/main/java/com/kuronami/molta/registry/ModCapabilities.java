@@ -129,8 +129,10 @@ public final class ModCapabilities {
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get(),
                 (be, side) -> be.handler(side));
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.CAST_IRON_VAULT.get(),
-                (be, side) -> be.getItemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.LARGE_BRONZE_VAULT.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.LARGE_BRONZE_TANK.get(),
+                (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.COPPER_PIPE_NOZZLE.get(),
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.ANCHOR_CORE.get(),

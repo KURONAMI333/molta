@@ -165,10 +165,14 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("subterranean_bore", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity::new,
                             ModBlocks.SUBTERRANEAN_BORE.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity>> CAST_IRON_VAULT =
-            BLOCK_ENTITY_TYPES.register("cast_iron_vault", () -> BlockEntityType.Builder
-                    .of(com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity::new,
-                            ModBlocks.CAST_IRON_VAULT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity>> LARGE_BRONZE_VAULT =
+            BLOCK_ENTITY_TYPES.register("large_bronze_vault", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity::new,
+                            ModBlocks.LARGE_BRONZE_VAULT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity>> LARGE_BRONZE_TANK =
+            BLOCK_ENTITY_TYPES.register("large_bronze_tank", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity::new,
+                            ModBlocks.LARGE_BRONZE_TANK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.CinderGoldFluidPipeBlockEntity>> CINDER_GOLD_FLUID_PIPE =
             BLOCK_ENTITY_TYPES.register("cinder_gold_fluid_pipe", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.CinderGoldFluidPipeBlockEntity::new,

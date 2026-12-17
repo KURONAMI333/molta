@@ -175,7 +175,7 @@ public class SubterraneanRelayBlock extends Block implements EntityBlock, IWrenc
     }
 
     private void playLock(Level level, BlockPos pos) {
-        level.playSound(null, pos, ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos, ModSounds.DEPLOY_LOCK.get(), SoundSource.BLOCKS, 0.40F, 1.0F);
     }
 
     @Nullable

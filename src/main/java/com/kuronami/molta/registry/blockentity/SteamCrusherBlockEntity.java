@@ -172,7 +172,7 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
                 return;
             }
             consumeFromSlot(0, batch);
-            level.playSound(null, worldPosition, ModSounds.ROLLER_PRESS_THUD.get(), SoundSource.BLOCKS, 0.50F, 0.85F);
+            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 0.50F, 0.85F);
             if (level instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), worldPosition.getX() + 0.5,
                         worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0.05);

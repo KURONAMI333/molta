@@ -16,6 +16,16 @@ public class OverpressureChestplateItem extends SteamBacktankItem {
     }
 
     @Override
+    protected String armorGeoId() {
+        return "overpressure_chestplate_armor";
+    }
+
+    @Override
+    protected boolean armorGlows() {
+        return true;
+    }
+
+    @Override
     public int getBarColor(net.minecraft.world.item.ItemStack stack) {
         return 0xE8B84A;
     }

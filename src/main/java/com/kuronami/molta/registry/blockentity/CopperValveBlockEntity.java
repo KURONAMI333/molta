@@ -59,7 +59,7 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
         BlockState state = getBlockState();
         if (state.getValue(CopperValveBlock.OPEN) == nowPowered) {
             level.setBlock(worldPosition, state.setValue(CopperValveBlock.OPEN, !nowPowered), 3);
-            level.playSound(null, worldPosition, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, worldPosition, ModSounds.VALVE_TURN.get(), SoundSource.BLOCKS, 0.40F, 1.0F);
             if (level instanceof ServerLevel serverLevel) {
                 SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, worldPosition);
             }

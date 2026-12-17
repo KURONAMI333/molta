@@ -90,8 +90,7 @@ class ProgressionInvariantsTest {
             "bronze_cinder_drill", 2,
             "high_pressure_boiler_controller", 2,
             "high_pressure_boiler_vent", 2,
-            "distillation_alembic", 2,
-            "quenching_bath", 2);
+            "distillation_alembic", 2);
 
     // ------------------------------------------------------------------
     // 1. Tier non-inversion

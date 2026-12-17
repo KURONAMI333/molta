@@ -7,7 +7,6 @@ import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
-import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
 import com.kuronami.molta.worldgen.OreWorldgenScanner;
 import net.minecraft.core.BlockPos;
@@ -18,8 +17,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -67,92 +64,6 @@ public class MoltaM3MachinesGameTests {
                         return false;
                     },
                     () -> "subterranean bore produced no raw output");
-        });
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void castIronVaultMerges2x2x2AndPreservesItems(GameTestHelper helper) {
-        for (int dx = 0; dx < 2; dx++) {
-            for (int dy = 0; dy < 2; dy++) {
-                for (int dz = 0; dz < 2; dz++) {
-                    helper.setBlock(new BlockPos(1 + dx, 1 + dy, 1 + dz),
-                            ModBlocks.CAST_IRON_VAULT.get());
-                }
-            }
-        }
-        helper.runAfterDelay(10, () -> {
-            CastIronVaultBlockEntity controller = helper.getBlockEntity(new BlockPos(1, 1, 1));
-            helper.assertTrue(controller.isController(), "min corner is not the vault controller");
-            helper.assertTrue(controller.getWidth() == 2 && controller.getHeight() == 2,
-                    "merged vault is not 2x2: " + controller.getWidth() + "x" + controller.getHeight());
-            helper.assertTrue(controller.getTotalSlots() == 160,
-                    "merged vault capacity is not 160: " + controller.getTotalSlots());
-            ItemStack remainder = controller.getItemHandler().insertItem(0,
-                    new ItemStack(Items.IRON_INGOT, 5), false);
-            helper.assertTrue(remainder.isEmpty(), "vault insert left remainder: " + remainder);
-            helper.assertTrue(controller.getUsedSlots() >= 1,
-                    "vault used slots not updated: " + controller.getUsedSlots());
-            boolean found = false;
-            for (int slot = 0; slot < controller.getItemHandler().getSlots(); slot++) {
-                if (controller.getItemHandler().getStackInSlot(slot).is(Items.IRON_INGOT)) {
-                    found = true;
-                    break;
-                }
-            }
-            helper.assertTrue(found, "inserted iron not found in vault");
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void vaultBreakNonControllerPreservesControllerItems(GameTestHelper helper) {
-        BlockPos[] positions = {
-                new BlockPos(1, 1, 1), new BlockPos(2, 1, 1),
-                new BlockPos(1, 1, 2), new BlockPos(2, 1, 2)
-        };
-        for (BlockPos pos : positions) {
-            helper.setBlock(pos, ModBlocks.CAST_IRON_VAULT.get());
-        }
-        helper.runAfterDelay(10, () -> {
-            CastIronVaultBlockEntity controller = helper.getBlockEntity(new BlockPos(1, 1, 1));
-            helper.assertTrue(controller.isController(), "min corner is not the vault controller");
-            int inserted = 0;
-            for (int slot = 0; slot < 25; slot++) {
-                ItemStack remainder = controller.getItemHandler().insertItem(slot,
-                        new ItemStack(Items.IRON_INGOT, 64), false);
-                helper.assertTrue(remainder.isEmpty(),
-                        "vault insert left remainder at slot " + slot + ": " + remainder);
-                inserted += 64;
-            }
-            BlockPos brokenPos = new BlockPos(2, 1, 2);
-            helper.destroyBlock(brokenPos);
-            int preserved = 0;
-            for (BlockPos pos : positions) {
-                if (pos.equals(brokenPos)) {
-                    continue;
-                }
-                CastIronVaultBlockEntity be = helper.getBlockEntity(pos);
-                if (be == null || !be.isController()) {
-                    continue;
-                }
-                for (int slot = 0; slot < be.getItemHandler().getSlots(); slot++) {
-                    ItemStack stack = be.getItemHandler().getStackInSlot(slot);
-                    if (stack.is(Items.IRON_INGOT)) {
-                        preserved += stack.getCount();
-                    }
-                }
-            }
-            BlockPos absBroken = helper.absolutePos(brokenPos);
-            for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                    new AABB(absBroken).inflate(2.5))) {
-                if (entity.getItem().is(Items.IRON_INGOT)) {
-                    preserved += entity.getItem().getCount();
-                }
-            }
-            helper.assertTrue(preserved == inserted,
-                    "vault contents not conserved after non-controller break: preserved=" + preserved
-                            + " inserted=" + inserted);
-            helper.succeed();
         });
     }
 

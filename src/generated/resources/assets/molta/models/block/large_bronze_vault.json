@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "molta:block/cast_iron_vault"
+    "all": "molta:block/large_bronze_vault"
   }
 }

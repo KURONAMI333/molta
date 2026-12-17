@@ -8,16 +8,16 @@
     "G": {
       "item": "molta:cinder_gold_gear"
     },
-    "L": {
-      "item": "molta:lead_plate"
-    },
     "P": {
-      "item": "molta:cast_iron_plate"
+      "item": "molta:palladium_ingot"
+    },
+    "T": {
+      "item": "molta:tantalum_plate"
     }
   },
   "pattern": [
-    "BBB",
-    "LGL",
+    "BTB",
+    "TGT",
     "PPP"
   ],
   "result": {
