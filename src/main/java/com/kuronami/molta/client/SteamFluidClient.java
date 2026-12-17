@@ -59,7 +59,7 @@ public final class SteamFluidClient {
         registerMetal(event, ModFluids.MOLTEN_CINDER_GOLD_TYPE.get(), 0xFFE84644);
         registerMetal(event, ModFluids.MOLTEN_TANTALUM_TYPE.get(), 0xFF4A78B8);
         registerMetal(event, ModFluids.MOLTEN_PALLADIUM_TYPE.get(), 0xFFD4C8B2);
-        registerMetal(event, ModFluids.MOLTEN_MOLTANIUM_TYPE.get(), 0xFFFF6E24);
+        registerMetal(event, ModFluids.MOLTEN_MOLTANIUM_TYPE.get(), 0xFFE66B64);
         registerMetal(event, ModFluids.MOLTEN_ZINC_TYPE.get(), 0xFFC0DACE);
         registerMetal(event, ModFluids.MOLTEN_SILVER_TYPE.get(), 0xFFE4ECF6);
         registerMetal(event, ModFluids.MOLTEN_NICKEL_TYPE.get(), 0xFFD6D2B6);
