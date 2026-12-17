@@ -303,26 +303,10 @@ public final class DwarvenGogglesHud {
         int x = graphics.guiWidth() / 2 + 14;
         int y = graphics.guiHeight() / 2 - 22;
 
-        graphics.blit(TEXTURE, x, y, 0, 0, 128, 44, 256, 256);
-        if (data.drillLevel() > 0) {
-            // Extend the card downwards so the drill line sits on the panel:
-            // the card's lower interior slice paints over its bottom border
-            // and re-ends with the same brass edge 18px lower.
-            graphics.blit(TEXTURE, x, y + 40, 0, 22, 128, 22, 256, 256);
-        }
-
         boolean hasProfileIcon = data.profileOrdinal() == 1 || data.profileOrdinal() == 2;
-        int nameAvail = hasProfileIcon ? 100 : 112;
         BlockPos namePos = data.pos() != null && minecraft.level.isLoaded(data.pos())
                 ? data.pos() : raw;
         String name = minecraft.level.getBlockState(namePos).getBlock().getName().getString();
-        String shownName = minecraft.font.plainSubstrByWidth(name, nameAvail);
-        graphics.drawString(minecraft.font, shownName, x + 8, y + 6, TEXT_COLOR, false);
-        if (data.profileOrdinal() == 1) {
-            graphics.blit(TEXTURE, x + 112, y + 4, 110, 48, 12, 12, 256, 256);
-        } else if (data.profileOrdinal() == 2) {
-            graphics.blit(TEXTURE, x + 112, y + 4, 124, 48, 12, 12, 256, 256);
-        }
 
         boolean magmaCore = data.temperatureK() > 0;
         String value;
@@ -343,10 +327,44 @@ public final class DwarvenGogglesHud {
                 value += String.format(Locale.ROOT, " / %.1f", data.capBar());
             }
         }
+        String steam = data.capacityMb() > 0
+                ? String.format(Locale.ROOT, "%,d mB", data.steamMb())
+                : "";
+        int valueW = minecraft.font.width(value);
+        int steamW = steam.isEmpty() ? 0 : minecraft.font.width(steam);
+        int rowW = steamW > 0 ? valueW + 10 + steamW : valueW;
+        String drillLine = null;
+        int drillW = 0;
+        if (data.drillLevel() > 0) {
+            var tier = com.kuronami.molta.logic.SubterraneanBoreLogic.DrillTier.forLevel(data.drillLevel());
+            Component drillName = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .get(ResourceLocation.fromNamespaceAndPath(Molta.MODID, tier.itemPath()))
+                    .getDescription();
+            drillLine = Component.translatable("tooltip.molta.drill", drillName).getString()
+                    + "  " + Component.translatable("tooltip.molta.bedrock_band",
+                            Component.translatable(data.bedrockBand()
+                                    ? "tooltip.molta.yes" : "tooltip.molta.no")).getString();
+            drillW = minecraft.font.width(drillLine);
+        }
+        int cardW = Math.max(128, Math.max(rowW + 16, drillW + 16));
+        blitHorizontalCard(graphics, x, y, 0, 0, cardW, 44);
+        if (drillLine != null) {
+            // Extend the card downwards so the drill line sits on the panel.
+            blitHorizontalCard(graphics, x, y + 40, 0, 22, cardW, 22);
+        }
+
+        int nameAvail = cardW - (hasProfileIcon ? 28 : 16);
+        String shownName = minecraft.font.plainSubstrByWidth(name, nameAvail);
+        graphics.drawString(minecraft.font, shownName, x + 8, y + 6, TEXT_COLOR, false);
+        if (data.profileOrdinal() == 1) {
+            graphics.blit(TEXTURE, x + cardW - 16, y + 4, 110, 48, 12, 12, 256, 256);
+        } else if (data.profileOrdinal() == 2) {
+            graphics.blit(TEXTURE, x + cardW - 16, y + 4, 124, 48, 12, 12, 256, 256);
+        }
+
         graphics.drawString(minecraft.font, value, x + 8, y + 17, TEXT_COLOR, false);
-        if (data.capacityMb() > 0) {
-            String steam = String.format(Locale.ROOT, "%,d mB", data.steamMb());
-            int steamX = x + 120 - minecraft.font.width(steam);
+        if (!steam.isEmpty()) {
+            int steamX = x + cardW - 8 - steamW;
             graphics.drawString(minecraft.font, steam, steamX, y + 17, TEXT_COLOR, false);
         }
 
@@ -381,17 +399,29 @@ public final class DwarvenGogglesHud {
             graphics.blit(TEXTURE, needleX, barY - 1, 105, 48, 3, 10, 256, 256);
         }
 
-        if (data.drillLevel() > 0) {
-            var tier = com.kuronami.molta.logic.SubterraneanBoreLogic.DrillTier.forLevel(data.drillLevel());
-            Component drillName = net.minecraft.core.registries.BuiltInRegistries.ITEM
-                    .get(ResourceLocation.fromNamespaceAndPath(Molta.MODID, tier.itemPath()))
-                    .getDescription();
-            String line = Component.translatable("tooltip.molta.drill", drillName).getString()
-                    + "  " + Component.translatable("tooltip.molta.bedrock_band",
-                            Component.translatable(data.bedrockBand()
-                                    ? "tooltip.molta.yes" : "tooltip.molta.no")).getString();
-            graphics.drawString(minecraft.font, line, x + 8, y + 46, TEXT_COLOR, false);
+        if (drillLine != null) {
+            graphics.drawString(minecraft.font, drillLine, x + 8, y + 46, TEXT_COLOR, false);
         }
+    }
+
+    /** 3-slice horizontal blit of the 128px goggles card so wide BAR + mB lines never collide. */
+    private static void blitHorizontalCard(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {
+        if (width <= 128) {
+            graphics.blit(TEXTURE, x, y, u, v, width, height, 256, 256);
+            return;
+        }
+        int cap = 16;
+        int midU = u + cap;
+        int midTexW = 128 - cap * 2;
+        graphics.blit(TEXTURE, x, y, u, v, cap, height, 256, 256);
+        int cursor = x + cap;
+        int end = x + width - cap;
+        while (cursor < end) {
+            int chunk = Math.min(midTexW, end - cursor);
+            graphics.blit(TEXTURE, cursor, y, midU, v, chunk, height, 256, 256);
+            cursor += chunk;
+        }
+        graphics.blit(TEXTURE, end, y, u + 128 - cap, v, cap, height, 256, 256);
     }
 
 }

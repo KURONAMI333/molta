@@ -634,6 +634,51 @@ class ProgressionInvariantsTest {
         assertTrue(dangling.isEmpty(), "guide points at recipes that do not exist: " + dangling);
     }
 
+    /**
+     * Every inline {@code {item:molta:<id>}} in the guidebook must be
+     * immediately followed by the exact in-game display name from
+     * {@code assets/molta/lang/<locale>.json}, so bare icons and naming drift
+     * between the game and the guide are mechanically prevented.
+     */
+    @Test
+    void guideInlineItemNamesMatchInGameLang() throws IOException {
+        Pattern inlineItem = Pattern.compile("\\{item:molta:([a-z0-9_]+)}");
+        Pattern colorCode = Pattern.compile("&[0-9a-fr]");
+        List<String> mismatches = new ArrayList<>();
+        for (String locale : List.of("ja_jp", "en_us")) {
+            JsonObject inGame = JsonParser.parseString(Files.readString(
+                    generated("assets/molta/lang/" + locale + ".json"), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            JsonObject guide = langJson(locale);
+            for (Map.Entry<String, JsonElement> entry : guide.entrySet()) {
+                if (!entry.getValue().isJsonPrimitive()) {
+                    continue;
+                }
+                String text = entry.getValue().getAsString();
+                Matcher matcher = inlineItem.matcher(text);
+                while (matcher.find()) {
+                    String id = matcher.group(1);
+                    JsonElement nameEl = inGame.has("block.molta." + id)
+                            ? inGame.get("block.molta." + id)
+                            : inGame.get("item.molta." + id);
+                    if (nameEl == null || !nameEl.isJsonPrimitive()) {
+                        mismatches.add(locale + " " + entry.getKey() + ": no in-game lang for molta:" + id);
+                        continue;
+                    }
+                    String expected = nameEl.getAsString();
+                    String tail = colorCode.matcher(text.substring(matcher.end())).replaceAll("").stripLeading();
+                    if (!tail.startsWith(expected)) {
+                        String preview = tail.length() > 24 ? tail.substring(0, 24) : tail;
+                        mismatches.add(locale + " " + entry.getKey() + " {item:molta:" + id + "} expected '"
+                                + expected + "' but saw '" + preview + "'");
+                    }
+                }
+            }
+        }
+        assertTrue(mismatches.isEmpty(),
+                "inline {item:...} tokens missing or mismatched with in-game item names: " + mismatches);
+    }
+
     private static Map<String, Set<String>> introducedByChapter(String locale) throws IOException {
         JsonObject lang = langJson(locale);
         Map<String, Set<String>> result = new LinkedHashMap<>();

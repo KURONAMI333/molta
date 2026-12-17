@@ -43,11 +43,11 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
     private static final ResourceLocation ANIM =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "animations/large_bronze_tank.animation.json");
 
-    /** Interior bounds in block pixels, relative to the controller block origin. */
+    /** Interior bounds in block pixels, relative to the controller block centre (+0.5, 0, +0.5). */
     private static final float INNER_X = 17.5F / 16.0F;
     private static final float INNER_Z = 17.5F / 16.0F;
     private static final float INNER_BOTTOM = 9.05F / 16.0F;
-    private static final float INNER_TOP = 38.95F / 16.0F;
+    private static final float INNER_TOP = 37.95F / 16.0F;
 
     private static final GeoModel<LargeBronzeTankBlockEntity> GEO_MODEL = new GeoModel<>() {
         @Override
@@ -115,6 +115,9 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
         }
 
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
+        pose.pushPose();
+        // Match GeoBlockRenderer's +0.5/+0.5 block-centre origin so the fluid stays inside the 3x3 glass vessel.
+        pose.translate(0.5, 0.0, 0.5);
         PoseStack.Pose poseState = pose.last();
 
         float x0 = -INNER_X;
@@ -126,9 +129,9 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
         for (float[] xs : segments(x0, x1)) {
             for (float[] zs : segments(z0, z1)) {
                 float ua = uAt(sprite, xs[0] - x0);
-                float ub = uAt(sprite, xs[1] - x0);
+                float ub = uAtEnd(sprite, xs[0] - x0, xs[1] - x0);
                 float va = vAt(sprite, zs[0] - z0);
-                float vb = vAt(sprite, zs[1] - z0);
+                float vb = vAtEnd(sprite, zs[0] - z0, zs[1] - z0);
                 quad(poseState, consumer, red, green, blue, alpha, packedLight, 0.0F, 1.0F, 0.0F,
                         xs[0], surfaceY, zs[0], ua, va,
                         xs[1], surfaceY, zs[0], ub, va,
@@ -142,11 +145,11 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
         float sideBlue = (int) (blue * 0.92F);
         for (float[] ys : segments(INNER_BOTTOM, surfaceY)) {
             float va = wallV(sprite, ys[0] - INNER_BOTTOM);
-            float vb = wallV(sprite, ys[1] - INNER_BOTTOM);
+            float vb = wallVEnd(sprite, ys[0] - INNER_BOTTOM, ys[1] - INNER_BOTTOM);
             // North wall (z = z0), facing -Z.
             for (float[] xs : segments(x0, x1)) {
                 float ua = uAt(sprite, xs[0] - x0);
-                float ub = uAt(sprite, xs[1] - x0);
+                float ub = uAtEnd(sprite, xs[0] - x0, xs[1] - x0);
                 quad(poseState, consumer, (int) sideRed, (int) sideGreen, (int) sideBlue, alpha, packedLight,
                         0.0F, 0.0F, -1.0F,
                         xs[0], ys[0], z0, ua, va,
@@ -157,7 +160,7 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
             // South wall (z = z1), facing +Z.
             for (float[] xs : segments(x0, x1)) {
                 float ua = uAt(sprite, xs[0] - x0);
-                float ub = uAt(sprite, xs[1] - x0);
+                float ub = uAtEnd(sprite, xs[0] - x0, xs[1] - x0);
                 quad(poseState, consumer, (int) sideRed, (int) sideGreen, (int) sideBlue, alpha, packedLight,
                         0.0F, 0.0F, 1.0F,
                         xs[0], ys[0], z1, ua, va,
@@ -168,7 +171,7 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
             // West wall (x = x0), facing -X.
             for (float[] zs : segments(z0, z1)) {
                 float ua = uAt(sprite, zs[0] - z0);
-                float ub = uAt(sprite, zs[1] - z0);
+                float ub = uAtEnd(sprite, zs[0] - z0, zs[1] - z0);
                 quad(poseState, consumer, (int) sideRed, (int) sideGreen, (int) sideBlue, alpha, packedLight,
                         -1.0F, 0.0F, 0.0F,
                         x0, ys[0], zs[0], ua, va,
@@ -179,7 +182,7 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
             // East wall (x = x1), facing +X.
             for (float[] zs : segments(z0, z1)) {
                 float ua = uAt(sprite, zs[0] - z0);
-                float ub = uAt(sprite, zs[1] - z0);
+                float ub = uAtEnd(sprite, zs[0] - z0, zs[1] - z0);
                 quad(poseState, consumer, (int) sideRed, (int) sideGreen, (int) sideBlue, alpha, packedLight,
                         1.0F, 0.0F, 0.0F,
                         x1, ys[0], zs[1], ub, va,
@@ -188,6 +191,7 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
                         x1, ys[1], zs[1], ub, vb);
             }
         }
+        pose.popPose();
     }
 
     /** Splits {@code [a, b]} at every integer boundary so each piece tiles 1:1. */
@@ -208,10 +212,17 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
         return result;
     }
 
-    /** Horizontal texture coordinate at {@code offset} px, tiling 1:1 per block. */
+    /** Horizontal texture coordinate at {@code offset} blocks, tiling 1:1 per block. */
     private static float uAt(TextureAtlasSprite sprite, float offset) {
         float frac = offset - (float) Math.floor(offset);
         return sprite.getU0() + frac * (sprite.getU1() - sprite.getU0());
+    }
+
+    /** End horizontal UV for one tile span {@code [startOffset, endOffset]} (never wraps back to U0 at 1.0). */
+    private static float uAtEnd(TextureAtlasSprite sprite, float startOffset, float endOffset) {
+        float startFrac = startOffset - (float) Math.floor(startOffset);
+        float endFrac = Math.min(1.0F, startFrac + (endOffset - startOffset));
+        return sprite.getU0() + endFrac * (sprite.getU1() - sprite.getU0());
     }
 
     /** Vertical texture coordinate for the wall at {@code offset} above the fluid base. */
@@ -220,10 +231,24 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
         return sprite.getV1() - tile * (sprite.getV1() - sprite.getV0());
     }
 
-    /** Surface texture coordinate at {@code offset} px, tiling 1:1 per block. */
+    /** End vertical UV for one wall tile span (never wraps back to V1 at 1.0). */
+    private static float wallVEnd(TextureAtlasSprite sprite, float startOffset, float endOffset) {
+        float startFrac = startOffset - (float) Math.floor(startOffset);
+        float endFrac = Math.min(1.0F, startFrac + (endOffset - startOffset));
+        return sprite.getV1() - endFrac * (sprite.getV1() - sprite.getV0());
+    }
+
+    /** Surface texture coordinate at {@code offset} blocks, tiling 1:1 per block. */
     private static float vAt(TextureAtlasSprite sprite, float offset) {
         float frac = offset - (float) Math.floor(offset);
         return sprite.getV0() + frac * (sprite.getV1() - sprite.getV0());
+    }
+
+    /** End surface V for one tile span (never wraps back to V0 at 1.0). */
+    private static float vAtEnd(TextureAtlasSprite sprite, float startOffset, float endOffset) {
+        float startFrac = startOffset - (float) Math.floor(startOffset);
+        float endFrac = Math.min(1.0F, startFrac + (endOffset - startOffset));
+        return sprite.getV0() + endFrac * (sprite.getV1() - sprite.getV0());
     }
 
     private static void quad(PoseStack.Pose pose, VertexConsumer consumer,
