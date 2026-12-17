@@ -151,6 +151,20 @@ public final class ModMenus {
                         return new LargeBronzeVaultMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamCrafterMenu>>
+            STEAM_CRAFTER = MENUS.register("steam_crafter", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamCrafterMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<FluidBottlerMenu>>
+            FLUID_BOTTLER = MENUS.register("fluid_bottler", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new FluidBottlerMenu(windowId, playerInventory, pos);
+                    }));
+
     private ModMenus() {
     }
 

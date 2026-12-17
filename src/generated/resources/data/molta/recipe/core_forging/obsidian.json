@@ -11,7 +11,7 @@
   ],
   "min_temp_k": 1600,
   "result": {
-    "count": 2,
+    "count": 1,
     "id": "minecraft:obsidian"
   },
   "steam_per_tick": 40

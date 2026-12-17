@@ -103,4 +103,35 @@ class BuggyPhysicsLogicTest {
         assertEquals(-3.0, BuggyPhysicsLogic.signedDistance(0.0, 3.0, 0.0, -1.0), EPS);
         assertEquals(0.0, BuggyPhysicsLogic.signedDistance(1.0, 1.0, 0.0, 0.0), EPS);
     }
+
+    @Test
+    void steeringReversesInReverseAndPivotsAtZeroThrottle() {
+        // Positive strafe is left input, so it turns left (negative yaw).
+        assertEquals(-BuggyPhysicsLogic.STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(1.0F, 1.0F), 1.0E-6F);
+        assertEquals(BuggyPhysicsLogic.STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(1.0F, -1.0F), 1.0E-6F);
+        // Reversing flips steering like a car.
+        assertEquals(BuggyPhysicsLogic.STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(-1.0F, 1.0F), 1.0E-6F);
+        assertEquals(-BuggyPhysicsLogic.STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(-1.0F, -1.0F), 1.0E-6F);
+        // With no throttle the buggy pivots slowly toward the input side.
+        assertEquals(-BuggyPhysicsLogic.PIVOT_STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(0.0F, 1.0F), 1.0E-6F);
+        assertEquals(BuggyPhysicsLogic.PIVOT_STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(0.0F, -1.0F), 1.0E-6F);
+        assertEquals(0.0F, BuggyPhysicsLogic.steerYawDelta(1.0F, 0.0F), 1.0E-6F);
+        assertEquals(0.0F, BuggyPhysicsLogic.steerYawDelta(0.0F, 0.0F), 1.0E-6F);
+    }
+
+    @Test
+    void steeringClampsInputsToFullRange() {
+        assertEquals(-BuggyPhysicsLogic.STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(5.0F, 2.0F), 1.0E-6F);
+        assertEquals(-BuggyPhysicsLogic.STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(-5.0F, -2.0F), 1.0E-6F);
+        assertEquals(-BuggyPhysicsLogic.PIVOT_STEER_RATE_DEG,
+                BuggyPhysicsLogic.steerYawDelta(0.0F, 3.0F), 1.0E-6F);
+    }
 }

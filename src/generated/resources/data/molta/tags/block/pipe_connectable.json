@@ -36,6 +36,10 @@
     "molta:quenching_bath",
     "molta:cooling_jacket",
     "molta:subterranean_bore",
-    "molta:cinder_gold_fluid_pipe"
+    "molta:cinder_gold_fluid_pipe",
+    "molta:steam_crafter",
+    "molta:steam_breaker",
+    "molta:steam_vacuum",
+    "molta:fluid_bottler"
   ]
 }

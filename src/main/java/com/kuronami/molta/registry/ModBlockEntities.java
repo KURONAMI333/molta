@@ -208,6 +208,23 @@ public final class ModBlockEntities {
                     .of(com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity::new,
                             ModBlocks.SAFETY_RELIEF_VALVE.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity>> STEAM_CRAFTER =
+            BLOCK_ENTITY_TYPES.register("steam_crafter", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity::new,
+                            ModBlocks.STEAM_CRAFTER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity>> STEAM_BREAKER =
+            BLOCK_ENTITY_TYPES.register("steam_breaker", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity::new,
+                            ModBlocks.STEAM_BREAKER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity>> STEAM_VACUUM =
+            BLOCK_ENTITY_TYPES.register("steam_vacuum", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity::new,
+                            ModBlocks.STEAM_VACUUM.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity>> FLUID_BOTTLER =
+            BLOCK_ENTITY_TYPES.register("fluid_bottler", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity::new,
+                            ModBlocks.FLUID_BOTTLER.get()).build(null));
+
     private ModBlockEntities() {
     }
 

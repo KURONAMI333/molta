@@ -1,0 +1,159 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_breaker.deploy": {
+      "animation_length": 0.8,
+      "sound_effects": {
+        "0.05": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.45": {
+          "effect": "molta:deploy_lock"
+        }
+      },
+      "bones": {
+        "piston_ring": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              2
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "drill_head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              360
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_breaker.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "drill_head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_breaker.work": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "drill_head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              720
+            ]
+          }
+        },
+        "piston_ring": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0,
+              -0.8
+            ],
+            "0.4": [
+              0,
+              0,
+              0.2
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_breaker.overclock": {
+      "loop": true,
+      "animation_length": 0.42,
+      "bones": {
+        "drill_head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.42": [
+              0,
+              0,
+              720
+            ]
+          }
+        },
+        "piston_ring": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.14": [
+              0,
+              0,
+              -0.8
+            ],
+            "0.28": [
+              0,
+              0,
+              0.2
+            ],
+            "0.42": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

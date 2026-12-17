@@ -473,6 +473,26 @@ public final class ModBlocks {
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamCrafterBlock> STEAM_CRAFTER =
+            BLOCKS.registerBlock("steam_crafter",
+                    com.kuronami.molta.registry.block.SteamCrafterBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamBreakerBlock> STEAM_BREAKER =
+            BLOCKS.registerBlock("steam_breaker",
+                    com.kuronami.molta.registry.block.SteamBreakerBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamVacuumBlock> STEAM_VACUUM =
+            BLOCKS.registerBlock("steam_vacuum",
+                    com.kuronami.molta.registry.block.SteamVacuumBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.FluidBottlerBlock> FLUID_BOTTLER =
+            BLOCKS.registerBlock("fluid_bottler",
+                    com.kuronami.molta.registry.block.FluidBottlerBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
     public static final DeferredBlock<com.kuronami.molta.registry.block.LargeBronzeVaultBlock> LARGE_BRONZE_VAULT =
             BLOCKS.registerBlock("large_bronze_vault",
                     com.kuronami.molta.registry.block.LargeBronzeVaultBlock::new,

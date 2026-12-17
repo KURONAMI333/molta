@@ -1,12 +1,8 @@
 {
   "type": "molta:distilling",
   "input_a": {
-    "item": "minecraft:apple"
+    "tag": "c:foods"
   },
-  "input_b": {
-    "item": "minecraft:sugar"
-  },
-  "input_b_count": 2,
   "input_fluid": {
     "amount": 500,
     "id": "minecraft:water"

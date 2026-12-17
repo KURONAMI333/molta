@@ -67,6 +67,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("fluid.molta.molten_invar", "Molten Invar");
         add("fluid.molta.molten_constantan", "Molten Constantan");
         add("fluid.molta.molten_steel", "Molten Steel");
+        add("fluid.molta.molten_tantalum", "Molten Tantalum");
+        add("fluid.molta.molten_palladium", "Molten Palladium");
+        add("fluid.molta.molten_moltanium", "Molten Moltanium");
         add("fluid.molta.superheated_steam", "Superheated Steam");
         add("fluid.molta.catalyst_oil", "Catalyst Oil");
         add("fluid.molta.coolant_fluid", "Coolant Fluid");
@@ -97,7 +100,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.WASHED_TIN_DUST.get(), "Washed Tin Dust");
         add(ModItems.WASHED_LEAD_DUST.get(), "Washed Lead Dust");
         add(ModItems.SAWDUST.get(), "Sawdust");
-        add(ModItems.SAWDUST_BRIQUETTE.get(), "Sawdust Briquette");
+        add(ModItems.SAWDUST_BRIQUETTE.get(), "Compressed Sawdust");
         add(ModItems.COAL_DUST.get(), "Coal Dust");
         add(ModItems.CAST_IRON_PLATE.get(), "Cast Iron Plate");
         add(ModItems.TIN_PLATE.get(), "Tin Plate");
@@ -106,6 +109,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.COPPER_PLATE.get(), "Copper Plate");
         add(ModItems.GOLD_PLATE.get(), "Gold Plate");
         add(ModItems.CAST_IRON_GEAR.get(), "Cast Iron Gear");
+        add(ModItems.PRECISION_GEARWORK.get(), "Precision Gearwork");
         add(ModItems.TIN_GEAR.get(), "Tin Gear");
         add(ModItems.LEAD_GEAR.get(), "Lead Gear");
         add(ModItems.IRON_GEAR.get(), "Iron Gear");
@@ -324,6 +328,10 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.SUBTERRANEAN_BORE.get(), "Subterranean Bore");
         add(ModBlocks.LARGE_BRONZE_VAULT.get(), "Large Bronze Vault");
         add(ModBlocks.LARGE_BRONZE_TANK.get(), "Large Bronze Tank");
+        add(ModBlocks.STEAM_CRAFTER.get(), "Steam Crafter");
+        add(ModBlocks.STEAM_BREAKER.get(), "Steam Breaker");
+        add(ModBlocks.STEAM_VACUUM.get(), "Steam Vacuum");
+        add(ModBlocks.FLUID_BOTTLER.get(), "Fluid Bottler");
         add("gui.molta.vault_page", "Vault page %s / %s");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "Tantalum Heatproof Pipe");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "Magma Core");
@@ -381,6 +389,8 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.output", "Output: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "Mode: %s");
+        add("tooltip.molta.bottler_fill_mode", "Fill mode");
+        add("tooltip.molta.bottler_drain_mode", "Drain mode");
         add("tooltip.molta.scram", "Emergency vent");
         add("tooltip.molta.core_temperature", "Core temperature: %s K");
         add("tooltip.molta.superheated_steam", "Superheated Steam: %s / %s");
@@ -474,5 +484,23 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.nozzle_mode_superheated", "Superheated Steam");
         add("tooltip.molta.nozzle_mode_growth", "Growth Mist");
         add("tooltip.molta.nozzle_mode_healing", "Healing Mist");
+        add("config.jade.plugin_molta.entity_components", "Molta Entities");
+        add("jade.molta.automaton_steam", "Steam: %s / %s mB");
+        add("jade.molta.automaton_role", "Role: %s");
+        add("jade.molta.automaton_waiting", "Waiting");
+        add("jade.molta.automaton_dormant", "Dormant");
+        add("jade.molta.role_guard", "Guard");
+        add("jade.molta.role_stoker", "Stoker");
+        add("jade.molta.role_porter", "Porter");
+        add("jade.molta.role_miner", "Miner");
+        add("jade.molta.role_none", "None");
+        add("jade.molta.buggy_steam", "Boiler Steam: %s / %s mB");
+        add("jade.molta.buggy_reserve", "Coal Reserve: %s / %s mB");
+        add("jade.molta.buggy_modules", "Modules: %s");
+        add("jade.molta.module_drill", "Tunnel Drill");
+        add("jade.molta.module_tank", "Fluid Tank");
+        add("jade.molta.module_sonar", "Sonar Tower");
+        add("jade.molta.none", "None");
+        add("tooltip.molta.stored_contents", "Contents stored");
     }
 }

@@ -1,0 +1,219 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_crafter.deploy": {
+      "animation_length": 0.9,
+      "sound_effects": {
+        "0.05": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.40": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.75": {
+          "effect": "molta:deploy_lock"
+        }
+      },
+      "bones": {
+        "press_arm": {
+          "position": {
+            "0.0": [
+              0,
+              3,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gear_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              180,
+              0,
+              0
+            ]
+          }
+        },
+        "gear_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              -180,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_crafter.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "press_arm": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0.3,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_crafter.work": {
+      "loop": true,
+      "animation_length": 0.8,
+      "sound_effects": {
+        "0.35": {
+          "effect": "molta:roller_press_thud"
+        }
+      },
+      "bones": {
+        "press_arm": {
+          "position": {
+            "0.0": [
+              0,
+              1.0,
+              0
+            ],
+            "0.35": [
+              0,
+              -0.8,
+              0
+            ],
+            "0.55": [
+              0,
+              1.0,
+              0
+            ],
+            "0.8": [
+              0,
+              1.0,
+              0
+            ]
+          }
+        },
+        "gear_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gear_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              -360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_crafter.overclock": {
+      "loop": true,
+      "animation_length": 0.56,
+      "sound_effects": {
+        "0.24": {
+          "effect": "molta:roller_press_thud"
+        }
+      },
+      "bones": {
+        "press_arm": {
+          "position": {
+            "0.0": [
+              0,
+              1.0,
+              0
+            ],
+            "0.24": [
+              0,
+              -0.8,
+              0
+            ],
+            "0.39": [
+              0,
+              1.0,
+              0
+            ],
+            "0.56": [
+              0,
+              1.0,
+              0
+            ]
+          }
+        },
+        "gear_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.56": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gear_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.56": [
+              -360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

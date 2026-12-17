@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.recipe.DynamicSawingResolver;
 import com.kuronami.molta.recipe.SawingRecipe;
 import com.kuronami.molta.recipe.SawingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -132,12 +133,14 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
         int recipeTicks = BASE_TICKS;
         Optional<RecipeHolder<SawingRecipe>> sawing = level.getRecipeManager()
                 .getRecipeFor(ModRecipeTypes.SAWING.get(), new SawingRecipeInput(input), level);
-        if (sawing.isPresent()) {
-            SawingRecipe recipe = sawing.get().value();
-            primary = recipe.getOutput();
-            secondary = recipe.getSecondaryOutput();
-            secondaryChance = recipe.getSecondaryChance();
-            recipeTicks = recipe.getTicks();
+        SawingRecipe sawingRecipe = sawing.map(RecipeHolder::value)
+                .or(() -> DynamicSawingResolver.resolve(level, input))
+                .orElse(null);
+        if (sawingRecipe != null) {
+            primary = sawingRecipe.getOutput();
+            secondary = sawingRecipe.getSecondaryOutput();
+            secondaryChance = sawingRecipe.getSecondaryChance();
+            recipeTicks = sawingRecipe.getTicks();
         } else {
             var stonecutting = level.getRecipeManager()
                     .getRecipeFor(RecipeType.STONECUTTING, new SingleRecipeInput(input), level);

@@ -218,6 +218,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.QUENCHING_BATH.get(), emptyMachineModel("quenching_bath"));
         simpleBlock(ModBlocks.COOLING_JACKET.get(), emptyMachineModel("cooling_jacket"));
         simpleBlock(ModBlocks.SUBTERRANEAN_BORE.get(), emptyMachineModel("subterranean_bore"));
+        simpleBlock(ModBlocks.STEAM_CRAFTER.get(), emptyMachineModel("steam_crafter"));
+        simpleBlock(ModBlocks.STEAM_BREAKER.get(), emptyMachineModel("steam_breaker"));
+        simpleBlock(ModBlocks.STEAM_VACUUM.get(), emptyMachineModel("steam_vacuum"));
+        simpleBlock(ModBlocks.FLUID_BOTTLER.get(), emptyMachineModel("fluid_bottler"));
         // 3x3x3 monument controllers: the cube model only supplies the particle/break texture.
         var bronzeVaultModel = models().cubeAll("large_bronze_vault", modBlockTex("large_bronze_vault"));
         getVariantBuilder(ModBlocks.LARGE_BRONZE_VAULT.get())

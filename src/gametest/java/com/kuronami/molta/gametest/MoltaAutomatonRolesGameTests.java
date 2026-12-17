@@ -1,10 +1,17 @@
 package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.entity.AutomatonPorterGoal;
 import com.kuronami.molta.entity.SteamAutomatonEntity;
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.block.SteamFurnaceBlock;
+import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -16,7 +23,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -43,6 +53,41 @@ public class MoltaAutomatonRolesGameTests {
         return automaton;
     }
 
+
+    private static SteamAutomatonEntity spawnPorter(GameTestHelper helper, BlockPos relPos) {
+        SteamAutomatonEntity automaton = spawnAutomaton(helper, relPos);
+        automaton.setAttachment(SteamAutomatonEntity.Attachment.PORTER);
+        automaton.setSteamMb(SteamAutomatonEntity.STEAM_CAPACITY_MB);
+        return automaton;
+    }
+
+    private static ChestBlockEntity chestAt(GameTestHelper helper, BlockPos relPos) {
+        BlockPos abs = helper.absolutePos(relPos);
+        var be = helper.getLevel().getBlockEntity(abs);
+        helper.assertTrue(be instanceof ChestBlockEntity, "chest missing at " + relPos + ": " + be);
+        return (ChestBlockEntity) be;
+    }
+
+    private static void placeDoubleChest(GameTestHelper helper, BlockPos leftRel, BlockPos rightRel) {
+        BlockState left = Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH)
+                .setValue(ChestBlock.TYPE, ChestType.LEFT);
+        BlockState right = Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH)
+                .setValue(ChestBlock.TYPE, ChestType.RIGHT);
+        helper.setBlock(leftRel, left);
+        helper.setBlock(rightRel, right);
+    }
+
+    private static void placeSteamFurnace(GameTestHelper helper, BlockPos pos) {
+        Direction facing = Direction.EAST;
+        helper.setBlock(pos, ModBlocks.STEAM_FURNACE.get().defaultBlockState()
+                .setValue(SteamFurnaceBlock.FACING, facing));
+        for (Vec3i offset : SteamFurnaceBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(pos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+    }
 
     private static boolean blockIs(GameTestHelper helper, BlockPos rel, net.minecraft.world.level.block.Block block) {
         return helper.getBlockState(rel).getBlock() == block;
@@ -186,6 +231,141 @@ public class MoltaAutomatonRolesGameTests {
                     "carried sword stack exceeds its max stack size: " + automaton.getCarriedStack());
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void porterAutoModeUsesMachineOutputAndStoreChest(GameTestHelper helper) {
+        layFloor(helper, 9);
+        BlockPos machineRel = new BlockPos(2, 1, 2);
+        BlockPos chestRel = new BlockPos(6, 1, 6);
+        placeSteamFurnace(helper, machineRel);
+        helper.setBlock(chestRel, Blocks.CHEST);
+        SteamFurnaceBlockEntity furnace = helper.getBlockEntity(machineRel);
+        furnace.getInventory().setStackInSlot(2, new ItemStack(Items.IRON_INGOT, 4));
+
+        SteamAutomatonEntity automaton = spawnPorter(helper, new BlockPos(4, 1, 4));
+        automaton.refreshNearbyCache();
+
+        helper.assertTrue(automaton.getCachedMachineOutputPositions()
+                .contains(helper.absolutePos(machineRel)), "furnace output was not cached");
+        helper.assertTrue(automaton.getCachedFuelSourcePositions()
+                .contains(helper.absolutePos(chestRel)), "chest store was not cached");
+        AutomatonPorterGoal goal = new AutomatonPorterGoal(automaton);
+        helper.assertTrue(goal.canUse(), "auto porter did not find machine output to haul");
+        goal.stop();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void porterAutoModeIgnoresSingleStoreChest(GameTestHelper helper) {
+        layFloor(helper, 9);
+        BlockPos chestRel = new BlockPos(4, 1, 4);
+        helper.setBlock(chestRel, Blocks.CHEST);
+        chestAt(helper, chestRel).setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+
+        SteamAutomatonEntity automaton = spawnPorter(helper, new BlockPos(2, 1, 2));
+        automaton.refreshNearbyCache();
+        AutomatonPorterGoal goal = new AutomatonPorterGoal(automaton);
+
+        helper.assertTrue(!automaton.getCachedFuelSourcePositions().isEmpty(),
+                "single store chest was not cached");
+        helper.assertTrue(!goal.canUse(), "auto porter treated a single store chest as a source");
+        helper.assertValueEqual(8, chestCount(helper, chestRel, Items.COBBLESTONE),
+                "single chest item count changed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void porterAutoModeIgnoresDoubleChestStore(GameTestHelper helper) {
+        layFloor(helper, 9);
+        BlockPos leftRel = new BlockPos(4, 1, 4);
+        BlockPos rightRel = new BlockPos(5, 1, 4);
+        placeDoubleChest(helper, leftRel, rightRel);
+        chestAt(helper, leftRel).setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+
+        SteamAutomatonEntity automaton = spawnPorter(helper, new BlockPos(2, 1, 2));
+        automaton.refreshNearbyCache();
+        AutomatonPorterGoal goal = new AutomatonPorterGoal(automaton);
+
+        helper.assertTrue(automaton.getCachedFuelSourcePositions()
+                .contains(helper.absolutePos(leftRel)), "double chest left half was not cached");
+        helper.assertTrue(automaton.getCachedFuelSourcePositions()
+                .contains(helper.absolutePos(rightRel)), "double chest right half was not cached");
+        helper.assertTrue(!goal.canUse(), "auto porter treated a double chest half as a source");
+        helper.assertValueEqual(8, chestCount(helper, leftRel, Items.COBBLESTONE),
+                "double chest item count changed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void porterAutoModeDoesNotCycleBetweenTwoChests(GameTestHelper helper) {
+        layFloor(helper, 9);
+        BlockPos firstRel = new BlockPos(2, 1, 2);
+        BlockPos secondRel = new BlockPos(6, 1, 2);
+        helper.setBlock(firstRel, Blocks.CHEST);
+        helper.setBlock(secondRel, Blocks.CHEST);
+        chestAt(helper, firstRel).setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        chestAt(helper, secondRel).setItem(0, new ItemStack(Items.COAL, 4));
+
+        SteamAutomatonEntity automaton = spawnPorter(helper, new BlockPos(4, 1, 4));
+        automaton.refreshNearbyCache();
+        AutomatonPorterGoal goal = new AutomatonPorterGoal(automaton);
+
+        helper.assertTrue(automaton.getCachedFuelSourcePositions().size() >= 2,
+                "both chests should be cached as stores: "
+                        + automaton.getCachedFuelSourcePositions().size());
+        helper.assertTrue(!goal.canUse(), "auto porter cycled items between two store chests");
+        helper.assertValueEqual(8, chestCount(helper, firstRel, Items.COBBLESTONE),
+                "first chest item count changed");
+        helper.assertValueEqual(4, chestCount(helper, secondRel, Items.COAL),
+                "second chest item count changed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void porterRejectsExplicitLinkToSameChest(GameTestHelper helper) {
+        layFloor(helper, 9);
+        BlockPos chestRel = new BlockPos(4, 1, 4);
+        helper.setBlock(chestRel, Blocks.CHEST);
+        chestAt(helper, chestRel).setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+
+        SteamAutomatonEntity automaton = spawnPorter(helper, new BlockPos(2, 1, 2));
+        BlockPos abs = helper.absolutePos(chestRel);
+        automaton.setPorterSourcePos(abs);
+        automaton.setPorterDestPos(abs);
+        AutomatonPorterGoal goal = new AutomatonPorterGoal(automaton);
+
+        helper.assertTrue(!goal.canUse(), "explicit link from a chest to itself was accepted");
+        helper.assertValueEqual(8, chestCount(helper, chestRel, Items.COBBLESTONE),
+                "same-chest link moved items");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void porterRejectsExplicitLinkBetweenDoubleChestHalves(GameTestHelper helper) {
+        layFloor(helper, 9);
+        BlockPos leftRel = new BlockPos(4, 1, 4);
+        BlockPos rightRel = new BlockPos(5, 1, 4);
+        placeDoubleChest(helper, leftRel, rightRel);
+        chestAt(helper, leftRel).setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        chestAt(helper, rightRel).setItem(0, new ItemStack(Items.COAL, 4));
+
+        SteamAutomatonEntity automaton = spawnPorter(helper, new BlockPos(2, 1, 2));
+        automaton.setPorterSourcePos(helper.absolutePos(leftRel));
+        automaton.setPorterDestPos(helper.absolutePos(rightRel));
+        AutomatonPorterGoal goal = new AutomatonPorterGoal(automaton);
+
+        helper.assertTrue(!goal.canUse(),
+                "explicit link between double chest halves was accepted");
+        automaton.setPorterSourcePos(helper.absolutePos(rightRel));
+        automaton.setPorterDestPos(helper.absolutePos(leftRel));
+        helper.assertTrue(!goal.canUse(),
+                "reverse explicit link between double chest halves was accepted");
+        helper.assertValueEqual(8, chestCount(helper, leftRel, Items.COBBLESTONE),
+                "double chest left half item count changed");
+        helper.assertValueEqual(4, chestCount(helper, rightRel, Items.COAL),
+                "double chest right half item count changed");
+        helper.succeed();
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)

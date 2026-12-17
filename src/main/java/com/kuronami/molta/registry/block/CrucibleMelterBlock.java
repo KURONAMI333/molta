@@ -5,6 +5,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
+import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -138,7 +139,8 @@ public class CrucibleMelterBlock extends Block implements EntityBlock, IWrenchab
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!movedByPiston && !MachineFootprint.isCascadeSuppressed() && !newState.is(state.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof CrucibleMelterBlockEntity machine) {
+            if (!HammerPickupHelper.isSuppressingDrop(pos)
+                    && level.getBlockEntity(pos) instanceof CrucibleMelterBlockEntity machine) {
                 machine.dropMachineContents(level, pos);
             }
             FOOTPRINT.removeParts(level, pos, state.getValue(FACING), ModBlocks.MACHINE_PART.get());

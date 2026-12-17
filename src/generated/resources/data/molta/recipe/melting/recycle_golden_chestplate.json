@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:golden_chestplate"
+  },
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_gold"
+  }
+}

@@ -1,6 +1,8 @@
 package com.kuronami.molta.compat.jade;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.entity.SteamAutomatonEntity;
+import com.kuronami.molta.entity.SteamBuggyEntity;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.block.SteamBoilerBlock;
@@ -44,6 +46,10 @@ import com.kuronami.molta.registry.block.SteamWhistleBlock;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
 import com.kuronami.molta.registry.block.SubterraneanRelayBlock;
 import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
+import com.kuronami.molta.registry.block.SteamCrafterBlock;
+import com.kuronami.molta.registry.block.SteamBreakerBlock;
+import com.kuronami.molta.registry.block.SteamVacuumBlock;
+import com.kuronami.molta.registry.block.FluidBottlerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -104,6 +110,13 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, CamoPistonPanelBlock.class);
         registration.registerBlockDataProvider(provider, MoltenTroughBlock.class);
         registration.registerBlockDataProvider(provider, MoltenSpoutBlock.class);
+        registration.registerBlockDataProvider(provider, SteamCrafterBlock.class);
+        registration.registerBlockDataProvider(provider, SteamBreakerBlock.class);
+        registration.registerBlockDataProvider(provider, SteamVacuumBlock.class);
+        registration.registerBlockDataProvider(provider, FluidBottlerBlock.class);
+        var entityProvider = new MoltaEntityServerDataProvider();
+        registration.registerEntityDataProvider(entityProvider, SteamAutomatonEntity.class);
+        registration.registerEntityDataProvider(entityProvider, SteamBuggyEntity.class);
     }
 
     @Override
@@ -152,6 +165,13 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, CamoPistonPanelBlock.class);
         registration.registerBlockComponent(provider, MoltenTroughBlock.class);
         registration.registerBlockComponent(provider, MoltenSpoutBlock.class);
+        registration.registerBlockComponent(provider, SteamCrafterBlock.class);
+        registration.registerBlockComponent(provider, SteamBreakerBlock.class);
+        registration.registerBlockComponent(provider, SteamVacuumBlock.class);
+        registration.registerBlockComponent(provider, FluidBottlerBlock.class);
+        var entityProvider = new MoltaEntityComponentProvider();
+        registration.registerEntityComponent(entityProvider, SteamAutomatonEntity.class);
+        registration.registerEntityComponent(entityProvider, SteamBuggyEntity.class);
     }
 
     /**

@@ -36,7 +36,8 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
         } else if ("pressure_drum".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
         } else if ("crusher".equals(kind) || "furnace".equals(kind) || "roller".equals(kind)
-                || "forge_press".equals(kind) || "processing".equals(kind)) {
+                || "forge_press".equals(kind) || "processing".equals(kind)
+                || "steam_crafter".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
             addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.progress",
@@ -217,6 +218,16 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             }
         } else if ("molten_trough".equals(kind) || "molten_spout".equals(kind)) {
             addFluidLine(tooltip, data);
+        } else if ("steam_breaker".equals(kind) || "steam_vacuum".equals(kind)) {
+            addSteam(tooltip, data, hideSteamPressure);
+        } else if ("fluid_bottler".equals(kind)) {
+            addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
+            tooltip.add(Component.translatable("tooltip.molta.progress",
+                    data.getInt("progress_pct") + "%"));
+            tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
+            tooltip.add(Component.translatable("tooltip.molta.fluid",
+                    data.getInt("fluid"), data.getInt("fluid_capacity")));
         } else if ("door".equals(kind)) {
             Component state = Component.translatable(data.getBoolean("open")
                     ? "tooltip.molta.open" : "tooltip.molta.closed");

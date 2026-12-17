@@ -174,6 +174,9 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
             setActive(false);
             return;
         }
+        if (level instanceof ServerLevel serverLevel) {
+            pushFluidToAdjacentPipes(serverLevel, outputTank, FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK);
+        }
         AlloyingRecipeInput recipeInput = new AlloyingRecipeInput(
                 inputA.getFluidInTank(0).copy(), inputB.getFluidInTank(0).copy());
         AlloyingRecipe recipe = null;

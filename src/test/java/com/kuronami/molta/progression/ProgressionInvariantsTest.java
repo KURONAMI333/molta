@@ -81,6 +81,109 @@ class ProgressionInvariantsTest {
                 || MAIN_INGOTS.contains(entry.id());
     }
 
+    /**
+     * Derived forms the guide does not have to show as separate cards: each maps
+     * to the parent item that carries the same material story on a guide page
+     * (ore -> deepslate ore, ingot -> nugget/dust/plate/gear/block, block ->
+     * stairs/slab/wall, machine/tool/product -> its own derived items). A
+     * vanilla parent is implicitly available in every chapter.
+     */
+    private static final Map<String, String> DERIVED_ITEMS = Map.ofEntries(
+            // Era 1: material derivatives and buckets
+            Map.entry("deepslate_tin_ore", "tin_ore"),
+            Map.entry("deepslate_lead_ore", "lead_ore"),
+            Map.entry("cast_iron_nugget", "cast_iron_ingot"),
+            Map.entry("cast_iron_dust", "cast_iron_ingot"),
+            Map.entry("cast_iron_plate", "cast_iron_ingot"),
+            Map.entry("cast_iron_gear", "cast_iron_ingot"),
+            Map.entry("cast_iron_block", "cast_iron_ingot"),
+            Map.entry("iron_dust", "minecraft:iron_ingot"),
+            Map.entry("iron_plate", "minecraft:iron_ingot"),
+            Map.entry("iron_gear", "minecraft:iron_ingot"),
+            Map.entry("copper_dust", "minecraft:copper_ingot"),
+            Map.entry("copper_gear", "minecraft:copper_ingot"),
+            Map.entry("copper_nugget", "minecraft:copper_ingot"),
+            Map.entry("gold_dust", "minecraft:gold_ingot"),
+            Map.entry("gold_plate", "minecraft:gold_ingot"),
+            Map.entry("tin_dust", "tin_ingot"),
+            Map.entry("tin_plate", "tin_ingot"),
+            Map.entry("tin_gear", "tin_ingot"),
+            Map.entry("tin_nugget", "tin_ingot"),
+            Map.entry("tin_block", "tin_ingot"),
+            Map.entry("lead_dust", "lead_ingot"),
+            Map.entry("lead_plate", "lead_ingot"),
+            Map.entry("lead_gear", "lead_ingot"),
+            Map.entry("lead_nugget", "lead_ingot"),
+            Map.entry("lead_block", "lead_ingot"),
+            Map.entry("coal_dust", "minecraft:coal"),
+            Map.entry("raw_tin_block", "raw_tin"),
+            Map.entry("raw_lead_block", "raw_lead"),
+            Map.entry("steam_bucket", "steam_boiler"),
+            // Era 2: alloy intermediates and workshop products
+            Map.entry("washed_iron_dust", "minecraft:iron_ingot"),
+            Map.entry("washed_copper_dust", "minecraft:copper_ingot"),
+            Map.entry("washed_gold_dust", "minecraft:gold_ingot"),
+            Map.entry("washed_tin_dust", "tin_ingot"),
+            Map.entry("washed_lead_dust", "lead_ingot"),
+            Map.entry("sawdust", "steam_saw"),
+            Map.entry("bronze_nugget", "bronze_ingot"),
+            Map.entry("bronze_dust", "bronze_ingot"),
+            Map.entry("bronze_plate", "bronze_ingot"),
+            Map.entry("bronze_gear", "bronze_ingot"),
+            Map.entry("bronze_block", "bronze_ingot"),
+            Map.entry("cinder_gold_nugget", "cinder_gold_ingot"),
+            Map.entry("cinder_gold_dust", "cinder_gold_ingot"),
+            Map.entry("cinder_gold_plate", "cinder_gold_ingot"),
+            Map.entry("cinder_gold_gear", "cinder_gold_ingot"),
+            Map.entry("cinder_gold_block", "cinder_gold_ingot"),
+            // Era 3: rare-metal intermediates and high-pressure steam
+            Map.entry("tantalum_nugget", "tantalum_ingot"),
+            Map.entry("tantalum_dust", "tantalum_ingot"),
+            Map.entry("tantalum_plate", "tantalum_ingot"),
+            Map.entry("tantalum_gear", "tantalum_ingot"),
+            Map.entry("tantalum_block", "tantalum_ingot"),
+            Map.entry("palladium_nugget", "palladium_ingot"),
+            Map.entry("palladium_dust", "palladium_ingot"),
+            Map.entry("palladium_plate", "palladium_ingot"),
+            Map.entry("palladium_gear", "palladium_ingot"),
+            Map.entry("palladium_block", "palladium_ingot"),
+            Map.entry("superheated_steam_bucket", "high_pressure_boiler_controller"),
+            // Era 4: moltanium derivatives and building shapes
+            Map.entry("moltanium_nugget", "moltanium_ingot"),
+            Map.entry("moltanium_dust", "moltanium_ingot"),
+            Map.entry("moltanium_plate", "moltanium_ingot"),
+            Map.entry("moltanium_gear", "moltanium_ingot"),
+            Map.entry("moltanium_tiles_stairs", "moltanium_tiles"),
+            Map.entry("moltanium_tiles_slab", "moltanium_tiles"),
+            // Building chapter: stairs, slabs and walls derived from their base block
+            Map.entry("gilded_forge_tiles_stairs", "gilded_forge_tiles"),
+            Map.entry("gilded_forge_tiles_slab", "gilded_forge_tiles"),
+            Map.entry("riveted_cast_iron_plate_stairs", "riveted_cast_iron_plate"),
+            Map.entry("riveted_cast_iron_plate_slab", "riveted_cast_iron_plate"),
+            Map.entry("riveted_cast_iron_plate_wall", "riveted_cast_iron_plate"),
+            Map.entry("copper_trimmed_deepslate_bricks_stairs", "copper_trimmed_deepslate_bricks"),
+            Map.entry("copper_trimmed_deepslate_bricks_slab", "copper_trimmed_deepslate_bricks"),
+            Map.entry("copper_trimmed_deepslate_bricks_wall", "copper_trimmed_deepslate_bricks")
+    );
+
+    private static void assertIntroducedOrDerived(Set<String> introducedSoFar, Entry entry, String chapter) {
+        if (introducedSoFar.contains(entry.id())) {
+            return;
+        }
+        if (mustBeIntroduced(entry)) {
+            assertTrue(false, "the guide never introduces " + entry.id() + " by the end of " + chapter);
+        }
+        String parent = DERIVED_ITEMS.get(entry.id());
+        assertTrue(parent != null, "the guide never introduces " + entry.id() + " by the end of "
+                + chapter + " and no derived parent is declared for it");
+        if (parent.startsWith("minecraft:")) {
+            return;
+        }
+        assertTrue(introducedSoFar.contains(parent),
+                "the guide omits " + entry.id() + " in " + chapter
+                        + " but its parent " + parent + " is not introduced by then");
+    }
+
     /** Recipe references; an embed/link of a bare item id introduces that item too. */
     private static final Pattern RECIPE_TOKEN =
             Pattern.compile("\\{(recipe|embed):([^} ]+)");
@@ -528,17 +631,14 @@ class ProgressionInvariantsTest {
             }
 
             // Every machine, gear piece and main ingot is introduced by the end of its chapter.
-            // Intermediate forms are left to JEI; they are not forced into the guide.
+            // Derived forms (dusts, plates, nuggets, stairs...) may stay in JEI, but their
+            // declared parent item must be introduced no later than the same chapter.
             introducedSoFar.addAll(en.get(chapter));
             for (Entry entry : MoltaProgression.ENTRIES) {
                 if (entry.era() == Era.BUILDING || entry.era().level() > chapterRank) {
                     continue;
                 }
-                if (!mustBeIntroduced(entry)) {
-                    continue;
-                }
-                assertTrue(introducedSoFar.contains(entry.id()),
-                        "the guide never introduces " + entry.id() + " by the end of " + chapter);
+                assertIntroducedOrDerived(introducedSoFar, entry, chapter);
             }
         }
 
@@ -548,6 +648,13 @@ class ProgressionInvariantsTest {
         for (String id : REPRESENTATIVE_BUILDING_ITEMS) {
             assertTrue(en.get("building").contains(id),
                     "the building chapter no longer introduces " + id);
+        }
+        introducedSoFar.addAll(en.get("building"));
+        for (Entry entry : MoltaProgression.ENTRIES) {
+            if (!"building".equals(entry.guideChapter())) {
+                continue;
+            }
+            assertIntroducedOrDerived(introducedSoFar, entry, "building");
         }
     }
 
@@ -713,8 +820,9 @@ class ProgressionInvariantsTest {
      */
     private static final List<String> DEPRECATED_NAMES = List.of(
             "蒸気オートマトン", "過圧チェストプレート", "地下中継機", "蒸気ダイナモ", "赤金流体パイプ",
+            "おがくずブリケット",
             "Steam Automaton", "Overpressure Chestplate", "Subterranean Relay", "Steam Dynamo",
-            "Cinder Gold Fluid Pipe", "Cinder-Gold Fluid Pipe");
+            "Cinder Gold Fluid Pipe", "Cinder-Gold Fluid Pipe", "Sawdust Briquette");
 
     @Test
     void noDeprecatedNamesInLangOrGuide() throws IOException {
@@ -732,6 +840,28 @@ class ProgressionInvariantsTest {
             }
         }
         assertTrue(hits.isEmpty(), "deprecated display names came back: " + hits);
+    }
+
+    @Test
+    void allItemGridsShowLiveLabels() throws IOException {
+        Pattern grid = Pattern.compile("\\{item_grid:[^}]+\\}");
+        List<String> violations = new ArrayList<>();
+        for (String locale : List.of("ja_jp", "en_us")) {
+            JsonObject lang = langJson(locale);
+            for (Map.Entry<String, JsonElement> entry : lang.entrySet()) {
+                if (!entry.getValue().isJsonPrimitive()) {
+                    continue;
+                }
+                Matcher m = grid.matcher(entry.getValue().getAsString());
+                while (m.find()) {
+                    String tag = m.group();
+                    if (tag.contains("labels=false") || (!tag.contains("labels=true") && !tag.contains("label=true"))) {
+                        violations.add(locale + ":" + entry.getKey() + " -> " + tag);
+                    }
+                }
+            }
+        }
+        assertTrue(violations.isEmpty(), "every guide item_grid must enable labels=true: " + violations);
     }
 
     private static Map<String, Set<String>> introducedByChapter(String locale) throws IOException {

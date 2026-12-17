@@ -1,12 +1,10 @@
 package com.kuronami.molta.registry.blockentity;
 
-import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModParticles;
-import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SafetyReliefValveBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,7 +14,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,7 +34,6 @@ import javax.annotation.Nullable;
 public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** Detent thresholds in mbar; index 0 = AUTO (segment-class default). */
     private static final int[] DETENT_MBAR = {0, 6_000, 4_500};
-    private static final int HISS_PERIOD_TICKS = 12;
 
     private int detentIndex;
     private boolean bleeding;
@@ -105,9 +101,6 @@ public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBloc
             }
             bleeding = true;
             spawnVentParticles(serverLevel, facing);
-            if (tickCount % HISS_PERIOD_TICKS == 0) {
-                MoltaSoundCues.playReliefHiss(serverLevel, worldPosition, SoundSource.BLOCKS, 0.5F, 1.0F);
-            }
         }
         if (bleeding) {
             setChanged();

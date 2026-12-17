@@ -32,7 +32,7 @@ public final class ProgressionAuditPolicy {
             // vanilla overworld stone, wood and odds and ends used by Molta recipes
             "minecraft:stone_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_tiles",
             "minecraft:cobblestone", "minecraft:gravel", "minecraft:glass", "minecraft:ice",
-            "minecraft:blue_ice", "minecraft:lapis_lazuli", "minecraft:slime_ball",
+            "minecraft:blue_ice", "minecraft:lapis_lazuli", "minecraft:slime_ball", "minecraft:redstone",
             "minecraft:leather", "minecraft:stick", "minecraft:book", "minecraft:chest",
             "minecraft:piston", "minecraft:torch", "minecraft:iron_bars",
             "minecraft:wheat", "minecraft:wheat_seeds", "minecraft:sweet_berries",
@@ -107,6 +107,26 @@ public final class ProgressionAuditPolicy {
             "block", BLOCK_MB);
 
     /**
+     * Maximum molten metal mB recoverable from vanilla iron and gold
+     * equipment, independently derived from vanilla crafting costs (one ingot
+     * = 144 mB) as an upper bound; it is not copied from the mod's melting
+     * recipe table.
+     */
+    private static final Map<String, Integer> VANILLA_EQUIPMENT_MB = Map.ofEntries(
+            Map.entry("minecraft:iron_sword", 288), Map.entry("minecraft:iron_shovel", 144),
+            Map.entry("minecraft:iron_pickaxe", 432), Map.entry("minecraft:iron_axe", 432),
+            Map.entry("minecraft:iron_hoe", 288), Map.entry("minecraft:iron_helmet", 720),
+            Map.entry("minecraft:iron_chestplate", 1152), Map.entry("minecraft:iron_leggings", 1008),
+            Map.entry("minecraft:iron_boots", 576), Map.entry("minecraft:iron_horse_armor", 864),
+            Map.entry("minecraft:chainmail_helmet", 360), Map.entry("minecraft:chainmail_chestplate", 576),
+            Map.entry("minecraft:chainmail_leggings", 504), Map.entry("minecraft:chainmail_boots", 288),
+            Map.entry("minecraft:golden_sword", 288), Map.entry("minecraft:golden_shovel", 144),
+            Map.entry("minecraft:golden_pickaxe", 432), Map.entry("minecraft:golden_axe", 432),
+            Map.entry("minecraft:golden_hoe", 288), Map.entry("minecraft:golden_helmet", 720),
+            Map.entry("minecraft:golden_chestplate", 1152), Map.entry("minecraft:golden_leggings", 1008),
+            Map.entry("minecraft:golden_boots", 576), Map.entry("minecraft:golden_horse_armor", 864));
+
+    /**
      * Molten value of a solid item id, or -1 when the item has no molten form.
      * Only native metals count: a {@code _dust} or {@code _gear} suffix alone is
      * not enough, so {@code coal_dust} or {@code auto_eject_gear} stay unvalued.
@@ -115,6 +135,10 @@ public final class ProgressionAuditPolicy {
         Integer exception = MOLTEN_MB_EXCEPTIONS.get(itemId);
         if (exception != null) {
             return exception;
+        }
+        Integer equipment = VANILLA_EQUIPMENT_MB.get(itemId);
+        if (equipment != null) {
+            return equipment;
         }
         String path = itemId.substring(itemId.indexOf(':') + 1);
         for (Map.Entry<String, Integer> form : MOLTEN_MB_BY_FORM.entrySet()) {

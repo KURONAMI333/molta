@@ -8,22 +8,30 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
 /**
  * Porter goal: haul up to 16 items per trip from a source to a store.
  * With both hammer links set it runs that fixed route; without links it
- * lifts machine output (and any cached store surplus) into the nearest
- * chest/barrel/vault within the home cache radius.
+ * only lifts machine and boiler output into the nearest cached
+ * chest/barrel/vault within the home cache radius. Stores are never an
+ * automatic source, and a source and destination that are the same block
+ * or the two halves of one double chest are refused so the porter can
+ * never loop items in place.
  */
 public class AutomatonPorterGoal extends Goal {
 
@@ -61,12 +69,15 @@ public class AutomatonPorterGoal extends Goal {
             return false;
         }
         if (automaton.getCachedFuelSourcePositions().isEmpty()
-                && automaton.getCachedBoilerPositions().isEmpty()) {
+                && automaton.getCachedBoilerPositions().isEmpty()
+                && automaton.getCachedMachineOutputPositions().isEmpty()) {
             automaton.refreshNearbyCache();
         }
         sourcePos = resolveSource();
         destPos = resolveDest();
-        if (sourcePos == null || destPos == null) {
+        if (sourcePos == null || destPos == null || isSameStoragePair(sourcePos, destPos)) {
+            sourcePos = null;
+            destPos = null;
             return false;
         }
         phaseTicks = 0;
@@ -79,7 +90,8 @@ public class AutomatonPorterGoal extends Goal {
         if (automaton.level().isClientSide || automaton.isDormant()) {
             return false;
         }
-        if (sourcePos == null || destPos == null || phaseTicks >= MAX_PHASE_TICKS) {
+        if (sourcePos == null || destPos == null || phaseTicks >= MAX_PHASE_TICKS
+                || isSameStoragePair(sourcePos, destPos)) {
             return false;
         }
         if (phase == Phase.TO_SOURCE) {
@@ -151,6 +163,11 @@ public class AutomatonPorterGoal extends Goal {
             if (stack.isEmpty() || !stack.getCraftingRemainingItem().isEmpty()) {
                 continue;
             }
+            // Only slots the handler actually lets us extract from (input and
+            // boiler fuel slots report a stack but refuse extraction).
+            if (handler.extractItem(slot, 1, true).isEmpty()) {
+                continue;
+            }
             ItemStack carried = automaton.getCarriedStack();
             // Components matter: two named swords or two potions are not one stack.
             if (!carried.isEmpty() && !ItemStack.isSameItemSameComponents(carried, stack)) {
@@ -217,12 +234,12 @@ public class AutomatonPorterGoal extends Goal {
         if (linked != null) {
             return hasAnyItem(linked) ? linked : null;
         }
-        // Auto mode: nearest cached machine/store that holds anything portable.
+        // Auto mode: nearest cached machine/boiler output that yields anything portable.
         BlockPos best = null;
         double bestDistSq = Double.MAX_VALUE;
-        List<BlockPos> candidates = new java.util.ArrayList<>();
+        List<BlockPos> candidates = new ArrayList<>();
+        candidates.addAll(automaton.getCachedMachineOutputPositions());
         candidates.addAll(automaton.getCachedBoilerPositions());
-        candidates.addAll(automaton.getCachedFuelSourcePositions());
         for (BlockPos pos : candidates) {
             double distSq = automaton.distanceToSqr(Vec3.atCenterOf(pos));
             if (distSq < bestDistSq && hasAnyItem(pos)) {
@@ -237,12 +254,12 @@ public class AutomatonPorterGoal extends Goal {
     private BlockPos resolveDest() {
         BlockPos linked = automaton.getPorterDestPos();
         if (linked != null) {
-            return linked;
+            return isSameStoragePair(sourcePos, linked) ? null : linked;
         }
         BlockPos best = null;
         double bestDistSq = Double.MAX_VALUE;
         for (BlockPos pos : automaton.getCachedFuelSourcePositions()) {
-            if (pos.equals(sourcePos)) {
+            if (isSameStoragePair(sourcePos, pos)) {
                 continue;
             }
             double distSq = automaton.distanceToSqr(Vec3.atCenterOf(pos));
@@ -254,13 +271,42 @@ public class AutomatonPorterGoal extends Goal {
         return best;
     }
 
+    /**
+     * True when two positions resolve to one container: the same block, or
+     * the two halves of a double chest. Chests are paired through the
+     * {@link ChestBlock} connection direction of the non-single half.
+     */
+    private boolean isSameStoragePair(@Nullable BlockPos a, @Nullable BlockPos b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        if (a.equals(b)) {
+            return true;
+        }
+        return isDoubleChestPartner(a, b) || isDoubleChestPartner(b, a);
+    }
+
+    private boolean isDoubleChestPartner(BlockPos pos, BlockPos other) {
+        Level level = automaton.level();
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof ChestBlock)
+                || state.getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
+            return false;
+        }
+        return pos.relative(ChestBlock.getConnectedDirection(state)).equals(other);
+    }
+
     private boolean hasAnyItem(BlockPos pos) {
         IItemHandler handler = handlerAt(pos);
         if (handler == null) {
             return false;
         }
         for (int slot = 0; slot < handler.getSlots(); slot++) {
-            if (!handler.getStackInSlot(slot).isEmpty()) {
+            if (!handler.getStackInSlot(slot).isEmpty()
+                    && !handler.extractItem(slot, 1, true).isEmpty()) {
                 return true;
             }
         }

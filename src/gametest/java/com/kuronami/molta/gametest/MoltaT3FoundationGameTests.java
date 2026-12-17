@@ -2,9 +2,12 @@ package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.recipe.DistillingRecipe;
+import com.kuronami.molta.recipe.DistillingRecipeInput;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity;
@@ -15,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -156,6 +160,51 @@ public class MoltaT3FoundationGameTests {
             helper.assertTrue(out.is(ModFluids.sourceForDistilled("geothermal_fuel").get()) && out.getAmount() >= 500,
                     "geothermal fuel not produced");
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void distillingRecipesWithoutSecondInputMatchAnyPlantOrFood(GameTestHelper helper) {
+        DistillingRecipe growth = null;
+        DistillingRecipe healing = null;
+        for (var holder : helper.getLevel().getRecipeManager()
+                .getAllRecipesFor(ModRecipeTypes.DISTILLING.get())) {
+            String path = holder.id().getPath();
+            if (path.equals("distilling/growth_mist")) {
+                growth = holder.value();
+            } else if (path.equals("distilling/healing_mist")) {
+                healing = holder.value();
+            }
+        }
+        helper.assertTrue(growth != null, "growth_mist distilling recipe missing");
+        helper.assertTrue(healing != null, "healing_mist distilling recipe missing");
+        FluidStack water500 = new FluidStack(Fluids.WATER, 500);
+        helper.assertTrue(growth.getInputBCount() == 0 && growth.getInputB().isEmpty(),
+                "growth_mist recipe must not require a second input item");
+        for (Item plant : java.util.List.of(Items.OAK_SAPLING, Items.POPPY)) {
+            helper.assertTrue(growth.matches(new DistillingRecipeInput(
+                            new ItemStack(plant, 2), ItemStack.EMPTY, water500), helper.getLevel()),
+                    "growth_mist did not match 2x " + plant + " with an empty second slot");
+        }
+        helper.assertTrue(!growth.matches(new DistillingRecipeInput(
+                        new ItemStack(Items.OAK_SAPLING, 1), ItemStack.EMPTY, water500), helper.getLevel()),
+                "growth_mist matched with only one plant");
+        helper.assertTrue(healing.getInputBCount() == 0 && healing.getInputB().isEmpty(),
+                "healing_mist recipe must not require a second input item");
+        for (Item food : java.util.List.of(Items.BREAD, Items.APPLE)) {
+            helper.assertTrue(healing.matches(new DistillingRecipeInput(
+                            new ItemStack(food, 1), ItemStack.EMPTY, water500), helper.getLevel()),
+                    "healing_mist did not match " + food + " with an empty second slot");
+        }
+        helper.assertTrue(!healing.matches(new DistillingRecipeInput(
+                        new ItemStack(Items.OAK_SAPLING, 1), ItemStack.EMPTY, water500), helper.getLevel()),
+                "healing_mist matched a sapling");
+        helper.assertTrue(growth.getOutputFluid().is(ModFluids.GROWTH_MIST.get())
+                        && growth.getOutputFluid().getAmount() == 1000,
+                "growth_mist output mismatch");
+        helper.assertTrue(healing.getOutputFluid().is(ModFluids.HEALING_MIST.get())
+                        && healing.getOutputFluid().getAmount() == 1000,
+                "healing_mist output mismatch");
+        helper.succeed();
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)

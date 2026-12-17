@@ -6,6 +6,7 @@ import com.kuronami.molta.entity.SteamAutomatonEntity;
 import com.kuronami.molta.logic.AutomatonRoleLogic;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.machine.MachineAtmosphere;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -47,6 +48,13 @@ public class SmithingHammerItem extends Item {
         // this click places the next point (porter source/dest, miner corner 1/2).
         if (applyAutomatonConfig(level, held, pos)) {
             return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+
+        if (ctx.getPlayer() != null && ctx.getPlayer().isShiftKeyDown()) {
+            InteractionResult pickup = HammerPickupHelper.tryPickup(ctx);
+            if (pickup != InteractionResult.PASS) {
+                return pickup;
+            }
         }
 
         BlockState state = level.getBlockState(pos);

@@ -5,6 +5,7 @@ import com.kuronami.molta.entity.SteamBuggyEntity;
 import com.kuronami.molta.machine.client.sound.MachineLoopSound;
 import com.kuronami.molta.registry.ModSounds;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -75,6 +76,13 @@ public class SteamBuggyRenderer extends GeoEntityRenderer<SteamBuggyEntity> {
     }
 
     @Override
+    protected void applyRotations(SteamBuggyEntity animatable, PoseStack poseStack,
+            float ageInTicks, float rotationYaw, float partialTick, float scale) {
+        float yaw = Mth.rotLerp(partialTick, animatable.yRotO, animatable.getYRot());
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+    }
+
+    @Override
     public void render(SteamBuggyEntity animatable, float entityYaw, float partialTick,
             PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         super.render(animatable, entityYaw, partialTick, poseStack, bufferSource, packedLight);
@@ -93,7 +101,7 @@ public class SteamBuggyRenderer extends GeoEntityRenderer<SteamBuggyEntity> {
         if (running) {
             if (loop == null) {
                 loop = MachineLoopSound.forEntity(ModSounds.BUGGY_ENGINE_LOOP.get(), buggy,
-                        SoundSource.NEUTRAL, 0.35F, buggy.isBoosting() ? 1.15F : 1.0F);
+                        SoundSource.NEUTRAL, 0.20F, buggy.isBoosting() ? 1.15F : 1.0F);
                 ENGINE_LOOPS.put(id, loop);
                 Minecraft.getInstance().getSoundManager().play(loop);
             } else {

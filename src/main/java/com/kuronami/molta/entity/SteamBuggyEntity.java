@@ -475,8 +475,11 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
                     Math.min(BuggyModuleLogic.DRILL_MAX_SPEED_BPT, target));
         }
 
-        if (!drilling && strafe != 0.0F && forward != 0.0F) {
-            setYRot(getYRot() - strafe * 2.2F);
+        if (!drilling) {
+            float yawDelta = BuggyPhysicsLogic.steerYawDelta(forward, strafe);
+            if (yawDelta != 0.0F) {
+                setYRot(getYRot() + yawDelta);
+            }
         }
 
         Vec3 look = Vec3.directionFromRotation(0.0F, getYRot());

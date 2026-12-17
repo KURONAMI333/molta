@@ -36,13 +36,13 @@
       {
         "name": "minecraft:block.heavy_core.place",
         "type": "event",
-        "volume": 0.65,
+        "volume": 0.9,
         "pitch": 0.78
       },
       {
         "name": "minecraft:block.deepslate.place",
         "type": "event",
-        "volume": 0.5,
+        "volume": 0.72,
         "pitch": 0.72
       }
     ]
@@ -53,7 +53,7 @@
       {
         "name": "minecraft:block.piston.extend",
         "type": "event",
-        "volume": 0.5,
+        "volume": 0.78,
         "pitch": 0.85
       }
     ]
@@ -63,7 +63,7 @@
       {
         "name": "minecraft:block.chain.place",
         "type": "event",
-        "volume": 0.35,
+        "volume": 0.55,
         "pitch": 1.12
       }
     ]
@@ -74,7 +74,7 @@
       {
         "name": "minecraft:block.iron_trapdoor.close",
         "type": "event",
-        "volume": 0.55,
+        "volume": 0.85,
         "pitch": 0.8
       }
     ]
@@ -84,7 +84,7 @@
       {
         "name": "minecraft:block.copper_bulb.turn_on",
         "type": "event",
-        "volume": 0.45,
+        "volume": 0.68,
         "pitch": 0.9
       }
     ]
@@ -255,11 +255,13 @@
     "sounds": [
       {
         "name": "molta:relief_hiss1",
-        "attenuation_distance": 16
+        "volume": 0.42,
+        "attenuation_distance": 10
       },
       {
         "name": "molta:relief_hiss2",
-        "attenuation_distance": 16
+        "volume": 0.42,
+        "attenuation_distance": 10
       }
     ]
   },
@@ -268,11 +270,13 @@
     "sounds": [
       {
         "name": "molta:overpressure_vent1",
-        "attenuation_distance": 24
+        "volume": 0.55,
+        "attenuation_distance": 14
       },
       {
         "name": "molta:overpressure_vent2",
-        "attenuation_distance": 24
+        "volume": 0.55,
+        "attenuation_distance": 14
       }
     ]
   },

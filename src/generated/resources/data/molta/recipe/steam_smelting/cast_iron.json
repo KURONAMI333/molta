@@ -10,6 +10,6 @@
   },
   "secondary_count": 1,
   "secondary_ingredient": {
-    "item": "minecraft:coal"
+    "tag": "minecraft:coals"
   }
 }

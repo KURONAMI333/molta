@@ -4,7 +4,7 @@
     "body": "molta:block/molten_spout_body",
     "gate": "molta:block/molten_trough_gate",
     "floor": "molta:block/molten_trough_floor",
-    "molten": "molta:block/molten_metal_still",
+    "molten": "molta:block/molten_iron_surface",
     "particle": "molta:block/molten_spout_body"
   },
   "elements": [
@@ -708,6 +708,7 @@
         3.45,
         16
       ],
+      "shade": false,
       "faces": {
         "down": {
           "texture": "#molten",
@@ -776,6 +777,7 @@
         5.2,
         12.05
       ],
+      "shade": false,
       "faces": {
         "down": {
           "texture": "#molten",
@@ -844,6 +846,7 @@
         0.95,
         9.75
       ],
+      "shade": false,
       "faces": {
         "down": {
           "texture": "#molten",

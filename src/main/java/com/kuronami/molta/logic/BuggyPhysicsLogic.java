@@ -41,6 +41,10 @@ public final class BuggyPhysicsLogic {
     public static final double WHEEL_CIRCUMFERENCE_M = Math.PI * 0.55;
     /** Forward speed gained or shed per tick, in blocks per tick. */
     public static final double ACCEL_PER_TICK = 0.04D;
+    /** Steering yaw rate at full forward input, in degrees per tick. */
+    public static final float STEER_RATE_DEG = 2.2F;
+    /** Pivot steering yaw rate with no throttle, in degrees per tick. */
+    public static final float PIVOT_STEER_RATE_DEG = 1.1F;
 
     private BuggyPhysicsLogic() {
     }
@@ -134,6 +138,24 @@ public final class BuggyPhysicsLogic {
             return deg;
         }
         return (float) (deg + signedDist / circumference * 360.0);
+    }
+
+    /**
+     * Signed yaw change for one tick of steering. Positive strafe input is
+     * left (Minecraft's {@code xxa}) and negative yaw turns left. Forward
+     * motion steers normally, reverse flips the turn like a car, and zero
+     * throttle pivots slowly in place.
+     */
+    public static float steerYawDelta(float forwardInput, float strafeInput) {
+        float forward = Math.max(-1.0F, Math.min(1.0F, forwardInput));
+        float strafe = Math.max(-1.0F, Math.min(1.0F, strafeInput));
+        if (strafe == 0.0F) {
+            return 0.0F;
+        }
+        if (forward == 0.0F) {
+            return -strafe * PIVOT_STEER_RATE_DEG;
+        }
+        return -strafe * STEER_RATE_DEG * forward;
     }
 
     /** Signed distance along a facing direction from a displacement. */

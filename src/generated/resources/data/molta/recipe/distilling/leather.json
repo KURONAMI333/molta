@@ -1,19 +1,19 @@
 {
   "type": "molta:distilling",
   "input_a": {
-    "item": "minecraft:melon_slice"
+    "item": "minecraft:rotten_flesh"
   },
   "input_a_count": 2,
   "input_b": {
-    "item": "minecraft:sugar"
+    "item": "molta:sawdust"
   },
-  "input_b_count": 1,
+  "input_b_count": 2,
   "input_fluid": {
     "amount": 500,
     "id": "minecraft:water"
   },
-  "output_fluid": {
-    "amount": 1000,
-    "id": "molta:healing_mist"
+  "result_item": {
+    "count": 1,
+    "id": "minecraft:leather"
   }
 }

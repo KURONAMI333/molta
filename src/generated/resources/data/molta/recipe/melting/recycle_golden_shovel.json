@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:golden_shovel"
+  },
+  "output": {
+    "amount": 96,
+    "id": "molta:molten_gold"
+  }
+}

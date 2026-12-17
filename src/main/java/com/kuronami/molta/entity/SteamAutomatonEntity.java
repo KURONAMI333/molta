@@ -7,6 +7,7 @@ import com.kuronami.molta.logic.AutomatonRoleLogic;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
 import com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
@@ -187,6 +188,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
     private final List<BlockPos> cachedBoilerPositions = new ArrayList<>();
     private final List<BlockPos> cachedFuelSourcePositions = new ArrayList<>();
     private final List<BlockPos> cachedChargingStandPositions = new ArrayList<>();
+    private final List<BlockPos> cachedMachineOutputPositions = new ArrayList<>();
 
     public SteamAutomatonEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -586,6 +588,11 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         return List.copyOf(cachedChargingStandPositions);
     }
 
+    /** Processing machines whose item output slots feed the porter. */
+    public List<BlockPos> getCachedMachineOutputPositions() {
+        return List.copyOf(cachedMachineOutputPositions);
+    }
+
     /**
      * Refreshes the work caches from block entities in the 3x3 chunks around
      * home. Never scans individual block coordinates and never loads chunks.
@@ -597,6 +604,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
         cachedBoilerPositions.clear();
         cachedFuelSourcePositions.clear();
         cachedChargingStandPositions.clear();
+        cachedMachineOutputPositions.clear();
         BlockPos center = getHomePos().orElseGet(this::blockPosition);
         int centerChunkX = net.minecraft.core.SectionPos.blockToSectionCoord(center.getX());
         int centerChunkZ = net.minecraft.core.SectionPos.blockToSectionCoord(center.getZ());
@@ -635,6 +643,10 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
                             || blockEntity instanceof LargeBronzeVaultBlockEntity) {
                         if (distSq <= CACHE_RADIUS_BLOCKS * CACHE_RADIUS_BLOCKS) {
                             cachedFuelSourcePositions.add(immutable);
+                        }
+                    } else if (blockEntity instanceof AbstractSteamProcessingBlockEntity) {
+                        if (distSq <= CACHE_RADIUS_BLOCKS * CACHE_RADIUS_BLOCKS) {
+                            cachedMachineOutputPositions.add(immutable);
                         }
                     }
                 }

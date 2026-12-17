@@ -132,6 +132,10 @@ public final class MoltaProgression {
             new Entry("bronze_cinder_drill", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 51),
             new Entry("large_bronze_tank", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 52),
             new Entry("large_bronze_vault", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 53),
+            new Entry("steam_crafter", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 54),
+            new Entry("steam_breaker", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 55),
+            new Entry("steam_vacuum", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 56),
+            new Entry("fluid_bottler", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 57),
             // ---- Machines, equipment and pipelines: era 3 ----
             new Entry("high_pressure_boiler_controller", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 51),
             new Entry("high_pressure_boiler_vent", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 52),
@@ -253,6 +257,7 @@ public final class MoltaProgression {
             new Entry("cinder_gold_gear", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 165),
             new Entry("bronze_block", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 166),
             new Entry("cinder_gold_block", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 167),
+            new Entry("precision_gearwork", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 168),
             // ---- Materials and buckets: era 3 ----
             new Entry("raw_tantalum", Category.MATERIALS_AND_BUCKETS, Era.LV3_RARE_METAL, "tier3_rare_metal", 168),
             new Entry("tantalum_ingot", Category.MATERIALS_AND_BUCKETS, Era.LV3_RARE_METAL, "tier3_rare_metal", 169),

@@ -14,8 +14,10 @@
     { "pos": [2, 1, 1], "state": "molta:steam_boiler[facing=west,lit=true]" },
     { "pos": [3, 1, 1], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
     { "pos": [4, 1, 1], "state": "molta:steam_crusher[facing=west]" },
-    { "pos": [5, 1, 1], "state": "molta:cast_iron_tank[bottom=true,top=true,window=true]" },
-    { "pos": [4, 2, 1], "state": "molta:pressure_gauge[facing=south]" },
+    { "pos": [5, 1, 1], "state": "molta:cast_iron_tank[bottom=true,top=false,window=true]" },
+    { "pos": [5, 2, 1], "state": "molta:cast_iron_tank[bottom=false,top=false,window=true]" },
+    { "pos": [5, 3, 1], "state": "molta:cast_iron_tank[bottom=false,top=true,window=true]" },
+    { "pos": [3, 2, 1], "state": "molta:pressure_gauge[facing=south]" },
     { "pos": [2, 1, 2], "state": "molta:copper_bellows[facing=north]" }
   ],
   "steps": []

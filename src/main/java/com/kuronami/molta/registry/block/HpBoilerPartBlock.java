@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.HpBoilerPartBlockEntity;
@@ -103,7 +104,8 @@ public class HpBoilerPartBlock extends Block implements EntityBlock {
                         && level.getBlockEntity(controllerPos) instanceof HighPressureBoilerBlockEntity boiler) {
                     boiler.disassembleSkipping(pos);
                 }
-                boolean allowed = dropAllowed == null || dropAllowed;
+                boolean allowed = (dropAllowed == null || dropAllowed)
+                        && !HammerPickupHelper.isSuppressingDrop(pos);
                 if (allowed && original != null && newState.is(net.minecraft.world.level.block.Blocks.AIR)) {
                     ItemStack drop = new ItemStack(original.asItem());
                     if (!drop.isEmpty()) {

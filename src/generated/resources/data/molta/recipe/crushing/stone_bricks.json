@@ -1,0 +1,10 @@
+{
+  "type": "molta:crushing",
+  "input": {
+    "item": "minecraft:stone_bricks"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "minecraft:cracked_stone_bricks"
+  }
+}

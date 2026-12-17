@@ -16,6 +16,7 @@ import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.DynamicSawingResolver;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
@@ -42,6 +43,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @JeiPlugin
@@ -165,8 +167,11 @@ public class MoltaJeiPlugin implements IModPlugin {
                         .toList());
         registration.addRecipes(WASHING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.WASHING.get()));
-        registration.addRecipes(SAWING_TYPE,
+        List<RecipeHolder<SawingRecipe>> sawingRecipes = new ArrayList<>(
                 recipeManager.getAllRecipesFor(ModRecipeTypes.SAWING.get()));
+        sawingRecipes.addAll(DynamicSawingResolver.collectDynamicRecipeHolders(
+                recipeManager, level.registryAccess(), level));
+        registration.addRecipes(SAWING_TYPE, sawingRecipes);
         registration.addRecipes(DISTILLING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.DISTILLING.get()));
         registration.addRecipes(QUENCHING_TYPE,

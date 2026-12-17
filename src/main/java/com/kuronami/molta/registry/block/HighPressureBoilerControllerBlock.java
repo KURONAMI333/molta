@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.machine.MachineFluidInteraction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -106,7 +107,9 @@ public class HighPressureBoilerControllerBlock extends Block implements EntityBl
         if (!level.isClientSide && !movedByPiston && !newState.is(state.getBlock())) {
             if (level.getBlockEntity(pos) instanceof HighPressureBoilerBlockEntity boiler) {
                 boiler.disassembleForRemoval();
-                boiler.dropContents(level, pos);
+                if (!HammerPickupHelper.isSuppressingDrop(pos)) {
+                    boiler.dropContents(level, pos);
+                }
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

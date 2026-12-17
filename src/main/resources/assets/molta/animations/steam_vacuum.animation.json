@@ -1,0 +1,92 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_vacuum.deploy": {
+      "animation_length": 0.7,
+      "sound_effects": {
+        "0.05": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.40": {
+          "effect": "molta:deploy_lock"
+        }
+      },
+      "bones": {
+        "fan_blade": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.7": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_vacuum.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "fan_blade": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.4": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_vacuum.work": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "fan_blade": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              720,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_vacuum.overclock": {
+      "loop": true,
+      "animation_length": 0.42,
+      "bones": {
+        "fan_blade": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.42": [
+              0,
+              720,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

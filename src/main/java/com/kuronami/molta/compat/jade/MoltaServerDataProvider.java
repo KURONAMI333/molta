@@ -44,6 +44,10 @@ import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
 import com.kuronami.molta.logic.MoltenTroughLogic;
+import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity;
+import com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -184,6 +188,13 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "large_bronze_tank");
             tag.putInt("fluid", tank.getFluidAmount());
             tag.putInt("capacity", LargeBronzeTankBlockEntity.CAPACITY_MB);
+        } else if (blockEntity instanceof GreatForgePressBlockEntity press) {
+            putProcessing(tag, "forge_press", press);
+        } else if (blockEntity instanceof SteamCrafterBlockEntity crafter) {
+            putProcessing(tag, "steam_crafter", crafter);
+        } else if (blockEntity instanceof FluidBottlerBlockEntity bottler) {
+            putProcessing(tag, "fluid_bottler", bottler);
+            putFluid(tag, bottler.getFluidTank().getFluidInTank(0), FluidBottlerBlockEntity.TANK_CAPACITY_MB);
         } else if (blockEntity instanceof AbstractSteamProcessingBlockEntity processing) {
             tag.putString("kind", "processing");
             tag.putInt("steam", processing.getSteamAmount());
@@ -204,8 +215,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("relay_mode", relay.getRelayMode().name());
             tag.putInt("fluid", relay.getFluidBuffer().getFluidAmount());
             tag.putInt("fluid_capacity", SubterraneanRelayBlockEntity.BUFFER_CAPACITY_MB);
-        } else if (blockEntity instanceof GreatForgePressBlockEntity press) {
-            putProcessing(tag, "forge_press", press);
         } else if (blockEntity instanceof CastIronTankBlockEntity tank) {
             tag.putString("kind", "tank");
             tag.putInt("width", tank.getWidth());
@@ -259,6 +268,14 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (blockEntity instanceof MoltenSpoutBlockEntity spout) {
             tag.putString("kind", "molten_spout");
             putFluid(tag, spout.getTank().getFluid(), MoltenTroughLogic.SPOUT_CAPACITY_MB);
+        } else if (blockEntity instanceof SteamBreakerBlockEntity breaker) {
+            tag.putString("kind", "steam_breaker");
+            tag.putInt("steam", breaker.getSteamTank().getFluidAmount());
+            tag.putInt("steam_capacity", SteamBreakerBlockEntity.CAPACITY_MB);
+        } else if (blockEntity instanceof SteamVacuumBlockEntity vacuum) {
+            tag.putString("kind", "steam_vacuum");
+            tag.putInt("steam", vacuum.getSteamTank().getFluidAmount());
+            tag.putInt("steam_capacity", SteamVacuumBlockEntity.CAPACITY_MB);
         }
     }
 
@@ -302,7 +319,16 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         tag.putDouble("pressure_multiplier", processing.displayPressureMultiplier());
         int progress = 0;
         int effectiveTicks = 0;
-        if (processing instanceof SteamCrusherBlockEntity crusher) {
+        if (processing instanceof SteamCrafterBlockEntity crafter) {
+            progress = crafter.getProgress();
+            effectiveTicks = crafter.getEffectiveTicks();
+        } else if (processing instanceof FluidBottlerBlockEntity bottler) {
+            progress = bottler.getProgress();
+            effectiveTicks = bottler.getEffectiveTicks();
+        } else if (processing instanceof GreatForgePressBlockEntity press) {
+            progress = press.getProgress();
+            effectiveTicks = press.getEffectiveTicks();
+        } else if (processing instanceof SteamCrusherBlockEntity crusher) {
             progress = crusher.getProgress();
             effectiveTicks = crusher.getEffectiveTicks();
         } else if (processing instanceof SteamFurnaceBlockEntity furnace) {
@@ -335,9 +361,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         } else if (processing instanceof SubterraneanBoreBlockEntity bore) {
             progress = bore.getProgress();
             effectiveTicks = bore.getEffectiveTicks();
-        } else if (processing instanceof GreatForgePressBlockEntity press) {
-            progress = press.getProgress();
-            effectiveTicks = press.getEffectiveTicks();
         }
         tag.putInt("progress_pct", effectiveTicks > 0
                 ? Math.round(100.0F * progress / effectiveTicks) : 0);

@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:obsidian"
+  },
+  "output": {
+    "amount": 1000,
+    "id": "minecraft:lava"
+  }
+}

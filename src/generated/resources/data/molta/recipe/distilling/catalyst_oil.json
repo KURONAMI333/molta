@@ -1,7 +1,7 @@
 {
   "type": "molta:distilling",
   "input_a": {
-    "item": "minecraft:coal"
+    "tag": "minecraft:coals"
   },
   "input_a_count": 2,
   "input_b": {

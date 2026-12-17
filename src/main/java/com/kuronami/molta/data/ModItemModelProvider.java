@@ -139,6 +139,10 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("magma_core_controller", 0.80F);
         geoMachineItem("large_bronze_tank", 0.80F);
         geoMachineItem("large_bronze_vault", 0.80F);
+        geoMachineItem("steam_crafter", 0.72F);
+        geoMachineItem("steam_breaker", 0.72F);
+        geoMachineItem("steam_vacuum", 0.72F);
+        geoMachineItem("fluid_bottler", 0.72F);
         for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
             basicItem(ModItems.distilledBucket(distilled).get());
         }
@@ -190,6 +194,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.COPPER_PLATE.get());
         basicItem(ModItems.GOLD_PLATE.get());
         basicItem(ModItems.CAST_IRON_GEAR.get());
+        basicItem(ModItems.PRECISION_GEARWORK.get());
         basicItem(ModItems.TIN_GEAR.get());
         basicItem(ModItems.LEAD_GEAR.get());
         basicItem(ModItems.IRON_GEAR.get());

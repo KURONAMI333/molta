@@ -12,6 +12,7 @@ import com.kuronami.molta.compat.emi.recipes.SawingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.SteamSmeltingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.WashingEmiRecipe;
 import com.kuronami.molta.compat.CompatMetalVisibility;
+import com.kuronami.molta.recipe.DynamicSawingResolver;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import dev.emi.emi.api.EmiEntrypoint;
@@ -94,6 +95,10 @@ public class MoltaEmiPlugin implements EmiPlugin {
                 .forEach(holder -> registry.addRecipe(new WashingEmiRecipe(holder)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.SAWING.get())
                 .forEach(holder -> registry.addRecipe(new SawingEmiRecipe(holder)));
+        if (provider != null) {
+            DynamicSawingResolver.collectDynamicRecipeHolders(recipeManager, provider, emiLevel)
+                    .forEach(holder -> registry.addRecipe(new SawingEmiRecipe(holder)));
+        }
         recipeManager.getAllRecipesFor(ModRecipeTypes.DISTILLING.get())
                 .forEach(holder -> registry.addRecipe(new DistillingEmiRecipe(holder)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.QUENCHING.get())

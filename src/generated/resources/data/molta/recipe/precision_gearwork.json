@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "molta:forged_glass"
+    },
+    "G": {
+      "item": "molta:bronze_gear"
+    },
+    "P": {
+      "item": "molta:cinder_gold_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "PG",
+    "RF"
+  ],
+  "result": {
+    "count": 2,
+    "id": "molta:precision_gearwork"
+  }
+}

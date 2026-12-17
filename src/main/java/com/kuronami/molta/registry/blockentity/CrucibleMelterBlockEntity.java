@@ -163,6 +163,9 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
             setActive(false);
             return;
         }
+        if (level instanceof ServerLevel serverLevel) {
+            pushFluidToAdjacentPipes(serverLevel, outputTank, FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK);
+        }
         ItemStack input = inventory.getStackInSlot(0);
         if (input.isEmpty()) {
             currentRecipe = null;

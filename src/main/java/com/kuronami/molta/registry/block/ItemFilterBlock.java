@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -101,7 +102,8 @@ public class ItemFilterBlock extends Block implements EntityBlock, IWrenchable {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!movedByPiston && !newState.is(state.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof ItemFilterBlockEntity filter) {
+            if (!HammerPickupHelper.isSuppressingDrop(pos)
+                    && level.getBlockEntity(pos) instanceof ItemFilterBlockEntity filter) {
                 filter.dropContents(level, pos);
             }
         }

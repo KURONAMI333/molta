@@ -1,6 +1,9 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
+import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -45,5 +48,8 @@ public class SafetyReliefValveRenderer extends GeoBlockRenderer<SafetyReliefValv
     public void render(SafetyReliefValveBlockEntity animatable, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        MachineLoopSounds.updateMachine(animatable,
+                MachineLoopSelection.single(animatable.isBleeding()),
+                new MachineLoopSounds.LoopSpec(ModSounds.RELIEF_HISS.get(), 0.36F), null);
     }
 }

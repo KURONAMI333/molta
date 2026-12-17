@@ -110,6 +110,24 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 ModItems.BRONZE_INGOT.get(), ModItems.CINDER_GOLD_INGOT.get());
         this.tag(hammerIngots).add(Items.IRON_INGOT, Items.COPPER_INGOT, Items.GOLD_INGOT);
 
+        TagKey<Item> growthMistPlants = TagKey.create(Registries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "growth_mist_plants"));
+        this.tag(growthMistPlants)
+                .add(ModItems.SAWDUST.get(), Items.WHEAT, Items.SUGAR_CANE, Items.KELP,
+                        Items.MOSS_BLOCK, Items.MOSS_CARPET, Items.VINE, Items.SWEET_BERRIES,
+                        Items.GLOW_BERRIES, Items.BAMBOO, Items.CACTUS, Items.BROWN_MUSHROOM,
+                        Items.RED_MUSHROOM, Items.CRIMSON_FUNGUS, Items.WARPED_FUNGUS,
+                        Items.POTATO, Items.CARROT, Items.BEETROOT, Items.PUMPKIN,
+                        Items.MELON_SLICE, Items.NETHER_WART, Items.COCOA_BEANS,
+                        Items.CHORUS_FRUIT, Items.SEAGRASS, Items.LILY_PAD,
+                        Items.SMALL_DRIPLEAF, Items.BIG_DRIPLEAF,
+                        Items.TWISTING_VINES, Items.WEEPING_VINES)
+                .addOptionalTag(ItemTags.SAPLINGS)
+                .addOptionalTag(ItemTags.FLOWERS)
+                .addOptionalTag(ItemTags.LEAVES)
+                .addOptionalTag(cTag("seeds"))
+                .addOptionalTag(cTag("crops"));
+
         this.tag(ModItems.MACHINE_UPGRADE_MODULES).add(ModItems.STEAM_SAVER_VALVE.get(),
                 ModItems.AUTO_EJECT_GEAR.get(), ModItems.BYPRODUCT_SIEVE.get(),
                 ModItems.PARALLEL_CHAMBER.get());

@@ -1,9 +1,8 @@
 {
   "type": "molta:washing",
-  "bonus_byproduct_chance": 0.33,
-  "bonus_primary_chance": 0.33,
+  "bonus_primary_chance": 0.2,
   "bonus_primary_nugget": {
-    "count": 2,
+    "count": 1,
     "id": "minecraft:gold_nugget"
   },
   "input": {

@@ -142,7 +142,7 @@ class MachineVisualStateTest {
         assertEquals(MachineVisualState.Phase.WORK, MachineVisualState.select(true, true, 0));
         assertEquals(MachineVisualState.Phase.WORK, MachineVisualState.select(true, true, 1));
         assertEquals(MachineVisualState.Phase.OVERCLOCK, MachineVisualState.select(true, true, 2));
-        assertEquals(0.38F, MachineVisualState.soundKeyframeVolume(MachineVisualState.Phase.DEPLOY, "molta:deploy_lock"), 1.0E-6F);
+        assertEquals(0.68F, MachineVisualState.soundKeyframeVolume(MachineVisualState.Phase.DEPLOY, "molta:deploy_lock"), 1.0E-6F);
         assertEquals(0, MachineVisualState.soundKeyframeCooldownTicks(MachineVisualState.Phase.DEPLOY, "molta:deploy_lock"));
         assertTrue(MachineVisualState.soundKeyframeVolume(MachineVisualState.Phase.WORK, "molta:steam_puff") <= 0.15F);
         assertTrue(MachineVisualState.soundKeyframeCooldownTicks(MachineVisualState.Phase.WORK, "molta:steam_puff") >= 30);

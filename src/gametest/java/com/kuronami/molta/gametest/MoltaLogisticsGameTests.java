@@ -265,4 +265,103 @@ public class MoltaLogisticsGameTests {
                 "hammer on north arm top must not toggle UP");
         helper.succeed();
     }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void fluidPipesAutoConnectToPressureDevicesOnAllFaces(GameTestHelper helper) {
+        Block[] pipes = {
+                ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                ModBlocks.BRONZE_FLUID_PIPE.get(),
+                ModBlocks.CINDER_GOLD_FLUID_PIPE.get()
+        };
+        Block[] devices = {
+                ModBlocks.SAFETY_RELIEF_VALVE.get(),
+                ModBlocks.PRESSURE_GAUGE.get(),
+                ModBlocks.STEAM_WHISTLE.get(),
+                ModBlocks.PRESSURE_REGULATOR.get(),
+                ModBlocks.COPPER_PIPE_NOZZLE.get()
+        };
+        BlockPos devicePos = new BlockPos(4, 4, 4);
+        for (Block pipeBlock : pipes) {
+            for (Block deviceBlock : devices) {
+                for (Direction dir : Direction.values()) {
+                    BlockPos pipePos = devicePos.relative(dir);
+                    Direction towardDevice = dir.getOpposite();
+                    helper.setBlock(pipePos, Blocks.AIR);
+                    helper.setBlock(devicePos, Blocks.AIR);
+                    helper.setBlock(pipePos, pipeBlock);
+                    helper.setBlock(devicePos, deviceBlock);
+                    helper.assertTrue(
+                            helper.getBlockState(pipePos).getValue(AbstractPipeBlock.property(towardDevice))
+                                    == PipeConnection.NORMAL,
+                            pipeBlock + " did not auto-connect toward " + deviceBlock + " on " + towardDevice);
+                    helper.setBlock(devicePos, Blocks.AIR);
+                    helper.assertTrue(
+                            helper.getBlockState(pipePos).getValue(AbstractPipeBlock.property(towardDevice))
+                                    == PipeConnection.NONE,
+                            pipeBlock + " kept face " + towardDevice + " after removing " + deviceBlock);
+                    helper.setBlock(devicePos, deviceBlock);
+                    helper.assertTrue(
+                            helper.getBlockState(pipePos).getValue(AbstractPipeBlock.property(towardDevice))
+                                    == PipeConnection.NORMAL,
+                            pipeBlock + " did not reconnect toward " + deviceBlock + " after re-adding it");
+                    helper.setBlock(pipePos, Blocks.AIR);
+                }
+            }
+        }
+        helper.setBlock(devicePos, Blocks.AIR);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void filledTankDoesNotPushIntoTankNormalFluidPipe(GameTestHelper helper) {
+        BlockPos tankPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 2, 2);
+        helper.setBlock(pipePos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.setBlock(tankPos, ModBlocks.CAST_IRON_TANK.get());
+        helper.assertTrue(helper.getBlockState(pipePos).getValue(AbstractPipeBlock.WEST) == PipeConnection.NORMAL,
+                "pipe beside tank should auto-connect NORMAL toward tank");
+        CastIronTankBlockEntity tank = helper.getBlockEntity(tankPos);
+        int filled = tank.getFluidHandler().fill(new FluidStack(Fluids.WATER, 1000),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(filled > 0, "tank accepted no water in test setup");
+
+        helper.runAfterDelay(30, () -> {
+            FluidPipeBlockEntity pipe = helper.getBlockEntity(pipePos);
+            helper.assertTrue(pipe.getFluidAmount() == 0,
+                    "tank pushed water into a NORMAL fluid pipe; storage must need EXTRACT");
+            helper.assertTrue(tank.getCombinedFluid().getAmount() == filled,
+                    "tank drained into a NORMAL fluid pipe; storage must need EXTRACT");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void chestDoesNotPushIntoNormalItemPipe(GameTestHelper helper) {
+        BlockPos sourceChestPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 2, 2);
+        BlockPos destChestPos = new BlockPos(4, 2, 2);
+        helper.setBlock(sourceChestPos, Blocks.CHEST);
+        ChestBlockEntity source = helper.getBlockEntity(sourceChestPos);
+        source.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        helper.setBlock(pipePos, pipeState(ModBlocks.CAST_IRON_ITEM_PIPE.get(), Map.of(
+                Direction.WEST, PipeConnection.NORMAL,
+                Direction.EAST, PipeConnection.NORMAL)));
+        helper.setBlock(destChestPos, Blocks.CHEST);
+
+        helper.runAfterDelay(30, () -> {
+            ChestBlockEntity dest = helper.getBlockEntity(destChestPos);
+            boolean destEmpty = true;
+            for (int i = 0; i < dest.getContainerSize(); i++) {
+                if (!dest.getItem(i).isEmpty()) {
+                    destEmpty = false;
+                    break;
+                }
+            }
+            helper.assertTrue(destEmpty,
+                    "chest pushed items into a NORMAL item pipe; storage must need EXTRACT");
+            helper.assertTrue(source.getItem(0).getCount() == 8,
+                    "source chest lost items through a NORMAL item pipe");
+            helper.succeed();
+        });
+    }
 }

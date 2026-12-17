@@ -78,6 +78,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.SUBTERRANEAN_BORE.get(),
                 ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
+        pickaxe.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
+                ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
         for (String metal : ModBlocks.METALS) {
             pickaxe.add(ModBlocks.moltenBlock(metal).get());
         }
@@ -101,7 +103,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(),
                 ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(),
-                ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
+                ModBlocks.CINDER_GOLD_FLUID_PIPE.get(),
+                ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
+                ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
@@ -149,6 +153,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.SUBTERRANEAN_BORE.get(),
                 ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
+        needsIron.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
+                ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
 
         this.tag(cTag("ores")).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(cTag("ores")).add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());
@@ -219,6 +225,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         net.minecraft.world.level.block.Blocks.CHAIN_COMMAND_BLOCK,
                         net.minecraft.world.level.block.Blocks.REPEATING_COMMAND_BLOCK,
                         net.minecraft.world.level.block.Blocks.STRUCTURE_BLOCK,
-                        net.minecraft.world.level.block.Blocks.JIGSAW);
+                        net.minecraft.world.level.block.Blocks.JIGSAW,
+                        ModBlocks.MACHINE_PART.get());
     }
 }

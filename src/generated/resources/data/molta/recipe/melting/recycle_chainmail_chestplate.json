@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:chainmail_chestplate"
+  },
+  "output": {
+    "amount": 432,
+    "id": "molta:molten_iron"
+  }
+}

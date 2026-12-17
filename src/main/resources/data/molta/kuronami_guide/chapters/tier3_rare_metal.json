@@ -15,7 +15,7 @@
     "era3_map": {
       "x": 0,
       "y": 0,
-      "icon": { "id": "molta:high_pressure_boiler_controller" },
+      "icon": { "id": "molta:engineers_manual" },
       "tasks": [],
       "rewards": []
     },
@@ -57,7 +57,7 @@
     "power": {
       "x": 0,
       "y": 6,
-      "icon": { "id": "molta:pressure_gauge" },
+      "icon": { "id": "molta:cooling_jacket" },
       "tasks": [],
       "rewards": []
     },

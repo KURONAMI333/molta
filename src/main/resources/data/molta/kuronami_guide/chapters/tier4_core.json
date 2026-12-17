@@ -15,7 +15,7 @@
     "era4_map": {
       "x": 0,
       "y": 0,
-      "icon": { "id": "molta:moltanium_ingot" },
+      "icon": { "id": "molta:engineers_manual" },
       "tasks": [],
       "rewards": []
     },

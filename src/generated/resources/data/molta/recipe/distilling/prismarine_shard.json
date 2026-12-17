@@ -1,19 +1,18 @@
 {
   "type": "molta:distilling",
   "input_a": {
-    "item": "minecraft:sweet_berries"
+    "item": "minecraft:lapis_lazuli"
   },
-  "input_a_count": 2,
   "input_b": {
-    "item": "minecraft:wheat"
+    "item": "minecraft:sand"
   },
   "input_b_count": 2,
   "input_fluid": {
     "amount": 500,
     "id": "minecraft:water"
   },
-  "output_fluid": {
-    "amount": 1000,
-    "id": "molta:growth_mist"
+  "result_item": {
+    "count": 2,
+    "id": "minecraft:prismarine_shard"
   }
 }

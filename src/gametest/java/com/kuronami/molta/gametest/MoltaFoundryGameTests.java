@@ -8,9 +8,12 @@ import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.AlloyMixerBlock;
 import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.block.CrucibleMelterBlock;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
+import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -18,12 +21,16 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @GameTestHolder(Molta.MODID)
@@ -50,6 +57,15 @@ public class MoltaFoundryGameTests {
         helper.setBlock(pos, ModBlocks.CASTING_STAMPER.get().defaultBlockState()
                 .setValue(CastingStamperBlock.FACING, Direction.EAST));
         helper.setBlock(pos.above(), MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), new Vec3i(0, 1, 0)));
+    }
+
+    private static BlockState fluidPipeState(Block block, Map<Direction, PipeConnection> connections) {
+        BlockState state = block.defaultBlockState();
+        for (Direction dir : Direction.values()) {
+            state = state.setValue(AbstractPipeBlock.property(dir),
+                    connections.getOrDefault(dir, PipeConnection.NONE));
+        }
+        return state;
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
@@ -116,5 +132,115 @@ public class MoltaFoundryGameTests {
             helper.assertTrue(stamper.getInventory().getStackInSlot(0).is(ModItems.INGOT_CAST.get()),
                     "stamper consumed the cast");
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void melterAutoPushesHotOutputIntoAdjacentPipe(GameTestHelper helper) {
+        BlockPos melterPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 2, 2);
+        placeMelter(helper, melterPos);
+        helper.setBlock(pipePos, fluidPipeState(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), Map.of(
+                Direction.WEST, PipeConnection.NORMAL)));
+        CrucibleMelterBlockEntity melter = helper.getBlockEntity(melterPos);
+        melter.getOutputTank().fill(new FluidStack(ModFluids.sourceFor("copper").get(), 144),
+                IFluidHandler.FluidAction.EXECUTE);
+
+        helper.succeedWhen(() -> {
+            helper.assertBlockEntityData(pipePos,
+                    (FluidPipeBlockEntity be) -> be.getPoolFluid().is(ModFluids.sourceFor("copper").get())
+                            && be.getFluidAmount() > 0,
+                    () -> "melter did not push molten output into NORMAL cinder-gold pipe");
+            helper.assertTrue(melter.getOutputAmount() == 0,
+                    "melter tank still held output after pushing into pipe");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void melterSkipsCastIronPipeForHotOutput(GameTestHelper helper) {
+        BlockPos melterPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 2, 2);
+        placeMelter(helper, melterPos);
+        helper.setBlock(pipePos, fluidPipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(), Map.of(
+                Direction.WEST, PipeConnection.NORMAL)));
+        CrucibleMelterBlockEntity melter = helper.getBlockEntity(melterPos);
+        melter.getOutputTank().fill(new FluidStack(ModFluids.sourceFor("copper").get(), 144),
+                IFluidHandler.FluidAction.EXECUTE);
+
+        helper.runAfterDelay(30, () -> {
+            FluidPipeBlockEntity pipe = helper.getBlockEntity(pipePos);
+            helper.assertTrue(pipe.getFluidAmount() == 0,
+                    "cast-iron pipe accepted hot molten output");
+            helper.assertTrue(melter.getOutputAmount() == 144,
+                    "melter output changed with only a cast-iron pipe adjacent");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void melterSkipsFluidMismatchPipe(GameTestHelper helper) {
+        BlockPos melterPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 2, 2);
+        placeMelter(helper, melterPos);
+        helper.setBlock(pipePos, fluidPipeState(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), Map.of(
+                Direction.WEST, PipeConnection.NORMAL)));
+        FluidPipeBlockEntity pipe = helper.getBlockEntity(pipePos);
+        int accepted = pipe.handler(null).fill(new FluidStack(Fluids.WATER, 500),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(accepted > 0, "pipe refused water in test setup");
+        CrucibleMelterBlockEntity melter = helper.getBlockEntity(melterPos);
+        melter.getOutputTank().fill(new FluidStack(ModFluids.sourceFor("copper").get(), 144),
+                IFluidHandler.FluidAction.EXECUTE);
+
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(pipe.getPoolFluid().getFluid() == Fluids.WATER,
+                    "pipe fluid changed from water to molten copper");
+            helper.assertTrue(pipe.getFluidAmount() == accepted,
+                    "water-filled pipe amount changed: " + pipe.getFluidAmount());
+            helper.assertTrue(melter.getOutputAmount() == 144,
+                    "melter pushed molten output into a water-filled pipe");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void melterIgnoresPipeFaceTurnedNone(GameTestHelper helper) {
+        BlockPos melterPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 2, 2);
+        placeMelter(helper, melterPos);
+        helper.setBlock(pipePos, fluidPipeState(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), Map.of(
+                Direction.EAST, PipeConnection.NORMAL)));
+        CrucibleMelterBlockEntity melter = helper.getBlockEntity(melterPos);
+        melter.getOutputTank().fill(new FluidStack(ModFluids.sourceFor("copper").get(), 144),
+                IFluidHandler.FluidAction.EXECUTE);
+
+        helper.runAfterDelay(30, () -> {
+            FluidPipeBlockEntity pipe = helper.getBlockEntity(pipePos);
+            helper.assertTrue(pipe.getFluidAmount() == 0,
+                    "melter pushed output into a pipe whose face toward it is NONE");
+            helper.assertTrue(melter.getOutputAmount() == 144,
+                    "melter output dropped with a NONE pipe face");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void alloyMixerAutoPushesOutputIntoAdjacentProxyPipe(GameTestHelper helper) {
+        BlockPos mixerPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 3, 2);
+        placeMixer(helper, mixerPos);
+        helper.setBlock(pipePos, fluidPipeState(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), Map.of(
+                Direction.WEST, PipeConnection.NORMAL)));
+        AlloyMixerBlockEntity mixer = helper.getBlockEntity(mixerPos);
+        mixer.getInputA().fill(new FluidStack(ModFluids.sourceFor("copper").get(), 36),
+                IFluidHandler.FluidAction.EXECUTE);
+        mixer.getInputB().fill(new FluidStack(ModFluids.sourceFor("tin").get(), 36),
+                IFluidHandler.FluidAction.EXECUTE);
+        mixer.getOutputTank().fill(new FluidStack(ModFluids.sourceFor("bronze").get(), 144),
+                IFluidHandler.FluidAction.EXECUTE);
+
+        helper.succeedWhen(() -> helper.assertBlockEntityData(pipePos,
+                (FluidPipeBlockEntity be) -> be.getPoolFluid().is(ModFluids.sourceFor("bronze").get())
+                        && be.getFluidAmount() > 0,
+                () -> "mixer did not push output into NORMAL pipe beside a proxy cell"));
     }
 }

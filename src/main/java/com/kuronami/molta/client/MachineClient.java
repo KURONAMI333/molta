@@ -56,6 +56,12 @@ import com.kuronami.molta.registry.block.SteamPumpBlock;
 import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
+import com.kuronami.molta.machine.client.render.SteamCrafterRenderer;
+import com.kuronami.molta.machine.client.render.SteamBreakerRenderer;
+import com.kuronami.molta.machine.client.render.SteamVacuumRenderer;
+import com.kuronami.molta.machine.client.render.FluidBottlerRenderer;
+import com.kuronami.molta.registry.block.SteamCrafterBlock;
+import com.kuronami.molta.registry.block.FluidBottlerBlock;
 import com.kuronami.molta.registry.menu.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -109,6 +115,10 @@ public final class MachineClient {
                 com.kuronami.molta.machine.client.render.LargeBronzeVaultRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_TROUGH.get(), MoltenTroughRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_SPOUT.get(), MoltenSpoutRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_CRAFTER.get(), SteamCrafterRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_BREAKER.get(), SteamBreakerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_VACUUM.get(), SteamVacuumRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BOTTLER.get(), FluidBottlerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BRONZE_FLUID_PIPE.get(), FluidPipeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get(), FluidPipeRenderer::new);
@@ -158,6 +168,10 @@ public final class MachineClient {
         MachinePlacementPreviewRenderer.register(ModItems.LARGE_BRONZE_VAULT.get(),
                 ModBlocks.LARGE_BRONZE_VAULT.get(),
                 com.kuronami.molta.registry.block.LargeBronzeVaultBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRAFTER.get(), ModBlocks.STEAM_CRAFTER.get(),
+                SteamCrafterBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.FLUID_BOTTLER.get(), ModBlocks.FLUID_BOTTLER.get(),
+                FluidBottlerBlock.FOOTPRINT);
     }
 
     @SubscribeEvent
@@ -182,5 +196,7 @@ public final class MachineClient {
         event.register(ModMenus.MAGMA_CORE.get(), MagmaCoreScreen::new);
         event.register(ModMenus.GREAT_FORGE_PRESS.get(), GreatForgePressScreen::new);
         event.register(ModMenus.LARGE_BRONZE_VAULT.get(), LargeBronzeVaultScreen::new);
+        event.register(ModMenus.STEAM_CRAFTER.get(), SteamCrafterScreen::new);
+        event.register(ModMenus.FLUID_BOTTLER.get(), FluidBottlerScreen::new);
     }
 }

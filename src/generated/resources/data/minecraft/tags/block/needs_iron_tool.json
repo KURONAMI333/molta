@@ -65,6 +65,10 @@
     "molta:subterranean_bore",
     "molta:large_bronze_vault",
     "molta:large_bronze_tank",
-    "molta:cinder_gold_fluid_pipe"
+    "molta:cinder_gold_fluid_pipe",
+    "molta:steam_crafter",
+    "molta:steam_breaker",
+    "molta:steam_vacuum",
+    "molta:fluid_bottler"
   ]
 }

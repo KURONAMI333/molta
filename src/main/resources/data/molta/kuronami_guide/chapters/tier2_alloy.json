@@ -15,7 +15,7 @@
     "era2_map": {
       "x": 0,
       "y": 0,
-      "icon": { "id": "molta:crucible_melter" },
+      "icon": { "id": "molta:engineers_manual" },
       "tasks": [],
       "rewards": []
     },
@@ -107,6 +107,13 @@
       "x": 0,
       "y": 13,
       "icon": { "id": "molta:bronze_cinder_drill" },
+      "tasks": [],
+      "rewards": []
+    },
+    "automation": {
+      "x": 0,
+      "y": 14,
+      "icon": { "id": "molta:steam_crafter" },
       "tasks": [],
       "rewards": []
     }

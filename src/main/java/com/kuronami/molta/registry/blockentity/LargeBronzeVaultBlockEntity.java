@@ -6,6 +6,7 @@ import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.menu.LargeBronzeVaultMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -46,6 +47,12 @@ public class LargeBronzeVaultBlockEntity extends BlockEntity implements IMoltaMa
     private static final int ACTIVITY_PULSE_TICKS = 40;
 
     private final ItemStackHandler inventory = new ItemStackHandler(TOTAL_SLOTS) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return !stack.has(DataComponents.BLOCK_ENTITY_DATA)
+                    && stack.getItem().canFitInsideContainerItems();
+        }
+
         @Override
         protected void onContentsChanged(int slot) {
             pulseTicks = ACTIVITY_PULSE_TICKS;

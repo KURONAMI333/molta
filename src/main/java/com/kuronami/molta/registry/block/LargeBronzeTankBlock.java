@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
+import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.machine.MachineAtmosphere;
 import com.kuronami.molta.machine.MachineFluidInteraction;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -171,14 +172,17 @@ public class LargeBronzeTankBlock extends HorizontalDirectionalBlock implements 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!movedByPiston && !MachineFootprint.isCascadeSuppressed() && !newState.is(state.getBlock())) {
+            boolean pickupSuppressed = HammerPickupHelper.isSuppressingDrop(pos);
             boolean suppressed = false;
             try {
                 FluidStack stored = FluidStack.EMPTY;
                 if (level.getBlockEntity(pos) instanceof LargeBronzeTankBlockEntity tank) {
                     stored = tank.getFluid().copy();
-                    tank.dropMachineContents(level, pos);
+                    if (!pickupSuppressed) {
+                        tank.dropMachineContents(level, pos);
+                    }
                 }
-                suppressed = Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
+                suppressed = pickupSuppressed || Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
                 if (!suppressed && !level.isClientSide()) {
                     ItemStack drop = new ItemStack(ModItems.LARGE_BRONZE_TANK.get());
                     if (!stored.isEmpty()) {

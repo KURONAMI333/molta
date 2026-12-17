@@ -1,7 +1,7 @@
 {
   "type": "molta:crushing",
   "input": {
-    "item": "minecraft:coal"
+    "tag": "minecraft:coals"
   },
   "primary_output": {
     "count": 1,

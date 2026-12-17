@@ -16,6 +16,7 @@ import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.block.CoolingJacketBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PressureRegulatorBlock;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
@@ -437,7 +438,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             return;
         }
         steamTank.drain(vented, IFluidHandler.FluidAction.EXECUTE);
-        MoltaSoundCues.playSteamPuff(serverLevel, worldPosition, SoundSource.BLOCKS, 0.40F, 1.0F);
+        MoltaSoundCues.playSteamPuff(serverLevel, worldPosition, SoundSource.BLOCKS, 0.18F, 1.0F);
         serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
                 worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
                 8, 0.2, 0.3, 0.2, 0.05);
@@ -600,27 +601,26 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
         SteamSegment segment = adjacentPoolSegment();
         if (segment != null) {
-            int draw = SteamPressureNetworkLogic.computeConsumerDrawMb(
-                    amount, segment.pressureMbar(), segment.isSuperheated());
-            if (draw <= 0) {
-                return false;
-            }
             FluidStack template = segment.getFluidTemplate();
-            if (template.isEmpty() || !isSteamTankFluid(template)) {
-                return false;
+            if (!template.isEmpty() && isSteamTankFluid(template)) {
+                int draw = SteamPressureNetworkLogic.computeConsumerDrawMb(
+                        amount, segment.pressureMbar(), segment.isSuperheated());
+                if (draw <= 0) {
+                    return false;
+                }
+                FluidStack simulated = segment.drain(template.copyWithAmount(draw),
+                        IFluidHandler.FluidAction.SIMULATE, draw);
+                if (simulated.getAmount() < draw) {
+                    return false;
+                }
+                FluidStack drained = segment.drain(template.copyWithAmount(draw),
+                        IFluidHandler.FluidAction.EXECUTE, draw);
+                if (drained.getAmount() < draw) {
+                    return false;
+                }
+                setChanged();
+                return true;
             }
-            FluidStack simulated = segment.drain(template.copyWithAmount(draw),
-                    IFluidHandler.FluidAction.SIMULATE, draw);
-            if (simulated.getAmount() < draw) {
-                return false;
-            }
-            FluidStack drained = segment.drain(template.copyWithAmount(draw),
-                    IFluidHandler.FluidAction.EXECUTE, draw);
-            if (drained.getAmount() < draw) {
-                return false;
-            }
-            setChanged();
-            return true;
         }
         if (steamTank.getFluidAmount() < amount) {
             return false;
@@ -690,8 +690,11 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         int progressBefore = progressValue();
         int effectiveTicksBefore = effectiveTicksValue();
         String inventoryBefore = inventorySnapshot();
-        if (hasAutoEject() && tickCount % 10 == 0) {
-            tryEjectOutputs(serverLevel);
+        if (tickCount % 10 == 0) {
+            if (hasAutoEject()) {
+                tryEjectOutputs(serverLevel);
+            }
+            pushItemsToAdjacentItemPipes(serverLevel);
         }
         processTick();
         maybeVentOverpressure(serverLevel);
@@ -776,6 +779,123 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
                 }
             }
             inventory.setStackInSlot(slot, remaining);
+        }
+    }
+
+    /**
+     * Pushes up to {@code maxMb} of {@code tank}'s fluid into adjacent Molta
+     * fluid pipes whose face toward this machine is NORMAL. The pipe's rating
+     * and fluid match are respected; non-pipe neighbours are left untouched.
+     */
+    protected void pushFluidToAdjacentPipes(ServerLevel serverLevel, FluidTank tank, int maxMb) {
+        if (maxMb <= 0 || tank.getFluidAmount() <= 0) {
+            return;
+        }
+        FluidStack fluid = tank.getFluidInTank(0);
+        if (fluid.isEmpty()) {
+            return;
+        }
+        var cells = com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
+                worldPosition, machineFacing(), footprint());
+        var cellSet = new java.util.HashSet<>(cells);
+        int remaining = Math.min(maxMb, fluid.getAmount());
+        for (BlockPos cell : cells) {
+            for (Direction dir : Direction.values()) {
+                if (remaining <= 0) {
+                    return;
+                }
+                BlockPos neighborPos = cell.relative(dir);
+                if (cellSet.contains(neighborPos) || !serverLevel.isLoaded(neighborPos)) {
+                    continue;
+                }
+                if (!(serverLevel.getBlockEntity(neighborPos) instanceof FluidPipeBlockEntity pipe)) {
+                    continue;
+                }
+                Direction pipeSide = dir.getOpposite();
+                if (pipe.connection(pipeSide) != PipeConnection.NORMAL) {
+                    continue;
+                }
+                FluidStack poolFluid = pipe.getPoolFluid();
+                if (!poolFluid.isEmpty() && !poolFluid.isFluidEqual(fluid)) {
+                    continue;
+                }
+                FluidStack offer = fluid.copyWithAmount(remaining);
+                if (!pipe.canCarry(offer)) {
+                    continue;
+                }
+                IFluidHandler dest = pipe.handler(pipeSide);
+                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                if (accepted <= 0) {
+                    continue;
+                }
+                offer.setAmount(accepted);
+                int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                if (moved > 0) {
+                    tank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    remaining -= moved;
+                    setChanged();
+                }
+            }
+        }
+    }
+
+    /**
+     * Pushes output slots into adjacent Molta item pipes whose face toward
+     * this machine is NORMAL. Items travel through the pipe network's NORMAL
+     * faces, so filters and destination inventories accept them as usual.
+     */
+    protected void pushItemsToAdjacentItemPipes(ServerLevel serverLevel) {
+        int[] slots = outputSlots();
+        if (slots.length == 0) {
+            return;
+        }
+        var cells = com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
+                worldPosition, machineFacing(), footprint());
+        var cellSet = new java.util.HashSet<>(cells);
+        for (int slot : slots) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = stack.copy();
+            boolean movedAny = false;
+            for (BlockPos cell : cells) {
+                for (Direction dir : Direction.values()) {
+                    if (remaining.isEmpty()) {
+                        break;
+                    }
+                    BlockPos neighborPos = cell.relative(dir);
+                    if (cellSet.contains(neighborPos) || !serverLevel.isLoaded(neighborPos)) {
+                        continue;
+                    }
+                    if (!(serverLevel.getBlockEntity(neighborPos) instanceof ItemPipeBlockEntity pipe)) {
+                        continue;
+                    }
+                    Direction pipeSide = dir.getOpposite();
+                    if (pipe.connection(pipeSide) != PipeConnection.NORMAL) {
+                        continue;
+                    }
+                    ItemStack simulated = pipe.pushIntoNetwork(remaining.copy(), pipeSide, true);
+                    int insertable = remaining.getCount() - simulated.getCount();
+                    if (insertable <= 0) {
+                        continue;
+                    }
+                    ItemStack offer = remaining.copyWithCount(insertable);
+                    ItemStack left = pipe.pushIntoNetwork(offer, pipeSide, false);
+                    int moved = insertable - left.getCount();
+                    if (moved > 0) {
+                        remaining.shrink(moved);
+                        movedAny = true;
+                    }
+                }
+                if (remaining.isEmpty()) {
+                    break;
+                }
+            }
+            if (movedAny) {
+                inventory.setStackInSlot(slot, remaining);
+                setChanged();
+            }
         }
     }
 

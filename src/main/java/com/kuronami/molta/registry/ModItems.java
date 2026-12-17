@@ -285,6 +285,18 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> LARGE_BRONZE_TANK = ITEMS.registerItem("large_bronze_tank",
             props -> new GeoMachineBlockItem(ModBlocks.LARGE_BRONZE_TANK.get(), "large_bronze_tank", props),
             new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_CRAFTER = ITEMS.registerItem("steam_crafter",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_CRAFTER.get(), "steam_crafter", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_BREAKER = ITEMS.registerItem("steam_breaker",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_BREAKER.get(), "steam_breaker", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_VACUUM = ITEMS.registerItem("steam_vacuum",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_VACUUM.get(), "steam_vacuum", props),
+            new Item.Properties());
+    public static final DeferredItem<GeoMachineBlockItem> FLUID_BOTTLER = ITEMS.registerItem("fluid_bottler",
+            props -> new GeoMachineBlockItem(ModBlocks.FLUID_BOTTLER.get(), "fluid_bottler", props),
+            new Item.Properties());
     public static final DeferredItem<BlockItem> CINDER_GOLD_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CINDER_GOLD_FLUID_PIPE);
     public static final DeferredItem<EngineersManualItem> ENGINEERS_MANUAL = ITEMS.registerItem("engineers_manual",
             EngineersManualItem::new, new Item.Properties().stacksTo(1));
@@ -355,6 +367,7 @@ public final class ModItems {
     public static final DeferredItem<Item> GOLD_PLATE = plain("gold_plate");
 
     public static final DeferredItem<Item> CAST_IRON_GEAR = plain("cast_iron_gear");
+    public static final DeferredItem<Item> PRECISION_GEARWORK = plain("precision_gearwork");
 
     public static final DeferredItem<Item> BRONZE_INGOT = plain("bronze_ingot");
     public static final DeferredItem<Item> BRONZE_NUGGET = plain("bronze_nugget");

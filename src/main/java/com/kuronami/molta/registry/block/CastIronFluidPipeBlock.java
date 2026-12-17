@@ -34,7 +34,12 @@ public class CastIronFluidPipeBlock extends AbstractPipeBlock implements EntityB
                 || neighbor instanceof CopperValveBlock
                 || neighbor instanceof FluidFilterBlock
                 || neighbor instanceof SidePortBlock
-                || neighbor instanceof WaterIntakeBlock;
+                || neighbor instanceof WaterIntakeBlock
+                || neighbor instanceof SafetyReliefValveBlock
+                || neighbor instanceof PressureGaugeBlock
+                || neighbor instanceof SteamWhistleBlock
+                || neighbor instanceof PressureRegulatorBlock
+                || neighbor instanceof CopperPipeNozzleBlock;
     }
 
     @Override

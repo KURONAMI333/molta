@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.logic.TankMultiblockLogic;
+import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModDataComponents;
@@ -10,6 +11,9 @@ import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -129,17 +133,36 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                     || !level.isUnobstructed(this.defaultBlockState(), cursor, CollisionContext.of(player))) {
                 return ItemInteractionResult.FAIL;
             }
+            FluidStack carried = FluidStack.EMPTY;
             SimpleFluidContent savedFluid = stack.get(ModDataComponents.TANK_FLUID.get());
-            if (savedFluid != null && !savedFluid.isEmpty()
+            if (savedFluid != null && !savedFluid.isEmpty()) {
+                carried = savedFluid.copy();
+            }
+            if (stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
+                FluidStack fromData = fluidFromBlockEntityData(stack, level.registryAccess());
+                if (fromData == null) {
+                    return ItemInteractionResult.FAIL;
+                }
+                if (!fromData.isEmpty()) {
+                    if (!carried.isEmpty() && !carried.isFluidEqual(fromData)) {
+                        return ItemInteractionResult.FAIL;
+                    }
+                    if (carried.isEmpty()) {
+                        carried = fromData.copy();
+                    } else {
+                        carried.setAmount(carried.getAmount() + fromData.getAmount());
+                    }
+                }
+            }
+            if (!carried.isEmpty()
                     && level.getBlockEntity(pos) instanceof CastIronTankBlockEntity existing) {
                 var controllerPos = existing.getControllerPos();
                 if (level.getBlockEntity(controllerPos) instanceof CastIronTankBlockEntity controller) {
                     FluidStack current = controller.getCombinedFluid();
-                    FluidStack savedStack = savedFluid.copy();
-                    if (!current.isEmpty() && !current.isFluidEqual(savedStack)) {
+                    if (!current.isEmpty() && !current.isFluidEqual(carried)) {
                         return ItemInteractionResult.FAIL;
                     }
-                    if (current.getAmount() + savedStack.getAmount()
+                    if (current.getAmount() + carried.getAmount()
                             > controller.getCapacityMb() + TankMultiblockLogic.PER_BLOCK_MB) {
                         return ItemInteractionResult.FAIL;
                     }
@@ -149,13 +172,12 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                 return ItemInteractionResult.SUCCESS;
             }
             level.setBlock(cursor, this.defaultBlockState(), Block.UPDATE_ALL);
-            SimpleFluidContent saved = stack.get(ModDataComponents.TANK_FLUID.get());
-            if (saved != null && !saved.isEmpty()
+            if (!carried.isEmpty()
                     && level.getBlockEntity(cursor) instanceof CastIronTankBlockEntity tank) {
                 var controllerPos = tank.getControllerPos();
                 if (level.getBlockEntity(controllerPos) instanceof CastIronTankBlockEntity controller) {
                     FluidStack current = controller.getCombinedFluid();
-                    FluidStack add = saved.copy();
+                    FluidStack add = carried.copy();
                     if (current.isEmpty()) {
                         controller.getFluidHandler().fill(add,
                                 net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
@@ -192,6 +214,44 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * Reads the fluid stored in a tank item's block-entity data. Returns
+     * {@link FluidStack#EMPTY} when no block-entity data is present, and
+     * {@code null} when the tag exists but its fluid cannot be read safely.
+     */
+    @Nullable
+    private static FluidStack fluidFromBlockEntityData(ItemStack stack, HolderLookup.Provider provider) {
+        var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (data == null) {
+            return FluidStack.EMPTY;
+        }
+        CompoundTag tag = data.copyTag();
+        FluidStack main = parseFluidTag(tag, "Fluid", provider);
+        FluidStack overflow = parseFluidTag(tag, "Overflow", provider);
+        if (main == null || overflow == null) {
+            return null;
+        }
+        if (main.isEmpty()) {
+            return overflow.isEmpty() ? FluidStack.EMPTY : overflow;
+        }
+        if (overflow.isEmpty()) {
+            return main;
+        }
+        if (!main.isFluidEqual(overflow)) {
+            return null;
+        }
+        return main.copyWithAmount(main.getAmount() + overflow.getAmount());
+    }
+
+    @Nullable
+    private static FluidStack parseFluidTag(CompoundTag tag, String key, HolderLookup.Provider provider) {
+        if (!tag.contains(key)) {
+            return FluidStack.EMPTY;
+        }
+        var parsed = FluidStack.parse(provider, tag.get(key));
+        return parsed.isPresent() ? parsed.get() : null;
     }
 
     @Override
@@ -250,10 +310,13 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!level.isClientSide() && !isMoving && state.is(this) && !newState.is(state.getBlock())) {
+            boolean pickupSuppressed = HammerPickupHelper.isSuppressingDrop(pos);
             boolean suppressed = false;
             try {
-                FluidStack brokenShare = CastIronTankBlockEntity.dissolveOnBreak(level, pos);
-                suppressed = Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
+                FluidStack brokenShare = pickupSuppressed
+                        ? FluidStack.EMPTY
+                        : CastIronTankBlockEntity.dissolveOnBreak(level, pos);
+                suppressed = pickupSuppressed || Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
                 if (!suppressed) {
                     ItemStack drop = new ItemStack(ModItems.CAST_IRON_TANK.get());
                     if (!brokenShare.isEmpty()) {

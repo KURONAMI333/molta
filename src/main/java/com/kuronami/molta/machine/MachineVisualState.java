@@ -134,7 +134,7 @@ public final class MachineVisualState {
      */
     public static float soundKeyframeVolume(Phase phase, String effectId) {
         if (phase == Phase.DEPLOY) {
-            return 0.38F;
+            return 0.68F;
         }
         if ("molta:stamper_clang".equals(effectId)) {
             return 0.28F;

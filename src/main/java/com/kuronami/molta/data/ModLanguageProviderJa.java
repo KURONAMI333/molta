@@ -66,6 +66,9 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("fluid.molta.molten_invar", "溶融インバー");
         add("fluid.molta.molten_constantan", "溶融コンスタンタン");
         add("fluid.molta.molten_steel", "溶融鋼鉄");
+        add("fluid.molta.molten_tantalum", "溶融タンタル");
+        add("fluid.molta.molten_palladium", "溶融パラジウム");
+        add("fluid.molta.molten_moltanium", "溶融モルタニウム");
         add("fluid.molta.superheated_steam", "過熱蒸気");
         add("fluid.molta.catalyst_oil", "触媒油");
         add("fluid.molta.coolant_fluid", "冷却液");
@@ -96,7 +99,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.WASHED_TIN_DUST.get(), "洗浄済み錫粉");
         add(ModItems.WASHED_LEAD_DUST.get(), "洗浄済み鉛粉");
         add(ModItems.SAWDUST.get(), "おがくず");
-        add(ModItems.SAWDUST_BRIQUETTE.get(), "おがくずブリケット");
+        add(ModItems.SAWDUST_BRIQUETTE.get(), "圧縮おがくず");
         add(ModItems.COAL_DUST.get(), "石炭粉");
         add(ModItems.CAST_IRON_PLATE.get(), "黒鉄プレート");
         add(ModItems.TIN_PLATE.get(), "錫プレート");
@@ -105,6 +108,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.COPPER_PLATE.get(), "銅プレート");
         add(ModItems.GOLD_PLATE.get(), "金プレート");
         add(ModItems.CAST_IRON_GEAR.get(), "黒鉄歯車");
+        add(ModItems.PRECISION_GEARWORK.get(), "精密歯車機構");
         add(ModItems.TIN_GEAR.get(), "錫歯車");
         add(ModItems.LEAD_GEAR.get(), "鉛歯車");
         add(ModItems.IRON_GEAR.get(), "鉄歯車");
@@ -322,6 +326,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.SUBTERRANEAN_BORE.get(), "地下掘削機");
         add(ModBlocks.LARGE_BRONZE_VAULT.get(), "大型青銅倉庫");
         add(ModBlocks.LARGE_BRONZE_TANK.get(), "大型青銅タンク");
+        add(ModBlocks.STEAM_CRAFTER.get(), "蒸気自動作業台");
+        add(ModBlocks.STEAM_BREAKER.get(), "蒸気破砕ドリル");
+        add(ModBlocks.STEAM_VACUUM.get(), "蒸気吸引ホッパー");
+        add(ModBlocks.FLUID_BOTTLER.get(), "蒸気流体充填機");
         add("gui.molta.vault_page", "倉庫 %s / %s ページ");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "タンタル耐熱パイプ");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "地殻溶融炉");
@@ -380,6 +388,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.output", "出力: %s / %s");
         add("tooltip.molta.input_b", "B: %s / %s");
         add("tooltip.molta.mode", "モード: %s");
+        add("tooltip.molta.bottler_fill_mode", "充填モード");
+        add("tooltip.molta.bottler_drain_mode", "排出モード");
         add("tooltip.molta.scram", "緊急放熱停止");
         add("tooltip.molta.core_temperature", "炉心温度: %s K");
         add("tooltip.molta.superheated_steam", "過熱蒸気: %s / %s");
@@ -473,5 +483,23 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.nozzle_mode_superheated", "過熱蒸気");
         add("tooltip.molta.nozzle_mode_growth", "成長ミスト");
         add("tooltip.molta.nozzle_mode_healing", "回復ミスト");
+        add("config.jade.plugin_molta.entity_components", "Molta エンティティ");
+        add("jade.molta.automaton_steam", "蒸気: %s / %s mB");
+        add("jade.molta.automaton_role", "役割: %s");
+        add("jade.molta.automaton_waiting", "待機中");
+        add("jade.molta.automaton_dormant", "休眠中");
+        add("jade.molta.role_guard", "護衛");
+        add("jade.molta.role_stoker", "火夫");
+        add("jade.molta.role_porter", "荷役");
+        add("jade.molta.role_miner", "採掘");
+        add("jade.molta.role_none", "なし");
+        add("jade.molta.buggy_steam", "ボイラー蒸気: %s / %s mB");
+        add("jade.molta.buggy_reserve", "石炭予備燃料: %s / %s mB");
+        add("jade.molta.buggy_modules", "装着モジュール: %s");
+        add("jade.molta.module_drill", "トンネルドリル");
+        add("jade.molta.module_tank", "液体タンク");
+        add("jade.molta.module_sonar", "ソナー塔");
+        add("jade.molta.none", "なし");
+        add("tooltip.molta.stored_contents", "中身を保持中");
     }
 }

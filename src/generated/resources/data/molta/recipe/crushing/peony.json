@@ -1,0 +1,10 @@
+{
+  "type": "molta:crushing",
+  "input": {
+    "item": "minecraft:peony"
+  },
+  "primary_output": {
+    "count": 4,
+    "id": "minecraft:pink_dye"
+  }
+}

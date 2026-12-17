@@ -182,7 +182,7 @@ public final class MoltaSoundCues {
 
     public static void playReliefHiss(Level level, BlockPos pos, SoundSource source, float volume,
             float pitchCenter) {
-        if (!gate(HISS_COOLDOWN, level, pos, "relief_hiss", 4, 1)) {
+        if (!gate(HISS_COOLDOWN, level, pos, "relief_hiss", 24, 12)) {
             return;
         }
         SoundKit.play(level, pos, ModSounds.RELIEF_HISS.get(), source, volume, pitchCenter,
@@ -191,7 +191,7 @@ public final class MoltaSoundCues {
 
     public static void playOverpressureVent(Level level, BlockPos pos, SoundSource source,
             float volume, float pitchCenter) {
-        if (!gate(VENT_COOLDOWN, level, pos, "overpressure_vent", 4, 1)) {
+        if (!gate(VENT_COOLDOWN, level, pos, "overpressure_vent", 30, 16)) {
             return;
         }
         SoundKit.play(level, pos, ModSounds.OVERPRESSURE_VENT.get(), source, volume, pitchCenter,

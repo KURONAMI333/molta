@@ -64,6 +64,10 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.BRONZE_ITEM_PIPE.get());
         items.add(ModItems.ITEM_FILTER.get());
         items.add(ModItems.FLUID_FILTER.get());
+        items.add(ModItems.STEAM_CRAFTER.get());
+        items.add(ModItems.STEAM_BREAKER.get());
+        items.add(ModItems.STEAM_VACUUM.get());
+        items.add(ModItems.FLUID_BOTTLER.get());
         return items;
     }
 
@@ -173,6 +177,10 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         add(ModBlocks.CAST_IRON_TANK.get(), block -> LootTable.lootTable());
         add(ModBlocks.LARGE_BRONZE_TANK.get(), block -> LootTable.lootTable());
         dropSelf(ModBlocks.LARGE_BRONZE_VAULT.get());
+        dropSelf(ModBlocks.STEAM_CRAFTER.get());
+        dropSelf(ModBlocks.STEAM_BREAKER.get());
+        dropSelf(ModBlocks.STEAM_VACUUM.get());
+        dropSelf(ModBlocks.FLUID_BOTTLER.get());
     }
 
     @Override

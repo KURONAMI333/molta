@@ -1,11 +1,10 @@
 {
   "type": "molta:distilling",
   "input_a": {
-    "item": "minecraft:ice"
-  },
-  "input_a_count": 2,
-  "input_b": {
     "item": "minecraft:lapis_lazuli"
+  },
+  "input_b": {
+    "item": "molta:lead_dust"
   },
   "input_b_count": 1,
   "input_fluid": {
