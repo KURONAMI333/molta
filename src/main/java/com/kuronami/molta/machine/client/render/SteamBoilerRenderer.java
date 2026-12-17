@@ -76,7 +76,7 @@ public class SteamBoilerRenderer extends GeoBlockRenderer<SteamBoilerBlockEntity
     private void updateLoopSound(SteamBoilerBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.18F), null);
     }
     @Override
     public AABB getRenderBoundingBox(SteamBoilerBlockEntity be) {

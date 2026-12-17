@@ -83,7 +83,7 @@ public class AlloyMixerRenderer extends GeoBlockRenderer<AlloyMixerBlockEntity> 
     private void updateLoopSound(AlloyMixerBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.ALLOY_CHURN_LOOP.get(), 0.33F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.ALLOY_CHURN_LOOP.get(), 0.17F), null);
     }
     @Override
     public AABB getRenderBoundingBox(AlloyMixerBlockEntity be) {

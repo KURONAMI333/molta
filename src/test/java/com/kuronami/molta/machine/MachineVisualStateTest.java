@@ -127,13 +127,25 @@ class MachineVisualStateTest {
 
     @Test
     void speedTableCoversZeroToFourAndClamps() {
-        assertEquals(1.0, MachineVisualState.speedForStage(-1), 1.0E-9);
-        assertEquals(1.0, MachineVisualState.speedForStage(0), 1.0E-9);
-        assertEquals(1.5, MachineVisualState.speedForStage(1), 1.0E-9);
-        assertEquals(2.25, MachineVisualState.speedForStage(2), 1.0E-9);
-        assertEquals(3.5, MachineVisualState.speedForStage(3), 1.0E-9);
-        assertEquals(4.75, MachineVisualState.speedForStage(4), 1.0E-9);
-        assertEquals(4.75, MachineVisualState.speedForStage(5), 1.0E-9);
-        assertEquals(4.75, MachineVisualState.speedForStage(100), 1.0E-9);
+        assertEquals(0.55, MachineVisualState.speedForStage(-1), 1.0E-9);
+        assertEquals(0.55, MachineVisualState.speedForStage(0), 1.0E-9);
+        assertEquals(0.72, MachineVisualState.speedForStage(1), 1.0E-9);
+        assertEquals(0.90, MachineVisualState.speedForStage(2), 1.0E-9);
+        assertEquals(1.05, MachineVisualState.speedForStage(3), 1.0E-9);
+        assertEquals(1.20, MachineVisualState.speedForStage(4), 1.0E-9);
+        assertEquals(1.20, MachineVisualState.speedForStage(5), 1.0E-9);
+        assertEquals(1.20, MachineVisualState.speedForStage(100), 1.0E-9);
+    }
+
+    @Test
+    void normalWorkStaysOnWorkClipAndSoundKeyframesStayQuiet() {
+        assertEquals(MachineVisualState.Phase.WORK, MachineVisualState.select(true, true, 0));
+        assertEquals(MachineVisualState.Phase.WORK, MachineVisualState.select(true, true, 1));
+        assertEquals(MachineVisualState.Phase.OVERCLOCK, MachineVisualState.select(true, true, 2));
+        assertEquals(0.38F, MachineVisualState.soundKeyframeVolume(MachineVisualState.Phase.DEPLOY, "molta:deploy_lock"), 1.0E-6F);
+        assertEquals(0, MachineVisualState.soundKeyframeCooldownTicks(MachineVisualState.Phase.DEPLOY, "molta:deploy_lock"));
+        assertTrue(MachineVisualState.soundKeyframeVolume(MachineVisualState.Phase.WORK, "molta:steam_puff") <= 0.15F);
+        assertTrue(MachineVisualState.soundKeyframeCooldownTicks(MachineVisualState.Phase.WORK, "molta:steam_puff") >= 30);
+        assertEquals(0.28F, MachineVisualState.soundKeyframeVolume(MachineVisualState.Phase.WORK, "molta:stamper_clang"), 1.0E-6F);
     }
 }

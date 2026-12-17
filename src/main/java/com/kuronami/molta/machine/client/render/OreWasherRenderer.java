@@ -90,7 +90,7 @@ public class OreWasherRenderer extends GeoBlockRenderer<OreWasherBlockEntity> {
     private void updateLoopSound(OreWasherBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.WASHER_SLOSH_LOOP.get(), 0.34F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.WASHER_SLOSH_LOOP.get(), 0.17F), null);
     }
     @Override
     public AABB getRenderBoundingBox(OreWasherBlockEntity be) {

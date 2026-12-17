@@ -1,6 +1,7 @@
 package com.kuronami.molta.machine.client.sound;
 
 import com.kuronami.molta.logic.LoopAttenuationLogic;
+import com.kuronami.molta.machine.MachineVisualState;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,8 +46,14 @@ public final class MachineLoopSounds {
     private static final Map<BlockPos, MachineLoops> MACHINES = new HashMap<>();
     private static final Map<UUID, MachineLoopSound> ENTITIES = new HashMap<>();
     private static WeakReference<Object> activeLevel = new WeakReference<>(null);
+    private static float latestMixGain = 1.0F;
 
     private MachineLoopSounds() {
+    }
+
+    /** Current factory mix gain ({@code 1 / sqrt(activeLoops)}) shared with sound keyframes. */
+    public static float currentMixGain() {
+        return latestMixGain;
     }
 
     /** One loop slot: the sound event and the volume it plays at. */
@@ -64,6 +71,8 @@ public final class MachineLoopSounds {
         }
         ENTITIES.clear();
         activeLevel = new WeakReference<>(null);
+        latestMixGain = 1.0F;
+        MachineVisualState.setFactoryMixGain(1.0F);
     }
 
     /**
@@ -132,9 +141,13 @@ public final class MachineLoopSounds {
         }
         int count = sounding.size();
         if (count == 0) {
+            latestMixGain = 1.0F;
+            MachineVisualState.setFactoryMixGain(1.0F);
             return;
         }
         float gain = LoopAttenuationLogic.gainForActiveLoops(count);
+        latestMixGain = gain;
+        MachineVisualState.setFactoryMixGain(gain);
         double[] distanceArray = new double[count];
         for (int i = 0; i < count; i++) {
             distanceArray[i] = distances.get(i);

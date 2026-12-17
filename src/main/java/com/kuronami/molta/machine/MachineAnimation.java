@@ -6,6 +6,9 @@ import java.util.function.IntSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -19,7 +22,7 @@ import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.animation.keyframe.event.ParticleKeyframeEvent;
-import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
+import software.bernie.geckolib.animation.keyframe.event.SoundKeyframeEvent;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import software.bernie.geckolib.util.RenderUtil;
 
@@ -79,6 +82,7 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
 
     private long deployStartTick = -1L;
     private boolean deployFinished = false;
+    private long lastSoundKeyframeTick = Long.MIN_VALUE;
     private final DeploySyncGate syncGate;
 
     /**
@@ -250,8 +254,12 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
      */
     public double speedForCurrentPhase() {
         MachineVisualState.Phase phase = currentPhase();
-        if (phase == MachineVisualState.Phase.WORK || phase == MachineVisualState.Phase.OVERCLOCK) {
+        if (phase == MachineVisualState.Phase.WORK) {
             return MachineVisualState.speedForStage(stageSupplier.getAsInt());
+        }
+        if (phase == MachineVisualState.Phase.OVERCLOCK) {
+            return MachineVisualState.speedForStage(stageSupplier.getAsInt())
+                    * MachineVisualState.OVERCLOCK_CLIP_COMPENSATION;
         }
         return 1.0;
     }
@@ -330,6 +338,44 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
     }
 
     /**
+     * Plays animation sound keyframes at balanced factory volumes with a
+     * per-machine cooldown instead of GeckoLib's full-volume (1.0F) default.
+     */
+    private void handleSoundKeyframe(SoundKeyframeEvent<T> event) {
+        Level level = owner.getLevel();
+        if (level == null || !level.isClientSide) {
+            return;
+        }
+        String effect = event.getKeyframeData().getSound();
+        if (effect == null || effect.isEmpty()) {
+            return;
+        }
+        MachineVisualState.Phase phase = currentPhase();
+        int cooldown = MachineVisualState.soundKeyframeCooldownTicks(phase, effect);
+        long now = level.getGameTime();
+        if (cooldown > 0 && now - lastSoundKeyframeTick < cooldown) {
+            return;
+        }
+        ResourceLocation id = ResourceLocation.tryParse(effect);
+        if (id == null) {
+            return;
+        }
+        SoundEvent sound = BuiltInRegistries.SOUND_EVENT.get(id);
+        if (sound == null) {
+            return;
+        }
+        lastSoundKeyframeTick = now;
+        float volume = MachineVisualState.soundKeyframeVolume(phase, effect);
+        if (phase != MachineVisualState.Phase.DEPLOY) {
+            volume *= MachineVisualState.factoryMixGain();
+        }
+        float pitch = 0.95F + level.getRandom().nextFloat() * 0.10F;
+        BlockPos pos = owner.getBlockPos();
+        level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                sound, SoundSource.BLOCKS, volume, pitch, false);
+    }
+
+    /**
      * Registers the animation controller with GeckoLib. Called from the block entity's
      * {@code registerControllers}.
      */
@@ -337,7 +383,7 @@ public class MachineAnimation<T extends BlockEntity & GeoAnimatable> {
         AnimationController<T> controller =
                 new AnimationController<>(owner, "machine", 0, this::handleAnimation);
         controller.setAnimationSpeedHandler(animatable -> speedForCurrentPhase());
-        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
+        controller.setSoundKeyframeHandler(this::handleSoundKeyframe);
         controller.setParticleKeyframeHandler(this::handleParticleKeyframe);
         controllers.add(controller);
     }

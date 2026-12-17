@@ -85,7 +85,7 @@ public class CastingStamperRenderer extends GeoBlockRenderer<CastingStamperBlock
     private void updateLoopSound(CastingStamperBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
     @Override
     public AABB getRenderBoundingBox(CastingStamperBlockEntity be) {

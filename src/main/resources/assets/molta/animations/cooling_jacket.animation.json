@@ -38,7 +38,7 @@
     },
     "animation.cooling_jacket.work": {
       "loop": true,
-      "animation_length": 0.8,
+      "animation_length": 1.2,
       "bones": {
         "fan": {
           "rotation": {
@@ -47,7 +47,7 @@
               0,
               0
             ],
-            "0.8": [
+            "1.2": [
               0,
               360,
               0

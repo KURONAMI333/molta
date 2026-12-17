@@ -74,7 +74,7 @@ public class WasteHeatBoilerRenderer extends GeoBlockRenderer<WasteHeatBoilerBlo
     private void updateLoopSound(WasteHeatBoilerBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), 0),
-                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.18F), null);
     }
 
     @Override

@@ -85,7 +85,7 @@ public class SteamRollerRenderer extends GeoBlockRenderer<SteamRollerBlockEntity
     private void updateLoopSound(SteamRollerBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
     @Override
     public AABB getRenderBoundingBox(SteamRollerBlockEntity be) {

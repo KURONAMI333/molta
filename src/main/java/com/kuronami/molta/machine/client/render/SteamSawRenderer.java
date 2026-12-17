@@ -85,7 +85,7 @@ public class SteamSawRenderer extends GeoBlockRenderer<SteamSawBlockEntity> {
     private void updateLoopSound(SteamSawBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.SAW_SPIN_LOOP.get(), 0.32F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.SAW_SPIN_LOOP.get(), 0.15F), null);
     }
     @Override
     public AABB getRenderBoundingBox(SteamSawBlockEntity be) {

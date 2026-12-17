@@ -71,7 +71,7 @@ public class SubterraneanBoreRenderer extends GeoBlockRenderer<SubterraneanBoreB
     private void updateLoopSound(SubterraneanBoreBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.CRUSHER_GRIND_LOOP.get(), 0.38F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.CRUSHER_GRIND_LOOP.get(), 0.18F), null);
     }
 
     @Override

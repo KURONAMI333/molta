@@ -165,7 +165,7 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
                 return;
             }
             consumeFromSlot(0, recipe.getInputCount() * batch);
-            level.playSound(null, worldPosition, ModSounds.ROLLER_PRESS_THUD.get(), SoundSource.BLOCKS, 0.65F, 1.0F);
+            level.playSound(null, worldPosition, ModSounds.ROLLER_PRESS_THUD.get(), SoundSource.BLOCKS, 0.32F, 1.0F);
             MachineAtmosphere.burstHammerSpark(level, worldPosition);
             progress = 0;
         }

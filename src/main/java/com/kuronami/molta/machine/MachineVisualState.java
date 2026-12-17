@@ -48,7 +48,7 @@ public final class MachineVisualState {
      *
      * @param deployFinished true when the one-shot deploy animation has completed
      * @param active         true when the machine is currently processing
-     * @param stage          the boost stage, 0 or above (1 and above selects OVERCLOCK)
+     * @param stage          the boost stage, 0 or above (2 and above selects OVERCLOCK)
      * @return the phase to render
      */
     public static Phase select(boolean deployFinished, boolean active, int stage) {
@@ -58,7 +58,7 @@ public final class MachineVisualState {
         if (!active) {
             return Phase.IDLE;
         }
-        if (stage >= 1) {
+        if (stage >= 2) {
             return Phase.OVERCLOCK;
         }
         return Phase.WORK;
@@ -93,22 +93,68 @@ public final class MachineVisualState {
     }
 
     /**
-     * Default animation speed multiplier per stage: stage 0 = 1.0, 1 = 1.5, 2 = 2.25,
-     * 3 = 3.5, 4 = 4.75.
+     * Weighty industrial animation speed multiplier per stage:
+     * stage 0 = 0.55, 1 = 0.72, 2 = 0.90, 3 = 1.05, 4 = 1.20.
      *
-     * <p>This is a starting table, not a rule. If your machine's stages mean different speeds,
-     * supply your own multipliers where you register the animation controller, or change this
-     * table in your copy.
+     * <p>Kept strictly monotone and bounded so rotating blades, crushers and
+     * rollers stay readable instead of turning into strobe blur at high BAR.
      */
     public static double speedForStage(int stage) {
         return switch (Math.max(0, Math.min(4, stage))) {
-            case 0 -> 1.0;
-            case 1 -> 1.5;
-            case 2 -> 2.25;
-            case 3 -> 3.5;
-            case 4 -> 4.75;
-            default -> 1.0;
+            case 0 -> 0.55;
+            case 1 -> 0.72;
+            case 2 -> 0.90;
+            case 3 -> 1.05;
+            case 4 -> 1.20;
+            default -> 0.72;
         };
+    }
+
+    /**
+     * Playback compensation applied when a machine plays its already-faster
+     * {@code overclock} clip so stage multipliers do not double-accelerate it.
+     */
+    public static final double OVERCLOCK_CLIP_COMPENSATION = 0.72;
+
+    /** Latest client factory mix gain ({@code 1 / sqrt(N)}), safe to read from common classes. */
+    private static volatile float factoryMixGain = 1.0F;
+
+    public static float factoryMixGain() {
+        return factoryMixGain;
+    }
+
+    public static void setFactoryMixGain(float gain) {
+        factoryMixGain = Math.max(0.0F, Math.min(1.0F, gain));
+    }
+
+    /**
+     * Base client volume for a GeckoLib sound keyframe in the given phase.
+     * Replaces GeckoLib's default 1.0F full-blast playback so looping machines
+     * stay calm and factory-friendly.
+     */
+    public static float soundKeyframeVolume(Phase phase, String effectId) {
+        if (phase == Phase.DEPLOY) {
+            return 0.38F;
+        }
+        if ("molta:stamper_clang".equals(effectId)) {
+            return 0.28F;
+        }
+        return 0.14F;
+    }
+
+    /**
+     * Minimum ticks between animation sound keyframes on a single machine.
+     * Deploy beats play unthrottled; looping work accents are rate-limited so
+     * brisk loops never machine-gun steam puffs or thuds.
+     */
+    public static int soundKeyframeCooldownTicks(Phase phase, String effectId) {
+        if (phase == Phase.DEPLOY) {
+            return 0;
+        }
+        if ("molta:stamper_clang".equals(effectId)) {
+            return 20;
+        }
+        return 35;
     }
 
     /**

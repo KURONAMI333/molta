@@ -78,7 +78,7 @@ public class DistillationAlembicRenderer extends GeoBlockRenderer<DistillationAl
     private void updateLoopSound(DistillationAlembicBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.ALEMBIC_BUBBLE_LOOP.get(), 0.30F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.ALEMBIC_BUBBLE_LOOP.get(), 0.16F), null);
     }
 
     @Override

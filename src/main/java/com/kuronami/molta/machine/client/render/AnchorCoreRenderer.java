@@ -78,7 +78,7 @@ public class AnchorCoreRenderer extends GeoBlockRenderer<AnchorCoreBlockEntity> 
     private void updateLoopSound(AnchorCoreBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isForcingChunks(), animatable.isForcingChunks() ? 1 : 0),
-                new MachineLoopSounds.LoopSpec(ModSounds.DYNAMO_HUM_LOOP.get(), 0.36F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.DYNAMO_HUM_LOOP.get(), 0.18F), null);
     }
 
     @Override

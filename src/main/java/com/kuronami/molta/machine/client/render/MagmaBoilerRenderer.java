@@ -81,7 +81,7 @@ public class MagmaBoilerRenderer extends GeoBlockRenderer<MagmaBoilerBlockEntity
     private void updateLoopSound(MagmaBoilerBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), 0),
-                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.18F), null);
     }
 
     @Override

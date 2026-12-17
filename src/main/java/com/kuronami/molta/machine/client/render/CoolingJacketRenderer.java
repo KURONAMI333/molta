@@ -55,7 +55,7 @@ public class CoolingJacketRenderer extends GeoBlockRenderer<CoolingJacketBlockEn
         renderSockets(animatable, poseStack, bufferSource);
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.single(animatable.isWorking()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
 
     private void renderSockets(CoolingJacketBlockEntity animatable, PoseStack poseStack,

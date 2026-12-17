@@ -20,7 +20,12 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
+import com.kuronami.molta.machine.MachineVisualState;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import software.bernie.geckolib.animation.keyframe.event.SoundKeyframeEvent;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -91,12 +96,35 @@ public class CopperBellowsBlockEntity extends BlockEntity implements GeoBlockEnt
         return target instanceof IMoltaMachine machine && machine.isActive();
     }
 
+    private long lastSoundTick = Long.MIN_VALUE;
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<CopperBellowsBlockEntity> controller =
                 new AnimationController<>(this, "bellows", 3, this::handleAnimation);
-        controller.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>());
+        controller.setSoundKeyframeHandler(this::handleSoundKeyframe);
         controllers.add(controller);
+    }
+
+    private void handleSoundKeyframe(SoundKeyframeEvent<CopperBellowsBlockEntity> event) {
+        if (level == null || !level.isClientSide) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (now - lastSoundTick < 35L) {
+            return;
+        }
+        String effect = event.getKeyframeData().getSound();
+        ResourceLocation id = effect == null ? null : ResourceLocation.tryParse(effect);
+        SoundEvent sound = id == null ? null : BuiltInRegistries.SOUND_EVENT.get(id);
+        if (sound == null) {
+            return;
+        }
+        lastSoundTick = now;
+        float volume = 0.14F * MachineVisualState.factoryMixGain();
+        float pitch = 0.95F + level.getRandom().nextFloat() * 0.10F;
+        level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+                sound, SoundSource.BLOCKS, volume, pitch, false);
     }
 
     private PlayState handleAnimation(AnimationState<CopperBellowsBlockEntity> state) {

@@ -91,7 +91,7 @@ public class QuenchingBathRenderer extends GeoBlockRenderer<QuenchingBathBlockEn
     private void updateLoopSound(QuenchingBathBlockEntity animatable) {
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
-                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.35F), null);
+                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
 
     @Override
