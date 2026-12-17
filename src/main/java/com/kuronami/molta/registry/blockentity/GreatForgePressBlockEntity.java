@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.PressStrikeLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.network.steam.SteamSegment;
@@ -40,8 +41,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -143,16 +142,40 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
         return effectiveTicks;
     }
 
-    /** Input slots holding at least {@code perSlot} of the anchor stack's item. */
-    private List<Integer> participatingSlots(ItemStack anchor, int perSlot) {
-        List<Integer> slots = new ArrayList<>();
+    /**
+     * Units of the anchor stack available across every input slot, capped at
+     * one strike's maximum. A single slot holding 64 counts as 8 units, so a
+     * hopper-fed press is no longer stuck at one parallel.
+     */
+    private int matchingUnits(ItemStack anchor, int perUnit) {
+        if (anchor.isEmpty() || perUnit <= 0) {
+            return 0;
+        }
+        int[] counts = new int[INPUT_SLOTS];
+        boolean[] matches = new boolean[INPUT_SLOTS];
         for (int slot = 0; slot < INPUT_SLOTS; slot++) {
             ItemStack stack = inventory.getStackInSlot(slot);
-            if (stack.getCount() >= perSlot && ItemStack.isSameItemSameComponents(stack, anchor)) {
-                slots.add(slot);
+            counts[slot] = stack.getCount();
+            matches[slot] = ItemStack.isSameItemSameComponents(stack, anchor);
+        }
+        return PressStrikeLogic.matchingUnits(counts, matches, perUnit);
+    }
+
+    /** Removes {@code units * perUnit} items of the anchor stack, slot by slot. */
+    private void consumeUnits(ItemStack anchor, int perUnit, int units) {
+        int[] counts = new int[INPUT_SLOTS];
+        boolean[] matches = new boolean[INPUT_SLOTS];
+        for (int slot = 0; slot < INPUT_SLOTS; slot++) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            counts[slot] = stack.getCount();
+            matches[slot] = ItemStack.isSameItemSameComponents(stack, anchor);
+        }
+        int[] plan = PressStrikeLogic.consumePlan(counts, matches, perUnit, units);
+        for (int slot = 0; slot < plan.length; slot++) {
+            if (plan[slot] > 0) {
+                consumeFromSlot(slot, plan[slot]);
             }
         }
-        return slots;
     }
 
     @Override
@@ -192,25 +215,32 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
     }
 
     private void processRolling(RollingRecipe recipe) {
-        int perSlot = Math.max(1, recipe.getInputCount());
-        List<Integer> slots = participatingSlots(inventory.getStackInSlot(firstFilledSlot()), perSlot);
-        if (slots.isEmpty()) {
+        int perUnit = Math.max(1, recipe.getInputCount());
+        ItemStack anchor = inventory.getStackInSlot(firstFilledSlot());
+        int units = matchingUnits(anchor, perUnit);
+        if (units <= 0) {
             progress = 0;
             setActive(false);
             return;
         }
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
         ItemStack batchOutput = recipe.getResult().copy();
-        batchOutput.setCount(batchOutput.getCount() * slots.size());
+        batchOutput.setCount(batchOutput.getCount() * units);
         if (!canFitInOutputs(batchOutput)) {
+            setActive(false);
+            return;
+        }
+        if (!hasImpactSteam(units)) {
+            // Starved: stop the animation and sound instead of spinning
+            // the whole cycle with nothing to draw at the strike frame.
             setActive(false);
             return;
         }
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            if (!tryConsumeImpactSteam(slots.size())) {
-                // Starved: nothing was drawn; hold progress at the strike
+            if (!tryConsumeImpactSteam(units)) {
+                // Lost a race for the steam: hold progress at the strike
                 // frame and retry next tick until the full draw is available.
                 setActive(false);
                 return;
@@ -221,9 +251,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
                 setActive(false);
                 return;
             }
-            for (int slot : slots) {
-                consumeFromSlot(slot, perSlot);
-            }
+            consumeUnits(anchor, perUnit, units);
             MachineAtmosphere.burstStampImpact(level, worldPosition);
             level.playSound(null, worldPosition, ModSounds.STAMPER_CLANG.get(), SoundSource.BLOCKS, 1.0F, 0.75F);
             burstImpactParticles();
@@ -232,25 +260,28 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
     }
 
     private void processCrushing(CrushingRecipe recipe) {
-        List<Integer> slots = participatingSlots(inventory.getStackInSlot(firstFilledSlot()), 1);
-        if (slots.isEmpty()) {
+        ItemStack anchor = inventory.getStackInSlot(firstFilledSlot());
+        int units = matchingUnits(anchor, 1);
+        if (units <= 0) {
             progress = 0;
             setActive(false);
             return;
         }
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
         ItemStack batchOutput = recipe.getPrimaryOutput().copy();
-        batchOutput.setCount(batchOutput.getCount() * slots.size());
+        batchOutput.setCount(batchOutput.getCount() * units);
         if (!canFitInOutputs(batchOutput)) {
+            setActive(false);
+            return;
+        }
+        if (!hasImpactSteam(units)) {
             setActive(false);
             return;
         }
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            if (!tryConsumeImpactSteam(slots.size())) {
-                // Starved: nothing was drawn; hold progress at the strike
-                // frame and retry next tick until the full draw is available.
+            if (!tryConsumeImpactSteam(units)) {
                 setActive(false);
                 return;
             }
@@ -260,13 +291,16 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
                 setActive(false);
                 return;
             }
-            for (int slot : slots) {
-                consumeFromSlot(slot, 1);
-                ItemStack secondary = recipe.getSecondaryOutput();
-                float secChance = recipe.getSecondaryChance() + (hasByproductSieve() ? 0.20F : 0.0F);
-                if (!secondary.isEmpty() && secChance > 0.0F
-                        && level.random.nextFloat() < Math.min(1.0F, secChance)) {
-                    ItemStack secRemainder = insertIntoOutputs(secondary);
+            consumeUnits(anchor, 1, units);
+            // One byproduct roll per crushed unit, exactly like the Lv 1 crusher.
+            ItemStack secondary = recipe.getSecondaryOutput();
+            float secChance = PressStrikeLogic.secondaryChance(recipe.getSecondaryChance(), hasByproductSieve());
+            if (!secondary.isEmpty() && secChance > 0.0F) {
+                for (int i = 0; i < units; i++) {
+                    if (level.random.nextFloat() >= Math.min(1.0F, secChance)) {
+                        continue;
+                    }
+                    ItemStack secRemainder = insertIntoOutputs(secondary.copy());
                     if (!secRemainder.isEmpty()) {
                         ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
                                 worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, secRemainder);
@@ -289,7 +323,8 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
      * the total is short, nothing is drawn at all, so starving never
      * empties a shared pool or stalls the strike progress.
      */
-    private boolean tryConsumeImpactSteam(int parallelBatch) {
+    /** True when the pool segment (if piped in) plus the internal tank can pay one impact. */
+    private boolean hasImpactSteam(int parallelBatch) {
         int draw = SteamPressureNetworkLogic.greatForgePressImpactDrawMb(parallelBatch);
         if (draw <= 0) {
             return true;
@@ -302,8 +337,24 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             segmentAvailable = segment.drain(template.copyWithAmount(draw),
                     IFluidHandler.FluidAction.SIMULATE, draw).getAmount();
         }
-        if (segmentAvailable + steamTank.getFluidAmount() < draw) {
+        return PressStrikeLogic.canPayImpact(segmentAvailable + steamTank.getFluidAmount(), draw);
+    }
+
+    private boolean tryConsumeImpactSteam(int parallelBatch) {
+        int draw = SteamPressureNetworkLogic.greatForgePressImpactDrawMb(parallelBatch);
+        if (draw <= 0) {
+            return true;
+        }
+        if (!hasImpactSteam(parallelBatch)) {
             return false;
+        }
+        SteamSegment segment = adjacentPoolSegment();
+        FluidStack template = segment != null ? segment.getFluidTemplate() : FluidStack.EMPTY;
+        boolean segmentUsable = segment != null && !template.isEmpty() && isSteamTankFluid(template);
+        int segmentAvailable = 0;
+        if (segmentUsable) {
+            segmentAvailable = segment.drain(template.copyWithAmount(draw),
+                    IFluidHandler.FluidAction.SIMULATE, draw).getAmount();
         }
         int remaining = draw;
         if (segmentUsable && segmentAvailable > 0) {

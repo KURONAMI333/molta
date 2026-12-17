@@ -130,13 +130,6 @@ public final class ModMenus {
                         return new SubterraneanBoreMenu(windowId, playerInventory, pos);
                     }));
 
-    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamDynamoMenu>>
-            STEAM_DYNAMO = MENUS.register("steam_dynamo", () -> IMenuTypeExtension.create(
-                    (windowId, playerInventory, buf) -> {
-                        BlockPos pos = buf.readBlockPos();
-                        return new SteamDynamoMenu(windowId, playerInventory, pos);
-                    }));
-
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<MagmaCoreMenu>>
             MAGMA_CORE = MENUS.register("magma_core", () -> IMenuTypeExtension.create(
                     (windowId, playerInventory, buf) -> {

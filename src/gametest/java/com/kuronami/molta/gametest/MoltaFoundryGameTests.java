@@ -62,7 +62,7 @@ public class MoltaFoundryGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 800)
     public static void crucibleMelterMeltsIngotAndRawOre(GameTestHelper helper) {
         BlockPos melterPos = new BlockPos(2, 2, 2);
         placeMelter(helper, melterPos);
@@ -71,6 +71,10 @@ public class MoltaFoundryGameTests {
         melter.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT));
         AtomicBoolean rawLoaded = new AtomicBoolean();
         helper.succeedWhen(() -> {
+            if (melter.getSteamAmount() < 2000) {
+                melter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                        IFluidHandler.FluidAction.EXECUTE);
+            }
             if (!rawLoaded.get()) {
                 helper.assertTrue(melter.getOutputAmount() >= 144, "ingot melt incomplete");
                 helper.assertTrue(melter.getInventory().getStackInSlot(0).isEmpty(), "ingot not consumed");

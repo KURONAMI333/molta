@@ -6,10 +6,8 @@ import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
-import com.kuronami.molta.registry.block.SteamDynamoBlock;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
 import com.kuronami.molta.worldgen.OreWorldgenScanner;
 import net.minecraft.core.BlockPos;
@@ -39,16 +37,6 @@ public class MoltaM3MachinesGameTests {
         helper.setBlock(pos, ModBlocks.SUBTERRANEAN_BORE.get().defaultBlockState()
                 .setValue(SubterraneanBoreBlock.FACING, facing));
         for (Vec3i offset : SubterraneanBoreBlock.FOOTPRINT.worldOffsets(facing)) {
-            helper.setBlock(pos.offset(offset),
-                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
-        }
-    }
-
-    private static void placeDynamo(GameTestHelper helper, BlockPos pos) {
-        Direction facing = Direction.EAST;
-        helper.setBlock(pos, ModBlocks.STEAM_DYNAMO.get().defaultBlockState()
-                .setValue(SteamDynamoBlock.FACING, facing));
-        for (Vec3i offset : SteamDynamoBlock.FOOTPRINT.worldOffsets(facing)) {
             helper.setBlock(pos.offset(offset),
                     MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
         }
@@ -168,26 +156,6 @@ public class MoltaM3MachinesGameTests {
         });
     }
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void steamDynamoConvertsMoltaSteamAndSuperheatedSteamToFe(GameTestHelper helper) {
-        BlockPos steamPos = new BlockPos(1, 2, 2);
-        BlockPos superPos = new BlockPos(4, 2, 2);
-        placeDynamo(helper, steamPos);
-        placeDynamo(helper, superPos);
-        SteamDynamoBlockEntity steamDynamo = helper.getBlockEntity(steamPos);
-        SteamDynamoBlockEntity superDynamo = helper.getBlockEntity(superPos);
-        steamDynamo.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
-        superDynamo.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(steamDynamo.getEnergyAmount() > 0,
-                    "steam dynamo produced no FE: steam tank " + steamDynamo.getSteamAmount());
-            helper.assertTrue(superDynamo.getEnergyAmount() > 0,
-                    "superheated dynamo produced no FE: steam tank " + superDynamo.getSteamAmount());
-        });
-    }
-
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void boreRefusesOrdinarySteam(GameTestHelper helper) {
         BlockPos pos = new BlockPos(3, 2, 3);
@@ -220,9 +188,10 @@ public class MoltaM3MachinesGameTests {
                 abs.getX(), abs.getY(), abs.getZ());
         long cycle = -1;
         int expectedDrops = 0;
+        boolean onBedrock = bore.isBedrockBand();
         for (long candidate = 0; candidate < 500; candidate++) {
             List<String> ids = SubterraneanBoreLogic.outputsForCycle(OreWorldgenScanner.weights(),
-                    SubterraneanBoreLogic.DrillTier.MOLTANIUM, abs.getY(), seed, candidate);
+                    SubterraneanBoreLogic.DrillTier.MOLTANIUM, onBedrock, seed, candidate);
             if (new HashSet<>(ids).size() >= 2) {
                 cycle = candidate;
                 expectedDrops = ids.size();

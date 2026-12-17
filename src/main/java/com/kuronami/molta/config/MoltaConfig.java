@@ -5,8 +5,6 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Server config. Defaults match the base balance; getters fall back to defaults before the spec is loaded. */
 public final class MoltaConfig {
     public static final int DEFAULT_BOILER_OUTPUT_PERCENT = 100;
-    public static final int DEFAULT_FE_PER_MB_STEAM = 1;
-    public static final int DEFAULT_FE_PER_MB_SUPERHEATED = 2;
     public static final int DEFAULT_ANCHOR_RADIUS = 1;
     public static final int DEFAULT_BORE_STEAM_COST_PERCENT = 100;
     public static final int DEFAULT_WATER_INTAKE_RATE_MB_PER_TICK = 16;
@@ -34,12 +32,6 @@ public final class MoltaConfig {
         static final ModConfigSpec.BooleanValue OVERPRESSURE_VENT_KNOCKBACK = BUILDER
                 .comment("Overpressure vents knock nearby entities back. False keeps the bleed and effects only.")
                 .define("overpressureVentKnockback", DEFAULT_OVERPRESSURE_VENT_KNOCKBACK);
-        static final ModConfigSpec.IntValue STEAM_DYNAMO_FE_PER_MB_STEAM = BUILDER
-                .comment("FE generated per mB of steam in the steam dynamo.")
-                .defineInRange("steamDynamoFePerMbSteam", DEFAULT_FE_PER_MB_STEAM, 1, 100);
-        static final ModConfigSpec.IntValue STEAM_DYNAMO_FE_PER_MB_SUPERHEATED = BUILDER
-                .comment("FE generated per mB of superheated steam in the steam dynamo.")
-                .defineInRange("steamDynamoFePerMbSuperheated", DEFAULT_FE_PER_MB_SUPERHEATED, 1, 200);
         static final ModConfigSpec.BooleanValue ANCHOR_CORE_ENABLED = BUILDER
                 .comment("Anchor core force-loads chunks while running.")
                 .define("anchorCoreEnabled", true);
@@ -89,23 +81,6 @@ public final class MoltaConfig {
             return Holder.SPEC.isLoaded() ? Holder.STEAM_BOILER_OUTPUT_PERCENT.get() : DEFAULT_BOILER_OUTPUT_PERCENT;
         } catch (Throwable ignored) {
             return DEFAULT_BOILER_OUTPUT_PERCENT;
-        }
-    }
-
-    public static int steamDynamoFePerMbSteam() {
-        try {
-            return Holder.SPEC.isLoaded() ? Holder.STEAM_DYNAMO_FE_PER_MB_STEAM.get() : DEFAULT_FE_PER_MB_STEAM;
-        } catch (Throwable ignored) {
-            return DEFAULT_FE_PER_MB_STEAM;
-        }
-    }
-
-    public static int steamDynamoFePerMbSuperheated() {
-        try {
-            return Holder.SPEC.isLoaded() ? Holder.STEAM_DYNAMO_FE_PER_MB_SUPERHEATED.get()
-                    : DEFAULT_FE_PER_MB_SUPERHEATED;
-        } catch (Throwable ignored) {
-            return DEFAULT_FE_PER_MB_SUPERHEATED;
         }
     }
 

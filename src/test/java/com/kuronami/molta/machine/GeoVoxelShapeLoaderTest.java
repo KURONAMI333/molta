@@ -37,7 +37,6 @@ class GeoVoxelShapeLoaderTest {
             "steam_boiler",
             "steam_charging_stand",
             "steam_crusher",
-            "steam_dynamo",
             "steam_furnace",
             "steam_pump",
             "steam_roller",
@@ -76,7 +75,7 @@ class GeoVoxelShapeLoaderTest {
 
     @Test
     void everyMachineModelLoadsAndControllerCellIsNotFullBlock() {
-        assertEquals(27, MACHINE_IDS.size());
+        assertEquals(26, MACHINE_IDS.size());
         for (String machineId : MACHINE_IDS) {
             List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth(machineId);
             assertFalse(north.isEmpty(), machineId + ": geo model did not load");

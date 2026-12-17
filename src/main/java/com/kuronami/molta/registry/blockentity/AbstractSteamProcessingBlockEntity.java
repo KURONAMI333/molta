@@ -72,6 +72,9 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     /** Regulator cap rescanned every 10 server ticks (plus the first tick after load). */
     private double cachedRegulatorCapBar;
     private boolean regulatorCapScanned;
+    /** Real BAR last computed on the server and synced to clients (-1 = never synced). */
+    private double syncedPressureBar = -1.0;
+    private double lastSentPressureBar = -1.0;
     /** Client-side 10-tick cache for the GUI pressure estimate (bellows + regulator cap). */
     private double clientCachedCapBar;
     private int clientCachedBellows;
@@ -330,14 +333,32 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     }
 
     /**
-     * Pressure in BAR as this side can read it: on the client the synced
-     * tank estimate, on the server the real pool pressure.
+     * Pressure in BAR as this side can read it: on the client the value the
+     * server actually computed (falling back to the tank estimate before the
+     * first sync), on the server the real pool pressure. GUI, goggles HUD,
+     * pressure gauge and Jade all read this one value.
      */
     public double displayPressureBar() {
         if (level != null && level.isClientSide) {
-            return estimateClientPressureBar(getSteamAmount());
+            return syncedPressureBar >= 0.0 ? syncedPressureBar : estimateClientPressureBar(getSteamAmount());
         }
         return currentPressureBar();
+    }
+
+    /** The single band shown everywhere for {@link #displayPressureBar()}. */
+    public SteamPressureLogic.Band displayPressureBand() {
+        return SteamPressureLogic.classify(displayPressureBar(), SteamPressureLogic.Profile.HEAVY,
+                isSuperheatedSteamForDisplay());
+    }
+
+    /** The single boost multiplier shown everywhere for {@link #displayPressureBar()}. */
+    public double displayPressureMultiplier() {
+        return SteamPressureLogic.speedMultiplier(displayPressureBand(), SteamPressureLogic.Profile.HEAVY,
+                displayPressureBar(), isSuperheatedSteamForDisplay());
+    }
+
+    private boolean isSuperheatedSteamForDisplay() {
+        return level != null && level.isClientSide ? isClientSuperheatedSteam() : isSuperheatedSteam();
     }
 
     /**
@@ -673,6 +694,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
         processTick();
         maybeVentOverpressure(serverLevel);
+        syncEffectivePressure(serverLevel);
         syncLitState(serverLevel);
         syncMachineFluids(serverLevel);
         syncDisplayItem(serverLevel);
@@ -686,6 +708,22 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
                 || !inventorySnapshot().equals(inventoryBefore)) {
             setChanged();
         }
+    }
+
+    /**
+     * Publishes the real pressure to clients at most every 10 ticks when it
+     * moved by 0.05 BAR or more, so the GUI shows exactly the server value.
+     */
+    private void syncEffectivePressure(ServerLevel serverLevel) {
+        syncedPressureBar = currentPressureBar();
+        if (tickCount % 10 != 0) {
+            return;
+        }
+        if (lastSentPressureBar >= 0.0 && Math.abs(syncedPressureBar - lastSentPressureBar) < 0.05) {
+            return;
+        }
+        lastSentPressureBar = syncedPressureBar;
+        serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
     protected void tryEjectOutputs(ServerLevel serverLevel) {
@@ -771,6 +809,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         tag.putInt("Bellows", bellowsCount);
         tag.putBoolean("Active", active);
         tag.putInt("TickCount", tickCount);
+        tag.putDouble("PressureBar", syncedPressureBar);
         tag.putBoolean("Deployed", true);
     }
 
@@ -787,6 +826,8 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         active = tag.getBoolean("Active");
         lastActiveSync = active;
         tickCount = tag.getInt("TickCount");
+        syncedPressureBar = tag.contains("PressureBar") ? tag.getDouble("PressureBar") : -1.0;
+        lastSentPressureBar = syncedPressureBar;
         if (tag.getBoolean("Deployed")) {
             deploySyncGate.onLoadedDeployed(level);
         }

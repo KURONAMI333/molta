@@ -169,10 +169,6 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("cast_iron_vault", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity::new,
                             ModBlocks.CAST_IRON_VAULT.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity>> STEAM_DYNAMO =
-            BLOCK_ENTITY_TYPES.register("steam_dynamo", () -> BlockEntityType.Builder
-                    .of(com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity::new,
-                            ModBlocks.STEAM_DYNAMO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.CinderGoldFluidPipeBlockEntity>> CINDER_GOLD_FLUID_PIPE =
             BLOCK_ENTITY_TYPES.register("cinder_gold_fluid_pipe", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.CinderGoldFluidPipeBlockEntity::new,

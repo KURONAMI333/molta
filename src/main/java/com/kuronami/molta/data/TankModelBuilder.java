@@ -14,9 +14,8 @@ import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder
  * Generates strictly integer-unit, 1:1 explicit-UV block models for
  * {@link CastIronTankBlock} (Design 2: Slate/Copper, slimmer 14x14 crown /
  * 12x12 body, zero mid-height clamps) as a multipart: four frame pillars,
- * a sculpted base, a crown, and per-side walls that disappear when the
- * neighbouring cell is another tank block. Any 1x1..3x3x16 cuboid therefore
- * shows a clean outer shell with no internal walls.
+ * a sculpted base, a crown, and one wall per side. The tank is a 1x1xN
+ * column, so every cell always shows its four walls and pillars.
  */
 final class TankModelBuilder {
     private static final ResourceLocation BLOCK_PARENT =
@@ -33,17 +32,13 @@ final class TankModelBuilder {
                 .condition(CastIronTankBlock.BOTTOM, true);
         builder.part().modelFile(crown).addModel()
                 .condition(CastIronTankBlock.TOP, true);
-        // One pillar model per outer corner, drawn only where both walls of that
-        // corner exist: a 1x1 tank still shows all four, while the inner grid of
-        // a 2x2/3x3 tank disappears and leaves one big glass tank.
+        // One pillar model per corner, always drawn: a 1x1 column has all four.
         for (BuildVariant variant : BuildVariant.values()) {
             for (PillarCorner corner : PillarCorner.values()) {
                 ModelFile pillar = buildPillar(models, variant, corner);
                 builder.part().modelFile(pillar).addModel()
                         .condition(CastIronTankBlock.TOP, variant.top)
-                        .condition(CastIronTankBlock.BOTTOM, variant.bottom)
-                        .condition(CastIronTankBlock.wallProperty(corner.sideA), true)
-                        .condition(CastIronTankBlock.wallProperty(corner.sideB), true);
+                        .condition(CastIronTankBlock.BOTTOM, variant.bottom);
             }
         }
 
@@ -53,29 +48,17 @@ final class TankModelBuilder {
             Direction side = sides[i];
             // The model's x=0 end lands on the counter-clockwise neighbour side
             // and its x=16 end on the clockwise one after the y rotation.
-            Direction startSide = sides[(i + 3) % 4];
-            Direction endSide = sides[(i + 1) % 4];
             int rotation = i * 90;
-            var wall = CastIronTankBlock.wallProperty(side);
             for (boolean window : new boolean[] {true, false}) {
                 for (BuildVariant variant : BuildVariant.values()) {
-                    for (boolean startPillar : new boolean[] {true, false}) {
-                        for (boolean endPillar : new boolean[] {true, false}) {
-                            String modelName = "cast_iron_tank_wall_" + variant.name + "_"
-                                    + (window ? "open" : "closed")
-                                    + (startPillar ? "_sp" : "_sf")
-                                    + (endPillar ? "_ep" : "_ef");
-                            ModelFile model = wallModels.computeIfAbsent(modelName,
-                                    key -> buildWall(models, key, variant, window, startPillar, endPillar));
-                            builder.part().modelFile(model).rotationY(rotation).addModel()
-                                    .condition(wall, true)
-                                    .condition(CastIronTankBlock.WINDOW, window)
-                                    .condition(CastIronTankBlock.TOP, variant.top)
-                                    .condition(CastIronTankBlock.BOTTOM, variant.bottom)
-                                    .condition(CastIronTankBlock.wallProperty(startSide), startPillar)
-                                    .condition(CastIronTankBlock.wallProperty(endSide), endPillar);
-                        }
-                    }
+                    String modelName = "cast_iron_tank_wall_" + variant.name + "_"
+                            + (window ? "open" : "closed") + "_sp_ep";
+                    ModelFile model = wallModels.computeIfAbsent(modelName,
+                            key -> buildWall(models, key, variant, window, true, true));
+                    builder.part().modelFile(model).rotationY(rotation).addModel()
+                            .condition(CastIronTankBlock.WINDOW, window)
+                            .condition(CastIronTankBlock.TOP, variant.top)
+                            .condition(CastIronTankBlock.BOTTOM, variant.bottom);
                 }
             }
         }
@@ -88,21 +71,17 @@ final class TankModelBuilder {
      * pillar there, plus the two walls that must both exist for it to show.
      */
     private enum PillarCorner {
-        NW("nw", 0, Direction.NORTH, Direction.WEST),
-        NE("ne", 90, Direction.NORTH, Direction.EAST),
-        SE("se", 180, Direction.SOUTH, Direction.EAST),
-        SW("sw", 270, Direction.SOUTH, Direction.WEST);
+        NW("nw", 0),
+        NE("ne", 90),
+        SE("se", 180),
+        SW("sw", 270);
 
         final String name;
         final int rotation;
-        final Direction sideA;
-        final Direction sideB;
 
-        PillarCorner(String name, int rotation, Direction sideA, Direction sideB) {
+        PillarCorner(String name, int rotation) {
             this.name = name;
             this.rotation = rotation;
-            this.sideA = sideA;
-            this.sideB = sideB;
         }
     }
 

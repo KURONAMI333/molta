@@ -15,15 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SubterraneanBoreLogicTest {
 
-    @Test
-    void bedrockBandBoundary() {
-        assertTrue(SubterraneanBoreLogic.isBedrockBand(-64));
-        assertTrue(SubterraneanBoreLogic.isBedrockBand(-55));
-        assertTrue(SubterraneanBoreLogic.isBedrockBand(-54));
-        assertFalse(SubterraneanBoreLogic.isBedrockBand(-53));
-        assertFalse(SubterraneanBoreLogic.isBedrockBand(0));
-        assertFalse(SubterraneanBoreLogic.isBedrockBand(320));
-    }
 
     @Test
     void drillTiersCarrySpecValues() {
@@ -112,38 +103,38 @@ class SubterraneanBoreLogicTest {
     }
 
     @Test
-    void rareMetalsNeverAppearAboveTheBedrockBand() {
+    void rareMetalsNeverAppearWithoutBedrockContact() {
         for (DrillTier tier : DrillTier.values()) {
             for (long seed : new long[] {0L, 42L, -99L}) {
                 for (long cycle = 0; cycle < 2000; cycle++) {
                     List<String> outputs = SubterraneanBoreLogic.outputsForCycle(
-                            SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, tier, -53, seed, cycle);
+                            SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, tier, false, seed, cycle);
                     for (String id : outputs) {
-                        assertFalse(id.equals(SubterraneanBoreLogic.RAW_TANTALUM), "tantalum at y=-53");
-                        assertFalse(id.equals(SubterraneanBoreLogic.RAW_PALLADIUM), "palladium at y=-53");
+                        assertFalse(id.equals(SubterraneanBoreLogic.RAW_TANTALUM), "tantalum without bedrock");
+                        assertFalse(id.equals(SubterraneanBoreLogic.RAW_PALLADIUM), "palladium without bedrock");
                     }
-                    assertFalse(SubterraneanBoreLogic.rollsRareMetal(tier, -53, seed, cycle, 0));
+                    assertFalse(SubterraneanBoreLogic.rollsRareMetal(tier, false, seed, cycle, 0));
                 }
             }
         }
     }
 
     @Test
-    void bedrockBandYieldsBothRareMetalsForFittedDrills() {
+    void bedrockContactYieldsBothRareMetalsForFittedDrills() {
         Set<String> seen = new HashSet<>();
         for (long cycle = 0; cycle < 400; cycle++) {
             for (String id : SubterraneanBoreLogic.outputsForCycle(
-                    SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.MOLTANIUM, -55, 7L, cycle)) {
+                    SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.MOLTANIUM, true, 7L, cycle)) {
                 if (id.startsWith("molta:raw_")) {
                     seen.add(id);
                 }
             }
         }
-        assertTrue(seen.contains(SubterraneanBoreLogic.RAW_TANTALUM), "no tantalum in bedrock band");
-        assertTrue(seen.contains(SubterraneanBoreLogic.RAW_PALLADIUM), "no palladium in bedrock band");
+        assertTrue(seen.contains(SubterraneanBoreLogic.RAW_TANTALUM), "no tantalum on bedrock");
+        assertTrue(seen.contains(SubterraneanBoreLogic.RAW_PALLADIUM), "no palladium on bedrock");
         boolean bronzeHit = false;
         for (long seed = 0; seed < 100 && !bronzeHit; seed++) {
-            bronzeHit = SubterraneanBoreLogic.rollsRareMetal(DrillTier.BRONZE_CINDER, -54, seed, 0L, 0);
+            bronzeHit = SubterraneanBoreLogic.rollsRareMetal(DrillTier.BRONZE_CINDER, true, seed, 0L, 0);
         }
         assertTrue(bronzeHit, "bronze-cinder drill never rolled a rare metal in 100 seeds");
     }
@@ -151,12 +142,12 @@ class SubterraneanBoreLogicTest {
     @Test
     void outputsForCycleRespectsDrillAndYield() {
         assertTrue(SubterraneanBoreLogic.outputsForCycle(
-                SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.NONE, -60, 1L, 1L).isEmpty());
+                SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.NONE, false, 1L, 1L).isEmpty());
         for (long cycle = 0; cycle < 50; cycle++) {
             assertEquals(1, SubterraneanBoreLogic.outputsForCycle(
-                    SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.BRONZE_CINDER, 0, 3L, cycle).size());
+                    SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.BRONZE_CINDER, false, 3L, cycle).size());
             int moltanium = SubterraneanBoreLogic.outputsForCycle(
-                    SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.MOLTANIUM, 0, 3L, cycle).size();
+                    SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.MOLTANIUM, false, 3L, cycle).size();
             assertTrue(moltanium >= 2 && moltanium <= 3, "moltanium yield " + moltanium);
         }
     }

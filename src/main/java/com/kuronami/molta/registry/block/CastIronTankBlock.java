@@ -52,29 +52,17 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     public static final BooleanProperty WINDOW = BooleanProperty.create("window");
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
-    /** Outer wall present on each horizontal side (false when the neighbour is another tank cell). */
-    public static final BooleanProperty WALL_NORTH = BooleanProperty.create("wall_north");
-    public static final BooleanProperty WALL_EAST = BooleanProperty.create("wall_east");
-    public static final BooleanProperty WALL_SOUTH = BooleanProperty.create("wall_south");
-    public static final BooleanProperty WALL_WEST = BooleanProperty.create("wall_west");
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
     /** Set by {@link #playerWillDestroy} for creative breaks, consumed in onRemove. */
     private static final ThreadLocal<Boolean> SUPPRESS_NEXT_DROP = ThreadLocal.withInitial(() -> Boolean.FALSE);
-
-    /** Guards the isolated-stub collapse in {@link #onRemove} against re-entry. */
-    private static final ThreadLocal<Boolean> COLLAPSING_STUB = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     public CastIronTankBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(WINDOW, true)
                 .setValue(TOP, true)
-                .setValue(BOTTOM, true)
-                .setValue(WALL_NORTH, true)
-                .setValue(WALL_EAST, true)
-                .setValue(WALL_SOUTH, true)
-                .setValue(WALL_WEST, true));
+                .setValue(BOTTOM, true));
     }
 
     @Override
@@ -84,28 +72,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WINDOW, TOP, BOTTOM, WALL_NORTH, WALL_EAST, WALL_SOUTH, WALL_WEST);
-    }
-
-    /** Wall property of one horizontal side. */
-    public static BooleanProperty wallProperty(Direction dir) {
-        return switch (dir) {
-            case NORTH -> WALL_NORTH;
-            case EAST -> WALL_EAST;
-            case SOUTH -> WALL_SOUTH;
-            case WEST -> WALL_WEST;
-            default -> throw new IllegalArgumentException("not horizontal: " + dir);
-        };
-    }
-
-    @Nullable
-    @Override
-    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        if (!ctx.getLevel().getBlockState(ctx.getClickedPos().below()).is(this)
-                && !ctx.getLevel().getBlockState(ctx.getClickedPos().above()).canBeReplaced()) {
-            return null;
-        }
-        return this.defaultBlockState();
+        builder.add(WINDOW, TOP, BOTTOM);
     }
 
     @Override
@@ -252,19 +219,6 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                     }
                 }
             }
-        } else if (placer instanceof Player player && !level.getBlockState(pos.below()).is(this)) {
-            // Default 1x2 placement on non-tank ground: auto-stack a second segment when space
-            // and item count allow (extending above an existing tank adds +1 segment -> 1x3, 1x4...).
-            BlockPos above = pos.above();
-            boolean creative = player.getAbilities().instabuild;
-            if (level.getBlockState(above).canBeReplaced() && (creative || stack.getCount() >= 2)) {
-                level.setBlock(above, this.defaultBlockState(), Block.UPDATE_ALL);
-                if (!creative) {
-                    stack.shrink(1);
-                }
-                CastIronTankBlockEntity.tryMergeAt(level, above);
-                return;
-            }
         }
         CastIronTankBlockEntity.tryMergeAt(level, pos);
     }
@@ -281,9 +235,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.tick(state, level, pos, random);
         if (level.getBlockState(pos).is(this)) {
-            if (!CastIronTankBlockEntity.tryMergeAt(level, pos)) {
-                CastIronTankBlockEntity.refreshWallStates(level, pos);
-            }
+            CastIronTankBlockEntity.tryMergeAt(level, pos);
         }
     }
 
@@ -309,49 +261,11 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                     }
                     Block.popResource(level, pos, drop);
                 }
-                if (!Boolean.TRUE.equals(COLLAPSING_STUB.get())) {
-                    java.util.List<BlockPos> stubs = new java.util.ArrayList<>();
-                    for (BlockPos neighbor : new BlockPos[] {pos.above(), pos.below()}) {
-                        if (level.getBlockState(neighbor).is(this)
-                                && !level.getBlockState(neighbor.above()).is(this)
-                                && !level.getBlockState(neighbor.below()).is(this)
-                                && isHorizontallyIsolated(level, neighbor)) {
-                            stubs.add(neighbor.immutable());
-                        }
-                    }
-                    if (!stubs.isEmpty()) {
-                        COLLAPSING_STUB.set(Boolean.TRUE);
-                        try {
-                            for (BlockPos stub : stubs) {
-                                if (!level.getBlockState(stub).is(this)) {
-                                    continue;
-                                }
-                                if (suppressed) {
-                                    SUPPRESS_NEXT_DROP.set(Boolean.TRUE);
-                                }
-                                level.removeBlock(stub, false);
-                            }
-                        } finally {
-                            COLLAPSING_STUB.set(Boolean.FALSE);
-                        }
-                    }
-                }
             } finally {
                 SUPPRESS_NEXT_DROP.set(Boolean.FALSE);
             }
-            CastIronTankBlockEntity.refreshWallStates(level, pos);
         }
         super.onRemove(state, level, pos, newState, isMoving);
-    }
-
-    /** True when no tank block touches {@code pos} on its four horizontal sides. */
-    private static boolean isHorizontallyIsolated(Level level, BlockPos pos) {
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
-            if (level.getBlockState(pos.relative(dir)).is(ModBlocks.CAST_IRON_TANK.get())) {
-                return false;
-            }
-        }
-        return true;
     }
 
     @Override

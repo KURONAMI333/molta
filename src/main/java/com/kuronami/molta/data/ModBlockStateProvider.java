@@ -218,7 +218,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.QUENCHING_BATH.get(), emptyMachineModel("quenching_bath"));
         simpleBlock(ModBlocks.COOLING_JACKET.get(), emptyMachineModel("cooling_jacket"));
         simpleBlock(ModBlocks.SUBTERRANEAN_BORE.get(), emptyMachineModel("subterranean_bore"));
-        simpleBlock(ModBlocks.STEAM_DYNAMO.get(), emptyMachineModel("steam_dynamo"));
         var vaultModel = models().cubeAll("cast_iron_vault", modBlockTex("cast_iron_vault"));
         simpleBlock(ModBlocks.CAST_IRON_VAULT.get(), vaultModel);
         var hpControllerModel = models().cubeAll("high_pressure_boiler_controller",

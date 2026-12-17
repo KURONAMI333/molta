@@ -103,8 +103,8 @@ public class MoltaProcessingGameTests {
         CoolingJacketBlockEntity jacket = helper.getBlockEntity(jacketPos);
         jacket.getCoolantTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(), 4000),
                 IFluidHandler.FluidAction.EXECUTE);
-        plain.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
-        cooled.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+        plain.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        cooled.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
         plain.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
         cooled.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
 
@@ -115,8 +115,8 @@ public class MoltaProcessingGameTests {
                     "cooled crusher produced no iron dust");
             helper.assertTrue(jacket.getCoolantAmount() < 4000,
                     "cooling jacket never consumed coolant");
-            double plainUsed = 2000 - plain.getSteamAmount();
-            double cooledUsed = 2000 - cooled.getSteamAmount();
+            double plainUsed = 4000 - plain.getSteamAmount();
+            double cooledUsed = 4000 - cooled.getSteamAmount();
             helper.assertTrue(plainUsed > 0, "plain crusher consumed no steam");
             double ratio = cooledUsed / plainUsed;
             helper.assertTrue(ratio >= 0.78 && ratio <= 0.92,
@@ -134,8 +134,8 @@ public class MoltaProcessingGameTests {
 
         SteamCrusherBlockEntity plain = helper.getBlockEntity(plainPos);
         SteamCrusherBlockEntity saver = helper.getBlockEntity(saverPos);
-        plain.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
-        saver.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+        plain.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        saver.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
         plain.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
         saver.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
         saver.getInventory().setStackInSlot(3, new ItemStack(ModItems.STEAM_SAVER_VALVE.get(), 1));
@@ -145,8 +145,8 @@ public class MoltaProcessingGameTests {
                     "plain crusher produced no iron dust");
             helper.assertTrue(outputHas(saver, ModItems.IRON_DUST.get()),
                     "saver crusher produced no iron dust");
-            double plainUsed = 2000 - plain.getSteamAmount();
-            double saverUsed = 2000 - saver.getSteamAmount();
+            double plainUsed = 4000 - plain.getSteamAmount();
+            double saverUsed = 4000 - saver.getSteamAmount();
             helper.assertTrue(plainUsed > 0, "plain crusher consumed no steam");
             double ratio = saverUsed / plainUsed;
             helper.assertTrue(ratio >= 0.75 && ratio <= 0.85,

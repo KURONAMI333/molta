@@ -8,6 +8,9 @@
     "G": {
       "item": "molta:tantalum_gear"
     },
+    "M": {
+      "item": "molta:moltanium_ingot"
+    },
     "P": {
       "item": "molta:tantalum_plate"
     }
@@ -15,7 +18,7 @@
   "pattern": [
     "###",
     "#G#",
-    "PPP"
+    "PMP"
   ],
   "result": {
     "count": 1,

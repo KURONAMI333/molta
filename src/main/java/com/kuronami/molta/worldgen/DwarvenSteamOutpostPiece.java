@@ -194,7 +194,7 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
     }
 
     private static BlockState returnPipeState(Map<Direction, PipeConnection> connections) {
-        BlockState state = ModBlocks.CAST_IRON_FLUID_PIPE.get().defaultBlockState();
+        BlockState state = ModBlocks.CINDER_GOLD_FLUID_PIPE.get().defaultBlockState();
         for (Direction dir : Direction.values()) {
             state = state.setValue(AbstractPipeBlock.property(dir),
                     connections.getOrDefault(dir, PipeConnection.NONE));
@@ -203,7 +203,8 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
     }
 
     /** Builds the running lava-falls display: tank -> trough -> spout -> lower trough,
-     * with a cast-iron pipe return line recycling the lower trough into the upper tank. */
+     * with a cinder-gold pipe return line (lava-rated) recycling the lower trough into
+     * the upper tank. */
     private void placeLavaFalls(WorldGenLevel level, BoundingBox box) {
         Rotation rotation = this.placeSettings.getRotation();
         Direction east = rotation.rotate(Direction.EAST);

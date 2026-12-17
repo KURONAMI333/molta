@@ -159,26 +159,51 @@ public class MoltaEndgameGameTests {
         SubterraneanRelayBlockEntity relayB = helper.getBlockEntity(posB);
         relayA.setLinkedPos(helper.absolutePos(posB));
         relayB.setLinkedPos(helper.absolutePos(posA));
+        relayA.setRelayMode(com.kuronami.molta.logic.RelayMode.SEND);
+        relayB.setRelayMode(com.kuronami.molta.logic.RelayMode.RECEIVE);
+        // A chest under the receiving relay proves the eject covers DOWN.
+        BlockPos chestPos = new BlockPos(5, 1, 2);
+        helper.setBlock(chestPos, net.minecraft.world.level.block.Blocks.CHEST);
         relayA.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
+                IFluidHandler.FluidAction.EXECUTE);
+        relayB.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
                 IFluidHandler.FluidAction.EXECUTE);
         relayA.getFluidBuffer().fill(new FluidStack(Fluids.WATER, 1000),
                 IFluidHandler.FluidAction.EXECUTE);
         relayA.getItemBuffer().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 5));
         helper.succeedWhen(() -> {
-            int items = 0;
-            for (int slot = 0; slot < relayB.getItemBuffer().getSlots(); slot++) {
-                ItemStack stack = relayB.getItemBuffer().getStackInSlot(slot);
+            helper.assertTrue(relayB.getFluidBuffer().getFluidAmount() > 0,
+                    "partner relay did not receive fluid");
+            helper.assertTrue(relayA.getFluidBuffer().getFluidAmount() == 0,
+                    "fluid ping-ponged back to the sender");
+            int chestItems = countChestItems(helper, chestPos, Items.IRON_INGOT);
+            helper.assertTrue(chestItems == 5,
+                    "receiving relay did not eject the items downward into the chest: " + chestItems);
+            int bounced = 0;
+            for (int slot = 0; slot < relayA.getItemBuffer().getSlots(); slot++) {
+                ItemStack stack = relayA.getItemBuffer().getStackInSlot(slot);
                 if (stack.is(Items.IRON_INGOT)) {
-                    items += stack.getCount();
+                    bounced += stack.getCount();
                 }
             }
-            helper.assertTrue(items == 5,
-                    "partner relay did not receive the items: " + items
-                            + " fluid=" + relayB.getFluidBuffer().getFluidAmount());
-            helper.assertTrue(relayB.getFluidBuffer().getFluidAmount() > 0,
-                    "partner relay did not receive fluid: items=" + items);
+            helper.assertTrue(bounced == 0, "items ping-ponged back to the sender: " + bounced);
         });
     }
+
+    private static int countChestItems(GameTestHelper helper, BlockPos pos, net.minecraft.world.item.Item item) {
+        if (!(helper.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest)) {
+            return -1;
+        }
+        int total = 0;
+        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+            ItemStack stack = chest.getItem(slot);
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
     public static void greatForgePressBatchesEightAndParallelChamberRules(GameTestHelper helper) {
@@ -271,7 +296,6 @@ public class MoltaEndgameGameTests {
         helper.assertTrue(spec.isLoaded(), "MoltaConfig SERVER spec did not load on server");
         java.util.Set<String> expectedKeys = java.util.Set.of(
                 "steamBoilerOutputPercent", "waterIntakeRateMbPerTick", "overpressureVentKnockback",
-                "steamDynamoFePerMbSteam", "steamDynamoFePerMbSuperheated",
                 "anchorCoreEnabled", "anchorCoreChunkRadius",
                 "subterraneanBoreSteamCostPercent",
                 "magmaCoreScramEnabled", "dwarvenOutpostAutomatonEnabled",
@@ -294,10 +318,6 @@ public class MoltaEndgameGameTests {
                 "default water intake rate mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.overpressureVentKnockback(),
                 "default overpressureVentKnockback mismatch");
-        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamDynamoFePerMbSteam() == 1,
-                "default steam dynamo FE/mB mismatch");
-        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamDynamoFePerMbSuperheated() == 2,
-                "default superheated dynamo FE/mB mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.anchorCoreEnabled(),
                 "default anchorCoreEnabled mismatch");
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.anchorCoreChunkRadius() == 1,
@@ -374,12 +394,15 @@ public class MoltaEndgameGameTests {
                 int platesEarly = countItem(press, GreatForgePressBlockEntity.OUTPUT_SLOT,
                         GreatForgePressBlockEntity.OUTPUT_SLOT, ModItems.IRON_PLATE.get());
                 helper.assertValueEqual(platesEarly, 0, "starved press produced a plate");
-                helper.assertTrue(press.getProgress() >= press.getEffectiveTicks(),
-                        "press progress fell back while starved: " + press.getProgress()
+                helper.assertTrue(!press.isActive(), "starved press stayed active");
+                helper.assertTrue(press.getProgress() < press.getEffectiveTicks(),
+                        "press progress advanced while starved: " + press.getProgress()
                                 + "/" + press.getEffectiveTicks());
 
                 topUpFeedSegment(helper, feedPipePos, 3200);
-                helper.runAfterDelay(80, () -> {
+                // The starved press no longer pre-spins to the strike frame,
+                // so a full cycle runs after the steam arrives.
+                helper.runAfterDelay(200, () -> {
                     int plates = countItem(press, GreatForgePressBlockEntity.OUTPUT_SLOT,
                             GreatForgePressBlockEntity.OUTPUT_SLOT, ModItems.IRON_PLATE.get());
                     helper.assertValueEqual(plates, 1,

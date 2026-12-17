@@ -265,4 +265,28 @@ public class MoltaPressureDevicesGameTests {
             });
         });
     }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void pressureDrumAcceptsSteamOnly(GameTestHelper helper) {
+        BlockPos drumPos = new BlockPos(2, 1, 2);
+        BlockState drumState = ModBlocks.PRESSURE_DRUM.get().defaultBlockState()
+                .setValue(PressureDrumBlock.FACING, Direction.EAST);
+        helper.setBlock(drumPos, drumState);
+        ((PressureDrumBlock) ModBlocks.PRESSURE_DRUM.get()).setPlacedBy(
+                helper.getLevel(), helper.absolutePos(drumPos), drumState, null, ItemStack.EMPTY);
+        helper.runAfterDelay(5, () -> {
+            PressureDrumBlockEntity drum = helper.getBlockEntity(drumPos);
+            IFluidHandler handler = drum.handler(null);
+            int water = handler.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000),
+                    IFluidHandler.FluidAction.EXECUTE);
+            helper.assertValueEqual(0, water, "the pressure drum accepted water");
+            int lava = handler.fill(new FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000),
+                    IFluidHandler.FluidAction.EXECUTE);
+            helper.assertValueEqual(0, lava, "the pressure drum accepted lava");
+            int steam = handler.fill(new FluidStack(ModFluids.STEAM.get(), 1000),
+                    IFluidHandler.FluidAction.EXECUTE);
+            helper.assertTrue(steam > 0, "the pressure drum refused steam: " + steam);
+            helper.succeed();
+        });
+    }
 }

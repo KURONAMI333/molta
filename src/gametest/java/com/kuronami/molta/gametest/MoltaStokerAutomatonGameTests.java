@@ -262,7 +262,7 @@ public class MoltaStokerAutomatonGameTests {
         for (BlockPos local : returnLocals) {
             BlockPos abs = origin.offset(local);
             var state = helper.getLevel().getBlockState(abs);
-            helper.assertTrue(state.getBlock() == ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+            helper.assertTrue(state.getBlock() == ModBlocks.CINDER_GOLD_FLUID_PIPE.get(),
                     "lava-falls return pipe missing at local " + local + ": " + state.getBlock());
             helper.assertTrue(helper.getLevel().getBlockEntity(abs) instanceof FluidPipeBlockEntity,
                     "lava-falls return pipe has no pipe block entity at local " + local);

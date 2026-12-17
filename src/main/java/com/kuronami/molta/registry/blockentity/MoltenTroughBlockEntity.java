@@ -181,6 +181,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             flowed |= pullUpstream();
             flowed |= pushToSpouts();
             flowed |= pushToTroughs();
+            flowed |= pushToMachines();
         }
 
         flowHold = MoltenTroughLogic.tickFlowHold(flowHold, flowed);
@@ -228,6 +229,12 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             if (handler == null) {
                 continue;
             }
+            // A neighbour with room for our fluid is a downstream target: the
+            // push pass owns it, and pulling from it too would just loop.
+            if (!tank.isEmpty() && handler.fill(tank.getFluid().copy(),
+                    IFluidHandler.FluidAction.SIMULATE) > 0) {
+                continue;
+            }
             FluidStack sim = handler.drain(MoltenTroughLogic.TRANSFER_PER_STEP_MB,
                     IFluidHandler.FluidAction.SIMULATE);
             if (sim.isEmpty() || !isHotFluid(sim)) {
@@ -240,6 +247,54 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             FluidStack drained = handler.drain(sim.copyWithAmount(accepted),
                     IFluidHandler.FluidAction.EXECUTE);
             if (!drained.isEmpty() && tank.fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
+                flowed = true;
+            }
+        }
+        return flowed;
+    }
+
+    /**
+     * Pushes trough fluid into adjacent accepting handlers (alloy mixer,
+     * casting stamper, tanks...). {@link #pullUpstream()} leaves a neighbour
+     * with room alone, so the same tank is never drained and refilled in a
+     * loop.
+     */
+    private boolean pushToMachines() {
+        Level lvl = level;
+        if (lvl == null || tank.getFluidAmount() <= 0) {
+            return false;
+        }
+        boolean flowed = false;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (isGateClosed(dir) || tank.getFluidAmount() <= 0) {
+                continue;
+            }
+            BlockPos neighborPos = worldPosition.relative(dir);
+            if (!lvl.isLoaded(neighborPos)) {
+                continue;
+            }
+            BlockState neighborState = lvl.getBlockState(neighborPos);
+            if (neighborState.getBlock() instanceof MoltenTroughBlock
+                    || neighborState.getBlock() instanceof MoltenSpoutBlock) {
+                continue; // Handled by the trough and spout passes.
+            }
+            IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK,
+                    neighborPos, dir.getOpposite());
+            if (handler == null) {
+                continue;
+            }
+            FluidStack available = tank.getFluidInTank(0);
+            if (available.isEmpty()) {
+                continue;
+            }
+            FluidStack offer = available.copyWithAmount(
+                    Math.min(MoltenTroughLogic.TRANSFER_PER_STEP_MB, available.getAmount()));
+            int accepted = handler.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+            if (accepted <= 0) {
+                continue;
+            }
+            FluidStack drained = tank.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+            if (!drained.isEmpty() && handler.fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
                 flowed = true;
             }
         }

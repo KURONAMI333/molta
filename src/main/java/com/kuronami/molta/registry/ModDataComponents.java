@@ -40,6 +40,12 @@ public final class ModDataComponents {
                     builder -> builder.persistent(Codec.STRING)
                             .networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** Fluid charge held by the handheld nozzle's built-in tank (type + amount). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> NOZZLE_FLUID =
+            DATA_COMPONENTS.registerComponentType("nozzle_fluid",
+                    builder -> builder.persistent(SimpleFluidContent.CODEC)
+                            .networkSynchronized(SimpleFluidContent.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 

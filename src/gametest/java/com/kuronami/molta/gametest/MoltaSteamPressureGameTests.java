@@ -40,12 +40,13 @@ public class MoltaSteamPressureGameTests {
             helper.assertTrue(Math.abs(bar - 3.5) < 1.0E-6, "capped pressure is " + bar);
             helper.assertTrue(machine.currentPressureBand() == SteamPressureLogic.Band.OPTIMAL,
                     "band is " + machine.currentPressureBand());
-            helper.assertTrue(machine.hasPrecisionBonus(), "precision bonus missing");
+            helper.assertTrue(!machine.hasPrecisionBonus(),
+                    "the removed precision bonus is still reported");
             helper.assertTrue(Math.abs(SteamPressureLogic.steamEfficiencyMultiplier(
-                    bar, machine.pressureProfile(), machine.isSuperheatedSteam()) - 0.80) < 1.0E-6,
+                    bar, machine.pressureProfile(), machine.isSuperheatedSteam()) - 1.0) < 1.0E-6,
                     "efficiency multiplier mismatch");
             helper.assertTrue(Math.abs(SteamPressureLogic.speedMultiplier(
-                    bar, machine.pressureProfile(), machine.isSuperheatedSteam()) - 1.20) < 1.0E-6,
+                    bar, machine.pressureProfile(), machine.isSuperheatedSteam()) - 1.0) < 1.0E-6,
                     "speed multiplier mismatch");
             double[] expected = {6.0, 8.0, 0.0, 2.0, 3.5};
             for (double want : expected) {
@@ -67,15 +68,16 @@ public class MoltaSteamPressureGameTests {
                     new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                     IFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(filled == 4000, "alembic fill accepted " + filled);
-            // A full superheated tank reads 10.0 BAR: PRECISION HIGH now (ends at 10.5),
-            // so no overpressure venting fires and the steam stays put.
-            helper.assertTrue(alembic.currentPressureBand() == SteamPressureLogic.Band.HIGH,
+            // A full superheated tank reads 10.0 BAR: the red overpressure
+            // band, so the safety vent releases a little steam every 30 ticks
+            // and the block must survive.
+            helper.assertTrue(alembic.currentPressureBand() == SteamPressureLogic.Band.OVERPRESSURE,
                     "band is " + alembic.currentPressureBand());
             helper.runAfterDelay(35, () -> {
                 helper.assertTrue(helper.getBlockState(alembicPos)
                         .is(ModBlocks.DISTILLATION_ALEMBIC.get()), "alembic block is gone");
-                helper.assertTrue(alembic.getSteamAmount() == 4000,
-                        "steam after 35 ticks is " + alembic.getSteamAmount());
+                helper.assertTrue(alembic.getSteamAmount() < 4000 && alembic.getSteamAmount() > 0,
+                        "safety vent did not release steam: " + alembic.getSteamAmount());
                 helper.succeed();
             });
         });

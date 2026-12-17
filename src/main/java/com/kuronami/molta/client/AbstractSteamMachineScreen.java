@@ -221,10 +221,12 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
         }
         boolean superheated = machine.isClientSuperheatedSteam();
         SteamPressureLogic.Profile profile = machine.pressureProfile();
-        double bar = machine.estimateClientPressureBar(syncedSteamMb);
+        // One source: the pressure the server computed for this machine.
+        double bar = machine.displayPressureBar();
         SteamPressureLogic.Band band = SteamPressureLogic.classify(bar, profile, superheated);
         int color = bandColor(band);
-        String text = String.format(Locale.ROOT, "%.1f BAR", bar);
+        String text = String.format(Locale.ROOT, "%.1f BAR ×%.1f", bar,
+                SteamPressureLogic.speedMultiplier(band, profile, bar, superheated));
         int blockWidth = GAUGE_SIZE + GAUGE_GAP + font.width(text);
         int x = leftPos + imageWidth - 7 - blockWidth;
         int y = topPos + 3;

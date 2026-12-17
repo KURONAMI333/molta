@@ -32,7 +32,6 @@ import com.kuronami.molta.machine.client.render.SteamWhistleRenderer;
 import com.kuronami.molta.machine.client.render.CoolingJacketRenderer;
 import com.kuronami.molta.machine.client.render.DistillationAlembicRenderer;
 import com.kuronami.molta.machine.client.render.QuenchingBathRenderer;
-import com.kuronami.molta.machine.client.render.SteamDynamoRenderer;
 import com.kuronami.molta.machine.client.render.SubterraneanBoreRenderer;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModEntities;
@@ -56,7 +55,6 @@ import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.block.SteamPumpBlock;
 import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
-import com.kuronami.molta.registry.block.SteamDynamoBlock;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
 import com.kuronami.molta.registry.menu.ModMenus;
 import net.neoforged.api.distmarker.Dist;
@@ -97,7 +95,6 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.QUENCHING_BATH.get(), QuenchingBathRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COOLING_JACKET.get(), CoolingJacketRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_BORE.get(), SubterraneanBoreRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_DYNAMO.get(), SteamDynamoRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_CORE.get(), AnchorCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SUBTERRANEAN_RELAY.get(), SubterraneanRelayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GREAT_FORGE_PRESS.get(), GreatForgePressRenderer::new);
@@ -141,8 +138,6 @@ public final class MachineClient {
                 QuenchingBathBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.SUBTERRANEAN_BORE.get(), ModBlocks.SUBTERRANEAN_BORE.get(),
                 SubterraneanBoreBlock.FOOTPRINT);
-        MachinePlacementPreviewRenderer.register(ModItems.STEAM_DYNAMO.get(), ModBlocks.STEAM_DYNAMO.get(),
-                SteamDynamoBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.ANCHOR_CORE.get(), ModBlocks.ANCHOR_CORE.get(),
                 AnchorCoreBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.SUBTERRANEAN_RELAY.get(), ModBlocks.SUBTERRANEAN_RELAY.get(),
@@ -174,7 +169,6 @@ public final class MachineClient {
         event.register(ModMenus.DISTILLATION_ALEMBIC.get(), DistillationAlembicScreen::new);
         event.register(ModMenus.QUENCHING_BATH.get(), QuenchingBathScreen::new);
         event.register(ModMenus.SUBTERRANEAN_BORE.get(), SubterraneanBoreScreen::new);
-        event.register(ModMenus.STEAM_DYNAMO.get(), SteamDynamoScreen::new);
         event.register(ModMenus.MAGMA_CORE.get(), MagmaCoreScreen::new);
         event.register(ModMenus.GREAT_FORGE_PRESS.get(), GreatForgePressScreen::new);
     }

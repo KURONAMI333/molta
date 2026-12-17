@@ -162,7 +162,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.QUENCHING_BATH.get());
         dropSelf(ModBlocks.COOLING_JACKET.get());
         dropSelf(ModBlocks.SUBTERRANEAN_BORE.get());
-        dropSelf(ModBlocks.STEAM_DYNAMO.get());
         dropSelf(ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         dropSelf(ModBlocks.MAGMA_CORE_CONTROLLER.get());
         // Molten fluid blocks use noLootTable() and need no generated table.

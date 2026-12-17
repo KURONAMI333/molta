@@ -4,6 +4,7 @@ import com.kuronami.molta.network.steam.ISteamPoolMember;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.logic.MoltenTroughLogic;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
@@ -65,8 +66,27 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         this.maxFlowMbPerTick = maxFlowMbPerTick;
         this.tank = new FluidTank(CAPACITY_MB, stack -> {
             FluidStack current = currentFluid();
-            return current.isEmpty() || current.isFluidEqual(stack);
+            return (current.isEmpty() || current.isFluidEqual(stack)) && canCarry(stack);
         });
+    }
+
+    /**
+     * Cast-iron and bronze pipes soften under molten-metal heat; only the
+     * cinder-gold pipe is rated for it. Steam stays far below the limit.
+     */
+    protected boolean acceptsHotFluids() {
+        return false;
+    }
+
+    /** True for molten metal, lava and anything else at trough heat. */
+    public static boolean isHotFluid(FluidStack stack) {
+        return stack != null && !stack.isEmpty()
+                && stack.getFluidType().getTemperature(stack) >= MoltenTroughLogic.MIN_HOT_TEMPERATURE;
+    }
+
+    /** Whether this pipe may carry {@code stack}: same-fluid rule plus the heat rating. */
+    public boolean canCarry(FluidStack stack) {
+        return acceptsHotFluids() || !isHotFluid(stack);
     }
 
     private FluidStack currentFluid() {
@@ -298,7 +318,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 continue;
             }
             FluidStack simulated = source.drain(budget, IFluidHandler.FluidAction.SIMULATE);
-            if (simulated.isEmpty()) {
+            if (simulated.isEmpty() || !canCarry(simulated)) {
                 continue;
             }
             int simAccepted = segment.fill(simulated, IFluidHandler.FluidAction.SIMULATE, budget);
@@ -523,6 +543,9 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
 
         @Override
         public boolean isFluidValid(int tankIndex, FluidStack stack) {
+            if (!canCarry(stack)) {
+                return false;
+            }
             SteamSegment segment = poolSegment();
             if (segment != null) {
                 if (stack.isEmpty()) {
@@ -536,7 +559,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (!faceAllowsFill()) {
+            if (!faceAllowsFill() || !canCarry(resource)) {
                 return 0;
             }
             SteamSegment segment = ensurePoolSegment();

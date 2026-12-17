@@ -138,7 +138,6 @@ public final class MoltaProgression {
             new Entry("cooling_jacket", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 55),
             new Entry("subterranean_bore", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 56),
             new Entry("cast_iron_vault", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 57),
-            new Entry("steam_dynamo", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 58),
             new Entry("cinder_gold_fluid_pipe", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 59),
             new Entry("copper_pipe_nozzle", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 60),
             new Entry("handheld_nozzle", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 61),

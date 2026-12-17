@@ -6,10 +6,14 @@ import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.network.steam.ISteamPoolMember;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
+import com.kuronami.molta.registry.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -17,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -39,7 +44,10 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
     public static final int RATED_VOLUME_MB = (int) SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB;
     public static final int MAX_FLOW_MB_PER_TICK = 2400;
 
-    private final FluidTank tank = new FluidTank(RATED_VOLUME_MB);
+    private static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID,
+            ResourceLocation.fromNamespaceAndPath("c", "steam"));
+
+    private final FluidTank tank = new FluidTank(RATED_VOLUME_MB, PressureDrumBlockEntity::isSteamFluid);
     private FluidStack savedPoolShare = FluidStack.EMPTY;
     /** Last quantized (1,000 mB step) share pushed to clients, -1 = none yet. */
     private int lastSyncedVisualStep = -1;
@@ -48,6 +56,16 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
 
     public PressureDrumBlockEntity(BlockPos pos, BlockState state) {
         super(com.kuronami.molta.registry.ModBlockEntities.PRESSURE_DRUM.get(), pos, state);
+    }
+
+    /** The drum stores steam only: water, lava and molten metal are refused. */
+    public static boolean isSteamFluid(FluidStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        Fluid fluid = stack.getFluid();
+        return fluid == ModFluids.STEAM.get() || fluid == ModFluids.SUPERHEATED_STEAM.get()
+                || fluid.is(STEAM_TAG);
     }
 
     // ------------------------------------------------------------------
@@ -254,6 +272,9 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
 
         @Override
         public boolean isFluidValid(int tankIndex, FluidStack stack) {
+            if (!isSteamFluid(stack)) {
+                return false;
+            }
             SteamSegment segment = poolSegment();
             if (segment != null) {
                 if (stack.isEmpty()) {
@@ -267,6 +288,9 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
+            if (!isSteamFluid(resource)) {
+                return 0;
+            }
             SteamSegment segment = ensurePoolSegment();
             if (segment != null) {
                 int filled = segment.fill(resource, action, MAX_FLOW_MB_PER_TICK);

@@ -3,11 +3,20 @@ package com.kuronami.molta.logic;
 /**
  * Steam pressure in BAR from a machine tank fill (pure Java, no Minecraft types).
  *
- * <p>Ordinary steam tops out at 6 BAR plus bellows, superheated at 10 BAR.
- * {@link #MAX_BAR} clamps reported values only; segment pressure (raw BAR) and
- * band classification for overpressure venting use the unclamped value.
- * Heavy machines are happiest in a broad 2.0-5.0 BAR middle band; precision
- * machines only gain their bonus inside a narrow sweet spot.
+ * <p>One three-band model for every machine, heavy or precision:
+ * <ul>
+ *   <li>{@link Band#LOW} (below 1.0 BAR): starved, the machine runs slower.</li>
+ *   <li>{@link Band#OPTIMAL} (1.0-5.9 BAR, green): ordinary running, x1.0.</li>
+ *   <li>{@link Band#HIGH} (6.0-8.9 BAR, orange): high-pressure boost, rising
+ *       from x1.0 to x1.5.</li>
+ *   <li>{@link Band#OVERPRESSURE} (9.0 BAR and up, red): the safety valve and
+ *       pressure regulator band.</li>
+ * </ul>
+ *
+ * <p>{@link #MAX_BAR} clamps reported values only; segment pressure (raw BAR)
+ * and band classification for overpressure venting use the unclamped value.
+ * The {@link Profile} enum is kept so existing machine and GUI call sites
+ * compile unchanged, but it no longer changes the bands.
  */
 public final class SteamPressureLogic {
 
@@ -24,11 +33,20 @@ public final class SteamPressureLogic {
     }
 
     public static final double MAX_BAR = 12.0;
-    public static final double SUPERHEATED_OVER_BAR = 10.5;
-    public static final double NORMAL_OVERPRESSURE_BAR = 8.5;
     public static final double BELLOWS_BAR_PER_UNIT = 0.85;
     /** Bellows counted toward BAR; matches the machine-wide bellows cap of 2. */
     public static final int MAX_BELLOWS_FOR_BAR = 2;
+
+    /** Below this the machine is starved. */
+    public static final double STARVED_BAR = 1.0;
+    /** Start of the orange high-pressure boost. */
+    public static final double BOOST_BAR = 6.0;
+    /** Start of the red overpressure band. */
+    public static final double OVERPRESSURE_BAR = 9.0;
+    /** Speed cap at the top of the boost band. */
+    public static final double BOOST_MAX_MULTIPLIER = 1.5;
+    /** Speed multiplier while starved. */
+    public static final double STARVED_MULTIPLIER = 0.5;
 
     private SteamPressureLogic() {
     }
@@ -48,65 +66,46 @@ public final class SteamPressureLogic {
         return Math.max(0.0, Math.min(MAX_BAR, raw));
     }
 
-    /** Band thresholds for one profile; {@code highEnd} is where HIGH ends. */
+    /** Kept for call sites that still build a range; the three bands ignore the profile. */
     public record BandRange(double optimalLow, double optimalHigh, double highEnd) {
     }
 
     public static BandRange bandRange(Profile profile, boolean superheated) {
-        Profile effective = profile == null ? Profile.HEAVY : profile;
-        if (effective == Profile.PRECISION) {
-            return superheated
-                    ? new BandRange(5.5, 7.5, SUPERHEATED_OVER_BAR)
-                    : new BandRange(2.8, 4.5, NORMAL_OVERPRESSURE_BAR);
-        }
-        return superheated
-                ? new BandRange(2.0, 5.0, SUPERHEATED_OVER_BAR)
-                : new BandRange(2.0, 5.0, NORMAL_OVERPRESSURE_BAR);
+        return new BandRange(STARVED_BAR, BOOST_BAR, OVERPRESSURE_BAR);
     }
 
     public static Band classify(double bar, Profile profile, boolean superheated) {
-        BandRange range = bandRange(profile, superheated);
         double value = Math.max(0.0, bar);
-        if (value < range.optimalLow()) {
+        if (value < STARVED_BAR) {
             return Band.LOW;
         }
-        if (value <= range.optimalHigh()) {
+        if (value < BOOST_BAR) {
             return Band.OPTIMAL;
         }
-        if (value <= range.highEnd()) {
+        if (value < OVERPRESSURE_BAR) {
             return Band.HIGH;
         }
         return Band.OVERPRESSURE;
     }
 
-    /** Speed multiplier for a band; HEAVY HIGH interpolates to the segment flag's cap. */
+    /** Boost multiplier for a BAR value: 1.0 below 6 BAR, rising to 1.5 at 9 BAR. */
+    public static double boostMultiplier(double bar) {
+        double t = (Math.max(0.0, bar) - BOOST_BAR) / (OVERPRESSURE_BAR - BOOST_BAR);
+        return 1.0 + Math.max(0.0, Math.min(1.0, t)) * (BOOST_MAX_MULTIPLIER - 1.0);
+    }
+
     public static double speedMultiplier(Band band, Profile profile, double bar, boolean superheated) {
-        Profile effective = profile == null ? Profile.HEAVY : profile;
-        Band effectiveBand = band == null ? Band.LOW : band;
-        if (effective == Profile.PRECISION) {
-            return switch (effectiveBand) {
-                case LOW -> 0.80;
-                case OPTIMAL -> 1.20;
-                case HIGH -> 1.00;
-                case OVERPRESSURE -> 0.90;
-            };
-        }
-        return switch (effectiveBand) {
-            case LOW -> 0.80;
-            case OPTIMAL -> 1.00;
-            case HIGH -> {
-                BandRange range = bandRange(Profile.HEAVY, superheated);
-                double t = Math.max(0.0, Math.min(1.0,
-                        (bar - range.optimalHigh()) / (range.highEnd() - range.optimalHigh())));
-                yield 1.00 + t * 0.60;
-            }
-            case OVERPRESSURE -> 1.35;
+        Band effective = band == null ? classify(bar, profile, superheated) : band;
+        return switch (effective) {
+            case LOW -> STARVED_MULTIPLIER;
+            case OPTIMAL -> 1.0;
+            case HIGH, OVERPRESSURE -> boostMultiplier(bar);
         };
     }
 
-    /** Speed multiplier without an explicit steam flag; a value past the normal overpressure line reads as superheated. */
+    /** Speed multiplier without an explicit steam flag. */
     public static double speedMultiplier(Band band, Profile profile, double bar) {
-        return speedMultiplier(band, profile, bar, bar > NORMAL_OVERPRESSURE_BAR);
+        return speedMultiplier(band, profile, bar, false);
     }
 
     public static double speedMultiplier(double bar, Profile profile, boolean superheated) {
@@ -114,27 +113,23 @@ public final class SteamPressureLogic {
     }
 
     public static double steamEfficiencyMultiplier(Band band, Profile profile) {
-        return profile == Profile.PRECISION && band == Band.OPTIMAL ? 0.80 : 1.00;
+        return 1.0;
     }
 
     public static double steamEfficiencyMultiplier(double bar, Profile profile, boolean superheated) {
-        return steamEfficiencyMultiplier(classify(bar, profile, superheated), profile);
+        return 1.0;
     }
 
     public static boolean hasPrecisionBonus(Band band, Profile profile) {
-        return profile == Profile.PRECISION && band == Band.OPTIMAL;
+        return false;
     }
 
     public static boolean hasPrecisionBonus(double bar, Profile profile, boolean superheated) {
-        return hasPrecisionBonus(classify(bar, profile, superheated), profile);
+        return false;
     }
 
-    /** Band-range label shown on hover (pure text, no Minecraft types). */
+    /** Short label of the useful pressure span, shown on hover in the GUI and recipe viewers. */
     public static String rangeLabel(Profile profile, boolean superheated) {
-        BandRange range = bandRange(profile, superheated);
-        if (profile == Profile.PRECISION) {
-            return String.format("%.1f-%.1f BAR", range.optimalLow(), range.optimalHigh());
-        }
-        return String.format("%.1f-%.1f BAR", range.optimalHigh(), range.highEnd());
+        return String.format("%.1f-%.1f BAR", STARVED_BAR, OVERPRESSURE_BAR - 0.1);
     }
 }

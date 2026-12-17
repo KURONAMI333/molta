@@ -117,7 +117,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModEntities.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
         add(ModItems.STEAM_AUTOMATON_CORE.get(), "蒸気オートマトンコア");
         add(ModItems.AUTOMATON_STOKER_SHOVEL.get(), "火夫のシャベル");
-        add(ModItems.AUTOMATON_PORTER_HARNESS.get(), "荷役ハーネス");
+        add(ModItems.AUTOMATON_PORTER_HARNESS.get(), "運搬バスケット");
         add(ModItems.AUTOMATON_DRILL_ARM.get(), "採掘ドリルアーム");
         add(ModItems.TANTALUM_BUCKLER.get(), "タンタルバックラー");
         add(ModEntities.STEAM_AUTOMATON.get(), "蒸気オートマトン");
@@ -321,7 +321,6 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.COOLING_JACKET.get(), "冷却ジャケット");
         add(ModBlocks.SUBTERRANEAN_BORE.get(), "地下掘削機");
         add(ModBlocks.CAST_IRON_VAULT.get(), "黒鉄金庫");
-        add(ModBlocks.STEAM_DYNAMO.get(), "蒸気ダイナモ");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "赤金流体パイプ");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "地殻溶融炉");
 
@@ -354,7 +353,14 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("config.jade.plugin_molta.title", "Molta");
         add("tooltip.molta.water", "水: %s / %s");
         add("tooltip.molta.steam", "蒸気: %s / %s");
+        add("tooltip.molta.not_enough_steam", "蒸気が足りない");
+        add("tooltip.molta.nozzle.empty", "空 - 蒸気タンクを右クリックするか、蒸気入りバケツを持って装填");
+        add("tooltip.molta.nozzle.shots", "1発 %s mB 消費 - 残り %s 発");
         add("tooltip.molta.pressure", "圧力: %s BAR");
+        add("tooltip.molta.pressure_boost", "圧力: %s BAR ×%s");
+        add("tooltip.molta.fluid_line", "流体: %s (%s / %s mB)");
+        add("tooltip.molta.relay_send", "送信");
+        add("tooltip.molta.relay_receive", "受信");
         add("tooltip.molta.pressure_set", "設定: %s BAR");
         add("tooltip.molta.bellows", "ふいご: %s");
         add("tooltip.molta.progress", "進捗: %s");

@@ -11,8 +11,6 @@ class MoltaConfigTest {
     @Test
     void safeGettersReturnDefaultsBeforeLoad() {
         assertEquals(100, assertDoesNotThrow(MoltaConfig::steamBoilerOutputPercent));
-        assertEquals(1, assertDoesNotThrow(MoltaConfig::steamDynamoFePerMbSteam));
-        assertEquals(2, assertDoesNotThrow(MoltaConfig::steamDynamoFePerMbSuperheated));
         assertTrue(assertDoesNotThrow(MoltaConfig::anchorCoreEnabled));
         assertEquals(1, assertDoesNotThrow(MoltaConfig::anchorCoreChunkRadius));
         assertEquals(100, assertDoesNotThrow(MoltaConfig::subterraneanBoreSteamCostPercent));

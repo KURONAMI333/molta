@@ -125,12 +125,6 @@ public final class ModCapabilities {
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SUBTERRANEAN_BORE.get(),
                 (be, side) -> be.externalItemHandler());
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_DYNAMO.get(),
-                (be, side) -> be.externalFluidHandler());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_DYNAMO.get(),
-                (be, side) -> be.externalItemHandler());
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.STEAM_DYNAMO.get(),
-                (be, side) -> be.getEnergy());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.COOLING_JACKET.get(),
                 (be, side) -> be.externalFluidHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get(),

@@ -279,9 +279,6 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> SUBTERRANEAN_BORE = ITEMS.registerItem("subterranean_bore",
             props -> new GeoMachineBlockItem(ModBlocks.SUBTERRANEAN_BORE.get(), "subterranean_bore", props),
             new Item.Properties());
-    public static final DeferredItem<GeoMachineBlockItem> STEAM_DYNAMO = ITEMS.registerItem("steam_dynamo",
-            props -> new GeoMachineBlockItem(ModBlocks.STEAM_DYNAMO.get(), "steam_dynamo", props),
-            new Item.Properties());
     public static final DeferredItem<BlockItem> CAST_IRON_VAULT = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_VAULT);
     public static final DeferredItem<BlockItem> CINDER_GOLD_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CINDER_GOLD_FLUID_PIPE);
     public static final DeferredItem<EngineersManualItem> ENGINEERS_MANUAL = ITEMS.registerItem("engineers_manual",

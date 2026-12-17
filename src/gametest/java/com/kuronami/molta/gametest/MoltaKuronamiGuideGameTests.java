@@ -392,11 +392,11 @@ public class MoltaKuronamiGuideGameTests {
         var prism = TankMultiblockLogic.prismOf(cells);
         helper.assertTrue(prism.isPresent(), "cast_iron_tank scene is not a solid cuboid: " + cells.size() + " cells");
         prism.ifPresent(p -> {
-            helper.assertTrue(p.width() == 3 && p.height() == 3,
-                    "cast_iron_tank scene must show a 3x3x3 tank, got " + p.width() + "x" + p.width()
+            helper.assertTrue(p.width() == 1 && p.height() == 3,
+                    "cast_iron_tank scene must show a 1x1x3 tank, got " + p.width() + "x" + p.width()
                             + "x" + p.height());
-            helper.assertTrue(p.capacityMb() == 27 * TankMultiblockLogic.PER_BLOCK_MB,
-                    "3x3x3 tank capacity mismatch: " + p.capacityMb());
+            helper.assertTrue(p.capacityMb() == 3 * TankMultiblockLogic.PER_BLOCK_MB,
+                    "1x1x3 tank capacity mismatch: " + p.capacityMb());
         });
         helper.succeed();
     }

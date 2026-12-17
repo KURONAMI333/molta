@@ -64,22 +64,18 @@ class TankMultiblockLogicTest {
     }
 
     @Test
-    void horizontalFootprintMergesOnlyAsAFullSquare() {
-        // A single block beside a column is not a valid cuboid: no merge.
+    void horizontalFootprintNeverMerges() {
+        // The cast-iron tank is a 1x1xN column: side neighbours stay separate.
         Optional<MergePlan> beside = TankMultiblockLogic.planMerge(
                 p(1, 0, 0), null, 0, Set.of(p(0, 0, 0)), null, 0);
         assertTrue(beside.isEmpty(), "a 2x1 footprint must not merge");
 
-        // Completing a 2x2 footprint merges into one 2x2x1 tank.
         List<StructureInput> twoByTwo = List.of(
                 new StructureInput(Set.of(p(0, 0, 0)), null, 0),
                 new StructureInput(Set.of(p(1, 0, 0)), null, 0),
                 new StructureInput(Set.of(p(0, 0, 1)), null, 0));
         Optional<MergePlan> square = TankMultiblockLogic.planMergeAll(p(1, 0, 1), null, 0, twoByTwo);
-        assertTrue(square.isPresent(), "2x2 footprint must merge");
-        assertEquals(2, square.get().prism().width());
-        assertEquals(1, square.get().prism().height());
-        assertEquals(32_000, square.get().prism().capacityMb());
+        assertTrue(square.isEmpty(), "a 2x2 footprint must not merge");
     }
 
     @Test
@@ -126,8 +122,8 @@ class TankMultiblockLogicTest {
         // Two different fluids among the neighbours can never merge.
         List<StructureInput> conflict = List.of(
                 new StructureInput(Set.of(p(0, 0, 0)), "minecraft:water", 100),
-                new StructureInput(Set.of(p(1, 0, 0)), "minecraft:lava", 100));
-        assertTrue(TankMultiblockLogic.planMergeAll(p(0, 1, 0), null, 0, conflict).isEmpty());
+                new StructureInput(Set.of(p(0, 1, 0)), "minecraft:lava", 100));
+        assertTrue(TankMultiblockLogic.planMergeAll(p(0, 2, 0), null, 0, conflict).isEmpty());
     }
 
     @Test
@@ -154,32 +150,32 @@ class TankMultiblockLogicTest {
     }
 
     @Test
-    void widthUpToThreeIsValidAndFourRefuses() {
-        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 2, 1)).isPresent());
-        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 3, 1)).isPresent());
-        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 4, 1)).isEmpty());
+    void widthIsLimitedToOne() {
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 1, 1)).isPresent());
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 2, 1)).isEmpty());
+        assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 3, 1)).isEmpty());
         assertTrue(TankMultiblockLogic.prismOf(prismBlocks(0, 0, 0, 1, 17)).isEmpty());
         assertFalse(TankMultiblockLogic.isValidSize(0, 1));
-        assertTrue(TankMultiblockLogic.isValidSize(2, 1));
-        assertTrue(TankMultiblockLogic.isValidSize(3, 16));
-        assertFalse(TankMultiblockLogic.isValidSize(4, 1));
+        assertTrue(TankMultiblockLogic.isValidSize(1, 1));
+        assertTrue(TankMultiblockLogic.isValidSize(1, 16));
+        assertFalse(TankMultiblockLogic.isValidSize(2, 1));
         assertFalse(TankMultiblockLogic.isValidSize(1, 17));
+        assertEquals(1, TankMultiblockLogic.MAX_WIDTH);
+        assertEquals(16, TankMultiblockLogic.MAX_HEIGHT);
     }
 
     @Test
-    void maxThreeByThreeBySixteenHoldsOneMillionOneHundredFiftyTwoThousand() {
+    void wideTankIsNoLongerAValidStructure() {
         Set<Pos3i> all = prismBlocks(-2, 40, 7, 3, 16);
-        Optional<Prism> prism = TankMultiblockLogic.prismOf(all);
-        assertTrue(prism.isPresent());
-        assertEquals(144, prism.get().blockCount());
-        assertEquals(1_152_000, prism.get().capacityMb());
+        assertTrue(TankMultiblockLogic.prismOf(all).isEmpty());
+        // Capacity arithmetic itself is unchanged.
         assertEquals(1_152_000, TankMultiblockLogic.capacityMb(144));
     }
 
     @Test
-    void holeInPrismIsNotValid() {
-        Set<Pos3i> withHole = prismBlocks(0, 0, 0, 2, 2);
-        withHole.remove(p(1, 1, 1));
+    void holeInColumnIsNotValid() {
+        Set<Pos3i> withHole = new LinkedHashSet<>(Set.of(p(0, 0, 0), p(0, 1, 0), p(0, 2, 0)));
+        withHole.remove(p(0, 1, 0));
         assertTrue(TankMultiblockLogic.prismOf(withHole).isEmpty());
         assertTrue(TankMultiblockLogic.prismOf(Set.of()).isEmpty());
     }

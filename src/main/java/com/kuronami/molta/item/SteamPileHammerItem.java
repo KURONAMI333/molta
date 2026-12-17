@@ -97,6 +97,16 @@ public class SteamPileHammerItem extends SmithingHammerItem {
         boolean creative = player.getAbilities().instabuild;
         if (!creative && !SteamBacktankItem.consumeFromPlayer(
                 player, EndgameGearLogic.PILE_HAMMER_WAVE_STEAM_COST_MB)) {
+            // No steam: a short low hiss plus a hint instead of a silent miss.
+            level.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
+                    SoundSource.PLAYERS, 0.35F, 0.6F);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
+                        player.getX(), player.getY() + 1.0D, player.getZ(),
+                        4, 0.2D, 0.2D, 0.2D, 0.02D);
+            }
+            player.displayClientMessage(
+                    net.minecraft.network.chat.Component.translatable("tooltip.molta.not_enough_steam"), true);
             return;
         }
         player.getCooldowns().addCooldown(this, EndgameGearLogic.PILE_HAMMER_WAVE_COOLDOWN_TICKS);

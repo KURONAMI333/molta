@@ -84,42 +84,26 @@ public class MoltaTankGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void twoByTwoByTwoFormsHoldsAndRemerges(GameTestHelper helper) {
+    public static void tallColumnHoldsAndRemergesAfterBreak(GameTestHelper helper) {
         BlockPos base = new BlockPos(1, 1, 1);
-        for (int dy = 0; dy <= 1; dy++) {
-            for (int dx = 0; dx <= 1; dx++) {
-                for (int dz = 0; dz <= 1; dz++) {
-                    helper.setBlock(base.offset(dx, dy, dz), ModBlocks.CAST_IRON_TANK.get());
-                }
-            }
+        for (int dy = 0; dy < 8; dy++) {
+            helper.setBlock(base.above(dy), ModBlocks.CAST_IRON_TANK.get());
         }
         helper.runAfterDelay(10, () -> {
             CastIronTankBlockEntity controller = tank(helper, base);
             helper.assertTrue(controller.isController(), "base is not the controller");
-            helper.assertTrue(controller.getWidth() == 2 && controller.getHeight() == 2,
-                    "2x2x2 did not form: " + controller.getWidth() + "x" + controller.getHeight());
+            helper.assertTrue(controller.getWidth() == 1 && controller.getHeight() == 8,
+                    "1x8 did not form: " + controller.getWidth() + "x" + controller.getHeight());
             helper.assertTrue(controller.getCapacityMb() == 64000,
-                    "2x2x2 capacity is " + controller.getCapacityMb());
-            CastIronTankBlockEntity corner = tank(helper, base.offset(1, 1, 1));
-            int filled = corner.getFluidHandler().fill(new FluidStack(Fluids.WATER, 64000),
+                    "1x8 capacity is " + controller.getCapacityMb());
+            CastIronTankBlockEntity top = tank(helper, base.above(7));
+            int filled = top.getFluidHandler().fill(new FluidStack(Fluids.WATER, 64000),
                     IFluidHandler.FluidAction.EXECUTE);
-            helper.assertTrue(filled == 64000, "2x2x2 fill accepted " + filled);
-            helper.assertTrue(controller.getFluidAmountMb() == 64000,
-                    "2x2x2 amount is " + controller.getFluidAmountMb());
-
-            helper.destroyBlock(base.offset(1, 1, 1));
-            int remaining = 0;
-            for (int dy = 0; dy <= 1; dy++) {
-                for (int dx = 0; dx <= 1; dx++) {
-                    for (int dz = 0; dz <= 1; dz++) {
-                        if (dx == 1 && dy == 1 && dz == 1) {
-                            continue;
-                        }
-                        remaining += tank(helper, base.offset(dx, dy, dz)).getFluidAmountMb();
-                    }
-                }
-            }
-            BlockPos abs = helper.absolutePos(base.offset(1, 1, 1));
+            helper.assertTrue(filled == 64000, "1x8 fill accepted " + filled);
+            helper.destroyBlock(base.above(7));
+            // Every block of a merged tank reports the controller total.
+            int remaining = tank(helper, base).getFluidAmountMb();
+            BlockPos abs = helper.absolutePos(base.above(7));
             int dropped = 0;
             for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
                     new AABB(abs).inflate(1.5))) {
@@ -131,72 +115,13 @@ public class MoltaTankGameTests {
                 }
             }
             helper.assertTrue(remaining + dropped == 64000,
-                    "2x2x2 break did not conserve: " + remaining + " + " + dropped);
-
+                    "1x8 break did not conserve: " + remaining + " + " + dropped);
             int expectedAfterRemege = remaining;
-            helper.setBlock(base.offset(1, 1, 1), ModBlocks.CAST_IRON_TANK.get());
+            helper.setBlock(base.above(7), ModBlocks.CAST_IRON_TANK.get());
             helper.runAfterDelay(10, () -> {
                 CastIronTankBlockEntity remerged = tank(helper, base);
-                helper.assertTrue(remerged.isController() && remerged.getWidth() == 2
-                        && remerged.getHeight() == 2, "2x2x2 did not re-merge");
-                helper.assertTrue(remerged.getFluidAmountMb() == expectedAfterRemege,
-                        "re-merged amount is " + remerged.getFluidAmountMb() + ", expected " + expectedAfterRemege);
-                helper.succeed();
-            });
-        });
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void threeByThreeByThreeFormsHoldsAndRemerges(GameTestHelper helper) {
-        BlockPos base = new BlockPos(1, 1, 1);
-        for (int dy = 0; dy <= 2; dy++) {
-            for (int dx = 0; dx <= 2; dx++) {
-                for (int dz = 0; dz <= 2; dz++) {
-                    helper.setBlock(base.offset(dx, dy, dz), ModBlocks.CAST_IRON_TANK.get());
-                }
-            }
-        }
-        helper.runAfterDelay(10, () -> {
-            CastIronTankBlockEntity controller = tank(helper, base);
-            helper.assertTrue(controller.isController(), "base is not the controller");
-            helper.assertTrue(controller.getWidth() == 3 && controller.getHeight() == 3,
-                    "3x3x3 did not form: " + controller.getWidth() + "x" + controller.getHeight());
-            helper.assertTrue(controller.getCapacityMb() == 216000,
-                    "3x3x3 capacity is " + controller.getCapacityMb());
-            int filled = controller.getFluidHandler().fill(new FluidStack(Fluids.WATER, 216000),
-                    IFluidHandler.FluidAction.EXECUTE);
-            helper.assertTrue(filled == 216000, "3x3x3 fill accepted " + filled);
-            helper.destroyBlock(base.offset(2, 2, 2));
-            int remaining = 0;
-            for (int dy = 0; dy <= 2; dy++) {
-                for (int dx = 0; dx <= 2; dx++) {
-                    for (int dz = 0; dz <= 2; dz++) {
-                        if (dx == 2 && dy == 2 && dz == 2) {
-                            continue;
-                        }
-                        remaining += tank(helper, base.offset(dx, dy, dz)).getFluidAmountMb();
-                    }
-                }
-            }
-            BlockPos abs = helper.absolutePos(base.offset(2, 2, 2));
-            int dropped = 0;
-            for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                    new AABB(abs).inflate(1.5))) {
-                if (entity.getItem().is(ModItems.CAST_IRON_TANK.get())) {
-                    SimpleFluidContent saved = entity.getItem().get(ModDataComponents.TANK_FLUID.get());
-                    if (saved != null && !saved.isEmpty()) {
-                        dropped += saved.copy().getAmount();
-                    }
-                }
-            }
-            helper.assertTrue(remaining + dropped == 216000,
-                    "3x3x3 break did not conserve: " + remaining + " + " + dropped);
-            int expectedAfterRemege = remaining;
-            helper.setBlock(base.offset(2, 2, 2), ModBlocks.CAST_IRON_TANK.get());
-            helper.runAfterDelay(10, () -> {
-                CastIronTankBlockEntity remerged = tank(helper, base);
-                helper.assertTrue(remerged.isController() && remerged.getWidth() == 3
-                        && remerged.getHeight() == 3, "3x3x3 did not re-merge");
+                helper.assertTrue(remerged.isController() && remerged.getWidth() == 1
+                        && remerged.getHeight() == 8, "1x8 did not re-merge");
                 helper.assertTrue(remerged.getFluidAmountMb() == expectedAfterRemege,
                         "re-merged amount is " + remerged.getFluidAmountMb() + ", expected " + expectedAfterRemege);
                 helper.succeed();
@@ -246,38 +171,6 @@ public class MoltaTankGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void breaking1x2CollapsesBothPreventing1x1Stub(GameTestHelper helper) {
-        helper.setBlock(new BlockPos(2, 1, 2), ModBlocks.CAST_IRON_TANK.get());
-        helper.setBlock(new BlockPos(2, 2, 2), ModBlocks.CAST_IRON_TANK.get());
-        helper.runAfterDelay(10, () -> {
-            CastIronTankBlockEntity controller = tank(helper, new BlockPos(2, 1, 2));
-            helper.assertTrue(controller.getHeight() == 2, "1x2 column did not merge");
-            int filled = controller.getFluidHandler().fill(new FluidStack(Fluids.WATER, 12000),
-                    IFluidHandler.FluidAction.EXECUTE);
-            helper.assertTrue(filled == 12000, "fill accepted " + filled);
-            helper.destroyBlock(new BlockPos(2, 2, 2));
-            helper.assertBlockNotPresent(ModBlocks.CAST_IRON_TANK.get(), new BlockPos(2, 2, 2));
-            helper.assertBlockNotPresent(ModBlocks.CAST_IRON_TANK.get(), new BlockPos(2, 1, 2));
-            BlockPos abs = helper.absolutePos(new BlockPos(2, 2, 2));
-            int savedTotal = 0;
-            for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                    new AABB(abs).inflate(1.5))) {
-                if (entity.getItem().is(ModItems.CAST_IRON_TANK.get())) {
-                    SimpleFluidContent saved = entity.getItem().get(ModDataComponents.TANK_FLUID.get());
-                    if (saved != null && !saved.isEmpty()) {
-                        savedTotal += saved.copy().getAmount();
-                    } else {
-                        savedTotal += 0;
-                    }
-                }
-            }
-            helper.assertTrue(savedTotal == 12000,
-                    "dropped tank items do not conserve 12000 mB: " + savedTotal);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void rightClickTankWithTankStacksOnTop(GameTestHelper helper) {
         helper.setBlock(new BlockPos(2, 1, 2), ModBlocks.CAST_IRON_TANK.get());
         helper.setBlock(new BlockPos(2, 2, 2), ModBlocks.CAST_IRON_TANK.get());
@@ -304,38 +197,36 @@ public class MoltaTankGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void playerPlacementDefaultsTo1x2AndExtendsTo1x3(GameTestHelper helper) {
+    public static void playerPlacementPlacesExactlyOneBlockAndExtendsVertically(GameTestHelper helper) {
         var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         ItemStack stack = new ItemStack(ModItems.CAST_IRON_TANK.get(), 4);
         BlockPos base = new BlockPos(2, 1, 2);
         BlockPos absBase = helper.absolutePos(base);
-        // Simulate BlockItem placing base block then calling setPlacedBy (shrinks 1 for upper + 1 by caller)
         helper.setBlock(base, ModBlocks.CAST_IRON_TANK.get());
         ModBlocks.CAST_IRON_TANK.get().setPlacedBy(helper.getLevel(), absBase,
                 helper.getBlockState(base), player, stack);
         stack.shrink(1);
-        helper.assertTrue(stack.getCount() == 2,
-                "default 1x2 placement should consume 2 items, remaining=" + stack.getCount());
-        helper.assertBlockPresent(ModBlocks.CAST_IRON_TANK.get(), base.above());
+        helper.assertTrue(stack.getCount() == 3,
+                "placement should consume exactly 1 item, remaining=" + stack.getCount());
+        helper.assertBlockNotPresent(ModBlocks.CAST_IRON_TANK.get(), base.above());
 
-        // Extending on top of the 1x2 tank adds exactly 1 block -> 1x3
-        BlockPos third = base.above(2);
-        BlockPos absThird = helper.absolutePos(third);
-        helper.setBlock(third, ModBlocks.CAST_IRON_TANK.get());
-        ModBlocks.CAST_IRON_TANK.get().setPlacedBy(helper.getLevel(), absThird,
-                helper.getBlockState(third), player, stack);
+        // Stacking one more on top extends the column to 1x2.
+        BlockPos second = base.above();
+        BlockPos absSecond = helper.absolutePos(second);
+        helper.setBlock(second, ModBlocks.CAST_IRON_TANK.get());
+        ModBlocks.CAST_IRON_TANK.get().setPlacedBy(helper.getLevel(), absSecond,
+                helper.getBlockState(second), player, stack);
         stack.shrink(1);
-        helper.assertTrue(stack.getCount() == 1,
-                "extending to 1x3 should consume 1 item, remaining=" + stack.getCount());
-        helper.assertBlockNotPresent(ModBlocks.CAST_IRON_TANK.get(), base.above(3));
+        helper.assertTrue(stack.getCount() == 2,
+                "extending to 1x2 should consume 1 item, remaining=" + stack.getCount());
 
         helper.runAfterDelay(10, () -> {
             CastIronTankBlockEntity controller = tank(helper, base);
             helper.assertTrue(controller.isController(), "base is not controller");
-            helper.assertTrue(controller.getWidth() == 1 && controller.getHeight() == 3,
-                    "expected 1x3 tank, got " + controller.getWidth() + "x" + controller.getHeight());
-            helper.assertTrue(controller.getCapacityMb() == 24000,
-                    "expected 24000 mB, got " + controller.getCapacityMb());
+            helper.assertTrue(controller.getWidth() == 1 && controller.getHeight() == 2,
+                    "expected 1x2 tank, got " + controller.getWidth() + "x" + controller.getHeight());
+            helper.assertTrue(controller.getCapacityMb() == 16000,
+                    "expected 16000 mB, got " + controller.getCapacityMb());
             helper.succeed();
         });
     }

@@ -26,7 +26,7 @@ class MoltenTroughLogicTest {
         assertEquals(10, MoltenTroughLogic.SPOUT_STALE_TICKS);
         assertEquals(12, MoltenTroughLogic.SPOUT_POUR_RATE_MB_PER_TICK);
         assertEquals(5, MoltenTroughLogic.SPOUT_MAX_DROP_BLOCKS);
-        assertEquals(800, MoltenTroughLogic.MIN_HOT_TEMPERATURE);
+        assertEquals(1000, MoltenTroughLogic.MIN_HOT_TEMPERATURE);
     }
 
     @Test

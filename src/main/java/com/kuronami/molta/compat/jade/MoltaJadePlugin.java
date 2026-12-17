@@ -23,6 +23,26 @@ import com.kuronami.molta.registry.block.HighPressureBoilerVentBlock;
 import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.block.MagmaCoreControllerBlock;
+import com.kuronami.molta.registry.block.AnchorCoreBlock;
+import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
+import com.kuronami.molta.registry.block.CastIronVaultBlock;
+import com.kuronami.molta.registry.block.CoolingJacketBlock;
+import com.kuronami.molta.registry.block.CopperPipeNozzleBlock;
+import com.kuronami.molta.registry.block.FluidFilterBlock;
+import com.kuronami.molta.registry.block.GreatForgePressBlock;
+import com.kuronami.molta.registry.block.HpBoilerPartBlock;
+import com.kuronami.molta.registry.block.ItemFilterBlock;
+import com.kuronami.molta.registry.block.MagmaBoilerBlock;
+import com.kuronami.molta.registry.block.MoltenSpoutBlock;
+import com.kuronami.molta.registry.block.MoltenTroughBlock;
+import com.kuronami.molta.registry.block.PressureDrumBlock;
+import com.kuronami.molta.registry.block.PressureGaugeBlock;
+import com.kuronami.molta.registry.block.PressureRegulatorBlock;
+import com.kuronami.molta.registry.block.SteamChargingStandBlock;
+import com.kuronami.molta.registry.block.SteamWhistleBlock;
+import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
+import com.kuronami.molta.registry.block.SubterraneanRelayBlock;
+import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -63,6 +83,25 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, DistillationAlembicBlock.class);
         registration.registerBlockDataProvider(provider, QuenchingBathBlock.class);
         registration.registerBlockDataProvider(provider, MagmaCoreControllerBlock.class);
+        registration.registerBlockDataProvider(provider, MagmaBoilerBlock.class);
+        registration.registerBlockDataProvider(provider, SubterraneanBoreBlock.class);
+        registration.registerBlockDataProvider(provider, GreatForgePressBlock.class);
+        registration.registerBlockDataProvider(provider, AnchorCoreBlock.class);
+        registration.registerBlockDataProvider(provider, SubterraneanRelayBlock.class);
+        registration.registerBlockDataProvider(provider, PressureDrumBlock.class);
+        registration.registerBlockDataProvider(provider, PressureGaugeBlock.class);
+        registration.registerBlockDataProvider(provider, PressureRegulatorBlock.class);
+        registration.registerBlockDataProvider(provider, CastIronVaultBlock.class);
+        registration.registerBlockDataProvider(provider, CoolingJacketBlock.class);
+        registration.registerBlockDataProvider(provider, CopperPipeNozzleBlock.class);
+        registration.registerBlockDataProvider(provider, SteamChargingStandBlock.class);
+        registration.registerBlockDataProvider(provider, ItemFilterBlock.class);
+        registration.registerBlockDataProvider(provider, FluidFilterBlock.class);
+        registration.registerBlockDataProvider(provider, WasteHeatBoilerBlock.class);
+        registration.registerBlockDataProvider(provider, SteamWhistleBlock.class);
+        registration.registerBlockDataProvider(provider, CamoPistonPanelBlock.class);
+        registration.registerBlockDataProvider(provider, MoltenTroughBlock.class);
+        registration.registerBlockDataProvider(provider, MoltenSpoutBlock.class);
     }
 
     @Override
@@ -91,6 +130,25 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, DistillationAlembicBlock.class);
         registration.registerBlockComponent(provider, QuenchingBathBlock.class);
         registration.registerBlockComponent(provider, MagmaCoreControllerBlock.class);
+        registration.registerBlockComponent(provider, MagmaBoilerBlock.class);
+        registration.registerBlockComponent(provider, SubterraneanBoreBlock.class);
+        registration.registerBlockComponent(provider, GreatForgePressBlock.class);
+        registration.registerBlockComponent(provider, AnchorCoreBlock.class);
+        registration.registerBlockComponent(provider, SubterraneanRelayBlock.class);
+        registration.registerBlockComponent(provider, PressureDrumBlock.class);
+        registration.registerBlockComponent(provider, PressureGaugeBlock.class);
+        registration.registerBlockComponent(provider, PressureRegulatorBlock.class);
+        registration.registerBlockComponent(provider, CastIronVaultBlock.class);
+        registration.registerBlockComponent(provider, CoolingJacketBlock.class);
+        registration.registerBlockComponent(provider, CopperPipeNozzleBlock.class);
+        registration.registerBlockComponent(provider, SteamChargingStandBlock.class);
+        registration.registerBlockComponent(provider, ItemFilterBlock.class);
+        registration.registerBlockComponent(provider, FluidFilterBlock.class);
+        registration.registerBlockComponent(provider, WasteHeatBoilerBlock.class);
+        registration.registerBlockComponent(provider, SteamWhistleBlock.class);
+        registration.registerBlockComponent(provider, CamoPistonPanelBlock.class);
+        registration.registerBlockComponent(provider, MoltenTroughBlock.class);
+        registration.registerBlockComponent(provider, MoltenSpoutBlock.class);
     }
 
     /**
@@ -104,7 +162,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
             return accessor;
         }
         BlockState state = blockAccessor.getBlockState();
-        if (!state.is(ModBlocks.MACHINE_PART.get()) && !state.is(ModBlocks.BLAST_DOOR_PART.get())) {
+        if (!state.is(ModBlocks.MACHINE_PART.get()) && !state.is(ModBlocks.BLAST_DOOR_PART.get())
+                && !(state.getBlock() instanceof HpBoilerPartBlock)) {
             return accessor;
         }
         Level level = blockAccessor.getLevel();

@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.logic.RelayMode;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.machine.MachinePlacementSupport;
@@ -134,6 +135,13 @@ public class SubterraneanRelayBlock extends Block implements EntityBlock, IWrenc
         }
         ItemStack hammer = ctx.getItemInHand();
         if (player.isShiftKeyDown()) {
+            if (level.getBlockEntity(pos) instanceof SubterraneanRelayBlockEntity relay && relay.isLinked()) {
+                if (!level.isClientSide) {
+                    relay.toggleRelayMode();
+                    playLock(level, pos);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
             hammer.set(ModDataComponents.RELAY_STORED.get(),
                     level.dimension().location().toString() + "@" + pos.getX() + "," + pos.getY() + "," + pos.getZ());
             if (!level.isClientSide) {
@@ -154,6 +162,10 @@ public class SubterraneanRelayBlock extends Block implements EntityBlock, IWrenc
                 && level.getBlockEntity(otherPos) instanceof SubterraneanRelayBlockEntity other) {
             here.setLinkedPos(otherPos.immutable());
             other.setLinkedPos(pos.immutable());
+            // The relay struck second is the sender; the memorised one
+            // receives, so the pair never passes cargo both ways.
+            here.setRelayMode(RelayMode.forPairOrigin());
+            other.setRelayMode(RelayMode.forPairTarget());
             if (!level.isClientSide) {
                 playLock(level, pos);
             }

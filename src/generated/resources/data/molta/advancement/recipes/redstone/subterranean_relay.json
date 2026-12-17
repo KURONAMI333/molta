@@ -1,6 +1,16 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
+    "has_moltanium_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:moltanium_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "has_tantalum_gear": {
       "conditions": {
         "items": [
@@ -21,7 +31,8 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_tantalum_gear"
+      "has_tantalum_gear",
+      "has_moltanium_ingot"
     ]
   ],
   "rewards": {

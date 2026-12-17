@@ -12,13 +12,14 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Pure-Java rules for the variable cuboid tank ({@code 1x1x1} to {@code 3x3x16}).
+ * Pure-Java rules for the cast-iron tank: a vertical {@code 1x1xN} column
+ * ({@code N} in {@code [1..16]}).
  *
  * <p>Every block holds {@link #PER_BLOCK_MB} mB. A valid structure is a solid
- * cuboid whose horizontal extents are equal ({@code dx == dz == width} in
- * {@code [1..3]}) and whose height is in {@code [1..16]}. Coordinates are plain
- * {@link Pos3i} values and fluids are compared by {@code String} id, so this
- * class has no Minecraft or NeoForge dependency and is fully unit-tested.
+ * column one block wide and deep ({@code dx == dz == 1}) and at most
+ * {@link #MAX_HEIGHT} tall. Coordinates are plain {@link Pos3i} values and
+ * fluids are compared by {@code String} id, so this class has no Minecraft or
+ * NeoForge dependency and is fully unit-tested.
  *
  * <p>Merging only ever happens when a newly placed block joins existing
  * structures into one valid cuboid; a failed check returns empty and leaves
@@ -28,7 +29,7 @@ import java.util.Set;
  */
 public final class TankMultiblockLogic {
     public static final int PER_BLOCK_MB = 8000;
-    public static final int MAX_WIDTH = 3;
+    public static final int MAX_WIDTH = 1;
     public static final int MAX_HEIGHT = 16;
 
     private static final Comparator<Pos3i> SCAN_ORDER = Comparator

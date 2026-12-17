@@ -1,50 +1,204 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.registry.ModDataComponents;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
 
 /**
- * Handheld nozzle: right-click sprays from the worn steam backtank.
- * A blaze-fuel container in the inventory (25 mB or more) plus 40 mB of
- * steam gives a short flame jet; otherwise 80 mB of steam gives a strong
- * air blast. Ten ticks of cooldown either way, free in creative.
+ * Handheld nozzle with a built-in 1,000 mB fuel tank stored as a data
+ * component. Each shot spends 25 mB (forty shots per full charge) instead
+ * of emptying a whole bucket: right-click a fluid tank (or hold a steam
+ * bucket while firing) to recharge. The jet follows the player's real view
+ * vector, so diagonal aim hits what the crosshair points at.
  */
 public class HandheldNozzleItem extends Item {
-    public static final int BLAZE_CONTAINER_MB = 25;
-    public static final int BLAZE_STEAM_MB = 40;
-    public static final int STEAM_BLAST_MB = 80;
+    public static final int TANK_CAPACITY_MB = 1000;
+    public static final int MB_PER_SHOT = 25;
     public static final int COOLDOWN_TICKS = 10;
     public static final int BLAZE_RANGE = 6;
     public static final int STEAM_RANGE = 8;
     public static final double STEAM_BLAST_SPEED = 0.8;
+    public static final double AIM_STEP = 0.25;
+
+    private static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID,
+            ResourceLocation.fromNamespaceAndPath("c", "steam"));
 
     public HandheldNozzleItem(Properties properties) {
         super(properties);
     }
 
-    private record BlazeContainer(int slot, IFluidHandler handler, int drainAmount) {
+    // ------------------------------------------------------------------
+    // Built-in tank
+    // ------------------------------------------------------------------
+
+    public static FluidStack getStoredFluid(ItemStack stack) {
+        SimpleFluidContent content = stack.get(ModDataComponents.NOZZLE_FLUID.get());
+        return content == null || content.isEmpty() ? FluidStack.EMPTY : content.copy();
+    }
+
+    public static int getStoredAmount(ItemStack stack) {
+        return getStoredFluid(stack).getAmount();
+    }
+
+    private static void setStoredFluid(ItemStack stack, FluidStack fluid) {
+        if (fluid.isEmpty() || fluid.getAmount() <= 0) {
+            stack.remove(ModDataComponents.NOZZLE_FLUID.get());
+        } else {
+            stack.set(ModDataComponents.NOZZLE_FLUID.get(), SimpleFluidContent.copyOf(fluid));
+        }
+    }
+
+    /** The nozzle burns steam (normal or superheated) and blaze fuel. */
+    public static boolean isAcceptedFuel(FluidStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        Fluid fluid = stack.getFluid();
+        return fluid == ModFluids.STEAM.get() || fluid == ModFluids.SUPERHEATED_STEAM.get()
+                || fluid == ModFluids.GEOTHERMAL_FUEL.get() || fluid.is(STEAM_TAG);
+    }
+
+    private static boolean isBlazeFuel(FluidStack stack) {
+        return !stack.isEmpty() && stack.getFluid() == ModFluids.GEOTHERMAL_FUEL.get();
+    }
+
+    /** Fills the nozzle tank; returns the accepted amount. */
+    private static int fillInternal(ItemStack stack, FluidStack resource, boolean simulate) {
+        if (!isAcceptedFuel(resource)) {
+            return 0;
+        }
+        FluidStack stored = getStoredFluid(stack);
+        if (!stored.isEmpty() && !stored.isFluidEqual(resource)) {
+            return 0;
+        }
+        int accepted = Math.min(TANK_CAPACITY_MB - stored.getAmount(), resource.getAmount());
+        if (accepted <= 0) {
+            return 0;
+        }
+        if (!simulate) {
+            FluidStack next = stored.isEmpty()
+                    ? resource.copyWithAmount(accepted)
+                    : stored.copyWithAmount(stored.getAmount() + accepted);
+            setStoredFluid(stack, next);
+        }
+        return accepted;
+    }
+
+    /**
+     * Recharges from a fluid container in the player's inventory (steam
+     * bucket, fuel tank...). The spent container replaces the stack, so a
+     * steam bucket comes back as an empty bucket instead of vanishing.
+     */
+    private static int chargeFromInventory(Player player, ItemStack nozzle) {
+        int stored = getStoredAmount(nozzle);
+        if (stored >= TANK_CAPACITY_MB) {
+            return 0;
+        }
+        int total = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize() && stored + total < TANK_CAPACITY_MB; slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (candidate.isEmpty() || candidate == nozzle || candidate.getCount() != 1) {
+                continue;
+            }
+            ItemStack working = candidate.copy();
+            IFluidHandlerItem handler = working.getCapability(Capabilities.FluidHandler.ITEM);
+            if (handler == null) {
+                continue;
+            }
+            int wanted = TANK_CAPACITY_MB - stored - total;
+            FluidStack available = handler.drain(wanted, IFluidHandler.FluidAction.SIMULATE);
+            if (!isAcceptedFuel(available)) {
+                continue;
+            }
+            int accepted = fillInternal(nozzle, available, true);
+            if (accepted <= 0) {
+                continue;
+            }
+            FluidStack drained = handler.drain(available.copyWithAmount(accepted),
+                    IFluidHandler.FluidAction.EXECUTE);
+            if (drained.isEmpty()) {
+                continue;
+            }
+            int filled = fillInternal(nozzle, drained, false);
+            total += filled;
+            player.getInventory().setItem(slot, handler.getContainer());
+        }
+        return total;
+    }
+
+    // ------------------------------------------------------------------
+    // Use
+    // ------------------------------------------------------------------
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
+        if (player == null) {
+            return InteractionResult.PASS;
+        }
+        ItemStack nozzle = context.getItemInHand();
+        if (getStoredAmount(nozzle) >= TANK_CAPACITY_MB) {
+            return InteractionResult.PASS;
+        }
+        BlockPos pos = context.getClickedPos();
+        Direction side = context.getClickedFace();
+        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+        if (handler == null) {
+            return InteractionResult.PASS;
+        }
+        FluidStack available = handler.drain(TANK_CAPACITY_MB, IFluidHandler.FluidAction.SIMULATE);
+        int accepted = fillInternal(nozzle, available, true);
+        if (accepted <= 0) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide()) {
+            FluidStack drained = handler.drain(available.copyWithAmount(accepted),
+                    IFluidHandler.FluidAction.EXECUTE);
+            fillInternal(nozzle, drained, false);
+            level.playSound(null, pos, ModSounds.STEAM_PUFF.get(), SoundSource.PLAYERS, 0.4F, 1.2F);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
     @Override
@@ -57,35 +211,29 @@ public class HandheldNozzleItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         boolean creative = player.getAbilities().instabuild;
-        BlazeContainer blaze = creative ? null : findBlazeContainer(player);
-        boolean blazeMode = false;
-        if (blaze != null) {
-            if (SteamBacktankItem.consumeFromPlayer(player, BLAZE_STEAM_MB)) {
-                blazeMode = true;
-            } else if (!SteamBacktankItem.consumeFromPlayer(player, STEAM_BLAST_MB)) {
-                return InteractionResultHolder.fail(stack);
-            }
-        } else if (!creative && !SteamBacktankItem.consumeFromPlayer(player, STEAM_BLAST_MB)) {
+        if (!creative && getStoredAmount(stack) < MB_PER_SHOT) {
+            chargeFromInventory(player, stack);
+        }
+        if (!creative && getStoredAmount(stack) < MB_PER_SHOT) {
+            level.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
+                    SoundSource.PLAYERS, 0.35F, 0.6F);
             return InteractionResultHolder.fail(stack);
         }
-        if (creative) {
-            // Creative spray picks the blaze jet when a container is present.
-            blazeMode = findBlazeContainer(player) != null;
+        FluidStack fuel = getStoredFluid(stack);
+        boolean blazeMode = isBlazeFuel(fuel);
+        if (!creative) {
+            setStoredFluid(stack, fuel.copyWithAmount(fuel.getAmount() - MB_PER_SHOT));
         }
 
         player.getCooldowns().addCooldown(stack.getItem(), COOLDOWN_TICKS);
-        Vec3 look = player.getViewVector(1.0F);
-        Direction direction = Direction.getNearest(look.x, look.y, look.z);
-        BlockPos origin = BlockPos.containing(player.getEyePosition());
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getViewVector(1.0F).normalize();
         level.playSound(null, player.blockPosition(), ModSounds.STEAM_PUFF.get(),
-                SoundSource.PLAYERS, 1.0F, 1.0F);
+                SoundSource.PLAYERS, 1.0F, blazeMode ? 0.9F : 1.0F);
 
         if (blazeMode) {
-            if (!creative && blaze != null) {
-                drainBlazeContainer(player, blaze);
-            }
-            List<BlockPos> cells = CopperPipeNozzleBlockEntity.lineCells(origin, direction, BLAZE_RANGE);
-            for (LivingEntity living : CopperPipeNozzleBlockEntity.blazeTargets(level, cells, player)) {
+            List<BlockPos> cells = rayCells(level, eye, look, BLAZE_RANGE);
+            for (LivingEntity living : rayTargets(level, player, eye, look, BLAZE_RANGE)) {
                 living.hurt(level.damageSources().onFire(), 2.0F);
                 living.igniteForSeconds(2.0F);
             }
@@ -97,9 +245,8 @@ public class HandheldNozzleItem extends Item {
                 }
             }
         } else {
-            List<BlockPos> cells = CopperPipeNozzleBlockEntity.lineCells(origin, direction, STEAM_RANGE);
-            CopperPipeNozzleBlockEntity.applySteamFlow(level, cells,
-                    Vec3.atLowerCornerOf(direction.getNormal()), STEAM_BLAST_SPEED, player);
+            List<BlockPos> cells = rayCells(level, eye, look, STEAM_RANGE);
+            CopperPipeNozzleBlockEntity.applySteamFlow(level, cells, look, STEAM_BLAST_SPEED, player);
             if (level instanceof ServerLevel server) {
                 for (BlockPos cell : cells) {
                     server.sendParticles(ModParticles.STEAM_JET.get(), cell.getX() + 0.5, cell.getY() + 0.5,
@@ -111,46 +258,74 @@ public class HandheldNozzleItem extends Item {
         return InteractionResultHolder.success(stack);
     }
 
-    /**
-     * Finds an inventory container holding blaze fuel. Partial-capable
-     * containers drain exactly {@link #BLAZE_CONTAINER_MB}; whole-bucket
-     * containers (all-or-nothing) drain their full contents.
-     */
-    @Nullable
-    private static BlazeContainer findBlazeContainer(Player player) {
-        for (int slot = 0; slot < 36; slot++) {
-            ItemStack candidate = player.getInventory().getItem(slot);
-            if (candidate.isEmpty()) {
+    /** Cells along the view ray, stopping at the first block with a collision shape. */
+    private static List<BlockPos> rayCells(Level level, Vec3 eye, Vec3 dir, double range) {
+        List<BlockPos> cells = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        for (double dist = AIM_STEP; dist <= range; dist += AIM_STEP) {
+            Vec3 point = eye.add(dir.scale(dist));
+            BlockPos pos = BlockPos.containing(point);
+            if (!seen.add(pos)) {
                 continue;
             }
-            IFluidHandler handler = candidate.getCapability(Capabilities.FluidHandler.ITEM);
-            if (handler == null || handler.getTanks() == 0) {
-                continue;
-            }
-            FluidStack held = handler.getFluidInTank(0);
-            if (held.isEmpty() || held.getFluid() != ModFluids.GEOTHERMAL_FUEL.get()
-                    || held.getAmount() < BLAZE_CONTAINER_MB) {
-                continue;
-            }
-            FluidStack exact = handler.drain(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), BLAZE_CONTAINER_MB),
-                    IFluidHandler.FluidAction.SIMULATE);
-            if (exact.getAmount() >= BLAZE_CONTAINER_MB) {
-                return new BlazeContainer(slot, handler, BLAZE_CONTAINER_MB);
-            }
-            FluidStack whole = handler.drain(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), held.getAmount()),
-                    IFluidHandler.FluidAction.SIMULATE);
-            if (whole.getAmount() >= held.getAmount()) {
-                return new BlazeContainer(slot, handler, held.getAmount());
+            cells.add(pos);
+            BlockState state = level.getBlockState(pos);
+            if (!state.getCollisionShape(level, pos).isEmpty()) {
+                break;
             }
         }
-        return null;
+        return cells;
     }
 
-    private static void drainBlazeContainer(Player player, BlazeContainer blaze) {
-        blaze.handler().drain(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), blaze.drainAmount()),
-                IFluidHandler.FluidAction.EXECUTE);
-        if (blaze.handler() instanceof IFluidHandlerItem itemHandler) {
-            player.getInventory().setItem(blaze.slot(), itemHandler.getContainer());
+    /** Living entities whose bounding box the aim ray actually crosses. */
+    private static List<LivingEntity> rayTargets(Level level, Player player, Vec3 eye, Vec3 dir, double range) {
+        List<LivingEntity> targets = new ArrayList<>();
+        Vec3 end = eye.add(dir.scale(range));
+        AABB sweep = new AABB(eye, end).inflate(1.0);
+        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, sweep)) {
+            if (living == player || !living.isAlive()
+                    || CopperPipeNozzleBlockEntity.isProtectedFromBlaze(living, player)) {
+                continue;
+            }
+            Optional<Vec3> hit = living.getBoundingBox().inflate(0.3).clip(eye, end);
+            if (hit.isPresent()) {
+                targets.add(living);
+            }
         }
+        return targets;
+    }
+
+    // ------------------------------------------------------------------
+    // Display
+    // ------------------------------------------------------------------
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return Math.round(13.0F * getStoredAmount(stack) / TANK_CAPACITY_MB);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return isBlazeFuel(getStoredFluid(stack)) ? 0xFFB347 : 0xB8DCE8;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip,
+            TooltipFlag flag) {
+        FluidStack stored = getStoredFluid(stack);
+        int shots = stored.getAmount() / MB_PER_SHOT;
+        Component fluidName = stored.isEmpty()
+                ? Component.translatable("tooltip.molta.nozzle.empty")
+                : stored.getFluid().getFluidType().getDescription();
+        tooltip.add(Component.literal(String.format(Locale.US, "%s  %,d / %,d mB",
+                fluidName.getString(), stored.getAmount(), TANK_CAPACITY_MB))
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.molta.nozzle.shots", MB_PER_SHOT, shots)
+                .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

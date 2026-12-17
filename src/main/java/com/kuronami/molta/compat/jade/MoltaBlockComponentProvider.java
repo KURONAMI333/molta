@@ -38,11 +38,13 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
         } else if ("crusher".equals(kind) || "furnace".equals(kind) || "roller".equals(kind)
                 || "forge_press".equals(kind) || "processing".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
         } else if ("melter".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
@@ -50,6 +52,7 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     data.getInt("molten"), data.getInt("molten_capacity")));
         } else if ("mixer".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
@@ -61,11 +64,13 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     data.getInt("molten"), data.getInt("molten_capacity")));
         } else if ("assembler".equals(kind) || "saw".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
         } else if ("washer".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.water",
                     data.getInt("water"), data.getInt("water_capacity")));
             tooltip.add(Component.translatable("tooltip.molta.progress",
@@ -78,6 +83,7 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
         } else if ("stamper".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
@@ -117,6 +123,7 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             tooltip.add(Component.translatable("tooltip.molta.mode", data.getInt("mode")));
         } else if ("distillation_alembic".equals(kind) || "quenching_bath".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
@@ -126,6 +133,7 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     data.getInt("output"), data.getInt("output_capacity")));
         } else if ("subterranean_bore".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+            addBoost(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable("tooltip.molta.progress",
                     data.getInt("progress_pct") + "%"));
             tooltip.add(Component.translatable("tooltip.molta.bellows", data.getInt("bellows")));
@@ -138,10 +146,6 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             tooltip.add(Component.translatable("tooltip.molta.bedrock_band",
                     Component.translatable(data.getInt("bedrock_band") == 1
                             ? "tooltip.molta.yes" : "tooltip.molta.no")));
-        } else if ("steam_dynamo".equals(kind)) {
-            addSteam(tooltip, data, hideSteamPressure);
-            tooltip.add(Component.translatable("tooltip.molta.energy",
-                    data.getInt("energy"), data.getInt("energy_capacity")));
         } else if ("cooling_jacket".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.coolant",
                     data.getInt("coolant"), data.getInt("coolant_capacity")));
@@ -188,12 +192,16 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             addSteam(tooltip, data, hideSteamPressure);
             tooltip.add(Component.translatable(data.getInt("linked") == 1
                     ? "tooltip.molta.linked" : "tooltip.molta.unlinked"));
+            if (data.getInt("linked") == 1) {
+                tooltip.add(Component.translatable("tooltip.molta.mode",
+                        Component.translatable("SEND".equals(data.getString("relay_mode"))
+                                ? "tooltip.molta.relay_send" : "tooltip.molta.relay_receive")));
+            }
             tooltip.add(Component.translatable("tooltip.molta.fluid",
                     data.getInt("fluid"), data.getInt("fluid_capacity")));
         } else if ("pressure_gauge".equals(kind)) {
             if (!hideSteamPressure) {
-                tooltip.add(Component.translatable("tooltip.molta.pressure",
-                        String.format(java.util.Locale.ROOT, "%.1f", data.getDouble("pressure_bar"))));
+                addBoost(tooltip, data, false, "pressure_bar");
             }
             if (data.getInt("fill_pct") > 0) {
                 tooltip.add(Component.translatable("tooltip.molta.remaining", data.getInt("fill_pct")));
@@ -202,9 +210,10 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             tooltip.add(Component.translatable("tooltip.molta.pressure_set",
                     String.format(java.util.Locale.ROOT, "%.1f", data.getDouble("target_bar"))));
             if (!hideSteamPressure) {
-                tooltip.add(Component.translatable("tooltip.molta.pressure",
-                        String.format(java.util.Locale.ROOT, "%.1f", data.getDouble("current_bar"))));
+                addBoost(tooltip, data, false, "current_bar");
             }
+        } else if ("molten_trough".equals(kind) || "molten_spout".equals(kind)) {
+            addFluidLine(tooltip, data);
         } else if ("door".equals(kind)) {
             Component state = Component.translatable(data.getBoolean("open")
                     ? "tooltip.molta.open" : "tooltip.molta.closed");
@@ -212,6 +221,35 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     ? "tooltip.molta.auto" : "tooltip.molta.manual");
             tooltip.add(Component.translatable("tooltip.molta.door", state, mode));
         }
+    }
+
+    /** Pressure row with the shared band multiplier, e.g. {@code 6.4 BAR x1.3}. */
+    private static void addBoost(ITooltip tooltip, CompoundTag data, boolean suppressed) {
+        addBoost(tooltip, data, suppressed, "pressure_bar");
+    }
+
+    private static void addBoost(ITooltip tooltip, CompoundTag data, boolean suppressed, String barKey) {
+        if (suppressed) {
+            return;
+        }
+        double bar = data.getDouble(barKey);
+        double multiplier = data.contains("pressure_multiplier") && "pressure_bar".equals(barKey)
+                ? data.getDouble("pressure_multiplier")
+                : com.kuronami.molta.logic.SteamPressureLogic.speedMultiplier(bar,
+                        com.kuronami.molta.logic.SteamPressureLogic.Profile.HEAVY, false);
+        tooltip.add(Component.translatable("tooltip.molta.pressure_boost",
+                String.format(java.util.Locale.ROOT, "%.1f", bar),
+                String.format(java.util.Locale.ROOT, "%.1f", multiplier)));
+    }
+
+    /** Fluid name plus amount for open-fluid blocks (trough, spout). */
+    private static void addFluidLine(ITooltip tooltip, CompoundTag data) {
+        String id = data.getString("fluid_id");
+        Component name = id.isEmpty() ? Component.translatable("tooltip.molta.none")
+                : net.minecraft.core.registries.BuiltInRegistries.FLUID
+                        .get(ResourceLocation.parse(id)).getFluidType().getDescription();
+        tooltip.add(Component.translatable("tooltip.molta.fluid_line", name,
+                data.getInt("fluid"), data.getInt("fluid_capacity")));
     }
 
     /** Steam amount row; suppressed while the goggles HUD already shows it. */

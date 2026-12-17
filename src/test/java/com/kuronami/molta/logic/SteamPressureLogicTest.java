@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SteamPressureLogicTest {
     private static final double EPS = 1e-9;
@@ -40,75 +39,54 @@ class SteamPressureLogicTest {
     }
 
     @Test
-    void classifyHeavyBands() {
-        // Ordinary steam: optimal 2.0-5.0, HIGH ends at 8.5.
-        assertEquals(Band.LOW, SteamPressureLogic.classify(1.5, Profile.HEAVY, false));
-        assertEquals(Band.LOW, SteamPressureLogic.classify(1.9, Profile.HEAVY, false));
-        assertEquals(Band.OPTIMAL, SteamPressureLogic.classify(2.0, Profile.HEAVY, false));
-        assertEquals(Band.OPTIMAL, SteamPressureLogic.classify(5.0, Profile.HEAVY, false));
-        assertEquals(Band.HIGH, SteamPressureLogic.classify(5.1, Profile.HEAVY, false));
-        assertEquals(Band.HIGH, SteamPressureLogic.classify(8.5, Profile.HEAVY, false));
-        assertEquals(Band.OVERPRESSURE, SteamPressureLogic.classify(8.6, Profile.HEAVY, false));
-        // Superheated steam: HIGH ends at 10.5.
-        assertEquals(Band.HIGH, SteamPressureLogic.classify(8.6, Profile.HEAVY, true));
-        assertEquals(Band.HIGH, SteamPressureLogic.classify(10.5, Profile.HEAVY, true));
-        assertEquals(Band.OVERPRESSURE, SteamPressureLogic.classify(10.6, Profile.HEAVY, true));
+    void threeBandsAreTheSameForEveryProfileAndSteamKind() {
+        for (Profile profile : Profile.values()) {
+            for (boolean superheated : new boolean[] {false, true}) {
+                assertEquals(Band.LOW, SteamPressureLogic.classify(0.99, profile, superheated));
+                assertEquals(Band.OPTIMAL, SteamPressureLogic.classify(1.0, profile, superheated));
+                assertEquals(Band.OPTIMAL, SteamPressureLogic.classify(5.9, profile, superheated));
+                assertEquals(Band.HIGH, SteamPressureLogic.classify(6.0, profile, superheated));
+                assertEquals(Band.HIGH, SteamPressureLogic.classify(8.9, profile, superheated));
+                assertEquals(Band.OVERPRESSURE, SteamPressureLogic.classify(9.0, profile, superheated));
+                assertEquals(Band.OVERPRESSURE, SteamPressureLogic.classify(11.0, profile, superheated));
+            }
+        }
     }
 
     @Test
-    void classifyPrecisionBandsOrdinaryAndSuperheated() {
-        // Ordinary: optimal 2.8-4.5, HIGH ends at 8.5.
-        assertEquals(Band.LOW, SteamPressureLogic.classify(2.7, Profile.PRECISION, false));
-        assertEquals(Band.OPTIMAL, SteamPressureLogic.classify(2.8, Profile.PRECISION, false));
-        assertEquals(Band.OPTIMAL, SteamPressureLogic.classify(4.5, Profile.PRECISION, false));
-        assertEquals(Band.HIGH, SteamPressureLogic.classify(4.6, Profile.PRECISION, false));
-        assertEquals(Band.HIGH, SteamPressureLogic.classify(8.5, Profile.PRECISION, false));
-        assertEquals(Band.OVERPRESSURE, SteamPressureLogic.classify(8.6, Profile.PRECISION, false));
-        // Superheated: optimal 5.5-7.5, HIGH ends at 10.5.
-        assertEquals(Band.LOW, SteamPressureLogic.classify(5.4, Profile.PRECISION, true));
-        assertEquals(Band.OPTIMAL, SteamPressureLogic.classify(5.5, Profile.PRECISION, true));
-        assertEquals(Band.OPTIMAL, SteamPressureLogic.classify(7.5, Profile.PRECISION, true));
-        assertEquals(Band.HIGH, SteamPressureLogic.classify(7.6, Profile.PRECISION, true));
-        assertEquals(Band.HIGH, SteamPressureLogic.classify(10.5, Profile.PRECISION, true));
-        assertEquals(Band.OVERPRESSURE, SteamPressureLogic.classify(10.6, Profile.PRECISION, true));
+    void speedRisesFromOneToCappedBoost() {
+        assertEquals(SteamPressureLogic.STARVED_MULTIPLIER,
+                SteamPressureLogic.speedMultiplier(0.5, Profile.HEAVY, false), EPS);
+        assertEquals(1.00, SteamPressureLogic.speedMultiplier(1.0, Profile.HEAVY, false), EPS);
+        assertEquals(1.00, SteamPressureLogic.speedMultiplier(3.0, Profile.PRECISION, false), EPS);
+        assertEquals(1.00, SteamPressureLogic.speedMultiplier(5.9, Profile.HEAVY, true), EPS);
+        assertEquals(1.00, SteamPressureLogic.speedMultiplier(6.0, Profile.HEAVY, false), EPS);
+        assertEquals(1.25, SteamPressureLogic.speedMultiplier(7.5, Profile.HEAVY, false), EPS);
+        assertEquals(1.50, SteamPressureLogic.speedMultiplier(9.0, Profile.HEAVY, false), EPS);
+        // Above the red line the boost stays capped, the valve is the answer.
+        assertEquals(1.50, SteamPressureLogic.speedMultiplier(11.0, Profile.PRECISION, true), EPS);
     }
 
     @Test
-    void speedMultipliersFollowBandAndProfile() {
-        assertEquals(0.80, SteamPressureLogic.speedMultiplier(Band.LOW, Profile.HEAVY, 1.0), EPS);
-        assertEquals(1.00, SteamPressureLogic.speedMultiplier(Band.OPTIMAL, Profile.HEAVY, 3.0), EPS);
-        // HEAVY HIGH interpolates from 1.00 at the optimal edge to 1.60 at the overpressure line.
-        assertEquals(1.00, SteamPressureLogic.speedMultiplier(Band.HIGH, Profile.HEAVY, 5.0, false), EPS);
-        assertEquals(1.30, SteamPressureLogic.speedMultiplier(Band.HIGH, Profile.HEAVY, 6.75, false), EPS);
-        assertEquals(1.60, SteamPressureLogic.speedMultiplier(Band.HIGH, Profile.HEAVY, 8.5, false), EPS);
-        assertEquals(1.60, SteamPressureLogic.speedMultiplier(Band.HIGH, Profile.HEAVY, 10.5, true), EPS);
-        assertEquals(1.35, SteamPressureLogic.speedMultiplier(Band.OVERPRESSURE, Profile.HEAVY, 9.5, false), EPS);
-        assertEquals(0.80, SteamPressureLogic.speedMultiplier(Band.LOW, Profile.PRECISION, 1.0, false), EPS);
-        assertEquals(1.20, SteamPressureLogic.speedMultiplier(3.5, Profile.PRECISION, false), EPS);
-        assertEquals(1.20, SteamPressureLogic.speedMultiplier(6.0, Profile.PRECISION, true), EPS);
-        assertEquals(1.00, SteamPressureLogic.speedMultiplier(Band.HIGH, Profile.PRECISION, 6.0, false), EPS);
-        assertEquals(0.90, SteamPressureLogic.speedMultiplier(Band.OVERPRESSURE, Profile.PRECISION, 9.0, false), EPS);
+    void boostMultiplierIsLinearBetweenSixAndNine() {
+        assertEquals(1.0, SteamPressureLogic.boostMultiplier(0.0), EPS);
+        assertEquals(1.0, SteamPressureLogic.boostMultiplier(6.0), EPS);
+        assertEquals(1.25, SteamPressureLogic.boostMultiplier(7.5), EPS);
+        assertEquals(1.5, SteamPressureLogic.boostMultiplier(9.0), EPS);
+        assertEquals(1.5, SteamPressureLogic.boostMultiplier(12.0), EPS);
     }
 
     @Test
-    void efficiencyAndPrecisionBonusOnlyInPrecisionSweetSpot() {
-        assertEquals(0.80, SteamPressureLogic.steamEfficiencyMultiplier(Band.OPTIMAL, Profile.PRECISION), EPS);
-        assertEquals(1.00, SteamPressureLogic.steamEfficiencyMultiplier(Band.HIGH, Profile.PRECISION), EPS);
-        assertEquals(1.00, SteamPressureLogic.steamEfficiencyMultiplier(Band.OPTIMAL, Profile.HEAVY), EPS);
-        assertTrue(SteamPressureLogic.hasPrecisionBonus(3.5, Profile.PRECISION, false));
-        assertTrue(SteamPressureLogic.hasPrecisionBonus(6.0, Profile.PRECISION, true));
-        assertFalse(SteamPressureLogic.hasPrecisionBonus(3.5, Profile.HEAVY, false));
-        assertFalse(SteamPressureLogic.hasPrecisionBonus(6.0, Profile.PRECISION, false));
-        // A full superheated tank (10.0 BAR) sits in HIGH for precision machines, no bonus.
-        assertFalse(SteamPressureLogic.hasPrecisionBonus(10.0, Profile.PRECISION, true));
-        assertEquals(1.00, SteamPressureLogic.steamEfficiencyMultiplier(10.0, Profile.PRECISION, true), EPS);
+    void efficiencyAndPrecisionBonusAreGone() {
+        assertEquals(1.00, SteamPressureLogic.steamEfficiencyMultiplier(Band.OPTIMAL, Profile.PRECISION), EPS);
+        assertEquals(1.00, SteamPressureLogic.steamEfficiencyMultiplier(Band.HIGH, Profile.HEAVY), EPS);
+        assertFalse(SteamPressureLogic.hasPrecisionBonus(3.5, Profile.PRECISION, false));
+        assertFalse(SteamPressureLogic.hasPrecisionBonus(6.0, Profile.HEAVY, true));
     }
 
     @Test
-    void rangeLabelsMatchBandRanges() {
-        assertEquals("2.8-4.5 BAR", SteamPressureLogic.rangeLabel(Profile.PRECISION, false));
-        assertEquals("5.5-7.5 BAR", SteamPressureLogic.rangeLabel(Profile.PRECISION, true));
-        assertEquals("5.0-8.5 BAR", SteamPressureLogic.rangeLabel(Profile.HEAVY, false));
-        assertEquals("5.0-10.5 BAR", SteamPressureLogic.rangeLabel(Profile.HEAVY, true));
+    void rangeLabelDescribesTheWholeUsefulSpan() {
+        assertEquals("1.0-8.9 BAR", SteamPressureLogic.rangeLabel(Profile.PRECISION, false));
+        assertEquals("1.0-8.9 BAR", SteamPressureLogic.rangeLabel(Profile.HEAVY, true));
     }
 }

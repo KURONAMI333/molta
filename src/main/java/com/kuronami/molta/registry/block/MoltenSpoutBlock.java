@@ -50,7 +50,7 @@ public class MoltenSpoutBlock extends Block implements EntityBlock {
 
     /** North-facing solid elements of the authored model, as (x0,y0,z0)-(x1,y1,z1) in pixels. */
     private static final double[][] ELEMENTS = {
-            {3.5, 3.5, 13, 12.5, 11.5, 16},
+            {3.5, 0, 13, 12.5, 8, 16},
             {5, 5, 5, 11, 10.5, 13},
             {11, 6, 7.5, 12.5, 9.5, 11},
             {4.5, 2, 4.5, 11.5, 5.5, 11.5},

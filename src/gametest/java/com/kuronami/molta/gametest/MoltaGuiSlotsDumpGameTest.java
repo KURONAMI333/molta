@@ -19,7 +19,6 @@ import com.kuronami.molta.registry.menu.OreWasherMenu;
 import com.kuronami.molta.registry.menu.QuenchingBathMenu;
 import com.kuronami.molta.registry.menu.SteamBoilerMenu;
 import com.kuronami.molta.registry.menu.SteamCrusherMenu;
-import com.kuronami.molta.registry.menu.SteamDynamoMenu;
 import com.kuronami.molta.registry.menu.SteamFurnaceMenu;
 import com.kuronami.molta.registry.menu.SteamPumpMenu;
 import com.kuronami.molta.registry.menu.SteamRollerMenu;
@@ -114,7 +113,6 @@ public final class MoltaGuiSlotsDumpGameTest {
         menus.put("SteamRollerMenu", new SteamRollerMenu(window++, player.getInventory(), BlockPos.ZERO));
         menus.put("SteamSawMenu", new SteamSawMenu(window++, player.getInventory(), BlockPos.ZERO));
         menus.put("SteamPumpMenu", new SteamPumpMenu(window++, player.getInventory(), BlockPos.ZERO));
-        menus.put("SteamDynamoMenu", new SteamDynamoMenu(window++, player.getInventory(), BlockPos.ZERO));
         menus.put("AlloyMixerMenu", new AlloyMixerMenu(window++, player.getInventory(), BlockPos.ZERO));
         menus.put("CastingStamperMenu", new CastingStamperMenu(window++, player.getInventory(), BlockPos.ZERO));
         menus.put("CrucibleMelterMenu", new CrucibleMelterMenu(window++, player.getInventory(), BlockPos.ZERO));
@@ -203,7 +201,6 @@ public final class MoltaGuiSlotsDumpGameTest {
         TEXTURES.put("SteamRollerMenu", "steam_machine_gui.png");
         TEXTURES.put("SteamSawMenu", "steam_saw_gui.png");
         TEXTURES.put("SteamPumpMenu", "steam_pump_gui.png");
-        TEXTURES.put("SteamDynamoMenu", "steam_dynamo_gui.png");
         TEXTURES.put("AlloyMixerMenu", "alloy_mixer_gui.png");
         TEXTURES.put("CastingStamperMenu", "casting_stamper_gui.png");
         TEXTURES.put("CrucibleMelterMenu", "crucible_melter_gui.png");

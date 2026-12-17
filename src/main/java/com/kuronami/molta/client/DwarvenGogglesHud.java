@@ -324,7 +324,13 @@ public final class DwarvenGogglesHud {
                 value += " / " + Component.translatable("tooltip.molta.scram").getString();
             }
         } else {
-            value = String.format(Locale.ROOT, "%.1f BAR", data.bar());
+            value = String.format(Locale.ROOT, "%.1f BAR ×%.1f", data.bar(),
+                    com.kuronami.molta.logic.SteamPressureLogic.speedMultiplier(
+                            com.kuronami.molta.logic.SteamPressureLogic.classify(data.bar(),
+                                    com.kuronami.molta.logic.SteamPressureLogic.Profile.HEAVY,
+                                    data.superheated()),
+                            com.kuronami.molta.logic.SteamPressureLogic.Profile.HEAVY,
+                            data.bar(), data.superheated()));
             if (data.capBar() > 0.0F) {
                 value += String.format(Locale.ROOT, " / %.1f", data.capBar());
             }
@@ -361,14 +367,6 @@ public final class DwarvenGogglesHud {
                 int bandV = BAND_V_LOW + Math.max(0, Math.min(3, data.bandOrdinal())) * BAND_STEP;
                 graphics.blit(TEXTURE, barX, barY, 0, bandV, fillW, 8, 256, 256);
             }
-        }
-        if (data.profileOrdinal() == 2) {
-            double sweetLow = data.superheated() ? 5.5 : 2.8;
-            double sweetHigh = data.superheated() ? 7.5 : 4.5;
-            int lowX = barX + (int) Math.round(sweetLow / 12.0 * 96.0) - 1;
-            int highX = barX + (int) Math.round(sweetHigh / 12.0 * 96.0) - 1;
-            graphics.blit(TEXTURE, lowX, barY - 1, 100, 48, 3, 10, 256, 256);
-            graphics.blit(TEXTURE, highX, barY - 1, 100, 48, 3, 10, 256, 256);
         }
         if (!magmaCore) {
             int needleX = barX + fillW - 1;

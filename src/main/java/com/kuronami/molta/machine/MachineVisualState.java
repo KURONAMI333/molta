@@ -29,7 +29,6 @@ public final class MachineVisualState {
             "distillation_alembic",
             "magma_boiler",
             "quenching_bath",
-            "steam_dynamo",
             "steam_pump",
             "subterranean_bore");
 

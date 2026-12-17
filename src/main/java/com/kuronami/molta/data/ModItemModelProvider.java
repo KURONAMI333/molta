@@ -99,7 +99,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("quenching_bath", 0.72F);
         geoMachineItem("cooling_jacket", 0.66F);
         geoMachineItem("subterranean_bore", 0.66F);
-        geoMachineItem("steam_dynamo", 0.72F);
         geoMachineItem("anchor_core", 0.66F);
         geoMachineItem("subterranean_relay", 0.72F);
         geoMachineItem("great_forge_press", 0.66F);

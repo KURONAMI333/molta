@@ -76,14 +76,19 @@ public class MoltaWave3GameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
-    public static void subterraneanBoreInBedrockBandYieldsRareMetals(GameTestHelper helper) {
-        int originY = helper.absolutePos(BlockPos.ZERO).getY();
-        int relY = -55 - originY;
-        helper.assertTrue(relY >= 0 && relY <= 7, "bedrock band unreachable from the test origin: " + originY);
-        BlockPos pos = new BlockPos(3, relY, 3);
+    public static void subterraneanBoreOnBedrockYieldsRareMetals(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
         placeBore(helper, pos);
+        // The bore's 3x3 footprint must sit directly on bedrock (y - 1).
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                helper.setBlock(new BlockPos(3 + dx, 1, 3 + dz),
+                        net.minecraft.world.level.block.Blocks.BEDROCK);
+            }
+        }
         SubterraneanBoreBlockEntity bore = helper.getBlockEntity(pos);
-        helper.assertTrue(bore.isBedrockBand(), "bore at " + helper.absolutePos(pos) + " is not in the bedrock band");
+        helper.assertTrue(bore.isBedrockBand(),
+                "bore at " + helper.absolutePos(pos) + " did not detect the bedrock below");
         bore.getInventory().setStackInSlot(SubterraneanBoreBlockEntity.DRILL_SLOT,
                 new ItemStack(ModItems.MOLTANIUM_DRILL.get()));
         helper.succeedWhen(() -> {
@@ -94,15 +99,12 @@ public class MoltaWave3GameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
-    public static void subterraneanBoreAboveBedrockBandNeverYieldsRareMetals(GameTestHelper helper) {
-        int originY = helper.absolutePos(BlockPos.ZERO).getY();
-        int relY = -53 - originY;
-        helper.assertTrue(relY >= 0 && relY <= 7, "above-band position unreachable from the test origin: " + originY);
-        BlockPos pos = new BlockPos(3, relY, 3);
+    public static void subterraneanBoreWithoutBedrockNeverYieldsRareMetals(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
         placeBore(helper, pos);
         SubterraneanBoreBlockEntity bore = helper.getBlockEntity(pos);
         helper.assertTrue(!bore.isBedrockBand(),
-                "bore at " + helper.absolutePos(pos) + " must stay outside the bedrock band");
+                "bore at " + helper.absolutePos(pos) + " must not detect bedrock");
         bore.getInventory().setStackInSlot(SubterraneanBoreBlockEntity.DRILL_SLOT,
                 new ItemStack(ModItems.MOLTANIUM_DRILL.get()));
         helper.succeedWhen(() -> {
@@ -111,13 +113,13 @@ public class MoltaWave3GameTests {
             if (bore.getCycle() < 4) {
                 helper.assertTrue(false, "waiting for cycles (have " + bore.getCycle() + ")");
             }
-            helper.assertTrue(!hasRareMetal(bore), "rare metal above the bedrock band");
+            helper.assertTrue(!hasRareMetal(bore), "rare metal without bedrock");
             for (long cycle = 0; cycle < 5000; cycle++) {
                 for (String id : SubterraneanBoreLogic.outputsForCycle(
-                        SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.MOLTANIUM, -53, 11L, cycle)) {
+                        SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE, DrillTier.MOLTANIUM, false, 11L, cycle)) {
                     helper.assertTrue(!id.equals(SubterraneanBoreLogic.RAW_TANTALUM)
                                     && !id.equals(SubterraneanBoreLogic.RAW_PALLADIUM),
-                            "logic yielded " + id + " above the bedrock band");
+                            "logic yielded " + id + " without bedrock");
                 }
             }
         });

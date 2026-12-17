@@ -9,12 +9,10 @@ import java.util.List;
  * <p>The bore has no reserves: it keeps extracting while it is fed steam and a
  * drill head is fitted. A {@link DrillTier} sets the steam cost, the cycle
  * speed, the number of raw drops per cycle and the rare-metal chance. Rare
- * metals (tantalum, palladium) only enter the output table inside the bedrock
- * band ({@link #BEDROCK_BAND_MAX_Y}).
+ * metals (tantalum, palladium) only enter the output table while the bore's
+ * 3x3 footprint sits directly on bedrock, like Embers' bedrock extraction.
  */
 public final class SubterraneanBoreLogic {
-    /** The bore must sit at or below this Y for natural rare-metal extraction. */
-    public static final int BEDROCK_BAND_MAX_Y = -54;
 
     public static final String RAW_TANTALUM = "molta:raw_tantalum";
     public static final String RAW_PALLADIUM = "molta:raw_palladium";
@@ -148,11 +146,6 @@ public final class SubterraneanBoreLogic {
     private SubterraneanBoreLogic() {
     }
 
-    /** True when natural rare metals may appear at this Y. */
-    public static boolean isBedrockBand(int y) {
-        return y <= BEDROCK_BAND_MAX_Y;
-    }
-
     /** Per-position extraction seed from the world seed; the same position always mines the same sequence. */
     public static long positionSeed(long worldSeed, int x, int y, int z) {
         long seed = worldSeed;
@@ -187,9 +180,10 @@ public final class SubterraneanBoreLogic {
         return table.get(table.size() - 1).itemId();
     }
 
-    /** Whether this drop is a rare metal: only inside the bedrock band and only on the tier's chance roll. */
-    public static boolean rollsRareMetal(DrillTier tier, int y, long seed, long cycle, int itemIndex) {
-        if (tier == null || !tier.isFitted() || !isBedrockBand(y) || tier.rareChancePercent() <= 0) {
+    /** Whether this drop is a rare metal: only on bedrock contact and only on the tier's chance roll. */
+    public static boolean rollsRareMetal(DrillTier tier, boolean onBedrock, long seed, long cycle,
+            int itemIndex) {
+        if (tier == null || !tier.isFitted() || !onBedrock || tier.rareChancePercent() <= 0) {
             return false;
         }
         int roll = (int) Math.floorMod(mix(seed, cycle, 0x9A7E + itemIndex), 100);
@@ -202,15 +196,15 @@ public final class SubterraneanBoreLogic {
     }
 
     /** The raw drops of one cycle: empty when no drill is fitted. */
-    public static List<String> outputsForCycle(List<WeightedOutput> table, DrillTier tier, int y,
-            long seed, long cycle) {
+    public static List<String> outputsForCycle(List<WeightedOutput> table, DrillTier tier,
+            boolean onBedrock, long seed, long cycle) {
         List<String> outputs = new ArrayList<>();
         if (tier == null || !tier.isFitted()) {
             return outputs;
         }
         int yield = tier.yieldFor(seed, cycle);
         for (int i = 0; i < yield; i++) {
-            if (rollsRareMetal(tier, y, seed, cycle, i)) {
+            if (rollsRareMetal(tier, onBedrock, seed, cycle, i)) {
                 outputs.add(rareMetal(seed, cycle, i));
             } else {
                 String normal = selectWeighted(table, seed, cycle, i);

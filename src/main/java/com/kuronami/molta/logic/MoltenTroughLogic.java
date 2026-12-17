@@ -16,7 +16,7 @@ public final class MoltenTroughLogic {
     public static final int SPOUT_STALE_TICKS = 10;
     public static final int SPOUT_POUR_RATE_MB_PER_TICK = 12;
     public static final int SPOUT_MAX_DROP_BLOCKS = 5;
-    public static final int MIN_HOT_TEMPERATURE = 800;
+    public static final int MIN_HOT_TEMPERATURE = 1000;
 
     private MoltenTroughLogic() {
     }

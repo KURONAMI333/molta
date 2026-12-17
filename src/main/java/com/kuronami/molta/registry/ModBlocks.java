@@ -478,11 +478,6 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.CastIronVaultBlock::new,
                     metalProps(Blocks.IRON_BLOCK));
 
-    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamDynamoBlock> STEAM_DYNAMO =
-            BLOCKS.registerBlock("steam_dynamo",
-                    com.kuronami.molta.registry.block.SteamDynamoBlock::new,
-                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
-
     public static final DeferredBlock<com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock> CINDER_GOLD_FLUID_PIPE =
             BLOCKS.registerBlock("cinder_gold_fluid_pipe",
                     com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock::new,

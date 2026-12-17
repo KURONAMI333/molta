@@ -42,7 +42,7 @@ public final class MultiblockOutlineClient {
             "steam_boiler", "magma_boiler", "steam_crusher", "steam_roller", "steam_furnace",
             "crucible_melter", "alloy_mixer", "casting_stamper", "ore_washer",
             "steam_saw", "steam_pump", "distillation_alembic", "quenching_bath",
-            "subterranean_bore", "steam_dynamo", "anchor_core", "subterranean_relay", "great_forge_press");
+            "subterranean_bore", "anchor_core", "subterranean_relay", "great_forge_press");
 
     private MultiblockOutlineClient() {
     }

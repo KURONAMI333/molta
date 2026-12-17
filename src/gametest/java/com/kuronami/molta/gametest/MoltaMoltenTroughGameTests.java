@@ -14,6 +14,7 @@ import com.kuronami.molta.registry.blockentity.CastingStamperBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
+import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -254,6 +255,45 @@ public class MoltaMoltenTroughGameTests {
             helper.assertTrue(helper.getLevel().getBlockState(helper.absolutePos(troughB))
                             .getValue(MoltenTroughBlock.WEST) == MoltenTroughBlock.TroughSide.OPEN,
                     "reopened shared gate snapped shut on B");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void troughPushesMoltenMetalIntoAdjacentTank(GameTestHelper helper) {
+        BlockPos troughPos = new BlockPos(1, 2, 1);
+        BlockPos tankPos = new BlockPos(2, 2, 1);
+        placeTrough(helper, troughPos);
+        helper.setBlock(tankPos, ModBlocks.CAST_IRON_TANK.get());
+        MoltenTroughBlockEntity trough = helper.getBlockEntity(troughPos);
+        CastIronTankBlockEntity tank = helper.getBlockEntity(tankPos);
+        int filled = trough.getTank().fill(
+                new FluidStack(ModFluids.sourceFor("copper").get(), 500),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(filled == 500, "trough refused molten copper: " + filled);
+        helper.succeedWhen(() -> helper.assertTrue(tank.getFluidAmountMb() > 0,
+                "trough never pushed molten metal into the adjacent tank: " + tank.getFluidAmountMb()));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void castIronAndBronzePipesRefuseMoltenMetalButCinderGoldAccepts(GameTestHelper helper) {
+        BlockPos ironPos = new BlockPos(1, 1, 1);
+        BlockPos bronzePos = new BlockPos(3, 1, 1);
+        BlockPos cinderPos = new BlockPos(5, 1, 1);
+        helper.setBlock(ironPos, ModBlocks.CAST_IRON_FLUID_PIPE.get());
+        helper.setBlock(bronzePos, ModBlocks.BRONZE_FLUID_PIPE.get());
+        helper.setBlock(cinderPos, ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
+        helper.runAfterDelay(5, () -> {
+            FluidStack molten = new FluidStack(ModFluids.sourceFor("copper").get(), 200);
+            int iron = helper.<FluidPipeBlockEntity>getBlockEntity(ironPos)
+                    .handler(null).fill(molten, IFluidHandler.FluidAction.EXECUTE);
+            helper.assertValueEqual(0, iron, "cast iron pipe accepted molten metal");
+            int bronze = helper.<FluidPipeBlockEntity>getBlockEntity(bronzePos)
+                    .handler(null).fill(molten, IFluidHandler.FluidAction.EXECUTE);
+            helper.assertValueEqual(0, bronze, "bronze pipe accepted molten metal");
+            int cinder = helper.<FluidPipeBlockEntity>getBlockEntity(cinderPos)
+                    .handler(null).fill(molten, IFluidHandler.FluidAction.EXECUTE);
+            helper.assertTrue(cinder > 0, "cinder gold pipe refused molten metal: " + cinder);
+            helper.succeed();
         });
     }
 }

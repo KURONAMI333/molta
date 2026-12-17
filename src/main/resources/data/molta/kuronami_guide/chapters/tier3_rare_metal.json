@@ -26,17 +26,17 @@
       "tasks": [],
       "rewards": []
     },
-    "distillation": {
+    "bore": {
       "x": 0,
       "y": 2,
-      "icon": { "id": "molta:distillation_alembic" },
+      "icon": { "id": "molta:subterranean_bore" },
       "tasks": [],
       "rewards": []
     },
-    "quenching": {
+    "distillation": {
       "x": 0,
       "y": 3,
-      "icon": { "id": "molta:quenching_bath" },
+      "icon": { "id": "molta:distillation_alembic" },
       "tasks": [],
       "rewards": []
     },
@@ -47,38 +47,38 @@
       "tasks": [],
       "rewards": []
     },
-    "bore": {
+    "quenching": {
       "x": 0,
       "y": 5,
-      "icon": { "id": "molta:subterranean_bore" },
-      "tasks": [],
-      "rewards": []
-    },
-    "magma_core": {
-      "x": 0,
-      "y": 6,
-      "icon": { "id": "molta:magma_core_controller" },
+      "icon": { "id": "molta:quenching_bath" },
       "tasks": [],
       "rewards": []
     },
     "power": {
       "x": 0,
-      "y": 7,
-      "icon": { "id": "molta:steam_dynamo" },
+      "y": 6,
+      "icon": { "id": "molta:pressure_gauge" },
       "tasks": [],
       "rewards": []
     },
     "core_tools": {
       "x": 0,
-      "y": 8,
+      "y": 7,
       "icon": { "id": "molta:steam_pile_hammer" },
       "tasks": [],
       "rewards": []
     },
     "buggy_upgrades": {
       "x": 0,
-      "y": 9,
+      "y": 8,
       "icon": { "id": "molta:buggy_supercharger" },
+      "tasks": [],
+      "rewards": []
+    },
+    "magma_core": {
+      "x": 0,
+      "y": 9,
+      "icon": { "id": "molta:magma_core_controller" },
       "tasks": [],
       "rewards": []
     }

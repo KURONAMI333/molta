@@ -40,8 +40,8 @@ import java.util.List;
  * Subterranean bore: pays superheated steam per tick and keeps extracting raw
  * ores forever while a drill head is fitted. The drill tier sets the steam
  * cost, the cycle speed, the drops per cycle and the rare-metal chance;
- * tantalum and palladium only appear when the bore sits inside the bedrock
- * band (Y &lt;= -54). The overworld ore table is learned at server start by
+ * tantalum and palladium only appear when the bore's 3x3 footprint sits
+ * directly on bedrock. The overworld ore table is learned at server start by
  * {@link OreWorldgenScanner}.
  *
  * <p>Inventory: slots 0-8 outputs, slots 9-10 upgrade modules, slot 11 drill head.
@@ -155,7 +155,23 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
     }
 
     public boolean isBedrockBand() {
-        return SubterraneanBoreLogic.isBedrockBand(worldPosition.getY());
+        if (level == null) {
+            return false;
+        }
+        Direction facing = getBlockState().getValue(SubterraneanBoreBlock.FACING);
+        int lowest = 0;
+        for (net.minecraft.core.Vec3i offset : SubterraneanBoreBlock.FOOTPRINT.worldOffsets(facing)) {
+            lowest = Math.min(lowest, offset.getY());
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (level.getBlockState(worldPosition.offset(dx, lowest - 1, dz))
+                        .is(net.minecraft.world.level.block.Blocks.BEDROCK)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public int getBedrockBandFlag() {
@@ -247,7 +263,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
             return;
         }
         List<String> ids = SubterraneanBoreLogic.outputsForCycle(
-                OreWorldgenScanner.weights(), tier, worldPosition.getY(), seed, cycle);
+                OreWorldgenScanner.weights(), tier, isBedrockBand(), seed, cycle);
         if (ids.isEmpty()) {
             setActive(false);
             return;

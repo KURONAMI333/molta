@@ -35,20 +35,24 @@ import com.kuronami.molta.registry.blockentity.SubterraneanBoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanRelayBlockEntity;
 import com.kuronami.molta.registry.blockentity.GreatForgePressBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamDynamoBlockEntity;
 import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
+import com.kuronami.molta.logic.MoltenTroughLogic;
 import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
 
@@ -165,12 +169,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             putProcessing(tag, "subterranean_bore", bore);
             tag.putString("drill", bore.getDrillItemId());
             tag.putInt("bedrock_band", bore.getBedrockBandFlag());
-        } else if (blockEntity instanceof SteamDynamoBlockEntity dynamo) {
-            tag.putString("kind", "steam_dynamo");
-            tag.putInt("steam", dynamo.getSteamAmount());
-            tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
-            tag.putInt("energy", dynamo.getEnergyAmount());
-            tag.putInt("energy_capacity", dynamo.getEnergyCapacity());
         } else if (blockEntity instanceof CoolingJacketBlockEntity jacket) {
             tag.putString("kind", "cooling_jacket");
             tag.putInt("coolant", jacket.getCoolantAmount());
@@ -198,6 +196,7 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("steam", relay.getSteamAmount());
             tag.putInt("steam_capacity", SubterraneanRelayBlockEntity.STEAM_CAPACITY_MB);
             tag.putInt("linked", relay.isLinked() ? 1 : 0);
+            tag.putString("relay_mode", relay.getRelayMode().name());
             tag.putInt("fluid", relay.getFluidBuffer().getFluidAmount());
             tag.putInt("fluid_capacity", SubterraneanRelayBlockEntity.BUFFER_CAPACITY_MB);
         } else if (blockEntity instanceof GreatForgePressBlockEntity press) {
@@ -249,7 +248,20 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "door");
             tag.putBoolean("open", door.isOpen());
             tag.putBoolean("auto", door.isAutoMode());
+        } else if (blockEntity instanceof MoltenTroughBlockEntity trough) {
+            tag.putString("kind", "molten_trough");
+            putFluid(tag, trough.getTank().getFluid(), MoltenTroughLogic.TROUGH_CAPACITY_MB);
+        } else if (blockEntity instanceof MoltenSpoutBlockEntity spout) {
+            tag.putString("kind", "molten_spout");
+            putFluid(tag, spout.getTank().getFluid(), MoltenTroughLogic.SPOUT_CAPACITY_MB);
         }
+    }
+
+    private static void putFluid(CompoundTag tag, FluidStack fluid, int capacity) {
+        tag.putString("fluid_id", fluid.isEmpty() ? ""
+                : BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString());
+        tag.putInt("fluid", fluid.getAmount());
+        tag.putInt("fluid_capacity", capacity);
     }
 
     private static void putMagmaCore(CompoundTag tag, MagmaCoreBlockEntity core) {
@@ -281,6 +293,8 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
         }
         tag.putInt("bellows", processing.getBellowsCount());
+        tag.putDouble("pressure_bar", processing.displayPressureBar());
+        tag.putDouble("pressure_multiplier", processing.displayPressureMultiplier());
         int progress = 0;
         int effectiveTicks = 0;
         if (processing instanceof SteamCrusherBlockEntity crusher) {

@@ -10,4 +10,9 @@ public class CinderGoldFluidPipeBlockEntity extends FluidPipeBlockEntity {
     public CinderGoldFluidPipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get(), pos, state, CINDER_GOLD_FLOW_MB_PER_TICK);
     }
+
+    @Override
+    protected boolean acceptsHotFluids() {
+        return true;
+    }
 }

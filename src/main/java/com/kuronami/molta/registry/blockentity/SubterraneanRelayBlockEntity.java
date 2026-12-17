@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.RelayMode;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachinePlacementSupport;
@@ -56,6 +57,7 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
 
     @Nullable
     private BlockPos linkedPos;
+    private RelayMode mode = RelayMode.SEND;
     private boolean active;
 
     public SubterraneanRelayBlockEntity(BlockPos pos, BlockState state) {
@@ -99,6 +101,23 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         }
     }
 
+    public RelayMode getRelayMode() {
+        return mode;
+    }
+
+    public void setRelayMode(RelayMode mode) {
+        this.mode = mode == null ? RelayMode.SEND : mode;
+        setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    public RelayMode toggleRelayMode() {
+        setRelayMode(mode.toggled());
+        return mode;
+    }
+
     @Override
     public boolean isActive() {
         return active;
@@ -138,7 +157,13 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
             return;
         }
         SubterraneanRelayBlockEntity partner = linkedPartner();
-        if (partner == null || steamTank.getFluidAmount() < STEAM_PER_TICK) {
+        if (partner == null) {
+            syncActive(false);
+            return;
+        }
+        boolean hasCargo = !fluidBuffer.isEmpty() || hasBufferedItems();
+        boolean working = mode.transfersToPartner(hasCargo) || mode.ejectsToNeighbors(hasCargo);
+        if (!working || steamTank.getFluidAmount() < STEAM_PER_TICK) {
             syncActive(false);
             return;
         }
@@ -146,10 +171,22 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
             syncActive(false);
             return;
         }
-        transferTo(partner);
-        ejectToNeighbors();
+        if (mode.transfersToPartner(hasCargo)) {
+            transferTo(partner);
+        } else {
+            ejectToNeighbors(partner);
+        }
         syncActive(true);
         setChanged();
+    }
+
+    private boolean hasBufferedItems() {
+        for (int slot = 0; slot < itemBuffer.getSlots(); slot++) {
+            if (!itemBuffer.getStackInSlot(slot).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void syncActive(boolean now) {
@@ -195,20 +232,22 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         }
     }
 
-    private void ejectToNeighbors() {
+    private void ejectToNeighbors(SubterraneanRelayBlockEntity partner) {
         if (level == null) {
             return;
         }
         Direction facing = getBlockState().getValue(SubterraneanRelayBlock.FACING);
         Set<BlockPos> ownCells = new HashSet<>(
                 MachinePlacementSupport.occupiedPositions(worldPosition, facing, SubterraneanRelayBlock.FOOTPRINT));
+        Direction partnerFacing = partner.getBlockState().getValue(SubterraneanRelayBlock.FACING);
+        Set<BlockPos> partnerCells = new HashSet<>(MachinePlacementSupport.occupiedPositions(
+                partner.worldPosition, partnerFacing, SubterraneanRelayBlock.FOOTPRINT));
         for (BlockPos cell : ownCells) {
             for (Direction dir : Direction.values()) {
-                if (dir == Direction.UP || dir == Direction.DOWN) {
-                    continue;
-                }
                 BlockPos neighborPos = cell.relative(dir);
-                if (ownCells.contains(neighborPos)) {
+                if (ownCells.contains(neighborPos) || partnerCells.contains(neighborPos)) {
+                    // Never eject back into the paired relay: that is the
+                    // ping-pong the send/receive split exists to prevent.
                     continue;
                 }
                 ejectFluidTo(neighborPos, dir.getOpposite());
@@ -274,6 +313,7 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
             tag.putInt("LinkedY", linkedPos.getY());
             tag.putInt("LinkedZ", linkedPos.getZ());
         }
+        tag.putString("RelayMode", mode.name());
         tag.putBoolean("Active", active);
         tag.putBoolean("Deployed", true);
     }
@@ -289,6 +329,7 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         linkedPos = tag.contains("LinkedX")
                 ? new BlockPos(tag.getInt("LinkedX"), tag.getInt("LinkedY"), tag.getInt("LinkedZ"))
                 : null;
+        mode = tag.contains("RelayMode") ? RelayMode.valueOf(tag.getString("RelayMode")) : RelayMode.SEND;
         active = tag.getBoolean("Active");
         animation.loadDeployTag(tag);
     }

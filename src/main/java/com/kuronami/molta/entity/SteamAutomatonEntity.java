@@ -43,6 +43,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -693,7 +694,8 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity {
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Player.class, SteamAutomatonEntity.class));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
-                e -> e instanceof Enemy && !SteamAutomatonEntity.this.isDormant()));
+                e -> e instanceof Enemy && !(e instanceof Creeper)
+                        && !SteamAutomatonEntity.this.isDormant()));
     }
 
     /** Walks back home once it has drifted more than 14 blocks away. */

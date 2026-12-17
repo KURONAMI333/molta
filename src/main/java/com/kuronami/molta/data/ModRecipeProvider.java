@@ -892,15 +892,18 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.MOLTANIUM_PLATE.get()), has(ModItems.MOLTANIUM_PLATE.get()))
                 .save(output);
 
-        // Subterranean relay: tantalum casing body regulated around a tantalum gear heart.
+        // Subterranean relay: tantalum casing body regulated around a tantalum gear heart,
+        // with a moltanium core plate tying it to the Era 4 material line.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SUBTERRANEAN_RELAY.get())
                 .define('#', ModBlocks.TANTALUM_CASING.get())
                 .define('G', ModItems.TANTALUM_GEAR.get())
                 .define('P', ModItems.TANTALUM_PLATE.get())
+                .define('M', ModItems.MOLTANIUM_INGOT.get())
                 .pattern("###")
                 .pattern("#G#")
-                .pattern("PPP")
+                .pattern("PMP")
                 .unlockedBy(getHasName(ModItems.TANTALUM_GEAR.get()), has(ModItems.TANTALUM_GEAR.get()))
+                .unlockedBy(getHasName(ModItems.MOLTANIUM_INGOT.get()), has(ModItems.MOLTANIUM_INGOT.get()))
                 .save(output);
 
         // Great forge press: tantalum casing body, forged-glass sides and a moltanium gear heart.
@@ -1178,17 +1181,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CAST_IRON_CASING.get()), has(ModBlocks.CAST_IRON_CASING.get()))
                 .save(output);
 
-        // Steam dynamo: bronze casing body with a palladium gear heart.
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_DYNAMO.get())
-                .define('#', ModBlocks.BRONZE_CASING.get())
-                .define('G', ModBlocks.FORGED_GLASS.get())
-                .define('R', ModItems.PALLADIUM_GEAR.get())
-                .define('P', ModItems.PALLADIUM_PLATE.get())
-                .pattern("###")
-                .pattern("GRG")
-                .pattern("PPP")
-                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
-                .save(output);
 
         // Cinder gold fluid pipe: cinder-gold plate shell over a palladium core.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), 8)

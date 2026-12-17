@@ -33,24 +33,24 @@
       "tasks": [],
       "rewards": []
     },
-    "casting": {
-      "x": 0,
-      "y": 3,
-      "icon": { "id": "molta:casting_stamper" },
-      "tasks": [],
-      "rewards": []
-    },
     "molten_river": {
       "x": 0,
-      "y": 4,
+      "y": 3,
       "icon": { "id": "molta:molten_trough" },
       "tasks": [],
       "rewards": []
     },
-    "pressure_loop": {
+    "casting": {
+      "x": 0,
+      "y": 4,
+      "icon": { "id": "molta:casting_stamper" },
+      "tasks": [],
+      "rewards": []
+    },
+    "pipes_and_filters": {
       "x": 0,
       "y": 5,
-      "icon": { "id": "molta:pressure_drum" },
+      "icon": { "id": "molta:bronze_fluid_pipe" },
       "tasks": [],
       "rewards": []
     },
@@ -61,31 +61,31 @@
       "tasks": [],
       "rewards": []
     },
-    "workshop_machines": {
+    "pressure_loop": {
       "x": 0,
       "y": 7,
-      "icon": { "id": "molta:ore_washer" },
+      "icon": { "id": "molta:pressure_drum" },
       "tasks": [],
       "rewards": []
     },
-    "pipes_and_filters": {
+    "workshop_machines": {
       "x": 0,
       "y": 8,
-      "icon": { "id": "molta:bronze_fluid_pipe" },
-      "tasks": [],
-      "rewards": []
-    },
-    "automaton": {
-      "x": 0,
-      "y": 9,
-      "icon": { "id": "molta:steam_automaton_core" },
+      "icon": { "id": "molta:ore_washer" },
       "tasks": [],
       "rewards": []
     },
     "dwarven_gear": {
       "x": 0,
-      "y": 10,
+      "y": 9,
       "icon": { "id": "molta:dwarven_goggles_helmet" },
+      "tasks": [],
+      "rewards": []
+    },
+    "automaton": {
+      "x": 0,
+      "y": 10,
+      "icon": { "id": "molta:steam_automaton_core" },
       "tasks": [],
       "rewards": []
     },

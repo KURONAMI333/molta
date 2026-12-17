@@ -119,6 +119,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.STEAM_AUTOMATON_CORE.get(), "Steam Automaton Core");
         add(ModItems.AUTOMATON_STOKER_SHOVEL.get(), "Stoker Shovel");
         add(ModItems.AUTOMATON_PORTER_HARNESS.get(), "Porter Harness");
+        add("tooltip.molta.not_enough_steam", "Not enough steam");
         add(ModItems.AUTOMATON_DRILL_ARM.get(), "Drill Arm");
         add(ModItems.TANTALUM_BUCKLER.get(), "Tantalum Buckler");
         add(ModEntities.STEAM_AUTOMATON.get(), "Steam Automaton");
@@ -322,7 +323,6 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.COOLING_JACKET.get(), "Cooling Jacket");
         add(ModBlocks.SUBTERRANEAN_BORE.get(), "Subterranean Bore");
         add(ModBlocks.CAST_IRON_VAULT.get(), "Cast Iron Vault");
-        add(ModBlocks.STEAM_DYNAMO.get(), "Steam Dynamo");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "Cinder Gold Fluid Pipe");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "Magma Core");
 
@@ -355,7 +355,13 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("config.jade.plugin_molta.title", "Molta");
         add("tooltip.molta.water", "Water: %s / %s");
         add("tooltip.molta.steam", "Steam: %s / %s");
+        add("tooltip.molta.nozzle.empty", "Empty - right-click a steam tank or hold a steam bucket to charge");
+        add("tooltip.molta.nozzle.shots", "Uses %s mB per shot - %s shots left");
         add("tooltip.molta.pressure", "Pressure: %s BAR");
+        add("tooltip.molta.pressure_boost", "Pressure: %s BAR ×%s");
+        add("tooltip.molta.fluid_line", "Fluid: %s (%s / %s mB)");
+        add("tooltip.molta.relay_send", "Send");
+        add("tooltip.molta.relay_receive", "Receive");
         add("tooltip.molta.pressure_set", "Set: %s BAR");
         add("tooltip.molta.bellows", "Bellows: %s");
         add("tooltip.molta.progress", "Progress: %s");

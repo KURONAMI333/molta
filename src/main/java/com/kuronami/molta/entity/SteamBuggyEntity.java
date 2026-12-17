@@ -996,7 +996,8 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
      */
     private void pickUp(Player player) {
         dropCargoAtFeet();
-        dropModules();
+        // The supercharger stays installed on the item form, so pickup keeps it.
+        dropModules(false);
         ItemStack buggyItem = new ItemStack(ModItems.STEAM_BUGGY.get());
         SteamBuggyItem.setSteam(buggyItem, steamMb);
         SteamBuggyItem.setSupercharged(buggyItem, supercharged);
@@ -1016,6 +1017,19 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
     /** Drops one item per attached module and clears the module flags. */
     private void dropModules() {
+        dropModules(true);
+    }
+
+    /**
+     * Drops one item per attached module. With {@code dropSupercharger} the
+     * supercharger is also returned to the world (destruction) and cleared;
+     * pickup passes false so the buggy item keeps it.
+     */
+    private void dropModules(boolean dropSupercharger) {
+        if (dropSupercharger && isSupercharged()) {
+            spawnAtLocation(new ItemStack(ModItems.BUGGY_SUPERCHARGER.get()));
+            setSupercharged(false);
+        }
         if (hasDrill()) {
             spawnAtLocation(new ItemStack(ModItems.BUGGY_DRILL_MODULE.get()));
         }
@@ -1045,7 +1059,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             return;
         }
         if (!level().isClientSide && reason.shouldDestroy()) {
-            if (hasModules()) {
+            if (hasModules() || isSupercharged()) {
                 dropModules();
             }
             if (!isChestVehicleEmpty()) {
