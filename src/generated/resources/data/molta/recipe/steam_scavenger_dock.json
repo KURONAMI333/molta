@@ -19,9 +19,9 @@
     }
   },
   "pattern": [
-    "PCP",
-    "GHG",
-    "PQP"
+    "CHC",
+    "GPG",
+    "CQC"
   ],
   "result": {
     "count": 1,

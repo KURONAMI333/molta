@@ -5,20 +5,23 @@
     "C": {
       "item": "molta:cast_iron_casing"
     },
-    "F": {
-      "item": "molta:forged_glass"
+    "G": {
+      "item": "molta:bronze_gear"
     },
     "I": {
       "item": "minecraft:iron_hoe"
     },
     "P": {
       "item": "molta:precision_gearwork"
+    },
+    "Q": {
+      "item": "minecraft:chest"
     }
   },
   "pattern": [
-    "PFP",
     "CIC",
-    "P P"
+    "GPG",
+    "CQC"
   ],
   "result": {
     "count": 1,

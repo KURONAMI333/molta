@@ -32,7 +32,8 @@ public final class ProgressionAuditPolicy {
             // vanilla overworld stone, wood and odds and ends used by Molta recipes
             "minecraft:stone_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_tiles",
             "minecraft:cobblestone", "minecraft:gravel", "minecraft:glass", "minecraft:ice",
-            "minecraft:blue_ice", "minecraft:lapis_lazuli", "minecraft:slime_ball", "minecraft:redstone",
+            "minecraft:blue_ice", "minecraft:lapis_lazuli", "minecraft:slime_ball",
+            "minecraft:redstone", "minecraft:redstone_block",
             "minecraft:leather", "minecraft:stick", "minecraft:book", "minecraft:chest",
             "minecraft:piston", "minecraft:torch", "minecraft:iron_bars",
             "minecraft:wheat", "minecraft:wheat_seeds", "minecraft:sweet_berries",

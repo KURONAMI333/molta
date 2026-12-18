@@ -19,9 +19,9 @@
     }
   },
   "pattern": [
-    "PBP",
-    "CTC",
-    "PGP"
+    "BTB",
+    "CPC",
+    "GCG"
   ],
   "result": {
     "count": 1,

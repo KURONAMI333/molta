@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_bronze_gear": {
+    "has_precision_gearwork": {
       "conditions": {
         "items": [
           {
-            "items": "molta:bronze_gear"
+            "items": "molta:precision_gearwork"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_bronze_gear"
+      "has_precision_gearwork"
     ]
   ],
   "rewards": {

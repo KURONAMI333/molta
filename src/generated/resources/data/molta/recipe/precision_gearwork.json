@@ -2,25 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "F": {
-      "item": "molta:forged_glass"
-    },
-    "G": {
+    "B": {
       "item": "molta:bronze_gear"
+    },
+    "C": {
+      "item": "molta:cinder_gold_gear"
     },
     "P": {
       "item": "molta:cinder_gold_plate"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "item": "minecraft:redstone_block"
     }
   },
   "pattern": [
-    "PG",
-    "RF"
+    "PCP",
+    "BRB",
+    "PCP"
   ],
   "result": {
-    "count": 2,
+    "count": 1,
     "id": "molta:precision_gearwork"
   }
 }

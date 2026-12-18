@@ -3,19 +3,19 @@
   "category": "equipment",
   "key": {
     "B": {
-      "item": "molta:bronze_plate"
+      "item": "molta:cinder_gold_plate"
     },
     "C": {
       "item": "minecraft:compass"
     },
-    "P": {
-      "item": "molta:precision_gearwork"
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
   "pattern": [
-    " P ",
+    " R ",
     "BCB",
-    " P "
+    " B "
   ],
   "result": {
     "count": 1,

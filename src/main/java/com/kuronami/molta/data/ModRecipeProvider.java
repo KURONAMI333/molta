@@ -685,50 +685,52 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
                 .save(output);
 
-        // Precision gearwork: cinder-gold plate frame, bronze gear, redstone and forged glass.
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PRECISION_GEARWORK.get(), 2)
+        // Precision gearwork: rare central clockwork heart (1x, no glass).
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PRECISION_GEARWORK.get(), 1)
                 .define('P', ModItems.CINDER_GOLD_PLATE.get())
-                .define('G', ModItems.BRONZE_GEAR.get())
-                .define('R', Items.REDSTONE)
-                .define('F', ModBlocks.FORGED_GLASS.get())
-                .pattern("PG")
-                .pattern("RF")
-                .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
+                .define('C', ModItems.CINDER_GOLD_GEAR.get())
+                .define('B', ModItems.BRONZE_GEAR.get())
+                .define('R', Items.REDSTONE_BLOCK)
+                .pattern("PCP")
+                .pattern("BRB")
+                .pattern("PCP")
+                .unlockedBy(getHasName(ModItems.CINDER_GOLD_GEAR.get()), has(ModItems.CINDER_GOLD_GEAR.get()))
                 .save(output);
 
-        // Steam automaton core (Pillar 3A): casing shell, boiler heart, precision gearwork joints.
+        // Steam automaton core (Pillar 3A): precision gearwork at the center, boiler above.
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.STEAM_AUTOMATON_CORE.get())
                 .define('C', ModBlocks.CAST_IRON_CASING.get())
                 .define('P', ModItems.COPPER_PLATE.get())
                 .define('G', ModItems.PRECISION_GEARWORK.get())
                 .define('B', ModItems.STEAM_BOILER.get())
+                .pattern("CBC")
+                .pattern("PGP")
                 .pattern("CPC")
-                .pattern("GBG")
-                .pattern("CPC")
-                .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
+                .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);
 
-        // Autonomous docks and port.
+        // Autonomous docks and port: each anchors a single precision gearwork at the center.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.STEAM_SCAVENGER_DOCK.get())
                 .define('P', ModItems.PRECISION_GEARWORK.get())
                 .define('C', ModBlocks.CAST_IRON_CASING.get())
                 .define('G', ModItems.BRONZE_GEAR.get())
                 .define('H', Items.HOPPER)
                 .define('Q', Items.CHEST)
-                .pattern("PCP")
-                .pattern("GHG")
-                .pattern("PQP")
+                .pattern("CHC")
+                .pattern("GPG")
+                .pattern("CQC")
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.STEAM_HARVESTER_DOCK.get())
                 .define('P', ModItems.PRECISION_GEARWORK.get())
                 .define('C', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModItems.BRONZE_GEAR.get())
                 .define('I', Items.IRON_HOE)
-                .define('F', ModBlocks.FORGED_GLASS.get())
-                .pattern("PFP")
+                .define('Q', Items.CHEST)
                 .pattern("CIC")
-                .pattern("P P")
+                .pattern("GPG")
+                .pattern("CQC")
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);
 
@@ -738,20 +740,20 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('C', ModBlocks.CAST_IRON_CASING.get())
                 .define('G', ModItems.BRONZE_GEAR.get())
                 .define('T', ModBlocks.CAST_IRON_TANK.get())
-                .pattern("PBP")
-                .pattern("CTC")
-                .pattern("PGP")
+                .pattern("BTB")
+                .pattern("CPC")
+                .pattern("GCG")
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DRONE_ROUTE_CARD.get())
-                .define('P', ModItems.PRECISION_GEARWORK.get())
-                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('R', Items.REDSTONE)
+                .define('B', ModItems.CINDER_GOLD_PLATE.get())
                 .define('C', Items.COMPASS)
-                .pattern(" P ")
+                .pattern(" R ")
                 .pattern("BCB")
-                .pattern(" P ")
-                .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
+                .pattern(" B ")
+                .unlockedBy(getHasName(ModItems.CINDER_GOLD_PLATE.get()), has(ModItems.CINDER_GOLD_PLATE.get()))
                 .save(output);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.PORTABLE_STEAM_BOILER.get())
@@ -1225,13 +1227,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
                 .save(output);
 
-        // Automation line: precision gearwork over cast-iron casing with a vanilla control part.
+        // Automation line: single precision gearwork anchored at the center with a vanilla control part on top.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_CRAFTER.get())
                 .define('#', ModBlocks.CAST_IRON_CASING.get())
                 .define('G', ModItems.PRECISION_GEARWORK.get())
                 .define('W', net.minecraft.world.level.block.Blocks.CRAFTING_TABLE)
-                .pattern("#G#")
                 .pattern("#W#")
+                .pattern("#G#")
                 .pattern("###")
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);
@@ -1240,8 +1242,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('#', ModBlocks.CAST_IRON_CASING.get())
                 .define('G', ModItems.PRECISION_GEARWORK.get())
                 .define('P', Items.IRON_PICKAXE)
-                .pattern("#G#")
                 .pattern("#P#")
+                .pattern("#G#")
                 .pattern("###")
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);
@@ -1250,8 +1252,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('#', ModBlocks.CAST_IRON_CASING.get())
                 .define('G', ModItems.PRECISION_GEARWORK.get())
                 .define('H', Items.HOPPER)
-                .pattern("#G#")
                 .pattern("#H#")
+                .pattern("#G#")
                 .pattern("###")
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);
@@ -1260,8 +1262,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('#', ModBlocks.CAST_IRON_CASING.get())
                 .define('G', ModItems.PRECISION_GEARWORK.get())
                 .define('B', Items.BUCKET)
-                .pattern("#G#")
                 .pattern("#B#")
+                .pattern("#G#")
                 .pattern("###")
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);

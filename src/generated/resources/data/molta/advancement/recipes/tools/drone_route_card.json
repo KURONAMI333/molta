@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_precision_gearwork": {
+    "has_cinder_gold_plate": {
       "conditions": {
         "items": [
           {
-            "items": "molta:precision_gearwork"
+            "items": "molta:cinder_gold_plate"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_precision_gearwork"
+      "has_cinder_gold_plate"
     ]
   ],
   "rewards": {
