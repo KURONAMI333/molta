@@ -59,26 +59,33 @@ public class MoltaAutomatonGameTests {
         helper.assertTrue(automaton.getHomePos().get().equals(expectedHome),
                 "home position mismatch: " + automaton.getHomePos().get());
 
-        // Coal repairs the automaton and is consumed.
-        automaton.setHealth(30.0F);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 2));
-        automaton.mobInteract(player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(automaton.getHealth() == 45.0F, "coal heal failed: " + automaton.getHealth());
-        helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1,
-                "coal was not consumed: " + player.getItemInHand(InteractionHand.MAIN_HAND).getCount());
+        // The portable steam boiler tops up the golem's steam.
+        automaton.setSteamMb(100);
+        ItemStack boiler = new ItemStack(ModItems.PORTABLE_STEAM_BOILER.get());
+        com.kuronami.molta.item.PortableSteamBoilerItem.setSteamMb(boiler, 1_000);
+        player.setItemInHand(InteractionHand.MAIN_HAND, boiler);
+        boiler.getItem().interactLivingEntity(boiler, player, automaton, InteractionHand.MAIN_HAND);
+        helper.assertTrue(automaton.getSteamMb() > 100,
+                "portable boiler did not charge the automaton: " + automaton.getSteamMb());
 
-        // Hammer toggles guard mode.
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMITHING_HAMMER.get()));
-        boolean before = automaton.isGuarding();
-        automaton.mobInteract(player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(automaton.isGuarding() != before, "hammer did not toggle guarding");
+        // Behavior mode cycles through the golem's three stances.
+        SteamAutomatonEntity.BehaviorMode modeBefore = automaton.getBehaviorMode();
+        helper.assertTrue(automaton.cycleBehaviorMode() != modeBefore, "behavior mode did not cycle");
+        helper.assertTrue(automaton.getBehaviorMode() != modeBefore, "behavior mode did not change");
 
         // Sneak + hammer recovers the core.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMITHING_HAMMER.get()));
         player.setShiftKeyDown(true);
         automaton.mobInteract(player, InteractionHand.MAIN_HAND);
         helper.assertTrue(automaton.isRemoved(), "automaton was not discarded on recovery");
-        helper.assertTrue(player.getInventory().contains(new ItemStack(ModItems.STEAM_AUTOMATON_CORE.get())),
-                "core was not returned to the player");
+        boolean coreReturned = false;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (player.getInventory().getItem(i).is(ModItems.STEAM_AUTOMATON_CORE.get())) {
+                coreReturned = true;
+                break;
+            }
+        }
+        helper.assertTrue(coreReturned, "core was not returned to the player");
         helper.succeed();
     }
 

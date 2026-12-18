@@ -220,6 +220,14 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             addFluidLine(tooltip, data);
         } else if ("steam_breaker".equals(kind) || "steam_vacuum".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
+        } else if ("steam_dock".equals(kind) || "steam_harvester_dock".equals(kind)) {
+            addSteam(tooltip, data, hideSteamPressure);
+        } else if ("steam_drone_port".equals(kind)) {
+            addSteam(tooltip, data, hideSteamPressure);
+            tooltip.add(Component.translatable("tooltip.molta.fluid",
+                    data.getInt("cargo"), data.getInt("cargo_capacity")));
+            tooltip.add(Component.translatable(data.getInt("linked") == 1
+                    ? "tooltip.molta.linked" : "tooltip.molta.unlinked"));
         } else if ("fluid_bottler".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
             addBoost(tooltip, data, hideSteamPressure);

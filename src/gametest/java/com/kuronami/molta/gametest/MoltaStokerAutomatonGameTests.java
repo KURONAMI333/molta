@@ -63,43 +63,21 @@ public class MoltaStokerAutomatonGameTests {
         return automaton;
     }
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
-    public static void stokerAutomatonFeedsBoilerFromChest(GameTestHelper helper) {
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void fuelSlotRechargesAutomatonSteam(GameTestHelper helper) {
         layFloor(helper, 7);
 
-        BlockPos chestRel = new BlockPos(1, 1, 3);
-        helper.setBlock(chestRel, Blocks.CHEST);
-        BlockPos chestAbs = helper.absolutePos(chestRel);
-        var chestBe = helper.getLevel().getBlockEntity(chestAbs);
-        helper.assertTrue(chestBe instanceof ChestBlockEntity, "chest block entity missing: " + chestBe);
-        ((ChestBlockEntity) chestBe).setItem(0, new ItemStack(Items.COAL, 8));
-
-        BlockPos boilerRel = new BlockPos(5, 1, 3);
-        helper.setBlock(boilerRel, ModBlocks.STEAM_BOILER.get());
-        BlockPos boilerAbs = helper.absolutePos(boilerRel);
-        var boilerBe = helper.getLevel().getBlockEntity(boilerAbs);
-        helper.assertTrue(boilerBe instanceof SteamBoilerBlockEntity, "boiler block entity missing: " + boilerBe);
-        SteamBoilerBlockEntity boiler = (SteamBoilerBlockEntity) boilerBe;
-        helper.assertTrue(boiler.getInventory().getStackInSlot(0).isEmpty(), "boiler slot 0 must start empty");
-
         SteamAutomatonEntity automaton = spawnAutomaton(helper, new BlockPos(3, 1, 3));
-        automaton.setAttachment(SteamAutomatonEntity.Attachment.STOKER);
-        helper.assertTrue(automaton.hasStokerShovel(), "stoker shovel attachment not fitted");
-        automaton.refreshNearbyCache();
-        helper.assertTrue(!automaton.getCachedFuelSourcePositions().isEmpty(),
-                "fuel source cache is empty: " + automaton.getCachedFuelSourcePositions());
-        helper.assertTrue(!automaton.getCachedBoilerPositions().isEmpty(),
-                "boiler cache is empty: " + automaton.getCachedBoilerPositions());
+        automaton.setDormant(false);
+        automaton.setSteamMb(100);
+        automaton.getLoadout().setStackInSlot(SteamAutomatonEntity.SLOT_FUEL, new ItemStack(Items.COAL, 3));
 
-        helper.runAfterDelay(200, () -> {
-            int fed = boiler.getInventory().getStackInSlot(0).getCount();
-            helper.assertTrue(fed > 0, "stoker did not feed the boiler after 200t: slot0=" + fed
-                    + " carried=" + automaton.getCarriedStack() + " steam=" + automaton.getSteamMb());
-            helper.runAfterDelay(200, () -> {
-                int later = boiler.getInventory().getStackInSlot(0).getCount();
-                helper.assertTrue(later >= fed, "boiler fuel decreased: " + fed + " -> " + later);
-                helper.succeed();
-            });
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(automaton.getSteamMb() >= 100 + SteamAutomatonEntity.FUEL_STEAM_MB - 50,
+                    "fuel slot did not stoke steam: " + automaton.getSteamMb());
+            ItemStack remaining = automaton.getLoadout().getStackInSlot(SteamAutomatonEntity.SLOT_FUEL);
+            helper.assertTrue(remaining.getCount() == 2, "fuel was not consumed: " + remaining);
+            helper.succeed();
         });
     }
 
@@ -163,32 +141,26 @@ public class MoltaStokerAutomatonGameTests {
         helper.assertTrue(!automaton.isPlayerCreated(), "automaton must not start player-created");
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 2));
+        // Right-clicking an unowned golem claims it for the player.
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         automaton.mobInteract(player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(!automaton.isDormant(), "coal did not wake the dormant automaton");
-        helper.assertTrue(automaton.getSteamMb() == 1_600,
-                "coal wake steam mismatch: " + automaton.getSteamMb());
         helper.assertTrue(player.getUUID().equals(automaton.getOwnerUuid()),
-                "coal wake did not claim ownership: " + automaton.getOwnerUuid());
-        helper.assertTrue(automaton.isPlayerCreated(), "coal wake did not mark player-created");
-        helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1,
-                "coal was not consumed on wake: " + player.getItemInHand(InteractionHand.MAIN_HAND).getCount());
+                "claim did not set ownership: " + automaton.getOwnerUuid());
+        helper.assertTrue(automaton.isPlayerCreated(), "claim did not mark player-created");
 
-        // Hammer wake path on a second unowned dormant automaton.
-        SteamAutomatonEntity second = spawnAutomaton(helper, new BlockPos(4, 1, 2));
-        second.setDormant(true);
-        second.setSteamMb(0);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMITHING_HAMMER.get()));
-        second.mobInteract(player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(!second.isDormant(), "hammer did not wake the dormant automaton");
-        helper.assertTrue(second.getSteamMb() == 800,
-                "hammer emergency steam mismatch: " + second.getSteamMb());
-        helper.assertTrue(player.getUUID().equals(second.getOwnerUuid()),
-                "hammer wake did not claim ownership");
+        // The portable steam boiler charges and wakes a dormant golem.
+        ItemStack boiler = new ItemStack(ModItems.PORTABLE_STEAM_BOILER.get());
+        com.kuronami.molta.item.PortableSteamBoilerItem.setSteamMb(boiler, 1_000);
+        player.setItemInHand(InteractionHand.MAIN_HAND, boiler);
+        boiler.getItem().interactLivingEntity(boiler, player, automaton, InteractionHand.MAIN_HAND);
+        helper.assertTrue(!automaton.isDormant(),
+                "portable boiler did not wake the dormant automaton: steam=" + automaton.getSteamMb());
+        helper.assertTrue(automaton.getSteamMb() > 0,
+                "portable boiler did not add steam: " + automaton.getSteamMb());
 
-        // NBT round-trip: owner, steam, attachment and carried load survive.
-        automaton.setCarriedStack(new ItemStack(Items.COAL, 5));
-        automaton.setAttachment(SteamAutomatonEntity.Attachment.STOKER);
+        // NBT round-trip: owner, steam, behavior mode and loadout survive.
+        automaton.getLoadout().setStackInSlot(SteamAutomatonEntity.SLOT_FUEL, new ItemStack(Items.COAL, 5));
+        automaton.setBehaviorMode(SteamAutomatonEntity.BehaviorMode.WAIT);
         automaton.setSteamMb(1_234);
         CompoundTag tag = new CompoundTag();
         automaton.addAdditionalSaveData(tag);
@@ -200,10 +172,12 @@ public class MoltaStokerAutomatonGameTests {
                 "ownerUuid did not round-trip: " + restored.getOwnerUuid());
         helper.assertTrue(restored.getSteamMb() == 1_234, "steamMb did not round-trip: " + restored.getSteamMb());
         helper.assertTrue(!restored.isDormant(), "restored automaton must not be dormant");
-        helper.assertTrue(restored.getAttachment() == SteamAutomatonEntity.Attachment.STOKER,
-                "attachment did not round-trip: " + restored.getAttachment());
-        helper.assertTrue(restored.getCarriedStack().is(Items.COAL) && restored.getCarriedStack().getCount() == 5,
-                "carriedStack did not round-trip: " + restored.getCarriedStack());
+        helper.assertTrue(restored.getBehaviorMode() == SteamAutomatonEntity.BehaviorMode.WAIT,
+                "behavior mode did not round-trip: " + restored.getBehaviorMode());
+        helper.assertTrue(restored.getLoadout().getStackInSlot(SteamAutomatonEntity.SLOT_FUEL).is(Items.COAL)
+                        && restored.getLoadout().getStackInSlot(SteamAutomatonEntity.SLOT_FUEL).getCount() == 5,
+                "loadout fuel did not round-trip: "
+                        + restored.getLoadout().getStackInSlot(SteamAutomatonEntity.SLOT_FUEL));
 
         helper.succeed();
     }

@@ -69,6 +69,9 @@
     "molta:steam_crafter",
     "molta:steam_breaker",
     "molta:steam_vacuum",
-    "molta:fluid_bottler"
+    "molta:fluid_bottler",
+    "molta:steam_scavenger_dock",
+    "molta:steam_harvester_dock",
+    "molta:steam_drone_port"
   ]
 }

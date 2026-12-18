@@ -269,6 +269,23 @@ public final class ModFluids {
         };
     }
 
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> COMMON_STEAM_TAG =
+            net.minecraft.tags.TagKey.create(Registries.FLUID,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "steam"));
+
+    /** True when the stack holds steam in any form (normal or superheated, source or flowing). */
+    public static boolean isAnySteam(net.neoforged.neoforge.fluids.FluidStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        net.minecraft.world.level.material.Fluid fluid = stack.getFluid();
+        return fluid == STEAM.get()
+                || fluid == STEAM_FLOWING.get()
+                || fluid == SUPERHEATED_STEAM.get()
+                || fluid == SUPERHEATED_STEAM_FLOWING.get()
+                || stack.is(COMMON_STEAM_TAG);
+    }
+
     public static void register(IEventBus modEventBus) {
         FLUID_TYPES.register(modEventBus);
         FLUIDS.register(modEventBus);

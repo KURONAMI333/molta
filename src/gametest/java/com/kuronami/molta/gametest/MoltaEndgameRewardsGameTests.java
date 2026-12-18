@@ -269,7 +269,7 @@ public class MoltaEndgameRewardsGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void coreAutomatonUpgradeRaisesCapacityTo12000AndDropsOnPickup(GameTestHelper helper) {
+    public static void coreAutomatonUpgradeRaisesCapacityAndReturnsCoreOnPickup(GameTestHelper helper) {
         layFloor(helper);
         SteamAutomatonEntity automaton = ModEntities.STEAM_AUTOMATON.get().create(helper.getLevel());
         helper.assertTrue(automaton != null, "failed to create steam automaton");
@@ -277,7 +277,6 @@ public class MoltaEndgameRewardsGameTests {
         automaton.moveTo(automatonPos.getX() + 0.5, automatonPos.getY(), automatonPos.getZ() + 0.5);
         automaton.setPlayerCreated(true);
         helper.getLevel().addFreshEntity(automaton);
-        float baseSpeed = (float) automaton.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
         int workPercent = com.kuronami.molta.config.MoltaConfig.automatonWorkSpeedPercent();
         int baseWorkDelay = automaton.effectiveWorkDelay(200);
         helper.assertValueEqual(baseWorkDelay,
@@ -285,40 +284,29 @@ public class MoltaEndgameRewardsGameTests {
                 "base work delay must follow the configured work speed");
 
         Player player = mockPlayerAt(helper, new Vec3(4.5, 2.0, 2.5));
-        ItemStack upgrade = new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, upgrade);
-        InteractionResult applied = automaton.mobInteract(player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(applied.consumesAction(), "core upgrade interaction did not consume");
+        automaton.getLoadout().setStackInSlot(SteamAutomatonEntity.SLOT_MODULE_START,
+                new ItemStack(ModItems.CORE_AUTOMATON_UPGRADE.get()));
         helper.assertTrue(automaton.isCoreUpgraded(), "automaton was not upgraded");
-        helper.assertValueEqual(upgrade.getCount(), 0, "core upgrade item was not consumed");
-        helper.assertValueEqual(automaton.getMaxSteamMb(), 12_000, "upgraded steam capacity");
+        helper.assertValueEqual(automaton.getMaxSteamMb(), 8_000, "upgraded steam capacity");
         automaton.setSteamMb(20_000);
-        helper.assertValueEqual(automaton.getSteamMb(), 12_000, "steam must clamp at the upgraded capacity");
-        float upgradedSpeed = (float) automaton.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
-        helper.assertTrue(Math.abs(upgradedSpeed - baseSpeed * 1.45F) < 1.0E-4F,
-                "movement speed not multiplied by 1.45: " + baseSpeed + " -> " + upgradedSpeed);
-        // The 2.0x work speed lives in goal intervals only: navigation keeps
-        // its plain base speed so movement is not multiplied twice.
+        helper.assertValueEqual(automaton.getSteamMb(), 8_000, "steam must clamp at the upgraded capacity");
         helper.assertTrue(Math.abs(automaton.getWorkSpeedMultiplier()
-                        - 2.0D * workPercent / 100.0D) < 1.0E-6D,
-                "work speed multiplier must be 2.0x the config: " + automaton.getWorkSpeedMultiplier());
-        int upgradedWorkDelay = automaton.effectiveWorkDelay(200);
-        helper.assertTrue(upgradedWorkDelay * 2 >= baseWorkDelay - 1
-                        && upgradedWorkDelay * 2 <= baseWorkDelay + 1,
-                "core upgrade must halve the work delay: " + baseWorkDelay + " -> " + upgradedWorkDelay);
+                        - workPercent / 100.0D) < 1.0E-6D,
+                "work speed multiplier must follow the config: " + automaton.getWorkSpeedMultiplier());
 
-        // Hammer pickup returns exactly one upgrade core.
+        // Hammer pickup returns the automaton core to the player.
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMITHING_HAMMER.get()));
         player.setShiftKeyDown(true);
         automaton.mobInteract(player, InteractionHand.MAIN_HAND);
         helper.assertTrue(automaton.isRemoved(), "automaton was not discarded on recovery");
-        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                new AABB(automatonPos).inflate(3.0));
-        long upgradeDrops = drops.stream()
-                .filter(entity -> entity.getItem().is(ModItems.CORE_AUTOMATON_UPGRADE.get()))
-                .mapToLong(entity -> entity.getItem().getCount())
-                .sum();
-        helper.assertValueEqual(upgradeDrops, 1L, "upgrade core drop count on pickup");
+        boolean coreReturned = false;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (player.getInventory().getItem(i).is(ModItems.STEAM_AUTOMATON_CORE.get())) {
+                coreReturned = true;
+                break;
+            }
+        }
+        helper.assertTrue(coreReturned, "core was not returned to the player on pickup");
 
         // All five core-forging reward recipes load (the Lv 3 tools are bench-crafted).
         Set<String> recipePaths = new HashSet<>();

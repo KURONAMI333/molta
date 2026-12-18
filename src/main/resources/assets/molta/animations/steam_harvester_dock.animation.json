@@ -1,0 +1,95 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_harvester_dock.deploy": {
+      "animation_length": 0.8,
+      "sound_effects": {
+        "0.05": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.45": {
+          "effect": "molta:deploy_lock"
+        }
+      },
+      "bones": {
+        "gate": {
+          "position": {
+            "0.0": [
+              0,
+              3,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_harvester_dock.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "gate": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.steam_harvester_dock.working": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "gate": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              2.5,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_harvester_dock.overclock": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "gate": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.3": [
+              0,
+              3.0,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

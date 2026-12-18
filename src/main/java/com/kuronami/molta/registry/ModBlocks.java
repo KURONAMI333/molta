@@ -541,6 +541,21 @@ public final class ModBlocks {
             net.minecraft.core.registries.Registries.BLOCK,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Molta.MODID, "pipe_connectable"));
 
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamScavengerDockBlock> STEAM_SCAVENGER_DOCK =
+            BLOCKS.registerBlock("steam_scavenger_dock",
+                    com.kuronami.molta.registry.block.SteamScavengerDockBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamHarvesterDockBlock> STEAM_HARVESTER_DOCK =
+            BLOCKS.registerBlock("steam_harvester_dock",
+                    com.kuronami.molta.registry.block.SteamHarvesterDockBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamDronePortBlock> STEAM_DRONE_PORT =
+            BLOCKS.registerBlock("steam_drone_port",
+                    com.kuronami.molta.registry.block.SteamDronePortBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
     private ModBlocks() {
     }
 

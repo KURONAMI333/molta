@@ -28,6 +28,30 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("steam_automaton"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.kuronami.molta.entity.ScavengerBotEntity>> SCAVENGER_BOT =
+            ENTITY_TYPES.register("scavenger_bot", () -> EntityType.Builder
+                    .<com.kuronami.molta.entity.ScavengerBotEntity>of(
+                            com.kuronami.molta.entity.ScavengerBotEntity::new, MobCategory.CREATURE)
+                    .sized(0.65F, 0.55F)
+                    .clientTrackingRange(10)
+                    .build("scavenger_bot"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.kuronami.molta.entity.HarvesterBotEntity>> HARVESTER_BOT =
+            ENTITY_TYPES.register("harvester_bot", () -> EntityType.Builder
+                    .<com.kuronami.molta.entity.HarvesterBotEntity>of(
+                            com.kuronami.molta.entity.HarvesterBotEntity::new, MobCategory.CREATURE)
+                    .sized(0.70F, 0.75F)
+                    .clientTrackingRange(10)
+                    .build("harvester_bot"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.kuronami.molta.entity.SteamDroneEntity>> STEAM_DRONE =
+            ENTITY_TYPES.register("steam_drone", () -> EntityType.Builder
+                    .<com.kuronami.molta.entity.SteamDroneEntity>of(
+                            com.kuronami.molta.entity.SteamDroneEntity::new, MobCategory.MISC)
+                    .sized(0.85F, 0.65F)
+                    .clientTrackingRange(10)
+                    .build("steam_drone"));
+
     private ModEntities() {
     }
 

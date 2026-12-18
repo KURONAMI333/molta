@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:cinder_gold_plate"
+    },
+    "C": {
+      "item": "molta:cast_iron_casing"
+    },
+    "G": {
+      "item": "molta:bronze_gear"
+    },
+    "P": {
+      "item": "molta:precision_gearwork"
+    },
+    "T": {
+      "item": "molta:cast_iron_tank"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "CTC",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_drone_port"
+  }
+}

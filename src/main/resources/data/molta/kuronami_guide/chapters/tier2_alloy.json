@@ -116,6 +116,13 @@
       "icon": { "id": "molta:steam_crafter" },
       "tasks": [],
       "rewards": []
+    },
+    "autonomous_docks": {
+      "x": 0,
+      "y": 15,
+      "icon": { "id": "molta:steam_drone_port" },
+      "tasks": [],
+      "rewards": []
     }
   }
 }

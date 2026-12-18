@@ -165,6 +165,34 @@ public final class ModMenus {
                         return new FluidBottlerMenu(windowId, playerInventory, pos);
                     }));
 
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamDockMenu>>
+            STEAM_DOCK = MENUS.register("steam_dock", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamDockMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamHarvesterDockMenu>>
+            STEAM_HARVESTER_DOCK = MENUS.register("steam_harvester_dock", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamHarvesterDockMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamDronePortMenu>>
+            STEAM_DRONE_PORT = MENUS.register("steam_drone_port", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        BlockPos pos = buf.readBlockPos();
+                        return new SteamDronePortMenu(windowId, playerInventory, pos);
+                    }));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<SteamAutomatonMenu>>
+            STEAM_AUTOMATON = MENUS.register("steam_automaton", () -> IMenuTypeExtension.create(
+                    (windowId, playerInventory, buf) -> {
+                        int entityId = buf.readInt();
+                        return new SteamAutomatonMenu(windowId, playerInventory, entityId);
+                    }));
+
     private ModMenus() {
     }
 

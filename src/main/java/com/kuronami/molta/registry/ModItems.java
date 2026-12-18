@@ -310,14 +310,25 @@ public final class ModItems {
     public static final DeferredItem<SteamAutomatonCoreItem> STEAM_AUTOMATON_CORE = ITEMS.registerItem("steam_automaton_core",
             SteamAutomatonCoreItem::new, new Item.Properties().stacksTo(1));
 
-    public static final DeferredItem<Item> AUTOMATON_STOKER_SHOVEL = ITEMS.registerItem("automaton_stoker_shovel",
-            Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_SCAVENGER_DOCK = ITEMS.registerItem("steam_scavenger_dock",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_SCAVENGER_DOCK.get(), "steam_scavenger_dock", props),
+            new Item.Properties());
 
-    public static final DeferredItem<Item> AUTOMATON_PORTER_HARNESS = ITEMS.registerItem("automaton_porter_harness",
-            Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_HARVESTER_DOCK = ITEMS.registerItem("steam_harvester_dock",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_HARVESTER_DOCK.get(), "steam_harvester_dock", props),
+            new Item.Properties());
 
-    public static final DeferredItem<Item> AUTOMATON_DRILL_ARM = ITEMS.registerItem("automaton_drill_arm",
-            Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<GeoMachineBlockItem> STEAM_DRONE_PORT = ITEMS.registerItem("steam_drone_port",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_DRONE_PORT.get(), "steam_drone_port", props),
+            new Item.Properties());
+
+    public static final DeferredItem<com.kuronami.molta.item.DroneRouteCardItem> DRONE_ROUTE_CARD =
+            ITEMS.registerItem("drone_route_card",
+                    com.kuronami.molta.item.DroneRouteCardItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<com.kuronami.molta.item.PortableSteamBoilerItem> PORTABLE_STEAM_BOILER =
+            ITEMS.registerItem("portable_steam_boiler",
+                    com.kuronami.molta.item.PortableSteamBoilerItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<Item> TANTALUM_BUCKLER = ITEMS.registerItem("tantalum_buckler",
             Item::new, new Item.Properties().stacksTo(1));

@@ -1,0 +1,166 @@
+package com.kuronami.molta.gametest;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.block.SteamHarvesterDockBlock;
+import com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.Map;
+
+@GameTestHolder(Molta.MODID)
+@PrefixGameTestTemplate(false)
+public class MoltaHarvesterDockGameTests {
+
+    private static final int PLATFORM_Y = 1;
+
+    private static void placeDock(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.STEAM_HARVESTER_DOCK.get().defaultBlockState()
+                .setValue(SteamHarvesterDockBlock.FACING, Direction.NORTH));
+    }
+
+    /** Solid ground under the dock, the pipe and the crops. */
+    private static void placePlatform(GameTestHelper helper, BlockPos center) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                helper.setBlock(center.offset(dx, PLATFORM_Y - center.getY(), dz), Blocks.DIRT);
+            }
+        }
+    }
+
+    private static BlockState itemPipeState(Map<Direction, PipeConnection> connections) {
+        BlockState state = ModBlocks.CAST_IRON_ITEM_PIPE.get().defaultBlockState();
+        for (Direction dir : Direction.values()) {
+            state = state.setValue(AbstractPipeBlock.property(dir),
+                    connections.getOrDefault(dir, PipeConnection.NONE));
+        }
+        return AbstractPipeBlock.withComputedShape(state);
+    }
+
+    private static void fillSteam(SteamHarvesterDockBlockEntity dock) {
+        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+    }
+
+    private static boolean bufferIsEmpty(SteamHarvesterDockBlockEntity dock) {
+        for (int slot = 0; slot < dock.getInventory().getSlots(); slot++) {
+            if (!dock.getInventory().getStackInSlot(slot).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void harvesterDockHarvestsReplantsAndPushesToPipe(GameTestHelper helper) {
+        BlockPos dockPos = new BlockPos(4, 2, 2);
+        BlockPos pipePos = new BlockPos(3, 2, 2);
+        BlockPos chestPos = new BlockPos(2, 2, 2);
+        BlockPos cropPos = new BlockPos(6, 2, 2);
+
+        placePlatform(helper, dockPos);
+        placeDock(helper, dockPos);
+        helper.setBlock(pipePos, itemPipeState(Map.of(
+                Direction.WEST, PipeConnection.NORMAL,
+                Direction.EAST, PipeConnection.NORMAL)));
+        helper.setBlock(chestPos, Blocks.CHEST);
+        helper.setBlock(cropPos.relative(Direction.DOWN), Blocks.FARMLAND);
+        helper.setBlock(cropPos, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+
+        SteamHarvesterDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        fillSteam(dock);
+
+        helper.succeedWhen(() -> {
+            BlockState cropState = helper.getBlockState(cropPos);
+            helper.assertTrue(cropState.is(Blocks.WHEAT) && cropState.getValue(CropBlock.AGE) == 0,
+                    "mature wheat was not replanted at age 0, state=" + cropState);
+            helper.assertBlockEntityData(chestPos, (ChestBlockEntity be) -> {
+                for (int slot = 0; slot < be.getContainerSize(); slot++) {
+                    if (be.getItem(slot).is(Items.WHEAT)) {
+                        return true;
+                    }
+                }
+                return false;
+            }, () -> "harvested wheat did not reach the pipe destination chest");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void harvesterDockIgnoresImmatureCropsAndLogs(GameTestHelper helper) {
+        BlockPos dockPos = new BlockPos(4, 2, 2);
+        BlockPos immaturePos = new BlockPos(6, 2, 2);
+        BlockPos logPos = new BlockPos(4, 2, 5);
+        BlockPos saplingPos = new BlockPos(2, 2, 2);
+
+        placePlatform(helper, dockPos);
+        placeDock(helper, dockPos);
+        helper.setBlock(immaturePos.relative(Direction.DOWN), Blocks.FARMLAND);
+        helper.setBlock(immaturePos, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 3));
+        helper.setBlock(logPos.relative(Direction.DOWN), Blocks.DIRT);
+        helper.setBlock(logPos, Blocks.OAK_LOG);
+        helper.setBlock(saplingPos.relative(Direction.DOWN), Blocks.DIRT);
+        helper.setBlock(saplingPos, Blocks.OAK_SAPLING);
+
+        SteamHarvesterDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        fillSteam(dock);
+
+        helper.runAfterDelay(220, () -> {
+            helper.assertTrue(helper.getBlockState(immaturePos).is(Blocks.WHEAT)
+                            && helper.getBlockState(immaturePos).getValue(CropBlock.AGE) == 3,
+                    "immature wheat was harvested");
+            helper.assertTrue(helper.getBlockState(logPos).is(Blocks.OAK_LOG),
+                    "the bot cut down a log");
+            helper.assertTrue(helper.getBlockState(saplingPos).is(Blocks.OAK_SAPLING),
+                    "the bot removed a sapling");
+            helper.assertTrue(bufferIsEmpty(dock), "the dock buffer holds items the bot must not harvest");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void harvesterDockHarvestsSweetBerriesWithoutDoubling(GameTestHelper helper) {
+        BlockPos dockPos = new BlockPos(4, 2, 2);
+        BlockPos bushPos = new BlockPos(6, 2, 2);
+
+        placePlatform(helper, dockPos);
+        placeDock(helper, dockPos);
+        helper.setBlock(bushPos, Blocks.SWEET_BERRY_BUSH.defaultBlockState()
+                .setValue(SweetBerryBushBlock.AGE, 3));
+
+        SteamHarvesterDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        fillSteam(dock);
+
+        helper.succeedWhen(() -> {
+            BlockState bush = helper.getBlockState(bushPos);
+            helper.assertTrue(bush.is(Blocks.SWEET_BERRY_BUSH)
+                            && bush.getValue(SweetBerryBushBlock.AGE) == 1,
+                    "sweet berry bush was not reset to AGE=1: " + bush);
+            int berries = 0;
+            for (int slot = 0; slot < dock.getInventory().getSlots(); slot++) {
+                ItemStack stack = dock.getInventory().getStackInSlot(slot);
+                if (stack.is(Items.SWEET_BERRIES)) {
+                    berries += stack.getCount();
+                }
+            }
+            helper.assertTrue(berries >= 2 && berries <= 3,
+                    "sweet berry yield outside 2..3 (double-drop regression?): " + berries);
+        });
+    }
+}

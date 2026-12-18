@@ -177,6 +177,18 @@ public final class ModCapabilities {
                         default -> null;
                     });
         }
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_SCAVENGER_DOCK.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_SCAVENGER_DOCK.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_HARVESTER_DOCK.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_HARVESTER_DOCK.get(),
+                (be, side) -> be.externalItemHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_DRONE_PORT.get(),
+                (be, side) -> be.externalFluidHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_DRONE_PORT.get(),
+                (be, side) -> be.externalItemHandler());
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> new SteamBucketHandler(stack), ModItems.STEAM_BUCKET.get());
         event.registerItem(Capabilities.FluidHandler.ITEM,

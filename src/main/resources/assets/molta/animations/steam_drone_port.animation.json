@@ -1,0 +1,95 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_drone_port.deploy": {
+      "animation_length": 0.9,
+      "sound_effects": {
+        "0.05": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.45": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.75": {
+          "effect": "molta:deploy_lock"
+        }
+      },
+      "bones": {
+        "radar": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_drone_port.idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "radar": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "4.0": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_drone_port.working": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "radar": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_drone_port.overclock": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "radar": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

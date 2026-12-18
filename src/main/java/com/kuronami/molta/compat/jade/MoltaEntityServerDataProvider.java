@@ -28,7 +28,9 @@ public class MoltaEntityServerDataProvider implements IServerDataProvider<Entity
             tag.putInt("steam", automaton.getSteamMb());
             tag.putInt("steam_capacity", automaton.getMaxSteamMb());
             tag.putString("role", automaton.getAttachment().name().toLowerCase(Locale.ROOT));
+            tag.putString("behavior", automaton.getBehaviorMode().name().toLowerCase(Locale.ROOT));
             tag.putBoolean("dormant", automaton.isDormant());
+            tag.putBoolean("broken_dormant", automaton.isBrokenDormant());
             tag.putBoolean("waiting", automaton.isWaiting());
         } else if (entity instanceof SteamBuggyEntity buggy) {
             tag.putString("kind", "buggy");

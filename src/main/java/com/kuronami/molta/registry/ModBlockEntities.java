@@ -224,6 +224,18 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("fluid_bottler", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity::new,
                             ModBlocks.FLUID_BOTTLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity>> STEAM_SCAVENGER_DOCK =
+            BLOCK_ENTITY_TYPES.register("steam_scavenger_dock", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity::new,
+                            ModBlocks.STEAM_SCAVENGER_DOCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity>> STEAM_HARVESTER_DOCK =
+            BLOCK_ENTITY_TYPES.register("steam_harvester_dock", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity::new,
+                            ModBlocks.STEAM_HARVESTER_DOCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity>> STEAM_DRONE_PORT =
+            BLOCK_ENTITY_TYPES.register("steam_drone_port", () -> BlockEntityType.Builder
+                    .of(com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity::new,
+                            ModBlocks.STEAM_DRONE_PORT.get()).build(null));
 
     private ModBlockEntities() {
     }

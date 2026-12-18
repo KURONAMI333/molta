@@ -153,7 +153,7 @@ class MachineAnimationKeyframesTest {
         // The animation files of these machines call the work clip "working";
         // MachineVisualState must resolve the WORK phase to that name, and the
         // resolved clip must exist in the file.
-        assertEquals(5, MachineVisualState.WORKING_CLIP_MACHINES.size());
+        assertEquals(8, MachineVisualState.WORKING_CLIP_MACHINES.size());
         for (String machineId : MachineVisualState.WORKING_CLIP_MACHINES) {
             String resolved = MachineVisualState.animationName(
                     machineId, MachineVisualState.Phase.WORK);

@@ -79,6 +79,9 @@ public final class MachineClient {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.STEAM_BUGGY.get(), SteamBuggyRenderer::new);
         event.registerEntityRenderer(ModEntities.STEAM_AUTOMATON.get(), SteamAutomatonRenderer::new);
+        event.registerEntityRenderer(ModEntities.SCAVENGER_BOT.get(), ScavengerBotRenderer::new);
+        event.registerEntityRenderer(ModEntities.HARVESTER_BOT.get(), HarvesterBotRenderer::new);
+        event.registerEntityRenderer(ModEntities.STEAM_DRONE.get(), SteamDroneRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_BOILER.get(), SteamBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_CRUSHER.get(), SteamCrusherRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_FURNACE.get(), SteamFurnaceRenderer::new);
@@ -122,6 +125,12 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BRONZE_FLUID_PIPE.get(), FluidPipeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get(), FluidPipeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_SCAVENGER_DOCK.get(),
+                com.kuronami.molta.machine.client.render.SteamScavengerDockRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_HARVESTER_DOCK.get(),
+                com.kuronami.molta.machine.client.render.SteamHarvesterDockRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_DRONE_PORT.get(),
+                com.kuronami.molta.machine.client.render.SteamDronePortRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),
@@ -172,6 +181,15 @@ public final class MachineClient {
                 SteamCrafterBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.FLUID_BOTTLER.get(), ModBlocks.FLUID_BOTTLER.get(),
                 FluidBottlerBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.STEAM_SCAVENGER_DOCK.get(),
+                ModBlocks.STEAM_SCAVENGER_DOCK.get(),
+                com.kuronami.molta.registry.block.SteamScavengerDockBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.STEAM_HARVESTER_DOCK.get(),
+                ModBlocks.STEAM_HARVESTER_DOCK.get(),
+                com.kuronami.molta.registry.block.SteamHarvesterDockBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.STEAM_DRONE_PORT.get(),
+                ModBlocks.STEAM_DRONE_PORT.get(),
+                com.kuronami.molta.registry.block.SteamDronePortBlock.FOOTPRINT);
     }
 
     @SubscribeEvent
@@ -198,5 +216,9 @@ public final class MachineClient {
         event.register(ModMenus.LARGE_BRONZE_VAULT.get(), LargeBronzeVaultScreen::new);
         event.register(ModMenus.STEAM_CRAFTER.get(), SteamCrafterScreen::new);
         event.register(ModMenus.FLUID_BOTTLER.get(), FluidBottlerScreen::new);
+        event.register(ModMenus.STEAM_DOCK.get(), SteamDockScreen::new);
+        event.register(ModMenus.STEAM_HARVESTER_DOCK.get(), SteamHarvesterDockScreen::new);
+        event.register(ModMenus.STEAM_DRONE_PORT.get(), SteamDronePortScreen::new);
+        event.register(ModMenus.STEAM_AUTOMATON.get(), SteamAutomatonScreen::new);
     }
 }

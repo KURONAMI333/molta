@@ -149,9 +149,11 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.STEAM_BACKTANK.get());
         basicItem(ModItems.STEAM_BUGGY.get());
         basicItem(ModItems.STEAM_AUTOMATON_CORE.get());
-        basicItem(ModItems.AUTOMATON_STOKER_SHOVEL.get());
-        basicItem(ModItems.AUTOMATON_PORTER_HARNESS.get());
-        basicItem(ModItems.AUTOMATON_DRILL_ARM.get());
+        geoMachineItem("steam_scavenger_dock", 0.72F);
+        geoMachineItem("steam_harvester_dock", 0.72F);
+        geoMachineItem("steam_drone_port", 0.72F);
+        basicItem(ModItems.DRONE_ROUTE_CARD.get());
+        basicItem(ModItems.PORTABLE_STEAM_BOILER.get());
         basicItem(ModItems.TANTALUM_BUCKLER.get());
         basicItem(ModItems.DWARVEN_GOGGLES_HELMET.get());
         basicItem(ModItems.DWARVEN_GREAVES.get());

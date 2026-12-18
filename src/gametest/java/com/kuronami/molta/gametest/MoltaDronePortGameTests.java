@@ -1,0 +1,335 @@
+package com.kuronami.molta.gametest;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.entity.SteamDroneEntity;
+import com.kuronami.molta.item.DroneRouteCardItem;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModEntities;
+import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.Map;
+
+@GameTestHolder(Molta.MODID)
+@PrefixGameTestTemplate(false)
+public class MoltaDronePortGameTests {
+
+    private static final int SENDER_STEAM_MB = 4000;
+    private static final int CARGO_IRON_COUNT = 16;
+    private static final int CARGO_WATER_MB = 2000;
+
+    /**
+     * Chunk-aligned high-altitude origin inside the test's loaded chunk so
+     * the 20-block route and its pipe sinks stay ticking above the shared
+     * 9x9x9 GameTest grid.
+     */
+    private static BlockPos highChunkOrigin(GameTestHelper helper) {
+        BlockPos corner = helper.absolutePos(BlockPos.ZERO);
+        return new BlockPos(corner.getX() & ~15, corner.getY() + 40, corner.getZ() & ~15);
+    }
+
+    private static BlockState pipeState(Block block, Map<Direction, PipeConnection> connections) {
+        BlockState state = block.defaultBlockState();
+        for (Direction dir : Direction.values()) {
+            state = state.setValue(AbstractPipeBlock.property(dir),
+                    connections.getOrDefault(dir, PipeConnection.NONE));
+        }
+        return state;
+    }
+
+    private static void useRouteCardOn(ServerLevel level, Player player, DroneRouteCardItem item,
+            ItemStack stack, BlockPos absolutePos, boolean sneak) {
+        player.setShiftKeyDown(sneak);
+        try {
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolutePos), Direction.UP, absolutePos, false);
+            UseOnContext context = new UseOnContext(level, player, InteractionHand.MAIN_HAND, stack, hit);
+            item.useOn(context);
+        } finally {
+            player.setShiftKeyDown(false);
+        }
+    }
+
+    /** Saves {@code receiverAbs} on the card, then sneak-links it as the target of {@code senderAbs}. */
+    private static void linkWithRouteCard(GameTestHelper helper, BlockPos receiverAbs, BlockPos senderAbs) {
+        ServerLevel level = helper.getLevel();
+        Player player = FakePlayerFactory.getMinecraft(level);
+        ItemStack card = new ItemStack(ModItems.DRONE_ROUTE_CARD.get());
+        if (!(card.getItem() instanceof DroneRouteCardItem routeCard)) {
+            helper.fail("drone_route_card is not a DroneRouteCardItem");
+            return;
+        }
+        useRouteCardOn(level, player, routeCard, card, receiverAbs, false);
+        if (!receiverAbs.equals(DroneRouteCardItem.getSavedPos(card))) {
+            helper.fail("route card did not save the receiver port position");
+            return;
+        }
+        useRouteCardOn(level, player, routeCard, card, senderAbs, true);
+    }
+
+    private static int countItem(SteamDronePortBlockEntity port, Item item) {
+        int total = 0;
+        for (int slot = 0; slot < port.getInventory().getSlots(); slot++) {
+            ItemStack stack = port.getInventory().getStackInSlot(slot);
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    private static int countItem(ChestBlockEntity chest, Item item) {
+        int total = 0;
+        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+            ItemStack stack = chest.getItem(slot);
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    private static void loadCargo(SteamDronePortBlockEntity port) {
+        port.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                IFluidHandler.FluidAction.EXECUTE);
+        port.getCargoFluidTank().fill(new FluidStack(Fluids.WATER, CARGO_WATER_MB),
+                IFluidHandler.FluidAction.EXECUTE);
+        port.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, CARGO_IRON_COUNT));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void dronePortTransportsItemsAndFluidOverDistance(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(15, 0, 15);
+        BlockPos itemPipePos = receiverPos.west(1);
+        BlockPos chestPos = receiverPos.west(2);
+        BlockPos fluidPipePos = receiverPos.north(1);
+        BlockPos tankPos = receiverPos.north(2);
+
+        double routeDistance = Math.sqrt(senderPos.distSqr(receiverPos));
+        helper.assertTrue(routeDistance >= 20.0,
+                "drone route is shorter than 20 blocks: " + routeDistance);
+
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(itemPipePos, pipeState(ModBlocks.CAST_IRON_ITEM_PIPE.get(),
+                Map.of(Direction.EAST, PipeConnection.NORMAL, Direction.WEST, PipeConnection.NORMAL)));
+        level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        level.setBlockAndUpdate(fluidPipePos, pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.SOUTH, PipeConnection.NORMAL, Direction.NORTH, PipeConnection.NORMAL)));
+        level.setBlockAndUpdate(tankPos, ModBlocks.CAST_IRON_TANK.get().defaultBlockState());
+
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        if (!(level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest)
+                || !(level.getBlockEntity(tankPos) instanceof CastIronTankBlockEntity tank)
+                || !(level.getBlockEntity(fluidPipePos) instanceof FluidPipeBlockEntity fluidPipe)) {
+            helper.fail("receiver sinks (chest/tank/fluid pipe) did not create block entities");
+            return;
+        }
+
+        linkWithRouteCard(helper, receiverPos, senderPos);
+        helper.assertTrue(receiverPos.equals(sender.getTargetPos()),
+                "route card did not link the sender to the receiver: " + sender.getTargetPos());
+        helper.assertTrue(receiver.getTargetPos() == null,
+                "receiver should stay unlinked, target=" + receiver.getTargetPos());
+
+        loadCargo(sender);
+
+        helper.succeedWhen(() -> {
+            int chestIron = countItem(chest, Items.IRON_INGOT);
+            int tankWater = tank.getFluidAmountMb();
+            int pipeWater = fluidPipe.getFluidAmount();
+            int receiverWater = receiver.getCargoFluidAmount();
+            int totalWater = tankWater + pipeWater + receiverWater;
+            boolean arrived = chestIron == CARGO_IRON_COUNT
+                    && tankWater + pipeWater == CARGO_WATER_MB
+                    && totalWater == CARGO_WATER_MB
+                    && tank.getCombinedFluid().getFluid() == Fluids.WATER
+                    && countItem(receiver, Items.IRON_INGOT) == 0
+                    && !sender.hasActiveDrone();
+            helper.assertTrue(arrived, "drone cargo did not arrive in full: chestIron=" + chestIron
+                    + ", tankWater=" + tankWater + ", pipeWater=" + pipeWater
+                    + ", receiverWater=" + receiverWater + ", activeDrone=" + sender.hasActiveDrone());
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void droneRouteCardRejectsTooCloseLink(GameTestHelper helper) {
+        BlockPos savedPos = new BlockPos(2, 2, 2);
+        BlockPos linkPos = new BlockPos(6, 2, 2);
+        helper.setBlock(savedPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        helper.setBlock(linkPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        BlockPos savedAbs = helper.absolutePos(savedPos);
+        BlockPos linkAbs = helper.absolutePos(linkPos);
+
+        ServerLevel level = helper.getLevel();
+        Player player = FakePlayerFactory.getMinecraft(level);
+        ItemStack card = new ItemStack(ModItems.DRONE_ROUTE_CARD.get());
+        if (!(card.getItem() instanceof DroneRouteCardItem routeCard)) {
+            helper.fail("drone_route_card is not a DroneRouteCardItem");
+            return;
+        }
+        useRouteCardOn(level, player, routeCard, card, savedAbs, false);
+        helper.assertTrue(savedAbs.equals(DroneRouteCardItem.getSavedPos(card)),
+                "route card did not save the first port position");
+        useRouteCardOn(level, player, routeCard, card, linkAbs, true);
+
+        SteamDronePortBlockEntity port = helper.getBlockEntity(linkPos);
+        helper.assertTrue(port.getTargetPos() == null,
+                "too-close link was accepted as target " + port.getTargetPos());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void droneReturnsCargoWhenTargetDestroyed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos targetPos = base.offset(15, 0, 15);
+
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(targetPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(targetPos) instanceof SteamDronePortBlockEntity)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+
+        linkWithRouteCard(helper, targetPos, senderPos);
+        helper.assertTrue(targetPos.equals(sender.getTargetPos()),
+                "route card did not link the sender to the target: " + sender.getTargetPos());
+        loadCargo(sender);
+
+        helper.runAfterDelay(15, () -> {
+            helper.assertTrue(sender.hasActiveDrone(),
+                    "sender did not launch the drone before the target was destroyed");
+            // Clear the route so the returned cargo stays in the origin port.
+            sender.setTargetPos(null);
+            level.setBlockAndUpdate(targetPos, Blocks.AIR.defaultBlockState());
+            helper.assertTrue(level.getBlockEntity(targetPos) == null,
+                    "target port block entity still exists after destruction");
+        });
+
+        helper.succeedWhen(() -> {
+            int iron = countItem(sender, Items.IRON_INGOT);
+            FluidStack fluid = sender.getCargoFluidTank().getFluid();
+            boolean returned = !sender.hasActiveDrone()
+                    && iron == CARGO_IRON_COUNT
+                    && fluid.getFluid() == Fluids.WATER
+                    && fluid.getAmount() == CARGO_WATER_MB;
+            helper.assertTrue(returned, "drone lost cargo on destroyed target: iron=" + iron
+                    + ", fluid=" + fluid.getAmount() + "/" + fluid.getFluid()
+                    + ", activeDrone=" + sender.hasActiveDrone());
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void emptyFluidDroneSavesAndLoadsWithoutError(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SteamDroneEntity drone = ModEntities.STEAM_DRONE.get().create(level);
+        helper.assertTrue(drone != null, "failed to create steam drone");
+        if (drone == null) {
+            return;
+        }
+        CompoundTag tag = new CompoundTag();
+        drone.saveWithoutId(tag);
+        helper.assertTrue(tag.contains("CargoFluid"), "drone NBT is missing CargoFluid");
+        SteamDroneEntity loaded = ModEntities.STEAM_DRONE.get().create(level);
+        helper.assertTrue(loaded != null, "failed to create a second steam drone");
+        if (loaded == null) {
+            return;
+        }
+        loaded.load(tag);
+        helper.assertTrue(loaded.getCargoFluid().isEmpty(), "empty cargo fluid did not survive the round trip");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void routeCardOnPortBypassesGuiAndSavesPosition(GameTestHelper helper) {
+        BlockPos portRel = new BlockPos(2, 2, 2);
+        helper.setBlock(portRel, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(portRel);
+        ServerLevel level = helper.getLevel();
+        Player player = FakePlayerFactory.getMinecraft(level);
+        ItemStack card = new ItemStack(ModItems.DRONE_ROUTE_CARD.get());
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        BlockState state = level.getBlockState(abs);
+
+        ItemInteractionResult result = state.useItemOn(card, level, player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION,
+                "route card was not routed past the port GUI: " + result);
+        if (card.getItem() instanceof DroneRouteCardItem routeCard) {
+            routeCard.useOn(new UseOnContext(level, player, InteractionHand.MAIN_HAND, card, hit));
+        }
+        helper.assertTrue(abs.equals(DroneRouteCardItem.getSavedPos(card)),
+                "route card did not save the port position after useItemOn: "
+                        + DroneRouteCardItem.getSavedPos(card));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void senderDoesNotLaunchIntoFullReceiver(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(9, 0, 0);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        for (int slot = 0; slot < SteamDronePortBlockEntity.INVENTORY_SLOTS; slot++) {
+            receiver.getInventory().setStackInSlot(slot, new ItemStack(Items.IRON_INGOT, 64));
+        }
+        sender.setTargetPos(receiverPos);
+        loadCargo(sender);
+        int steamBefore = sender.getSteamTank().getFluidAmount();
+
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(!sender.hasActiveDrone(),
+                    "sender launched a drone into a full receiver");
+            helper.assertValueEqual(steamBefore, sender.getSteamTank().getFluidAmount(),
+                    "sender burned steam on a flight that cannot deliver");
+            helper.assertValueEqual(CARGO_IRON_COUNT, countItem(sender, Items.IRON_INGOT),
+                    "sender cargo left the port for a full receiver");
+            helper.succeed();
+        });
+    }
+}

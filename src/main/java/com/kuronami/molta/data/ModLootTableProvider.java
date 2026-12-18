@@ -68,6 +68,9 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.STEAM_BREAKER.get());
         items.add(ModItems.STEAM_VACUUM.get());
         items.add(ModItems.FLUID_BOTTLER.get());
+        items.add(ModItems.STEAM_SCAVENGER_DOCK.get());
+        items.add(ModItems.STEAM_HARVESTER_DOCK.get());
+        items.add(ModItems.STEAM_DRONE_PORT.get());
         return items;
     }
 
@@ -181,6 +184,9 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.STEAM_BREAKER.get());
         dropSelf(ModBlocks.STEAM_VACUUM.get());
         dropSelf(ModBlocks.FLUID_BOTTLER.get());
+        dropSelf(ModBlocks.STEAM_SCAVENGER_DOCK.get());
+        dropSelf(ModBlocks.STEAM_HARVESTER_DOCK.get());
+        dropSelf(ModBlocks.STEAM_DRONE_PORT.get());
     }
 
     @Override

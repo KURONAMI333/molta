@@ -121,12 +121,14 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModEntities.STEAM_BUGGY.get(), "Steam Buggy");
         add(ModItems.STEAM_AUTOMATON_CORE.get(), "Steam Golem Core");
-        add(ModItems.AUTOMATON_STOKER_SHOVEL.get(), "Stoker Shovel");
-        add(ModItems.AUTOMATON_PORTER_HARNESS.get(), "Porter Harness");
         add("tooltip.molta.not_enough_steam", "Not enough steam");
-        add(ModItems.AUTOMATON_DRILL_ARM.get(), "Drill Arm");
         add(ModItems.TANTALUM_BUCKLER.get(), "Tantalum Buckler");
         add(ModEntities.STEAM_AUTOMATON.get(), "Steam Golem");
+        add(ModEntities.SCAVENGER_BOT.get(), "Scavenger Bot");
+        add(ModEntities.HARVESTER_BOT.get(), "Harvester Bot");
+        add(ModEntities.STEAM_DRONE.get(), "Steam Drone");
+        add(ModItems.DRONE_ROUTE_CARD.get(), "Drone Route Designator");
+        add(ModItems.PORTABLE_STEAM_BOILER.get(), "Portable Steam Boiler");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "Seismic Sonar Hammer");
         add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Dwarven Goggles");
         add(ModItems.DWARVEN_GREAVES.get(), "Dwarven Greaves");
@@ -332,6 +334,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.STEAM_BREAKER.get(), "Steam Breaker");
         add(ModBlocks.STEAM_VACUUM.get(), "Steam Vacuum");
         add(ModBlocks.FLUID_BOTTLER.get(), "Fluid Bottler");
+        add(ModBlocks.STEAM_SCAVENGER_DOCK.get(), "Steam Scavenger Dock");
+        add(ModBlocks.STEAM_HARVESTER_DOCK.get(), "Steam Harvester Dock");
+        add(ModBlocks.STEAM_DRONE_PORT.get(), "Steam Drone Port");
         add("gui.molta.vault_page", "Vault page %s / %s");
         add(ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), "Tantalum Heatproof Pipe");
         add(ModBlocks.MAGMA_CORE_CONTROLLER.get(), "Magma Core");
@@ -473,6 +478,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.role.lava", "Lava");
         add("tooltip.molta.role.fluid_in", "Input Fluid");
         add("tooltip.molta.role.fluid_out", "Output Fluid");
+        add("tooltip.molta.role.cargo", "Cargo fluid");
         add("tooltip.molta.core_temperature_band", "Optimal band %s-%s K");
         add("gui.molta.filter.whitelist", "Whitelist");
         add("gui.molta.filter.blacklist", "Blacklist");
@@ -489,11 +495,15 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("jade.molta.automaton_role", "Role: %s");
         add("jade.molta.automaton_waiting", "Waiting");
         add("jade.molta.automaton_dormant", "Dormant");
+        add("jade.molta.automaton_broken", "Broken (repair with iron/cast iron)");
         add("jade.molta.role_guard", "Guard");
-        add("jade.molta.role_stoker", "Stoker");
-        add("jade.molta.role_porter", "Porter");
-        add("jade.molta.role_miner", "Miner");
+        add("jade.molta.role_nozzle", "Nozzle");
+        add("jade.molta.role_hammer", "Hammer");
         add("jade.molta.role_none", "None");
+        add("jade.molta.automaton_behavior", "Behavior: %s");
+        add("jade.molta.behavior_follow", "Follow");
+        add("jade.molta.behavior_guard", "Guard");
+        add("jade.molta.behavior_wait", "Wait");
         add("jade.molta.buggy_steam", "Boiler Steam: %s / %s mB");
         add("jade.molta.buggy_reserve", "Coal Reserve: %s / %s mB");
         add("jade.molta.buggy_modules", "Modules: %s");
@@ -501,6 +511,23 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("jade.molta.module_tank", "Fluid Tank");
         add("jade.molta.module_sonar", "Sonar Tower");
         add("jade.molta.none", "None");
+        add("gui.molta.automaton_mode.follow", "Follow");
+        add("gui.molta.automaton_mode.guard", "Guard");
+        add("gui.molta.automaton_mode.wait", "Wait");
+        add("message.molta.drone_route_card.saved", "Saved port at %s, %s, %s");
+        add("message.molta.drone_route_card.no_target", "No saved port");
+        add("message.molta.drone_route_card.different_dimension", "That port is in another dimension");
+        add("message.molta.drone_route_card.self_link", "Cannot link a port to itself");
+        add("message.molta.drone_route_card.too_close", "Ports are too close");
+        add("message.molta.drone_route_card.too_far", "Ports are too far apart");
+        add("message.molta.drone_route_card.linked", "Linked to %s, %s, %s");
+        add("message.molta.drone_route_card.cleared", "Cleared saved port");
+        add("tooltip.molta.drone_route_card.unset", "No port saved");
+        add("tooltip.molta.drone_route_card.target", "Port: %s, %s, %s");
+        add("tooltip.molta.portable_boiler.steam", "Steam: %s / %s mB");
+        add("tooltip.molta.portable_boiler.water", "Water: %s / %s mB");
+        add("tooltip.molta.portable_boiler.auto_burn_on", "Auto burn: On");
+        add("tooltip.molta.portable_boiler.auto_burn_off", "Auto burn: Off");
         add("tooltip.molta.stored_contents", "Contents stored");
     }
 }

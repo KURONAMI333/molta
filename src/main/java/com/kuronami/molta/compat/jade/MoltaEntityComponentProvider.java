@@ -33,7 +33,11 @@ public class MoltaEntityComponentProvider implements IEntityComponentProvider {
                     data.getInt("steam"), data.getInt("steam_capacity")));
             tooltip.add(Component.translatable("jade.molta.automaton_role",
                     Component.translatable(roleKey(data.getString("role")))));
-            if (data.getBoolean("dormant")) {
+            tooltip.add(Component.translatable("jade.molta.automaton_behavior",
+                    Component.translatable(behaviorKey(data.getString("behavior")))));
+            if (data.getBoolean("broken_dormant")) {
+                tooltip.add(Component.translatable("jade.molta.automaton_broken"));
+            } else if (data.getBoolean("dormant")) {
                 tooltip.add(Component.translatable("jade.molta.automaton_dormant"));
             } else if (data.getBoolean("waiting")) {
                 tooltip.add(Component.translatable("jade.molta.automaton_waiting"));
@@ -63,10 +67,17 @@ public class MoltaEntityComponentProvider implements IEntityComponentProvider {
     private static String roleKey(String role) {
         return switch (role == null ? "" : role) {
             case "guard" -> "jade.molta.role_guard";
-            case "stoker" -> "jade.molta.role_stoker";
-            case "porter" -> "jade.molta.role_porter";
-            case "miner" -> "jade.molta.role_miner";
+            case "nozzle" -> "jade.molta.role_nozzle";
+            case "hammer" -> "jade.molta.role_hammer";
             default -> "jade.molta.role_none";
+        };
+    }
+
+    private static String behaviorKey(String behavior) {
+        return switch (behavior == null ? "" : behavior) {
+            case "follow" -> "jade.molta.behavior_follow";
+            case "wait" -> "jade.molta.behavior_wait";
+            default -> "jade.molta.behavior_guard";
         };
     }
 }

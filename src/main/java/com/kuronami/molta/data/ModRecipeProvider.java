@@ -708,39 +708,61 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.BRONZE_GEAR.get()), has(ModItems.BRONZE_GEAR.get()))
                 .save(output);
 
-        // Stoker shovel attachment for the steam automaton.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.AUTOMATON_STOKER_SHOVEL.get())
-                .define('I', ModItems.CAST_IRON_INGOT.get())
-                .define('B', ModItems.BRONZE_INGOT.get())
-                .define('S', Items.STICK)
-                .pattern("IBI")
-                .pattern(" S ")
-                .pattern(" S ")
-                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
-                .save(output);
-
-        // Porter harness attachment: chest basket strapped with bronze and iron.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.AUTOMATON_PORTER_HARNESS.get())
-                .define('I', ModItems.CAST_IRON_INGOT.get())
-                .define('B', ModItems.BRONZE_INGOT.get())
-                .define('L', Items.LEATHER)
-                .define('C', Items.CHEST)
-                .pattern("LIL")
-                .pattern("BCB")
-                .pattern("L L")
-                .unlockedBy(getHasName(ModItems.BRONZE_INGOT.get()), has(ModItems.BRONZE_INGOT.get()))
-                .save(output);
-
-        // Drill arm attachment: tantalum bit on a bronze arm.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.AUTOMATON_DRILL_ARM.get())
-                .define('K', ModItems.TANTALUM_INGOT.get())
-                .define('B', ModItems.BRONZE_INGOT.get())
-                .define('I', ModItems.CAST_IRON_INGOT.get())
+        // Autonomous docks and port.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.STEAM_SCAVENGER_DOCK.get())
+                .define('P', ModItems.PRECISION_GEARWORK.get())
+                .define('C', ModBlocks.CAST_IRON_CASING.get())
                 .define('G', ModItems.BRONZE_GEAR.get())
-                .pattern(" K ")
-                .pattern("BGB")
-                .pattern("I I")
-                .unlockedBy(getHasName(ModItems.TANTALUM_INGOT.get()), has(ModItems.TANTALUM_INGOT.get()))
+                .define('H', Items.HOPPER)
+                .define('Q', Items.CHEST)
+                .pattern("PCP")
+                .pattern("GHG")
+                .pattern("PQP")
+                .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.STEAM_HARVESTER_DOCK.get())
+                .define('P', ModItems.PRECISION_GEARWORK.get())
+                .define('C', ModBlocks.CAST_IRON_CASING.get())
+                .define('I', Items.IRON_HOE)
+                .define('F', ModBlocks.FORGED_GLASS.get())
+                .pattern("PFP")
+                .pattern("CIC")
+                .pattern("P P")
+                .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.STEAM_DRONE_PORT.get())
+                .define('P', ModItems.PRECISION_GEARWORK.get())
+                .define('B', ModItems.CINDER_GOLD_PLATE.get())
+                .define('C', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModItems.BRONZE_GEAR.get())
+                .define('T', ModBlocks.CAST_IRON_TANK.get())
+                .pattern("PBP")
+                .pattern("CTC")
+                .pattern("PGP")
+                .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DRONE_ROUTE_CARD.get())
+                .define('P', ModItems.PRECISION_GEARWORK.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('C', Items.COMPASS)
+                .pattern(" P ")
+                .pattern("BCB")
+                .pattern(" P ")
+                .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.PORTABLE_STEAM_BOILER.get())
+                .define('B', ModItems.BRONZE_PLATE.get())
+                .define('T', ModBlocks.CAST_IRON_TANK.get())
+                .define('V', ModItems.STEAM_SAVER_VALVE.get())
+                .define('C', Items.COPPER_INGOT)
+                .pattern(" B ")
+                .pattern("TVT")
+                .pattern(" C ")
+                .unlockedBy(getHasName(ModItems.STEAM_SAVER_VALVE.get()), has(ModItems.STEAM_SAVER_VALVE.get()))
                 .save(output);
 
         // Rare-metal drill line: Lv 2 entry drill, Lv 3 quenched drill, Lv 4 moltanium drill.

@@ -276,6 +276,21 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "steam_vacuum");
             tag.putInt("steam", vacuum.getSteamTank().getFluidAmount());
             tag.putInt("steam_capacity", SteamVacuumBlockEntity.CAPACITY_MB);
+        } else if (blockEntity instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity dock) {
+            tag.putString("kind", "steam_dock");
+            tag.putInt("steam", dock.getSteamAmount());
+            tag.putInt("steam_capacity", com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity.CAPACITY_MB);
+        } else if (blockEntity instanceof com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity dock) {
+            tag.putString("kind", "steam_harvester_dock");
+            tag.putInt("steam", dock.getSteamAmount());
+            tag.putInt("steam_capacity", com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity.CAPACITY_MB);
+        } else if (blockEntity instanceof com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity port) {
+            tag.putString("kind", "steam_drone_port");
+            tag.putInt("steam", port.getSteamAmount());
+            tag.putInt("steam_capacity", com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity.STEAM_CAPACITY_MB);
+            tag.putInt("cargo", port.getCargoFluidAmount());
+            tag.putInt("cargo_capacity", com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity.CARGO_CAPACITY_MB);
+            tag.putInt("linked", port.getTargetPos() != null ? 1 : 0);
         }
     }
 

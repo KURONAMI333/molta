@@ -55,7 +55,6 @@ import java.util.stream.Collectors;
 public class MoltaKuronamiGuideGameTests {
 
     private static final List<String> SCENE_NAMES = List.of(
-            "automaton_stoker",
             "cast_iron_tank",
             "dwarven_workshop",
             "high_pressure_boiler",
@@ -104,11 +103,6 @@ public class MoltaKuronamiGuideGameTests {
                     "molta:safety_relief_valve",
                     "molta:pressure_regulator",
                     "molta:pressure_gauge")),
-            Map.entry("automaton_stoker", List.of(
-                    "minecraft:chest",
-                    "molta:steam_boiler",
-                    "molta:steam_charging_stand",
-                    "molta:copper_bellows")),
             Map.entry("high_pressure_boiler", List.of(
                     "molta:bronze_casing",
                     "molta:lead_block",

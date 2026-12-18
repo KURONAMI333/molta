@@ -30,7 +30,10 @@ public final class MachineVisualState {
             "magma_boiler",
             "quenching_bath",
             "steam_pump",
-            "subterranean_bore");
+            "subterranean_bore",
+            "steam_scavenger_dock",
+            "steam_harvester_dock",
+            "steam_drone_port");
 
     private MachineVisualState() {
     }

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_precision_gearwork": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:precision_gearwork"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:steam_scavenger_dock"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_precision_gearwork"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:steam_scavenger_dock"
+    ]
+  }
+}

@@ -1,0 +1,618 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.entity.HarvesterBotEntity;
+import com.kuronami.molta.machine.IMoltaMachine;
+import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachineVisualState;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModEntities;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.menu.SteamHarvesterDockMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+
+import com.mojang.authlib.GameProfile;
+import javax.annotation.Nullable;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Steam harvester dock: stores steam (4,000 mB) and a 9-slot harvest buffer,
+ * deploys a single {@code harvester_bot} that harvests mature crops within
+ * radius 9 / height +-2 and replants them, and pushes the buffer into
+ * adjacent NORMAL-connected item pipes.
+ */
+public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
+    public static final int CAPACITY_MB = 4000;
+    public static final int HARVEST_STEAM_MB = 20;
+    public static final int BUFFER_SLOTS = 9;
+    public static final int MANAGE_INTERVAL = 10;
+    /** Slower crop scan when the bot has nothing to do, to spare the server. */
+    public static final int IDLE_SCAN_INTERVAL = 40;
+    public static final int SEARCH_RADIUS = 9;
+    public static final int SEARCH_VERTICAL = 2;
+    private static final double SEARCH_RADIUS_SQ = SEARCH_RADIUS * SEARCH_RADIUS;
+    private static final double BOT_SEARCH_RADIUS = 32.0;
+    private static final GameProfile FAKE_PROFILE = new GameProfile(
+            UUID.nameUUIDFromBytes("molta-steam-harvester".getBytes(StandardCharsets.UTF_8)), "Molta");
+
+    private final FluidTank tank = new FluidTank(CAPACITY_MB, SteamHarvesterDockBlockEntity::isSteamFluid) {
+        @Override
+        protected void onContentsChanged() {
+            setChanged();
+        }
+    };
+    private final ItemStackHandler inventory = new ItemStackHandler(BUFFER_SLOTS) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            if (stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
+                return false;
+            }
+            return stack.canFitInsideContainerItems() && super.isItemValid(slot, stack);
+        }
+    };
+    private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
+    private final IItemHandler externalItemHandler = new ExtractOnlyItemHandler();
+
+    private final MachineAnimation<SteamHarvesterDockBlockEntity> animation =
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0) {
+                @Override
+                public String animationNameForCurrentPhase() {
+                    if (currentPhase() == MachineVisualState.Phase.WORK) {
+                        return "animation." + machineId() + ".working";
+                    }
+                    return super.animationNameForCurrentPhase();
+                }
+            };
+
+    private boolean active;
+    private boolean lastSyncedActive;
+    private int tickCount;
+    @Nullable
+    private UUID botUuid;
+    @Nullable
+    private Player fakePlayer;
+
+    public SteamHarvesterDockBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.STEAM_HARVESTER_DOCK.get(), pos, state);
+    }
+
+    public static boolean isSteamFluid(FluidStack stack) {
+        return ModFluids.isAnySteam(stack);
+    }
+
+    public FluidTank getSteamTank() {
+        return tank;
+    }
+
+    public int getSteamAmount() {
+        return tank.getFluidAmount();
+    }
+
+    public ItemStackHandler getInventory() {
+        return inventory;
+    }
+
+    public IFluidHandler externalFluidHandler() {
+        return externalFluidHandler;
+    }
+
+    public IItemHandler externalItemHandler() {
+        return externalItemHandler;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    @Override
+    public float fillRatio() {
+        return Math.max(0.0F, Math.min(1.0F, tank.getFluidAmount() / (float) CAPACITY_MB));
+    }
+
+    /** True while the block is one of the mature crops the dock may harvest. */
+    public static boolean isHarvestable(BlockState state) {
+        Block block = state.getBlock();
+        if (block instanceof CropBlock crop) {
+            return crop.isMaxAge(state);
+        }
+        if (block instanceof NetherWartBlock) {
+            return state.getValue(NetherWartBlock.AGE) >= 3;
+        }
+        if (block instanceof SweetBerryBushBlock) {
+            return state.getValue(SweetBerryBushBlock.AGE) >= 3;
+        }
+        return false;
+    }
+
+    public boolean isHarvestable(ServerLevel serverLevel, BlockPos pos) {
+        return serverLevel.isLoaded(pos) && isHarvestable(serverLevel.getBlockState(pos));
+    }
+
+    /**
+     * Harvests the mature crop at {@code pos}, replanting when a seed is
+     * among the drops. Returns the remaining drops (possibly empty) on
+     * success, or {@code null} when the block is not harvestable or steam is
+     * insufficient.
+     */
+    @Nullable
+    public List<ItemStack> harvestAt(ServerLevel serverLevel, BlockPos pos) {
+        if (!serverLevel.isLoaded(pos)) {
+            return null;
+        }
+        BlockState state = serverLevel.getBlockState(pos);
+        if (!isHarvestable(state) || tank.getFluidAmount() < HARVEST_STEAM_MB) {
+            return null;
+        }
+        if (isProtectedFromBreak(serverLevel, pos, state)) {
+            return null;
+        }
+        List<ItemStack> drops = new ArrayList<>();
+        Block block = state.getBlock();
+        if (block instanceof CropBlock crop) {
+            drops.addAll(Block.getDrops(state, serverLevel, pos, null));
+            boolean hasSeed = consumeOne(drops, crop.asItem());
+            BlockState next = hasSeed ? crop.getStateForAge(0) : Blocks.AIR.defaultBlockState();
+            serverLevel.setBlock(pos, next, Block.UPDATE_ALL);
+        } else if (block instanceof NetherWartBlock) {
+            drops.addAll(Block.getDrops(state, serverLevel, pos, null));
+            boolean hasSeed = consumeOne(drops, block.asItem());
+            BlockState next = hasSeed ? state.setValue(NetherWartBlock.AGE, 0) : Blocks.AIR.defaultBlockState();
+            serverLevel.setBlock(pos, next, Block.UPDATE_ALL);
+        } else if (block instanceof SweetBerryBushBlock) {
+            drops.add(new ItemStack(Items.SWEET_BERRIES, 2 + serverLevel.getRandom().nextInt(2)));
+            serverLevel.setBlock(pos, state.setValue(SweetBerryBushBlock.AGE, 1), Block.UPDATE_ALL);
+        } else {
+            return null;
+        }
+        tank.drain(HARVEST_STEAM_MB, IFluidHandler.FluidAction.EXECUTE);
+        setChanged();
+        drops.removeIf(ItemStack::isEmpty);
+        return drops;
+    }
+
+    /** Runs the block-break protection event so claims and spawn protection can veto the harvest. */
+    private boolean isProtectedFromBreak(ServerLevel serverLevel, BlockPos pos, BlockState state) {
+        Player fake = fakePlayer(serverLevel);
+        fake.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
+        return CommonHooks.fireBlockBreak(serverLevel, GameType.SURVIVAL, (ServerPlayer) fake, pos, state)
+                .isCanceled();
+    }
+
+    private Player fakePlayer(ServerLevel serverLevel) {
+        if (fakePlayer == null || fakePlayer.level() != serverLevel) {
+            fakePlayer = FakePlayerFactory.get(serverLevel, FAKE_PROFILE);
+        }
+        return fakePlayer;
+    }
+
+    private static boolean consumeOne(List<ItemStack> drops, Item item) {
+        if (item == Items.AIR) {
+            return false;
+        }
+        for (int i = 0; i < drops.size(); i++) {
+            ItemStack stack = drops.get(i);
+            if (stack.is(item)) {
+                stack.shrink(1);
+                if (stack.isEmpty()) {
+                    drops.remove(i);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Drops buffered items at {@code pos}; called when the block is broken. */
+    public void dropMachineContents(net.minecraft.world.level.Level level, BlockPos pos) {
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (!stack.isEmpty()) {
+                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        stack.copy());
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+                inventory.setStackInSlot(slot, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    /** UUID of the bot currently owned by this dock, if any. */
+    @Nullable
+    public UUID getBotUuid() {
+        return botUuid;
+    }
+
+    /** Returns the linked bot's cargo to the dock buffer and discards the bot. */
+    public void recallBot(ServerLevel serverLevel) {
+        HarvesterBotEntity bot = findBot(serverLevel);
+        if (bot != null) {
+            bot.insertCargoInto(inventory);
+            bot.dropCargo();
+            bot.discard();
+        }
+        if (botUuid != null) {
+            botUuid = null;
+            setChanged();
+        }
+    }
+
+    public void openMenu(Player player) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        MenuProvider provider = new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return getBlockState().getBlock().getName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player) {
+                return new SteamHarvesterDockMenu(windowId, playerInventory, SteamHarvesterDockBlockEntity.this);
+            }
+        };
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(provider, (RegistryFriendlyByteBuf buf) -> buf.writeBlockPos(worldPosition));
+        }
+    }
+
+    public void serverTick() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        tickCount++;
+        if (tickCount == 1 || tickCount % MANAGE_INTERVAL == 0) {
+            HarvesterBotEntity bot = ensureBot(serverLevel);
+            pushOutputs(serverLevel);
+            boolean busy = bot != null && bot.getHarvestTarget() != null;
+            if (busy || tickCount == 1 || tickCount % IDLE_SCAN_INTERVAL == 0) {
+                updateBotTarget(serverLevel, bot);
+            }
+        }
+        if (active != lastSyncedActive) {
+            lastSyncedActive = active;
+            setChanged();
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Nullable
+    private HarvesterBotEntity ensureBot(ServerLevel serverLevel) {
+        HarvesterBotEntity bot = findBot(serverLevel);
+        if (bot != null) {
+            if (!bot.getUUID().equals(botUuid)) {
+                botUuid = bot.getUUID();
+                setChanged();
+            }
+            return bot;
+        }
+        if (!(ModEntities.HARVESTER_BOT.get().spawn(serverLevel, worldPosition.above(), null) instanceof HarvesterBotEntity spawned)) {
+            return null;
+        }
+        // EntityType#spawn places the entity at the block's bottom center; the
+        // dock top is one block up, which matches above().
+        spawned.setDockPos(worldPosition);
+        botUuid = spawned.getUUID();
+        setChanged();
+        return spawned;
+    }
+
+    @Nullable
+    private HarvesterBotEntity findBot(ServerLevel serverLevel) {
+        if (botUuid != null) {
+            Entity entity = serverLevel.getEntity(botUuid);
+            if (entity instanceof HarvesterBotEntity bot && bot.isAlive() && !bot.isRemoved()
+                    && worldPosition.equals(bot.getDockPos())) {
+                return bot;
+            }
+        }
+        AABB area = new AABB(worldPosition).inflate(BOT_SEARCH_RADIUS);
+        List<HarvesterBotEntity> bots = serverLevel.getEntitiesOfClass(HarvesterBotEntity.class, area,
+                bot -> bot.isAlive() && !bot.isRemoved() && worldPosition.equals(bot.getDockPos()));
+        if (bots.isEmpty()) {
+            return null;
+        }
+        HarvesterBotEntity nearest = bots.get(0);
+        double best = nearest.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
+                worldPosition.getZ() + 0.5);
+        for (int i = 1; i < bots.size(); i++) {
+            HarvesterBotEntity candidate = bots.get(i);
+            double dist = candidate.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
+                    worldPosition.getZ() + 0.5);
+            if (dist < best) {
+                best = dist;
+                nearest = candidate;
+            }
+        }
+        return nearest;
+    }
+
+    private void updateBotTarget(ServerLevel serverLevel, @Nullable HarvesterBotEntity bot) {
+        if (bot == null) {
+            setActive(false);
+            return;
+        }
+        if (tank.getFluidAmount() < HARVEST_STEAM_MB || !bot.hasCargoSpace()) {
+            bot.setHarvestTarget(null);
+            setActive(false);
+            return;
+        }
+        BlockPos current = bot.getHarvestTarget();
+        if (current != null && withinSearch(current) && isHarvestable(serverLevel, current)) {
+            setActive(true);
+            return;
+        }
+        BlockPos next = findNearestHarvestable(serverLevel);
+        bot.setHarvestTarget(next);
+        setActive(next != null);
+    }
+
+    private boolean withinSearch(BlockPos pos) {
+        int dx = pos.getX() - worldPosition.getX();
+        int dy = pos.getY() - worldPosition.getY();
+        int dz = pos.getZ() - worldPosition.getZ();
+        return Math.abs(dy) <= SEARCH_VERTICAL && dx * dx + dz * dz <= SEARCH_RADIUS_SQ;
+    }
+
+    @Nullable
+    private BlockPos findNearestHarvestable(ServerLevel serverLevel) {
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dy = -SEARCH_VERTICAL; dy <= SEARCH_VERTICAL; dy++) {
+            for (int dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++) {
+                for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz++) {
+                    if (dx * dx + dz * dz > SEARCH_RADIUS_SQ) {
+                        continue;
+                    }
+                    cursor.set(worldPosition.getX() + dx, worldPosition.getY() + dy, worldPosition.getZ() + dz);
+                    if (!isHarvestable(serverLevel, cursor)) {
+                        continue;
+                    }
+                    double dist = dx * dx + dz * dz + dy * dy;
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        best = cursor.immutable();
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private void setActive(boolean value) {
+        if (active != value) {
+            active = value;
+            setChanged();
+        }
+    }
+
+    private void pushOutputs(ServerLevel serverLevel) {
+        boolean movedAny = false;
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = stack.copy();
+            for (Direction dir : Direction.values()) {
+                if (remaining.isEmpty()) {
+                    break;
+                }
+                BlockPos neighborPos = worldPosition.relative(dir);
+                if (!serverLevel.isLoaded(neighborPos)) {
+                    continue;
+                }
+                if (!(serverLevel.getBlockEntity(neighborPos) instanceof ItemPipeBlockEntity pipe)) {
+                    continue;
+                }
+                Direction pipeSide = dir.getOpposite();
+                if (pipe.connection(pipeSide) != PipeConnection.NORMAL) {
+                    continue;
+                }
+                ItemStack simulated = pipe.pushIntoNetwork(remaining.copy(), pipeSide, true);
+                int insertable = remaining.getCount() - simulated.getCount();
+                if (insertable <= 0) {
+                    continue;
+                }
+                ItemStack offer = remaining.copyWithCount(insertable);
+                ItemStack left = pipe.pushIntoNetwork(offer, pipeSide, false);
+                int moved = insertable - left.getCount();
+                if (moved > 0) {
+                    remaining.shrink(moved);
+                    movedAny = true;
+                }
+            }
+            if (remaining.getCount() != stack.getCount()) {
+                inventory.setStackInSlot(slot, remaining);
+            }
+        }
+        if (movedAny) {
+            setChanged();
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        animation.onServerLoad();
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("Inventory", inventory.serializeNBT(provider));
+        tag.put("SteamTank", tank.writeToNBT(provider, new CompoundTag()));
+        tag.putBoolean("Active", active);
+        tag.putBoolean("Deployed", true);
+        if (botUuid != null) {
+            tag.putUUID("BotUuid", botUuid);
+        }
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        if (tag.contains("Inventory")) {
+            inventory.deserializeNBT(provider, tag.getCompound("Inventory"));
+        }
+        if (tag.contains("SteamTank")) {
+            tank.readFromNBT(provider, tag.getCompound("SteamTank"));
+        }
+        active = tag.getBoolean("Active");
+        lastSyncedActive = active;
+        botUuid = tag.hasUUID("BotUuid") ? tag.getUUID("BotUuid") : null;
+        animation.loadDeployTag(tag);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, provider);
+        animation.filterUpdateTag(tag);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        animation.registerControllers(controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animation.getCache();
+    }
+
+    @Override
+    public double getBoneResetTime() {
+        return 0.0;
+    }
+
+    /** Fill-only external view: pipes push steam in, never pull it out. */
+    private final class FillOnlyFluidHandler implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return tank == 0 ? SteamHarvesterDockBlockEntity.this.tank.getFluidInTank(0) : FluidStack.EMPTY;
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return tank == 0 && isSteamFluid(stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty() || !isSteamFluid(resource)) {
+                return 0;
+            }
+            return SteamHarvesterDockBlockEntity.this.tank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+    }
+
+    /** Extract-only external view: pipes and hoppers pull output, never insert. */
+    private final class ExtractOnlyItemHandler implements IItemHandler {
+        @Override
+        public int getSlots() {
+            return inventory.getSlots();
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return inventory.getStackInSlot(slot);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return stack;
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return inventory.extractItem(slot, amount, simulate);
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return inventory.getSlotLimit(slot);
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return false;
+        }
+    }
+}

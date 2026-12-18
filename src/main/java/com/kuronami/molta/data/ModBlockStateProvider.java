@@ -201,6 +201,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.ORE_WASHER.get(), emptyMachineModel("ore_washer"));
         simpleBlock(ModBlocks.STEAM_SAW.get(), emptyMachineModel("steam_saw"));
         simpleBlock(ModBlocks.STEAM_PUMP.get(), emptyMachineModel("steam_pump"));
+        simpleBlock(ModBlocks.STEAM_SCAVENGER_DOCK.get(), emptyMachineModel("steam_scavenger_dock"));
+        simpleBlock(ModBlocks.STEAM_HARVESTER_DOCK.get(), emptyMachineModel("steam_harvester_dock"));
+        simpleBlock(ModBlocks.STEAM_DRONE_PORT.get(), emptyMachineModel("steam_drone_port"));
 
         pipeBlock(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "cast_iron_fluid_pipe",
                 modBlockTex("cast_iron_fluid_pipe"), modBlockTex("cast_iron_fluid_pipe_flange"),

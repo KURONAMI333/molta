@@ -80,6 +80,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         pickaxe.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
                 ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
+        pickaxe.add(ModBlocks.STEAM_SCAVENGER_DOCK.get(), ModBlocks.STEAM_HARVESTER_DOCK.get(),
+                ModBlocks.STEAM_DRONE_PORT.get());
         for (String metal : ModBlocks.METALS) {
             pickaxe.add(ModBlocks.moltenBlock(metal).get());
         }
@@ -106,6 +108,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get(),
                 ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
                 ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
+        this.tag(ModBlocks.PIPE_CONNECTABLE).add(ModBlocks.STEAM_SCAVENGER_DOCK.get(),
+                ModBlocks.STEAM_HARVESTER_DOCK.get(), ModBlocks.STEAM_DRONE_PORT.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
@@ -155,6 +159,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         needsIron.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
                 ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
+        needsIron.add(ModBlocks.STEAM_SCAVENGER_DOCK.get(), ModBlocks.STEAM_HARVESTER_DOCK.get(),
+                ModBlocks.STEAM_DRONE_PORT.get());
 
         this.tag(cTag("ores")).add(ModBlocks.TIN_ORE.get(), ModBlocks.DEEPSLATE_TIN_ORE.get());
         this.tag(cTag("ores")).add(ModBlocks.LEAD_ORE.get(), ModBlocks.DEEPSLATE_LEAD_ORE.get());

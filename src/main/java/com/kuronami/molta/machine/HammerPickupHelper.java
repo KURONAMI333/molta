@@ -160,6 +160,16 @@ public final class HammerPickupHelper {
         if (be instanceof PressureDrumBlockEntity drum) {
             drum.syncMirrorFromPool();
         }
+        if (be instanceof com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity port
+                && port.hasActiveDrone()) {
+            // A drone is still flying: picking the port up would strand its cargo.
+            return InteractionResult.FAIL;
+        }
+        if (be instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity dock) {
+            dock.recallBot((ServerLevel) level);
+        } else if (be instanceof com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity dock) {
+            dock.recallBot((ServerLevel) level);
+        }
 
         ItemStack drop = new ItemStack(masterState.getBlock());
         be.saveToItem(drop, level.registryAccess());
@@ -223,6 +233,12 @@ public final class HammerPickupHelper {
             clearInventory(breaker.getInventory());
         } else if (be instanceof SteamVacuumBlockEntity vacuum) {
             clearInventory(vacuum.getInventory());
+        } else if (be instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity dock) {
+            clearInventory(dock.getInventory());
+        } else if (be instanceof com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity dock) {
+            clearInventory(dock.getInventory());
+        } else if (be instanceof com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity port) {
+            clearInventory(port.getInventory());
         }
     }
 
@@ -294,7 +310,10 @@ public final class HammerPickupHelper {
                 || block instanceof SteamCrafterBlock
                 || block instanceof SteamBreakerBlock
                 || block instanceof SteamVacuumBlock
-                || block instanceof FluidBottlerBlock;
+                || block instanceof FluidBottlerBlock
+                || block instanceof com.kuronami.molta.registry.block.SteamScavengerDockBlock
+                || block instanceof com.kuronami.molta.registry.block.SteamHarvesterDockBlock
+                || block instanceof com.kuronami.molta.registry.block.SteamDronePortBlock;
     }
 
     private static boolean isExcludedBlock(Block block) {
@@ -326,6 +345,9 @@ public final class HammerPickupHelper {
                 || be instanceof MagmaCoreBlockEntity
                 || be instanceof SteamChargingStandBlockEntity
                 || be instanceof SteamBreakerBlockEntity
-                || be instanceof SteamVacuumBlockEntity;
+                || be instanceof SteamVacuumBlockEntity
+                || be instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity
+                || be instanceof com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity
+                || be instanceof com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
     }
 }

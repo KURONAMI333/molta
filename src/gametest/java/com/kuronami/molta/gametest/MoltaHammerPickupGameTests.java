@@ -4,6 +4,8 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.entity.ScavengerBotEntity;
+import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.FluidBottlerBlock;
 import com.kuronami.molta.registry.block.PressureDrumBlock;
@@ -18,6 +20,7 @@ import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,6 +50,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -524,6 +528,49 @@ public class MoltaHammerPickupGameTests {
         helper.assertTrue(restoredBottler.getInventory().getStackInSlot(0).is(Items.GLASS_BOTTLE)
                         && restoredBottler.getInventory().getStackInSlot(0).getCount() == 2,
                 "fluid bottler input stack not restored: " + restoredBottler.getInventory().getStackInSlot(0));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void sneakingHammerPickupRecallsDockBotCargo(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, ModBlocks.STEAM_SCAVENGER_DOCK.get());
+        SteamScavengerDockBlockEntity dock = helper.getBlockEntity(pos);
+        helper.assertTrue(dock != null, "scavenger dock has no block entity");
+        BlockPos abs = helper.absolutePos(pos);
+
+        ScavengerBotEntity bot = ModEntities.SCAVENGER_BOT.get().create(helper.getLevel());
+        helper.assertTrue(bot != null, "failed to create scavenger bot");
+        if (bot == null) {
+            return;
+        }
+        bot.moveTo(abs.getX() + 0.5, abs.getY() + 1.0, abs.getZ() + 0.5);
+        bot.setDockPos(abs);
+        bot.getCargo().setStackInSlot(0, new ItemStack(Items.DIAMOND, 5));
+        helper.getLevel().addFreshEntity(bot);
+
+        Player player = sneakingPlayerWithHammer(helper);
+        InteractionResult result = hammerUseOn(helper, player, pos);
+        helper.assertTrue(result.consumesAction(),
+                "sneak hammer pickup of scavenger dock did not consume: " + result);
+        helper.assertBlockNotPresent(ModBlocks.STEAM_SCAVENGER_DOCK.get(), pos);
+        helper.assertValueEqual(0, itemEntityCount(helper, pos, 4.0),
+                "pickup dropped the bot's cargo on the ground");
+
+        ItemStack picked = findInventoryItem(player, ModItems.STEAM_SCAVENGER_DOCK.get());
+        helper.assertTrue(!picked.isEmpty(), "picked scavenger dock item missing from inventory");
+        var blockEntityData = picked.get(DataComponents.BLOCK_ENTITY_DATA);
+        helper.assertTrue(blockEntityData != null, "picked scavenger dock has no block entity data");
+        ItemStackHandler saved = new ItemStackHandler(SteamScavengerDockBlockEntity.BUFFER_SLOTS);
+        saved.deserializeNBT(helper.getLevel().registryAccess(),
+                blockEntityData.copyTag().getCompound("Inventory"));
+        int savedDiamonds = 0;
+        for (int slot = 0; slot < saved.getSlots(); slot++) {
+            if (saved.getStackInSlot(slot).is(Items.DIAMOND)) {
+                savedDiamonds += saved.getStackInSlot(slot).getCount();
+            }
+        }
+        helper.assertValueEqual(5, savedDiamonds, "the bot's cargo was not saved into the picked-up dock");
         helper.succeed();
     }
 }

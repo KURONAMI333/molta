@@ -97,6 +97,10 @@ public final class Molta {
 
     private static void registerAutomatonAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.STEAM_AUTOMATON.get(), SteamAutomatonEntity.createAttributes().build());
+        event.put(ModEntities.SCAVENGER_BOT.get(),
+                com.kuronami.molta.entity.ScavengerBotEntity.createAttributes().build());
+        event.put(ModEntities.HARVESTER_BOT.get(),
+                com.kuronami.molta.entity.HarvesterBotEntity.createAttributes().build());
     }
 
     private static void onFurnaceFuel(FurnaceFuelBurnTimeEvent event) {
