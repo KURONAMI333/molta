@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -42,6 +43,24 @@ import java.util.concurrent.ConcurrentHashMap;
  * clipped to a single cell and rotated to the block's facing.
  */
 public final class GeoVoxelShapeLoader {
+
+    /**
+     * Machine ids authored spanning two cells with the controller on the right
+     * cell. Their north-facing boxes are shifted 8 model units so the
+     * controller cell lines up.
+     */
+    public static final Set<String> TWO_WIDE_RIGHT_SHIFTED = Set.of(
+            "alloy_mixer",
+            "anchor_core",
+            "distillation_alembic",
+            "magma_boiler",
+            "ore_washer",
+            "quenching_bath",
+            "steam_crusher",
+            "steam_furnace",
+            "steam_roller",
+            "steam_saw",
+            "subterranean_relay");
 
     /** Axis-aligned box in block pixels (16 pixels per block). */
     public record BoxPx(double x0, double y0, double z0, double x1, double y1, double z1) {
@@ -75,8 +94,8 @@ public final class GeoVoxelShapeLoader {
     /**
      * Loads geo boxes with per-bone origin offsets applied in Bedrock
      * coordinates before conversion to block pixels. {@code shiftRight} is
-     * still judged from the original (unmoved) cubes' minimum origin x, so
-     * {@code heavy_blast_door} (minOx {@code -24.0}) keeps
+     * decided by {@link #TWO_WIDE_RIGHT_SHIFTED} from the machine id, so
+     * {@code heavy_blast_door} (not in the set) keeps
      * {@code shiftRight == 0.0}. Returns an empty list when the model cannot
      * be read.
      */
@@ -154,8 +173,10 @@ public final class GeoVoxelShapeLoader {
 
         // Two cells wide models are authored spanning two cells with the
         // controller on the right cell; shift them back by half a model
-        // block (8 model units) so the controller cell lines up.
-        double shiftRight = (minOx < -8.5 && minOx > -17.0) ? 8.0 : 0.0;
+        // block (8 model units) so the controller cell lines up. Only the
+        // known two-wide machines are shifted, so 1x1 and 1x2 models that
+        // happen to use negative origins are left untouched.
+        double shiftRight = TWO_WIDE_RIGHT_SHIFTED.contains(machineId) ? 8.0 : 0.0;
 
         List<BoxPx> boxes = new ArrayList<>(cubes.size());
         for (Cube cube : cubes) {
@@ -245,6 +266,38 @@ public final class GeoVoxelShapeLoader {
         };
     }
 
+    /**
+     * Pure-Java pitch rotation around the block centre {@code (8, 8, 8)}:
+     * {@code +90} matches {@link Direction#UP} ({@code Axis.XP +90}),
+     * {@code -90} matches {@link Direction#DOWN} ({@code Axis.XP -90}),
+     * and any other angle returns {@code b}.
+     */
+    public static BoxPx rotatePitchDeg(BoxPx b, int xRotDeg) {
+        if (xRotDeg == 90) {
+            return new BoxPx(b.x0(), 16.0 - b.z1(), b.y0(), b.x1(), 16.0 - b.z0(), b.y1());
+        }
+        if (xRotDeg == -90) {
+            return new BoxPx(b.x0(), b.z0(), 16.0 - b.y1(), b.x1(), b.z1(), 16.0 - b.y0());
+        }
+        return b;
+    }
+
+    /**
+     * Pitches a box around the block centre {@code (8, 8, 8)} for vertical
+     * facings, matching {@code SteamBreakerRenderer}. {@link Direction#UP}
+     * applies {@code Axis.XP +90} degrees, {@link Direction#DOWN} applies
+     * {@code Axis.XP -90} degrees, and horizontal facings return {@code b}.
+     */
+    public static BoxPx rotatePitch(BoxPx b, Direction facing) {
+        if (facing == Direction.UP) {
+            return rotatePitchDeg(b, 90);
+        }
+        if (facing == Direction.DOWN) {
+            return rotatePitchDeg(b, -90);
+        }
+        return b;
+    }
+
     /** Y rotation matching the geo model convention for a horizontal facing. */
     public static int facingToGeoYRot(Direction facing) {
         if (facing == null) {
@@ -266,6 +319,38 @@ public final class GeoVoxelShapeLoader {
     /** Shape of a machine's controller cell {@code (0, 0, 0)}. */
     public static VoxelShape geoControllerShape(String machineId, Direction facing) {
         return geoCellShape(machineId, facing, 0, 0, 0);
+    }
+
+    /**
+     * Six-way controller shape: horizontal facings use
+     * {@link #geoControllerShape(String, Direction)} and {@code UP}/{@code DOWN}
+     * pitch the north-facing controller boxes with
+     * {@link #rotatePitch(BoxPx, Direction)}.
+     */
+    public static VoxelShape geoControllerShape6Way(String machineId, Direction facing) {
+        if (facing != Direction.UP && facing != Direction.DOWN) {
+            return geoControllerShape(machineId, facing);
+        }
+        String key = machineId + "|6way|" + facing.getName();
+        return GEO_SHAPES.computeIfAbsent(key, ignored -> {
+            Optional<List<BoxPx>> loaded = geoBoxesCached(machineId);
+            if (loaded.isEmpty()) {
+                return Shapes.block();
+            }
+            List<BoxPx> clipped = clipToCell(loaded.get(), 0, 0, 0);
+            if (clipped.isEmpty()) {
+                return Shapes.empty();
+            }
+            VoxelShape shape = Shapes.empty();
+            for (BoxPx box : clipped) {
+                BoxPx rotated = rotatePitch(box, facing);
+                shape = Shapes.joinUnoptimized(shape,
+                        Block.box(rotated.x0(), rotated.y0(), rotated.z0(),
+                                rotated.x1(), rotated.y1(), rotated.z1()),
+                        BooleanOp.OR);
+            }
+            return shape.optimize();
+        });
     }
 
     /**

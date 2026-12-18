@@ -38,6 +38,8 @@ public class HarvesterBotRenderer extends GeoEntityRenderer<HarvesterBotEntity> 
 
     public HarvesterBotRenderer(EntityRendererProvider.Context context) {
         super(context, GEO_MODEL);
-        this.shadowRadius = 0.35F;
+        this.shadowRadius = 0.24F;
+        this.scaleWidth = 0.64F;
+        this.scaleHeight = 0.64F;
     }
 }

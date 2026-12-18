@@ -153,6 +153,10 @@ public class SteamHarvesterDockBlock extends Block implements EntityBlock, IWren
         }
         Direction rotated = state.getValue(FACING).getClockWise();
         level.setBlock(pos, state.setValue(FACING, rotated), Block.UPDATE_ALL);
+        if (level instanceof ServerLevel serverLevel
+                && level.getBlockEntity(pos) instanceof SteamHarvesterDockBlockEntity dock) {
+            dock.resyncDockedBot(serverLevel);
+        }
         return InteractionResult.SUCCESS;
     }
 }

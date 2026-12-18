@@ -1,6 +1,7 @@
 package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.entity.HarvesterBotEntity;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
@@ -18,11 +19,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.Map;
 
 @GameTestHolder(Molta.MODID)
@@ -99,6 +102,27 @@ public class MoltaHarvesterDockGameTests {
                 }
                 return false;
             }, () -> "harvested wheat did not reach the pipe destination chest");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void harvesterDockParksBotOnPedestal(GameTestHelper helper) {
+        BlockPos dockPos = new BlockPos(4, 2, 2);
+        placePlatform(helper, dockPos);
+        placeDock(helper, dockPos);
+        BlockPos dockAbs = helper.absolutePos(dockPos);
+
+        helper.runAfterDelay(5, () -> {
+            List<HarvesterBotEntity> bots = helper.getLevel().getEntitiesOfClass(HarvesterBotEntity.class,
+                    new AABB(dockAbs).inflate(16.0D), bot -> dockAbs.equals(bot.getDockPos()));
+            helper.assertTrue(!bots.isEmpty(), "harvester bot was not deployed by the dock");
+            HarvesterBotEntity bot = bots.get(0);
+            helper.assertTrue(bot.isDocked(), "idle harvester bot should be docked");
+            double expectedY = dockAbs.getY() + 0.1875D;
+            helper.assertTrue(Math.abs(bot.getY() - expectedY) < 0.05D,
+                    "harvester bot is not parked on the dock pedestal: y=" + bot.getY()
+                            + " expected=" + expectedY);
+            helper.succeed();
         });
     }
 

@@ -45,6 +45,8 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
     public static final double CLIMB_SPEED = 0.25;
     public static final double LAND_SPEED = 0.25;
     public static final double CRUISE_HEIGHT_OFFSET = 7.5;
+    /** Landing/spawn height above the port block base, just over the 10px (0.625) top plate. */
+    public static final double LANDING_Y_OFFSET = 0.65;
     public static final double CRUISE_ARRIVE_DISTANCE = 0.7;
     public static final int MAX_FLIGHT_TICKS = 3600;
 
@@ -114,7 +116,7 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
         drone.cargoFluid = fluidCopy;
         drone.phase = FlightPhase.TAKEOFF;
         drone.flightAgeTicks = 0;
-        drone.setPos(originPos.getX() + 0.5, originPos.getY() + 0.8, originPos.getZ() + 0.5);
+        drone.setPos(originPos.getX() + 0.5, originPos.getY() + LANDING_Y_OFFSET, originPos.getZ() + 0.5);
         if (!serverLevel.addFreshEntity(drone)) {
             return null;
         }
@@ -247,7 +249,7 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
             return;
         }
         double landingX = targetPos.getX() + 0.5;
-        double landingY = targetPos.getY() + 0.8;
+        double landingY = targetPos.getY() + LANDING_Y_OFFSET;
         double landingZ = targetPos.getZ() + 0.5;
         double nextY = getY() - LAND_SPEED;
         if (nextY <= landingY + 1.0e-4) {
@@ -274,7 +276,7 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
             return;
         }
         double landingX = originPos.getX() + 0.5;
-        double landingY = originPos.getY() + 0.8;
+        double landingY = originPos.getY() + LANDING_Y_OFFSET;
         double landingZ = originPos.getZ() + 0.5;
         if (!returnLanded) {
             double nextY = getY() - LAND_SPEED;
@@ -316,7 +318,7 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
     }
 
     private void abortToOrigin(ServerLevel serverLevel) {
-        setPos(originPos.getX() + 0.5, originPos.getY() + 0.8, originPos.getZ() + 0.5);
+        setPos(originPos.getX() + 0.5, originPos.getY() + LANDING_Y_OFFSET, originPos.getZ() + 0.5);
         finishReturnLanding(serverLevel);
     }
 

@@ -71,6 +71,7 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
 
     @Nullable
     private BlockPos harvestTarget;
+    private boolean docked;
     private int stuckTicks;
     private int pathRetryTicks;
     private double lastProgressX;
@@ -112,6 +113,48 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
 
     public void setDockPos(@Nullable BlockPos dockPos) {
         entityData.set(DOCK_POS, Optional.ofNullable(dockPos));
+    }
+
+    /** True while the bot is parked on its dock bay. */
+    public boolean isDocked() {
+        return docked;
+    }
+
+    /** Parks the bot on the dock bay with gravity off and facing the dock yaw. */
+    public void snapToDock(SteamHarvesterDockBlockEntity dock) {
+        docked = true;
+        getNavigation().stop();
+        setNoGravity(true);
+        setDeltaMovement(Vec3.ZERO);
+        Vec3 parking = dock.getParkingPos();
+        setPos(parking.x, parking.y, parking.z);
+        float yaw = dock.getParkingYaw();
+        setYRot(yaw);
+        yRotO = yaw;
+        yBodyRot = yaw;
+        yBodyRotO = yaw;
+        yHeadRot = yaw;
+        yHeadRotO = yaw;
+        fallDistance = 0.0F;
+    }
+
+    /** Releases the bot from the bay; steps out in front when that block is passable. */
+    private void undock(SteamHarvesterDockBlockEntity dock) {
+        if (!docked) {
+            return;
+        }
+        docked = false;
+        setNoGravity(false);
+        Level level = level();
+        if (level == null) {
+            return;
+        }
+        BlockPos front = dock.getBlockPos().relative(dock.getFacing());
+        if (level.getBlockState(front).getCollisionShape(level, front).isEmpty()) {
+            Vec3 launch = dock.getLaunchPos();
+            setPos(launch.x, launch.y, launch.z);
+            fallDistance = 0.0F;
+        }
     }
 
     @Nullable
@@ -220,14 +263,17 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
             discard();
             return;
         }
-        if (distanceToSqr(Vec3.atCenterOf(dockPos)) > LEASH_DISTANCE_SQ) {
+        if (distanceToSqr(dock.getParkingPos()) > LEASH_DISTANCE_SQ) {
             returnToDock(dockPos);
             return;
         }
         if (harvestTarget != null) {
+            if (docked) {
+                undock(dock);
+            }
             tickHarvest(serverLevel, dock, harvestTarget);
         } else {
-            tickReturn(dock, dockPos);
+            tickReturn(dock);
         }
         trackStuck(dockPos);
     }
@@ -264,19 +310,25 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         entityData.set(HARVEST_ANIM, HARVEST_ANIM_TICKS);
     }
 
-    private void tickReturn(SteamHarvesterDockBlockEntity dock, BlockPos dockPos) {
+    private void tickReturn(SteamHarvesterDockBlockEntity dock) {
+        Vec3 parking = dock.getParkingPos();
         if (isCargoEmpty()) {
-            getNavigation().stop();
+            if (docked || distanceToSqr(parking) <= DOCK_DEPOSIT_REACH_SQ) {
+                getNavigation().stop();
+                snapToDock(dock);
+                return;
+            }
+            moveTowards(parking);
             return;
         }
-        Vec3 dockTop = new Vec3(dockPos.getX() + 0.5D, dockPos.getY() + 1.0D, dockPos.getZ() + 0.5D);
-        if (distanceToSqr(dockTop) <= DOCK_DEPOSIT_REACH_SQ) {
+        if (docked || distanceToSqr(parking) <= DOCK_DEPOSIT_REACH_SQ) {
             getNavigation().stop();
             if (hasRoomIn(dock.getInventory()) || tickCount % 20 == 0) {
                 insertCargoInto(dock.getInventory());
             }
+            snapToDock(dock);
         } else {
-            moveTowards(dockTop);
+            moveTowards(parking);
         }
     }
 
@@ -330,7 +382,12 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
     private void returnToDock(BlockPos dockPos) {
         getNavigation().stop();
         setHarvestTarget(null);
-        teleportTo(dockPos.getX() + 0.5D, dockPos.getY() + 1.0D, dockPos.getZ() + 0.5D);
+        if (level() instanceof ServerLevel serverLevel
+                && serverLevel.getBlockEntity(dockPos) instanceof SteamHarvesterDockBlockEntity dock) {
+            snapToDock(dock);
+        } else {
+            teleportTo(dockPos.getX() + 0.5D, dockPos.getY() + 0.1875D, dockPos.getZ() + 0.5D);
+        }
         stuckTicks = 0;
         pathRetryTicks = 0;
         lastProgressX = getX();
@@ -387,6 +444,7 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
             tag.putInt("TargetZ", harvestTarget.getZ());
         }
         tag.put("Cargo", cargo.serializeNBT(registryAccess()));
+        tag.putBoolean("Docked", docked);
     }
 
     @Override
@@ -403,6 +461,8 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         if (tag.contains("Cargo")) {
             cargo.deserializeNBT(registryAccess(), tag.getCompound("Cargo"));
         }
+        docked = tag.getBoolean("Docked");
+        setNoGravity(docked);
         lastProgressX = getX();
         lastProgressZ = getZ();
     }

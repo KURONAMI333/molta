@@ -77,33 +77,33 @@ public class ModItemModelProvider extends ItemModelProvider {
         withExistingParent("pressure_regulator", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/pressure_regulator"));
         withExistingParent("cast_iron_tank",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_tank_item"));
-        geoMachineItem("steam_boiler", 0.84F);
-        geoMachineItem("steam_crusher", 0.72F);
-        geoMachineItem("steam_furnace", 0.72F);
-        geoMachineItem("steam_roller", 0.72F);
-        geoMachineItem("heavy_blast_door", 0.72F);
-        geoMachineItem("copper_bellows", 0.66F);
-        geoMachineItem("crucible_melter", 0.84F);
-        geoMachineItem("alloy_mixer", 0.72F);
-        geoMachineItem("casting_stamper", 0.84F);
-        geoMachineItem("ore_washer", 0.72F);
-        geoMachineItem("steam_saw", 0.72F);
-        geoMachineItem("steam_pump", 0.84F);
-        geoMachineItem("magma_boiler", 0.72F);
-        geoMachineItem("waste_heat_boiler", 0.66F);
-        geoMachineItem("steam_charging_stand", 0.66F);
-        geoMachineItem("side_port", 0.66F);
-        geoMachineItem("steam_whistle", 0.66F);
-        geoMachineItem("copper_pipe_nozzle", 0.66F);
-        geoMachineItem("distillation_alembic", 0.72F);
-        geoMachineItem("quenching_bath", 0.72F);
-        geoMachineItem("cooling_jacket", 0.66F);
-        geoMachineItem("subterranean_bore", 0.66F);
-        geoMachineItem("anchor_core", 0.66F);
-        geoMachineItem("subterranean_relay", 0.72F);
-        geoMachineItem("great_forge_press", 0.66F);
-        geoMachineItem("pressure_drum", 0.66F);
-        geoMachineItem("safety_relief_valve", 0.72F);
+        geoMachineItem("steam_boiler");
+        geoMachineItem("steam_crusher");
+        geoMachineItem("steam_furnace");
+        geoMachineItem("steam_roller");
+        geoMachineItem("heavy_blast_door");
+        geoMachineItem("copper_bellows");
+        geoMachineItem("crucible_melter");
+        geoMachineItem("alloy_mixer");
+        geoMachineItem("casting_stamper");
+        geoMachineItem("ore_washer");
+        geoMachineItem("steam_saw");
+        geoMachineItem("steam_pump");
+        geoMachineItem("magma_boiler");
+        geoMachineItem("waste_heat_boiler");
+        geoMachineItem("steam_charging_stand");
+        geoMachineItem("side_port");
+        geoMachineItem("steam_whistle");
+        geoMachineItem("copper_pipe_nozzle");
+        geoMachineItem("distillation_alembic");
+        geoMachineItem("quenching_bath");
+        geoMachineItem("cooling_jacket");
+        geoMachineItem("subterranean_bore");
+        geoMachineItem("anchor_core");
+        geoMachineItem("subterranean_relay");
+        geoMachineItem("great_forge_press");
+        geoMachineItem("pressure_drum");
+        geoMachineItem("safety_relief_valve");
         simpleBlockItem(ModBlocks.CAMO_PISTON_PANEL.get());
         pipeItem("bronze_fluid_pipe");
         pipeItem("bronze_item_pipe");
@@ -136,22 +136,22 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.BRONZE_CINDER_DRILL.get());
         basicItem(ModItems.TANTALUM_QUENCHED_DRILL.get());
         basicItem(ModItems.MOLTANIUM_DRILL.get());
-        geoMachineItem("magma_core_controller", 0.80F);
-        geoMachineItem("large_bronze_tank", 0.80F);
-        geoMachineItem("large_bronze_vault", 0.80F);
-        geoMachineItem("steam_crafter", 0.72F);
-        geoMachineItem("steam_breaker", 0.72F);
-        geoMachineItem("steam_vacuum", 0.72F);
-        geoMachineItem("fluid_bottler", 0.72F);
+        geoMachineItem("magma_core_controller");
+        geoMachineItem("large_bronze_tank");
+        geoMachineItem("large_bronze_vault");
+        geoMachineItem("steam_crafter");
+        geoMachineItem("steam_breaker");
+        geoMachineItem("steam_vacuum");
+        geoMachineItem("fluid_bottler");
         for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
             basicItem(ModItems.distilledBucket(distilled).get());
         }
         basicItem(ModItems.STEAM_BACKTANK.get());
         basicItem(ModItems.STEAM_BUGGY.get());
         basicItem(ModItems.STEAM_AUTOMATON_CORE.get());
-        geoMachineItem("steam_scavenger_dock", 0.72F);
-        geoMachineItem("steam_harvester_dock", 0.72F);
-        geoMachineItem("steam_drone_port", 0.72F);
+        geoMachineItem("steam_scavenger_dock");
+        geoMachineItem("steam_harvester_dock");
+        geoMachineItem("steam_drone_port");
         basicItem(ModItems.DRONE_ROUTE_CARD.get());
         basicItem(ModItems.PORTABLE_STEAM_BOILER.get());
         basicItem(ModItems.TANTALUM_BUCKLER.get());
@@ -229,13 +229,17 @@ public class ModItemModelProvider extends ItemModelProvider {
         }
     }
 
-    /** builtin/entity item model for a GeckoLib machine, with the GUI display transform. */
-    private void geoMachineItem(String name, float guiScale) {
+    /**
+     * builtin/entity item model for a GeckoLib machine. The GUI display scale is
+     * vanilla's {@code 0.625F}; {@code GeoMachineItemRenderer} folds the
+     * per-model fit scale into its own GUI normalization.
+     */
+    private void geoMachineItem(String name) {
         var builder = getBuilder(name)
                 .parent(new ModelFile.UncheckedModelFile("minecraft:builtin/entity"))
                 .guiLight(BlockModel.GuiLight.FRONT);
         builder.transforms().transform(ItemDisplayContext.GUI)
-                .rotation(30F, 140F, 0F).translation(0F, 0F, 0F).scale(guiScale).end();
+                .rotation(30F, 140F, 0F).translation(0F, 0F, 0F).scale(0.625F).end();
         builder.transforms().transform(ItemDisplayContext.GROUND)
                 .rotation(0F, 0F, 0F).translation(0F, 3F, 0F).scale(0.25F, 0.25F, 0.25F).end();
         builder.transforms().transform(ItemDisplayContext.FIXED)

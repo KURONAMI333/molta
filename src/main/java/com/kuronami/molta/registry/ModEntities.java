@@ -32,7 +32,7 @@ public final class ModEntities {
             ENTITY_TYPES.register("scavenger_bot", () -> EntityType.Builder
                     .<com.kuronami.molta.entity.ScavengerBotEntity>of(
                             com.kuronami.molta.entity.ScavengerBotEntity::new, MobCategory.CREATURE)
-                    .sized(0.65F, 0.55F)
+                    .sized(0.48F, 0.45F)
                     .clientTrackingRange(10)
                     .build("scavenger_bot"));
 
@@ -40,7 +40,7 @@ public final class ModEntities {
             ENTITY_TYPES.register("harvester_bot", () -> EntityType.Builder
                     .<com.kuronami.molta.entity.HarvesterBotEntity>of(
                             com.kuronami.molta.entity.HarvesterBotEntity::new, MobCategory.CREATURE)
-                    .sized(0.70F, 0.75F)
+                    .sized(0.48F, 0.55F)
                     .clientTrackingRange(10)
                     .build("harvester_bot"));
 

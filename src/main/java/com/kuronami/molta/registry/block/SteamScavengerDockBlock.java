@@ -114,6 +114,10 @@ public class SteamScavengerDockBlock extends Block implements EntityBlock, IWren
         Direction newFacing = oldFacing.getClockWise();
         BlockState rotated = state.setValue(FACING, newFacing);
         boolean ok = FOOTPRINT.tryRotate(level, pos, oldFacing, rotated, newFacing, null);
+        if (ok && level instanceof ServerLevel serverLevel
+                && level.getBlockEntity(pos) instanceof SteamScavengerDockBlockEntity dock) {
+            dock.resyncDockedBot(serverLevel);
+        }
         return ok ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 

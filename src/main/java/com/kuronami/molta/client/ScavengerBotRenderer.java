@@ -37,6 +37,8 @@ public class ScavengerBotRenderer extends GeoEntityRenderer<ScavengerBotEntity> 
 
     public ScavengerBotRenderer(EntityRendererProvider.Context context) {
         super(context, GEO_MODEL);
-        this.shadowRadius = 0.3F;
+        this.shadowRadius = 0.22F;
+        this.scaleWidth = 0.62F;
+        this.scaleHeight = 0.62F;
     }
 }

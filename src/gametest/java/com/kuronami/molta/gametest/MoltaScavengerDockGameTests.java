@@ -96,6 +96,27 @@ public class MoltaScavengerDockGameTests {
         });
     }
 
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void scavengerDockParksBotOnPedestal(GameTestHelper helper) {
+        layFloor(helper);
+        BlockPos dockPos = new BlockPos(2, 2, 2);
+        placeDock(helper, dockPos);
+        BlockPos dockAbs = helper.absolutePos(dockPos);
+
+        helper.runAfterDelay(5, () -> {
+            List<ScavengerBotEntity> bots = helper.getLevel().getEntitiesOfClass(ScavengerBotEntity.class,
+                    new AABB(dockAbs).inflate(16.0D), bot -> dockAbs.equals(bot.getDockPos()));
+            helper.assertTrue(!bots.isEmpty(), "scavenger bot was not deployed by the dock");
+            ScavengerBotEntity bot = bots.get(0);
+            helper.assertTrue(bot.isDocked(), "idle scavenger bot should be docked");
+            double expectedY = dockAbs.getY() + 0.1875D;
+            helper.assertTrue(Math.abs(bot.getY() - expectedY) < 0.05D,
+                    "scavenger bot is not parked on the dock pedestal: y=" + bot.getY()
+                            + " expected=" + expectedY);
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void scavengerDockRemovalCleansUpBotAndDropsLoot(GameTestHelper helper) {
         layFloor(helper);

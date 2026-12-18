@@ -6,6 +6,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
@@ -14,6 +17,8 @@ import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,33 +31,71 @@ public class GeoMachineItemRenderer extends GeoItemRenderer<GeoMachineBlockItem>
 
     private static final Map<String, GeoModel<GeoMachineBlockItem>> MODELS = new ConcurrentHashMap<>();
 
-    private record ModelBounds(float cx, float cy, float cz, float normScale) {}
+    private record ModelBounds(float cx, float cy, float cz, float normScale, float guiNormScale) {}
 
     private static final Map<String, ModelBounds> BOUNDS = new ConcurrentHashMap<>();
+
+    /** Vanilla GUI item display rotation: 30 deg X, 140 deg Y, 0 deg Z. */
+    private static final float GUI_ROT_X = (float) Math.toRadians(30.0);
+    private static final float GUI_ROT_Y = (float) Math.toRadians(140.0);
 
     public GeoMachineItemRenderer(GeoMachineBlockItem item) {
         super(modelFor(item.machineId()));
     }
 
+    /**
+     * Fit scale for the GUI slot: keeps the rotated 2D projection's half width
+     * within 0.44 of the model unit (14.08 of the 16 px slot at the vanilla
+     * 0.625 GUI display scale), without magnifying small models beyond 115% of
+     * their uniform normalization.
+     */
+    public static float computeGuiNormScale(float maxDim, float maxProjectedHalfExtent) {
+        return GuiFit.computeGuiNormScale(maxDim, maxProjectedHalfExtent);
+    }
+
+    /**
+     * Pure-Java fit math with no Minecraft or GeckoLib dependencies, kept in a
+     * nested class so plain JUnit tests can exercise the exact production
+     * formula without those classes on the test classpath.
+     */
+    public static final class GuiFit {
+        private GuiFit() {
+        }
+
+        public static float computeGuiNormScale(float maxDim, float maxProjectedHalfExtent) {
+            float baseNorm = 1.0F / Math.max(maxDim, 1.0F);
+            if (maxProjectedHalfExtent <= 1.0E-4F) {
+                return baseNorm;
+            }
+            float fitScale = (0.44F / 0.625F) / maxProjectedHalfExtent;
+            return Math.min(fitScale, baseNorm * 1.15F);
+        }
+    }
+
     private static ModelBounds computeBounds(BakedGeoModel model) {
-        float[] acc = {Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
-                Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
-                Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY};
-        int[] count = {0};
+        List<Vector3f> vertices = new ArrayList<>();
         if (model != null && model.topLevelBones() != null) {
             for (GeoBone bone : model.topLevelBones()) {
-                collectBoneBounds(bone, acc, count);
+                collectBoneVertices(bone, vertices);
             }
         }
-        if (count[0] == 0) {
-            return new ModelBounds(0.0F, 0.5F, 0.0F, 1.0F);
+        if (vertices.isEmpty()) {
+            return new ModelBounds(0.0F, 0.5F, 0.0F, 1.0F, 1.0F);
         }
-        float minX = acc[0];
-        float maxX = acc[1];
-        float minY = acc[2];
-        float maxY = acc[3];
-        float minZ = acc[4];
-        float maxZ = acc[5];
+        float minX = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY;
+        float minY = Float.POSITIVE_INFINITY;
+        float maxY = Float.NEGATIVE_INFINITY;
+        float minZ = Float.POSITIVE_INFINITY;
+        float maxZ = Float.NEGATIVE_INFINITY;
+        for (Vector3f v : vertices) {
+            minX = Math.min(minX, v.x);
+            maxX = Math.max(maxX, v.x);
+            minY = Math.min(minY, v.y);
+            maxY = Math.max(maxY, v.y);
+            minZ = Math.min(minZ, v.z);
+            maxZ = Math.max(maxZ, v.z);
+        }
         float dx = maxX - minX;
         float dy = maxY - minY;
         float dz = maxZ - minZ;
@@ -61,10 +104,19 @@ public class GeoMachineItemRenderer extends GeoItemRenderer<GeoMachineBlockItem>
         float cz = (minZ + maxZ) * 0.5F;
         float maxDim = Math.max(Math.max(dx, dy), Math.max(dz, 1.0F));
         float normScale = 1.0F / maxDim;
-        return new ModelBounds(cx, cy, cz, normScale);
+        Quaternionf guiRotation = new Quaternionf().rotationXYZ(GUI_ROT_X, GUI_ROT_Y, 0.0F);
+        float maxAbsXY = 0.0F;
+        Vector3f rotated = new Vector3f();
+        for (Vector3f v : vertices) {
+            rotated.set(v.x - cx, v.y - cy, v.z - cz);
+            rotated.rotate(guiRotation);
+            maxAbsXY = Math.max(maxAbsXY, Math.max(Math.abs(rotated.x), Math.abs(rotated.y)));
+        }
+        float guiNormScale = computeGuiNormScale(maxDim, maxAbsXY);
+        return new ModelBounds(cx, cy, cz, normScale, guiNormScale);
     }
 
-    private static void collectBoneBounds(GeoBone bone, float[] acc, int[] count) {
+    private static void collectBoneVertices(GeoBone bone, List<Vector3f> vertices) {
         if (bone == null) {
             return;
         }
@@ -81,23 +133,15 @@ public class GeoMachineItemRenderer extends GeoItemRenderer<GeoMachineBlockItem>
                         if (vertex == null || vertex.position() == null) {
                             continue;
                         }
-                        float x = vertex.position().x();
-                        float y = vertex.position().y();
-                        float z = vertex.position().z();
-                        acc[0] = Math.min(acc[0], x);
-                        acc[1] = Math.max(acc[1], x);
-                        acc[2] = Math.min(acc[2], y);
-                        acc[3] = Math.max(acc[3], y);
-                        acc[4] = Math.min(acc[4], z);
-                        acc[5] = Math.max(acc[5], z);
-                        count[0]++;
+                        vertices.add(new Vector3f(vertex.position().x(), vertex.position().y(),
+                                vertex.position().z()));
                     }
                 }
             }
         }
         if (bone.getChildBones() != null) {
             for (GeoBone child : bone.getChildBones()) {
-                collectBoneBounds(child, acc, count);
+                collectBoneVertices(child, vertices);
             }
         }
     }
@@ -136,8 +180,10 @@ public class GeoMachineItemRenderer extends GeoItemRenderer<GeoMachineBlockItem>
             ModelBounds bounds = BOUNDS.computeIfAbsent(animatable.machineId(), id -> computeBounds(model));
             // Cancel GeoItemRenderer's +0.01 Y shift so pivot is exact item-space (0, 0, 0)
             poseStack.translate(0.0F, -0.01F, 0.0F);
-            if (bounds.normScale() != 1.0F) {
-                poseStack.scale(bounds.normScale(), bounds.normScale(), bounds.normScale());
+            float scale = this.renderPerspective == ItemDisplayContext.GUI
+                    ? bounds.guiNormScale() : bounds.normScale();
+            if (scale != 1.0F) {
+                poseStack.scale(scale, scale, scale);
             }
             poseStack.translate(-bounds.cx(), -bounds.cy(), -bounds.cz());
         }

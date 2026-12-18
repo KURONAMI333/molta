@@ -27,6 +27,7 @@ class GeoVoxelShapeLoaderTest {
             "copper_pipe_nozzle",
             "crucible_melter",
             "distillation_alembic",
+            "fluid_bottler",
             "great_forge_press",
             "magma_boiler",
             "ore_washer",
@@ -35,12 +36,18 @@ class GeoVoxelShapeLoaderTest {
             "safety_relief_valve",
             "side_port",
             "steam_boiler",
+            "steam_breaker",
             "steam_charging_stand",
+            "steam_crafter",
             "steam_crusher",
+            "steam_drone_port",
             "steam_furnace",
+            "steam_harvester_dock",
             "steam_pump",
             "steam_roller",
             "steam_saw",
+            "steam_scavenger_dock",
+            "steam_vacuum",
             "steam_whistle",
             "subterranean_bore",
             "subterranean_relay",
@@ -75,7 +82,7 @@ class GeoVoxelShapeLoaderTest {
 
     @Test
     void everyMachineModelLoadsAndControllerCellIsNotFullBlock() {
-        assertEquals(26, MACHINE_IDS.size());
+        assertEquals(33, MACHINE_IDS.size());
         for (String machineId : MACHINE_IDS) {
             List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth(machineId);
             assertFalse(north.isEmpty(), machineId + ": geo model did not load");
@@ -200,6 +207,55 @@ class GeoVoxelShapeLoaderTest {
                         modelName + " rotated " + yRot + ": volume changed");
             }
         }
+    }
+
+    @Test
+    void steamDronePortRadarStaysAtExpectedNorthCoordinates() {
+        List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth("steam_drone_port");
+        assertFalse(north.isEmpty(), "steam_drone_port: geo model did not load");
+        List<BoxPx> controller = GeoVoxelShapeLoader.clipToCell(north, 0, 0, 0);
+        assertTrue(controller.stream().anyMatch(box ->
+                        Math.abs(box.x0() - 0.0) < EPS && Math.abs(box.x1() - 3.0) < EPS
+                                && Math.abs(box.y0() - 15.0) < EPS && Math.abs(box.y1() - 16.0) < EPS
+                                && Math.abs(box.z0() - 13.0) < EPS && Math.abs(box.z1() - 16.0) < EPS),
+                "steam_drone_port radar box missing or shifted: " + controller);
+    }
+
+    @Test
+    void onlyKnownTwoWideMachinesAreRightShifted() {
+        assertTrue(GeoVoxelShapeLoader.TWO_WIDE_RIGHT_SHIFTED.contains("ore_washer"));
+        assertFalse(GeoVoxelShapeLoader.TWO_WIDE_RIGHT_SHIFTED.contains("crucible_melter"));
+        assertFalse(GeoVoxelShapeLoader.TWO_WIDE_RIGHT_SHIFTED.contains("steam_drone_port"));
+
+        List<BoxPx> crucible = GeoVoxelShapeLoader.clipToCell(
+                GeoVoxelShapeLoader.loadGeoBoxesNorth("crucible_melter"), 0, 0, 0);
+        assertTrue(crucible.stream().anyMatch(box ->
+                        Math.abs(box.x0() - 0.0) < EPS && Math.abs(box.x1() - 16.0) < EPS
+                                && Math.abs(box.y0() - 0.0) < EPS && Math.abs(box.y1() - 2.0) < EPS
+                                && Math.abs(box.z0() - 0.0) < EPS && Math.abs(box.z1() - 16.0) < EPS),
+                "crucible_melter hearth slab was right-shifted: " + crucible);
+
+        List<BoxPx> washer = GeoVoxelShapeLoader.clipToCell(
+                GeoVoxelShapeLoader.loadGeoBoxesNorth("ore_washer"), 0, 0, 0);
+        assertTrue(washer.stream().anyMatch(box ->
+                        Math.abs(box.x0() - 0.5) < EPS && Math.abs(box.x1() - 16.0) < EPS
+                                && Math.abs(box.y0() - 0.0) < EPS && Math.abs(box.y1() - 3.0) < EPS
+                                && Math.abs(box.z0() - 0.5) < EPS && Math.abs(box.z1() - 15.5) < EPS),
+                "ore_washer trough was not right-shifted into the controller cell: " + washer);
+    }
+
+    @Test
+    void rotatePitchHandlesUpAndDownAroundBlockCentre() {
+        BoxPx original = new BoxPx(2.0, 3.0, 4.0, 6.0, 7.0, 10.0);
+        assertEquals(new BoxPx(2.0, 6.0, 3.0, 6.0, 12.0, 7.0),
+                GeoVoxelShapeLoader.rotatePitchDeg(original, 90));
+        assertEquals(new BoxPx(2.0, 4.0, 9.0, 6.0, 10.0, 13.0),
+                GeoVoxelShapeLoader.rotatePitchDeg(original, -90));
+        assertEquals(original, GeoVoxelShapeLoader.rotatePitchDeg(original, 0));
+        assertEquals(original, GeoVoxelShapeLoader.rotatePitchDeg(
+                GeoVoxelShapeLoader.rotatePitchDeg(original, -90), 90));
+        assertEquals(original, GeoVoxelShapeLoader.rotatePitchDeg(
+                GeoVoxelShapeLoader.rotatePitchDeg(original, 90), -90));
     }
 
     @Test

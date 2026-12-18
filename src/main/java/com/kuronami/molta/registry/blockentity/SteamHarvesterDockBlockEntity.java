@@ -34,11 +34,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -270,6 +272,44 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
         return botUuid;
     }
 
+    /** Horizontal facing of the dock, defaulting to north if the property is absent. */
+    public Direction getFacing() {
+        BlockState state = getBlockState();
+        return state.hasProperty(HorizontalDirectionalBlock.FACING)
+                ? state.getValue(HorizontalDirectionalBlock.FACING) : Direction.NORTH;
+    }
+
+    /** Bay centre on top of the 3px pedestal in front of the back post. */
+    public Vec3 getParkingPos() {
+        Direction facing = getFacing();
+        return new Vec3(
+                worldPosition.getX() + 0.5D + facing.getStepX() * 0.1875D,
+                worldPosition.getY() + 0.1875D,
+                worldPosition.getZ() + 0.5D + facing.getStepZ() * 0.1875D);
+    }
+
+    /** Yaw a docked bot faces, matching the dock facing. */
+    public float getParkingYaw() {
+        return getFacing().toYRot();
+    }
+
+    /** Step-out point a launching bot takes in front of the dock. */
+    public Vec3 getLaunchPos() {
+        Direction facing = getFacing();
+        return new Vec3(
+                worldPosition.getX() + 0.5D + facing.getStepX() * 0.85D,
+                worldPosition.getY() + 0.1875D,
+                worldPosition.getZ() + 0.5D + facing.getStepZ() * 0.85D);
+    }
+
+    /** Re-seats the linked bot on the bay after the dock was rotated. */
+    public void resyncDockedBot(ServerLevel serverLevel) {
+        HarvesterBotEntity bot = findBot(serverLevel);
+        if (bot != null && bot.isDocked()) {
+            bot.snapToDock(this);
+        }
+    }
+
     /** Returns the linked bot's cargo to the dock buffer and discards the bot. */
     public void recallBot(ServerLevel serverLevel) {
         HarvesterBotEntity bot = findBot(serverLevel);
@@ -334,12 +374,13 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
             }
             return bot;
         }
-        if (!(ModEntities.HARVESTER_BOT.get().spawn(serverLevel, worldPosition.above(), null) instanceof HarvesterBotEntity spawned)) {
+        HarvesterBotEntity spawned = ModEntities.HARVESTER_BOT.get().create(serverLevel);
+        if (spawned == null) {
             return null;
         }
-        // EntityType#spawn places the entity at the block's bottom center; the
-        // dock top is one block up, which matches above().
         spawned.setDockPos(worldPosition);
+        spawned.snapToDock(this);
+        serverLevel.addFreshEntity(spawned);
         botUuid = spawned.getUUID();
         setChanged();
         return spawned;
@@ -360,13 +401,12 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
         if (bots.isEmpty()) {
             return null;
         }
+        Vec3 parking = getParkingPos();
         HarvesterBotEntity nearest = bots.get(0);
-        double best = nearest.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
-                worldPosition.getZ() + 0.5);
+        double best = nearest.distanceToSqr(parking.x, parking.y, parking.z);
         for (int i = 1; i < bots.size(); i++) {
             HarvesterBotEntity candidate = bots.get(i);
-            double dist = candidate.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
-                    worldPosition.getZ() + 0.5);
+            double dist = candidate.distanceToSqr(parking.x, parking.y, parking.z);
             if (dist < best) {
                 best = dist;
                 nearest = candidate;

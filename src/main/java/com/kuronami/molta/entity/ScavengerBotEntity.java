@@ -66,6 +66,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
     private BlockPos dockPos;
     @Nullable
     private ItemEntity targetItem;
+    private boolean docked;
     private boolean returning;
     private int searchCooldown;
     private int navRefresh;
@@ -106,6 +107,48 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
 
     public ItemStackHandler getCargo() {
         return cargo;
+    }
+
+    /** True while the bot is parked on its dock bay. */
+    public boolean isDocked() {
+        return docked;
+    }
+
+    /** Parks the bot on the dock bay with gravity off and facing the dock yaw. */
+    public void snapToDock(SteamScavengerDockBlockEntity dock) {
+        docked = true;
+        getNavigation().stop();
+        setNoGravity(true);
+        setDeltaMovement(Vec3.ZERO);
+        Vec3 parking = dock.getParkingPos();
+        setPos(parking.x, parking.y, parking.z);
+        float yaw = dock.getParkingYaw();
+        setYRot(yaw);
+        yRotO = yaw;
+        yBodyRot = yaw;
+        yBodyRotO = yaw;
+        yHeadRot = yaw;
+        yHeadRotO = yaw;
+        fallDistance = 0.0F;
+    }
+
+    /** Releases the bot from the bay; steps out in front when that block is passable. */
+    private void undock(SteamScavengerDockBlockEntity dock) {
+        if (!docked) {
+            return;
+        }
+        docked = false;
+        setNoGravity(false);
+        Level level = level();
+        if (level == null) {
+            return;
+        }
+        BlockPos front = dock.getBlockPos().relative(dock.getFacing());
+        if (level.getBlockState(front).getCollisionShape(level, front).isEmpty()) {
+            Vec3 launch = dock.getLaunchPos();
+            setPos(launch.x, launch.y, launch.z);
+            fallDistance = 0.0F;
+        }
     }
 
     public int getPickupTicks() {
@@ -160,11 +203,11 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
         return level().getBlockEntity(dockPos) instanceof SteamScavengerDockBlockEntity dock ? dock : null;
     }
 
-    private boolean isAtDock() {
-        if (dockPos == null) {
+    private boolean isAtDock(SteamScavengerDockBlockEntity dock) {
+        if (dock == null) {
             return false;
         }
-        return distanceToSqr(dockPos.getX() + 0.5, dockPos.getY() + 1.0, dockPos.getZ() + 0.5) <= DOCK_REACH_SQ;
+        return distanceToSqr(dock.getParkingPos()) <= DOCK_REACH_SQ;
     }
 
     /** Drops any remaining cargo at the bot's feet and clears it. */
@@ -216,8 +259,8 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             discard();
             return;
         }
-        if (distanceToSqr(dockPos.getX() + 0.5, dockPos.getY() + 1.0, dockPos.getZ() + 0.5) > MAX_DOCK_DISTANCE_SQ) {
-            teleportHome();
+        if (distanceToSqr(dock.getParkingPos()) > MAX_DOCK_DISTANCE_SQ) {
+            teleportHome(dock);
         }
         if (hasCargo() && (cargoFull() || !dock.hasInventoryRoom())) {
             returning = true;
@@ -241,23 +284,32 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             if (searchCooldown > 0) {
                 searchCooldown--;
                 getNavigation().stop();
+                if (docked) {
+                    snapToDock(dock);
+                }
                 return;
             }
             searchCooldown = SEARCH_INTERVAL;
             targetItem = findNearestItem(level, dock);
             if (targetItem == null) {
-                if (hasCargo() || !isAtDock()) {
+                if (hasCargo() || !isAtDock(dock)) {
                     returning = true;
                 } else {
                     getNavigation().stop();
+                    if (docked) {
+                        snapToDock(dock);
+                    }
                 }
                 return;
             }
         }
         if (!hasCargo() && (dock.getSteamAmount() < STEAM_COST_MB || !dock.hasInventoryRoom())) {
             targetItem = null;
-            if (isAtDock()) {
+            if (isAtDock(dock)) {
                 getNavigation().stop();
+                if (docked) {
+                    snapToDock(dock);
+                }
             } else {
                 returning = true;
             }
@@ -267,6 +319,9 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             targetItem = null;
             returning = true;
             return;
+        }
+        if (docked) {
+            undock(dock);
         }
         if (distanceToSqr(targetItem) <= PICKUP_RANGE_SQ) {
             getNavigation().stop();
@@ -279,12 +334,12 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             navRefresh = 10;
         }
         getLookControl().setLookAt(targetItem, 30.0F, 30.0F);
-        trackStuck();
+        trackStuck(dock);
     }
 
     private void tickReturning(ServerLevel level, SteamScavengerDockBlockEntity dock) {
         targetItem = null;
-        if (isAtDock()) {
+        if (docked || isAtDock(dock)) {
             getNavigation().stop();
             if (hasCargo() && (dock.hasInventoryRoom() || tickCount % 20 == 0)) {
                 dock.depositCargoFrom(cargo);
@@ -293,15 +348,17 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
                 returning = false;
                 searchCooldown = 0;
             }
+            snapToDock(dock);
             resetStuck();
             return;
         }
         navRefresh--;
         if (navRefresh <= 0 || getNavigation().isDone()) {
-            getNavigation().moveTo(dockPos.getX() + 0.5, dockPos.getY() + 1.0, dockPos.getZ() + 0.5, 1.0D);
+            Vec3 parking = dock.getParkingPos();
+            getNavigation().moveTo(parking.x, parking.y, parking.z, 1.0D);
             navRefresh = 10;
         }
-        trackStuck();
+        trackStuck(dock);
     }
 
     private boolean isTargetValid(SteamScavengerDockBlockEntity dock, ItemEntity item) {
@@ -368,7 +425,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
         }
     }
 
-    private void trackStuck() {
+    private void trackStuck(SteamScavengerDockBlockEntity dock) {
         if (stuckAnchor == null || distanceToSqr(stuckAnchor) > STUCK_PROGRESS_SQ) {
             stuckAnchor = position();
             stuckTicks = 0;
@@ -376,7 +433,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
         }
         stuckTicks++;
         if (stuckTicks >= STUCK_LIMIT_TICKS) {
-            teleportHome();
+            teleportHome(dock);
             resetStuck();
         }
     }
@@ -386,15 +443,12 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
         stuckAnchor = null;
     }
 
-    private void teleportHome() {
-        if (dockPos == null) {
-            return;
-        }
+    private void teleportHome(SteamScavengerDockBlockEntity dock) {
         getNavigation().stop();
-        teleportTo(dockPos.getX() + 0.5D, dockPos.getY() + 1.0D, dockPos.getZ() + 0.5D);
-        fallDistance = 0.0F;
         targetItem = null;
         navRefresh = 0;
+        snapToDock(dock);
+        resetStuck();
     }
 
     @Override
@@ -426,6 +480,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             tag.putInt("DockZ", dockPos.getZ());
         }
         tag.putBoolean("Returning", returning);
+        tag.putBoolean("Docked", docked);
         if (level() != null) {
             tag.put("Cargo", cargo.serializeNBT(level().registryAccess()));
         }
@@ -440,6 +495,8 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             dockPos = null;
         }
         returning = tag.getBoolean("Returning");
+        docked = tag.getBoolean("Docked");
+        setNoGravity(docked);
         if (tag.contains("Cargo") && level() != null) {
             cargo.deserializeNBT(level().registryAccess(), tag.getCompound("Cargo"));
         }

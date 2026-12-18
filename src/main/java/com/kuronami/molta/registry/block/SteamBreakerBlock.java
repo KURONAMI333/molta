@@ -59,9 +59,7 @@ public class SteamBreakerBlock extends Block implements EntityBlock, IWrenchable
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        Direction facing = state.getValue(FACING);
-        Direction horizontal = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
-        return GeoVoxelShapeLoader.geoControllerShape("steam_breaker", horizontal);
+        return GeoVoxelShapeLoader.geoControllerShape6Way("steam_breaker", state.getValue(FACING));
     }
 
     @Override
