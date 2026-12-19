@@ -46,7 +46,7 @@ public class WashingEmiRecipe extends MoltaEmiRecipe {
                 text(widgets, chanceText(recipe.getBonusByproductChance()), 124, 30);
             }
         }
-        arrow(widgets, 56, 17);
+        arrow(widgets, 55, 17);
         footer(widgets, 20, false, recipe.getTicks(), true);
     }
 }

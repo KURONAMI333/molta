@@ -26,7 +26,7 @@ public class QuenchingEmiRecipe extends MoltaEmiRecipe {
             tank(widgets, fluid(recipe.getQuenchFluid()), 38, 6, recipe.getQuenchFluid().getAmount());
         }
         slot(widgets, stack(recipe.getResult()), 108, 17);
-        arrow(widgets, 68, 17);
+        arrow(widgets, 69, 17);
         footer(widgets, 32, true, recipe.getTicks(), true);
     }
 }

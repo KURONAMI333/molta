@@ -55,7 +55,7 @@ public class DistillingCategory extends AbstractRecipeCategory<RecipeHolder<Dist
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
         card.drawCard(guiGraphics);
         DistillingRecipe recipe = recipeHolder.value();
-        card.drawArrow(guiGraphics, 64, 17);
+        card.drawArrow(guiGraphics, 62, 17);
         if (!recipe.getOutputFluid().isEmpty()) {
             MoltaJeiCard.text(guiGraphics, String.valueOf(recipe.getOutputFluid().getAmount()), 118, 22);
         }

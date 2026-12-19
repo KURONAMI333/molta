@@ -2,10 +2,15 @@ package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
+import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
@@ -40,6 +45,23 @@ public class SteamScavengerDockRenderer extends GeoBlockRenderer<SteamScavengerD
 
     public SteamScavengerDockRenderer(BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+    }
+
+    /**
+     * The placed dock always has a live ScavengerBotEntity bound to it, so the
+     * model's parked {@code docked_bot} bones are hidden in the world to avoid
+     * drawing a duplicate bot. Item rendering keeps them visible so the dock is
+     * identifiable in inventory.
+     */
+    @Override
+    public void renderRecursively(PoseStack poseStack, SteamScavengerDockBlockEntity animatable, GeoBone bone,
+            RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
+            float partialTick, int packedLight, int packedOverlay, int colour) {
+        if (bone != null && bone.getName() != null && bone.getName().startsWith("docked_bot")) {
+            return;
+        }
+        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender,
+                partialTick, packedLight, packedOverlay, colour);
     }
 
     @Override

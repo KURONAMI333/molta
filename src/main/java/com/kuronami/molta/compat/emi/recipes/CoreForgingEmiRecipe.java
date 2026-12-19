@@ -30,7 +30,7 @@ public class CoreForgingEmiRecipe extends MoltaEmiRecipe {
             slot(widgets, ing(ingredients.get(i)), INPUT_X[i], 17);
         }
         slot(widgets, stack(recipe.result()), 108, 17);
-        arrow(widgets, 66, 17);
+        arrow(widgets, 73, 17);
 
         widgets.addTexture(CARD_TEXTURE, RecipeCardLayout.STEAM_ICON_X, RecipeCardLayout.FOOTER_ICON_Y, 10, 10, 12, 72);
         text(widgets, recipe.steamPerTick() + " mB/t", RecipeCardLayout.STEAM_TEXT_X, RecipeCardLayout.FOOTER_TEXT_Y);

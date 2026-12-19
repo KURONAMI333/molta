@@ -1,17 +1,17 @@
 {
   "type": "molta:washing",
-  "bonus_byproduct_chance": 0.33,
+  "bonus_byproduct_chance": 0.5,
   "bonus_byproduct_nugget": {
-    "count": 2,
+    "count": 3,
     "id": "minecraft:iron_nugget"
   },
-  "bonus_primary_chance": 0.33,
+  "bonus_primary_chance": 1.0,
   "bonus_primary_nugget": {
-    "count": 2,
+    "count": 5,
     "id": "molta:lead_nugget"
   },
   "input": {
-    "tag": "c:dusts/lead"
+    "tag": "c:raw_materials/lead"
   },
   "primary_output": {
     "count": 1,

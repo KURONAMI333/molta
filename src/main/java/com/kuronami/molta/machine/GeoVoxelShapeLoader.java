@@ -144,6 +144,10 @@ public final class GeoVoxelShapeLoader {
             JsonObject bone = boneElement.getAsJsonObject();
             String boneName = bone.has("name") && bone.get("name").isJsonPrimitive()
                     ? bone.get("name").getAsString() : "";
+            // Dynamic visual-only aircraft/docked-robot bones must not become static block collision.
+            if (boneName.startsWith("drone_") || boneName.startsWith("docked_bot")) {
+                continue;
+            }
             double[] offset = boneOffsets == null ? null : boneOffsets.get(boneName);
             double dx = offset != null && offset.length >= 3 ? offset[0] : 0.0;
             double dy = offset != null && offset.length >= 3 ? offset[1] : 0.0;

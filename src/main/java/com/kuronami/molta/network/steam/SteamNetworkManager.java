@@ -89,6 +89,7 @@ public class SteamNetworkManager {
         long now = serverLevel.getGameTime();
         for (SteamSegment segment : new ArrayList<>(manager.segments)) {
             segment.tickOverpressure(serverLevel);
+            segment.endNetworkTick();
             if (segment.isDirty() && now % 5L == 0L) {
                 for (BlockPos pos : segment.members()) {
                     BlockPos canonical = manager.canonicalPositionOf(serverLevel, pos);
@@ -201,6 +202,7 @@ public class SteamNetworkManager {
         if (segment == null) {
             return;
         }
+        SteamSegment oldSegment = getSegment(level, pos);
         long totalAmount = segment.amountMb();
         long destroyedShare = segment.shareFor(pos).getAmount();
         FluidStack template = segment.getFluidTemplate();
@@ -246,6 +248,7 @@ public class SteamNetworkManager {
             for (BlockPos memberPos : components.get(i)) {
                 part.addMember(memberPos, memberVolumeAt(level, memberPos));
             }
+            part.copySupplyStateFrom(oldSegment);
             register(part);
         }
     }
@@ -334,7 +337,7 @@ public class SteamNetworkManager {
                 }
             }
             if (pool.ratedVolumeMb() > 0 && !remainingMembers.isEmpty()) {
-                sources.add(new SourcePool(pool, template, remainingMembers));
+                sources.add(new SourcePool(pool, template, remainingMembers, segment));
             }
         }
 
@@ -373,7 +376,7 @@ public class SteamNetworkManager {
                             SteamSegment.isSuperheatedFluid(saved == null ? null : saved.getFluid()),
                             volume, saved == null ? 0 : saved.getAmount());
                     sources.add(new SourcePool(pool, saved == null ? FluidStack.EMPTY : saved.copy(),
-                            Set.of(memberPos)));
+                            Set.of(memberPos), null));
                 }
             }
         }
@@ -465,6 +468,9 @@ public class SteamNetworkManager {
                     componentVolumes[c], componentAmounts[c]);
             for (BlockPos memberPos : components.get(c)) {
                 segment.addMember(memberPos, memberVolumeAt(level, memberPos));
+            }
+            if (dominant != null && componentAmounts[c] > 0) {
+                segment.copySupplyStateFrom(dominant.sourceSegment);
             }
             register(segment);
         }
@@ -737,11 +743,15 @@ public class SteamNetworkManager {
         private final PoolState pool;
         private final FluidStack template;
         private final Set<BlockPos> members;
+        @Nullable
+        private final SteamSegment sourceSegment;
 
-        private SourcePool(PoolState pool, FluidStack template, Set<BlockPos> members) {
+        private SourcePool(PoolState pool, FluidStack template, Set<BlockPos> members,
+                           @Nullable SteamSegment sourceSegment) {
             this.pool = pool;
             this.template = template == null ? FluidStack.EMPTY : template;
             this.members = members;
+            this.sourceSegment = sourceSegment;
         }
     }
 

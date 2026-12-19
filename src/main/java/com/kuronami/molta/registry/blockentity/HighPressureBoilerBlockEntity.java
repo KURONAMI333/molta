@@ -549,25 +549,26 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
     }
 
     private void pushSteam(ServerLevel serverLevel) {
+        SteamSegment segment = SteamNetworkManager.get(serverLevel)
+                .adjacentSegment(serverLevel, java.util.List.of(worldPosition));
+        int rated = SteamPressureNetworkLogic.boilerSupplyPressureMbar(
+                SteamPressureNetworkLogic.BoilerKind.HIGH_PRESSURE_BOILER, 0, structureHeight,
+                superheated, overdriveBypass, false);
         int remaining = Math.min(PUSH_MB_PER_TICK, steamTank.getFluidAmount());
         if (remaining <= 0) {
+            if (active && segment != null) {
+                segment.reportSupplyPressure(rated);
+            }
             return;
         }
         FluidStack stored = steamTank.getFluidInTank(0);
-        SteamSegment segment = SteamNetworkManager.get(serverLevel)
-                .adjacentSegment(serverLevel, java.util.List.of(worldPosition));
-        if (segment != null) {
-            int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
-                    SteamPressureNetworkLogic.BoilerKind.HIGH_PRESSURE_BOILER, 0, structureHeight,
-                    superheated, overdriveBypass, false);
-            remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
-                    PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
-            if (remaining <= 0) {
-                return;
-            }
-        }
+        long segmentBefore = segment != null ? segment.amountMb() : 0;
         for (Direction dir : Direction.values()) {
             if (remaining <= 0) {
+                if (segment != null) {
+                    segment.reportSupplyPressure(rated);
+                }
+                recordBoilerSupply(segment, segmentBefore);
                 return;
             }
             IFluidHandler dest = neighborHandler(dir, serverLevel);
@@ -587,6 +588,20 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
                 remaining -= moved;
                 setChanged();
             }
+        }
+        if (segment != null) {
+            segment.reportSupplyPressure(rated);
+        }
+        recordBoilerSupply(segment, segmentBefore);
+    }
+
+    private void recordBoilerSupply(SteamSegment segment, long beforeAmount) {
+        if (segment == null) {
+            return;
+        }
+        long added = segment.amountMb() - beforeAmount;
+        if (added > 0) {
+            segment.recordSupplyFlow((int) Math.min(added, Integer.MAX_VALUE));
         }
     }
 

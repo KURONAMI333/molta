@@ -22,7 +22,7 @@ public class MeltingEmiRecipe extends MoltaEmiRecipe {
         int amount = recipe.getOutput().getAmount();
         tank(widgets, fluid(recipe.getOutput()), 98, 6, amount);
         text(widgets, String.valueOf(amount), 118, 22);
-        arrow(widgets, 58, 17);
+        arrow(widgets, 57, 17);
         footer(widgets, 24, false, recipe.getTicks(), true);
     }
 }

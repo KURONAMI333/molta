@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -178,15 +179,20 @@ public class MoltaDronePortGameTests {
             int pipeWater = fluidPipe.getFluidAmount();
             int receiverWater = receiver.getCargoFluidAmount();
             int totalWater = tankWater + pipeWater + receiverWater;
+            boolean noDroneEntity = level.getEntitiesOfClass(SteamDroneEntity.class,
+                    new AABB(senderPos).inflate(64.0)).isEmpty();
             boolean arrived = chestIron == CARGO_IRON_COUNT
                     && tankWater + pipeWater == CARGO_WATER_MB
                     && totalWater == CARGO_WATER_MB
                     && tank.getCombinedFluid().getFluid() == Fluids.WATER
                     && countItem(receiver, Items.IRON_INGOT) == 0
-                    && !sender.hasActiveDrone();
+                    && receiver.getIncomingTransfers().isEmpty()
+                    && sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED
+                    && noDroneEntity;
             helper.assertTrue(arrived, "drone cargo did not arrive in full: chestIron=" + chestIron
                     + ", tankWater=" + tankWater + ", pipeWater=" + pipeWater
-                    + ", receiverWater=" + receiverWater + ", activeDrone=" + sender.hasActiveDrone());
+                    + ", receiverWater=" + receiverWater + ", state=" + sender.getFlightState()
+                    + ", noDroneEntity=" + noDroneEntity);
         });
     }
 
@@ -250,13 +256,13 @@ public class MoltaDronePortGameTests {
         helper.succeedWhen(() -> {
             int iron = countItem(sender, Items.IRON_INGOT);
             FluidStack fluid = sender.getCargoFluidTank().getFluid();
-            boolean returned = !sender.hasActiveDrone()
+            boolean returned = sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED
                     && iron == CARGO_IRON_COUNT
                     && fluid.getFluid() == Fluids.WATER
                     && fluid.getAmount() == CARGO_WATER_MB;
             helper.assertTrue(returned, "drone lost cargo on destroyed target: iron=" + iron
                     + ", fluid=" + fluid.getAmount() + "/" + fluid.getFluid()
-                    + ", activeDrone=" + sender.hasActiveDrone());
+                    + ", state=" + sender.getFlightState());
         });
     }
 
@@ -302,15 +308,6 @@ public class MoltaDronePortGameTests {
                 "route card did not save the port position after useItemOn: "
                         + DroneRouteCardItem.getSavedPos(card));
         helper.succeed();
-    }
-
-    private static void assertDroneAt(GameTestHelper helper, SteamDroneEntity drone,
-            double x, double y, double z, String what) {
-        boolean matches = Math.abs(drone.getX() - x) < 1.0e-4
-                && Math.abs(drone.getY() - y) < 1.0e-4
-                && Math.abs(drone.getZ() - z) < 1.0e-4;
-        helper.assertTrue(matches, what + ": expected (" + x + ", " + y + ", " + z
-                + ") but drone is at " + drone.position());
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
@@ -359,40 +356,97 @@ public class MoltaDronePortGameTests {
         });
     }
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
-    public static void droneSpawnsAtLandingPadCenterForPortFacing(GameTestHelper helper) {
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 500)
+    public static void dronePortCyclesFlightStatesWithoutSpawningEntity(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos northPos = new BlockPos(2, 2, 2);
-        BlockPos eastPos = new BlockPos(5, 2, 2);
-        helper.setBlock(northPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState()
-                .setValue(SteamDronePortBlock.FACING, Direction.NORTH));
-        helper.setBlock(eastPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState()
-                .setValue(SteamDronePortBlock.FACING, Direction.EAST));
-
-        BlockPos northAbs = helper.absolutePos(northPos);
-        SteamDroneEntity northDrone = SteamDroneEntity.spawnForFlight(level, northAbs,
-                helper.absolutePos(northPos.offset(4, 0, 4)), List.of(), FluidStack.EMPTY);
-        helper.assertTrue(northDrone != null, "failed to spawn drone at north-facing port");
-        if (northDrone == null) {
+        BlockPos base = highChunkOrigin(helper, 88);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(9, 0, 0);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
             return;
         }
-        assertDroneAt(helper, northDrone, northAbs.getX() + 1.0,
-                northAbs.getY() + SteamDroneEntity.LANDING_Y_OFFSET, northAbs.getZ() + 1.0,
-                "north-facing pad center spawn");
-        northDrone.discard();
+        sender.setTargetPos(receiverPos);
+        loadCargo(sender);
+        boolean[] seenPacking = new boolean[SteamDronePortBlockEntity.DroneFlightState.values().length];
+        helper.succeedWhen(() -> {
+            SteamDronePortBlockEntity.DroneFlightState state = sender.getFlightState();
+            seenPacking[state.ordinal()] = true;
+            boolean noDroneEntity = level.getEntitiesOfClass(SteamDroneEntity.class,
+                    new AABB(senderPos).inflate(64.0)).isEmpty();
+            helper.assertTrue(noDroneEntity, "drone port spawned a SteamDroneEntity");
+            boolean cycled = state == SteamDronePortBlockEntity.DroneFlightState.PARKED
+                    && seenPacking[SteamDronePortBlockEntity.DroneFlightState.TAKING_OFF.ordinal()]
+                    && seenPacking[SteamDronePortBlockEntity.DroneFlightState.AWAY.ordinal()]
+                    && seenPacking[SteamDronePortBlockEntity.DroneFlightState.LANDING.ordinal()];
+            helper.assertTrue(cycled, "flight state cycle incomplete: state=" + state
+                    + ", seen=" + java.util.Arrays.toString(seenPacking));
+        });
+    }
 
-        BlockPos eastAbs = helper.absolutePos(eastPos);
-        SteamDroneEntity eastDrone = SteamDroneEntity.spawnForFlight(level, eastAbs,
-                helper.absolutePos(eastPos.offset(-4, 0, 4)), List.of(), FluidStack.EMPTY);
-        helper.assertTrue(eastDrone != null, "failed to spawn drone at east-facing port");
-        if (eastDrone == null) {
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 700)
+    public static void receiverHoldsOverdueTransferWhenFullAndDeliversWhenSpaceOpens(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper, 104);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(9, 0, 0);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
             return;
         }
-        assertDroneAt(helper, eastDrone, eastAbs.getX() + 0.5 - 0.5,
-                eastAbs.getY() + SteamDroneEntity.LANDING_Y_OFFSET, eastAbs.getZ() + 0.5 + 0.5,
-                "east-facing pad center spawn");
-        eastDrone.discard();
-        helper.succeed();
+        sender.setTargetPos(receiverPos);
+        loadCargo(sender);
+
+        helper.runAfterDelay(40, () -> {
+            // Fill the receiver after launch so the in-flight transfer cannot fit on arrival.
+            for (int slot = 0; slot < SteamDronePortBlockEntity.INVENTORY_SLOTS; slot++) {
+                receiver.getInventory().setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            receiver.getCargoFluidTank().fill(new FluidStack(Fluids.WATER, SteamDronePortBlockEntity.CARGO_CAPACITY_MB),
+                    IFluidHandler.FluidAction.EXECUTE);
+        });
+
+        helper.runAfterDelay(260, () -> {
+            helper.assertValueEqual(1, receiver.getIncomingTransfers().size(),
+                    "full receiver must hold the overdue transfer instead of losing it");
+            SteamDronePortBlockEntity.IncomingTransfer held = receiver.getIncomingTransfers().get(0);
+            int heldIron = 0;
+            for (ItemStack stack : held.getItems()) {
+                if (stack.is(Items.IRON_INGOT)) {
+                    heldIron += stack.getCount();
+                }
+            }
+            helper.assertValueEqual(CARGO_IRON_COUNT, heldIron, "held transfer lost items");
+            helper.assertValueEqual(CARGO_WATER_MB, held.getFluid().getAmount(), "held transfer lost fluid");
+            helper.assertTrue(held.getFluid().getFluid() == Fluids.WATER, "held transfer fluid type changed");
+            helper.assertTrue(countItem(receiver, Items.IRON_INGOT) == 0,
+                    "full receiver took items before space opened");
+            // Open space: the held transfer must be inserted on subsequent ticks.
+            for (int slot = 0; slot < SteamDronePortBlockEntity.INVENTORY_SLOTS; slot++) {
+                receiver.getInventory().setStackInSlot(slot, ItemStack.EMPTY);
+            }
+            receiver.getCargoFluidTank().drain(SteamDronePortBlockEntity.CARGO_CAPACITY_MB,
+                    IFluidHandler.FluidAction.EXECUTE);
+        });
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(receiver.getIncomingTransfers().isEmpty(),
+                    "held transfer was not consumed after space opened");
+            helper.assertTrue(countItem(receiver, Items.IRON_INGOT) == CARGO_IRON_COUNT,
+                    "held iron was not delivered: " + countItem(receiver, Items.IRON_INGOT));
+            FluidStack fluid = receiver.getCargoFluidTank().getFluid();
+            helper.assertTrue(fluid.getFluid() == Fluids.WATER && fluid.getAmount() == CARGO_WATER_MB,
+                    "held fluid was not delivered: " + fluid.getAmount() + "/" + fluid.getFluid());
+            helper.assertTrue(level.getEntitiesOfClass(SteamDroneEntity.class,
+                    new AABB(senderPos).inflate(64.0)).isEmpty(),
+                    "drone port spawned a SteamDroneEntity");
+        });
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
@@ -416,12 +470,16 @@ public class MoltaDronePortGameTests {
         int steamBefore = sender.getSteamTank().getFluidAmount();
 
         helper.runAfterDelay(30, () -> {
+            helper.assertTrue(sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "sender left PARKED for a full receiver: " + sender.getFlightState());
             helper.assertTrue(!sender.hasActiveDrone(),
                     "sender launched a drone into a full receiver");
             helper.assertValueEqual(steamBefore, sender.getSteamTank().getFluidAmount(),
                     "sender burned steam on a flight that cannot deliver");
             helper.assertValueEqual(CARGO_IRON_COUNT, countItem(sender, Items.IRON_INGOT),
                     "sender cargo left the port for a full receiver");
+            helper.assertValueEqual(CARGO_WATER_MB, sender.getCargoFluidAmount(),
+                    "sender fluid left the port for a full receiver");
             helper.succeed();
         });
     }

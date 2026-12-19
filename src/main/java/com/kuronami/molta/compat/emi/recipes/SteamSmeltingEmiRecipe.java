@@ -24,11 +24,11 @@ public class SteamSmeltingEmiRecipe extends MoltaEmiRecipe {
         cardBackground(widgets);
         slot(widgets, ing(recipe.getPrimaryIngredient(), recipe.getPrimaryCount()), 12, 17);
         if (recipe.getSecondaryCount() > 0) {
-            widgets.addTexture(EmiTexture.PLUS, 35, 19);
+            widgets.addTexture(EmiTexture.PLUS, 32, 19);
             slot(widgets, ing(recipe.getSecondaryIngredient(), recipe.getSecondaryCount()), 50, 17);
         }
         slot(widgets, stack(recipe.getResult()), 116, 17);
-        arrow(widgets, 78, 17);
+        arrow(widgets, 79, 17);
         footer(widgets, 12, false, recipe.getTicks(), false);
     }
 }

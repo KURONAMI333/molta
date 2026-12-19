@@ -5,6 +5,7 @@ import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.logic.MoltenTroughLogic;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
@@ -332,6 +333,13 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             int accepted = segment.fill(drained, IFluidHandler.FluidAction.EXECUTE, budget);
             budget -= accepted;
             if (accepted > 0) {
+                if (SteamSegment.isSteamFluid(drained.getFluid())) {
+                    segment.recordSupplyFlow(accepted);
+                    if (!isBoilerSource(serverLevel, neighborPos)) {
+                        segment.reportSupplyPressure(SteamPressureNetworkLogic.baseMbar(
+                                SteamSegment.isSuperheatedFluid(drained.getFluid())));
+                    }
+                }
                 recordVisualFlow(drained);
                 setChanged();
             }
@@ -386,6 +394,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             int moved = dest.fill(toMove, IFluidHandler.FluidAction.EXECUTE);
             if (moved > 0) {
                 segment.drain(moved, IFluidHandler.FluidAction.EXECUTE, maxFlowMbPerTick);
+                segment.recordDemandFlow(moved);
                 recordVisualFlow(toMove.copyWithAmount(moved));
                 remaining -= moved;
                 setChanged();
@@ -413,6 +422,23 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         }
         return manager.getSegment(serverLevel, neighborPos) == own
                 || manager.getSegment(serverLevel, probe) == own;
+    }
+
+    private static boolean isBoilerSource(ServerLevel serverLevel, BlockPos pos) {
+        BlockPos probe = pos;
+        BlockState state = serverLevel.getBlockState(pos);
+        if (state.getBlock() instanceof MachinePartBlock) {
+            probe = MachineFootprint.masterPos(pos, state);
+            if (!serverLevel.isLoaded(probe)) {
+                return false;
+            }
+        }
+        BlockEntity be = serverLevel.getBlockEntity(probe);
+        return be instanceof SteamBoilerBlockEntity
+                || be instanceof MagmaBoilerBlockEntity
+                || be instanceof HighPressureBoilerBlockEntity
+                || be instanceof WasteHeatBoilerBlockEntity
+                || be instanceof MagmaCoreBlockEntity;
     }
 
     /** Sends the rendered fluid to clients when it changes enough, at most every 4 ticks. */
@@ -589,6 +615,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             if (segment != null) {
                 FluidStack drained = segment.drain(resource, action, maxFlowMbPerTick);
                 if (action.execute() && !drained.isEmpty()) {
+                    segment.recordDemandFlow(drained.getAmount());
                     setChanged();
                 }
                 return drained;
@@ -607,6 +634,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             if (segment != null) {
                 FluidStack drained = segment.drain(maxDrain, action, maxFlowMbPerTick);
                 if (action.execute() && !drained.isEmpty()) {
+                    segment.recordDemandFlow(drained.getAmount());
                     setChanged();
                 }
                 return drained;

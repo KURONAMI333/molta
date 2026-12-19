@@ -2,6 +2,9 @@ package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.client.MachineItemRenderer;
+import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
+import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SteamCrafterBlock;
 import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -62,12 +65,19 @@ public class SteamCrafterRenderer extends GeoBlockRenderer<SteamCrafterBlockEnti
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         poseStack.popPose();
         renderGhostPattern(animatable, facing, poseStack, bufferSource, packedLight, packedOverlay);
+        updateLoopSound(animatable);
+    }
+
+    private void updateLoopSound(SteamCrafterBlockEntity animatable) {
+        MachineLoopSounds.updateMachine(animatable,
+                MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
+                new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
 
     private void renderGhostPattern(SteamCrafterBlockEntity animatable, Direction facing, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         for (int index = 0; index < SteamCrafterBlockEntity.GHOST_SLOTS; index++) {
-            ItemStack stack = animatable.getGhostPattern().getStackInSlot(index);
+            ItemStack stack = animatable.getDisplayPatternSlot(index);
             if (stack.isEmpty()) {
                 continue;
             }

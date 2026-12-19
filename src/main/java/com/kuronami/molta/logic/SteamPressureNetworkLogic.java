@@ -28,12 +28,24 @@ public final class SteamPressureNetworkLogic {
 
     public static final int OVERPRESSURE_ENTER_NORMAL_MBAR = 8_500;
     public static final int OVERPRESSURE_EXIT_NORMAL_MBAR = 8_000;
-    public static final int OVERPRESSURE_ENTER_SUPER_MBAR = 10_500;
-    public static final int OVERPRESSURE_EXIT_SUPER_MBAR = 10_000;
+    public static final int OVERPRESSURE_ENTER_SUPER_MBAR = 11_000;
+    public static final int OVERPRESSURE_EXIT_SUPER_MBAR = 10_500;
 
-    public static final int RELIEF_DEFAULT_NORMAL_MBAR = 8_400;
-    public static final int RELIEF_DEFAULT_SUPER_MBAR = 10_400;
+    public static final int RELIEF_DEFAULT_NORMAL_MBAR = 8_200;
+    public static final int RELIEF_DEFAULT_SUPER_MBAR = 10_500;
     public static final int RELIEF_MAX_RATE_MB_PER_TICK = 600;
+
+    public static final int REGULATOR_OPEN_NORMAL_MBAR = 8_200;
+    public static final int REGULATOR_OPEN_SUPER_MBAR = 10_500;
+
+    /** Ticks without any boiler/source report before the supply rating starts fading. */
+    public static final int SUPPLY_TTL_TICKS = 40;
+    /** Millibars the tracked supply rating loses per tick once stale. */
+    public static final int SUPPLY_DECAY_MBAR_PER_TICK = 150;
+
+    public static final int WASTE_HEAT_BOILER_SUPPLY_MBAR = 4_500;
+    public static final int MAGMA_CORE_SUPPLY_MBAR = 10_000;
+    public static final int MAGMA_CORE_BOOST_SUPPLY_MBAR = 11_500;
 
     public static final int VENT_BLEED_MB_PER_TICK = 40;
     public static final int WHISTLE_COOLDOWN_TICKS = 120;
@@ -127,13 +139,40 @@ public final class SteamPressureNetworkLogic {
         return compressibleSteam ? ratedVolumeMb + ratedVolumeMb / 2 : ratedVolumeMb;
     }
 
-    /** Actual segment pressure in millibars, clamped to the compressed ceiling. */
-    public static int pressureMbar(long totalSteamMb, long ratedVolumeMb, boolean superheated) {
-        if (ratedVolumeMb <= 0 || totalSteamMb <= 0) {
+    /**
+     * Segment pressure in the supply/load model. The rated supply pressure is
+     * the operating pressure of the network; the fill ratio is only an
+     * inventory gauge. When this tick's demand exceeds supply, the over-demand
+     * ratio lowers the pressure smoothly, attenuated by the stored volume
+     * buffer so a large pressure drum damps burst draws. A relief valve can
+     * cap the reported pressure at its threshold.
+     */
+    public static int networkPressureMbar(long totalSteamMb, long ratedVolumeMb, boolean superheated,
+                                          int supplyRatedMbar, long tickSupplyMb, long tickDemandMb,
+                                          int pressureCapMbar) {
+        if (ratedVolumeMb <= 0 || totalSteamMb <= 0 || supplyRatedMbar <= 0) {
             return 0;
         }
-        long raw = (totalSteamMb * baseMbar(superheated)) / ratedVolumeMb;
-        return (int) Math.min(maxPressureMbar(superheated), raw);
+        int ceiling = maxPressureMbar(superheated);
+        int pressure = Math.min(supplyRatedMbar, ceiling);
+        long supply = Math.max(0L, tickSupplyMb);
+        long demand = Math.max(0L, tickDemandMb);
+        if (demand > supply) {
+            long deficit = demand - supply;
+            double overload = deficit / (double) demand;
+            double buffer = Math.min(1.0, deficit / (double) ratedVolumeMb);
+            pressure = (int) Math.round(pressure - pressure * overload * buffer);
+        }
+        if (pressureCapMbar > 0) {
+            pressure = Math.min(pressure, pressureCapMbar);
+        }
+        return Math.max(0, Math.min(ceiling, pressure));
+    }
+
+    /** Actual segment pressure in millibars using the reference supplied rating (no load, no cap). */
+    public static int pressureMbar(long totalSteamMb, long ratedVolumeMb, boolean superheated) {
+        return networkPressureMbar(totalSteamMb, ratedVolumeMb, superheated,
+                baseMbar(superheated), 0, 0, 0);
     }
 
     public static double pressureBar(long totalSteamMb, long ratedVolumeMb, boolean superheated) {
@@ -332,44 +371,58 @@ public final class SteamPressureNetworkLogic {
     }
 
     /**
-     * Boiler pressure cap in millibars. Normal operation stops at or
-     * below 8.2 BAR for the lower boilers; the overdrive bypass and a
-     * lit auxiliary burner each raise the cap by 1.5 BAR, clamped to
-     * the compressed ceiling of the steam kind.
+     * Boiler rated supply pressure in millibars. This is the pressure a
+     * running boiler presents to the connected steam network (the maximum of
+     * all connected sources wins). Normal boilers stay at or below 7.0 / 8.0
+     * BAR so ordinary hookups never overpressure; the overdrive bypass
+     * raises a normal boiler to 9.0 BAR and a magma boiler to 9.2 BAR. The
+     * high-pressure boiler runs 7.5 BAR normal, 9.5 BAR superheated, and
+     * 11.5 BAR with the overdrive bypass. The magma core runs 10.0 BAR
+     * superheated, 11.5 BAR boosted.
      */
-    public static int boilerPressureCapMbar(BoilerKind kind, int bellowsCount, int hpHeight,
-                                            boolean superheated, boolean overdriveBypass, boolean auxBurnerLit) {
+    public static int boilerSupplyPressureMbar(BoilerKind kind, int bellowsCount, int hpHeight,
+                                               boolean superheated, boolean overdriveBypass, boolean auxBurnerLit) {
         int bellows = Math.max(0, Math.min(2, bellowsCount));
         BoilerKind effective = kind == null ? BoilerKind.STEAM_BOILER : kind;
-        int cap = switch (effective) {
-            case STEAM_BOILER -> NORMAL_BASE_MBAR + bellows * 1_100;
-            case MAGMA_BOILER -> Math.min(8_200, 6_800 + bellows * 700);
-            case HIGH_PRESSURE_BOILER -> {
-                if (!superheated) {
-                    yield 8_200;
-                }
-                yield hpHeight >= 5 ? 10_200 : hpHeight == 4 ? 9_800 : 9_200;
-            }
-            case MAGMA_CORE -> 10_200;
+        boolean boost = overdriveBypass || auxBurnerLit;
+        return switch (effective) {
+            case STEAM_BOILER -> boost ? 9_000 : switch (bellows) {
+                case 0 -> 4_500;
+                case 1 -> 5_800;
+                default -> 7_000;
+            };
+            case MAGMA_BOILER -> boost ? 9_200 : switch (bellows) {
+                case 0 -> 5_500;
+                case 1 -> 6_800;
+                default -> 8_000;
+            };
+            case HIGH_PRESSURE_BOILER -> boost ? 11_500 : (superheated ? 9_500 : 7_500);
+            case MAGMA_CORE -> boost ? MAGMA_CORE_BOOST_SUPPLY_MBAR : MAGMA_CORE_SUPPLY_MBAR;
         };
-        if (overdriveBypass || auxBurnerLit) {
-            cap = Math.min(cap + 1_500, superheated ? 12_000 : 9_000);
-        }
-        return cap;
+    }
+
+    /** Backwards-compatible name for the boiler rated supply pressure. */
+    public static int boilerPressureCapMbar(BoilerKind kind, int bellowsCount, int hpHeight,
+                                            boolean superheated, boolean overdriveBypass, boolean auxBurnerLit) {
+        return boilerSupplyPressureMbar(kind, bellowsCount, hpHeight, superheated, overdriveBypass, auxBurnerLit);
+    }
+
+    /** Magnitude of the magma core supply rating at the given output boost state. */
+    public static int magmaCoreSupplyPressureMbar(boolean boosted) {
+        return boosted ? MAGMA_CORE_BOOST_SUPPLY_MBAR : MAGMA_CORE_SUPPLY_MBAR;
     }
 
     /**
-     * Amount a boiler pushes in one tick. Output fades as the pool
-     * pressure approaches the cap but never drops below 15% until the
-     * cap is reached, then it stops entirely.
+     * Amount a boiler pushes in one tick. In the supply/load model the rated
+     * pressure is the operating point rather than a stop valve: a running
+     * boiler keeps supplying its output and the pool capacity/relief valve
+     * bounds the stored steam.
      */
     public static int computeBoilerPushMb(int baseOutputMb, int currentPressureMbar, int capPressureMbar) {
-        if (baseOutputMb <= 0 || capPressureMbar <= 0 || currentPressureMbar >= capPressureMbar) {
+        if (baseOutputMb <= 0 || capPressureMbar <= 0) {
             return 0;
         }
-        double ratio = (double) (capPressureMbar - currentPressureMbar) / (capPressureMbar * 0.35);
-        double factor = Math.max(0.15, Math.min(1.0, ratio));
-        return Math.max(0, (int) Math.floor(baseOutputMb * factor));
+        return baseOutputMb;
     }
 
     /**
@@ -410,19 +463,39 @@ public final class SteamPressureNetworkLogic {
     }
 
     /**
-     * Relief valve bleed for one tick: whatever amount sits above the
-     * target for the threshold pressure, up to the rate limit.
+     * Relief valve bleed for one tick in the supply/load model. Below or at
+     * the threshold the valve returns 0 (not a single millibucket is drained).
+     * Above the threshold the minimal bleed trims the inventory above the
+     * threshold's share of the rated volume; the valve also clamps the
+     * segment pressure at the threshold.
      */
-    public static int computeReliefBleedMb(PoolState pool, int thresholdMbar, int maxRateMbPerTick) {
-        if (pool == null || pool.ratedVolumeMb() <= 0 || maxRateMbPerTick <= 0 || thresholdMbar < 0) {
+    public static int computeReliefBleedMb(PoolState pool, int thresholdMbar, int maxRateMbPerTick,
+                                           int supplyRatedMbar, long tickSupplyMb, long tickDemandMb) {
+        if (pool == null || pool.ratedVolumeMb() <= 0 || maxRateMbPerTick <= 0 || thresholdMbar <= 0
+                || supplyRatedMbar <= 0 || pool.amountMb() <= 0) {
             return 0;
         }
-        long target = targetAmountMb(pool.ratedVolumeMb(), thresholdMbar, pool.superheated());
+        int raw = networkPressureMbar(pool.amountMb(), pool.ratedVolumeMb(), pool.superheated(),
+                supplyRatedMbar, tickSupplyMb, tickDemandMb, 0);
+        if (raw <= thresholdMbar) {
+            return 0;
+        }
+        long target = (long) Math.min(Long.MAX_VALUE,
+                ((long) thresholdMbar * pool.ratedVolumeMb()) / supplyRatedMbar);
         long excess = pool.amountMb() - target;
         if (excess <= 0) {
             return 0;
         }
         return (int) Math.min(excess, (long) maxRateMbPerTick);
+    }
+
+    /** Legacy pool-only overload: uses the pool's reference supply rating. */
+    public static int computeReliefBleedMb(PoolState pool, int thresholdMbar, int maxRateMbPerTick) {
+        if (pool == null) {
+            return 0;
+        }
+        return computeReliefBleedMb(pool, thresholdMbar, maxRateMbPerTick,
+                baseMbar(pool.superheated()), 0, 0);
     }
 
     /**
@@ -443,9 +516,14 @@ public final class SteamPressureNetworkLogic {
             return 0;
         }
         boolean downstreamSuperheated = downstreamEmpty ? upstream.superheated() : downstream.superheated();
+        int reference = baseMbar(downstreamSuperheated);
         long target = targetAmountMb(downstream.ratedVolumeMb(), targetDownstreamMbar, downstreamSuperheated);
+        // In the supply model the downstream pressure is governed by the
+        // passed supply rating; the inventory target still uses the detent
+        // ratio against the reference base.
         long missing = target - downstream.amountMb();
         if (missing <= 0) {
+            // A downstream pool that already reads at/above the cap needs nothing.
             return 0;
         }
         long moved = Math.min(missing, Math.min(upstream.amountMb(), (long) maxTransferMbPerTick));

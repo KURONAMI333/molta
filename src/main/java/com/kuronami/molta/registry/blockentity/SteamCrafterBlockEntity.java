@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.SteamCrafterBlock;
@@ -14,8 +15,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -24,11 +29,15 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
@@ -40,12 +49,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Steam crafting machine. The 3x3 ghost pattern selects a crafting recipe;
- * physical materials are drawn from the nine input slots, processed over
- * {@link #BASE_TICKS} ticks while steam is consumed, and the result plus any
- * container remainders is committed only after a full simulation on copies.
+ * Steam crafting machine with two modes controlled by {@link #isPatternLocked()}:
+ * <ul>
+ *   <li>Unlocked (default): the 3x3 grid holds physical stacks like a crafting table,
+ *       showing an immediate output preview and crafting when steam is supplied.</li>
+ *   <li>Locked (automation): the 3x3 grid stores a ghost pattern and pulls ingredients
+ *       from the nine-slot input buffer (or piped items) continuously.</li>
+ * </ul>
+ * Unsafe special/custom recipes ({@link #isUnsafeCustomRecipe(Recipe)}) are always blocked.
  */
-public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
+public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity, Clearable {
     public static final int BASE_STEAM_PER_TICK = 12;
     public static final int BASE_TICKS = 40;
 
@@ -64,8 +77,36 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     @Nullable
     private RecipeManager cachedRecipeManager;
     private int cachedPatternRevision = -1;
+    private boolean cachedPatternLocked;
     private List<RecipeHolder<CraftingRecipe>> cachedCandidateRecipes = List.of();
 
+    private boolean patternLocked = false;
+    private boolean suppressAutoLock = false;
+    @Nullable
+    private ResourceLocation activeRecipeId;
+
+    private int clientSyncedPressureMbar = -1;
+    private boolean clientSyncedSuperheated;
+    private boolean hasClientTelemetry;
+
+    /** Real 3x3 crafting grid used when {@link #patternLocked} is false. */
+    private final ItemStackHandler craftingGrid = new ItemStackHandler(GHOST_SLOTS) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return isValidContainerContent(stack);
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            patternRevision++;
+            setChanged();
+            if (!patternLocked) {
+                syncBlockUpdate();
+            }
+        }
+    };
+
+    /** Nine-slot ghost pattern container used when {@link #patternLocked} is true. */
     private final ItemStackHandler ghostPattern = new ItemStackHandler(GHOST_SLOTS) {
         @Override
         public int getSlotLimit(int slot) {
@@ -80,11 +121,12 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
 
         @Override
         protected void onContentsChanged(int slot) {
+            if (!suppressAutoLock && !patternLocked && hasAnyItem(this)) {
+                patternLocked = true;
+            }
             patternRevision++;
             setChanged();
-            if (level != null && !level.isClientSide) {
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-            }
+            syncBlockUpdate();
         }
     };
 
@@ -98,9 +140,256 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         this.externalItemHandler = new PatternRestrictedItemHandler(super.externalItemHandler());
     }
 
+    /** Real 3x3 crafting grid (used when unlocked). */
+    public ItemStackHandler getCraftingGrid() {
+        return craftingGrid;
+    }
+
     /** The nine-slot ghost pattern container; each slot holds at most one sample item. */
     public ItemStackHandler getGhostPattern() {
         return ghostPattern;
+    }
+
+    /** True when locked in automated ghost-pattern mode; false in intuitive direct-grid mode. */
+    public boolean isPatternLocked() {
+        return patternLocked;
+    }
+
+    /** Active 3x3 slot stack for world-deck rendering (ghost pattern when locked, crafting grid otherwise). */
+    public ItemStack getDisplayPatternSlot(int index) {
+        if (index < 0 || index >= GHOST_SLOTS) {
+            return ItemStack.EMPTY;
+        }
+        return patternLocked ? ghostPattern.getStackInSlot(index) : craftingGrid.getStackInSlot(index);
+    }
+
+    public void togglePatternLock(@Nullable Player player) {
+        setPatternLocked(!patternLocked, player);
+    }
+
+    public void setPatternLocked(boolean locked) {
+        setPatternLocked(locked, null);
+    }
+
+    public void setPatternLocked(boolean locked, @Nullable Player player) {
+        if (this.patternLocked == locked) {
+            return;
+        }
+        suppressAutoLock = true;
+        try {
+            if (locked) {
+                if (hasAnyItem(craftingGrid)) {
+                    for (int i = 0; i < GHOST_SLOTS; i++) {
+                        ItemStack gridStack = craftingGrid.getStackInSlot(i);
+                        ghostPattern.setStackInSlot(i, gridStack.isEmpty() ? ItemStack.EMPTY : gridStack.copyWithCount(1));
+                    }
+                } else {
+                    clearHandler(ghostPattern);
+                }
+                moveCraftingGridToInputBuffer(player);
+                this.patternLocked = true;
+            } else {
+                this.patternLocked = false;
+                clearHandler(ghostPattern);
+            }
+        } finally {
+            suppressAutoLock = false;
+        }
+        this.progress = 0;
+        this.activeRecipeId = null;
+        this.patternRevision++;
+        setChanged();
+        syncBlockUpdate();
+    }
+
+    private void moveCraftingGridToInputBuffer(@Nullable Player player) {
+        for (int i = 0; i < GHOST_SLOTS; i++) {
+            ItemStack stack = craftingGrid.getStackInSlot(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = stack.copy();
+            for (int inputSlot = 0; inputSlot < INPUT_SLOTS && !remaining.isEmpty(); inputSlot++) {
+                remaining = inventory.insertItem(inputSlot, remaining, false);
+            }
+            if (!remaining.isEmpty()) {
+                if (player != null) {
+                    player.getInventory().placeItemBackInInventory(remaining);
+                } else if (level != null && !level.isClientSide) {
+                    ItemEntity drop = new ItemEntity(level,
+                            worldPosition.getX() + 0.5, worldPosition.getY() + 0.8, worldPosition.getZ() + 0.5,
+                            remaining);
+                    drop.setDefaultPickUpDelay();
+                    level.addFreshEntity(drop);
+                }
+            }
+            craftingGrid.setStackInSlot(i, ItemStack.EMPTY);
+        }
+    }
+
+    private static void clearHandler(ItemStackHandler handler) {
+        for (int i = 0; i < handler.getSlots(); i++) {
+            if (!handler.getStackInSlot(i).isEmpty()) {
+                handler.setStackInSlot(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    private static boolean hasAnyItem(ItemStackHandler handler) {
+        for (int i = 0; i < handler.getSlots(); i++) {
+            if (!handler.getStackInSlot(i).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isValidContainerContent(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return true;
+        }
+        if (stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
+            return false;
+        }
+        return stack.canFitInsideContainerItems();
+    }
+
+    /** Guard preventing free/NBT-exploiting crafting of dynamic {@link CustomRecipe} or special recipes. */
+    public static boolean isUnsafeCustomRecipe(@Nullable Recipe<?> recipe) {
+        return recipe == null || recipe.isSpecial() || recipe instanceof CustomRecipe;
+    }
+
+    /** Computes the live output preview for any 3x3 item source without consuming items or requiring steam. */
+    public static ItemStack computePreviewResult(@Nullable Level level, @Nullable IItemHandler grid) {
+        if (level == null || grid == null || grid.getSlots() < GHOST_SLOTS) {
+            return ItemStack.EMPTY;
+        }
+        List<ItemStack> items = new ArrayList<>(GHOST_SLOTS);
+        boolean hasAny = false;
+        for (int i = 0; i < GHOST_SLOTS; i++) {
+            ItemStack stack = grid.getStackInSlot(i);
+            if (stack.isEmpty()) {
+                items.add(ItemStack.EMPTY);
+            } else {
+                hasAny = true;
+                items.add(stack.copyWithCount(1));
+            }
+        }
+        if (!hasAny) {
+            return ItemStack.EMPTY;
+        }
+        CraftingInput positioned = CraftingInput.of(3, 3, items);
+        if (positioned.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        RecipeManager manager = level.getRecipeManager();
+        for (RecipeHolder<CraftingRecipe> holder : manager.getRecipesFor(RecipeType.CRAFTING, positioned, level)) {
+            CraftingRecipe recipe = holder.value();
+            if (isUnsafeCustomRecipe(recipe)) {
+                continue;
+            }
+            if (!recipe.matches(positioned, level)) {
+                continue;
+            }
+            ItemStack result = recipe.assemble(positioned, level.registryAccess());
+            if (!result.isEmpty()) {
+                return result;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Live output preview for this machine's current 3x3 mode. */
+    public ItemStack computePreviewResult() {
+        return computePreviewResult(level, patternLocked ? ghostPattern : craftingGrid);
+    }
+
+    private void syncBlockUpdate() {
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** Connected steam network pool if one is feeding live steam (excludes non-steam fluid pipes). */
+    @Nullable
+    private SteamSegment connectedSteamSegment() {
+        SteamSegment segment = adjacentPoolSegment();
+        if (segment == null) {
+            return null;
+        }
+        FluidStack template = segment.getFluidTemplate();
+        if (!template.isEmpty() && !isSteamTankFluid(template)) {
+            return null;
+        }
+        if (segment.isCompressibleSteam() || (!template.isEmpty() && isSteamTankFluid(template))) {
+            return segment;
+        }
+        return null;
+    }
+
+    /** Steam amount shown in the menu/GUI: live network pool amount when piped with steam, else internal tank. */
+    public int getDisplaySteamAmount() {
+        SteamSegment segment = connectedSteamSegment();
+        if (segment != null && segment.amountMb() > 0) {
+            return (int) Math.min(segment.amountMb(), Integer.MAX_VALUE);
+        }
+        return getSteamAmount();
+    }
+
+    /** Steam capacity shown in the menu/GUI: network pool rated volume when piped with steam, else internal tank capacity. */
+    public int getDisplaySteamCapacity() {
+        SteamSegment segment = connectedSteamSegment();
+        if (segment != null && segment.amountMb() > 0 && segment.ratedVolumeMb() > 0) {
+            return (int) Math.max(1L, Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE));
+        }
+        if (getSteamAmount() > 0) {
+            return getSteamCapacityMb();
+        }
+        if (segment != null && segment.ratedVolumeMb() > 0) {
+            return (int) Math.max(1L, Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE));
+        }
+        return getSteamCapacityMb();
+    }
+
+    /** Live pressure in millibars for GUI container data synchronization. */
+    public int getDisplayPressureMbar() {
+        return (int) Math.round(currentPressureBar() * 1000.0);
+    }
+
+    /** Updates the client-side pressure & superheated readout from synced {@link SteamCrafterMenu} data. */
+    public void setClientSyncedTelemetry(int pressureMbar, boolean superheated) {
+        this.clientSyncedPressureMbar = pressureMbar;
+        this.clientSyncedSuperheated = superheated;
+        this.hasClientTelemetry = true;
+    }
+
+    @Override
+    public double displayPressureBar() {
+        if (level != null && level.isClientSide && hasClientTelemetry && clientSyncedPressureMbar >= 0) {
+            return clientSyncedPressureMbar / 1000.0;
+        }
+        return super.displayPressureBar();
+    }
+
+    @Override
+    public boolean isClientSuperheatedSteam() {
+        if (hasClientTelemetry) {
+            return clientSyncedSuperheated;
+        }
+        return super.isClientSuperheatedSteam();
+    }
+
+    @Override
+    protected boolean consumeSteam(int amount) {
+        if (super.consumeSteam(amount)) {
+            return true;
+        }
+        if (amount > 0 && steamTank.getFluidAmount() >= amount) {
+            steamTank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+            setChanged();
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -109,10 +398,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
         }
         if (slot >= 0 && slot < INPUT_SLOTS) {
-            if (stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
-                return false;
-            }
-            return stack.canFitInsideContainerItems();
+            return isValidContainerContent(stack);
         }
         return false;
     }
@@ -184,10 +470,15 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         CraftingPlan plan = planCraft();
         if (plan == null) {
             progress = 0;
+            activeRecipeId = null;
             effectiveTicks = BASE_TICKS;
             setActive(false);
             return;
         }
+        if (activeRecipeId != null && !activeRecipeId.equals(plan.recipeId())) {
+            progress = 0;
+        }
+        activeRecipeId = plan.recipeId();
         effectiveTicks = effectiveTicksFor(BASE_TICKS);
         if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
             setActive(false);
@@ -212,13 +503,18 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
             return null;
         }
         RecipeManager manager = level.getRecipeManager();
-        if (manager != cachedRecipeManager || patternRevision != cachedPatternRevision) {
+        if (manager != cachedRecipeManager
+                || patternRevision != cachedPatternRevision
+                || patternLocked != cachedPatternLocked) {
             cachedCandidateRecipes = findCandidateRecipes(manager);
             cachedRecipeManager = manager;
             cachedPatternRevision = patternRevision;
+            cachedPatternLocked = patternLocked;
         }
         for (RecipeHolder<CraftingRecipe> holder : cachedCandidateRecipes) {
-            CraftingPlan plan = simulateCraft(holder.value());
+            CraftingPlan plan = patternLocked
+                    ? simulateLockedCraft(holder)
+                    : simulateDirectCraft(holder);
             if (plan != null) {
                 return plan;
             }
@@ -230,10 +526,11 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         if (level == null) {
             return List.of();
         }
+        ItemStackHandler source = patternLocked ? ghostPattern : craftingGrid;
         List<ItemStack> pattern = new ArrayList<>(GHOST_SLOTS);
         boolean hasPatternItem = false;
         for (int i = 0; i < GHOST_SLOTS; i++) {
-            ItemStack sample = ghostPattern.getStackInSlot(i);
+            ItemStack sample = source.getStackInSlot(i);
             if (sample.isEmpty()) {
                 pattern.add(ItemStack.EMPTY);
             } else {
@@ -249,11 +546,99 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     @Nullable
-    private CraftingPlan simulateCraft(CraftingRecipe recipe) {
+    private CraftingPlan simulateDirectCraft(RecipeHolder<CraftingRecipe> holder) {
         if (level == null) {
             return null;
         }
-        if (recipe.isSpecial() || recipe instanceof CustomRecipe) {
+        CraftingRecipe recipe = holder.value();
+        if (isUnsafeCustomRecipe(recipe)) {
+            return null;
+        }
+        ItemStack[] gridAfter = new ItemStack[GHOST_SLOTS];
+        List<ItemStack> sampleGrid = new ArrayList<>(GHOST_SLOTS);
+        boolean any = false;
+        for (int i = 0; i < GHOST_SLOTS; i++) {
+            ItemStack current = craftingGrid.getStackInSlot(i);
+            gridAfter[i] = current.copy();
+            if (current.isEmpty()) {
+                sampleGrid.add(ItemStack.EMPTY);
+            } else {
+                any = true;
+                sampleGrid.add(current.copyWithCount(1));
+            }
+        }
+        if (!any) {
+            return null;
+        }
+        CraftingInput.Positioned positioned = CraftingInput.ofPositioned(3, 3, sampleGrid);
+        CraftingInput input = positioned.input();
+        if (input.isEmpty() || !recipe.matches(input, level)) {
+            return null;
+        }
+        int width = input.width();
+        int height = input.height();
+        List<ItemStack> consumedList = new ArrayList<>(width * height);
+        for (int r = 0; r < height; r++) {
+            for (int c = 0; c < width; c++) {
+                int gridSlot = (positioned.top() + r) * 3 + (positioned.left() + c);
+                ItemStack stack = gridAfter[gridSlot];
+                if (stack.isEmpty()) {
+                    consumedList.add(ItemStack.EMPTY);
+                } else {
+                    consumedList.add(stack.copyWithCount(1));
+                    stack.shrink(1);
+                    if (stack.isEmpty()) {
+                        gridAfter[gridSlot] = ItemStack.EMPTY;
+                    }
+                }
+            }
+        }
+        CraftingInput actualInput = CraftingInput.of(width, height, consumedList);
+        if (!recipe.matches(actualInput, level)) {
+            return null;
+        }
+        ItemStack result = recipe.assemble(actualInput, level.registryAccess());
+        if (result.isEmpty()) {
+            return null;
+        }
+        ItemStack outputAfter = mergeIntoOutput(inventory.getStackInSlot(OUTPUT_SLOT).copy(), result);
+        if (outputAfter == null) {
+            return null;
+        }
+        ItemStack[] inputAfter = new ItemStack[INPUT_SLOTS];
+        for (int i = 0; i < INPUT_SLOTS; i++) {
+            inputAfter[i] = inventory.getStackInSlot(i).copy();
+        }
+        NonNullList<ItemStack> remainders = recipe.getRemainingItems(actualInput);
+        for (int idx = 0; idx < remainders.size(); idx++) {
+            ItemStack remainder = remainders.get(idx);
+            if (remainder.isEmpty()) {
+                continue;
+            }
+            int r = idx / width;
+            int c = idx % width;
+            int gridSlot = (positioned.top() + r) * 3 + (positioned.left() + c);
+            ItemStack leftover = insertIntoSingleSlotCopy(gridAfter, gridSlot, remainder.copy());
+            if (!leftover.isEmpty()) {
+                leftover = insertIntoInputCopies(inputAfter, leftover);
+            }
+            if (!leftover.isEmpty()) {
+                outputAfter = mergeIntoOutput(outputAfter, leftover);
+                if (outputAfter == null) {
+                    return null;
+                }
+            }
+        }
+        return new CraftingPlan(holder.id(), gridAfter, inputAfter, outputAfter);
+    }
+
+    @Nullable
+    private CraftingPlan simulateLockedCraft(RecipeHolder<CraftingRecipe> holder) {
+        if (level == null) {
+            return null;
+        }
+        CraftingRecipe recipe = holder.value();
+        if (isUnsafeCustomRecipe(recipe)) {
             return null;
         }
         NonNullList<Ingredient> ingredients = recipe.getIngredients();
@@ -348,7 +733,31 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
                 }
             }
         }
-        return new CraftingPlan(inputAfter, outputAfter);
+        return new CraftingPlan(holder.id(), null, inputAfter, outputAfter);
+    }
+
+    private ItemStack insertIntoSingleSlotCopy(ItemStack[] gridAfter, int slot, ItemStack stack) {
+        if (stack.isEmpty() || slot < 0 || slot >= gridAfter.length) {
+            return stack;
+        }
+        ItemStack remaining = stack.copy();
+        ItemStack existing = gridAfter[slot];
+        int limit = Math.min(craftingGrid.getSlotLimit(slot), remaining.getMaxStackSize());
+        if (existing.isEmpty()) {
+            int moved = Math.min(limit, remaining.getCount());
+            gridAfter[slot] = remaining.copyWithCount(moved);
+            remaining.shrink(moved);
+            return remaining;
+        }
+        if (ItemStack.isSameItemSameComponents(existing, remaining)) {
+            int room = limit - existing.getCount();
+            if (room > 0) {
+                int moved = Math.min(room, remaining.getCount());
+                existing.grow(moved);
+                remaining.shrink(moved);
+            }
+        }
+        return remaining;
     }
 
     @Nullable
@@ -406,6 +815,13 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     private void applyPlan(CraftingPlan plan) {
+        if (plan.gridAfter() != null) {
+            for (int i = 0; i < GHOST_SLOTS; i++) {
+                if (!ItemStack.matches(craftingGrid.getStackInSlot(i), plan.gridAfter()[i])) {
+                    craftingGrid.setStackInSlot(i, plan.gridAfter()[i]);
+                }
+            }
+        }
         for (int i = 0; i < INPUT_SLOTS; i++) {
             if (!ItemStack.matches(inventory.getStackInSlot(i), plan.inputAfter()[i])) {
                 inventory.setStackInSlot(i, plan.inputAfter()[i]);
@@ -416,11 +832,12 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
     }
 
-    private record CraftingPlan(ItemStack[] inputAfter, ItemStack outputAfter) {
+    private record CraftingPlan(ResourceLocation recipeId, @Nullable ItemStack[] gridAfter,
+                                ItemStack[] inputAfter, ItemStack outputAfter) {
     }
 
     private boolean matchesGhostPattern(ItemStack stack) {
-        if (stack.isEmpty()) {
+        if (!patternLocked || stack.isEmpty()) {
             return false;
         }
         for (int i = 0; i < GHOST_SLOTS; i++) {
@@ -432,7 +849,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         return false;
     }
 
-    /** External item view that only accepts pattern-matched items into input slots. */
+    /** External item view that only accepts pattern-matched items into input slots while locked. */
     private final class PatternRestrictedItemHandler implements IItemHandler {
         private final IItemHandler delegate;
 
@@ -475,10 +892,32 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     @Override
+    public void dropMachineContents(Level level, BlockPos pos) {
+        super.dropMachineContents(level, pos);
+        for (int i = 0; i < craftingGrid.getSlots(); i++) {
+            ItemStack stack = craftingGrid.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        stack.copy());
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+                craftingGrid.setStackInSlot(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    @Override
+    public void clearContent() {
+        clearHandler(inventory);
+        clearHandler(craftingGrid);
+    }
+
+    @Override
     public void openMenu(Player player) {
         if (level == null || level.isClientSide) {
             return;
         }
+        syncBlockUpdate();
         MenuProvider provider = new MenuProvider() {
             @Override
             public Component getDisplayName() {
@@ -514,6 +953,8 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         super.saveAdditional(tag, provider);
         tag.putInt("Progress", progress);
         tag.putInt("EffectiveTicks", effectiveTicks);
+        tag.putBoolean("PatternLocked", patternLocked);
+        tag.put("CraftingGrid", craftingGrid.serializeNBT(provider));
         tag.put("GhostPattern", ghostPattern.serializeNBT(provider));
     }
 
@@ -522,8 +963,21 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         super.loadAdditional(tag, provider);
         progress = tag.getInt("Progress");
         effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
-        if (tag.contains("GhostPattern")) {
-            ghostPattern.deserializeNBT(provider, tag.getCompound("GhostPattern"));
+        if (tag.contains("CraftingGrid")) {
+            craftingGrid.deserializeNBT(provider, tag.getCompound("CraftingGrid"));
+        }
+        suppressAutoLock = true;
+        try {
+            if (tag.contains("GhostPattern")) {
+                ghostPattern.deserializeNBT(provider, tag.getCompound("GhostPattern"));
+            }
+        } finally {
+            suppressAutoLock = false;
+        }
+        if (tag.contains("PatternLocked")) {
+            patternLocked = tag.getBoolean("PatternLocked");
+        } else {
+            patternLocked = hasAnyItem(ghostPattern);
         }
         patternRevision++;
         if (tag.contains("Deployed")) {

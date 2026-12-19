@@ -1,8 +1,11 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.logic.WasteHeatLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
@@ -179,12 +182,22 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
     }
 
     private void pushSteam(ServerLevel serverLevel) {
+        SteamSegment segment = SteamNetworkManager.get(serverLevel)
+                .adjacentSegment(serverLevel, java.util.List.of(worldPosition));
         int remaining = Math.min(PUSH_MB_PER_TICK, steamTank.getFluidAmount());
         if (remaining <= 0) {
+            if (active && segment != null) {
+                segment.reportSupplyPressure(SteamPressureNetworkLogic.WASTE_HEAT_BOILER_SUPPLY_MBAR);
+            }
             return;
         }
+        long segmentBefore = segment != null ? segment.amountMb() : 0;
         for (Direction dir : Direction.values()) {
             if (remaining <= 0) {
+                if (segment != null) {
+                    segment.reportSupplyPressure(SteamPressureNetworkLogic.WASTE_HEAT_BOILER_SUPPLY_MBAR);
+                }
+                recordBoilerSupply(segment, segmentBefore);
                 return;
             }
             BlockPos neighbor = worldPosition.relative(dir);
@@ -204,6 +217,20 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
                 remaining -= moved;
                 setChanged();
             }
+        }
+        if (segment != null) {
+            segment.reportSupplyPressure(SteamPressureNetworkLogic.WASTE_HEAT_BOILER_SUPPLY_MBAR);
+        }
+        recordBoilerSupply(segment, segmentBefore);
+    }
+
+    private void recordBoilerSupply(SteamSegment segment, long beforeAmount) {
+        if (segment == null) {
+            return;
+        }
+        long added = segment.amountMb() - beforeAmount;
+        if (added > 0) {
+            segment.recordSupplyFlow((int) Math.min(added, Integer.MAX_VALUE));
         }
     }
 

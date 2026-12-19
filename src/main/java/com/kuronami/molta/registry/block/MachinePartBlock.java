@@ -57,6 +57,16 @@ public class MachinePartBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return proxyShape(state, level, pos);
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+            CollisionContext context) {
+        return proxyShape(state, level, pos);
+    }
+
+    private static VoxelShape proxyShape(BlockState state, BlockGetter level, BlockPos pos) {
         BlockPos masterPos = MachineFootprint.masterPos(pos, state);
         BlockState masterState = level.getBlockState(masterPos);
         if (!masterState.hasProperty(HorizontalDirectionalBlock.FACING)) {
@@ -74,7 +84,11 @@ public class MachinePartBlock extends Block {
         int right = worldOff.getX() * rightDir.getStepX() + worldOff.getZ() * rightDir.getStepZ();
         int up = worldOff.getY();
         int back = worldOff.getX() * backDir.getStepX() + worldOff.getZ() * backDir.getStepZ();
-        return GeoVoxelShapeLoader.geoCellShape(machineId, facing, right, up, back);
+        VoxelShape shape = GeoVoxelShapeLoader.geoCellShape(machineId, facing, right, up, back);
+        // Hollow model interiors (the large tank's sealed middle cell) have no
+        // boxes of their own; keep every proxy cell solid so players cannot
+        // walk into the machine.
+        return shape.isEmpty() ? Shapes.block() : shape;
     }
 
     @Override

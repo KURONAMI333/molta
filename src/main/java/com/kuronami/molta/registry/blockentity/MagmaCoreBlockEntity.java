@@ -5,9 +5,12 @@ import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamGrappleItem;
 import com.kuronami.molta.logic.MagmaCoreThermalLogic;
+import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.network.CameraShakeServer;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CoreForgingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -591,21 +594,31 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     // --------------------------------------------------------------- output
 
     private void pushOutput(ServerLevel serverLevel) {
-        int maxPush = (int) Math.round(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK
-                * MagmaCoreThermalLogic.steamOutputMultiplier(temperatureK));
-        int remaining = Math.min(maxPush, outputSteamTank.getFluidAmount());
-        if (remaining <= 0) {
-            return;
-        }
-        FluidStack stored = outputSteamTank.getFluidInTank(0);
         var cells = com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
                 worldPosition, getBlockState().getValue(
                         com.kuronami.molta.registry.block.MagmaCoreControllerBlock.FACING),
                 com.kuronami.molta.registry.block.MagmaCoreControllerBlock.FOOTPRINT);
+        SteamSegment segment = SteamNetworkManager.get(serverLevel).adjacentSegment(serverLevel, cells);
+        int rated = SteamPressureNetworkLogic.magmaCoreSupplyPressureMbar(overclock);
+        int maxPush = (int) Math.round(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK
+                * MagmaCoreThermalLogic.steamOutputMultiplier(temperatureK));
+        int remaining = Math.min(maxPush, outputSteamTank.getFluidAmount());
+        if (remaining <= 0) {
+            if (active && segment != null) {
+                segment.reportSupplyPressure(rated);
+            }
+            return;
+        }
+        long segmentBefore = segment != null ? segment.amountMb() : 0;
+        FluidStack stored = outputSteamTank.getFluidInTank(0);
         var cellSet = new java.util.HashSet<>(cells);
         for (BlockPos cell : cells) {
             for (Direction dir : Direction.values()) {
                 if (remaining <= 0) {
+                    if (segment != null) {
+                        segment.reportSupplyPressure(rated);
+                    }
+                    recordCoreSupply(segment, segmentBefore);
                     return;
                 }
                 BlockPos neighborPos = cell.relative(dir);
@@ -629,6 +642,20 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
                     remaining -= moved;
                 }
             }
+        }
+        if (segment != null) {
+            segment.reportSupplyPressure(rated);
+        }
+        recordCoreSupply(segment, segmentBefore);
+    }
+
+    private void recordCoreSupply(@Nullable SteamSegment segment, long beforeAmount) {
+        if (segment == null) {
+            return;
+        }
+        long added = segment.amountMb() - beforeAmount;
+        if (added > 0) {
+            segment.recordSupplyFlow((int) Math.min(added, Integer.MAX_VALUE));
         }
     }
 

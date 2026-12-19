@@ -221,9 +221,10 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
 
     /**
      * Exact pool-to-pool transfer when both faces touch segments: the
-     * downstream pool is held at the detent pressure (open detent targets
-     * the 12 BAR ceiling). Returns true when the pool path owns this tick,
-     * so the legacy handler path never overfills a downstream segment.
+     * downstream pool is held at the detent pressure (the open detent targets
+     * the network ceiling of 8.2 BAR normal / 10.5 BAR superheated). Returns
+     * true when the pool path owns this tick, so the legacy handler path never
+     * overfills a downstream segment.
      */
     private boolean tickPoolTransfer(ServerLevel serverLevel, Direction facing) {
         SteamNetworkManager manager = SteamNetworkManager.get(serverLevel);
@@ -235,10 +236,21 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
             return false;
         }
         double cap = getTargetBar();
-        int capMbar = cap > 0.0 ? (int) Math.round(cap * 1000.0) : 12_000;
+        boolean superheated = upstream.isSuperheated() || downstream.isSuperheated();
+        int openCapMbar = superheated
+                ? SteamPressureNetworkLogic.REGULATOR_OPEN_SUPER_MBAR
+                : SteamPressureNetworkLogic.REGULATOR_OPEN_NORMAL_MBAR;
+        int capMbar = cap > 0.0
+                ? Math.min((int) Math.round(cap * 1000.0), openCapMbar)
+                : openCapMbar;
         int amount = SteamPressureNetworkLogic.computeRegulatorTransferMb(
                 upstream.toPoolState(), downstream.toPoolState(), capMbar, MAX_FLOW_MB_PER_TICK);
+        int upstreamRated = upstream.supplyRatedMbar();
         if (amount <= 0) {
+            if (upstreamRated > 0 && upstream.amountMb() > 0 && downstream.isCompressibleSteam()
+                    && downstream.fluidId().equals(upstream.fluidId())) {
+                downstream.reportSupplyPressure(Math.min(upstreamRated, capMbar));
+            }
             return true;
         }
         FluidStack template = upstream.getFluidTemplate();
@@ -248,6 +260,10 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         FluidStack offer = template.copyWithAmount(amount);
         int accepted = downstream.fill(offer, IFluidHandler.FluidAction.SIMULATE, amount);
         if (accepted <= 0) {
+            if (upstreamRated > 0 && downstream.isCompressibleSteam()
+                    && downstream.fluidId().equals(upstream.fluidId())) {
+                downstream.reportSupplyPressure(Math.min(upstreamRated, capMbar));
+            }
             return true;
         }
         offer.setAmount(accepted);
@@ -264,6 +280,11 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         if (moved > 0) {
             remainingTickBudget -= moved;
             setChanged();
+            upstream.recordDemandFlow(moved);
+            downstream.recordSupplyFlow(moved);
+            if (upstreamRated > 0) {
+                downstream.reportSupplyPressure(Math.min(upstreamRated, capMbar));
+            }
         }
         return true;
     }

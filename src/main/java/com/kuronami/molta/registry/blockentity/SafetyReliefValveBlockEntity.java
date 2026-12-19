@@ -27,13 +27,15 @@ import javax.annotation.Nullable;
 
 /**
  * Safety relief valve: watches the steam segments touching it and vents
- * steam whenever a segment sits above its threshold. The threshold cycles
- * AUTO (segment-class default) / 6.0 BAR / 4.5 BAR on hammer use; the
- * work animation and hiss play while steam is escaping.
+ * steam only while a segment sits above its threshold. The threshold cycles
+ * AUTO (8.2 BAR normal / 10.5 BAR superheated) / 7.0 BAR / 6.0 BAR on
+ * hammer use; while above the threshold the valve clamps the segment
+ * pressure to the threshold and trims only the excess inventory. The work
+ * animation and hiss play while steam is escaping.
  */
 public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** Detent thresholds in mbar; index 0 = AUTO (segment-class default). */
-    private static final int[] DETENT_MBAR = {0, 6_000, 4_500};
+    private static final int[] DETENT_MBAR = {0, 7_000, 6_000};
 
     private int detentIndex;
     private boolean bleeding;
@@ -89,9 +91,16 @@ public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBloc
             if (template.isEmpty()) {
                 continue;
             }
+            int threshold = effectiveThresholdMbar(segment);
+            if (segment.rawPressureMbar() <= threshold) {
+                segment.clearReliefPressureCapIfAtLeast(threshold);
+                continue;
+            }
+            segment.applyReliefPressureCap(threshold);
             int bleed = SteamPressureNetworkLogic.computeReliefBleedMb(segment.toPoolState(),
-                    effectiveThresholdMbar(segment),
-                    SteamPressureNetworkLogic.RELIEF_MAX_RATE_MB_PER_TICK);
+                    threshold,
+                    SteamPressureNetworkLogic.RELIEF_MAX_RATE_MB_PER_TICK,
+                    segment.supplyRatedMbar(), segment.tickSupplyMb(), segment.tickDemandMb());
             if (bleed <= 0) {
                 continue;
             }

@@ -1348,17 +1348,42 @@ public class ModRecipeProvider extends RecipeProvider {
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washing/" + name), recipe, null);
     }
 
+    private static void washing(RecipeOutput output, String name, Ingredient input,
+            ItemStack primary, ItemStack bonusPrimary, float bonusPrimaryChance,
+            ItemStack bonusByproduct, float bonusByproductChance) {
+        WashingRecipe recipe = new WashingRecipe(
+                input, primary, bonusPrimary, bonusPrimaryChance,
+                bonusByproduct, bonusByproductChance, 1000, 100);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washing/" + name), recipe, null);
+    }
+
     private static void buildWashingRecipes(RecipeOutput output) {
-        washing(output, "iron", itemTag("dusts/iron"), ModItems.WASHED_IRON_DUST.get(),
-                Items.IRON_NUGGET, ModItems.TIN_NUGGET.get());
-        washing(output, "copper", itemTag("dusts/copper"), ModItems.WASHED_COPPER_DUST.get(),
-                ModItems.COPPER_NUGGET.get(), Items.GOLD_NUGGET);
-        washing(output, "gold", itemTag("dusts/gold"), ModItems.WASHED_GOLD_DUST.get(),
-                Items.GOLD_NUGGET, ModItems.COPPER_NUGGET.get());
-        washing(output, "tin", itemTag("dusts/tin"), ModItems.WASHED_TIN_DUST.get(),
-                ModItems.TIN_NUGGET.get(), ModItems.LEAD_NUGGET.get());
-        washing(output, "lead", itemTag("dusts/lead"), ModItems.WASHED_LEAD_DUST.get(),
-                ModItems.LEAD_NUGGET.get(), Items.IRON_NUGGET);
+        // Metal washing takes raw ore only, never metal dust. This keeps the
+        // ingot -> crusher -> dust route from ever re-entering the washer, so the
+        // washed dust -> smelt -> ingot -> dust loop cannot multiply metal.
+        // 1 raw ore -> 1 washed dust + 5 same-metal nuggets (100%)
+        //            + 3 byproduct nuggets (50%) = ~1.72 ingots expected,
+        // strictly above the Tier 1 crusher's 1.5 ingots from 1 raw ore.
+        washing(output, "iron", Ingredient.of(itemTag("raw_materials/iron")),
+                new ItemStack(ModItems.WASHED_IRON_DUST.get()),
+                new ItemStack(Items.IRON_NUGGET, 5), 1.0F,
+                new ItemStack(ModItems.TIN_NUGGET.get(), 3), 0.5F);
+        washing(output, "copper", Ingredient.of(itemTag("raw_materials/copper")),
+                new ItemStack(ModItems.WASHED_COPPER_DUST.get()),
+                new ItemStack(ModItems.COPPER_NUGGET.get(), 5), 1.0F,
+                new ItemStack(Items.GOLD_NUGGET, 3), 0.5F);
+        washing(output, "gold", Ingredient.of(itemTag("raw_materials/gold")),
+                new ItemStack(ModItems.WASHED_GOLD_DUST.get()),
+                new ItemStack(Items.GOLD_NUGGET, 5), 1.0F,
+                new ItemStack(ModItems.COPPER_NUGGET.get(), 3), 0.5F);
+        washing(output, "tin", Ingredient.of(itemTag("raw_materials/tin")),
+                new ItemStack(ModItems.WASHED_TIN_DUST.get()),
+                new ItemStack(ModItems.TIN_NUGGET.get(), 5), 1.0F,
+                new ItemStack(ModItems.LEAD_NUGGET.get(), 3), 0.5F);
+        washing(output, "lead", Ingredient.of(itemTag("raw_materials/lead")),
+                new ItemStack(ModItems.WASHED_LEAD_DUST.get()),
+                new ItemStack(ModItems.LEAD_NUGGET.get(), 5), 1.0F,
+                new ItemStack(Items.IRON_NUGGET, 3), 0.5F);
         // Vanilla-material washing: gravel sifts to flint with iron flecks.
         washing(output, "gravel", Ingredient.of(Items.GRAVEL), Items.FLINT, Items.IRON_NUGGET, null);
         washing(output, "sand", Ingredient.of(Items.SAND), Items.CLAY_BALL, null, null);

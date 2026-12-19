@@ -366,13 +366,14 @@ public final class ModBlocks {
     /** Proxy cell block of the blast door; never sold on its own. */
     public static final DeferredBlock<BlastDoorPartBlock> BLAST_DOOR_PART = BLOCKS.registerBlock(
             "blast_door_part", BlastDoorPartBlock::new,
-            metalProps(Blocks.IRON_BLOCK).noOcclusion());
+            metalProps(Blocks.IRON_BLOCK).noOcclusion().dynamicShape());
 
     /** Proxy cell block shared by multi-cell machines; never sold on its own. */
     public static final DeferredBlock<MachinePartBlock> MACHINE_PART = BLOCKS.registerBlock(
             "machine_part", MachinePartBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion()
-                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                    .dynamicShape());
 
     public static final DeferredBlock<MagmaBoilerBlock> MAGMA_BOILER = BLOCKS.registerBlock(
             "magma_boiler", MagmaBoilerBlock::new, metalProps(Blocks.IRON_BLOCK).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 14 : 0));
@@ -450,7 +451,8 @@ public final class ModBlocks {
             BLOCKS.registerBlock("hp_boiler_part", HpBoilerPartBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
-                            .requiresCorrectToolForDrops());
+                            .requiresCorrectToolForDrops()
+                            .dynamicShape());
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.DistillationAlembicBlock> DISTILLATION_ALEMBIC =
             BLOCKS.registerBlock("distillation_alembic",

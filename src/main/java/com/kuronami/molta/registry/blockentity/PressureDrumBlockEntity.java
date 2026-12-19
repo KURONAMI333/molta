@@ -314,6 +314,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
             if (segment != null) {
                 FluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
+                    segment.recordDemandFlow(drained.getAmount());
                     setChanged();
                 }
                 return drained;
@@ -333,6 +334,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
             if (segment != null) {
                 FluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
+                    segment.recordDemandFlow(drained.getAmount());
                     setChanged();
                 }
                 return drained;

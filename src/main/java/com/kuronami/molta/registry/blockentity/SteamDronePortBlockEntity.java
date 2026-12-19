@@ -1,9 +1,9 @@
 package com.kuronami.molta.registry.blockentity;
 
-import com.kuronami.molta.entity.SteamDroneEntity;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachinePlacementSupport;
+import com.kuronami.molta.machine.MachineVisualState;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.PipeConnection;
@@ -14,6 +14,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -33,6 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -51,16 +54,81 @@ import java.util.UUID;
 
 /**
  * Steam drone port: holds 8,000 mB steam, 8,000 mB cargo fluid and 9 cargo
- * slots. A linked port (targetPos != null) is a sender that dispatches a
- * steam drone carrying its cargo; an unlinked port is a receiver that
- * accepts delivered cargo and pushes items every 10 ticks and fluid every
- * tick into adjacent NORMAL-connected pipes.
+ * slots. A linked port (targetPos != null) is a sender that dispatches cargo
+ * through an OriTech-style timer flight: the port itself plays the GeckoLib
+ * takeoff / away / landing clips and the receiver receives an
+ * {@link IncomingTransfer} that lands with a matching GeckoLib clip. No
+ * {@code SteamDroneEntity} is spawned, so long routes no longer stutter or
+ * lose cargo to chunk unloads. An unlinked port pushes delivered cargo into
+ * adjacent NORMAL-connected pipes.
  */
 public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
     public static final int STEAM_CAPACITY_MB = 8000;
     public static final int CARGO_CAPACITY_MB = 8000;
     public static final int INVENTORY_SLOTS = 9;
     public static final int EXPORT_INTERVAL = 10;
+    public static final int MAX_CARGO_FLUID_MB = 4000;
+    public static final int TAKEOFF_TICKS = 100;
+    public static final int LANDING_TICKS = 100;
+    public static final int FLIGHT_TICKS = 200;
+
+    /** Drone state machine for the port's built-in GeckoLib drone. */
+    public enum DroneFlightState {
+        PARKED,
+        TAKING_OFF,
+        AWAY,
+        LANDING
+    }
+
+    /** Cargo queued at a receiver port with its scheduled arrival time. */
+    public static final class IncomingTransfer {
+        private long arrivesAt;
+        private final BlockPos senderPos;
+        private List<ItemStack> items;
+        private FluidStack fluid;
+
+        public IncomingTransfer(List<ItemStack> items, FluidStack fluid, long arrivesAt, BlockPos senderPos) {
+            this.arrivesAt = arrivesAt;
+            this.senderPos = senderPos.immutable();
+            this.items = new ArrayList<>();
+            if (items != null) {
+                for (ItemStack stack : items) {
+                    if (stack != null && !stack.isEmpty()) {
+                        this.items.add(stack.copy());
+                    }
+                }
+            }
+            this.fluid = fluid == null || fluid.isEmpty() ? FluidStack.EMPTY : fluid.copy();
+        }
+
+        public long getArrivesAt() {
+            return arrivesAt;
+        }
+
+        public BlockPos getSenderPos() {
+            return senderPos;
+        }
+
+        public List<ItemStack> getItems() {
+            return items;
+        }
+
+        public FluidStack getFluid() {
+            return fluid;
+        }
+
+        public boolean isEmpty() {
+            if (!fluid.isEmpty()) {
+                return false;
+            }
+            for (ItemStack stack : items) {
+                if (!stack.isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
 
     private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB, ModFluids::isAnySteam) {
         @Override
@@ -92,15 +160,46 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     private final IFluidHandler bucketFluidHandler = new BucketFluidHandler();
 
     private final MachineAnimation<SteamDronePortBlockEntity> animation =
-            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0);
+            new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0) {
+                @Override
+                public String animationNameForCurrentPhase() {
+                    if (flightState == DroneFlightState.PARKED) {
+                        return super.animationNameForCurrentPhase();
+                    }
+                    return switch (flightState) {
+                        case PARKED -> "animation." + machineId() + ".idle";
+                        case TAKING_OFF -> "animation." + machineId() + ".takeoff";
+                        case AWAY -> "animation." + machineId() + ".idle_empty";
+                        case LANDING -> "animation." + machineId() + ".landing";
+                    };
+                }
+
+                @Override
+                public MachineVisualState.Phase currentPhase() {
+                    if (flightState != DroneFlightState.PARKED) {
+                        // Takeoff and landing use play-and-hold clips and unthrottled,
+                        // clearly audible sound keyframes (steam puff, lock, whooshes).
+                        return switch (flightState) {
+                            case TAKING_OFF, LANDING -> MachineVisualState.Phase.DEPLOY;
+                            case AWAY -> MachineVisualState.Phase.IDLE;
+                            case PARKED -> MachineVisualState.Phase.IDLE;
+                        };
+                    }
+                    return super.currentPhase();
+                }
+
+                @Override
+                public double speedForCurrentPhase() {
+                    return 1.0;
+                }
+            };
 
     @Nullable
     private BlockPos targetPos;
-    @Nullable
-    private UUID activeDroneUuid;
-    private int activeDroneAgeTicks;
-    private boolean active;
-    private boolean lastSyncedActive;
+    private DroneFlightState flightState = DroneFlightState.PARKED;
+    private int stateTicks;
+    private long flightArrivalTick;
+    private final List<IncomingTransfer> incomingTransfers = new ArrayList<>();
     private int tickCount;
 
     public SteamDronePortBlockEntity(BlockPos pos, BlockState state) {
@@ -177,26 +276,33 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         return targetPos != null;
     }
 
-    @Nullable
-    public UUID getActiveDroneUuid() {
-        return activeDroneUuid;
-    }
-
     public boolean hasActiveDrone() {
-        return activeDroneUuid != null;
+        return flightState != DroneFlightState.PARKED || !incomingTransfers.isEmpty();
     }
 
-    /** Clears the active drone marker when the given drone finishes its flight. */
+    /** Legacy hook kept for the retired entity flight class; port flights are state-machine driven. */
     public void clearActiveDrone(UUID droneUuid) {
-        if (droneUuid != null && droneUuid.equals(activeDroneUuid)) {
-            activeDroneUuid = null;
-            activeDroneAgeTicks = 0;
-            setChanged();
-        }
+        // No-op: the port's own GeckoLib drone finishes its cycle through DroneFlightState.
+    }
+
+    public DroneFlightState getFlightState() {
+        return flightState;
+    }
+
+    public int getStateTicks() {
+        return stateTicks;
+    }
+
+    public long getFlightArrivalTick() {
+        return flightArrivalTick;
+    }
+
+    public List<IncomingTransfer> getIncomingTransfers() {
+        return List.copyOf(incomingTransfers);
     }
 
     public boolean isActive() {
-        return active;
+        return flightState != DroneFlightState.PARKED;
     }
 
     @Override
@@ -286,9 +392,18 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         return false;
     }
 
-    /** Sender launch: consumes steam and cargo and spawns a flight to {@link #targetPos}. */
+    /**
+     * Sender launch: consumes steam and cargo, registers an
+     * {@link IncomingTransfer} at the target port and starts the port's own
+     * takeoff animation. Nothing is spawned in the world.
+     */
     public boolean tryLaunchDrone(ServerLevel serverLevel) {
-        if (targetPos == null || activeDroneUuid != null) {
+        if (targetPos == null || flightState != DroneFlightState.PARKED) {
+            return false;
+        }
+        if (!serverLevel.isLoaded(targetPos)
+                || !(serverLevel.getBlockEntity(targetPos) instanceof SteamDronePortBlockEntity targetPort)
+                || targetPort == this) {
             return false;
         }
         List<ItemStack> cargoItems = new ArrayList<>();
@@ -299,15 +414,13 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             }
         }
         FluidStack cargoFluid = cargoFluidTank.getFluid().copy();
-        if (cargoFluid.getAmount() > SteamDroneEntity.MAX_CARGO_FLUID_MB) {
-            cargoFluid.setAmount(SteamDroneEntity.MAX_CARGO_FLUID_MB);
+        if (cargoFluid.getAmount() > MAX_CARGO_FLUID_MB) {
+            cargoFluid.setAmount(MAX_CARGO_FLUID_MB);
         }
         if (cargoItems.isEmpty() && cargoFluid.isEmpty()) {
             return false;
         }
-        if (serverLevel.isLoaded(targetPos)
-                && serverLevel.getBlockEntity(targetPos) instanceof SteamDronePortBlockEntity targetPort
-                && !targetPort.canAcceptCargo(!cargoItems.isEmpty(), cargoFluid)) {
+        if (!targetPort.canAcceptCargo(!cargoItems.isEmpty(), cargoFluid)) {
             // The receiver is full: do not burn steam on a flight that cannot deliver.
             return false;
         }
@@ -316,11 +429,8 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         if (steamTank.getFluidAmount() < cost) {
             return false;
         }
-        SteamDroneEntity drone = SteamDroneEntity.spawnForFlight(serverLevel, worldPosition, targetPos,
-                cargoItems, cargoFluid);
-        if (drone == null) {
-            return false;
-        }
+        long departureTick = serverLevel.getGameTime();
+        long arrivalTick = departureTick + FLIGHT_TICKS;
         steamTank.drain(cost, IFluidHandler.FluidAction.EXECUTE);
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             inventory.setStackInSlot(slot, ItemStack.EMPTY);
@@ -328,12 +438,115 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         if (!cargoFluid.isEmpty()) {
             cargoFluidTank.drain(cargoFluid.getAmount(), IFluidHandler.FluidAction.EXECUTE);
         }
-        activeDroneUuid = drone.getUUID();
-        activeDroneAgeTicks = 0;
-        active = true;
+        targetPort.addIncomingTransfer(new IncomingTransfer(cargoItems, cargoFluid, arrivalTick, worldPosition));
+        flightArrivalTick = arrivalTick;
+        setFlightState(DroneFlightState.TAKING_OFF);
         setChanged();
-        serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         return true;
+    }
+
+    private void addIncomingTransfer(IncomingTransfer transfer) {
+        incomingTransfers.add(transfer);
+        setChanged();
+        syncToClient();
+    }
+
+    /** Removes (and returns) pending transfers sent by {@code sender} for safe break handling. */
+    private List<IncomingTransfer> removeIncomingFrom(BlockPos sender) {
+        List<IncomingTransfer> removed = new ArrayList<>();
+        incomingTransfers.removeIf(transfer -> {
+            if (transfer.senderPos.equals(sender)) {
+                removed.add(transfer);
+                return true;
+            }
+            return false;
+        });
+        if (!removed.isEmpty()) {
+            setChanged();
+            syncToClient();
+        }
+        return removed;
+    }
+
+    private void setFlightState(DroneFlightState next) {
+        if (flightState == next) {
+            return;
+        }
+        flightState = next;
+        stateTicks = 0;
+        if (next == DroneFlightState.PARKED) {
+            flightArrivalTick = 0L;
+        } else {
+            // A launching or landing port should not wait for the placement deploy clip.
+            animation.markDeployed();
+        }
+        setChanged();
+        syncToClient();
+    }
+
+    private void advanceFlightState(ServerLevel serverLevel) {
+        switch (flightState) {
+            case PARKED -> stateTicks = 0;
+            case TAKING_OFF -> {
+                stateTicks++;
+                if (stateTicks >= TAKEOFF_TICKS) {
+                    setFlightState(DroneFlightState.AWAY);
+                }
+            }
+            case AWAY -> {
+                if (flightArrivalTick > 0L && serverLevel.getGameTime() >= flightArrivalTick) {
+                    setFlightState(DroneFlightState.LANDING);
+                }
+            }
+            case LANDING -> {
+                stateTicks++;
+                if (stateTicks >= LANDING_TICKS) {
+                    setFlightState(DroneFlightState.PARKED);
+                }
+            }
+        }
+    }
+
+    private void startReceiverLandingIfDue(ServerLevel serverLevel) {
+        if (flightState != DroneFlightState.PARKED) {
+            return;
+        }
+        long now = serverLevel.getGameTime();
+        for (IncomingTransfer transfer : incomingTransfers) {
+            long untilArrival = transfer.arrivesAt - now;
+            if (untilArrival > 0L && untilArrival <= LANDING_TICKS) {
+                setFlightState(DroneFlightState.LANDING);
+                return;
+            }
+        }
+    }
+
+    private void processArrivedTransfers(ServerLevel serverLevel) {
+        if (incomingTransfers.isEmpty()) {
+            return;
+        }
+        long now = serverLevel.getGameTime();
+        boolean changed = false;
+        for (int i = incomingTransfers.size() - 1; i >= 0; i--) {
+            IncomingTransfer transfer = incomingTransfers.get(i);
+            if (transfer.arrivesAt > now) {
+                continue;
+            }
+            if (!transfer.items.isEmpty()) {
+                transfer.items = receiveItems(transfer.items);
+            }
+            if (!transfer.fluid.isEmpty()) {
+                transfer.fluid = receiveFluid(transfer.fluid);
+            }
+            if (transfer.isEmpty()) {
+                incomingTransfers.remove(i);
+            }
+            changed = true;
+        }
+        if (changed) {
+            setChanged();
+            syncToClient();
+        }
     }
 
     public void serverTick() {
@@ -341,23 +554,11 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             return;
         }
         tickCount++;
-        if (activeDroneUuid != null) {
-            activeDroneAgeTicks++;
-            // Liveness sweep: a drone lost to an unloaded chunk or a crash must
-            // not lock the port forever. Only clear once the drone's own maximum
-            // flight time has passed and the entity is really gone.
-            if (activeDroneAgeTicks % 60 == 0
-                    && activeDroneAgeTicks > SteamDroneEntity.MAX_FLIGHT_TICKS + 200
-                    && serverLevel.getEntity(activeDroneUuid) == null) {
-                activeDroneUuid = null;
-                activeDroneAgeTicks = 0;
-                setChanged();
-            }
-        } else {
-            activeDroneAgeTicks = 0;
-        }
+        advanceFlightState(serverLevel);
+        startReceiverLandingIfDue(serverLevel);
+        processArrivedTransfers(serverLevel);
         if (isSenderMode()) {
-            if (tickCount % EXPORT_INTERVAL == 0 && activeDroneUuid == null) {
+            if (tickCount % EXPORT_INTERVAL == 0 && flightState == DroneFlightState.PARKED) {
                 tryLaunchDrone(serverLevel);
             }
         } else {
@@ -365,15 +566,6 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                 pushItemsToAdjacentPipes(serverLevel);
             }
             pushFluidToAdjacentPipes(serverLevel);
-        }
-        boolean nowActive = activeDroneUuid != null;
-        if (active != nowActive) {
-            active = nowActive;
-            setChanged();
-        }
-        if (active != lastSyncedActive) {
-            lastSyncedActive = active;
-            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -498,17 +690,80 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
     }
 
-    /** Drops the cargo inventory at {@code pos}; called when the block is broken. */
+    /** Drops the cargo inventory and any in-transit cargo at {@code pos}; called when the block is broken. */
     public void dropMachineContents(Level level, BlockPos pos) {
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             ItemStack stack = inventory.getStackInSlot(slot);
             if (!stack.isEmpty()) {
-                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                        stack.copy());
-                entity.setDefaultPickUpDelay();
-                level.addFreshEntity(entity);
+                spawnItemDrop(level, pos, stack.copy());
                 inventory.setStackInSlot(slot, ItemStack.EMPTY);
             }
+        }
+        // A departing drone's cargo lives on the receiver as an IncomingTransfer.
+        // Cancelling it here and dropping the payload at this port keeps losses at zero.
+        if (targetPos != null && flightState != DroneFlightState.PARKED
+                && level instanceof ServerLevel serverLevel && serverLevel.isLoaded(targetPos)
+                && serverLevel.getBlockEntity(targetPos) instanceof SteamDronePortBlockEntity target
+                && target != this) {
+            for (IncomingTransfer canceled : target.removeIncomingFrom(worldPosition)) {
+                dropTransfer(level, pos, canceled);
+            }
+        }
+        // Transfers held here (including full-receiver leftovers) go back to the
+        // sender when possible, otherwise they are dropped at this port.
+        for (IncomingTransfer transfer : incomingTransfers) {
+            if (level instanceof ServerLevel serverLevel && serverLevel.isLoaded(transfer.senderPos)
+                    && serverLevel.getBlockEntity(transfer.senderPos) instanceof SteamDronePortBlockEntity sender
+                    && sender != this) {
+                List<ItemStack> leftoverItems = sender.receiveItems(transfer.items);
+                for (ItemStack leftover : leftoverItems) {
+                    spawnItemDrop(level, pos, leftover);
+                }
+                FluidStack leftoverFluid = sender.receiveFluid(transfer.fluid);
+                dropFluidAsBuckets(level, pos, leftoverFluid);
+            } else {
+                dropTransfer(level, pos, transfer);
+            }
+        }
+        incomingTransfers.clear();
+        FluidStack cargoFluid = cargoFluidTank.getFluid().copy();
+        if (!cargoFluid.isEmpty()) {
+            cargoFluidTank.drain(cargoFluid.getAmount(), IFluidHandler.FluidAction.EXECUTE);
+            dropFluidAsBuckets(level, pos, cargoFluid);
+        }
+    }
+
+    private static void dropTransfer(Level level, BlockPos pos, IncomingTransfer transfer) {
+        for (ItemStack stack : transfer.items) {
+            if (stack != null && !stack.isEmpty()) {
+                spawnItemDrop(level, pos, stack.copy());
+            }
+        }
+        dropFluidAsBuckets(level, pos, transfer.fluid);
+    }
+
+    private static void spawnItemDrop(Level level, BlockPos pos, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+        entity.setDefaultPickUpDelay();
+        level.addFreshEntity(entity);
+    }
+
+    private static void dropFluidAsBuckets(Level level, BlockPos pos, FluidStack fluid) {
+        if (fluid == null || fluid.isEmpty()) {
+            return;
+        }
+        int remaining = fluid.getAmount();
+        while (remaining >= 1000) {
+            FluidStack portion = fluid.copyWithAmount(1000);
+            ItemStack bucket = FluidUtil.getFilledBucket(portion);
+            if (bucket.isEmpty()) {
+                return;
+            }
+            spawnItemDrop(level, pos, bucket);
+            remaining -= 1000;
         }
     }
 
@@ -547,11 +802,58 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         if (targetPos != null) {
             tag.putLong("TargetPos", targetPos.asLong());
         }
-        if (activeDroneUuid != null) {
-            tag.putUUID("ActiveDrone", activeDroneUuid);
-        }
-        tag.putBoolean("Active", active);
+        tag.putString("FlightState", flightState.name());
+        tag.putInt("StateTicks", stateTicks);
+        tag.putLong("FlightArrivalTick", flightArrivalTick);
+        tag.put("IncomingTransfers", saveIncomingTransfers(provider));
+        tag.putBoolean("Active", isActive());
         tag.putBoolean("Deployed", true);
+    }
+
+    private ListTag saveIncomingTransfers(HolderLookup.Provider provider) {
+        ListTag transfersTag = new ListTag();
+        for (IncomingTransfer transfer : incomingTransfers) {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("ArrivesAt", transfer.arrivesAt);
+            entry.putLong("SenderPos", transfer.senderPos.asLong());
+            ListTag itemsTag = new ListTag();
+            for (ItemStack stack : transfer.items) {
+                if (stack != null && !stack.isEmpty()) {
+                    itemsTag.add(stack.save(provider));
+                }
+            }
+            entry.put("Items", itemsTag);
+            entry.put("Fluid", transfer.fluid.saveOptional(provider));
+            transfersTag.add(entry);
+        }
+        return transfersTag;
+    }
+
+    private void loadIncomingTransfers(CompoundTag tag, HolderLookup.Provider provider) {
+        incomingTransfers.clear();
+        ListTag transfersTag = tag.getList("IncomingTransfers", Tag.TAG_COMPOUND);
+        for (int i = 0; i < transfersTag.size(); i++) {
+            CompoundTag entry = transfersTag.getCompound(i);
+            if (!entry.contains("SenderPos") || !entry.contains("ArrivesAt")) {
+                continue;
+            }
+            List<ItemStack> items = new ArrayList<>();
+            ListTag itemsTag = entry.getList("Items", Tag.TAG_COMPOUND);
+            for (int j = 0; j < itemsTag.size(); j++) {
+                ItemStack stack = ItemStack.parse(provider, itemsTag.getCompound(j)).orElse(ItemStack.EMPTY);
+                if (!stack.isEmpty()) {
+                    items.add(stack);
+                }
+            }
+            FluidStack fluid = entry.contains("Fluid")
+                    ? FluidStack.parseOptional(provider, entry.getCompound("Fluid"))
+                    : FluidStack.EMPTY;
+            IncomingTransfer transfer = new IncomingTransfer(items, fluid, entry.getLong("ArrivesAt"),
+                    BlockPos.of(entry.getLong("SenderPos")));
+            if (!transfer.isEmpty()) {
+                incomingTransfers.add(transfer);
+            }
+        }
     }
 
     @Override
@@ -567,9 +869,17 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             cargoFluidTank.readFromNBT(provider, tag.getCompound("CargoTank"));
         }
         targetPos = tag.contains("TargetPos") ? BlockPos.of(tag.getLong("TargetPos")) : null;
-        activeDroneUuid = tag.hasUUID("ActiveDrone") ? tag.getUUID("ActiveDrone") : null;
-        active = tag.getBoolean("Active");
-        lastSyncedActive = active;
+        flightState = DroneFlightState.PARKED;
+        if (tag.contains("FlightState")) {
+            try {
+                flightState = DroneFlightState.valueOf(tag.getString("FlightState"));
+            } catch (IllegalArgumentException ignored) {
+                flightState = DroneFlightState.PARKED;
+            }
+        }
+        stateTicks = tag.getInt("StateTicks");
+        flightArrivalTick = tag.getLong("FlightArrivalTick");
+        loadIncomingTransfers(tag, provider);
         animation.loadDeployTag(tag);
     }
 

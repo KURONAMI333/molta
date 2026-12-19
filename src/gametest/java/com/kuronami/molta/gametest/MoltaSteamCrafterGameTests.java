@@ -1,30 +1,42 @@
 package com.kuronami.molta.gametest;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.network.steam.SteamNetworkManager;
+import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.SteamCrafterBlock;
+import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
+import com.kuronami.molta.registry.menu.SteamCrafterMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
+import java.util.List;
 import java.util.Map;
 
 @GameTestHolder(Molta.MODID)
@@ -257,6 +269,243 @@ public class MoltaSteamCrafterGameTests {
         synced.deserializeNBT(registries, tag.getCompound("GhostPattern"));
         helper.assertTrue(synced.getStackInSlot(4).is(Items.OAK_PLANKS),
                 "update tag did not carry the changed ghost pattern slot: " + synced.getStackInSlot(4));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void steamCrafterDefaultsToUnlockedDirectGridAndShowsPreview(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+
+        helper.assertTrue(!crafter.isPatternLocked(),
+                "steam crafter must default to unlocked direct-grid mode");
+
+        // Place 2x2 planks directly into the unlocked 3x3 crafting grid with 0 steam.
+        for (int index : new int[] {0, 1, 3, 4}) {
+            crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 2));
+        }
+        ItemStack previewNoSteam = crafter.computePreviewResult();
+        helper.assertTrue(previewNoSteam.is(Items.CRAFTING_TABLE),
+                "preview must resolve immediately without steam, got " + previewNoSteam);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
+        helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.CRAFTING_TABLE),
+                "menu preview must resolve crafting table");
+
+        // Supply steam -> crafts directly from craftingGrid.
+        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.succeedWhen(() -> {
+            ItemStack out = crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT);
+            helper.assertTrue(out.is(Items.CRAFTING_TABLE) && out.getCount() >= 2,
+                    "unlocked crafter did not craft 2 tables from 2x4 planks, got " + out);
+            helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(0).isEmpty(),
+                    "unlocked crafter did not consume planks from craftingGrid");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 120)
+    public static void steamCrafterMenuSupportsQuickCraftRightClickShiftAndLockToggle(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
+
+        // 1) Right-click places exactly 1 item in unlocked 3x3 slot 0.
+        menu.setCarried(new ItemStack(Items.OAK_PLANKS, 8));
+        menu.clicked(0, 1, ClickType.PICKUP, player);
+        helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(0).getCount() == 1
+                        && menu.getCarried().getCount() == 7,
+                "right-click in unlocked mode must place 1 item");
+
+        // Clear slot 0 back to carried.
+        menu.clicked(0, 0, ClickType.PICKUP, player); // swaps/merges into slot 0
+        menu.clicked(0, 0, ClickType.PICKUP, player); // picks all 8 back up
+        helper.assertTrue(menu.getCarried().getCount() == 8 && crafter.getCraftingGrid().getStackInSlot(0).isEmpty(),
+                "left-click pickup must retrieve stack from unlocked 3x3");
+
+        // 2) QUICK_CRAFT drag across slots 0, 1, 3, 4 places 2 planks per slot.
+        menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, player);
+        for (int s : new int[] {0, 1, 3, 4}) {
+            menu.clicked(s, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+        }
+        menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, player);
+        helper.assertTrue(menu.getCarried().isEmpty(), "QUICK_CRAFT must distribute all 8 planks");
+        for (int s : new int[] {0, 1, 3, 4}) {
+            helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(s).getCount() == 2,
+                    "QUICK_CRAFT must distribute 2 planks to slot " + s);
+        }
+        helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.CRAFTING_TABLE),
+                "preview must update immediately after QUICK_CRAFT");
+
+        // 3) Shift-click moves stack from player inventory into unlocked 3x3, and back out.
+        player.getInventory().setItem(0, new ItemStack(Items.STICK, 4));
+        int hotbarMenuSlot = SteamCrafterMenu.PLAYER_START + 27;
+        menu.quickMoveStack(player, hotbarMenuSlot);
+        helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(2).is(Items.STICK),
+                "shift-click in unlocked mode must place into first free 3x3 slot");
+        menu.quickMoveStack(player, 2);
+        helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(2).isEmpty()
+                        && player.getInventory().countItem(Items.STICK) == 4,
+                "shift-click from unlocked 3x3 must return items to player inventory");
+
+        // 4) Toggle Lock ON: remembers pattern in ghostPattern and moves physical planks to input buffer.
+        helper.assertTrue(menu.clickMenuButton(player, SteamCrafterMenu.BUTTON_TOGGLE_LOCK),
+                "lock toggle button click failed");
+        helper.assertTrue(crafter.isPatternLocked(), "crafter must be locked after toggle");
+        for (int s : new int[] {0, 1, 3, 4}) {
+            helper.assertTrue(crafter.getGhostPattern().getStackInSlot(s).is(Items.OAK_PLANKS),
+                    "ghost pattern missing slot " + s);
+            helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(s).isEmpty(),
+                    "craftingGrid must be emptied after moving items on lock");
+        }
+        int bufferedPlanks = 0;
+        for (int i = 0; i < SteamCrafterBlockEntity.INPUT_SLOTS; i++) {
+            ItemStack st = crafter.getInventory().getStackInSlot(i);
+            if (st.is(Items.OAK_PLANKS)) {
+                bufferedPlanks += st.getCount();
+            }
+        }
+        helper.assertTrue(bufferedPlanks == 8,
+                "locked transition must preserve all 8 planks in input buffer, got " + bufferedPlanks);
+
+        // 5) Locked ghost QUICK_CRAFT drag edit does not consume carried item.
+        menu.setCarried(new ItemStack(Items.COBBLESTONE, 1));
+        menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, player);
+        for (int s : new int[] {0, 1, 2, 3, 5, 6, 7, 8}) {
+            menu.clicked(s, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+        }
+        menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, player);
+        // Clear center slot 4 with right-click.
+        menu.clicked(4, 1, ClickType.PICKUP, player);
+        helper.assertTrue(menu.getCarried().getCount() == 1 && menu.getCarried().is(Items.COBBLESTONE),
+                "locked ghost drag edit must not consume carried stack");
+        helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.FURNACE),
+                "locked ghost pattern edit must update preview to furnace, got "
+                        + menu.getPreviewStack(helper.getLevel()));
+
+        // 6) Unlock restores direct mode, clears ghost pattern, and buffer planks remain recoverable.
+        menu.clickMenuButton(player, SteamCrafterMenu.BUTTON_TOGGLE_LOCK);
+        helper.assertTrue(!crafter.isPatternLocked(), "crafter must unlock on second toggle");
+        helper.assertTrue(crafter.getGhostPattern().getStackInSlot(0).isEmpty(),
+                "unlocking must clear ghost pattern");
+        menu.quickMoveStack(player, SteamCrafterMenu.INPUT_MENU_START);
+        helper.assertTrue(player.getInventory().countItem(Items.OAK_PLANKS) == 8,
+                "input buffer planks must be recoverable after unlock");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 250)
+    public static void steamCrafterUnlockedPreservesContainerRemainderInGrid(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+        Item[] cakePattern = {
+                Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET,
+                Items.SUGAR, Items.EGG, Items.SUGAR,
+                Items.WHEAT, Items.WHEAT, Items.WHEAT
+        };
+        for (int i = 0; i < cakePattern.length; i++) {
+            crafter.getCraftingGrid().setStackInSlot(i, new ItemStack(cakePattern[i]));
+        }
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT).is(Items.CAKE),
+                    "unlocked crafter did not produce a cake");
+            int buckets = 0;
+            for (int i = 0; i < SteamCrafterBlockEntity.GHOST_SLOTS; i++) {
+                ItemStack stack = crafter.getCraftingGrid().getStackInSlot(i);
+                if (stack.is(Items.BUCKET)) {
+                    buckets += stack.getCount();
+                }
+            }
+            helper.assertTrue(buckets == 3,
+                    "unlocked crafter did not preserve 3 empty buckets in craftingGrid, got " + buckets);
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 250)
+    public static void steamCrafterPipedNetworkSteamShowsNonZeroInGuiAndConsumes(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        BlockPos pipePos = new BlockPos(1, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        BlockState pipeState = AbstractPipeBlock.withComputedShape(
+                ModBlocks.BRONZE_FLUID_PIPE.get().defaultBlockState()
+                        .setValue(AbstractPipeBlock.property(Direction.EAST), PipeConnection.NORMAL));
+        helper.setBlock(pipePos, pipeState);
+
+        ServerLevel serverLevel = (ServerLevel) helper.getLevel();
+        FluidPipeBlockEntity pipe = helper.getBlockEntity(pipePos);
+        SteamSegment segment = SteamNetworkManager.get(serverLevel)
+                .getOrCreateSegment(serverLevel, helper.absolutePos(pipePos));
+        helper.assertTrue(segment != null, "steam pipe segment missing");
+        int filled = segment.fill(new FluidStack(ModFluids.STEAM.get(), 2400),
+                IFluidHandler.FluidAction.EXECUTE, 4000);
+        segment.reportSupplyPressure(4000);
+        segment.recordSupplyFlow(filled);
+        helper.assertTrue(filled > 0 && pipe != null, "failed to fill steam pipe segment");
+
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        helper.assertTrue(crafter.getSteamAmount() == 0,
+                "precondition failed: internal tank must start at 0 mB");
+        helper.assertTrue(crafter.getDisplaySteamAmount() > 0,
+                "display steam amount must reflect connected pipe segment, got " + crafter.getDisplaySteamAmount());
+        helper.assertTrue(crafter.getDisplayPressureMbar() > 0,
+                "display pressure must be non-zero when connected to steam segment");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
+        menu.broadcastChanges();
+        helper.assertTrue(menu.data().value(0) > 0,
+                "GUI synced steam must not be 0 when fed by steam pipe");
+        helper.assertTrue(menu.data().value(4) > 0,
+                "GUI synced steam capacity must be > 0");
+        helper.assertTrue(menu.data().value(5) > 0,
+                "GUI synced pressure mbar must be > 0 when fed by steam pipe");
+
+        for (int index : new int[] {0, 1, 3, 4}) {
+            crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 1));
+        }
+
+        long initialPoolMb = segment.amountMb();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT)
+                            .is(Items.CRAFTING_TABLE),
+                    "crafter did not produce crafting table from piped network steam");
+            helper.assertTrue(segment.amountMb() < initialPoolMb,
+                    "crafter did not consume steam from connected network segment");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void steamCrafterUnlockedDropsCraftingGridOnBreak(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        BlockState state = ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH);
+        helper.setBlock(crafterPos, state);
+        ModBlocks.STEAM_CRAFTER.get().setPlacedBy(helper.getLevel(), helper.absolutePos(crafterPos),
+                state, null, ItemStack.EMPTY);
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        crafter.getCraftingGrid().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 5));
+
+        helper.setBlock(crafterPos, Blocks.AIR);
+
+        BlockPos abs = helper.absolutePos(crafterPos);
+        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(abs).inflate(2.0), e -> e.getItem().is(Items.IRON_INGOT));
+        int totalDropped = drops.stream().mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertTrue(totalDropped == 5,
+                "breaking unlocked crafter must drop craftingGrid contents, got " + totalDropped);
         helper.succeed();
     }
 }

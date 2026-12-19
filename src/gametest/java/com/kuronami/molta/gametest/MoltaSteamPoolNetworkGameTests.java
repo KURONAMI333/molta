@@ -104,6 +104,8 @@ public class MoltaSteamPoolNetworkGameTests {
                     "east pipe handler pool amount");
             helper.assertValueEqual(eastPipe.getFluidAmount(), 1500, "east pipe pool share");
             SteamSegment after = segmentAt(helper, linePos(1));
+            after.reportSupplyPressure(9000);
+            after.recordSupplyFlow(filled);
             helper.assertValueEqual(after.amountMb(), 9000L, "pool amount at 1.5x compression");
             helper.assertTrue(Math.abs(after.pressureBar() - 9.0) < 1.0E-6,
                     "compressed pressure is " + after.pressureBar() + " BAR, expected 9.0");

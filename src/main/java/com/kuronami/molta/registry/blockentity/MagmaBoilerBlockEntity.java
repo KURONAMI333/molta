@@ -338,26 +338,28 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     private void pushSteam(ServerLevel serverLevel) {
-        int remaining = Math.min(PUSH_MB_PER_TICK, steamTank.getFluidAmount());
-        if (remaining <= 0) {
-            return;
-        }
         var cells = com.kuronami.molta.machine.MachinePlacementSupport.occupiedPositions(
                 worldPosition, getBlockState().getValue(MagmaBoilerBlock.FACING), MagmaBoilerBlock.FOOTPRINT);
         SteamSegment segment = SteamNetworkManager.get(serverLevel).adjacentSegment(serverLevel, cells);
-        if (segment != null) {
-            int cap = SteamPressureNetworkLogic.boilerPressureCapMbar(
-                    SteamPressureNetworkLogic.BoilerKind.MAGMA_BOILER, bellowsCount, 0, false, overdriveBypass, auxLit);
-            remaining = Math.min(remaining, SteamPressureNetworkLogic.computeBoilerPushMb(
-                    PUSH_MB_PER_TICK, segment.pressureMbar(), cap));
-            if (remaining <= 0) {
-                return;
+        int rated = SteamPressureNetworkLogic.boilerSupplyPressureMbar(
+                SteamPressureNetworkLogic.BoilerKind.MAGMA_BOILER, bellowsCount, 0, false,
+                overdriveBypass, false);
+        int remaining = Math.min(PUSH_MB_PER_TICK, steamTank.getFluidAmount());
+        if (remaining <= 0) {
+            if (active && segment != null) {
+                segment.reportSupplyPressure(rated);
             }
+            return;
         }
+        long segmentBefore = segment != null ? segment.amountMb() : 0;
         var cellSet = new java.util.HashSet<>(cells);
         for (BlockPos cell : cells) {
             for (Direction dir : Direction.values()) {
                 if (remaining <= 0) {
+                    if (segment != null) {
+                        segment.reportSupplyPressure(rated);
+                    }
+                    recordBoilerSupply(segment, segmentBefore);
                     return;
                 }
                 BlockPos neighbor = cell.relative(dir);
@@ -383,6 +385,20 @@ public class MagmaBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
                     setChanged();
                 }
             }
+        }
+        if (segment != null) {
+            segment.reportSupplyPressure(rated);
+        }
+        recordBoilerSupply(segment, segmentBefore);
+    }
+
+    private void recordBoilerSupply(SteamSegment segment, long beforeAmount) {
+        if (segment == null) {
+            return;
+        }
+        long added = segment.amountMb() - beforeAmount;
+        if (added > 0) {
+            segment.recordSupplyFlow((int) Math.min(added, Integer.MAX_VALUE));
         }
     }
 

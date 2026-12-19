@@ -18,7 +18,10 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 /**
  * 2x1x2 steam drone port renderer: GeckoLib model shifted into its
  * right-hand footprint, emissive glow layer, and the deploy / idle /
- * working / overclock clips driven by the block entity.
+ * idle_empty / takeoff / landing clips driven by the block entity's flight
+ * state machine. The drone bones live in the port model itself and fly high
+ * above the pad, so the render bounding box covers a large volume around the
+ * footprint to keep the airborne drone from being frustum-culled.
  */
 public class SteamDronePortRenderer extends GeoBlockRenderer<SteamDronePortBlockEntity> {
     private static final ResourceLocation MODEL =
@@ -79,6 +82,6 @@ public class SteamDronePortRenderer extends GeoBlockRenderer<SteamDronePortBlock
             maxY = Math.max(maxY, pos.getY() + offset.getY());
             maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
         }
-        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(32.0);
     }
 }

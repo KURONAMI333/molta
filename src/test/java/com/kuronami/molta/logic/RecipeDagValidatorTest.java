@@ -15,6 +15,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RecipeDagValidatorTest {
@@ -50,6 +52,46 @@ class RecipeDagValidatorTest {
         return recipes;
     }
 
+    private static final List<String> WASH_METALS = List.of("iron", "copper", "gold", "tin", "lead");
+
+    /** Vanilla metals whose ingot/nugget/block ids live in the minecraft namespace. */
+    private static final Set<String> VANILLA_METALS = Set.of("iron", "copper", "gold");
+
+    private static String ingotId(String metal) {
+        return (VANILLA_METALS.contains(metal) ? "minecraft:" : "molta:") + metal + "_ingot";
+    }
+
+    private static String nuggetId(String metal) {
+        return (VANILLA_METALS.contains(metal) && !metal.equals("copper") ? "minecraft:" : "molta:")
+                + metal + "_nugget";
+    }
+
+    private static String blockId(String metal) {
+        return (VANILLA_METALS.contains(metal) ? "minecraft:" : "molta:") + metal + "_block";
+    }
+
+    private static String rawId(String metal) {
+        return VANILLA_METALS.contains(metal) ? "minecraft:raw_" + metal : "molta:raw_" + metal;
+    }
+
+    private static Set<String> trackedMetalItems() {
+        Set<String> items = new java.util.TreeSet<>();
+        items.add("minecraft:raw_iron_block");
+        items.add("minecraft:raw_copper_block");
+        items.add("minecraft:raw_gold_block");
+        items.add("molta:raw_tin_block");
+        items.add("molta:raw_lead_block");
+        for (String metal : WASH_METALS) {
+            items.add(ingotId(metal));
+            items.add(nuggetId(metal));
+            items.add(blockId(metal));
+            items.add(rawId(metal));
+            items.add("molta:" + metal + "_dust");
+            items.add("molta:washed_" + metal + "_dust");
+        }
+        return items;
+    }
+
     private static Map<String, List<String>> tagMembers() {
         Map<String, List<String>> members = new HashMap<>(RecipeDagValidator.DEFAULT_TAG_MEMBERS);
         members.put("c:seeds", List.of("minecraft:wheat_seeds"));
@@ -57,7 +99,120 @@ class RecipeDagValidatorTest {
                 "bronze", "cinder_gold", "tantalum", "palladium", "moltanium")) {
             members.put("c:molten_" + metal, List.of("molta:molten_" + metal));
         }
+        for (String metal : WASH_METALS) {
+            members.put("c:ingots/" + metal, List.of(ingotId(metal)));
+            members.put("c:nuggets/" + metal, List.of(nuggetId(metal)));
+            members.put("c:storage_blocks/" + metal, List.of(blockId(metal)));
+            members.put("c:raw_materials/" + metal, List.of(rawId(metal)));
+            members.put("c:dusts/" + metal, List.of("molta:" + metal + "_dust"));
+            members.put("c:storage_blocks/raw_" + metal,
+                    List.of(VANILLA_METALS.contains(metal) ? "minecraft:raw_" + metal + "_block"
+                            : "molta:raw_" + metal + "_block"));
+        }
         return members;
+    }
+
+    /**
+     * Vanilla nugget/ingot/block storage recipes for the metals whose conversion
+     * recipes are not emitted into this mod's generated data (iron and gold nuggets,
+     * vanilla metal blocks). They are 1:1 or 9:1 neutral, as in the vanilla recipes.
+     */
+    private static List<RecipeDagValidator.Recipe> vanillaMetalStorageRecipes() {
+        List<RecipeDagValidator.Recipe> recipes = new ArrayList<>();
+        for (String metal : WASH_METALS) {
+            if (metal.equals("iron") || metal.equals("gold")) {
+                recipes.add(syntheticMassRecipe("vanilla_" + metal + "_ingot_from_nuggets.json",
+                        "minecraft:crafting_shapeless",
+                        Map.of(nuggetId(metal), 9), Map.of(), Map.of(ingotId(metal), 1.0)));
+                recipes.add(syntheticMassRecipe("vanilla_" + metal + "_nugget_from_ingot.json",
+                        "minecraft:crafting_shapeless",
+                        Map.of(ingotId(metal), 1), Map.of(), Map.of(nuggetId(metal), 9.0)));
+            }
+            if (VANILLA_METALS.contains(metal)) {
+                recipes.add(syntheticMassRecipe("vanilla_" + metal + "_block.json",
+                        "minecraft:crafting_shaped",
+                        Map.of(ingotId(metal), 9), Map.of(), Map.of(blockId(metal), 1.0)));
+                recipes.add(syntheticMassRecipe("vanilla_" + metal + "_ingot_from_block.json",
+                        "minecraft:crafting_shapeless",
+                        Map.of(blockId(metal), 1), Map.of(), Map.of(ingotId(metal), 9.0)));
+            }
+        }
+        return recipes;
+    }
+
+    private static RecipeDagValidator.Recipe syntheticMassRecipe(String id, String type,
+            Map<String, Integer> inputCounts, Map<String, Integer> tagInputCounts,
+            Map<String, Double> expectedOutputs) {
+        Map<String, Integer> outputCounts = new LinkedHashMap<>();
+        expectedOutputs.forEach((item, count) -> outputCounts.put(item, (int) Math.max(1, Math.round(count))));
+        return new RecipeDagValidator.Recipe(id, type, Set.copyOf(inputCounts.keySet()),
+                Set.copyOf(tagInputCounts.keySet()), Set.copyOf(expectedOutputs.keySet()),
+                Map.copyOf(inputCounts), Map.copyOf(outputCounts), Map.of(), Map.of(),
+                Map.copyOf(tagInputCounts), Map.copyOf(expectedOutputs));
+    }
+
+    @Test
+    void metalWashingRecipesAcceptRawOreOnly() throws IOException {
+        List<RecipeDagValidator.Recipe> washing = loadRecipes().stream()
+                .filter(r -> r.type().equals("molta:washing"))
+                .toList();
+        for (String metal : WASH_METALS) {
+            String washed = "molta:washed_" + metal + "_dust";
+            String rawTag = "c:raw_materials/" + metal;
+            List<RecipeDagValidator.Recipe> matching = washing.stream()
+                    .filter(r -> r.expectedOutputCounts().containsKey(washed))
+                    .toList();
+            assertEquals(1, matching.size(), "expected exactly one washing recipe for " + metal);
+            RecipeDagValidator.Recipe recipe = matching.get(0);
+            assertEquals(Set.of(rawTag), recipe.tagInputs(),
+                    metal + " washing must take only the raw ore tag");
+            assertTrue(recipe.inputs().isEmpty(),
+                    metal + " washing must not take a concrete dust item: " + recipe.inputs());
+            assertEquals(1.0, recipe.expectedOutputCounts().getOrDefault(washed, 0.0), 1.0e-9,
+                    metal + " washing must output 1 washed dust");
+            double sameNuggets = recipe.expectedOutputCounts().getOrDefault(nuggetId(metal), 0.0);
+            double byproductNuggets = recipe.expectedOutputCounts().entrySet().stream()
+                    .filter(e -> !e.getKey().equals(washed) && !e.getKey().equals(nuggetId(metal)))
+                    .mapToDouble(Map.Entry::getValue).sum();
+            assertTrue(sameNuggets >= 5.0,
+                    metal + " washing expected same-metal nuggets >= 5, got " + sameNuggets);
+            double expectedIngots = 1.0 + (sameNuggets + byproductNuggets) / 9.0;
+            assertTrue(expectedIngots > 1.5,
+                    metal + " washing expected yield " + expectedIngots
+                            + " must beat the Tier 1 crusher (1.5 ingots)");
+            assertTrue(expectedIngots < 2.0,
+                    metal + " washing expected yield " + expectedIngots + " should stay below 2.0 ingots");
+            assertFalse(recipe.tagInputs().stream().anyMatch(t -> t.startsWith("c:dusts/")),
+                    metal + " washing must never take dust tags: " + recipe.tagInputs());
+        }
+        for (RecipeDagValidator.Recipe recipe : washing) {
+            assertFalse(recipe.tagInputs().stream().anyMatch(t -> t.startsWith("c:dusts/")),
+                    "no washing recipe may accept a dust tag: " + recipe.tagInputs());
+        }
+    }
+
+    @Test
+    void noProfitableMetalConversionCycles() throws IOException {
+        List<RecipeDagValidator.Recipe> recipes = new ArrayList<>(loadRecipes());
+        recipes.addAll(vanillaMetalStorageRecipes());
+        List<String> cycles = RecipeDagValidator.profitableConversionCycles(
+                recipes, trackedMetalItems(), tagMembers());
+        assertTrue(cycles.isEmpty(), "net-positive metal conversion cycle (infinite metal): " + cycles);
+    }
+
+    @Test
+    void profitableCycleDetectorCatchesWashingDustLoop() throws IOException {
+        List<RecipeDagValidator.Recipe> recipes = new ArrayList<>(loadRecipes());
+        recipes.addAll(vanillaMetalStorageRecipes());
+        recipes.add(syntheticMassRecipe("synthetic_old_iron_washing.json", "molta:washing",
+                Map.of("molta:iron_dust", 1), Map.of(),
+                Map.of("molta:washed_iron_dust", 1.0,
+                        "minecraft:iron_nugget", 0.66,
+                        "molta:tin_nugget", 0.66)));
+        List<String> cycles = RecipeDagValidator.profitableConversionCycles(
+                recipes, trackedMetalItems(), tagMembers());
+        assertFalse(cycles.isEmpty(),
+                "detector must flag the old dust -> washed dust -> ingot -> dust loop");
     }
 
     @Test

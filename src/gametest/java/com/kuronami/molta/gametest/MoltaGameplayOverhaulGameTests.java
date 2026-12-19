@@ -510,28 +510,12 @@ public class MoltaGameplayOverhaulGameTests {
         helper.assertValueEqual(1000, senderPort.getCargoFluidAmount(),
                 "bucket fill via proxy did not fill cargo tank");
 
-        // Verify SOUTH and WEST facing 2x1x2 pad geometric centers on spawn.
-        SteamDroneEntity southDrone = SteamDroneEntity.spawnForFlight(level, receiverPos, senderPos,
-                List.of(), FluidStack.EMPTY);
-        helper.assertTrue(southDrone != null, "failed to spawn drone at SOUTH port");
-        double expectedSouthX = receiverPos.getX() + 0.5 - 0.5;
-        double expectedSouthZ = receiverPos.getZ() + 0.5 - 0.5;
-        helper.assertTrue(Math.abs(southDrone.getX() - expectedSouthX) < 1e-4
-                        && Math.abs(southDrone.getY() - (receiverPos.getY() + SteamDroneEntity.LANDING_Y_OFFSET)) < 1e-4
-                        && Math.abs(southDrone.getZ() - expectedSouthZ) < 1e-4,
-                "SOUTH pad center mismatch: got " + southDrone.position());
-        southDrone.discard();
-
-        SteamDroneEntity westDrone = SteamDroneEntity.spawnForFlight(level, senderPos, receiverPos,
-                List.of(), FluidStack.EMPTY);
-        helper.assertTrue(westDrone != null, "failed to spawn drone at WEST port");
-        double expectedWestX = senderPos.getX() + 0.5 + 0.5;
-        double expectedWestZ = senderPos.getZ() + 0.5 - 0.5;
-        helper.assertTrue(Math.abs(westDrone.getX() - expectedWestX) < 1e-4
-                        && Math.abs(westDrone.getY() - (senderPos.getY() + SteamDroneEntity.LANDING_Y_OFFSET)) < 1e-4
-                        && Math.abs(westDrone.getZ() - expectedWestZ) < 1e-4,
-                "WEST pad center mismatch: got " + westDrone.position());
-        westDrone.discard();
+        // The OriTech-style drone lives in the port model: linking must not spawn a SteamDroneEntity.
+        helper.assertTrue(!senderPort.hasActiveDrone(),
+                "port without steam should stay parked without an active drone");
+        helper.assertTrue(level.getEntitiesOfClass(SteamDroneEntity.class,
+                        new AABB(senderPos).inflate(32.0)).isEmpty(),
+                "drone port spawned a SteamDroneEntity entity");
         helper.succeed();
     }
 

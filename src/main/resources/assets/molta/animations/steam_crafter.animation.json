@@ -2,13 +2,19 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.steam_crafter.deploy": {
-      "animation_length": 0.8,
+      "animation_length": 1.35,
       "sound_effects": {
-        "0.05": {
+        "0.04": {
           "effect": "molta:deploy_anchor"
         },
-        "0.45": {
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
           "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
         }
       },
       "bones": {
@@ -19,7 +25,17 @@
               -2,
               0
             ],
-            "0.8": [
+            "0.32": [
+              0,
+              -2,
+              0
+            ],
+            "0.82": [
+              0,
+              0.25,
+              0
+            ],
+            "1.0": [
               0,
               0,
               0
@@ -33,7 +49,17 @@
               2,
               0
             ],
-            "0.8": [
+            "0.32": [
+              0,
+              2,
+              0
+            ],
+            "0.82": [
+              0,
+              -0.25,
+              0
+            ],
+            "1.0": [
               0,
               0,
               0

@@ -111,7 +111,7 @@ public class MoltaOverpressureDramaGameTests {
             helper.assertTrue(!boiler.isOverdriveBypass(), "overdrive bypass must stay off");
             helper.assertValueEqual(SteamPressureNetworkLogic.boilerPressureCapMbar(
                     SteamPressureNetworkLogic.BoilerKind.STEAM_BOILER, 2, 0, false, false, false),
-                    8200, "normal two-bellows cap");
+                    7000, "normal two-bellows rated pressure");
             SteamSegment segment = segmentAt(helper, new BlockPos(5, 2, 2));
             helper.assertTrue(segment != null, "downstream pipe has no pool segment");
             helper.assertTrue(segment.amountMb() > 2000,
@@ -132,13 +132,15 @@ public class MoltaOverpressureDramaGameTests {
             helper.assertTrue(segment != null, "pipe line has no pool segment");
             helper.assertValueEqual(segment.ratedVolumeMb(), 8000L, "rated volume of 8 pipes");
 
-            // The bypass raises the boiler cap into the vent band; without it the cap stays at 8.2 BAR.
+            // The bypass raises the boiler supply rating into the vent band; without it the rating stays at 7.0 BAR.
             helper.assertValueEqual(SteamPressureNetworkLogic.boilerPressureCapMbar(
                     SteamPressureNetworkLogic.BoilerKind.STEAM_BOILER, 2, 0, false, true, false),
                     9000, "overdrive bypass cap");
 
             int filled = fillViaPipe(helper, linePos(0), 12000);
             helper.assertValueEqual(filled, 12000, "steam injected into the line");
+            segment.reportSupplyPressure(9000);
+            segment.recordSupplyFlow(filled);
             helper.assertValueEqual(segment.pressureMbar(), 9000, "injected pressure in mBAR");
             helper.assertTrue(segment.isOverpressured(), "9.0 BAR pool did not enter overpressure");
 
@@ -146,12 +148,12 @@ public class MoltaOverpressureDramaGameTests {
             helper.assertValueEqual(segment.amountMb(), 12000L - SteamPressureNetworkLogic.VENT_BLEED_MB_PER_TICK,
                     "one vent tick must bleed exactly 40 mB");
 
-            helper.runAfterDelay(25, () -> {
+            helper.runAfterDelay(46, () -> {
                 helper.assertTrue(segment.pressureMbar() > 8000 && segment.pressureMbar() <= 8500,
-                        "expected the hysteresis band at +25 ticks, pressure=" + segment.pressureMbar());
+                        "expected the hysteresis band at +46 ticks, pressure=" + segment.pressureMbar());
                 helper.assertTrue(segment.isOverpressured(),
                         "pool left overpressure inside the hysteresis band at " + segment.pressureMbar());
-                helper.runAfterDelay(45, () -> {
+                helper.runAfterDelay(10, () -> {
                     helper.assertTrue(segment.pressureMbar() <= 8000,
                             "pool did not fall to the 8.0 BAR exit, pressure=" + segment.pressureMbar());
                     helper.assertTrue(!segment.isOverpressured(),
@@ -177,7 +179,10 @@ public class MoltaOverpressureDramaGameTests {
             int filled = fillViaPipe(helper, linePos(0), 12000);
             helper.assertValueEqual(filled, 12000, "steam injected into the line");
             SteamSegment segment = segmentAt(helper, linePos(0));
-            helper.assertTrue(segment != null && segment.isOverpressured(),
+            helper.assertTrue(segment != null, "segment missing for knockback");
+            segment.reportSupplyPressure(9000);
+            segment.recordSupplyFlow(filled);
+            helper.assertTrue(segment.isOverpressured(),
                     "pool did not enter overpressure for the knockback");
             Vec3 startPos = pig.position();
             float startHealth = pig.getHealth();

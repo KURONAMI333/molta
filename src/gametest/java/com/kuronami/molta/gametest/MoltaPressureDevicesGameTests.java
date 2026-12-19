@@ -8,13 +8,19 @@ import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
+import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PressureDrumBlock;
 import com.kuronami.molta.registry.block.PressureRegulatorBlock;
+import com.kuronami.molta.registry.block.SteamBoilerBlock;
+import com.kuronami.molta.registry.block.SteamCrafterBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
+import com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -142,14 +149,15 @@ public class MoltaPressureDevicesGameTests {
             IFluidHandler drumHandler = drum.handler(null);
             int filled = fillViaHandler(drumHandler, 48000, PressureDrumBlockEntity.MAX_FLOW_MB_PER_TICK);
             helper.assertValueEqual(filled, 48000, "drum handler fill");
+            before.reportSupplyPressure(6000);
             double pressureBefore = before.pressureBar();
             int drained = drainViaHandler(drumHandler, 3200, PressureDrumBlockEntity.MAX_FLOW_MB_PER_TICK);
             helper.assertValueEqual(drained, 3200, "drum handler drain");
             double pressureAfter = before.pressureBar();
-            helper.assertTrue(pressureBefore - pressureAfter >= 0.0
+            helper.assertTrue(pressureBefore - pressureAfter > 0.0
                             && pressureBefore - pressureAfter < 0.35,
                     "3200 mB drain moved pressure by " + (pressureBefore - pressureAfter)
-                            + " BAR, expected under 0.35");
+                            + " BAR, expected in (0, 0.35)");
             helper.assertValueEqual(before.amountMb(), 44800L, "pool amount after drain");
             helper.succeed();
         });
@@ -172,13 +180,15 @@ public class MoltaPressureDevicesGameTests {
             helper.assertValueEqual(filled, 4500, "segment fill to 9.0 BAR");
             SteamSegment segment = segmentAt(helper, new BlockPos(2, 1, 2));
             helper.assertTrue(segment != null, "pipe segment missing");
+            segment.reportSupplyPressure(9000);
+            segment.recordSupplyFlow(filled);
             helper.assertTrue(Math.abs(segment.pressureBar() - 9.0) < 1.0E-6,
                     "pressure before vent is " + segment.pressureBar());
             helper.runAfterDelay(30, () -> {
-                helper.assertTrue(segment.pressureBar() <= 8.4 + 1.0E-6,
+                helper.assertTrue(segment.pressureBar() <= 8.2 + 1.0E-6,
                         "pressure after vent is " + segment.pressureBar());
-                helper.assertValueEqual(segment.amountMb(), 4200L,
-                        "segment must settle exactly at the 8.4 BAR auto threshold");
+                helper.assertValueEqual(segment.amountMb(), 2733L,
+                        "segment must settle at the 8.2 BAR auto threshold target without starving");
                 helper.succeed();
             });
         });
@@ -254,6 +264,8 @@ public class MoltaPressureDevicesGameTests {
             helper.assertValueEqual(filled, 1250, "single pipe fill to 7.5 BAR");
             SteamSegment segment = segmentAt(helper, feedPos);
             helper.assertTrue(segment != null, "feed pipe has no segment");
+            segment.reportSupplyPressure(7500);
+            segment.recordSupplyFlow(filled);
             helper.assertTrue(Math.abs(segment.pressureBar() - 7.5) < 1.0E-6,
                     "pool pressure is " + segment.pressureBar());
             helper.assertTrue(crusher.currentPressureBand() == SteamPressureLogic.Band.HIGH,
@@ -286,6 +298,197 @@ public class MoltaPressureDevicesGameTests {
             int steam = handler.fill(new FluidStack(ModFluids.STEAM.get(), 1000),
                     IFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(steam > 0, "the pressure drum refused steam: " + steam);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void normalBoilerTankAndCrafterWithExtractNeverOverpressures(GameTestHelper helper) {
+        BlockPos boilerPos = new BlockPos(1, 1, 2);
+        helper.setBlock(boilerPos, ModBlocks.STEAM_BOILER.get().defaultBlockState()
+                .setValue(SteamBoilerBlock.FACING, Direction.EAST));
+        placeParts(helper, boilerPos, SteamBoilerBlock.FOOTPRINT, Direction.EAST);
+        helper.setBlock(new BlockPos(0, 1, 2), ModBlocks.COPPER_BELLOWS.get().defaultBlockState()
+                .setValue(CopperBellowsBlock.FACING, Direction.EAST));
+        helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.COPPER_BELLOWS.get().defaultBlockState()
+                .setValue(CopperBellowsBlock.FACING, Direction.SOUTH));
+        helper.setBlock(new BlockPos(2, 1, 2), ModBlocks.CAST_IRON_TANK.get());
+        helper.setBlock(new BlockPos(3, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.EXTRACT, Direction.EAST, PipeConnection.NORMAL)));
+
+        BlockPos crafterPos = new BlockPos(4, 1, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        placeParts(helper, crafterPos, SteamCrafterBlock.FOOTPRINT, Direction.NORTH);
+
+        SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
+        boiler.setOverdriveBypass(false);
+        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        for (int index : new int[] {0, 1, 3, 4}) {
+            crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 2));
+        }
+
+        helper.runAfterDelay(120, () -> {
+            SteamSegment segment = segmentAt(helper, new BlockPos(3, 1, 2));
+            helper.assertTrue(segment != null, "extract pipe has no segment");
+            helper.assertTrue(segment.pressureMbar() > 0 && segment.pressureMbar() < 8500,
+                    "expected pressurized non-overpressure segment, got " + segment.pressureMbar() + " mBAR");
+            helper.assertTrue(!segment.isOverpressured(), "normal boiler + tank + extract entered overpressure");
+            helper.assertTrue(crafter.currentPressureBar() < 8.5,
+                    "crafter bar exceeded 8.5: " + crafter.currentPressureBar());
+            helper.assertTrue(crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT)
+                            .is(Items.CRAFTING_TABLE),
+                    "crafter did not craft via tank + extract pipe");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void pipeCountSingleVsTwentyLoopDoesNotDiluteSteadyPressure(GameTestHelper helper) {
+        BlockPos boilerA = new BlockPos(1, 1, 1);
+        helper.setBlock(boilerA, ModBlocks.STEAM_BOILER.get().defaultBlockState()
+                .setValue(SteamBoilerBlock.FACING, Direction.EAST));
+        placeParts(helper, boilerA, SteamBoilerBlock.FOOTPRINT, Direction.EAST);
+        helper.setBlock(new BlockPos(2, 1, 1), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL)));
+
+        BlockPos boilerB = new BlockPos(1, 1, 3);
+        helper.setBlock(boilerB, ModBlocks.STEAM_BOILER.get().defaultBlockState()
+                .setValue(SteamBoilerBlock.FACING, Direction.EAST));
+        placeParts(helper, boilerB, SteamBoilerBlock.FOOTPRINT, Direction.EAST);
+        for (int x = 2; x <= 7; x++) {
+            for (int z = 3; z <= 8; z++) {
+                boolean border = x == 2 || x == 7 || z == 3 || z == 8;
+                if (!border) {
+                    continue;
+                }
+                Map<Direction, PipeConnection> conns = new java.util.EnumMap<>(Direction.class);
+                if (x > 2 && (z == 3 || z == 8)) {
+                    conns.put(Direction.WEST, PipeConnection.NORMAL);
+                }
+                if (x < 7 && (z == 3 || z == 8)) {
+                    conns.put(Direction.EAST, PipeConnection.NORMAL);
+                }
+                if (z > 3 && (x == 2 || x == 7)) {
+                    conns.put(Direction.NORTH, PipeConnection.NORMAL);
+                }
+                if (z < 8 && (x == 2 || x == 7)) {
+                    conns.put(Direction.SOUTH, PipeConnection.NORMAL);
+                }
+                if (x == 2 && z == 3) {
+                    conns.put(Direction.WEST, PipeConnection.NORMAL);
+                }
+                helper.setBlock(new BlockPos(x, 1, z), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(), conns));
+            }
+        }
+
+        for (BlockPos pos : new BlockPos[] {boilerA, boilerB}) {
+            SteamBoilerBlockEntity boiler = helper.getBlockEntity(pos);
+            boiler.setOverdriveBypass(false);
+            boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+            boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+        }
+
+        helper.runAfterDelay(60, () -> {
+            SteamSegment segA = segmentAt(helper, new BlockPos(2, 1, 1));
+            SteamSegment segB = segmentAt(helper, new BlockPos(2, 1, 3));
+            helper.assertTrue(segA != null && segB != null, "segments missing");
+            helper.assertValueEqual(segA.ratedVolumeMb(), 1000L, "single pipe volume");
+            helper.assertValueEqual(segB.ratedVolumeMb(), 20000L, "20-pipe loop volume");
+            helper.assertValueEqual(segA.pressureMbar(), 4500, "single pipe steady pressure");
+            helper.assertValueEqual(segB.pressureMbar(), 4500, "20-pipe loop steady pressure must not dilute");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 250)
+    public static void reliefValveBelowThresholdBleedsZeroAndMachineRuns(GameTestHelper helper) {
+        BlockPos boilerPos = new BlockPos(1, 1, 2);
+        helper.setBlock(boilerPos, ModBlocks.STEAM_BOILER.get().defaultBlockState()
+                .setValue(SteamBoilerBlock.FACING, Direction.EAST));
+        placeParts(helper, boilerPos, SteamBoilerBlock.FOOTPRINT, Direction.EAST);
+        helper.setBlock(new BlockPos(0, 1, 2), ModBlocks.COPPER_BELLOWS.get().defaultBlockState()
+                .setValue(CopperBellowsBlock.FACING, Direction.EAST));
+        helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.COPPER_BELLOWS.get().defaultBlockState()
+                .setValue(CopperBellowsBlock.FACING, Direction.SOUTH));
+        helper.setBlock(new BlockPos(2, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL, Direction.EAST, PipeConnection.NORMAL)));
+        helper.setBlock(new BlockPos(3, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL, Direction.EAST, PipeConnection.NORMAL)));
+        BlockPos valvePos = new BlockPos(2, 2, 2);
+        helper.setBlock(valvePos, ModBlocks.SAFETY_RELIEF_VALVE.get());
+
+        BlockPos crafterPos = new BlockPos(4, 1, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        placeParts(helper, crafterPos, SteamCrafterBlock.FOOTPRINT, Direction.NORTH);
+
+        SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
+        boiler.setOverdriveBypass(false);
+        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        for (int index : new int[] {0, 1, 3, 4}) {
+            crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 2));
+        }
+
+        helper.runAfterDelay(80, () -> {
+            SafetyReliefValveBlockEntity valve = helper.getBlockEntity(valvePos);
+            SteamSegment segment = segmentAt(helper, new BlockPos(2, 1, 2));
+            helper.assertTrue(segment != null, "pipe segment missing");
+            helper.assertTrue(!valve.isBleeding(), "relief valve bled steam below its 8.2 BAR threshold");
+            helper.assertValueEqual(segment.pressureMbar(), 7000, "steady pressure with 2 bellows");
+            helper.assertTrue(crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT)
+                            .is(Items.CRAFTING_TABLE),
+                    "crafter did not operate with closed relief valve");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 250)
+    public static void overdriveBypassWithReliefValveHoldsEightPointTwoBarWithoutStarving(GameTestHelper helper) {
+        BlockPos boilerPos = new BlockPos(1, 1, 2);
+        helper.setBlock(boilerPos, ModBlocks.STEAM_BOILER.get().defaultBlockState()
+                .setValue(SteamBoilerBlock.FACING, Direction.EAST));
+        placeParts(helper, boilerPos, SteamBoilerBlock.FOOTPRINT, Direction.EAST);
+        helper.setBlock(new BlockPos(0, 1, 2), ModBlocks.COPPER_BELLOWS.get().defaultBlockState()
+                .setValue(CopperBellowsBlock.FACING, Direction.EAST));
+        helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.COPPER_BELLOWS.get().defaultBlockState()
+                .setValue(CopperBellowsBlock.FACING, Direction.SOUTH));
+        helper.setBlock(new BlockPos(2, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL, Direction.EAST, PipeConnection.NORMAL)));
+        helper.setBlock(new BlockPos(3, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL, Direction.EAST, PipeConnection.NORMAL)));
+        helper.setBlock(new BlockPos(2, 2, 2), ModBlocks.SAFETY_RELIEF_VALVE.get());
+
+        BlockPos crafterPos = new BlockPos(4, 1, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        placeParts(helper, crafterPos, SteamCrafterBlock.FOOTPRINT, Direction.NORTH);
+
+        SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
+        boiler.setOverdriveBypass(true);
+        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        for (int index : new int[] {0, 1, 3, 4}) {
+            crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 2));
+        }
+
+        helper.runAfterDelay(100, () -> {
+            SteamSegment segment = segmentAt(helper, new BlockPos(2, 1, 2));
+            helper.assertTrue(segment != null, "pipe segment missing");
+            helper.assertValueEqual(segment.pressureMbar(), 8200, "relief valve must stabilize bypass at 8.2 BAR");
+            helper.assertTrue(!segment.isOverpressured(), "segment entered overpressure despite relief valve");
+            helper.assertTrue(segment.amountMb() > 0, "relief valve starved the steam pool");
+            helper.assertTrue(crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT)
+                            .is(Items.CRAFTING_TABLE),
+                    "crafter did not operate under stabilized 8.2 BAR bypass");
             helper.succeed();
         });
     }

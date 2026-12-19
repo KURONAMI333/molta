@@ -41,9 +41,9 @@ public class SteamSmeltingCategory extends AbstractRecipeCategory<RecipeHolder<S
         card.drawCard(guiGraphics);
         SteamSmeltingRecipe recipe = recipeHolder.value();
         if (recipe.getSecondaryCount() > 0) {
-            card.drawPlus(guiGraphics, 35, 19);
+            card.drawPlus(guiGraphics, 32, 19);
         }
-        card.drawArrow(guiGraphics, 78, 17);
+        card.drawArrow(guiGraphics, 79, 17);
         card.drawFooter(guiGraphics, 12, false, recipe.getTicks(), false);
     }
 

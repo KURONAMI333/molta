@@ -45,7 +45,7 @@ public class AlloyingCategory extends AbstractRecipeCategory<RecipeHolder<Alloyi
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
         card.drawCard(guiGraphics);
         AlloyingRecipe recipe = recipeHolder.value();
-        card.drawArrow(guiGraphics, 64, 17);
+        card.drawArrow(guiGraphics, 63, 17);
         MoltaJeiCard.text(guiGraphics, String.valueOf(recipe.getOutput().getAmount()), 118, 22);
         card.drawFooter(guiGraphics, 16, false, recipe.getTicks(), true);
     }

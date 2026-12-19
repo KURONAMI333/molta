@@ -38,7 +38,7 @@ public class MeltingCategory extends AbstractRecipeCategory<RecipeHolder<Melting
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
         card.drawCard(guiGraphics);
         MeltingRecipe recipe = recipeHolder.value();
-        card.drawArrow(guiGraphics, 58, 17);
+        card.drawArrow(guiGraphics, 57, 17);
         MoltaJeiCard.text(guiGraphics, String.valueOf(recipe.getOutput().getAmount()), 118, 22);
         card.drawFooter(guiGraphics, 24, false, recipe.getTicks(), true);
     }

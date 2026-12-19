@@ -91,7 +91,8 @@ public class SubterraneanBoreBlock extends Block implements EntityBlock, IWrench
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        Direction facing = ctx.getHorizontalDirection().getOpposite();
+        Direction horizontal = ctx.getHorizontalDirection();
+        Direction facing = ctx.isSecondaryUseActive() ? horizontal : horizontal.getOpposite();
         if (!FOOTPRINT.canPlace(ctx.getLevel(), ctx.getClickedPos(), facing, ctx)) {
             MachinePlacementSupport.notifyBlocked(ctx.getLevel(), ctx.getPlayer());
             return null;

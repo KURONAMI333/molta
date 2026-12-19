@@ -38,7 +38,8 @@ public final class RecipeDagValidator {
 
     public record Recipe(String id, String type, Set<String> inputs, Set<String> tagInputs,
             Set<String> outputs, Map<String, Integer> inputCounts, Map<String, Integer> outputCounts,
-            Map<String, Integer> inputFluidAmounts, Map<String, Integer> outputFluidAmounts) {
+            Map<String, Integer> inputFluidAmounts, Map<String, Integer> outputFluidAmounts,
+            Map<String, Integer> tagInputCounts, Map<String, Double> expectedOutputCounts) {
     }
 
     /** Loads every {@code .json} recipe under each directory (recursively, sorted by path). */
@@ -73,6 +74,7 @@ public final class RecipeDagValidator {
         LinkedHashSet<String> inputs = new LinkedHashSet<>();
         LinkedHashSet<String> tagInputs = new LinkedHashSet<>();
         Map<String, Integer> inputCounts = new LinkedHashMap<>();
+        Map<String, Integer> tagInputCounts = new LinkedHashMap<>();
         LinkedHashSet<String> outputs = new LinkedHashSet<>();
         Map<String, Integer> outputCounts = new LinkedHashMap<>();
         Map<String, Integer> inputFluidAmounts = new LinkedHashMap<>();
@@ -80,22 +82,24 @@ public final class RecipeDagValidator {
 
         switch (type) {
             case "minecraft:crafting_shaped" -> {
-                collectIngredientObject(map.get("key"), inputs, tagInputs, inputCounts, 1);
-                countShapedInputs(map, inputs, tagInputs, inputCounts);
+                collectIngredientObject(map.get("key"), inputs, tagInputs, inputCounts, tagInputCounts, 1);
+                countShapedInputs(map, inputs, tagInputs, inputCounts, tagInputCounts);
             }
             case "minecraft:crafting_shapeless" -> collectIngredientList(map.get("ingredients"),
-                    inputs, tagInputs, inputCounts);
+                    inputs, tagInputs, inputCounts, tagInputCounts);
             case "molta:steam_smelting" -> {
-                collectIngredientObject(map.get("primary_ingredient"), inputs, tagInputs, inputCounts, 1);
+                collectIngredientObject(map.get("primary_ingredient"), inputs, tagInputs, inputCounts,
+                        tagInputCounts, 1);
                 if (asInt(map.get("secondary_count"), 0) > 0) {
-                    collectIngredientObject(map.get("secondary_ingredient"), inputs, tagInputs, inputCounts, 1);
+                    collectIngredientObject(map.get("secondary_ingredient"), inputs, tagInputs, inputCounts,
+                            tagInputCounts, 1);
                 }
             }
             case "molta:distilling" -> {
-                collectIngredientObject(map.get("input_a"), inputs, tagInputs, inputCounts,
+                collectIngredientObject(map.get("input_a"), inputs, tagInputs, inputCounts, tagInputCounts,
                         Math.max(1, asInt(map.get("input_a_count"), 1)));
                 if (asInt(map.get("input_b_count"), 0) > 0) {
-                    collectIngredientObject(map.get("input_b"), inputs, tagInputs, inputCounts,
+                    collectIngredientObject(map.get("input_b"), inputs, tagInputs, inputCounts, tagInputCounts,
                             Math.max(1, asInt(map.get("input_b_count"), 1)));
                 }
                 collectFluidId(map.get("input_fluid"), inputs, inputCounts);
@@ -105,7 +109,7 @@ public final class RecipeDagValidator {
             }
             case "molta:casting" -> {
                 // The reusable mould is a real ingredient; the bath is a fluid tag.
-                collectIngredientObject(map.get("cast"), inputs, tagInputs, inputCounts, 1);
+                collectIngredientObject(map.get("cast"), inputs, tagInputs, inputCounts, tagInputCounts, 1);
                 collectFluidTagId(map.get("fluid"), tagInputs);
                 recordTagFluidAmount(map.get("fluid"), map.get("amount"), inputFluidAmounts);
             }
@@ -119,21 +123,25 @@ public final class RecipeDagValidator {
                 recordFluidAmount(map.get("output"), outputFluidAmounts);
             }
             case "molta:quenching" -> {
-                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
+                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, tagInputCounts, 1);
                 collectFluidId(map.get("quench_fluid"), inputs, inputCounts);
                 recordFluidAmount(map.get("quench_fluid"), inputFluidAmounts);
             }
-            case "molta:crushing" -> collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, 1);
+            case "molta:crushing" -> collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts,
+                    tagInputCounts, 1);
             case "molta:rolling" -> collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts,
-                    Math.max(1, asInt(map.get("input_count"), 1)));
+                    tagInputCounts, Math.max(1, asInt(map.get("input_count"), 1)));
             case "minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking" ->
-                    collectIngredientObject(map.get("ingredient"), inputs, tagInputs, inputCounts, 1);
+                    collectIngredientObject(map.get("ingredient"), inputs, tagInputs, inputCounts,
+                            tagInputCounts, 1);
             default -> {
-                collectIngredientObject(map.get("ingredient"), inputs, tagInputs, inputCounts, 1);
-                collectIngredientList(map.get("ingredients"), inputs, tagInputs, inputCounts);
-                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts,
+                collectIngredientObject(map.get("ingredient"), inputs, tagInputs, inputCounts,
+                        tagInputCounts, 1);
+                collectIngredientList(map.get("ingredients"), inputs, tagInputs, inputCounts, tagInputCounts);
+                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, tagInputCounts,
                         Math.max(1, asInt(map.get("input_count"), 1)));
-                collectIngredientObject(map.get("primary_ingredient"), inputs, tagInputs, inputCounts, 1);
+                collectIngredientObject(map.get("primary_ingredient"), inputs, tagInputs, inputCounts,
+                        tagInputCounts, 1);
                 // Fluid outputs (melting / alloying) also enter the graph.
                 collectOutput(map.get("output"), outputs, outputCounts);
                 recordFluidAmount(map.get("output"), outputFluidAmounts);
@@ -154,15 +162,38 @@ public final class RecipeDagValidator {
         if ("molta:distilling".equals(type)) {
             collectOutput(map.get("output_fluid"), outputs, outputCounts);
         }
+        Map<String, Double> expectedOutputs = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> entry : outputCounts.entrySet()) {
+            expectedOutputs.merge(entry.getKey(), entry.getValue().doubleValue(), Double::sum);
+        }
+        if ("molta:crushing".equals(type)) {
+            addExpectedOutput(map.get("secondary_output"), asDouble(map.get("secondary_chance"), 0.0),
+                    expectedOutputs);
+        } else if ("molta:washing".equals(type)) {
+            addExpectedOutput(map.get("bonus_primary_nugget"), asDouble(map.get("bonus_primary_chance"), 0.0),
+                    expectedOutputs);
+            addExpectedOutput(map.get("bonus_byproduct_nugget"),
+                    asDouble(map.get("bonus_byproduct_chance"), 0.0), expectedOutputs);
+        }
         return new Recipe(fileName, type, Set.copyOf(inputs), Set.copyOf(tagInputs),
                 Set.copyOf(outputs), Map.copyOf(inputCounts), Map.copyOf(outputCounts),
-                Map.copyOf(inputFluidAmounts), Map.copyOf(outputFluidAmounts));
+                Map.copyOf(inputFluidAmounts), Map.copyOf(outputFluidAmounts),
+                Map.copyOf(tagInputCounts), Map.copyOf(expectedOutputs));
+    }
+
+    private static void addExpectedOutput(Object node, double chance, Map<String, Double> expectedOutputs) {
+        if (chance <= 0.0 || !(node instanceof Map<?, ?> m) || !(m.get("id") instanceof String id)) {
+            return;
+        }
+        int count = Math.max(1, asInt(m.get("count"), 1));
+        expectedOutputs.merge(id, count * chance, Double::sum);
     }
 
     private static void countShapedInputs(Map<?, ?> map, Set<String> inputs, Set<String> tagInputs,
-            Map<String, Integer> inputCounts) {
+            Map<String, Integer> inputCounts, Map<String, Integer> tagInputCounts) {
         // Recount from the pattern so 9-cell compressions are recognised.
         inputCounts.clear();
+        tagInputCounts.clear();
         if (!(map.get("key") instanceof Map<?, ?> key)) {
             return;
         }
@@ -190,6 +221,10 @@ public final class RecipeDagValidator {
                 if (item != null) {
                     inputCounts.merge(item, 1, Integer::sum);
                 }
+                String tag = tagByKeyChar.get(c);
+                if (tag != null) {
+                    tagInputCounts.merge(tag, 1, Integer::sum);
+                }
             }
         }
     }
@@ -212,26 +247,27 @@ public final class RecipeDagValidator {
     }
 
     private static void collectIngredientList(Object node, Set<String> inputs, Set<String> tagInputs,
-            Map<String, Integer> inputCounts) {
+            Map<String, Integer> inputCounts, Map<String, Integer> tagInputCounts) {
         if (node instanceof List<?> list) {
             for (Object entry : list) {
-                collectIngredientObject(entry, inputs, tagInputs, inputCounts, 1);
+                collectIngredientObject(entry, inputs, tagInputs, inputCounts, tagInputCounts, 1);
             }
         }
     }
 
     private static void collectIngredientObject(Object node, Set<String> inputs, Set<String> tagInputs,
-            Map<String, Integer> inputCounts, int multiplicity) {
+            Map<String, Integer> inputCounts, Map<String, Integer> tagInputCounts, int multiplicity) {
         if (node instanceof Map<?, ?> m) {
             if (m.get("item") instanceof String item) {
                 inputs.add(item);
                 inputCounts.merge(item, multiplicity, Integer::sum);
             } else if (m.get("tag") instanceof String tag) {
                 tagInputs.add(tag);
+                tagInputCounts.merge(tag, multiplicity, Integer::sum);
             }
         } else if (node instanceof List<?> list) {
             for (Object entry : list) {
-                collectIngredientObject(entry, inputs, tagInputs, inputCounts, multiplicity);
+                collectIngredientObject(entry, inputs, tagInputs, inputCounts, tagInputCounts, multiplicity);
             }
         }
     }
@@ -277,6 +313,10 @@ public final class RecipeDagValidator {
 
     private static int asInt(Object node, int fallback) {
         return node instanceof Number n ? n.intValue() : fallback;
+    }
+
+    private static double asDouble(Object node, double fallback) {
+        return node instanceof Number n ? n.doubleValue() : fallback;
     }
 
     /** Recipes forming a 9x compress/expand pair with another recipe (both directions). */
@@ -396,6 +436,104 @@ public final class RecipeDagValidator {
 
     public static List<Set<String>> progressionBreakingCycles(List<Recipe> recipes, Set<String> baseItems) {
         return progressionBreakingCycles(recipes, baseItems, DEFAULT_TAG_MEMBERS);
+    }
+
+    /** Cycle gain above this factor counts as unbounded metal production. */
+    public static final double PROFIT_THRESHOLD = 1.0001;
+
+    private static final Set<String> MASS_FLOW_TYPES = Set.of(
+            "molta:crushing", "molta:washing",
+            "minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking",
+            "minecraft:crafting_shaped", "minecraft:crafting_shapeless");
+
+    private record ConversionRule(String recipeId, String input, int inputCount,
+            Map<String, Double> outputs) {
+    }
+
+    /**
+     * Detects self-sustaining conversions among {@code trackedItems} whose expected
+     * yield is greater than 1.0001 (crushing, washing, smelting and storage
+     * compression/expansion only). Unlike a simple edge-product cycle check, this
+     * resolves branching outputs: one unit of an item can produce several outputs,
+     * each of which may flow back around the loop. Returns one description per
+     * profitable starting item; an empty list means no positive-yield circulation exists.
+     */
+    public static List<String> profitableConversionCycles(List<Recipe> recipes, Set<String> trackedItems,
+            Map<String, List<String>> tagMembers) {
+        List<ConversionRule> rules = conversionRules(recipes, trackedItems, tagMembers);
+        List<String> profitable = new ArrayList<>();
+        for (String start : new TreeSet<>(trackedItems)) {
+            Map<String, Double> value = new HashMap<>();
+            value.put(start, 1.0);
+            for (int iteration = 0; iteration < 256; iteration++) {
+                Map<String, Double> next = new HashMap<>(value);
+                boolean changed = false;
+                for (ConversionRule rule : rules) {
+                    double produced = 0.0;
+                    for (Map.Entry<String, Double> output : rule.outputs().entrySet()) {
+                        produced += output.getValue() * value.getOrDefault(output.getKey(), 0.0);
+                    }
+                    double candidate = produced / rule.inputCount();
+                    if (candidate > next.getOrDefault(rule.input(), 0.0) + 1.0e-12) {
+                        next.put(rule.input(), candidate);
+                        changed = true;
+                    }
+                }
+                value = next;
+                if (value.getOrDefault(start, 0.0) > PROFIT_THRESHOLD) {
+                    profitable.add(String.format(java.util.Locale.ROOT, "%s (x%.4f after %d passes)",
+                            start, value.get(start), iteration + 1));
+                    break;
+                }
+                if (!changed) {
+                    break;
+                }
+            }
+        }
+        return profitable;
+    }
+
+    private static List<ConversionRule> conversionRules(List<Recipe> recipes, Set<String> trackedItems,
+            Map<String, List<String>> tagMembers) {
+        List<ConversionRule> rules = new ArrayList<>();
+        for (Recipe recipe : recipes) {
+            if (!MASS_FLOW_TYPES.contains(recipe.type())) {
+                continue;
+            }
+            Map<String, Double> outputs = new LinkedHashMap<>();
+            for (Map.Entry<String, Double> entry : recipe.expectedOutputCounts().entrySet()) {
+                if (trackedItems.contains(entry.getKey()) && entry.getValue() > 0.0) {
+                    outputs.put(entry.getKey(), entry.getValue());
+                }
+            }
+            if (outputs.isEmpty()) {
+                continue;
+            }
+            Map<String, Integer> expandedInputs = new LinkedHashMap<>();
+            for (Map.Entry<String, Integer> entry : recipe.inputCounts().entrySet()) {
+                expandedInputs.merge(entry.getKey(), entry.getValue(), Integer::sum);
+            }
+            for (Map.Entry<String, Integer> entry : recipe.tagInputCounts().entrySet()) {
+                List<String> members = tagMembers.get(entry.getKey());
+                if (members == null) {
+                    throw new IllegalArgumentException("Unresolved ingredient tag " + entry.getKey()
+                            + " in recipe " + recipe.id());
+                }
+                for (String member : members) {
+                    expandedInputs.merge(member, entry.getValue(), Integer::sum);
+                }
+            }
+            if (expandedInputs.size() != 1) {
+                // Multi-input recipes cannot be attributed to a single circulating item.
+                continue;
+            }
+            Map.Entry<String, Integer> input = expandedInputs.entrySet().iterator().next();
+            if (!trackedItems.contains(input.getKey()) || input.getValue() <= 0) {
+                continue;
+            }
+            rules.add(new ConversionRule(recipe.id(), input.getKey(), input.getValue(), outputs));
+        }
+        return rules;
     }
 
     /** Tarjan's algorithm over the directed graph. */

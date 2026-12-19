@@ -622,6 +622,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
                 if (drained.getAmount() < draw) {
                     return false;
                 }
+                segment.recordDemandFlow(drained.getAmount());
                 setChanged();
                 return true;
             }
@@ -652,6 +653,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
                         IFluidHandler.FluidAction.EXECUTE, remaining);
                 remaining -= drained.getAmount();
                 if (drained.getAmount() > 0) {
+                    segment.recordDemandFlow(drained.getAmount());
                     setChanged();
                 }
             }

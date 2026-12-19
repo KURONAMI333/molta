@@ -24,7 +24,7 @@ public class AlloyingEmiRecipe extends MoltaEmiRecipe {
         int amount = recipe.getOutput().getAmount();
         tank(widgets, fluid(recipe.getOutput()), 98, 6, amount);
         text(widgets, String.valueOf(amount), 118, 22);
-        arrow(widgets, 64, 17);
+        arrow(widgets, 63, 17);
         footer(widgets, 16, false, recipe.getTicks(), true);
     }
 }

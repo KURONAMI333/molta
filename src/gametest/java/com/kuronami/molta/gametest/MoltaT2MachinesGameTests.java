@@ -46,28 +46,45 @@ public class MoltaT2MachinesGameTests {
         washer.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
         washer.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000),
                 IFluidHandler.FluidAction.EXECUTE);
-        washer.getInventory().setStackInSlot(0, new ItemStack(ModItems.IRON_DUST.get(), 1));
+        washer.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
 
-        AtomicBoolean loopInserted = new AtomicBoolean(false);
-        AtomicLong insertedAt = new AtomicLong(0);
+        AtomicLong stageStart = new AtomicLong(0);
+        AtomicBoolean washed = new AtomicBoolean(false);
+        AtomicBoolean dustWindow = new AtomicBoolean(false);
+        AtomicBoolean washedDustWindow = new AtomicBoolean(false);
         helper.succeedWhen(() -> {
-            if (!loopInserted.get()) {
+            if (!washed.get()) {
                 helper.assertTrue(washer.getInventory().getStackInSlot(1).is(ModItems.WASHED_IRON_DUST.get()),
-                        "ore washer did not produce washed iron dust");
-                washer.getInventory().setStackInSlot(1, ItemStack.EMPTY);
-                washer.getInventory().setStackInSlot(2, ItemStack.EMPTY);
-                washer.getInventory().setStackInSlot(3, ItemStack.EMPTY);
-                washer.getInventory().setStackInSlot(0, new ItemStack(ModItems.WASHED_IRON_DUST.get(), 1));
-                insertedAt.set(helper.getLevel().getGameTime());
-                loopInserted.set(true);
-                helper.assertTrue(false, "waiting for no-loop window");
+                        "ore washer did not produce washed iron dust from raw iron");
+                for (int slot = 1; slot <= 3; slot++) {
+                    washer.getInventory().setStackInSlot(slot, ItemStack.EMPTY);
+                }
+                washer.getInventory().setStackInSlot(0, new ItemStack(ModItems.IRON_DUST.get(), 1));
+                stageStart.set(helper.getLevel().getGameTime());
+                washed.set(true);
+                helper.assertTrue(false, "waiting for dust rejection window");
             }
-            long elapsed = helper.getLevel().getGameTime() - insertedAt.get();
-            helper.assertTrue(elapsed >= 150, "no-loop window not elapsed yet");
-            helper.assertTrue(washer.getInventory().getStackInSlot(0).is(ModItems.WASHED_IRON_DUST.get()),
-                    "ore washer consumed washed iron dust (loop)");
-            helper.assertTrue(washer.getInventory().getStackInSlot(1).isEmpty(),
-                    "ore washer reprocessed washed iron dust (loop)");
+            if (!dustWindow.get()) {
+                long elapsed = helper.getLevel().getGameTime() - stageStart.get();
+                helper.assertTrue(elapsed >= 150, "no-loop window not elapsed yet");
+                helper.assertTrue(washer.getInventory().getStackInSlot(0).is(ModItems.IRON_DUST.get()),
+                        "ore washer consumed iron dust (dust must not be washable)");
+                helper.assertTrue(washer.getInventory().getStackInSlot(1).isEmpty(),
+                        "ore washer processed iron dust (dust must not be washable)");
+                washer.getInventory().setStackInSlot(0, new ItemStack(ModItems.WASHED_IRON_DUST.get(), 1));
+                stageStart.set(helper.getLevel().getGameTime());
+                dustWindow.set(true);
+                helper.assertTrue(false, "waiting for washed dust rejection window");
+            }
+            if (!washedDustWindow.get()) {
+                long elapsed = helper.getLevel().getGameTime() - stageStart.get();
+                helper.assertTrue(elapsed >= 150, "washed dust no-loop window not elapsed yet");
+                helper.assertTrue(washer.getInventory().getStackInSlot(0).is(ModItems.WASHED_IRON_DUST.get()),
+                        "ore washer consumed washed iron dust (loop)");
+                helper.assertTrue(washer.getInventory().getStackInSlot(1).isEmpty(),
+                        "ore washer reprocessed washed iron dust (loop)");
+                washedDustWindow.set(true);
+            }
         });
     }
 

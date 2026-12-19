@@ -44,7 +44,7 @@ public class CoreForgingCategory extends AbstractRecipeCategory<RecipeHolder<Cor
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
         card.drawCard(guiGraphics);
         CoreForgingRecipe recipe = recipeHolder.value();
-        card.drawArrow(guiGraphics, 66, 17);
+        card.drawArrow(guiGraphics, 73, 17);
         card.drawForgeFooter(guiGraphics, recipe.steamPerTick(), recipe.durationTicks(), recipe.minTempK());
     }
 }

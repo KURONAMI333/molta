@@ -29,7 +29,7 @@ public class CrushingEmiRecipe extends MoltaEmiRecipe {
                 text(widgets, chanceText(recipe.getSecondaryChance()), 118, 32);
             }
         }
-        arrow(widgets, 56, 17);
+        arrow(widgets, 55, 17);
         footer(widgets, 16, false, recipe.getTicks(), false);
     }
 }

@@ -29,7 +29,7 @@ public class SawingEmiRecipe extends MoltaEmiRecipe {
                 text(widgets, chanceText(recipe.getSecondaryChance()), 118, 32);
             }
         }
-        arrow(widgets, 56, 17);
+        arrow(widgets, 55, 17);
         footer(widgets, 12, false, recipe.getTicks(), false);
     }
 }

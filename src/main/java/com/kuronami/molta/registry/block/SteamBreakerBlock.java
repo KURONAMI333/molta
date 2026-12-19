@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
 
 import javax.annotation.Nullable;
 
@@ -84,7 +85,41 @@ public class SteamBreakerBlock extends Block implements EntityBlock, IWrenchable
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getNearestLookingDirection().getOpposite());
+        boolean sneaking = ctx.isSecondaryUseActive();
+        Direction preferred = sneaking ? null : preferredSteamConnection(ctx);
+        Direction facing;
+        if (preferred != null) {
+            facing = preferred.getOpposite();
+        } else {
+            Direction nearest = ctx.getNearestLookingDirection();
+            facing = sneaking ? nearest : nearest.getOpposite();
+        }
+        return this.defaultBlockState().setValue(FACING, facing);
+    }
+
+    @Nullable
+    private static Direction preferredSteamConnection(BlockPlaceContext ctx) {
+        Direction preferred = null;
+        for (Direction dir : ctx.getNearestLookingDirections()) {
+            BlockPos neighborPos = ctx.getClickedPos().relative(dir);
+            if (!isSteamConnection(neighborPos, dir, ctx)) {
+                continue;
+            }
+            if (preferred != null && dir.getAxis() != preferred.getAxis()) {
+                return null;
+            }
+            preferred = dir;
+        }
+        return preferred;
+    }
+
+    private static boolean isSteamConnection(BlockPos neighborPos, Direction towardNeighbor, BlockPlaceContext ctx) {
+        Level level = ctx.getLevel();
+        if (level.getBlockState(neighborPos).getBlock() instanceof CastIronFluidPipeBlock) {
+            return true;
+        }
+        return level.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos,
+                towardNeighbor.getOpposite()) != null;
     }
 
     @Override

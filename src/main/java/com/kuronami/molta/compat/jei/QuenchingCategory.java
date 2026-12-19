@@ -42,7 +42,7 @@ public class QuenchingCategory extends AbstractRecipeCategory<RecipeHolder<Quenc
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
         card.drawCard(guiGraphics);
         QuenchingRecipe recipe = recipeHolder.value();
-        card.drawArrow(guiGraphics, 68, 17);
+        card.drawArrow(guiGraphics, 69, 17);
         card.drawFooter(guiGraphics, 32, true, recipe.getTicks(), true);
     }
 
