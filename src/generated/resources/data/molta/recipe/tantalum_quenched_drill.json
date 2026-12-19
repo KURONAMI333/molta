@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
+    "D": {
+      "item": "molta:bronze_cinder_drill"
+    },
     "P": {
       "item": "molta:palladium_gear"
-    },
-    "Q": {
-      "item": "molta:quenched_drill_bit"
     },
     "T": {
       "item": "molta:tantalum_plate"
@@ -14,7 +14,7 @@
   },
   "pattern": [
     " T ",
-    "TQT",
+    "TDT",
     " P "
   ],
   "result": {

@@ -150,15 +150,13 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MAGMA_CORE_CONTROLLER.get(),
                 (be, side) -> null);
         for (var holder : java.util.List.of(
-                ModBlockEntities.STEAM_CRAFTER, ModBlockEntities.STEAM_BREAKER, ModBlockEntities.STEAM_VACUUM,
+                ModBlockEntities.STEAM_CRAFTER, ModBlockEntities.STEAM_BREAKER,
                 ModBlockEntities.FLUID_BOTTLER)) {
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, holder.get(),
                     (be, side) -> switch (be) {
                         case com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity machine ->
                                 machine.externalFluidHandler();
                         case com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity machine ->
-                                machine.externalFluidHandler();
-                        case com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity machine ->
                                 machine.externalFluidHandler();
                         case com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity machine ->
                                 machine.externalFluidHandler();
@@ -169,8 +167,6 @@ public final class ModCapabilities {
                         case com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity machine ->
                                 machine.externalItemHandler();
                         case com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity machine ->
-                                machine.externalItemHandler();
-                        case com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity machine ->
                                 machine.externalItemHandler();
                         case com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity machine ->
                                 machine.externalItemHandler();

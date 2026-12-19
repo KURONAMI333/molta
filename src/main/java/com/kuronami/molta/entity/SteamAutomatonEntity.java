@@ -117,7 +117,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
     private static final double FOLLOW_TELEPORT_DISTANCE_SQ = 16.0D * 16.0D;
     /** Guard patrol radius around home (blocks). */
     private static final double GUARD_RADIUS_SQ = 14.0D * 14.0D;
-    /** Buckler taunt radius (blocks). */
+    /** Shield taunt radius (blocks). */
     private static final double TAUNT_RADIUS = 8.0D;
     /** Creeper safe nozzle push minimum distance (blocks). */
     private static final double CREEPER_SAFE_DISTANCE_SQ = 6.0D * 6.0D;
@@ -162,12 +162,6 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
 
     public static final double BASE_ATTACK_DAMAGE = 8.0D;
 
-    private static final ResourceLocation BUCKLER_HEALTH_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "buckler_max_health");
-    private static final ResourceLocation BUCKLER_ARMOR_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "buckler_armor");
-    private static final ResourceLocation BUCKLER_KNOCKBACK_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "buckler_knockback");
     private static final ResourceLocation SHIELD_ARMOR_MODIFIER =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "shield_armor");
     private static final ResourceLocation SHIELD_KNOCKBACK_MODIFIER =
@@ -197,7 +191,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> BEHAVIOR_MODE =
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> HAS_BUCKLER =
+    private static final EntityDataAccessor<Boolean> HAS_SHIELD =
             SynchedEntityData.defineId(SteamAutomatonEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int ATTACK_ANIM_DURATION = 12;
@@ -268,7 +262,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
         builder.define(ATTACHMENT, Attachment.NONE.ordinal());
         builder.define(CORE_UPGRADED, false);
         builder.define(BEHAVIOR_MODE, BehaviorMode.GUARD.ordinal());
-        builder.define(HAS_BUCKLER, false);
+        builder.define(HAS_SHIELD, false);
     }
 
     // -- loadout API -----------------------------------------------------------
@@ -316,7 +310,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        return stack.is(ModItems.TANTALUM_BUCKLER.get()) || stack.getItem() instanceof ShieldItem;
+        return stack.getItem() instanceof ShieldItem;
     }
 
     public boolean isModuleItem(ItemStack stack) {
@@ -327,10 +321,6 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
                 || stack.is(ModItems.COOLING_JACKET.get())
                 || stack.is(ModItems.AUTO_EJECT_GEAR.get())
                 || stack.is(ModItems.CORE_AUTOMATON_UPGRADE.get());
-    }
-
-    private boolean isTantalumBuckler(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && stack.is(ModItems.TANTALUM_BUCKLER.get());
     }
 
     private boolean isSatchelItem(ItemStack stack) {
@@ -380,9 +370,9 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
         return stack != null && !stack.isEmpty() && stack.getItem() instanceof SteamPileHammerItem;
     }
 
-    /** True when the Tantalum Buckler is fitted in the shield slot. */
-    public boolean hasBrassBuckler() {
-        return entityData.get(HAS_BUCKLER);
+    /** True when a shield is fitted in the shield slot. */
+    public boolean hasShield() {
+        return entityData.get(HAS_SHIELD);
     }
 
     /** True when a core automaton upgrade module is fitted. */
@@ -399,11 +389,10 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
     public void refreshEquipmentModifiers() {
         ItemStack weapon = loadout.getStackInSlot(SLOT_WEAPON);
         ItemStack shield = loadout.getStackInSlot(SLOT_SHIELD);
-        boolean buckler = isTantalumBuckler(shield);
-        boolean vanillaShield = !buckler && isShieldItem(shield);
+        boolean equippedShield = isShieldItem(shield);
 
         Attachment attachment = Attachment.NONE;
-        if (buckler) {
+        if (equippedShield) {
             attachment = Attachment.GUARD;
         } else if (weapon.getItem() instanceof HandheldNozzleItem) {
             attachment = Attachment.NOZZLE;
@@ -411,19 +400,15 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
             attachment = Attachment.HAMMER;
         }
         entityData.set(ATTACHMENT, attachment.ordinal());
-        entityData.set(HAS_BUCKLER, buckler);
+        entityData.set(HAS_SHIELD, equippedShield);
         entityData.set(CORE_UPGRADED, hasModule(ModItems.CORE_AUTOMATON_UPGRADE.get()));
 
         double weaponAttack = computeWeaponAttackDamage(weapon);
         double attackDelta = weaponAttack - BASE_ATTACK_DAMAGE;
-        if (buckler) {
-            attackDelta -= 2.0D;
-        }
 
-        setModifier(getAttribute(Attributes.MAX_HEALTH), BUCKLER_HEALTH_MODIFIER, buckler ? 30.0D : 0.0D);
-        double armorDelta = buckler ? 6.0D : (vanillaShield ? 3.0D : 0.0D);
+        double armorDelta = equippedShield ? 3.0D : 0.0D;
         setModifier(getAttribute(Attributes.ARMOR), SHIELD_ARMOR_MODIFIER, armorDelta);
-        double knockbackDelta = buckler ? 0.25D : (vanillaShield ? 0.15D : 0.0D);
+        double knockbackDelta = equippedShield ? 0.15D : 0.0D;
         setModifier(getAttribute(Attributes.KNOCKBACK_RESISTANCE), SHIELD_KNOCKBACK_MODIFIER, knockbackDelta);
         setModifier(getAttribute(Attributes.ATTACK_DAMAGE), WEAPON_ATTACK_MODIFIER, attackDelta);
         int gears = countModule(ModItems.AUTO_EJECT_GEAR.get());
@@ -980,7 +965,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
         }
         if (tickCount % 20 == 0) {
             if (!isWaiting()) {
-                tickBucklerTaunt();
+                tickShieldTaunt();
             }
             if (getNavigation().isInProgress()) {
                 consumeSteamMb(MOVE_STEAM_PER_20_TICKS);
@@ -1015,9 +1000,9 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
         MoltaSoundCues.playSteamPuff(level(), blockPosition(), SoundSource.PLAYERS, 0.35F, 1.0F);
     }
 
-    /** Pulls nearby hostile mobs onto this automaton while the buckler is fitted. */
-    private void tickBucklerTaunt() {
-        if (!hasBrassBuckler()) {
+    /** Pulls nearby hostile mobs onto this automaton while a shield is fitted. */
+    private void tickShieldTaunt() {
+        if (!hasShield()) {
             return;
         }
         List<Mob> nearby = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(TAUNT_RADIUS),
@@ -1299,12 +1284,12 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
             entityData.set(ATTACK_ANIM_TICKS, ATTACK_ANIM_DURATION);
             MoltaSoundCues.playHammerStrike(level(), blockPosition(), SoundSource.HOSTILE, 0.55F, 1.0F);
             boolean hammer = isSteamPileHammer(loadout.getStackInSlot(SLOT_WEAPON));
-            boolean buckler = hasBrassBuckler();
+            boolean shielded = hasShield();
             Vec3 away = target.position().subtract(position());
             Vec3 horizontal = new Vec3(away.x, 0.0D, away.z);
             if (horizontal.lengthSqr() > 1.0E-6D) {
-                double strength = hammer ? 1.2D : (buckler ? 0.9D : 0.35D);
-                double lift = hammer ? 0.45D : (buckler ? 0.45D : 0.15D);
+                double strength = hammer ? 1.2D : (shielded ? 0.75D : 0.35D);
+                double lift = hammer ? 0.45D : (shielded ? 0.35D : 0.15D);
                 Vec3 push = horizontal.normalize().scale(strength);
                 target.push(push.x, lift, push.z);
                 target.hurtMarked = true;
@@ -1330,7 +1315,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
                         6, HAMMER_SWEEP_RADIUS * 0.4D, 0.1D, HAMMER_SWEEP_RADIUS * 0.4D, 0.05D);
             }
             if (level() instanceof ServerLevel serverLevel) {
-                if (buckler) {
+                if (shielded) {
                     serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), target.getX(), target.getY() + 0.5D, target.getZ(),
                             4, 0.3D, 0.3D, 0.3D, 0.05D);
                 }
@@ -1370,9 +1355,13 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
         if (!bypassesInvulnerability && isBrokenDormant()) {
             return false;
         }
+        float effectiveAmount = amount;
+        if (!bypassesInvulnerability && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD) && hasShield()) {
+            effectiveAmount *= 0.75F;
+        }
         if (!level().isClientSide && !bypassesInvulnerability && invulnerableTime <= 0
-                && ownerUuid != null && amount > 0.0F && isAlive()) {
-            float reduced = getDamageAfterArmorAbsorb(source, amount);
+                && ownerUuid != null && effectiveAmount > 0.0F && isAlive()) {
+            float reduced = getDamageAfterArmorAbsorb(source, effectiveAmount);
             reduced = getDamageAfterMagicAbsorb(source, reduced);
             float effectiveHealth = getHealth() + getAbsorptionAmount();
             if (reduced >= effectiveHealth) {
@@ -1380,7 +1369,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
                 return true;
             }
         }
-        return super.hurt(source, amount);
+        return super.hurt(source, effectiveAmount);
     }
 
     private void enterBrokenDormancy() {

@@ -67,7 +67,6 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS);
     public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB);
     public static final DeferredItem<BlockItem> COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL);
-    public static final DeferredItem<BlockItem> DECORATIVE_CHIMNEY = ITEMS.registerSimpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY);
     public static final DeferredItem<BlockItem> GRAND_SMOKESTACK = ITEMS.registerSimpleBlockItem(ModBlocks.GRAND_SMOKESTACK);
     public static final DeferredItem<BlockItem> FORGED_GLASS = ITEMS.registerSimpleBlockItem(ModBlocks.FORGED_GLASS);
     public static final DeferredItem<BlockItem> STEAM_LANTERN = ITEMS.registerSimpleBlockItem(ModBlocks.STEAM_LANTERN);
@@ -249,10 +248,6 @@ public final class ModItems {
         return DISTILLED_BUCKETS.get(name);
     }
 
-    public static final DeferredItem<Item> QUENCHED_PILE_HEAD = plain("quenched_pile_head");
-    public static final DeferredItem<Item> QUENCHED_ARMOR_PLATE = plain("quenched_armor_plate");
-    public static final DeferredItem<Item> QUENCHED_DRILL_BIT = plain("quenched_drill_bit");
-
     public static final DeferredItem<BlockItem> TANTALUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TANTALUM_BLOCK);
     public static final DeferredItem<BlockItem> TANTALUM_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.TANTALUM_CASING);
     public static final DeferredItem<BlockItem> PALLADIUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.PALLADIUM_BLOCK);
@@ -291,9 +286,6 @@ public final class ModItems {
     public static final DeferredItem<GeoMachineBlockItem> STEAM_BREAKER = ITEMS.registerItem("steam_breaker",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_BREAKER.get(), "steam_breaker", props),
             new Item.Properties());
-    public static final DeferredItem<GeoMachineBlockItem> STEAM_VACUUM = ITEMS.registerItem("steam_vacuum",
-            props -> new GeoMachineBlockItem(ModBlocks.STEAM_VACUUM.get(), "steam_vacuum", props),
-            new Item.Properties());
     public static final DeferredItem<GeoMachineBlockItem> FLUID_BOTTLER = ITEMS.registerItem("fluid_bottler",
             props -> new GeoMachineBlockItem(ModBlocks.FLUID_BOTTLER.get(), "fluid_bottler", props),
             new Item.Properties());
@@ -330,10 +322,6 @@ public final class ModItems {
             ITEMS.registerItem("portable_steam_boiler",
                     com.kuronami.molta.item.PortableSteamBoilerItem::new, new Item.Properties().stacksTo(1));
 
-    public static final DeferredItem<Item> TANTALUM_BUCKLER = ITEMS.registerItem("tantalum_buckler",
-            Item::new, new Item.Properties().stacksTo(1));
-
-    public static final DeferredItem<BlockItem> CAMO_PISTON_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.CAMO_PISTON_PANEL);
     public static final DeferredItem<GeoMachineBlockItem> STEAM_WHISTLE = ITEMS.registerItem("steam_whistle",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_WHISTLE.get(), "steam_whistle", props),
             new Item.Properties());
@@ -395,7 +383,6 @@ public final class ModItems {
     public static final DeferredItem<Item> INGOT_CAST = stacksOne("ingot_cast");
     public static final DeferredItem<Item> PLATE_CAST = stacksOne("plate_cast");
     public static final DeferredItem<Item> GEAR_CAST = stacksOne("gear_cast");
-    public static final DeferredItem<Item> ROD_CAST = stacksOne("rod_cast");
     public static final DeferredItem<Item> NUGGET_CAST = stacksOne("nugget_cast");
     public static final DeferredItem<Item> TIN_GEAR = plain("tin_gear");
     public static final DeferredItem<Item> LEAD_GEAR = plain("lead_gear");

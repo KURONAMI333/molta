@@ -29,7 +29,6 @@ import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
-import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
@@ -131,9 +130,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamChargingStandBlockEntity>> STEAM_CHARGING_STAND =
             BLOCK_ENTITY_TYPES.register("steam_charging_stand", () -> BlockEntityType.Builder
                     .of(SteamChargingStandBlockEntity::new, ModBlocks.STEAM_CHARGING_STAND.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CamoPistonPanelBlockEntity>> CAMO_PISTON_PANEL =
-            BLOCK_ENTITY_TYPES.register("camo_piston_panel", () -> BlockEntityType.Builder
-                    .of(CamoPistonPanelBlockEntity::new, ModBlocks.CAMO_PISTON_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamWhistleBlockEntity>> STEAM_WHISTLE =
             BLOCK_ENTITY_TYPES.register("steam_whistle", () -> BlockEntityType.Builder
                     .of(SteamWhistleBlockEntity::new, ModBlocks.STEAM_WHISTLE.get()).build(null));
@@ -216,10 +212,6 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("steam_breaker", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity::new,
                             ModBlocks.STEAM_BREAKER.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity>> STEAM_VACUUM =
-            BLOCK_ENTITY_TYPES.register("steam_vacuum", () -> BlockEntityType.Builder
-                    .of(com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity::new,
-                            ModBlocks.STEAM_VACUUM.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity>> FLUID_BOTTLER =
             BLOCK_ENTITY_TYPES.register("fluid_bottler", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity::new,

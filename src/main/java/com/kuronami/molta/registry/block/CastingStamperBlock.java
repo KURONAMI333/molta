@@ -143,7 +143,6 @@ public class CastingStamperBlock extends Block implements EntityBlock, IWrenchab
         return stack.is(com.kuronami.molta.registry.ModItems.INGOT_CAST.get())
                 || stack.is(com.kuronami.molta.registry.ModItems.PLATE_CAST.get())
                 || stack.is(com.kuronami.molta.registry.ModItems.GEAR_CAST.get())
-                || stack.is(com.kuronami.molta.registry.ModItems.ROD_CAST.get())
                 || stack.is(com.kuronami.molta.registry.ModItems.NUGGET_CAST.get());
     }
 

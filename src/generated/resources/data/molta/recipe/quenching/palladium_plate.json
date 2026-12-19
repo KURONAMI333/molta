@@ -4,12 +4,12 @@
     "item": "molta:palladium_ingot"
   },
   "quench_fluid": {
-    "amount": 100,
-    "id": "molta:catalyst_oil"
+    "amount": 250,
+    "id": "minecraft:water"
   },
   "result": {
     "count": 1,
-    "id": "molta:quenched_pile_head"
+    "id": "molta:palladium_plate"
   },
   "ticks": 90
 }

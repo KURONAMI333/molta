@@ -217,7 +217,7 @@ public class MoltaT3FoundationGameTests {
         helper.assertTrue(normalAccepted == 0, "quenching bath accepted normal steam");
         bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                 IFluidHandler.FluidAction.EXECUTE);
-        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.TANTALUM_PLATE.get(), 1));
+        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.TANTALUM_INGOT.get(), 1));
         bath.getQuenchFluidTank().fill(new FluidStack(ModFluids.sourceForDistilled("catalyst_oil").get(), 1000),
                 IFluidHandler.FluidAction.EXECUTE);
         helper.succeedWhen(() -> {
@@ -225,8 +225,8 @@ public class MoltaT3FoundationGameTests {
             bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                     IFluidHandler.FluidAction.EXECUTE);
             helper.assertBlockEntityData(pos,
-                    (QuenchingBathBlockEntity be) -> be.getInventory().getStackInSlot(1).is(ModItems.QUENCHED_ARMOR_PLATE.get()),
-                    () -> "quenching bath did not harden tantalum plate");
+                    (QuenchingBathBlockEntity be) -> be.getInventory().getStackInSlot(1).is(ModItems.TANTALUM_PLATE.get()),
+                    () -> "quenching bath did not harden tantalum ingot into plate");
         });
     }
 
@@ -241,19 +241,19 @@ public class MoltaT3FoundationGameTests {
                 new ItemStack(ModItems.PARALLEL_CHAMBER.get(), 3), false);
         helper.assertTrue(rejected.isEmpty(),
                 "quenching bath rejected parallel chambers: " + rejected);
-        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.TANTALUM_PLATE.get(), 4));
+        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.TANTALUM_INGOT.get(), 4));
         bath.getQuenchFluidTank().fill(new FluidStack(ModFluids.sourceForDistilled("catalyst_oil").get(), 100),
                 IFluidHandler.FluidAction.EXECUTE);
         helper.succeedWhen(() -> {
             // Parallel steam draw exceeds one tankful; keep the bath supplied.
             bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                     IFluidHandler.FluidAction.EXECUTE);
-            helper.assertTrue(bath.getInventory().getStackInSlot(1).is(ModItems.QUENCHED_ARMOR_PLATE.get())
+            helper.assertTrue(bath.getInventory().getStackInSlot(1).is(ModItems.TANTALUM_PLATE.get())
                             && bath.getInventory().getStackInSlot(1).getCount() == 1,
-                    "expected exactly one quenched armor plate: output="
+                    "expected exactly one tantalum plate: output="
                             + bath.getInventory().getStackInSlot(1));
             helper.assertTrue(bath.getInventory().getStackInSlot(0).getCount() == 3,
-                    "expected three tantalum plates remaining: input="
+                    "expected three tantalum ingots remaining: input="
                             + bath.getInventory().getStackInSlot(0));
             helper.assertTrue(bath.getQuenchFluidTank().getFluidAmount() == 0,
                     "quench fluid not fully consumed: " + bath.getQuenchFluidTank().getFluidAmount());

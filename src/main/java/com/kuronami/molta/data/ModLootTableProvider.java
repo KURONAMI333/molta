@@ -37,7 +37,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
         items.add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
         items.add(ModItems.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
-        items.add(ModItems.DECORATIVE_CHIMNEY.get());
         items.add(ModItems.FORGED_GLASS.get());
         items.add(ModItems.STEAM_LANTERN.get());
         items.add(ModItems.FORGED_PILLAR.get());
@@ -66,7 +65,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         items.add(ModItems.FLUID_FILTER.get());
         items.add(ModItems.STEAM_CRAFTER.get());
         items.add(ModItems.STEAM_BREAKER.get());
-        items.add(ModItems.STEAM_VACUUM.get());
         items.add(ModItems.FLUID_BOTTLER.get());
         items.add(ModItems.STEAM_SCAVENGER_DOCK.get());
         items.add(ModItems.STEAM_HARVESTER_DOCK.get());
@@ -103,7 +101,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get());
         dropSelf(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
         dropSelf(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
-        dropSelf(ModBlocks.DECORATIVE_CHIMNEY.get());
         dropSelf(ModBlocks.GRAND_SMOKESTACK.get());
         dropSelf(ModBlocks.FORGED_GLASS.get());
         dropSelf(ModBlocks.STEAM_LANTERN.get());
@@ -150,7 +147,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.BRONZE_ITEM_PIPE.get());
         dropSelf(ModBlocks.ITEM_FILTER.get());
         dropSelf(ModBlocks.FLUID_FILTER.get());
-        dropSelf(ModBlocks.CAMO_PISTON_PANEL.get());
         dropSelf(ModBlocks.STEAM_WHISTLE.get());
         dropSelf(ModBlocks.COPPER_PIPE_NOZZLE.get());
         dropSelf(ModBlocks.TANTALUM_BLOCK.get());
@@ -182,7 +178,6 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.LARGE_BRONZE_VAULT.get());
         dropSelf(ModBlocks.STEAM_CRAFTER.get());
         dropSelf(ModBlocks.STEAM_BREAKER.get());
-        dropSelf(ModBlocks.STEAM_VACUUM.get());
         dropSelf(ModBlocks.FLUID_BOTTLER.get());
         dropSelf(ModBlocks.STEAM_SCAVENGER_DOCK.get());
         dropSelf(ModBlocks.STEAM_HARVESTER_DOCK.get());

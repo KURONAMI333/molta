@@ -10,7 +10,6 @@ import com.kuronami.molta.registry.block.FluidFilterBlock;
 import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.PipeVisual;
-import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.BrassSconceBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
 import com.kuronami.molta.registry.block.PressureRegulatorBlock;
@@ -100,9 +99,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
         models().wallInventory("copper_trimmed_deepslate_bricks_wall_inventory",
                 modBlockTex("copper_trimmed_deepslate_bricks"));
 
-        var chimneyModel = models().cubeColumn("decorative_chimney",
-                modBlockTex("decorative_chimney_side"), modBlockTex("decorative_chimney_top"));
-        simpleBlock(ModBlocks.DECORATIVE_CHIMNEY.get(), chimneyModel);
         var smokestackModel = models().cubeColumn("grand_smokestack",
                 modBlockTex("grand_smokestack_side"), modBlockTex("grand_smokestack_top"));
         simpleBlock(ModBlocks.GRAND_SMOKESTACK.get(), smokestackModel);
@@ -223,7 +219,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.SUBTERRANEAN_BORE.get(), emptyMachineModel("subterranean_bore"));
         simpleBlock(ModBlocks.STEAM_CRAFTER.get(), emptyMachineModel("steam_crafter"));
         simpleBlock(ModBlocks.STEAM_BREAKER.get(), emptyMachineModel("steam_breaker"));
-        simpleBlock(ModBlocks.STEAM_VACUUM.get(), emptyMachineModel("steam_vacuum"));
         simpleBlock(ModBlocks.FLUID_BOTTLER.get(), emptyMachineModel("fluid_bottler"));
         // 3x3x3 monument controllers: the cube model only supplies the particle/break texture.
         var bronzeVaultModel = models().cubeAll("large_bronze_vault", modBlockTex("large_bronze_vault"));
@@ -267,15 +262,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
                                 com.kuronami.molta.registry.block.MagmaCoreControllerBlock.FACING).toYRot())
                         .build());
 
-        var camoExtendedModel = models().cubeAll("camo_piston_panel",
-                modBlockTex("camo_piston_panel"));
-        var camoRetractedModel = models().getBuilder("camo_piston_panel_retracted")
-                .texture("particle", modBlockTex("camo_piston_panel"));
-        getVariantBuilder(ModBlocks.CAMO_PISTON_PANEL.get())
-                .forAllStates(state -> ConfiguredModel.builder()
-                        .modelFile(state.getValue(CamoPistonPanelBlock.RETRACTED)
-                                ? camoRetractedModel : camoExtendedModel)
-                        .build());
         pipeBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), "bronze_fluid_pipe",
                 modBlockTex("bronze_fluid_pipe"), modBlockTex("bronze_fluid_pipe_flange"),
                 modBlockTex("bronze_fluid_pipe_extract"), modBlockTex("bronze_fluid_pipe_window"));

@@ -39,16 +39,13 @@ import com.kuronami.molta.registry.blockentity.CoolingJacketBlockEntity;
 import com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
-import com.kuronami.molta.registry.blockentity.CamoPistonPanelBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
 import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
 import com.kuronami.molta.logic.MoltenTroughLogic;
 import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity;
-import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -230,9 +227,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("mode", whistle.getMode().ordinal());
             tag.putInt("semitone", whistle.getSemitone());
             tag.putInt("cooldown", whistle.getCooldownTicks());
-        } else if (blockEntity instanceof CamoPistonPanelBlockEntity) {
-            tag.putString("kind", "camo");
-            tag.putInt("retracted", state.getValue(CamoPistonPanelBlock.RETRACTED) ? 1 : 0);
         } else if (blockEntity instanceof CopperPipeNozzleBlockEntity nozzle) {
             tag.putString("kind", "copper_pipe_nozzle");
             tag.putInt("mode", nozzle.getMode() == null ? -1 : nozzle.getMode().ordinal());
@@ -272,10 +266,6 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "steam_breaker");
             tag.putInt("steam", breaker.getSteamTank().getFluidAmount());
             tag.putInt("steam_capacity", SteamBreakerBlockEntity.CAPACITY_MB);
-        } else if (blockEntity instanceof SteamVacuumBlockEntity vacuum) {
-            tag.putString("kind", "steam_vacuum");
-            tag.putInt("steam", vacuum.getSteamTank().getFluidAmount());
-            tag.putInt("steam_capacity", SteamVacuumBlockEntity.CAPACITY_MB);
         } else if (blockEntity instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity dock) {
             tag.putString("kind", "steam_dock");
             tag.putInt("steam", dock.getSteamAmount());

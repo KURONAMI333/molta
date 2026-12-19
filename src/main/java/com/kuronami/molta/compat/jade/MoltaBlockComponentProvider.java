@@ -114,9 +114,6 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     data.getInt("mode")));
             tooltip.add(Component.translatable("tooltip.molta.cooldown",
                     data.getInt("cooldown")));
-        } else if ("camo".equals(kind)) {
-            tooltip.add(Component.translatable("tooltip.molta.retracted",
-                    data.getInt("retracted")));
         } else if ("high_pressure_boiler".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.water",
                     data.getInt("water"), data.getInt("water_capacity")));
@@ -218,7 +215,7 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             }
         } else if ("molten_trough".equals(kind) || "molten_spout".equals(kind)) {
             addFluidLine(tooltip, data);
-        } else if ("steam_breaker".equals(kind) || "steam_vacuum".equals(kind)) {
+        } else if ("steam_breaker".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
         } else if ("steam_dock".equals(kind) || "steam_harvester_dock".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);

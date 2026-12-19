@@ -26,7 +26,6 @@ import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.block.MagmaCoreControllerBlock;
 import com.kuronami.molta.registry.block.AnchorCoreBlock;
-import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.LargeBronzeVaultBlock;
 import com.kuronami.molta.registry.block.LargeBronzeTankBlock;
 import com.kuronami.molta.registry.block.CoolingJacketBlock;
@@ -48,7 +47,6 @@ import com.kuronami.molta.registry.block.SubterraneanRelayBlock;
 import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrafterBlock;
 import com.kuronami.molta.registry.block.SteamBreakerBlock;
-import com.kuronami.molta.registry.block.SteamVacuumBlock;
 import com.kuronami.molta.registry.block.FluidBottlerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -107,12 +105,10 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, FluidFilterBlock.class);
         registration.registerBlockDataProvider(provider, WasteHeatBoilerBlock.class);
         registration.registerBlockDataProvider(provider, SteamWhistleBlock.class);
-        registration.registerBlockDataProvider(provider, CamoPistonPanelBlock.class);
         registration.registerBlockDataProvider(provider, MoltenTroughBlock.class);
         registration.registerBlockDataProvider(provider, MoltenSpoutBlock.class);
         registration.registerBlockDataProvider(provider, SteamCrafterBlock.class);
         registration.registerBlockDataProvider(provider, SteamBreakerBlock.class);
-        registration.registerBlockDataProvider(provider, SteamVacuumBlock.class);
         registration.registerBlockDataProvider(provider, FluidBottlerBlock.class);
         registration.registerBlockDataProvider(provider,
                 com.kuronami.molta.registry.block.SteamScavengerDockBlock.class);
@@ -168,12 +164,10 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, FluidFilterBlock.class);
         registration.registerBlockComponent(provider, WasteHeatBoilerBlock.class);
         registration.registerBlockComponent(provider, SteamWhistleBlock.class);
-        registration.registerBlockComponent(provider, CamoPistonPanelBlock.class);
         registration.registerBlockComponent(provider, MoltenTroughBlock.class);
         registration.registerBlockComponent(provider, MoltenSpoutBlock.class);
         registration.registerBlockComponent(provider, SteamCrafterBlock.class);
         registration.registerBlockComponent(provider, SteamBreakerBlock.class);
-        registration.registerBlockComponent(provider, SteamVacuumBlock.class);
         registration.registerBlockComponent(provider, FluidBottlerBlock.class);
         registration.registerBlockComponent(provider,
                 com.kuronami.molta.registry.block.SteamScavengerDockBlock.class);

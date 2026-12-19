@@ -4,12 +4,12 @@
     "item": "molta:tantalum_ingot"
   },
   "quench_fluid": {
-    "amount": 250,
-    "id": "minecraft:water"
+    "amount": 100,
+    "id": "molta:catalyst_oil"
   },
   "result": {
     "count": 1,
-    "id": "molta:quenched_drill_bit"
+    "id": "molta:tantalum_plate"
   },
-  "ticks": 180
+  "ticks": 120
 }

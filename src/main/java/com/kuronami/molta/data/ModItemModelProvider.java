@@ -53,7 +53,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         withExistingParent("copper_trimmed_deepslate_bricks_wall",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID,
                         "block/copper_trimmed_deepslate_bricks_wall_inventory"));
-        simpleBlockItem(ModBlocks.DECORATIVE_CHIMNEY.get());
         simpleBlockItem(ModBlocks.GRAND_SMOKESTACK.get());
         simpleBlockItem(ModBlocks.FORGED_PILLAR.get());
         simpleBlockItem(ModBlocks.EMBER_GRATE.get());
@@ -104,7 +103,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("great_forge_press");
         geoMachineItem("pressure_drum");
         geoMachineItem("safety_relief_valve");
-        simpleBlockItem(ModBlocks.CAMO_PISTON_PANEL.get());
         pipeItem("bronze_fluid_pipe");
         pipeItem("bronze_item_pipe");
         pipeItem("cinder_gold_fluid_pipe");
@@ -113,9 +111,6 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         basicItem(ModItems.STEAM_BUCKET.get());
         basicItem(ModItems.SUPERHEATED_STEAM_BUCKET.get());
-        basicItem(ModItems.QUENCHED_PILE_HEAD.get());
-        basicItem(ModItems.QUENCHED_ARMOR_PLATE.get());
-        basicItem(ModItems.QUENCHED_DRILL_BIT.get());
         basicItem(ModItems.RAW_TANTALUM.get());
         basicItem(ModItems.TANTALUM_INGOT.get());
         basicItem(ModItems.TANTALUM_NUGGET.get());
@@ -141,7 +136,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("large_bronze_vault");
         geoMachineItem("steam_crafter");
         geoMachineItem("steam_breaker");
-        geoMachineItem("steam_vacuum");
         geoMachineItem("fluid_bottler");
         for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
             basicItem(ModItems.distilledBucket(distilled).get());
@@ -154,7 +148,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("steam_drone_port");
         basicItem(ModItems.DRONE_ROUTE_CARD.get());
         basicItem(ModItems.PORTABLE_STEAM_BOILER.get());
-        basicItem(ModItems.TANTALUM_BUCKLER.get());
         basicItem(ModItems.DWARVEN_GOGGLES_HELMET.get());
         basicItem(ModItems.DWARVEN_GREAVES.get());
         basicItem(ModItems.DWARVEN_BOOTS.get());
@@ -222,7 +215,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.INGOT_CAST.get());
         basicItem(ModItems.PLATE_CAST.get());
         basicItem(ModItems.GEAR_CAST.get());
-        basicItem(ModItems.ROD_CAST.get());
         basicItem(ModItems.NUGGET_CAST.get());
         for (String metal : ModBlocks.METALS) {
             basicItem(ModItems.moltenBucket(metal).get());

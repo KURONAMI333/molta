@@ -180,18 +180,18 @@ public class MoltaWave3GameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void quenchingBathHardensDrillBit(GameTestHelper helper) {
+    public static void quenchingBathQuenchesPalladiumPlate(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         placeQuench(helper, pos);
         QuenchingBathBlockEntity bath = helper.getBlockEntity(pos);
-        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.TANTALUM_INGOT.get()));
+        bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.PALLADIUM_INGOT.get()));
         bath.getQuenchFluidTank().fill(new FluidStack(Fluids.WATER, 1000),
                 IFluidHandler.FluidAction.EXECUTE);
         helper.succeedWhen(() -> {
             bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
                     IFluidHandler.FluidAction.EXECUTE);
-            helper.assertTrue(bath.getInventory().getStackInSlot(1).is(ModItems.QUENCHED_DRILL_BIT.get()),
-                    "quenching bath did not harden the drill bit: " + bath.getInventory().getStackInSlot(1));
+            helper.assertTrue(bath.getInventory().getStackInSlot(1).is(ModItems.PALLADIUM_PLATE.get()),
+                    "quenching bath did not quench the palladium plate: " + bath.getInventory().getStackInSlot(1));
         });
     }
 }

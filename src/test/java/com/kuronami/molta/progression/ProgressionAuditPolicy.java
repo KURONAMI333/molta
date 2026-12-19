@@ -90,7 +90,7 @@ public final class ProgressionAuditPolicy {
      * material, so they carry no molten value on either side of a recipe.
      */
     public static final Set<String> REUSABLE_TOOLS = Set.of(
-            "molta:ingot_cast", "molta:plate_cast", "molta:gear_cast", "molta:rod_cast",
+            "molta:ingot_cast", "molta:plate_cast", "molta:gear_cast",
             "molta:nugget_cast", "molta:smithing_hammer");
 
     /** Every native metal of the metal system, in solid and molten form. */

@@ -69,7 +69,7 @@ class ProgressionInvariantsTest {
             "cast_iron_casing", "bronze_casing", "tantalum_casing", "forged_pillar",
             "gilded_forge_tiles", "riveted_cast_iron_plate", "copper_trimmed_deepslate_bricks",
             "carved_dwarven_keystone", "ember_grate", "forged_glass", "steam_lantern",
-            "grand_smokestack", "heavy_blast_door", "camo_piston_panel", "steam_whistle");
+            "grand_smokestack", "heavy_blast_door", "steam_whistle");
 
     /**
      * Items the guide must never drop: every machine and piece of gear, plus the
@@ -819,10 +819,18 @@ class ProgressionInvariantsTest {
      * generated in-game lang or the guidebook.
      */
     private static final List<String> DEPRECATED_NAMES = List.of(
-            "蒸気オートマトン", "過圧チェストプレート", "地下中継機", "蒸気ダイナモ", "赤金流体パイプ",
-            "おがくずブリケット",
-            "Steam Automaton", "Overpressure Chestplate", "Subterranean Relay", "Steam Dynamo",
-            "Cinder Gold Fluid Pipe", "Cinder-Gold Fluid Pipe", "Sawdust Briquette");
+            "蒸気オートマトン", "地下中継機", "蒸気ダイナモ", "赤金流体パイプ", "おがくずブリケット",
+            "焼入れ槽", "鍛造焼入れ", "パイルハンマー", "ドリルビット", "パイルヘッド",
+            "溶融トラフ", "溶融スパウト", "鋳造スタンパー", "耐圧蒸気ドラム", "蒸気破砕ドリル",
+            "蒸気ゴーレムコア", "炉心ゴーレム強化コア", "アンカーコア", "タンタル耐熱パイプ",
+            "過圧ジェットアーマー", "ホワイトリスト", "ブラックリスト",
+            "蒸気回収ドック", "蒸気農耕ドック", "蒸気ドローンポート", "過熱ブースト",
+            "Steam Automaton", "Subterranean Relay", "Steam Dynamo",
+            "Cinder Gold Fluid Pipe", "Cinder-Gold Fluid Pipe", "Sawdust Briquette",
+            "Steam Pile Hammer", "Casting Stamper", "Pressure Drum", "Steam Breaker",
+            "Steam Scavenger Dock", "Steam Harvester Dock", "Steam Drone Port",
+            "Steam Golem Core", "Core Golem Upgrade", "Anchor Core",
+            "Tantalum Heatproof Pipe", "Overpressure Jet Armor", "Whitelist", "Blacklist");
 
     @Test
     void noDeprecatedNamesInLangOrGuide() throws IOException {

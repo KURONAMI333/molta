@@ -67,26 +67,23 @@ public class MoltaAutomatonRolesGameTests {
         helper.getLevel().addFreshEntity(zombie);
 
         var loadout = automaton.getLoadout();
-        loadout.setStackInSlot(SteamAutomatonEntity.SLOT_SHIELD,
-                new ItemStack(ModItems.TANTALUM_BUCKLER.get()));
-        assertNear(helper, automaton.getAttributeValue(Attributes.MAX_HEALTH), 90.0D, "buckler max health");
-        assertNear(helper, automaton.getAttributeValue(Attributes.ARMOR), 14.0D, "buckler armor");
-        assertNear(helper, automaton.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 1.0D,
-                "buckler knockback resistance");
-        assertNear(helper, automaton.getAttributeValue(Attributes.ATTACK_DAMAGE), 6.0D, "buckler attack penalty");
-        helper.assertTrue(automaton.hasBrassBuckler(), "buckler should be flagged as fitted");
+        loadout.setStackInSlot(SteamAutomatonEntity.SLOT_SHIELD, new ItemStack(Items.SHIELD));
+        assertNear(helper, automaton.getAttributeValue(Attributes.MAX_HEALTH), 60.0D, "vanilla shield max health");
+        assertNear(helper, automaton.getAttributeValue(Attributes.ARMOR), 11.0D, "vanilla shield armor");
+        assertNear(helper, automaton.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.9D,
+                "vanilla shield knockback resistance");
+        assertNear(helper, automaton.getAttributeValue(Attributes.ATTACK_DAMAGE), 8.0D,
+                "vanilla shield keeps base attack");
+        helper.assertTrue(automaton.hasShield(), "vanilla shield should be flagged as fitted");
 
         helper.runAfterDelay(25, () -> {
             helper.assertTrue(zombie.getTarget() == automaton,
-                    "buckler did not taunt nearby zombie onto the automaton");
-            loadout.setStackInSlot(SteamAutomatonEntity.SLOT_SHIELD, new ItemStack(Items.SHIELD));
-            assertNear(helper, automaton.getAttributeValue(Attributes.ARMOR), 11.0D, "vanilla shield armor");
-            assertNear(helper, automaton.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.9D,
-                    "vanilla shield knockback resistance");
-            assertNear(helper, automaton.getAttributeValue(Attributes.MAX_HEALTH), 60.0D,
-                    "shield swap restores base health");
-            assertNear(helper, automaton.getAttributeValue(Attributes.ATTACK_DAMAGE), 8.0D,
-                    "vanilla shield keeps base attack");
+                    "shield did not taunt nearby zombie onto the automaton");
+            loadout.setStackInSlot(SteamAutomatonEntity.SLOT_SHIELD, ItemStack.EMPTY);
+            assertNear(helper, automaton.getAttributeValue(Attributes.ARMOR), 8.0D, "unequipped shield restores base armor");
+            assertNear(helper, automaton.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.75D,
+                    "unequipped shield restores base knockback resistance");
+            helper.assertTrue(!automaton.hasShield(), "removing shield should clear fitted flag");
             helper.succeed();
         });
     }
@@ -166,8 +163,7 @@ public class MoltaAutomatonRolesGameTests {
 
         var loadout = automaton.getLoadout();
         loadout.setStackInSlot(SteamAutomatonEntity.SLOT_WEAPON, new ItemStack(Items.IRON_SWORD));
-        loadout.setStackInSlot(SteamAutomatonEntity.SLOT_SHIELD,
-                new ItemStack(ModItems.TANTALUM_BUCKLER.get()));
+        loadout.setStackInSlot(SteamAutomatonEntity.SLOT_SHIELD, new ItemStack(Items.SHIELD));
         loadout.setStackInSlot(SteamAutomatonEntity.SLOT_FUEL, new ItemStack(Items.COAL, 8));
         loadout.setStackInSlot(SteamAutomatonEntity.SLOT_MODULE_START,
                 new ItemStack(ModItems.STEAM_SAVER_VALVE.get()));
@@ -180,7 +176,7 @@ public class MoltaAutomatonRolesGameTests {
 
         helper.assertTrue(!loadout.isItemValid(SteamAutomatonEntity.SLOT_SATCHEL_START + 2,
                 new ItemStack(Items.SHULKER_BOX)), "shulker boxes must not fit the satchel");
-        assertNear(helper, automaton.getAttributeValue(Attributes.ARMOR), 14.0D, "buckler armor");
+        assertNear(helper, automaton.getAttributeValue(Attributes.ARMOR), 11.0D, "vanilla shield armor");
         assertNear(helper, automaton.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.25D * 1.12D,
                 "auto eject gear speed bonus");
         helper.assertTrue(automaton.fireImmune(), "cooling jacket should grant fire immunity");
@@ -227,7 +223,7 @@ public class MoltaAutomatonRolesGameTests {
         helper.assertTrue(restoredLoadout.getStackInSlot(SteamAutomatonEntity.SLOT_WEAPON).is(Items.IRON_SWORD),
                 "weapon not restored");
         helper.assertTrue(restoredLoadout.getStackInSlot(SteamAutomatonEntity.SLOT_SHIELD)
-                .is(ModItems.TANTALUM_BUCKLER.get()), "shield not restored");
+                .is(Items.SHIELD), "shield not restored");
         helper.assertTrue(restoredLoadout.getStackInSlot(SteamAutomatonEntity.SLOT_FUEL).is(Items.COAL)
                 && restoredLoadout.getStackInSlot(SteamAutomatonEntity.SLOT_FUEL).getCount() == 8,
                 "fuel not restored");

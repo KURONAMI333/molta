@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
+    "G": {
+      "item": "molta:palladium_gear"
+    },
     "P": {
       "item": "molta:tantalum_plate"
-    },
-    "Q": {
-      "item": "molta:quenched_pile_head"
     },
     "S": {
       "item": "minecraft:stick"
@@ -16,8 +16,8 @@
     }
   },
   "pattern": [
-    " T ",
-    "PQP",
+    "TTT",
+    "PGP",
     " S "
   ],
   "result": {

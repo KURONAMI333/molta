@@ -7,26 +7,22 @@ import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.SteamBreakerBlock;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Map;
-import java.util.UUID;
 
 @GameTestHolder(Molta.MODID)
 @PrefixGameTestTemplate(false)
@@ -87,37 +83,6 @@ public class MoltaBreakerVacuumGameTests {
         });
     }
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
-    public static void steamVacuumPullsItemsAndFeedsChest(GameTestHelper helper) {
-        BlockPos vacuumPos = new BlockPos(2, 2, 2);
-        BlockPos pipePos = new BlockPos(1, 2, 2);
-        BlockPos chestPos = new BlockPos(1, 1, 2);
-        helper.setBlock(vacuumPos, ModBlocks.STEAM_VACUUM.get());
-        helper.setBlock(pipePos, pipeState(ModBlocks.CAST_IRON_ITEM_PIPE.get(), Map.of(
-                Direction.EAST, PipeConnection.NORMAL,
-                Direction.DOWN, PipeConnection.NORMAL)));
-        helper.setBlock(chestPos, Blocks.CHEST);
-        SteamVacuumBlockEntity vacuum = helper.getBlockEntity(vacuumPos);
-        int accepted = vacuum.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000),
-                IFluidHandler.FluidAction.EXECUTE);
-        helper.assertTrue(accepted > 0, "steam vacuum refused steam");
-
-        BlockPos spawnPos = helper.absolutePos(new BlockPos(4, 2, 2));
-        ItemEntity item = new ItemEntity(helper.getLevel(),
-                spawnPos.getX() + 0.5, spawnPos.getY() + 0.5, spawnPos.getZ() + 0.5,
-                new ItemStack(Items.COBBLESTONE, 4));
-        item.setPickUpDelay(0);
-        item.setNoGravity(true);
-        item.setDeltaMovement(Vec3.ZERO);
-        // Another test's passenger can wander into this cell; forbid player pickup entirely.
-        item.setTarget(UUID.randomUUID());
-        helper.getLevel().addFreshEntity(item);
-
-        helper.succeedWhen(() -> helper.assertBlockEntityData(chestPos,
-                (ChestBlockEntity chest) -> chestHas(chest, Items.COBBLESTONE),
-                () -> "vacuum chest received no cobblestone"));
-    }
-
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void breakerRefusesMachinePartBlock(GameTestHelper helper) {
         BlockPos breakerPos = new BlockPos(2, 2, 2);
@@ -163,23 +128,6 @@ public class MoltaBreakerVacuumGameTests {
             }
             helper.assertTrue(breaker.getSteamTank().getFluidAmount() > 0,
                     "steam breaker drained all steam while blocked");
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void vacuumDoesNotConsumeSteamWhenIdle(GameTestHelper helper) {
-        BlockPos vacuumPos = new BlockPos(2, 2, 2);
-        helper.setBlock(vacuumPos, ModBlocks.STEAM_VACUUM.get());
-        SteamVacuumBlockEntity vacuum = helper.getBlockEntity(vacuumPos);
-        int accepted = vacuum.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
-        helper.assertTrue(accepted > 0, "steam vacuum refused steam");
-
-        helper.runAfterDelay(60, () -> {
-            helper.assertTrue(vacuum.getSteamTank().getFluidAmount() == 1000,
-                    "idle steam vacuum consumed steam");
-            helper.assertTrue(!vacuum.isActive(), "idle steam vacuum reported active");
             helper.succeed();
         });
     }

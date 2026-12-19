@@ -58,7 +58,6 @@ import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
 import com.kuronami.molta.machine.client.render.SteamCrafterRenderer;
 import com.kuronami.molta.machine.client.render.SteamBreakerRenderer;
-import com.kuronami.molta.machine.client.render.SteamVacuumRenderer;
 import com.kuronami.molta.machine.client.render.FluidBottlerRenderer;
 import com.kuronami.molta.registry.block.SteamCrafterBlock;
 import com.kuronami.molta.registry.block.FluidBottlerBlock;
@@ -120,7 +119,6 @@ public final class MachineClient {
         event.registerBlockEntityRenderer(ModBlockEntities.MOLTEN_SPOUT.get(), MoltenSpoutRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_CRAFTER.get(), SteamCrafterRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_BREAKER.get(), SteamBreakerRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.STEAM_VACUUM.get(), SteamVacuumRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BOTTLER.get(), FluidBottlerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BRONZE_FLUID_PIPE.get(), FluidPipeRenderer::new);

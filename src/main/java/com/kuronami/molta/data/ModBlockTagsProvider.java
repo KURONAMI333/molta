@@ -39,7 +39,6 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
         pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
         pickaxe.add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
-        pickaxe.add(ModBlocks.DECORATIVE_CHIMNEY.get());
         pickaxe.add(ModBlocks.GRAND_SMOKESTACK.get());
         pickaxe.add(ModBlocks.STEAM_LANTERN.get());
         pickaxe.add(ModBlocks.FORGED_PILLAR.get(), ModBlocks.EMBER_GRATE.get(),
@@ -64,8 +63,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.MAGMA_BOILER.get(), ModBlocks.WASTE_HEAT_BOILER.get(),
                 ModBlocks.SIDE_PORT.get());
         pickaxe.add(ModBlocks.STEAM_CHARGING_STAND.get());
-        pickaxe.add(ModBlocks.CAMO_PISTON_PANEL.get(),
-                ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
+        pickaxe.add(ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         pickaxe.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
         pickaxe.add(ModBlocks.TANTALUM_BLOCK.get(), ModBlocks.TANTALUM_CASING.get(), ModBlocks.PALLADIUM_BLOCK.get());
@@ -79,7 +77,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         pickaxe.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
-                ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
+                ModBlocks.FLUID_BOTTLER.get());
         pickaxe.add(ModBlocks.STEAM_SCAVENGER_DOCK.get(), ModBlocks.STEAM_HARVESTER_DOCK.get(),
                 ModBlocks.STEAM_DRONE_PORT.get());
         for (String metal : ModBlocks.METALS) {
@@ -107,7 +105,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.SUBTERRANEAN_BORE.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get(),
                 ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
-                ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
+                ModBlocks.FLUID_BOTTLER.get());
         this.tag(ModBlocks.PIPE_CONNECTABLE).add(ModBlocks.STEAM_SCAVENGER_DOCK.get(),
                 ModBlocks.STEAM_HARVESTER_DOCK.get(), ModBlocks.STEAM_DRONE_PORT.get());
 
@@ -116,7 +114,6 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_STAIRS.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_SLAB.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS_WALL.get());
-        this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.DECORATIVE_CHIMNEY.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.GRAND_SMOKESTACK.get());
 
         var needsIron = this.tag(BlockTags.NEEDS_IRON_TOOL);
@@ -145,8 +142,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         needsIron.add(ModBlocks.STEAM_CHARGING_STAND.get());
         needsIron.add(ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(),
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get());
-        needsIron.add(ModBlocks.CAMO_PISTON_PANEL.get(),
-                ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
+        needsIron.add(ModBlocks.STEAM_WHISTLE.get(), ModBlocks.COPPER_PIPE_NOZZLE.get());
         needsIron.add(ModBlocks.TANTALUM_BLOCK.get(), ModBlocks.TANTALUM_CASING.get(), ModBlocks.PALLADIUM_BLOCK.get());
         needsIron.add(ModBlocks.MOLTANIUM_BLOCK.get(), ModBlocks.MOLTANIUM_TILES.get(), ModBlocks.MOLTANIUM_TILES_STAIRS.get(), ModBlocks.MOLTANIUM_TILES_SLAB.get(), ModBlocks.MOLTANIUM_CORE_PILLAR.get());
         needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
@@ -158,7 +154,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         needsIron.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
-                ModBlocks.STEAM_VACUUM.get(), ModBlocks.FLUID_BOTTLER.get());
+                ModBlocks.FLUID_BOTTLER.get());
         needsIron.add(ModBlocks.STEAM_SCAVENGER_DOCK.get(), ModBlocks.STEAM_HARVESTER_DOCK.get(),
                 ModBlocks.STEAM_DRONE_PORT.get());
 

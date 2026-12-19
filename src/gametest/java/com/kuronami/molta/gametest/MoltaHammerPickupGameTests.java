@@ -21,7 +21,6 @@ import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity;
-import com.kuronami.molta.registry.blockentity.SteamVacuumBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -485,27 +484,6 @@ public class MoltaHammerPickupGameTests {
                 "steam breaker buffer not restored: " + restoredBreaker.getInventory().getStackInSlot(2));
         helper.assertValueEqual(3500, restoredBreaker.getSteamTank().getFluidAmount(),
                 "steam breaker steam not restored");
-
-        // Steam Vacuum: buffer inventory and steam tank.
-        BlockPos vacuumPos = new BlockPos(2, 2, 4);
-        BlockState vacuumState = ModBlocks.STEAM_VACUUM.get().defaultBlockState();
-        helper.setBlock(vacuumPos, vacuumState);
-        SteamVacuumBlockEntity vacuum = helper.getBlockEntity(vacuumPos);
-        vacuum.getInventory().setStackInSlot(1, new ItemStack(Items.IRON_INGOT, 6));
-        vacuum.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 1800),
-                IFluidHandler.FluidAction.EXECUTE);
-        ItemStack pickedVacuum = pickUpWithSneakHammer(helper, vacuumPos, ModBlocks.STEAM_VACUUM.get(),
-                ModItems.STEAM_VACUUM.get(), 3.0);
-        helper.assertTrue(vacuum.getInventory().getStackInSlot(1).isEmpty(),
-                "picked steam vacuum block entity still held its buffer stack");
-        replacePickedBlock(helper, restorer, vacuumPos, vacuumState, pickedVacuum);
-        SteamVacuumBlockEntity restoredVacuum = helper.getBlockEntity(vacuumPos);
-        helper.assertTrue(restoredVacuum != null, "re-placed steam vacuum has no block entity");
-        helper.assertTrue(restoredVacuum.getInventory().getStackInSlot(1).is(Items.IRON_INGOT)
-                        && restoredVacuum.getInventory().getStackInSlot(1).getCount() == 6,
-                "steam vacuum buffer not restored: " + restoredVacuum.getInventory().getStackInSlot(1));
-        helper.assertValueEqual(1800, restoredVacuum.getSteamTank().getFluidAmount(),
-                "steam vacuum steam not restored");
 
         // Fluid Bottler: drain mode, process fluid, steam tank and input stack.
         BlockPos bottlerPos = new BlockPos(4, 2, 4);

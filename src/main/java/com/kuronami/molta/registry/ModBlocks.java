@@ -28,10 +28,8 @@ import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.block.SteamPumpBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
 import com.kuronami.molta.registry.block.SteamRollerBlock;
-import com.kuronami.molta.registry.block.DecorativeChimneyBlock;
 import com.kuronami.molta.registry.block.ForgedGlassBlock;
 import com.kuronami.molta.registry.block.PressureGaugeBlock;
-import com.kuronami.molta.registry.block.CamoPistonPanelBlock;
 import com.kuronami.molta.registry.block.SteamLanternBlock;
 import com.kuronami.molta.registry.block.BrassSconceBlock;
 import com.kuronami.molta.registry.block.EmberGrateBlock;
@@ -206,11 +204,6 @@ public final class ModBlocks {
             "copper_trimmed_deepslate_bricks_wall", WallBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_WALL)
                     .mapColor(MapColor.DEEPSLATE));
-
-    public static final DeferredBlock<DecorativeChimneyBlock> DECORATIVE_CHIMNEY = BLOCKS.registerBlock(
-            "decorative_chimney", DecorativeChimneyBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS)
-                    .mapColor(MapColor.STONE));
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.GrandSmokestackBlock> GRAND_SMOKESTACK =
             BLOCKS.registerBlock("grand_smokestack",
@@ -406,10 +399,6 @@ public final class ModBlocks {
             "steam_charging_stand", SteamChargingStandBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
-    public static final DeferredBlock<CamoPistonPanelBlock> CAMO_PISTON_PANEL = BLOCKS.registerBlock(
-            "camo_piston_panel", CamoPistonPanelBlock::new,
-            metalProps(Blocks.IRON_BLOCK));
-
     public static final DeferredBlock<SteamWhistleBlock> STEAM_WHISTLE = BLOCKS.registerBlock(
             "steam_whistle", SteamWhistleBlock::new,
             metalProps(Blocks.IRON_BLOCK).noOcclusion());
@@ -483,11 +472,6 @@ public final class ModBlocks {
     public static final DeferredBlock<com.kuronami.molta.registry.block.SteamBreakerBlock> STEAM_BREAKER =
             BLOCKS.registerBlock("steam_breaker",
                     com.kuronami.molta.registry.block.SteamBreakerBlock::new,
-                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
-
-    public static final DeferredBlock<com.kuronami.molta.registry.block.SteamVacuumBlock> STEAM_VACUUM =
-            BLOCKS.registerBlock("steam_vacuum",
-                    com.kuronami.molta.registry.block.SteamVacuumBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.FluidBottlerBlock> FLUID_BOTTLER =

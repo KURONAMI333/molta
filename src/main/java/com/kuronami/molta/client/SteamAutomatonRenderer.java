@@ -16,8 +16,8 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 /**
  * Steam automaton renderer: GeckoLib model with the glowing chest grate and
  * eye lens picked up by the auto glowing layer. The glow is suppressed while
- * dormant; the retired role bones stay hidden and the buckler bone shows
- * while a Tantalum Buckler is fitted in the shield slot.
+ * dormant; the retired role bones stay hidden and the shield bone shows
+ * while a shield is fitted in the shield slot.
  */
 public class SteamAutomatonRenderer extends GeoEntityRenderer<SteamAutomatonEntity> {
 
@@ -84,6 +84,6 @@ public class SteamAutomatonRenderer extends GeoEntityRenderer<SteamAutomatonEnti
         model.getBone("stoker_shovel").ifPresent(bone -> bone.setHidden(true));
         model.getBone("porter_harness").ifPresent(bone -> bone.setHidden(true));
         model.getBone("drill_arm").ifPresent(bone -> bone.setHidden(true));
-        model.getBone("brass_buckler").ifPresent(bone -> bone.setHidden(!animatable.hasBrassBuckler()));
+        model.getBone("brass_buckler").ifPresent(bone -> bone.setHidden(!animatable.hasShield()));
     }
 }
