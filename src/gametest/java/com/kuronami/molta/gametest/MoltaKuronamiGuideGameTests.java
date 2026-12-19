@@ -161,6 +161,12 @@ public class MoltaKuronamiGuideGameTests {
         JsonObject features = book != null ? book.getAsJsonObject("features") : null;
         helper.assertTrue(features != null, "books/molta.json has no features object");
         if (features != null) {
+            helper.assertTrue(features.has("index_layout")
+                            && "tree".equals(features.get("index_layout").getAsString()),
+                    "books/molta.json features.index_layout must be \"tree\"");
+            helper.assertTrue(features.has("page_layout")
+                            && "spread".equals(features.get("page_layout").getAsString()),
+                    "books/molta.json features.page_layout must be \"spread\"");
             helper.assertTrue(features.get("recipe_embeds").getAsBoolean(),
                     "books/molta.json features.recipe_embeds must be true (key recipes are embedded in guide pages)");
             helper.assertTrue(!features.get("unread_marks").getAsBoolean(),
@@ -408,9 +414,11 @@ public class MoltaKuronamiGuideGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
-    public static void eraChaptersOpenWithTheirMap(GameTestHelper helper) {
+    public static void eraChaptersUseTreeLayoutWithExpectedRootsAndValidEdges(GameTestHelper helper) {
         List<String> eraChapters = List.of(
                 "tier1_steam", "tier2_alloy", "tier3_rare_metal", "tier4_core");
+        List<String> expectedRoots = List.of(
+                "ores_and_metals", "foundry", "high_pressure_boiler", "moltanium");
         for (int i = 0; i < eraChapters.size(); i++) {
             String chapterName = eraChapters.get(i);
             String mapNode = "era" + (i + 1) + "_map";
@@ -418,26 +426,45 @@ public class MoltaKuronamiGuideGameTests {
             if (chapter == null) {
                 continue;
             }
+            helper.assertTrue(chapter.has("layout")
+                            && "tree".equals(chapter.get("layout").getAsString()),
+                    chapterName + " must declare layout \"tree\"");
             helper.assertTrue(chapter.has("autofocus")
-                            && mapNode.equals(chapter.get("autofocus").getAsString()),
-                    chapterName + " must autofocus its era map (" + mapNode + ")");
+                            && expectedRoots.get(i).equals(chapter.get("autofocus").getAsString()),
+                    chapterName + " must autofocus its root (" + expectedRoots.get(i) + ")");
             JsonObject nodes = chapter.getAsJsonObject("nodes");
-            helper.assertTrue(nodes != null && nodes.has(mapNode),
-                    chapterName + " must have a " + mapNode + " node");
-            if (nodes == null || !nodes.has(mapNode)) {
+            helper.assertTrue(nodes != null && !nodes.isEmpty(),
+                    chapterName + " must have nodes");
+            if (nodes == null || nodes.isEmpty()) {
                 continue;
             }
-            int minY = Integer.MAX_VALUE;
-            String topNode = null;
-            for (String node : nodes.keySet()) {
-                int y = nodes.getAsJsonObject(node).get("y").getAsInt();
-                if (y < minY) {
-                    minY = y;
-                    topNode = node;
+            helper.assertTrue(!nodes.has(mapNode),
+                    chapterName + " must not keep the removed " + mapNode + " node");
+            Set<String> nodeIds = new LinkedHashSet<>(nodes.keySet());
+            for (String nodeName : nodeIds) {
+                JsonObject node = nodes.getAsJsonObject(nodeName);
+                if (node == null || !node.has("requires")) {
+                    continue;
+                }
+                JsonObject requires = node.getAsJsonObject("requires");
+                JsonArray required = requires != null && requires.has("nodes")
+                        ? requires.getAsJsonArray("nodes") : null;
+                helper.assertTrue(required != null,
+                        chapterName + "." + nodeName + " requires.nodes must be an array");
+                if (required == null) {
+                    continue;
+                }
+                for (JsonElement edge : required) {
+                    helper.assertTrue(edge.isJsonPrimitive(),
+                            chapterName + "." + nodeName + " requires.nodes must hold node ids");
+                    if (!edge.isJsonPrimitive()) {
+                        continue;
+                    }
+                    String target = edge.getAsString();
+                    helper.assertTrue(nodeIds.contains(target),
+                            chapterName + "." + nodeName + " requires unknown node " + target);
                 }
             }
-            helper.assertTrue(mapNode.equals(topNode),
-                    chapterName + " era map must be the first page, found " + topNode + " at y=" + minY);
         }
         helper.succeed();
     }
@@ -462,16 +489,36 @@ public class MoltaKuronamiGuideGameTests {
         helper.assertTrue(tier2 != null, "chapters/tier2_alloy.json must exist");
         if (tier2 != null) {
             JsonObject nodes = tier2.getAsJsonObject("nodes");
-            int yAutomation = nodes.getAsJsonObject("automation").get("y").getAsInt();
-            int yDocks = nodes.getAsJsonObject("autonomous_docks").get("y").getAsInt();
-            int yAutomaton = nodes.getAsJsonObject("automaton").get("y").getAsInt();
-            int yDrill = nodes.getAsJsonObject("drill_entry").get("y").getAsInt();
-            helper.assertTrue(yAutomation < yDocks && yAutomation < yAutomaton,
-                    "automation (precision_gearwork) must precede autonomous_docks and automaton");
-            helper.assertTrue(yDrill > yAutomation && yDrill > yDocks && yDrill > yAutomaton,
+            helper.assertTrue(requiresNode(nodes.getAsJsonObject("autonomous_docks"), "automation"),
+                    "automation (precision_gearwork) must precede autonomous_docks");
+            helper.assertTrue(requiresNode(nodes.getAsJsonObject("automaton"), "automation"),
+                    "automation (precision_gearwork) must precede automaton");
+            double xDrill = nodes.getAsJsonObject("drill_entry").get("x").getAsDouble();
+            double maxX = Double.NEGATIVE_INFINITY;
+            for (String nodeName : nodes.keySet()) {
+                maxX = Math.max(maxX, nodes.getAsJsonObject(nodeName).get("x").getAsDouble());
+            }
+            helper.assertTrue(xDrill >= maxX,
                     "drill_entry must sit at the end of tier2_alloy as the bridge to tier3_rare_metal");
         }
         helper.succeed();
+    }
+
+    /** True when a node's requires.nodes array names the given node id. */
+    private static boolean requiresNode(JsonObject node, String target) {
+        if (node == null || !node.has("requires")) {
+            return false;
+        }
+        JsonObject requires = node.getAsJsonObject("requires");
+        if (requires == null || !requires.has("nodes")) {
+            return false;
+        }
+        for (JsonElement edge : requires.getAsJsonArray("nodes")) {
+            if (edge.isJsonPrimitive() && target.equals(edge.getAsString())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Every block of the scene as a position to state map; a later entry wins over an earlier fill. */

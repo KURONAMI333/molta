@@ -5,59 +5,63 @@
     "id": "molta:moltanium_ingot"
   },
   "order": 3,
-  "layout": "index",
-  "autofocus": "era4_map",
+  "layout": "tree",
+  "autofocus": "moltanium",
   "defaults": {
-    "shape": "square",
+    "shape": "rsquare",
     "size": 1
   },
   "nodes": {
-    "era4_map": {
-      "x": 0,
-      "y": 0,
-      "icon": { "id": "molta:engineers_manual" },
-      "tasks": [],
-      "rewards": []
-    },
     "moltanium": {
       "x": 0,
-      "y": 1,
+      "y": 0,
+      "shape": "octagon",
+      "size": 1.35,
       "icon": { "id": "molta:moltanium_ingot" },
       "tasks": [],
       "rewards": []
     },
     "great_press": {
-      "x": 0,
-      "y": 2,
+      "x": 2.5,
+      "y": -2.5,
+      "shape": "gear",
+      "size": 1.15,
       "icon": { "id": "molta:great_forge_press" },
+      "requires": { "nodes": ["moltanium"] },
       "tasks": [],
       "rewards": []
     },
     "overpressure": {
-      "x": 0,
-      "y": 3,
+      "x": 3.0,
+      "y": -1.25,
+      "shape": "gear",
+      "size": 1.15,
       "icon": { "id": "molta:overpressure_chestplate" },
+      "requires": { "nodes": ["moltanium"] },
       "tasks": [],
       "rewards": []
     },
     "core_tools": {
-      "x": 0,
-      "y": 4,
+      "x": 3.2,
+      "y": 0,
       "icon": { "id": "molta:moltanium_drill" },
+      "requires": { "nodes": ["moltanium"] },
       "tasks": [],
       "rewards": []
     },
     "relay_anchor": {
-      "x": 0,
-      "y": 5,
+      "x": 3.0,
+      "y": 1.25,
       "icon": { "id": "molta:anchor_core" },
+      "requires": { "nodes": ["moltanium"] },
       "tasks": [],
       "rewards": []
     },
     "moltanium_building": {
-      "x": 0,
-      "y": 6,
+      "x": 2.5,
+      "y": 2.5,
       "icon": { "id": "molta:moltanium_tiles" },
+      "requires": { "nodes": ["moltanium"] },
       "tasks": [],
       "rewards": []
     }

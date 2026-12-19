@@ -5,73 +5,79 @@
     "id": "molta:steam_boiler"
   },
   "order": 0,
-  "layout": "index",
-  "autofocus": "era1_map",
+  "layout": "tree",
+  "autofocus": "ores_and_metals",
   "defaults": {
-    "shape": "square",
+    "shape": "rsquare",
     "size": 1
   },
   "nodes": {
-    "era1_map": {
-      "x": 0,
-      "y": 0,
-      "icon": { "id": "molta:engineers_manual" },
-      "tasks": [],
-      "rewards": []
-    },
     "ores_and_metals": {
       "x": 0,
-      "y": 1,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
       "icon": { "id": "molta:tin_ore" },
       "tasks": [],
       "rewards": []
     },
     "hammer": {
-      "x": 0,
-      "y": 2,
+      "x": 2,
+      "y": 0,
       "icon": { "id": "molta:smithing_hammer" },
+      "requires": { "nodes": ["ores_and_metals"] },
       "tasks": [],
       "rewards": []
     },
     "first_steam": {
-      "x": 0,
-      "y": 3,
+      "x": 4,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
       "icon": { "id": "molta:steam_boiler" },
-      "tasks": [],
-      "rewards": []
-    },
-    "pipes_and_valves": {
-      "x": 0,
-      "y": 4,
-      "icon": { "id": "molta:cast_iron_fluid_pipe" },
-      "tasks": [],
-      "rewards": []
-    },
-    "steam_machines": {
-      "x": 0,
-      "y": 5,
-      "icon": { "id": "molta:steam_crusher" },
-      "tasks": [],
-      "rewards": []
-    },
-    "tank": {
-      "x": 0,
-      "y": 6,
-      "icon": { "id": "molta:cast_iron_tank" },
-      "tasks": [],
-      "rewards": []
-    },
-    "bellows_and_upgrades": {
-      "x": 0,
-      "y": 7,
-      "icon": { "id": "molta:copper_bellows" },
+      "requires": { "nodes": ["hammer"] },
       "tasks": [],
       "rewards": []
     },
     "pressure_control": {
-      "x": 0,
-      "y": 8,
+      "x": 4,
+      "y": 2,
       "icon": { "id": "molta:safety_relief_valve" },
+      "requires": { "nodes": ["first_steam"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "pipes_and_valves": {
+      "x": 6,
+      "y": 0,
+      "icon": { "id": "molta:cast_iron_fluid_pipe" },
+      "requires": { "nodes": ["first_steam"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "tank": {
+      "x": 6,
+      "y": -2,
+      "icon": { "id": "molta:cast_iron_tank" },
+      "requires": { "nodes": ["pipes_and_valves"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "steam_machines": {
+      "x": 8,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
+      "icon": { "id": "molta:steam_crusher" },
+      "requires": { "nodes": ["pipes_and_valves"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "bellows_and_upgrades": {
+      "x": 8,
+      "y": 2,
+      "icon": { "id": "molta:copper_bellows" },
+      "requires": { "nodes": ["steam_machines"] },
       "tasks": [],
       "rewards": []
     }

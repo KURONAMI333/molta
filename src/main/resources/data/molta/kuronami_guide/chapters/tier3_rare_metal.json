@@ -5,80 +5,91 @@
     "id": "molta:high_pressure_boiler_controller"
   },
   "order": 2,
-  "layout": "index",
-  "autofocus": "era3_map",
+  "layout": "tree",
+  "autofocus": "high_pressure_boiler",
   "defaults": {
-    "shape": "square",
+    "shape": "rsquare",
     "size": 1
   },
   "nodes": {
-    "era3_map": {
-      "x": 0,
-      "y": 0,
-      "icon": { "id": "molta:engineers_manual" },
-      "tasks": [],
-      "rewards": []
-    },
     "high_pressure_boiler": {
       "x": 0,
-      "y": 1,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
       "icon": { "id": "molta:high_pressure_boiler_controller" },
       "tasks": [],
       "rewards": []
     },
     "bore": {
-      "x": 0,
-      "y": 2,
+      "x": 2,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
       "icon": { "id": "molta:subterranean_bore" },
+      "requires": { "nodes": ["high_pressure_boiler"] },
       "tasks": [],
       "rewards": []
     },
     "distillation": {
-      "x": 0,
-      "y": 3,
+      "x": 4,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
       "icon": { "id": "molta:distillation_alembic" },
-      "tasks": [],
-      "rewards": []
-    },
-    "rare_metals": {
-      "x": 0,
-      "y": 4,
-      "icon": { "id": "molta:tantalum_ingot" },
-      "tasks": [],
-      "rewards": []
-    },
-    "quenching": {
-      "x": 0,
-      "y": 5,
-      "icon": { "id": "molta:quenching_bath" },
+      "requires": { "nodes": ["bore"] },
       "tasks": [],
       "rewards": []
     },
     "power": {
-      "x": 0,
-      "y": 6,
+      "x": 4,
+      "y": -2,
       "icon": { "id": "molta:cooling_jacket" },
+      "requires": { "nodes": ["distillation"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "rare_metals": {
+      "x": 6,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
+      "icon": { "id": "molta:tantalum_ingot" },
+      "requires": { "nodes": ["distillation"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "quenching": {
+      "x": 6,
+      "y": -2,
+      "icon": { "id": "molta:quenching_bath" },
+      "requires": { "nodes": ["rare_metals"] },
       "tasks": [],
       "rewards": []
     },
     "core_tools": {
-      "x": 0,
-      "y": 7,
+      "x": 5,
+      "y": 2,
       "icon": { "id": "molta:steam_pile_hammer" },
+      "requires": { "nodes": ["rare_metals"] },
       "tasks": [],
       "rewards": []
     },
     "buggy_upgrades": {
-      "x": 0,
-      "y": 8,
+      "x": 7,
+      "y": 2,
       "icon": { "id": "molta:buggy_supercharger" },
+      "requires": { "nodes": ["rare_metals"] },
       "tasks": [],
       "rewards": []
     },
     "magma_core": {
-      "x": 0,
-      "y": 9,
+      "x": 8,
+      "y": 0,
+      "shape": "octagon",
+      "size": 1.25,
       "icon": { "id": "molta:magma_core_controller" },
+      "requires": { "nodes": ["rare_metals"] },
       "tasks": [],
       "rewards": []
     }

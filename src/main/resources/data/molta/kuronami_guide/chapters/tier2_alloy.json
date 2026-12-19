@@ -5,122 +5,139 @@
     "id": "molta:molten_trough"
   },
   "order": 1,
-  "layout": "index",
-  "autofocus": "era2_map",
+  "layout": "tree",
+  "autofocus": "foundry",
   "defaults": {
-    "shape": "square",
+    "shape": "rsquare",
     "size": 1
   },
   "nodes": {
-    "era2_map": {
-      "x": 0,
-      "y": 0,
-      "icon": { "id": "molta:engineers_manual" },
-      "tasks": [],
-      "rewards": []
-    },
     "foundry": {
       "x": 0,
-      "y": 1,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
       "icon": { "id": "molta:crucible_melter" },
       "tasks": [],
       "rewards": []
     },
     "molten_river": {
-      "x": 0,
-      "y": 2,
+      "x": 2,
+      "y": 0,
       "icon": { "id": "molta:molten_trough" },
+      "requires": { "nodes": ["foundry"] },
       "tasks": [],
       "rewards": []
     },
     "alloys": {
-      "x": 0,
-      "y": 3,
+      "x": 4,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
       "icon": { "id": "molta:alloy_mixer" },
+      "requires": { "nodes": ["molten_river"] },
       "tasks": [],
       "rewards": []
     },
     "casting": {
-      "x": 0,
-      "y": 4,
+      "x": 6,
+      "y": 0,
+      "shape": "gear",
+      "size": 1.25,
       "icon": { "id": "molta:casting_stamper" },
-      "tasks": [],
-      "rewards": []
-    },
-    "pipes_and_filters": {
-      "x": 0,
-      "y": 5,
-      "icon": { "id": "molta:bronze_fluid_pipe" },
-      "tasks": [],
-      "rewards": []
-    },
-    "large_storage": {
-      "x": 0,
-      "y": 6,
-      "icon": { "id": "molta:large_bronze_tank" },
-      "tasks": [],
-      "rewards": []
-    },
-    "big_boilers": {
-      "x": 0,
-      "y": 7,
-      "icon": { "id": "molta:magma_boiler" },
-      "tasks": [],
-      "rewards": []
-    },
-    "pressure_loop": {
-      "x": 0,
-      "y": 8,
-      "icon": { "id": "molta:pressure_drum" },
-      "tasks": [],
-      "rewards": []
-    },
-    "workshop_machines": {
-      "x": 0,
-      "y": 9,
-      "icon": { "id": "molta:ore_washer" },
-      "tasks": [],
-      "rewards": []
-    },
-    "automation": {
-      "x": 0,
-      "y": 10,
-      "icon": { "id": "molta:steam_crafter" },
-      "tasks": [],
-      "rewards": []
-    },
-    "autonomous_docks": {
-      "x": 0,
-      "y": 11,
-      "icon": { "id": "molta:steam_drone_port" },
-      "tasks": [],
-      "rewards": []
-    },
-    "automaton": {
-      "x": 0,
-      "y": 12,
-      "icon": { "id": "molta:steam_automaton_core" },
-      "tasks": [],
-      "rewards": []
-    },
-    "dwarven_gear": {
-      "x": 0,
-      "y": 13,
-      "icon": { "id": "molta:dwarven_goggles_helmet" },
-      "tasks": [],
-      "rewards": []
-    },
-    "steam_buggy": {
-      "x": 0,
-      "y": 14,
-      "icon": { "id": "molta:steam_buggy" },
+      "requires": { "nodes": ["alloys"] },
       "tasks": [],
       "rewards": []
     },
     "drill_entry": {
-      "x": 0,
-      "y": 15,
+      "x": 8,
+      "y": 0,
+      "shape": "octagon",
+      "size": 1.25,
       "icon": { "id": "molta:bronze_cinder_drill" },
+      "requires": { "nodes": ["casting"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "pipes_and_filters": {
+      "x": 4,
+      "y": -2,
+      "icon": { "id": "molta:bronze_fluid_pipe" },
+      "requires": { "nodes": ["alloys"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "large_storage": {
+      "x": 4,
+      "y": -3.75,
+      "icon": { "id": "molta:large_bronze_tank" },
+      "requires": { "nodes": ["pipes_and_filters"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "big_boilers": {
+      "x": 6,
+      "y": -2,
+      "icon": { "id": "molta:magma_boiler" },
+      "requires": { "nodes": ["casting"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "pressure_loop": {
+      "x": 6,
+      "y": -3.75,
+      "icon": { "id": "molta:pressure_drum" },
+      "requires": { "nodes": ["big_boilers"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "workshop_machines": {
+      "x": 8,
+      "y": -2,
+      "icon": { "id": "molta:ore_washer" },
+      "requires": { "nodes": ["casting"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "dwarven_gear": {
+      "x": 4,
+      "y": 2,
+      "icon": { "id": "molta:dwarven_goggles_helmet" },
+      "requires": { "nodes": ["casting"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "steam_buggy": {
+      "x": 4,
+      "y": 3.75,
+      "icon": { "id": "molta:steam_buggy" },
+      "requires": { "nodes": ["dwarven_gear"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "automation": {
+      "x": 6,
+      "y": 2,
+      "shape": "gear",
+      "size": 1.15,
+      "icon": { "id": "molta:steam_crafter" },
+      "requires": { "nodes": ["casting"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "automaton": {
+      "x": 6,
+      "y": 3.75,
+      "icon": { "id": "molta:steam_automaton_core" },
+      "requires": { "nodes": ["automation"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "autonomous_docks": {
+      "x": 8,
+      "y": 2,
+      "icon": { "id": "molta:steam_drone_port" },
+      "requires": { "nodes": ["automation"] },
       "tasks": [],
       "rewards": []
     }
