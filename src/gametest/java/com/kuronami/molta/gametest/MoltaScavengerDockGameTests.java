@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -36,8 +37,12 @@ import java.util.Map;
 public class MoltaScavengerDockGameTests {
 
     private static void layFloor(GameTestHelper helper) {
-        for (int x = 0; x <= 5; x++) {
-            for (int z = 0; z <= 5; z++) {
+        layFloor(helper, 0, 0, 5, 5);
+    }
+
+    private static void layFloor(GameTestHelper helper, int minX, int minZ, int maxX, int maxZ) {
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
                 helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
             }
         }
@@ -265,5 +270,111 @@ public class MoltaScavengerDockGameTests {
         helper.assertTrue(bot.getCargo().getStackInSlot(8).isEmpty(),
                 "new slot 8 must be accessible and empty");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void scavengerBotSkipsUnreachableItemAndPicksNearbyItem(GameTestHelper helper) {
+        layFloor(helper, 0, 0, 10, 9);
+        BlockPos dockPos = new BlockPos(2, 2, 2);
+        placeDock(helper, dockPos);
+        SteamScavengerDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+
+        // Sealed 3x3x3 stone chamber (shell at x 3..5, z 3..5, y 2..4; interior (4, 2..3, 4)).
+        // It sits closer to the dock than the reachable item, so nearestItem targets the gold
+        // first; the bot must mark it unreachable before going for the iron ingot.
+        for (int x = 3; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                for (int y = 2; y <= 4; y++) {
+                    boolean interior = x == 4 && z == 4 && y <= 3;
+                    helper.setBlock(new BlockPos(x, y, z), interior ? Blocks.AIR : Blocks.STONE);
+                }
+            }
+        }
+        BlockPos dockAbs = helper.absolutePos(dockPos);
+        ItemEntity walled = new ItemEntity(helper.getLevel(), dockAbs.getX() + 2.5D, dockAbs.getY() + 0.2D,
+                dockAbs.getZ() + 2.5D, new ItemStack(Items.GOLD_INGOT, 1));
+        walled.setDeltaMovement(Vec3.ZERO);
+        walled.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(walled);
+        ItemEntity reachable = new ItemEntity(helper.getLevel(), dockAbs.getX() + 6.5D, dockAbs.getY() + 0.2D,
+                dockAbs.getZ() + 0.5D, new ItemStack(Items.IRON_INGOT, 2));
+        reachable.setDeltaMovement(Vec3.ZERO);
+        reachable.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(reachable);
+
+        long[] ironDeliveredTick = {-1L};
+        helper.onEachTick(() -> {
+            if (ironDeliveredTick[0] < 0L && inventoryCount(dock, Items.IRON_INGOT) >= 2) {
+                ironDeliveredTick[0] = helper.getTick();
+            }
+        });
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(walled.isAlive() && !walled.isRemoved(),
+                    "scavenger bot collected an item sealed inside stone walls");
+            helper.assertTrue(inventoryCount(dock, Items.IRON_INGOT) >= 2,
+                    "scavenger bot did not deliver the reachable nearby item to the dock");
+            helper.assertTrue(ironDeliveredTick[0] >= 0L && ironDeliveredTick[0] <= 400L,
+                    "scavenger bot took too long to skip the sealed item and deliver the iron ingot: tick="
+                            + ironDeliveredTick[0]);
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void scavengerBotSmoothlyDocksWithoutFarWarp(GameTestHelper helper) {
+        layFloor(helper, 0, 0, 6, 5);
+        BlockPos dockPos = new BlockPos(2, 2, 2);
+        placeDock(helper, dockPos);
+        SteamScavengerDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+        BlockPos dockAbs = helper.absolutePos(dockPos);
+        Vec3 parking = dock.getParkingPos();
+
+        ScavengerBotEntity bot = ModEntities.SCAVENGER_BOT.get().create(helper.getLevel());
+        helper.assertTrue(bot != null, "failed to create scavenger bot");
+        bot.setDockPos(dockAbs);
+        bot.setPos(dockAbs.getX() + 4.5D, dockAbs.getY(), dockAbs.getZ() + 0.5D);
+        for (int slot = 0; slot < bot.getCargo().getSlots(); slot++) {
+            bot.getCargo().setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        helper.getLevel().addFreshEntity(bot);
+
+        double[] maxStep = {0.0D};
+        double[] lastUndockedDist = {Double.MAX_VALUE};
+        boolean[] sawSmoothApproach = {false};
+        boolean[] dockedOnce = {false};
+        Vec3[] previous = {bot.position()};
+        helper.onEachTick(() -> {
+            if (dockedOnce[0]) {
+                return;
+            }
+            Vec3 current = bot.position();
+            if (bot.isDocked()) {
+                dockedOnce[0] = true;
+                previous[0] = current;
+                return;
+            }
+            maxStep[0] = Math.max(maxStep[0], current.distanceTo(previous[0]));
+            double parkingDist = Math.sqrt(current.distanceToSqr(parking));
+            lastUndockedDist[0] = parkingDist;
+            if (parkingDist > 0.5D && parkingDist <= 2.0D) {
+                sawSmoothApproach[0] = true;
+            }
+            previous[0] = current;
+        });
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(dockedOnce[0], "scavenger bot did not return and dock");
+            helper.assertTrue(sawSmoothApproach[0],
+                    "scavenger bot was never observed undocked near the bay; it warped in");
+            helper.assertTrue(lastUndockedDist[0] <= 0.5D,
+                    "scavenger bot snapped to the dock from far away: last undocked distance="
+                            + lastUndockedDist[0]);
+            helper.assertTrue(maxStep[0] <= 0.75D,
+                    "scavenger bot jumped toward the dock: max single-tick step=" + maxStep[0]);
+            helper.assertTrue(inventoryCount(dock, Items.COBBLESTONE) > 0,
+                    "scavenger bot did not deposit cargo into the dock buffer");
+        });
     }
 }

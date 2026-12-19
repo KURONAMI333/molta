@@ -3,6 +3,7 @@ package com.kuronami.molta.gametest;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.entity.HarvesterBotEntity;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
@@ -20,12 +22,14 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
 import java.util.Map;
@@ -295,6 +299,139 @@ public class MoltaHarvesterDockGameTests {
             helper.assertTrue(cancelCount[0] <= 3,
                     "protected crop was retried too many times instead of cooling down: " + cancelCount[0]);
             NeoForge.EVENT_BUS.unregister(protector);
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void harvesterBotStaysDockedAfterJumpReturnWithoutDrifting(GameTestHelper helper) {
+        BlockPos dockPos = new BlockPos(4, 2, 2);
+        placePlatform(helper, dockPos);
+        placeDock(helper, dockPos);
+        BlockPos dockAbs = helper.absolutePos(dockPos);
+        HarvesterBotEntity[] trackedBot = {null};
+        Vec3[] trackedParking = {null};
+        double[] maxDrift = {0.0D};
+        boolean[] trackingDrift = {false};
+        helper.onEachTick(() -> {
+            if (!trackingDrift[0] || trackedBot[0] == null) {
+                return;
+            }
+            maxDrift[0] = Math.max(maxDrift[0], Math.sqrt(trackedBot[0].distanceToSqr(trackedParking[0])));
+        });
+
+        helper.runAfterDelay(10, () -> {
+            List<HarvesterBotEntity> bots = helper.getLevel().getEntitiesOfClass(HarvesterBotEntity.class,
+                    new AABB(dockAbs).inflate(16.0D), bot -> dockAbs.equals(bot.getDockPos()));
+            helper.assertTrue(!bots.isEmpty(), "harvester bot was not deployed by the dock");
+            HarvesterBotEntity bot = bots.get(0);
+            SteamHarvesterDockBlockEntity dock = helper.getBlockEntity(dockPos);
+            Vec3 parking = dock.getParkingPos();
+
+            // Recreate the old failure mode: drive the MoveControl into JUMPING (obstacle in front
+            // of the bot) and then re-seat the bot on the bay with gravity disabled.
+            BlockPos staging = new BlockPos(6, 2, 2);
+            BlockPos stagingAbs = helper.absolutePos(staging);
+            helper.setBlock(staging, Blocks.STONE);
+            bot.setPos(stagingAbs.getX() + 0.5D, stagingAbs.getY(), stagingAbs.getZ() + 0.5D);
+            bot.getMoveControl().setWantedPosition(stagingAbs.getX() + 4.5D, stagingAbs.getY(),
+                    stagingAbs.getZ() + 0.5D, 1.0D);
+            bot.getMoveControl().tick();
+            helper.setBlock(staging, Blocks.AIR);
+            bot.getJumpControl().jump();
+            bot.snapToDock(dock);
+            helper.assertFalse(bot.getMoveControl().hasWanted(),
+                    "snapToDock left a pending move-control target that would drive the bot forward");
+            helper.assertFalse(bot.isJumpingFlag(), "snapToDock left the jumping flag set");
+
+            trackedBot[0] = bot;
+            trackedParking[0] = parking;
+            maxDrift[0] = Math.sqrt(bot.distanceToSqr(parking));
+            trackingDrift[0] = true;
+
+            helper.runAfterDelay(40, () -> {
+                trackingDrift[0] = false;
+                maxDrift[0] = Math.max(maxDrift[0], Math.sqrt(bot.distanceToSqr(parking)));
+                helper.assertTrue(bot.isDocked(),
+                        "harvester bot lost its docked state after re-seating from a jump");
+                helper.assertTrue(maxDrift[0] <= 0.05D,
+                        "harvester bot drifted off the dock pedestal after re-seating: maxDrift="
+                                + maxDrift[0]);
+                double drift = Math.sqrt(bot.distanceToSqr(parking));
+                helper.assertTrue(drift < 0.1D,
+                        "harvester bot drifted off the dock pedestal after re-seating: drift=" + drift);
+                helper.assertTrue(Math.abs(bot.getY() - parking.y) < 0.05D,
+                        "harvester bot left the pedestal height: y=" + bot.getY() + " expected=" + parking.y);
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void harvesterBotSmoothlyDocksWithoutFarWarp(GameTestHelper helper) {
+        BlockPos dockPos = new BlockPos(4, 2, 2);
+        placePlatform(helper, dockPos);
+        placeDock(helper, dockPos);
+        SteamHarvesterDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        fillSteam(dock);
+        BlockPos dockAbs = helper.absolutePos(dockPos);
+        Vec3 parking = dock.getParkingPos();
+
+        HarvesterBotEntity bot = ModEntities.HARVESTER_BOT.get().create(helper.getLevel());
+        helper.assertTrue(bot != null, "failed to create harvester bot");
+        bot.setPos(dockAbs.getX() + 3.5D, dockAbs.getY(), dockAbs.getZ() + 0.5D);
+        ItemStackHandler cargo = new ItemStackHandler(HarvesterBotEntity.CARGO_SLOTS);
+        for (int slot = 0; slot < cargo.getSlots(); slot++) {
+            cargo.setStackInSlot(slot, new ItemStack(Items.WHEAT, 64));
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.put("Cargo", cargo.serializeNBT(helper.getLevel().registryAccess()));
+        tag.putBoolean("Docked", false);
+        tag.putBoolean("Returning", true);
+        bot.readAdditionalSaveData(tag);
+        bot.setDockPos(dockAbs);
+        helper.getLevel().addFreshEntity(bot);
+
+        double[] maxStep = {0.0D};
+        double[] lastUndockedDist = {Double.MAX_VALUE};
+        boolean[] sawSmoothApproach = {false};
+        boolean[] dockedOnce = {false};
+        Vec3[] previous = {bot.position()};
+        helper.onEachTick(() -> {
+            if (dockedOnce[0]) {
+                return;
+            }
+            Vec3 current = bot.position();
+            if (bot.isDocked()) {
+                dockedOnce[0] = true;
+                previous[0] = current;
+                return;
+            }
+            maxStep[0] = Math.max(maxStep[0], current.distanceTo(previous[0]));
+            double parkingDist = Math.sqrt(current.distanceToSqr(parking));
+            lastUndockedDist[0] = parkingDist;
+            if (parkingDist > 0.5D && parkingDist <= 2.0D) {
+                sawSmoothApproach[0] = true;
+            }
+            previous[0] = current;
+        });
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(dockedOnce[0], "harvester bot did not return and dock");
+            helper.assertTrue(sawSmoothApproach[0],
+                    "harvester bot was never observed undocked near the bay; it warped in");
+            helper.assertTrue(lastUndockedDist[0] <= 0.5D,
+                    "harvester bot snapped to the dock from far away: last undocked distance="
+                            + lastUndockedDist[0]);
+            helper.assertTrue(maxStep[0] <= 0.75D,
+                    "harvester bot jumped toward the dock: max single-tick step=" + maxStep[0]);
+            int wheat = 0;
+            for (int slot = 0; slot < dock.getInventory().getSlots(); slot++) {
+                ItemStack stack = dock.getInventory().getStackInSlot(slot);
+                if (stack.is(Items.WHEAT)) {
+                    wheat += stack.getCount();
+                }
+            }
+            helper.assertTrue(wheat > 0, "harvester bot did not deposit cargo into the dock buffer");
         });
     }
 }

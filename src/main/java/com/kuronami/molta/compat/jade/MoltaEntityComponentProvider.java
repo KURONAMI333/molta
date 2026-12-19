@@ -1,6 +1,7 @@
 package com.kuronami.molta.compat.jade;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.ModFluids;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -9,12 +10,21 @@ import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
+import snownee.jade.api.fluid.JadeFluidObject;
+import snownee.jade.api.theme.IThemeHelper;
+import snownee.jade.api.ui.BoxStyle;
+import snownee.jade.api.ui.IDisplayHelper;
+import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.ProgressStyle;
+import snownee.jade.util.FluidTextHelper;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Client-side Jade tooltip lines for Molta entities. */
+/** Client-side Jade tooltip lines for Molta entities, using Jade's fluid bar for steam. */
 public class MoltaEntityComponentProvider implements IEntityComponentProvider {
+    private static final int RESERVE_BAR_TOP = 0xFFE08A2E;
+    private static final int RESERVE_BAR_BOTTOM = 0xFFB85A18;
 
     @Override
     public ResourceLocation getUid() {
@@ -29,8 +39,7 @@ public class MoltaEntityComponentProvider implements IEntityComponentProvider {
         }
         String kind = data.getString("kind");
         if ("automaton".equals(kind)) {
-            tooltip.add(Component.translatable("jade.molta.automaton_steam",
-                    data.getInt("steam"), data.getInt("steam_capacity")));
+            addSteamBar(tooltip, accessor, data.getInt("steam"), data.getInt("steam_capacity"));
             tooltip.add(Component.translatable("jade.molta.automaton_role",
                     Component.translatable(roleKey(data.getString("role")))));
             tooltip.add(Component.translatable("jade.molta.automaton_behavior",
@@ -43,10 +52,8 @@ public class MoltaEntityComponentProvider implements IEntityComponentProvider {
                 tooltip.add(Component.translatable("jade.molta.automaton_waiting"));
             }
         } else if ("buggy".equals(kind)) {
-            tooltip.add(Component.translatable("jade.molta.buggy_steam",
-                    data.getInt("steam"), data.getInt("steam_capacity")));
-            tooltip.add(Component.translatable("jade.molta.buggy_reserve",
-                    data.getInt("reserve"), data.getInt("reserve_capacity")));
+            addSteamBar(tooltip, accessor, data.getInt("steam"), data.getInt("steam_capacity"));
+            addReserveBar(tooltip, data.getInt("reserve"), data.getInt("reserve_capacity"));
             List<Component> modules = new ArrayList<>();
             if (data.getBoolean("drill")) {
                 modules.add(Component.translatable("jade.molta.module_drill"));
@@ -61,7 +68,49 @@ public class MoltaEntityComponentProvider implements IEntityComponentProvider {
                     ? Component.translatable("jade.molta.none")
                     : ComponentUtils.formatList(modules, Component.literal(", "));
             tooltip.add(Component.translatable("jade.molta.buggy_modules", moduleList));
+        } else if ("dock_bot".equals(kind)) {
+            addSteamBar(tooltip, accessor, data.getInt("steam"), data.getInt("steam_capacity"));
+            if (data.getBoolean("waiting")) {
+                tooltip.add(Component.translatable("jade.molta.automaton_waiting"));
+            }
         }
+    }
+
+    /** Renders steam with the exact same white animated fluid bar Jade uses on Molta machines. */
+    private static void addSteamBar(ITooltip tooltip, EntityAccessor accessor, int steam, int capacity) {
+        if (capacity <= 0) {
+            return;
+        }
+        int clamped = Math.max(0, Math.min(steam, capacity));
+        float ratio = clamped / (float) capacity;
+        IElementHelper helper = IElementHelper.get();
+        IThemeHelper theme = IThemeHelper.get();
+        Component fluidName = theme.info(IDisplayHelper.get().stripColor(
+                ModFluids.STEAM.get().getFluidType().getDescription()));
+        String currentText = FluidTextHelper.getUnicodeMillibuckets(clamped, true);
+        Component amount = accessor.showDetails()
+                ? Component.translatable("jade.fluid.with_capacity",
+                        theme.info(currentText), FluidTextHelper.getUnicodeMillibuckets(capacity, true))
+                : theme.info(currentText);
+        Component label = Component.translatable("jade.fluid", fluidName, amount);
+        ProgressStyle style = helper.progressStyle();
+        if (clamped > 0) {
+            style.overlay(helper.fluid(JadeFluidObject.of(ModFluids.STEAM.get(), clamped)));
+        }
+        tooltip.add(helper.progress(ratio, label, style, BoxStyle.getNestedBox(), true));
+    }
+
+    /** Renders the buggy's coal reserve as a warm-amber nested Jade bar matching the steam bar. */
+    private static void addReserveBar(ITooltip tooltip, int reserve, int capacity) {
+        if (capacity <= 0) {
+            return;
+        }
+        int clamped = Math.max(0, Math.min(reserve, capacity));
+        float ratio = clamped / (float) capacity;
+        IElementHelper helper = IElementHelper.get();
+        Component label = Component.translatable("jade.molta.buggy_reserve", clamped, capacity);
+        ProgressStyle style = helper.progressStyle().color(RESERVE_BAR_TOP, RESERVE_BAR_BOTTOM);
+        tooltip.add(helper.progress(ratio, label, style, BoxStyle.getNestedBox(), true));
     }
 
     private static String roleKey(String role) {

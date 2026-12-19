@@ -21,6 +21,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -521,5 +522,166 @@ public class MoltaDronePortGameTests {
                     "sender burned steam on undeliverable cargo");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void dronePortUsesShortRangeDirectFlightWhenWithinThreshold(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper, 136);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(11, 0, 0);
+        double distance = Math.sqrt(senderPos.distSqr(receiverPos));
+        helper.assertTrue(distance <= SteamDronePortBlockEntity.SHORT_RANGE_MAX_DISTANCE,
+                "test route should sit inside the short-range threshold: " + distance);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        sender.setTargetPos(receiverPos);
+        loadCargo(sender);
+        boolean[] sawShortRangeFlight = new boolean[1];
+        boolean[] sawReceiverPadReserved = new boolean[1];
+        helper.succeedWhen(() -> {
+            SteamDronePortBlockEntity.DroneFlightState state = sender.getFlightState();
+            if (state != SteamDronePortBlockEntity.DroneFlightState.PARKED && sender.isShortRangeFlight()) {
+                sawShortRangeFlight[0] = true;
+                helper.assertValueEqual(SteamDronePortBlockEntity.computeShortRangeLegTicks(distance),
+                        sender.getShortRangeLegTicks(), "short-range leg tick count mismatch");
+                if (receiver.isShortRangePadReserved(level.getGameTime())) {
+                    sawReceiverPadReserved[0] = true;
+                }
+            }
+            boolean delivered = countItem(receiver, Items.IRON_INGOT) == CARGO_IRON_COUNT
+                    && receiver.getCargoFluidAmount() == CARGO_WATER_MB;
+            boolean done = sawShortRangeFlight[0]
+                    && sawReceiverPadReserved[0]
+                    && state == SteamDronePortBlockEntity.DroneFlightState.PARKED
+                    && delivered
+                    && receiver.getIncomingTransfers().isEmpty()
+                    && !sender.isShortRangeFlight();
+            helper.assertTrue(done, "short-range flight did not deliver and park in time: state=" + state
+                    + ", shortRange=" + sender.isShortRangeFlight()
+                    + ", sawShortRange=" + sawShortRangeFlight[0]
+                    + ", sawReceiverReserved=" + sawReceiverPadReserved[0]
+                    + ", iron=" + countItem(receiver, Items.IRON_INGOT)
+                    + ", water=" + receiver.getCargoFluidAmount()
+                    + ", transfers=" + receiver.getIncomingTransfers().size());
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void dronePortUsesHighAltitudeFlightWhenFarApart(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper, 152);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(45, 0, 0);
+        double distance = Math.sqrt(senderPos.distSqr(receiverPos));
+        helper.assertTrue(distance > SteamDronePortBlockEntity.SHORT_RANGE_MAX_DISTANCE,
+                "test route should exceed the short-range threshold: " + distance);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        sender.setTargetPos(receiverPos);
+        loadCargo(sender);
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(sender.getFlightState() != SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "far sender did not launch: state=" + sender.getFlightState());
+            helper.assertTrue(!sender.isShortRangeFlight(),
+                    "far route wrongly used short-range direct flight");
+            helper.assertTrue(receiver.getIncomingTransfers().size() == 1
+                    && !receiver.getIncomingTransfers().get(0).isShortRange(),
+                    "far route transfer was flagged as short-range");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void shortRangeSenderBreakClearsReceiverPadReservationAndDropsCargo(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper, 168);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(11, 0, 0);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        sender.setTargetPos(receiverPos);
+        loadCargo(sender);
+        boolean[] brokeSender = new boolean[1];
+        helper.succeedWhen(() -> {
+            if (!brokeSender[0]) {
+                helper.assertTrue(sender.isShortRangeFlight()
+                                && sender.getFlightState() != SteamDronePortBlockEntity.DroneFlightState.PARKED
+                                && receiver.isShortRangePadReserved(level.getGameTime()),
+                        "short-range flight did not reserve the receiver pad before break: state="
+                                + sender.getFlightState() + ", reserved="
+                                + receiver.isShortRangePadReserved(level.getGameTime())
+                                + ", transfers=" + receiver.getIncomingTransfers().size());
+                brokeSender[0] = true;
+                level.setBlockAndUpdate(senderPos, Blocks.AIR.defaultBlockState());
+                return;
+            }
+            helper.assertTrue(!receiver.isShortRangePadReserved(level.getGameTime()),
+                    "receiver pad stayed reserved after the short-range sender was broken");
+            helper.assertTrue(receiver.getIncomingTransfers().isEmpty(),
+                    "receiver kept incoming transfers after the short-range sender was broken: "
+                            + receiver.getIncomingTransfers().size());
+            int droppedIron = 0;
+            int droppedWaterBuckets = 0;
+            for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class,
+                    new AABB(senderPos).inflate(4.0))) {
+                ItemStack stack = drop.getItem();
+                if (stack.is(Items.IRON_INGOT)) {
+                    droppedIron += stack.getCount();
+                } else if (stack.is(Items.WATER_BUCKET)) {
+                    droppedWaterBuckets += stack.getCount();
+                }
+            }
+            helper.assertTrue(droppedIron == CARGO_IRON_COUNT
+                            && droppedWaterBuckets == CARGO_WATER_MB / 1000,
+                    "broken short-range sender did not drop its in-flight cargo: iron=" + droppedIron
+                            + ", waterBuckets=" + droppedWaterBuckets);
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 20)
+    public static void shortRangeWorldDeltaToModelMatchesAllFourFacings(GameTestHelper helper) {
+        // GeoBlockRenderer.rotateBlock turns the model with Axis.YP.rotationDegrees(angle):
+        // model -> world is x' = cos*x + sin*z, z' = -sin*x + cos*z.
+        Map<Direction, Double> geckoRotateYDegrees = Map.of(
+                Direction.NORTH, 0.0,
+                Direction.EAST, 270.0,
+                Direction.SOUTH, 180.0,
+                Direction.WEST, 90.0);
+        double[][] worldDeltas = {
+                {3.5, 0.0}, {0.0, 4.25}, {-6.0, 2.5}, {1.0, -7.0}, {12.0, 12.0}
+        };
+        for (Direction facing : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            double radians = Math.toRadians(geckoRotateYDegrees.get(facing));
+            double cos = Math.cos(radians);
+            double sin = Math.sin(radians);
+            for (double[] worldDelta : worldDeltas) {
+                double[] model = SteamDronePortBlockEntity.worldDeltaToModel(facing, worldDelta[0], worldDelta[1]);
+                double forwardX = cos * model[0] + sin * model[1];
+                double forwardZ = -sin * model[0] + cos * model[1];
+                helper.assertTrue(Math.abs(forwardX - worldDelta[0]) < 1e-9
+                                && Math.abs(forwardZ - worldDelta[1]) < 1e-9,
+                        "worldDeltaToModel is not the inverse of GeckoLib rotateBlock for " + facing
+                                + ": world=(" + worldDelta[0] + ", " + worldDelta[1] + ") model=("
+                                + model[0] + ", " + model[1] + ")");
+            }
+        }
+        helper.succeed();
     }
 }

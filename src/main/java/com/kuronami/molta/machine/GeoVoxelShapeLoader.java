@@ -15,6 +15,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -66,6 +68,71 @@ public final class GeoVoxelShapeLoader {
 
     /** Axis-aligned box in block pixels (16 pixels per block). */
     public record BoxPx(double x0, double y0, double z0, double x1, double y1, double z1) {
+    }
+
+    /** Rotations at or below this many degrees are treated as zero. */
+    private static final double ROT_EPS = 1e-4;
+    /** Rotated cubes longer than this many pixels are sliced along their long axis. */
+    private static final double SLICE_THRESHOLD_PX = 6.0;
+    /** Target thickness of one slice along a rotated cube's long axis. */
+    private static final double SLICE_LENGTH_PX = 4.0;
+    private static final int MAX_SLICES = 8;
+
+    /**
+     * One GeckoLib-style axis rotation around a pivot in X-mirrored model
+     * space: {@code Rz * Ry * Rx * (p - piv) + piv} with angles already
+     * converted from Bedrock degrees to radians.
+     */
+    public record AxisRotation(double rx, double ry, double rz,
+            double pivotX, double pivotY, double pivotZ) {
+
+        /**
+         * Builds a transform from Bedrock cube or bone {@code rotation}
+         * (degrees) and {@code pivot} (Bedrock coordinates, null for origin),
+         * matching GeckoLib's {@code BakedModelFactory} /
+         * {@code RenderUtil.rotateMatrixAroundCube} sign convention.
+         */
+        public static AxisRotation fromBedrockDegrees(double[] rotationDeg, double[] pivot) {
+            double px = pivot != null ? -pivot[0] : 0.0;
+            double py = pivot != null ? pivot[1] : 0.0;
+            double pz = pivot != null ? pivot[2] : 0.0;
+            return new AxisRotation(
+                    Math.toRadians(-rotationDeg[0]),
+                    Math.toRadians(-rotationDeg[1]),
+                    Math.toRadians(rotationDeg[2]),
+                    px, py, pz);
+        }
+
+        public double[] apply(double x, double y, double z) {
+            double vx = x - pivotX;
+            double vy = y - pivotY;
+            double vz = z - pivotZ;
+            if (rx != 0.0) {
+                double c = Math.cos(rx);
+                double s = Math.sin(rx);
+                double ny = vy * c - vz * s;
+                double nz = vy * s + vz * c;
+                vy = ny;
+                vz = nz;
+            }
+            if (ry != 0.0) {
+                double c = Math.cos(ry);
+                double s = Math.sin(ry);
+                double nx = vx * c + vz * s;
+                double nz = -vx * s + vz * c;
+                vx = nx;
+                vz = nz;
+            }
+            if (rz != 0.0) {
+                double c = Math.cos(rz);
+                double s = Math.sin(rz);
+                double nx = vx * c - vy * s;
+                double ny = vx * s + vy * c;
+                vx = nx;
+                vy = ny;
+            }
+            return new double[]{vx + pivotX, vy + pivotY, vz + pivotZ};
+        }
     }
 
     private static final ConcurrentHashMap<String, Optional<List<BoxPx>>> GEO_BOXES =
@@ -133,8 +200,19 @@ public final class GeoVoxelShapeLoader {
             return Optional.empty();
         }
 
-        record Cube(double ox, double oy, double oz, double sx, double sy, double sz) {
+        record Cube(double ox, double oy, double oz, double sx, double sy, double sz,
+                double[] rotation, double[] pivot, List<AxisRotation> boneTransforms) {
         }
+        Map<String, JsonObject> bonesByName = new HashMap<>();
+        for (JsonElement boneElement : first.getAsJsonArray("bones")) {
+            if (boneElement.isJsonObject()) {
+                JsonObject bone = boneElement.getAsJsonObject();
+                if (bone.has("name") && bone.get("name").isJsonPrimitive()) {
+                    bonesByName.put(bone.get("name").getAsString(), bone);
+                }
+            }
+        }
+        Map<String, List<AxisRotation>> boneTransformCache = new HashMap<>();
         List<Cube> cubes = new ArrayList<>();
         double minOx = Double.POSITIVE_INFINITY;
         for (JsonElement boneElement : first.getAsJsonArray("bones")) {
@@ -155,6 +233,9 @@ public final class GeoVoxelShapeLoader {
             if (!bone.has("cubes") || !bone.get("cubes").isJsonArray()) {
                 continue;
             }
+            List<AxisRotation> boneTransforms = resolveBoneTransforms(
+                    boneName, bonesByName, boneTransformCache, new HashSet<>());
+            double[] bonePivot = readVec3(bone, "pivot");
             for (JsonElement cubeElement : bone.getAsJsonArray("cubes")) {
                 if (!cubeElement.isJsonObject()) {
                     continue;
@@ -168,8 +249,18 @@ public final class GeoVoxelShapeLoader {
                 if (size[0] <= 0.0 || size[1] <= 0.0 || size[2] <= 0.0) {
                     continue;
                 }
+                double[] rotation = readVec3(cube, "rotation");
+                double[] pivot = readVec3(cube, "pivot");
+                if (pivot == null) {
+                    pivot = bonePivot;
+                }
+                // GeckoLib applies the bone offset to both cube positions and their rotation
+                // pivot; keep the pivot in the same shifted frame so rotated cubes stay aligned.
+                if (pivot != null && (dx != 0.0 || dy != 0.0 || dz != 0.0)) {
+                    pivot = new double[]{pivot[0] + dx, pivot[1] + dy, pivot[2] + dz};
+                }
                 cubes.add(new Cube(origin[0] + dx, origin[1] + dy, origin[2] + dz,
-                        size[0], size[1], size[2]));
+                        size[0], size[1], size[2], rotation, pivot, boneTransforms));
                 minOx = Math.min(minOx, origin[0]);
             }
         }
@@ -186,15 +277,255 @@ public final class GeoVoxelShapeLoader {
 
         List<BoxPx> boxes = new ArrayList<>(cubes.size());
         for (Cube cube : cubes) {
-            boxes.add(new BoxPx(
-                    8.0 - (cube.ox() + cube.sx()) + shiftRight,
-                    cube.oy(),
-                    8.0 + cube.oz(),
-                    8.0 - cube.ox() + shiftRight,
-                    cube.oy() + cube.sy(),
-                    8.0 + cube.oz() + cube.sz()));
+            boxes.addAll(cubeBoxesNorth(cube.ox(), cube.oy(), cube.oz(),
+                    cube.sx(), cube.sy(), cube.sz(),
+                    cube.rotation(), cube.pivot(), cube.boneTransforms(), shiftRight));
         }
         return Optional.of(List.copyOf(boxes));
+    }
+
+    /**
+     * Resolves the static rotation transforms of {@code boneName} and all of
+     * its ancestor bones (own bone first, outermost parent last), matching
+     * GeckoLib's nested bone pose stacks. Bones without a static rotation
+     * contribute nothing.
+     */
+    private static List<AxisRotation> resolveBoneTransforms(String boneName,
+            Map<String, JsonObject> bonesByName,
+            Map<String, List<AxisRotation>> cache, Set<String> visiting) {
+        if (boneName == null || boneName.isEmpty()) {
+            return List.of();
+        }
+        List<AxisRotation> cached = cache.get(boneName);
+        if (cached != null) {
+            return cached;
+        }
+        JsonObject bone = bonesByName.get(boneName);
+        if (bone == null || !visiting.add(boneName)) {
+            return List.of();
+        }
+        List<AxisRotation> transforms = new ArrayList<>();
+        AxisRotation own = readBoneRotation(bone);
+        if (own != null) {
+            transforms.add(own);
+        }
+        String parentName = bone.has("parent") && bone.get("parent").isJsonPrimitive()
+                ? bone.get("parent").getAsString() : null;
+        if (parentName != null && !parentName.isEmpty()) {
+            transforms.addAll(resolveBoneTransforms(parentName, bonesByName, cache, visiting));
+        }
+        visiting.remove(boneName);
+        List<AxisRotation> result = List.copyOf(transforms);
+        cache.put(boneName, result);
+        return result;
+    }
+
+    /** Static rotation of one bone, or {@code null} when it has none. */
+    private static AxisRotation readBoneRotation(JsonObject bone) {
+        double[] rotation = readVec3(bone, "rotation");
+        if (isZeroRotation(rotation)) {
+            return null;
+        }
+        return AxisRotation.fromBedrockDegrees(rotation, readVec3(bone, "pivot"));
+    }
+
+    private static boolean isZeroRotation(double[] rotationDeg) {
+        return rotationDeg == null
+                || (Math.abs(rotationDeg[0]) < ROT_EPS && Math.abs(rotationDeg[1]) < ROT_EPS
+                        && Math.abs(rotationDeg[2]) < ROT_EPS);
+    }
+
+    /**
+     * Converts one geo cube (origin already moved by any bone offset, in
+     * Bedrock coordinates) into north-facing block-pixel boxes, applying the
+     * cube's own {@code rotation}/{@code pivot} and any accumulated ancestor
+     * bone rotations with GeckoLib's sign convention. Unrotated cubes stay a
+     * single box; rotated cubes longer than {@link #SLICE_THRESHOLD_PX} on
+     * their longest axis are approximated by tight per-slice AABBs.
+     */
+    public static List<BoxPx> cubeBoxesNorth(double ox, double oy, double oz,
+            double sx, double sy, double sz, double[] rotationDeg, double[] pivot,
+            double shiftRight) {
+        return cubeBoxesNorth(ox, oy, oz, sx, sy, sz, rotationDeg, pivot,
+                List.of(), shiftRight);
+    }
+
+    private static List<BoxPx> cubeBoxesNorth(double ox, double oy, double oz,
+            double sx, double sy, double sz, double[] rotationDeg, double[] pivot,
+            List<AxisRotation> boneTransforms, double shiftRight) {
+        List<AxisRotation> transforms = new ArrayList<>();
+        if (!isZeroRotation(rotationDeg)) {
+            transforms.add(AxisRotation.fromBedrockDegrees(rotationDeg, pivot));
+        }
+        if (boneTransforms != null) {
+            transforms.addAll(boneTransforms);
+        }
+        if (transforms.isEmpty()) {
+            return List.of(new BoxPx(
+                    8.0 - (ox + sx) + shiftRight,
+                    oy,
+                    8.0 + oz,
+                    8.0 - ox + shiftRight,
+                    oy + sy,
+                    8.0 + oz + sz));
+        }
+        // GeckoLib model space: x mirrored, 16 model units per block.
+        double[] lo = {-(ox + sx), oy, oz};
+        double[] hi = {-ox, oy + sy, oz + sz};
+        if (isPureYRotation(transforms)) {
+            return pureYRotatedBoxesNorth(lo, hi, transforms, shiftRight);
+        }
+        double[] size = {sx, sy, sz};
+        int longestAxis = 0;
+        for (int axis = 1; axis < 3; axis++) {
+            if (size[axis] > size[longestAxis]) {
+                longestAxis = axis;
+            }
+        }
+        double longest = size[longestAxis];
+        int slices = longest > SLICE_THRESHOLD_PX
+                ? Math.max(1, Math.min(MAX_SLICES, (int) Math.ceil(longest / SLICE_LENGTH_PX)))
+                : 1;
+        double span = hi[longestAxis] - lo[longestAxis];
+        List<BoxPx> boxes = new ArrayList<>(slices);
+        for (int slice = 0; slice < slices; slice++) {
+            double axisLo = lo[longestAxis] + span * slice / slices;
+            double axisHi = lo[longestAxis] + span * (slice + 1) / slices;
+            double minX = Double.POSITIVE_INFINITY;
+            double minY = Double.POSITIVE_INFINITY;
+            double minZ = Double.POSITIVE_INFINITY;
+            double maxX = Double.NEGATIVE_INFINITY;
+            double maxY = Double.NEGATIVE_INFINITY;
+            double maxZ = Double.NEGATIVE_INFINITY;
+            for (int corner = 0; corner < 8; corner++) {
+                double mx = (corner & 1) == 0 ? lo[0] : hi[0];
+                double my = (corner & 2) == 0 ? lo[1] : hi[1];
+                double mz = (corner & 4) == 0 ? lo[2] : hi[2];
+                if (longestAxis == 0) {
+                    mx = (corner & 1) == 0 ? axisLo : axisHi;
+                } else if (longestAxis == 1) {
+                    my = (corner & 2) == 0 ? axisLo : axisHi;
+                } else {
+                    mz = (corner & 4) == 0 ? axisLo : axisHi;
+                }
+                double[] p = {mx, my, mz};
+                for (AxisRotation transform : transforms) {
+                    p = transform.apply(p[0], p[1], p[2]);
+                }
+                double bx = 8.0 + p[0] + shiftRight;
+                double by = p[1];
+                double bz = 8.0 + p[2];
+                minX = Math.min(minX, bx);
+                minY = Math.min(minY, by);
+                minZ = Math.min(minZ, bz);
+                maxX = Math.max(maxX, bx);
+                maxY = Math.max(maxY, by);
+                maxZ = Math.max(maxZ, bz);
+            }
+            boxes.add(new BoxPx(minX, minY, minZ, maxX, maxY, maxZ));
+        }
+        return List.copyOf(boxes);
+    }
+
+    private static boolean isPureYRotation(List<AxisRotation> transforms) {
+        for (AxisRotation t : transforms) {
+            if (Math.abs(t.rx()) > ROT_EPS || Math.abs(t.rz()) > ROT_EPS) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Approximates a cube rotated purely around Y (such as 45-degree octagonal
+     * drums, plinths, and cores) by slicing its rotated 2D XZ footprint into
+     * tight world-axis strips instead of wrapping the diamond in one bloated
+     * axis-aligned square. Preserves the exact Y span without redundant Y
+     * slices, and collapses 90-degree multiples back to a single exact box.
+     */
+    private static List<BoxPx> pureYRotatedBoxesNorth(double[] lo, double[] hi,
+            List<AxisRotation> transforms, double shiftRight) {
+        double y0 = lo[1];
+        double y1 = hi[1];
+        double[][] rawCorners = {
+                {lo[0], y0, lo[2]},
+                {hi[0], y0, lo[2]},
+                {hi[0], y0, hi[2]},
+                {lo[0], y0, hi[2]}
+        };
+        double[][] corners = new double[4][2];
+        double minX = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY;
+        double minZ = Double.POSITIVE_INFINITY;
+        double maxZ = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < 4; i++) {
+            double[] p = rawCorners[i];
+            for (AxisRotation transform : transforms) {
+                p = transform.apply(p[0], p[1], p[2]);
+            }
+            double bx = 8.0 + p[0] + shiftRight;
+            double bz = 8.0 + p[2];
+            corners[i][0] = bx;
+            corners[i][1] = bz;
+            minX = Math.min(minX, bx);
+            maxX = Math.max(maxX, bx);
+            minZ = Math.min(minZ, bz);
+            maxZ = Math.max(maxZ, bz);
+        }
+        double totalRy = 0.0;
+        for (AxisRotation transform : transforms) {
+            totalRy += transform.ry();
+        }
+        if (Math.abs(Math.sin(2.0 * totalRy)) < ROT_EPS) {
+            return List.of(new BoxPx(minX, y0, minZ, maxX, y1, maxZ));
+        }
+        double spanX = maxX - minX;
+        double spanZ = maxZ - minZ;
+        boolean sliceX = spanX >= spanZ;
+        double primaryLo = sliceX ? minX : minZ;
+        double primaryHi = sliceX ? maxX : maxZ;
+        double span = primaryHi - primaryLo;
+        int strips = span > 3.0 ? Math.max(3, Math.min(12, (int) Math.ceil(span / 2.5))) : 1;
+        if (strips == 1) {
+            return List.of(new BoxPx(minX, y0, minZ, maxX, y1, maxZ));
+        }
+        List<BoxPx> boxes = new ArrayList<>(strips);
+        for (int i = 0; i < strips; i++) {
+            double a0 = primaryLo + span * i / strips;
+            double a1 = primaryLo + span * (i + 1) / strips;
+            double am = 0.5 * (a0 + a1);
+            double secMin = Double.POSITIVE_INFINITY;
+            double secMax = Double.NEGATIVE_INFINITY;
+            for (int edge = 0; edge < 4; edge++) {
+                double[] p0 = corners[edge];
+                double[] p1 = corners[(edge + 1) % 4];
+                double c0 = sliceX ? p0[0] : p0[1];
+                double d0 = sliceX ? p0[1] : p0[0];
+                double c1 = sliceX ? p1[0] : p1[1];
+                double d1 = sliceX ? p1[1] : p1[0];
+                if ((c0 <= am && am <= c1) || (c1 <= am && am <= c0)) {
+                    if (Math.abs(c1 - c0) < 1e-9) {
+                        secMin = Math.min(secMin, Math.min(d0, d1));
+                        secMax = Math.max(secMax, Math.max(d0, d1));
+                    } else {
+                        double t = (am - c0) / (c1 - c0);
+                        double d = d0 + t * (d1 - d0);
+                        secMin = Math.min(secMin, d);
+                        secMax = Math.max(secMax, d);
+                    }
+                }
+            }
+            if (secMax - secMin > 1e-4) {
+                if (sliceX) {
+                    boxes.add(new BoxPx(a0, y0, secMin, a1, y1, secMax));
+                } else {
+                    boxes.add(new BoxPx(secMin, y0, a0, secMax, y1, a1));
+                }
+            }
+        }
+        return boxes.isEmpty()
+                ? List.of(new BoxPx(minX, y0, minZ, maxX, y1, maxZ))
+                : List.copyOf(boxes);
     }
 
     /**

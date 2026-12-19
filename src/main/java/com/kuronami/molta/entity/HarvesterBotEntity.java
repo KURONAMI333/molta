@@ -8,11 +8,13 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +24,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -65,7 +68,10 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
     public static final int BLOCKED_CROP_COOLDOWN_TICKS = 400;
     /** Reach around a crop block centre, in blocks squared. */
     private static final double HARVEST_REACH_SQ = 1.5D * 1.5D;
-    private static final double DOCK_DEPOSIT_REACH_SQ = 2.0D * 2.0D;
+    private static final double DOCK_APPROACH_REACH_SQ = 0.95D * 0.95D;
+    private static final double DOCK_PARKING_REACH_SQ = 1.45D * 1.45D;
+    private static final double DOCK_SLIDE_STEP = 0.14D;
+    private static final float DOCK_YAW_LERP = 0.3F;
     private static final double LEASH_DISTANCE_SQ = 20.0D * 20.0D;
     private static final int STUCK_LIMIT_TICKS = 100;
     private static final int HARVEST_ANIM_TICKS = 10;
@@ -82,12 +88,15 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
     private static final RawAnimation HARVEST = RawAnimation.begin().thenPlay("animation.harvester_bot.harvest");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final BotMoveControl botMoveControl = new BotMoveControl(this);
     private final ItemStackHandler cargo = new ItemStackHandler(CARGO_SLOTS);
     private final Map<BlockPos, Long> blockedCrops = new HashMap<>();
 
     @Nullable
     private BlockPos harvestTarget;
     private boolean docked;
+    private boolean docking;
+    private boolean undocking;
     private boolean returning;
     private int patrolTicks;
     private int stuckTicks;
@@ -100,6 +109,7 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
 
     public HarvesterBotEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        this.moveControl = this.botMoveControl;
         this.setPersistenceRequired();
         this.setCanPickUpLoot(false);
         this.lastProgressX = getX();
@@ -110,6 +120,7 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.FOLLOW_RANGE, 32.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D);
     }
 
@@ -122,7 +133,12 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new FloatGoal(this) {
+            @Override
+            public boolean canUse() {
+                return !docked && !docking && !undocking && super.canUse();
+            }
+        });
     }
 
     // -- dock link -----------------------------------------------------------
@@ -146,9 +162,23 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         return returning;
     }
 
+    /** True while the entity's vanilla {@code jumping} flag is currently raised. */
+    public boolean isJumpingFlag() {
+        return this.jumping;
+    }
+
     /** Parks the bot on the dock bay with gravity off and facing the dock yaw. */
     public void snapToDock(SteamHarvesterDockBlockEntity dock) {
+        docking = false;
+        undocking = false;
         docked = true;
+        botMoveControl.cancel();
+        setZza(0.0F);
+        setXxa(0.0F);
+        setSpeed(0.0F);
+        setOnGround(true);
+        getJumpControl().tick();
+        setJumping(false);
         getNavigation().stop();
         setNoGravity(true);
         setDeltaMovement(Vec3.ZERO);
@@ -164,23 +194,65 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         fallDistance = 0.0F;
     }
 
-    /** Releases the bot from the bay; steps out in front when that block is passable. */
+    /** Starts sliding the bot out of the bay toward the launch cell so it clears the dock hitbox smoothly. */
     private void undock(SteamHarvesterDockBlockEntity dock) {
         if (!docked) {
+            docking = false;
             return;
         }
+        docking = false;
         docked = false;
-        setNoGravity(false);
+        botMoveControl.cancel();
+        setZza(0.0F);
+        setXxa(0.0F);
+        setSpeed(0.0F);
         Level level = level();
-        if (level == null) {
-            return;
-        }
         BlockPos front = dock.getBlockPos().relative(dock.getFacing());
-        if (level.getBlockState(front).getCollisionShape(level, front).isEmpty()) {
-            Vec3 launch = dock.getLaunchPos();
-            setPos(launch.x, launch.y, launch.z);
-            fallDistance = 0.0F;
+        if (level != null && level.isLoaded(front)
+                && level.getBlockState(front).getCollisionShape(level, front).isEmpty()) {
+            undocking = true;
+            setNoGravity(true);
+            setDeltaMovement(Vec3.ZERO);
+        } else {
+            undocking = false;
+            setNoGravity(false);
         }
+    }
+
+    /** Slides straight out to {@code dock.getLaunchPos()} at {@link #DOCK_SLIDE_STEP} blocks/tick; true once clear. */
+    private boolean tickUndocking(SteamHarvesterDockBlockEntity dock) {
+        getNavigation().stop();
+        botMoveControl.cancel();
+        setZza(0.0F);
+        setXxa(0.0F);
+        setSpeed(0.0F);
+        setNoGravity(true);
+        getJumpControl().tick();
+        setJumping(false);
+        setDeltaMovement(Vec3.ZERO);
+        Level level = level();
+        BlockPos front = dock.getBlockPos().relative(dock.getFacing());
+        if (level == null || !level.isLoaded(front)
+                || !level.getBlockState(front).getCollisionShape(level, front).isEmpty()) {
+            snapToDock(dock);
+            return false;
+        }
+        Vec3 launch = dock.getLaunchPos();
+        Vec3 current = position();
+        Vec3 delta = launch.subtract(current);
+        double distance = delta.length();
+        setYRot(Mth.rotLerp(DOCK_YAW_LERP, getYRot(), dock.getParkingYaw()));
+        if (distance <= DOCK_SLIDE_STEP) {
+            setPos(launch.x, launch.y, launch.z);
+            undocking = false;
+            setNoGravity(false);
+            fallDistance = 0.0F;
+            return true;
+        }
+        Vec3 next = current.add(delta.normalize().scale(DOCK_SLIDE_STEP));
+        setPos(next.x, next.y, next.z);
+        fallDistance = 0.0F;
+        return false;
     }
 
     @Nullable
@@ -317,12 +389,21 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
             return;
         }
         if (returning) {
+            undocking = false;
+            if (!docked && !docking) {
+                setNoGravity(false);
+            }
             tickReturn(serverLevel, dock);
         } else if (harvestTarget != null) {
             if (docked) {
                 undock(dock);
             }
+            if (undocking && !tickUndocking(dock)) {
+                return;
+            }
             tickHarvest(serverLevel, dock, harvestTarget);
+        } else if (undocking) {
+            tickUndocking(dock);
         } else {
             tickPatrol(serverLevel, dock);
         }
@@ -419,12 +500,25 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         setHarvestTarget(null);
         wanderTarget = null;
         Vec3 parking = dock.getParkingPos();
-        if (!docked && distanceToSqr(parking) > DOCK_DEPOSIT_REACH_SQ) {
-            moveTowards(parking);
-            return;
+        boolean arrived = false;
+        if (!docked) {
+            if (!docking) {
+                Vec3 approach = dockApproachPos(dock);
+                if (distanceToSqr(approach) > DOCK_APPROACH_REACH_SQ
+                        && distanceToSqr(parking) > DOCK_PARKING_REACH_SQ) {
+                    moveTowardsExact(approach);
+                    return;
+                }
+                docking = true;
+                getNavigation().stop();
+            }
+            if (!tickDocking(dock, parking)) {
+                return;
+            }
+            arrived = true;
         }
         getNavigation().stop();
-        if (!isCargoEmpty() && (!docked || tickCount % 20 == 0)) {
+        if (!isCargoEmpty() && (arrived || tickCount % 20 == 0)) {
             insertCargoInto(dock.getInventory());
         }
         if (!isCargoEmpty()) {
@@ -444,6 +538,44 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         snapToDock(dock);
     }
 
+    /** Dock-front entry point to walk to; falls back to the bay when the front cell is blocked. */
+    private Vec3 dockApproachPos(SteamHarvesterDockBlockEntity dock) {
+        Level level = level();
+        BlockPos front = dock.getBlockPos().relative(dock.getFacing());
+        if (level != null && level.isLoaded(front)
+                && level.getBlockState(front).getCollisionShape(level, front).isEmpty()
+                && level.getBlockState(front.below()).isFaceSturdy(level, front.below(), Direction.UP)) {
+            return Vec3.atBottomCenterOf(front);
+        }
+        return dock.getParkingPos();
+    }
+
+    /** Slides straight onto the bay at most {@link #DOCK_SLIDE_STEP} blocks per tick; true once seated. */
+    private boolean tickDocking(SteamHarvesterDockBlockEntity dock, Vec3 parking) {
+        getNavigation().stop();
+        botMoveControl.cancel();
+        setZza(0.0F);
+        setXxa(0.0F);
+        setSpeed(0.0F);
+        setNoGravity(true);
+        getJumpControl().tick();
+        setJumping(false);
+        setDeltaMovement(Vec3.ZERO);
+        Vec3 current = position();
+        Vec3 delta = parking.subtract(current);
+        double distance = delta.length();
+        setYRot(Mth.rotLerp(DOCK_YAW_LERP, getYRot(), dock.getParkingYaw()));
+        if (distance <= DOCK_SLIDE_STEP) {
+            docking = false;
+            snapToDock(dock);
+            return true;
+        }
+        Vec3 next = current.add(delta.normalize().scale(DOCK_SLIDE_STEP));
+        setPos(next.x, next.y, next.z);
+        fallDistance = 0.0F;
+        return false;
+    }
+
     /** Wanders slowly near the dock while no crop is ready, then heads home when done or loaded. */
     private void tickPatrol(ServerLevel serverLevel, SteamHarvesterDockBlockEntity dock) {
         if (docked) {
@@ -451,8 +583,8 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
                 returning = true;
                 return;
             }
-            // Already parked on the pedestal: stay put until the dock assigns work.
-            getNavigation().stop();
+            // Already parked on the pedestal: keep it seated and still until the dock assigns work.
+            snapToDock(dock);
             patrolTicks = 0;
             wanderTarget = null;
             wanderTimer = 0;
@@ -462,6 +594,7 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         if (!isCargoEmpty()) {
             if (lowSteam || shouldReturnForCargo() || !hasCargoSpace()) {
                 returning = true;
+                getNavigation().stop();
                 return;
             }
         }
@@ -479,10 +612,12 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         if (!isCargoEmpty()) {
             if (patrolTicks >= CARGO_PATROL_WAIT_TICKS) {
                 returning = true;
+                getNavigation().stop();
                 return;
             }
         } else if (patrolTicks >= IDLE_PATROL_TICKS) {
             returning = true;
+            getNavigation().stop();
             return;
         }
         wander(serverLevel, dock);
@@ -564,9 +699,33 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         }
     }
 
+    /** Navigates with accuracy 0 so the bot enters the dock-front cell instead of stopping 1 block short. */
+    private void moveTowardsExact(Vec3 destination) {
+        if (pathRetryTicks > 0) {
+            pathRetryTicks--;
+            return;
+        }
+        if (getNavigation().isInProgress()) {
+            return;
+        }
+        Path path = getNavigation().createPath(BlockPos.containing(destination), 0);
+        if (path != null && getNavigation().moveTo(path, 1.0D)) {
+            return;
+        }
+        if (!getNavigation().moveTo(destination.x, destination.y, destination.z, 1.0D)) {
+            pathRetryTicks = PATH_RETRY_TICKS;
+        }
+    }
+
     /** Teleports home with the cargo intact when a path cannot be finished. */
     private void trackStuck(BlockPos dockPos) {
-        if (!getNavigation().isInProgress()) {
+        if (docked || docking || undocking) {
+            stuckTicks = 0;
+            lastProgressX = getX();
+            lastProgressZ = getZ();
+            return;
+        }
+        if (!getNavigation().isInProgress() && !returning) {
             stuckTicks = 0;
             lastProgressX = getX();
             lastProgressZ = getZ();
@@ -586,6 +745,8 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
     }
 
     private void returnToDock(BlockPos dockPos) {
+        docking = false;
+        undocking = false;
         getNavigation().stop();
         setHarvestTarget(null);
         returning = !isCargoEmpty();
@@ -620,6 +781,11 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
     @Override
     public boolean canTrample(BlockState state, BlockPos pos, float fallDistance) {
         return false;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !docked && !docking && !undocking;
     }
 
     @Override
@@ -674,6 +840,8 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
             cargo.deserializeNBT(registryAccess(), tag.getCompound("Cargo"));
         }
         docked = tag.getBoolean("Docked");
+        docking = false;
+        undocking = false;
         returning = tag.getBoolean("Returning");
         patrolTicks = tag.getInt("PatrolTicks");
         if (returning) {
@@ -682,6 +850,21 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
         setNoGravity(docked);
         lastProgressX = getX();
         lastProgressZ = getZ();
+    }
+
+    /** MoveControl that can cancel a pending jump (JUMPING) so a docked bot never keeps driving forward. */
+    private static final class BotMoveControl extends MoveControl {
+        BotMoveControl(HarvesterBotEntity mob) {
+            super(mob);
+        }
+
+        public void cancel() {
+            this.operation = MoveControl.Operation.WAIT;
+            this.speedModifier = 0.0D;
+            this.mob.setSpeed(0.0F);
+            this.mob.setZza(0.0F);
+            this.mob.setXxa(0.0F);
+        }
     }
 
     // -- GeckoLib ------------------------------------------------------------

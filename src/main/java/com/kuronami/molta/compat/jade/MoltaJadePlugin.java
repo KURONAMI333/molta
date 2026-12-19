@@ -1,6 +1,8 @@
 package com.kuronami.molta.compat.jade;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.entity.HarvesterBotEntity;
+import com.kuronami.molta.entity.ScavengerBotEntity;
 import com.kuronami.molta.entity.SteamAutomatonEntity;
 import com.kuronami.molta.entity.SteamBuggyEntity;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -119,6 +121,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
         var entityProvider = new MoltaEntityServerDataProvider();
         registration.registerEntityDataProvider(entityProvider, SteamAutomatonEntity.class);
         registration.registerEntityDataProvider(entityProvider, SteamBuggyEntity.class);
+        registration.registerEntityDataProvider(entityProvider, HarvesterBotEntity.class);
+        registration.registerEntityDataProvider(entityProvider, ScavengerBotEntity.class);
     }
 
     @Override
@@ -178,6 +182,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
         var entityProvider = new MoltaEntityComponentProvider();
         registration.registerEntityComponent(entityProvider, SteamAutomatonEntity.class);
         registration.registerEntityComponent(entityProvider, SteamBuggyEntity.class);
+        registration.registerEntityComponent(entityProvider, HarvesterBotEntity.class);
+        registration.registerEntityComponent(entityProvider, ScavengerBotEntity.class);
     }
 
     /**

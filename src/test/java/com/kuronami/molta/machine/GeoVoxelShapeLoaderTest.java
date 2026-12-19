@@ -79,6 +79,13 @@ class GeoVoxelShapeLoaderTest {
         return sum;
     }
 
+    private static boolean containsPoint(BoxPx box, double x, double y, double z) {
+        double tol = 1e-4;
+        return x >= box.x0() - tol && x <= box.x1() + tol
+                && y >= box.y0() - tol && y <= box.y1() + tol
+                && z >= box.z0() - tol && z <= box.z1() + tol;
+    }
+
     @Test
     void everyMachineModelLoadsAndControllerCellIsNotFullBlock() {
         assertEquals(32, MACHINE_IDS.size());
@@ -287,6 +294,121 @@ class GeoVoxelShapeLoaderTest {
                 GeoVoxelShapeLoader.rotatePitchDeg(original, -90), 90));
         assertEquals(original, GeoVoxelShapeLoader.rotatePitchDeg(
                 GeoVoxelShapeLoader.rotatePitchDeg(original, 90), -90));
+    }
+
+    @Test
+    void rotatedCubeHelperMatchesGeckoLibSignConvention() {
+        double[] noRotation = {0.0, 0.0, 0.0};
+        List<BoxPx> upright = GeoVoxelShapeLoader.cubeBoxesNorth(
+                -18.0, 3.0, -18.0, 4.0, 28.0, 4.0,
+                noRotation, new double[]{-16.0, 3.0, -16.0}, 0.0);
+        assertEquals(1, upright.size(), "zero rotation must stay one box");
+        assertEquals(new BoxPx(22.0, 3.0, -10.0, 26.0, 31.0, -6.0), upright.get(0));
+
+        List<BoxPx> slanted = GeoVoxelShapeLoader.cubeBoxesNorth(
+                -18.0, 3.0, -18.0, 4.0, 28.0, 4.0,
+                new double[]{-14.0, 0.0, 14.0}, new double[]{-16.0, 3.0, -16.0}, 0.0);
+        assertEquals(7, slanted.size(), "28px rotated cube is sliced every 4px");
+        BoxPx bottom = slanted.get(0);
+        BoxPx top = slanted.get(slanted.size() - 1);
+        assertTrue(containsPoint(bottom, 24.0, 4.0, -8.0),
+                "bottom of the slanted pillar stays at the outer corner: " + bottom);
+        // GeckoLib check value: upper centre (16,31,-16) becomes block-pixel (17.43,29.36,-1.23).
+        assertTrue(containsPoint(top, 17.43, 29.36, -1.23),
+                "top slice must lean inward to (17.43,29.36,-1.23): " + top);
+        assertFalse(containsPoint(top, 24.0, 29.36, -8.0),
+                "top slice must not stay at the upright outer corner: " + top);
+        double bottomCenterX = (bottom.x0() + bottom.x1()) * 0.5;
+        double bottomCenterZ = (bottom.z0() + bottom.z1()) * 0.5;
+        double topCenterX = (top.x0() + top.x1()) * 0.5;
+        double topCenterZ = (top.z0() + top.z1()) * 0.5;
+        assertTrue(topCenterX < bottomCenterX - 3.0,
+                "slanted pillar top should lean inward in x: " + slanted);
+        assertTrue(topCenterZ > bottomCenterZ + 3.0,
+                "slanted pillar top should lean inward in z: " + slanted);
+    }
+
+    @Test
+    void subterraneanBoreCornerPillarsFollowSlantedGeometryNotVerticalBox() {
+        List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth("subterranean_bore");
+        assertFalse(north.isEmpty(), "subterranean_bore: geo model did not load");
+
+        assertTrue(north.stream().anyMatch(box -> containsPoint(box, 24.0, 4.0, -8.0)),
+                "subterranean_bore lower corner pillar missing at outer corner (y=4)");
+        assertFalse(north.stream().anyMatch(box -> containsPoint(box, 24.0, 26.0, -8.0)),
+                "subterranean_bore upper corner pillar still sticks out to the upright outer corner (y=26)");
+        assertTrue(north.stream().anyMatch(box -> containsPoint(box, 18.5, 26.0, -2.5)),
+                "subterranean_bore upper corner pillar missing at slanted inner position (y=26)");
+
+        List<BoxPx> upperCorner = GeoVoxelShapeLoader.clipToCell(north, 1, 1, -1);
+        assertFalse(upperCorner.isEmpty(), "subterranean_bore upper corner cell is empty");
+        assertInCell(upperCorner, "subterranean_bore upper corner");
+        // Local coordinates inside cell (1,1,-1): (8,10,8) is the upright outer corner,
+        // (2.5,10,13.5) is the slanted inner position at y=26.
+        assertFalse(upperCorner.stream().anyMatch(box -> containsPoint(box, 8.0, 10.0, 8.0)),
+                "upper corner cell still covers the upright outer corner: " + upperCorner);
+        assertTrue(upperCorner.stream().anyMatch(box -> containsPoint(box, 2.5, 10.0, 13.5)),
+                "upper corner cell missing the slanted inner box: " + upperCorner);
+
+        List<BoxPx> lowerCorner = GeoVoxelShapeLoader.clipToCell(north, 1, 0, -1);
+        assertTrue(lowerCorner.stream().anyMatch(box -> containsPoint(box, 8.0, 4.0, 8.0)),
+                "lower corner cell missing the outer corner pillar at y=4: " + lowerCorner);
+    }
+
+    @Test
+    void pureY45DegreeOctagonalCubesDoNotBloatIntoAirCorners() {
+        List<BoxPx> drum = GeoVoxelShapeLoader.cubeBoxesNorth(
+                -14.0, 14.0, -14.0, 28.0, 24.0, 28.0,
+                new double[]{0.0, 45.0, 0.0}, new double[]{0.0, 26.0, 0.0}, 0.0);
+        assertEquals(12, drum.size(), "45-degree wide cube splits into 12 tight XZ strips without redundant Y slices");
+        double totalVol = volume(drum);
+        double trueVol = 28.0 * 24.0 * 28.0;
+        assertTrue(totalVol <= trueVol * 1.10,
+                "45-degree drum volume bloated: " + totalVol + " vs true " + trueVol);
+        // Center is (8, y, 8), diamond cardinal tips reach 8 +/- 19.8, but diagonal corner (27, 26, 27) is air.
+        assertTrue(drum.stream().anyMatch(box -> containsPoint(box, 27.5, 26.0, 8.0)),
+                "45-degree drum missing cardinal tip");
+        assertTrue(drum.stream().anyMatch(box -> containsPoint(box, 8.0 + 9.5, 26.0, 8.0 + 9.5)),
+                "45-degree drum missing an interior point near its slanted edge: " + drum);
+        assertFalse(drum.stream().anyMatch(box -> containsPoint(box, 27.0, 26.0, 27.0)),
+                "45-degree drum bloated into empty diagonal air corner: " + drum);
+
+        // Steam boiler's 13x1x13 45-degree collar must not seal the 1x1 cell's four air corners.
+        List<BoxPx> boiler = GeoVoxelShapeLoader.loadGeoBoxesNorth("steam_boiler");
+        assertFalse(boiler.stream().anyMatch(box -> containsPoint(box, 0.5, 14.5, 0.5)),
+                "steam_boiler 45-degree collar bloated into empty block corner");
+
+        // Large bronze tank's 28x2x28 45-degree crown lid must leave diagonal air corners open.
+        List<BoxPx> tank = GeoVoxelShapeLoader.loadGeoBoxesNorth("large_bronze_tank");
+        assertFalse(tank.stream().anyMatch(box -> containsPoint(box, 27.0, 42.0, 27.0)),
+                "large_bronze_tank 45-degree crown bloated into diagonal air corner");
+
+        // Magma core controller's 34x4x34 45-degree plinth must stay tight without air corners.
+        List<BoxPx> magma = GeoVoxelShapeLoader.loadGeoBoxesNorth("magma_core_controller");
+        assertFalse(magma.isEmpty(), "magma_core_controller: geo model did not load");
+        assertTrue(magma.stream().anyMatch(box -> containsPoint(box, 31.5, 2.0, 8.0)),
+                "magma_core_controller 45-degree plinth missing cardinal tip");
+        assertFalse(magma.stream().anyMatch(box -> containsPoint(box, 31.5, 2.0, 31.5)),
+                "magma_core_controller 45-degree plinth bloated into diagonal air corner");
+    }
+
+    @Test
+    void siblingSlantedPillarModelsAlsoFollowSlantedGeometry() {
+        // anchor_core is TWO_WIDE_RIGHT_SHIFTED (+8 in X).
+        // Diagonal brace anchor_frame[16] leans inward from (27.5, 2, 5.5) toward (22.6, 18.6, 10.7).
+        List<BoxPx> anchor = GeoVoxelShapeLoader.loadGeoBoxesNorth("anchor_core");
+        assertTrue(anchor.stream().anyMatch(box -> containsPoint(box, 27.5, 3.0, 5.5)),
+                "anchor_core lower slanted brace missing at base");
+        assertTrue(anchor.stream().anyMatch(box -> containsPoint(box, 23.0, 17.0, 10.0)),
+                "anchor_core upper slanted brace missing at inward-leaning position");
+
+        // subterranean_relay is TWO_WIDE_RIGHT_SHIFTED (+8 in X).
+        // Pillar relay_body[14] leans inward from (27.5, 1, 3.5); at y=10, z=2.5 is clear of relay_body[1] & [3].
+        List<BoxPx> relay = GeoVoxelShapeLoader.loadGeoBoxesNorth("subterranean_relay");
+        assertTrue(relay.stream().anyMatch(box -> containsPoint(box, 27.5, 2.0, 3.5)),
+                "subterranean_relay lower slanted pillar missing at outer base");
+        assertFalse(relay.stream().anyMatch(box -> containsPoint(box, 27.5, 10.0, 2.5)),
+                "subterranean_relay upper slanted pillar still covers upright outer edge");
     }
 
     @Test

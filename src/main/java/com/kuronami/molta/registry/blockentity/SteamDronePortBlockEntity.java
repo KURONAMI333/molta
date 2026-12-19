@@ -6,6 +6,7 @@ import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.machine.MachineVisualState;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.PipeConnection;
 import com.kuronami.molta.registry.block.SteamDronePortBlock;
 import com.kuronami.molta.registry.menu.SteamDronePortMenu;
@@ -23,6 +24,8 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -34,6 +37,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -71,6 +75,8 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     public static final int TAKEOFF_TICKS = 100;
     public static final int LANDING_TICKS = 100;
     public static final int FLIGHT_TICKS = 200;
+    public static final double SHORT_RANGE_MAX_DISTANCE = 36.0;
+    public static final int SHORT_DWELL_TICKS = 14;
     public static final int MAX_PENDING_INCOMING_TRANSFERS = 4;
 
     /** Drone state machine for the port's built-in GeckoLib drone. */
@@ -85,12 +91,19 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     public static final class IncomingTransfer {
         private long arrivesAt;
         private final BlockPos senderPos;
+        private final boolean shortRange;
         private List<ItemStack> items;
         private FluidStack fluid;
 
         public IncomingTransfer(List<ItemStack> items, FluidStack fluid, long arrivesAt, BlockPos senderPos) {
+            this(items, fluid, arrivesAt, senderPos, false);
+        }
+
+        public IncomingTransfer(List<ItemStack> items, FluidStack fluid, long arrivesAt, BlockPos senderPos,
+                boolean shortRange) {
             this.arrivesAt = arrivesAt;
             this.senderPos = senderPos.immutable();
+            this.shortRange = shortRange;
             this.items = new ArrayList<>();
             if (items != null) {
                 for (ItemStack stack : items) {
@@ -108,6 +121,11 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
 
         public BlockPos getSenderPos() {
             return senderPos;
+        }
+
+        /** True when the sender's own drone flies directly to this port over a short low-altitude route. */
+        public boolean isShortRange() {
+            return shortRange;
         }
 
         public List<ItemStack> getItems() {
@@ -164,20 +182,32 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0) {
                 @Override
                 public String animationNameForCurrentPhase() {
-                    if (flightState == DroneFlightState.PARKED) {
-                        return super.animationNameForCurrentPhase();
+                    if (flightState != DroneFlightState.PARKED) {
+                        if (shortRangeFlight) {
+                            return "animation." + machineId() + ".short_flight";
+                        }
+                        return switch (flightState) {
+                            case PARKED -> "animation." + machineId() + ".idle";
+                            case TAKING_OFF -> "animation." + machineId() + ".takeoff";
+                            case AWAY -> "animation." + machineId() + ".idle_empty";
+                            case LANDING -> "animation." + machineId() + ".landing";
+                        };
                     }
-                    return switch (flightState) {
-                        case PARKED -> "animation." + machineId() + ".idle";
-                        case TAKING_OFF -> "animation." + machineId() + ".takeoff";
-                        case AWAY -> "animation." + machineId() + ".idle_empty";
-                        case LANDING -> "animation." + machineId() + ".landing";
-                    };
+                    long now = level != null ? level.getGameTime() : 0L;
+                    if (isShortRangePadReserved(now)) {
+                        return "animation." + machineId() + ".idle_empty";
+                    }
+                    return super.animationNameForCurrentPhase();
                 }
 
                 @Override
                 public MachineVisualState.Phase currentPhase() {
                     if (flightState != DroneFlightState.PARKED) {
+                        if (shortRangeFlight) {
+                            // Short-range flight loops the continuous rotor clip for both legs
+                            // and the dwell on the receiver pad.
+                            return MachineVisualState.Phase.IDLE;
+                        }
                         // Takeoff and landing use play-and-hold clips and unthrottled,
                         // clearly audible sound keyframes (steam puff, lock, whooshes).
                         return switch (flightState) {
@@ -200,6 +230,14 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     private DroneFlightState flightState = DroneFlightState.PARKED;
     private int stateTicks;
     private long flightArrivalTick;
+    private boolean shortRangeFlight;
+    private int shortRangeLegTicks;
+    private boolean shortRangeReceiving;
+    private long shortRangeHiddenUntilTick;
+    private long flightStartGameTime;
+    private double targetPadX;
+    private double targetPadY;
+    private double targetPadZ;
     private final List<IncomingTransfer> incomingTransfers = new ArrayList<>();
     private int tickCount;
 
@@ -221,6 +259,42 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     /** Steam consumed by a flight of {@code distance} blocks. */
     public static int flightSteamCost(double distance) {
         return Math.min(1600, 200 + (int) Math.round(Math.sqrt(Math.max(0.0, distance)) * 40.0));
+    }
+
+    /** One-way tick count for a direct short-range leg: 44 to 110 ticks. */
+    public static int computeShortRangeLegTicks(double distance) {
+        return Math.max(44, Math.min(110, 32 + (int) Math.round(Math.max(0.0, distance) * 2.4)));
+    }
+
+    /**
+     * Converts a world-space horizontal displacement into the port model's local
+     * X/Z, inverting GeckoLib's {@code rotateBlock} for the controller facing
+     * (NORTH 0, WEST 90, SOUTH 180, EAST 270 degrees around Y).
+     */
+    public static double[] worldDeltaToModel(Direction facing, double worldDx, double worldDz) {
+        return switch (facing) {
+            case NORTH -> new double[] { worldDx, worldDz };
+            case SOUTH -> new double[] { -worldDx, -worldDz };
+            case WEST -> new double[] { -worldDz, worldDx };
+            case EAST -> new double[] { worldDz, -worldDx };
+            default -> new double[] { worldDx, worldDz };
+        };
+    }
+
+    /**
+     * World-space centre of the 2x2 pad surface. Matches the GeckoLib model offset
+     * ({@code SteamDronePortRenderer.render} shift + GeoBlockRenderer 0.5 block centring)
+     * so the short-range drone lands exactly on the receiving port's pad regardless of
+     * either port's facing.
+     */
+    public Vec3 getPadWorldCenter() {
+        Direction facing = getBlockState().getValue(SteamDronePortBlock.FACING);
+        Direction right = facing.getClockWise();
+        Direction back = facing.getOpposite();
+        return new Vec3(
+                worldPosition.getX() + 0.5 + 0.5 * right.getStepX() + 0.5 * back.getStepX(),
+                worldPosition.getY(),
+                worldPosition.getZ() + 0.5 + 0.5 * right.getStepZ() + 0.5 * back.getStepZ());
     }
 
     public FluidTank getSteamTank() {
@@ -296,6 +370,70 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
 
     public long getFlightArrivalTick() {
         return flightArrivalTick;
+    }
+
+    /** True while the current flight is a direct low-altitude short-range flight. */
+    public boolean isShortRangeFlight() {
+        return shortRangeFlight;
+    }
+
+    /** True while the port's drone is flying a short-range leg or dwelling on the receiver pad. */
+    public boolean isShortRangeFlightActive() {
+        return shortRangeFlight && flightState != DroneFlightState.PARKED;
+    }
+
+    public int getShortRangeLegTicks() {
+        return shortRangeLegTicks;
+    }
+
+    /** Server game time at which the current flight's TAKING_OFF leg started. */
+    public long getFlightStartGameTime() {
+        return flightStartGameTime;
+    }
+
+    /** True while a short-range transfer addressed to this port is still in flight or unloading. */
+    public boolean isShortRangeReceiving() {
+        return shortRangeReceiving;
+    }
+
+    public long getShortRangeHiddenUntilTick() {
+        return shortRangeHiddenUntilTick;
+    }
+
+    public double getTargetPadX() {
+        return targetPadX;
+    }
+
+    public double getTargetPadY() {
+        return targetPadY;
+    }
+
+    public double getTargetPadZ() {
+        return targetPadZ;
+    }
+
+    /** True when this port's own parked drone must stay hidden for a visiting short-range drone. */
+    public boolean isShortRangePadReserved(long gameTime) {
+        return shortRangeReceiving || gameTime < shortRangeHiddenUntilTick;
+    }
+
+    public boolean hasShortRangeIncoming() {
+        for (IncomingTransfer transfer : incomingTransfers) {
+            if (transfer.shortRange) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True while a short-range transfer addressed to this port has not arrived yet. */
+    public boolean hasUpcomingShortRangeIncoming(long now) {
+        for (IncomingTransfer transfer : incomingTransfers) {
+            if (transfer.shortRange && transfer.arrivesAt > now) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public List<IncomingTransfer> getIncomingTransfers() {
@@ -479,8 +617,16 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         if (steamTank.getFluidAmount() < cost) {
             return false;
         }
+        boolean shortRange = distance <= SHORT_RANGE_MAX_DISTANCE;
+        if (shortRange && (targetPort.getFlightState() != DroneFlightState.PARKED
+                || targetPort.isShortRangePadReserved(serverLevel.getGameTime()))) {
+            // The receiver is landing its own drone or already reserved for another visiting
+            // short-range drone; wait so two drones never overlap on the same pad.
+            return false;
+        }
+        int legTicks = shortRange ? computeShortRangeLegTicks(distance) : 0;
         long departureTick = serverLevel.getGameTime();
-        long arrivalTick = departureTick + FLIGHT_TICKS;
+        long arrivalTick = departureTick + (shortRange ? legTicks : FLIGHT_TICKS);
         steamTank.drain(cost, IFluidHandler.FluidAction.EXECUTE);
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             inventory.setStackInSlot(slot, ItemStack.EMPTY);
@@ -488,11 +634,48 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         if (!cargoFluid.isEmpty()) {
             cargoFluidTank.drain(cargoFluid.getAmount(), IFluidHandler.FluidAction.EXECUTE);
         }
-        targetPort.addIncomingTransfer(new IncomingTransfer(cargoItems, cargoFluid, arrivalTick, worldPosition));
+        shortRangeFlight = shortRange;
+        shortRangeLegTicks = legTicks;
+        flightStartGameTime = departureTick;
+        if (shortRange) {
+            Vec3 targetPad = targetPort.getPadWorldCenter();
+            targetPadX = targetPad.x;
+            targetPadY = targetPad.y;
+            targetPadZ = targetPad.z;
+        } else {
+            targetPadX = 0.0;
+            targetPadY = 0.0;
+            targetPadZ = 0.0;
+        }
+        targetPort.addIncomingTransfer(new IncomingTransfer(
+                cargoItems, cargoFluid, arrivalTick, worldPosition, shortRange));
+        if (shortRange) {
+            targetPort.noteShortRangeArrival(arrivalTick, legTicks);
+            playShortRangeSound(serverLevel, worldPosition, ModSounds.STEAM_PUFF.get(), 0.45F, 1.05F);
+        }
         flightArrivalTick = arrivalTick;
         setFlightState(DroneFlightState.TAKING_OFF);
         setChanged();
         return true;
+    }
+
+    /** Reserves the receiver pad for a visiting short-range drone and schedules when it may reappear. */
+    private void noteShortRangeArrival(long arrivalTick, int legTicks) {
+        // Keep the pad hidden through the dwell and the early climb of the return leg, so the
+        // receiver's own drone does not pop in while the visitor is still above the pad.
+        shortRangeHiddenUntilTick = Math.max(shortRangeHiddenUntilTick,
+                arrivalTick + SHORT_DWELL_TICKS + Math.max(12L, Math.round(legTicks * 0.25D)));
+        shortRangeReceiving = true;
+        setChanged();
+        syncToClient();
+    }
+
+    private static void playShortRangeSound(ServerLevel level, BlockPos pos, SoundEvent sound,
+            float volume, float pitch) {
+        if (pos == null || sound == null) {
+            return;
+        }
+        level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch);
     }
 
     private void addIncomingTransfer(IncomingTransfer transfer) {
@@ -512,6 +695,11 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             return false;
         });
         if (!removed.isEmpty()) {
+            long now = level != null ? level.getGameTime() : 0L;
+            shortRangeReceiving = hasUpcomingShortRangeIncoming(now);
+            if (!shortRangeReceiving) {
+                shortRangeHiddenUntilTick = 0L;
+            }
             setChanged();
             syncToClient();
         }
@@ -526,6 +714,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         stateTicks = 0;
         if (next == DroneFlightState.PARKED) {
             flightArrivalTick = 0L;
+            shortRangeFlight = false;
         } else {
             // A launching or landing port should not wait for the placement deploy clip.
             animation.markDeployed();
@@ -539,22 +728,47 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             case PARKED -> stateTicks = 0;
             case TAKING_OFF -> {
                 stateTicks++;
-                if (stateTicks >= TAKEOFF_TICKS) {
+                if (shortRangeFlight) {
+                    if (stateTicks >= shortRangeLegTicks) {
+                        // Touchdown on the receiver pad: cargo arrives at this exact game time.
+                        playShortRangeSound(serverLevel, receiverSoundPos(),
+                                ModSounds.DEPLOY_LOCK.get(), 0.5F, 1.05F);
+                        setFlightState(DroneFlightState.AWAY);
+                    }
+                } else if (stateTicks >= TAKEOFF_TICKS) {
                     setFlightState(DroneFlightState.AWAY);
                 }
             }
             case AWAY -> {
-                if (flightArrivalTick > 0L && serverLevel.getGameTime() >= flightArrivalTick) {
+                if (shortRangeFlight) {
+                    stateTicks++;
+                    if (stateTicks >= SHORT_DWELL_TICKS) {
+                        // Lift off from the receiver pad for the low-altitude return leg.
+                        playShortRangeSound(serverLevel, receiverSoundPos(),
+                                ModSounds.TUBE_WHOOSH.get(), 0.35F, 1.15F);
+                        setFlightState(DroneFlightState.LANDING);
+                    }
+                } else if (flightArrivalTick > 0L && serverLevel.getGameTime() >= flightArrivalTick) {
                     setFlightState(DroneFlightState.LANDING);
                 }
             }
             case LANDING -> {
                 stateTicks++;
-                if (stateTicks >= LANDING_TICKS) {
+                int landingTicks = shortRangeFlight ? shortRangeLegTicks : LANDING_TICKS;
+                if (stateTicks >= landingTicks) {
+                    boolean returnedFromShortRange = shortRangeFlight;
                     setFlightState(DroneFlightState.PARKED);
+                    if (returnedFromShortRange) {
+                        playShortRangeSound(serverLevel, worldPosition,
+                                ModSounds.DEPLOY_LOCK.get(), 0.45F, 0.95F);
+                    }
                 }
             }
         }
+    }
+
+    private BlockPos receiverSoundPos() {
+        return targetPos != null ? targetPos : worldPosition;
     }
 
     private void startReceiverLandingIfDue(ServerLevel serverLevel) {
@@ -563,6 +777,10 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
         long now = serverLevel.getGameTime();
         for (IncomingTransfer transfer : incomingTransfers) {
+            if (transfer.shortRange) {
+                // The sender's own drone lands directly on this pad; no receiver-local clip.
+                continue;
+            }
             long untilArrival = transfer.arrivesAt - now;
             if (untilArrival > 0L && untilArrival <= LANDING_TICKS) {
                 setFlightState(DroneFlightState.LANDING);
@@ -608,9 +826,26 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             return;
         }
         tickCount++;
+        // A short-range flight unloaded with the sender chunk can resume with absolute game time
+        // far past its drawn timeline. Retire it instead of leaving the state machine stuck.
+        // Strict '>' lets a normally ticking flight finish its final LANDING tick (and its lock
+        // sound) inside advanceFlightState instead of being pre-empted one tick early.
+        if (shortRangeFlight && flightState != DroneFlightState.PARKED && shortRangeLegTicks > 0
+                && flightStartGameTime > 0L
+                && serverLevel.getGameTime() - flightStartGameTime
+                        > shortRangeLegTicks * 2L + SHORT_DWELL_TICKS) {
+            setFlightState(DroneFlightState.PARKED);
+        }
         advanceFlightState(serverLevel);
         startReceiverLandingIfDue(serverLevel);
         processArrivedTransfers(serverLevel);
+        long now = serverLevel.getGameTime();
+        boolean receivingNow = hasUpcomingShortRangeIncoming(now);
+        if (receivingNow != shortRangeReceiving) {
+            shortRangeReceiving = receivingNow;
+            setChanged();
+            syncToClient();
+        }
         if (isSenderMode()) {
             if (tickCount % EXPORT_INTERVAL == 0 && flightState == DroneFlightState.PARKED) {
                 tryLaunchDrone(serverLevel);
@@ -780,6 +1015,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             }
         }
         incomingTransfers.clear();
+        shortRangeReceiving = false;
         FluidStack cargoFluid = cargoFluidTank.getFluid().copy();
         if (!cargoFluid.isEmpty()) {
             cargoFluidTank.drain(cargoFluid.getAmount(), IFluidHandler.FluidAction.EXECUTE);
@@ -898,6 +1134,14 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         tag.putString("FlightState", flightState.name());
         tag.putInt("StateTicks", stateTicks);
         tag.putLong("FlightArrivalTick", flightArrivalTick);
+        tag.putBoolean("ShortRangeFlight", shortRangeFlight);
+        tag.putInt("ShortRangeLegTicks", shortRangeLegTicks);
+        tag.putBoolean("ShortRangeReceiving", shortRangeReceiving);
+        tag.putLong("ShortRangeHiddenUntilTick", shortRangeHiddenUntilTick);
+        tag.putLong("FlightStartTick", flightStartGameTime);
+        tag.putDouble("TargetPadX", targetPadX);
+        tag.putDouble("TargetPadY", targetPadY);
+        tag.putDouble("TargetPadZ", targetPadZ);
         tag.put("IncomingTransfers", saveIncomingTransfers(provider));
         tag.putBoolean("Active", isActive());
         tag.putBoolean("Deployed", true);
@@ -909,6 +1153,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             CompoundTag entry = new CompoundTag();
             entry.putLong("ArrivesAt", transfer.arrivesAt);
             entry.putLong("SenderPos", transfer.senderPos.asLong());
+            entry.putBoolean("ShortRange", transfer.shortRange);
             ListTag itemsTag = new ListTag();
             for (ItemStack stack : transfer.items) {
                 if (stack != null && !stack.isEmpty()) {
@@ -942,7 +1187,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                     ? FluidStack.parseOptional(provider, entry.getCompound("Fluid"))
                     : FluidStack.EMPTY;
             IncomingTransfer transfer = new IncomingTransfer(items, fluid, entry.getLong("ArrivesAt"),
-                    BlockPos.of(entry.getLong("SenderPos")));
+                    BlockPos.of(entry.getLong("SenderPos")), entry.getBoolean("ShortRange"));
             if (!transfer.isEmpty()) {
                 incomingTransfers.add(transfer);
             }
@@ -972,6 +1217,14 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
         stateTicks = tag.getInt("StateTicks");
         flightArrivalTick = tag.getLong("FlightArrivalTick");
+        shortRangeFlight = tag.getBoolean("ShortRangeFlight");
+        shortRangeLegTicks = tag.getInt("ShortRangeLegTicks");
+        shortRangeReceiving = tag.getBoolean("ShortRangeReceiving");
+        shortRangeHiddenUntilTick = tag.getLong("ShortRangeHiddenUntilTick");
+        flightStartGameTime = tag.getLong("FlightStartTick");
+        targetPadX = tag.getDouble("TargetPadX");
+        targetPadY = tag.getDouble("TargetPadY");
+        targetPadZ = tag.getDouble("TargetPadZ");
         loadIncomingTransfers(tag, provider);
         animation.loadDeployTag(tag);
     }
