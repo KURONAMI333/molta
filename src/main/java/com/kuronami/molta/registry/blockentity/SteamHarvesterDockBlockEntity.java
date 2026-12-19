@@ -59,6 +59,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Steam harvester dock: stores steam (4,000 mB) and a 9-slot harvest buffer,
@@ -352,10 +353,11 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
         if (tickCount == 1 || tickCount % MANAGE_INTERVAL == 0) {
             HarvesterBotEntity bot = ensureBot(serverLevel);
             pushOutputs(serverLevel);
-            boolean busy = bot != null && bot.getHarvestTarget() != null;
+            boolean busy = bot != null && (!bot.isDocked() || bot.getHarvestTarget() != null || bot.isReturning());
             if (busy || tickCount == 1 || tickCount % IDLE_SCAN_INTERVAL == 0) {
                 updateBotTarget(serverLevel, bot);
             }
+            setActive(bot != null && (!bot.isDocked() || bot.getHarvestTarget() != null));
         }
         if (active != lastSyncedActive) {
             lastSyncedActive = active;
@@ -420,17 +422,23 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
             setActive(false);
             return;
         }
+        if (bot.isReturning()) {
+            // The bot is heading home to unload: do not push a new target until it finishes.
+            return;
+        }
         if (tank.getFluidAmount() < HARVEST_STEAM_MB || !bot.hasCargoSpace()) {
             bot.setHarvestTarget(null);
             setActive(false);
             return;
         }
+        long gameTime = serverLevel.getGameTime();
         BlockPos current = bot.getHarvestTarget();
-        if (current != null && withinSearch(current) && isHarvestable(serverLevel, current)) {
+        if (current != null && withinSearch(current) && isHarvestable(serverLevel, current)
+                && !bot.isCropBlocked(current, gameTime)) {
             setActive(true);
             return;
         }
-        BlockPos next = findNearestHarvestable(serverLevel);
+        BlockPos next = findNearestHarvestable(serverLevel, bot.position(), pos -> !bot.isCropBlocked(pos, gameTime));
         bot.setHarvestTarget(next);
         setActive(next != null);
     }
@@ -444,6 +452,18 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
 
     @Nullable
     private BlockPos findNearestHarvestable(ServerLevel serverLevel) {
+        return findNearestHarvestable(serverLevel, Vec3.atCenterOf(worldPosition), null);
+    }
+
+    /** Nearest mature crop within the dock search box to {@code origin}, or {@code null} if none. */
+    @Nullable
+    public BlockPos findNearestHarvestable(ServerLevel serverLevel, Vec3 origin) {
+        return findNearestHarvestable(serverLevel, origin, null);
+    }
+
+    /** Nearest mature crop within the dock search box to {@code origin} matching {@code filter}, or {@code null}. */
+    @Nullable
+    public BlockPos findNearestHarvestable(ServerLevel serverLevel, Vec3 origin, @Nullable Predicate<BlockPos> filter) {
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -457,7 +477,11 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
                     if (!isHarvestable(serverLevel, cursor)) {
                         continue;
                     }
-                    double dist = dx * dx + dz * dz + dy * dy;
+                    if (filter != null && !filter.test(cursor)) {
+                        continue;
+                    }
+                    double dist = origin.distanceToSqr(cursor.getX() + 0.5D, cursor.getY() + 0.5D,
+                            cursor.getZ() + 0.5D);
                     if (dist < bestDist) {
                         bestDist = dist;
                         best = cursor.immutable();

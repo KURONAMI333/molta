@@ -99,4 +99,33 @@ class SteamCrafterAssetsAndContractTest {
         assertTrue(menuSource.contains("getDisplaySteamAmount"),
                 "SteamCrafterMenu must sync network-aware steam amount");
     }
+
+    @Test
+    void crafterMenuUsesVanillaCraftingMachineryContract() throws IOException {
+        Path root = modRoot().resolve("src/main/java/com/kuronami/molta");
+        String menuSource = Files.readString(
+                root.resolve("registry/menu/SteamCrafterMenu.java"), StandardCharsets.UTF_8);
+        assertTrue(menuSource.contains("extends RecipeBookMenu<CraftingInput, CraftingRecipe>"),
+                "SteamCrafterMenu must extend RecipeBookMenu<CraftingInput, CraftingRecipe>");
+        assertTrue(menuSource.contains("ResultContainer"),
+                "SteamCrafterMenu must back the result slot with ResultContainer");
+        assertTrue(menuSource.contains("ResultSlot"),
+                "SteamCrafterMenu must use a ResultSlot");
+        assertTrue(menuSource.contains("CraftingGridBridge.updateCraftingResult("),
+                "SteamCrafterMenu must route crafting result updates through CraftingGridBridge");
+
+        String bridgeSource = Files.readString(
+                root.resolve("registry/menu/CraftingGridBridge.java"), StandardCharsets.UTF_8);
+        assertTrue(bridgeSource.contains("extends CraftingMenu"),
+                "CraftingGridBridge must extend CraftingMenu");
+        assertTrue(bridgeSource.contains("slotChangedCraftingGrid"),
+                "CraftingGridBridge must call CraftingMenu.slotChangedCraftingGrid");
+
+        String beSource = Files.readString(
+                root.resolve("registry/blockentity/SteamCrafterBlockEntity.java"), StandardCharsets.UTF_8);
+        assertTrue(beSource.contains("PreferredRecipe"),
+                "SteamCrafterBlockEntity must persist PreferredRecipe");
+        assertTrue(beSource.contains("preferredRecipeId"),
+                "SteamCrafterBlockEntity must track preferredRecipeId");
+    }
 }

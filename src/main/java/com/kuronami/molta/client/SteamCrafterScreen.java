@@ -12,7 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 
 public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterMenu> {
     private static final ResourceLocation TEXTURE =
@@ -22,7 +21,7 @@ public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterM
     private static final int STEAM_Y = 18;
     private static final int STEAM_U = 176;
     private static final int ARROW_X = 86;
-    private static final int ARROW_Y = 37;
+    private static final int ARROW_Y = 38;
     private static final int ARROW_U = 176;
     private static final int ARROW_V = 52;
     private static final int ARROW_W = 23;
@@ -75,12 +74,6 @@ public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterM
         return AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB;
     }
 
-    private ItemStack currentPreview() {
-        return minecraft != null && minecraft.level != null
-                ? menu.getPreviewStack(minecraft.level)
-                : ItemStack.EMPTY;
-    }
-
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         guiGraphics.blit(guiTexture(), leftPos, topPos, 0, 0, imageWidth, MACHINE_HEIGHT, 256, 256);
@@ -88,20 +81,12 @@ public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterM
                 imageWidth, imageHeight - MACHINE_HEIGHT, 256, 256);
         boolean locked = menu.isPatternLocked();
         if (locked) {
-            for (int row = 0; row < 3; row++) {
-                for (int col = 0; col < 3; col++) {
-                    int sx = leftPos + SteamCrafterMenu.PATTERN_ORIGIN_X + col * 18;
-                    int sy = topPos + SteamCrafterMenu.PATTERN_ORIGIN_Y + row * 18;
-                    guiGraphics.fill(sx, sy, sx + 16, sy + 16, 0x2678A8D8);
-                }
+            for (int i = SteamCrafterMenu.CRAFT_SLOT_START; i < SteamCrafterMenu.CRAFT_SLOT_END; i++) {
+                Slot slot = menu.slots.get(i);
+                int sx = leftPos + slot.x;
+                int sy = topPos + slot.y;
+                guiGraphics.fill(sx, sy, sx + 16, sy + 16, 0x2678A8D8);
             }
-        }
-        ItemStack outputStack = menu.slots.get(SteamCrafterMenu.OUTPUT_MENU_SLOT).getItem();
-        ItemStack preview = outputStack.isEmpty() ? currentPreview() : ItemStack.EMPTY;
-        if (!preview.isEmpty()) {
-            int ox = leftPos + SteamCrafterMenu.OUTPUT_X;
-            int oy = topPos + SteamCrafterMenu.OUTPUT_Y;
-            guiGraphics.fill(ox, oy, ox + 16, oy + 16, 0x20E8B54A);
         }
         IntSplitContainerData data = menu.data();
         int steam = 0;
@@ -130,7 +115,14 @@ public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterM
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (menu.isPatternLocked()) {
-            for (int i = 0; i < SteamCrafterMenu.GHOST_SLOTS; i++) {
+            Slot resultSlot = menu.slots.get(SteamCrafterMenu.RESULT_SLOT);
+            if (resultSlot.hasItem()) {
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(0.0F, 0.0F, 260.0F);
+                guiGraphics.fill(resultSlot.x, resultSlot.y, resultSlot.x + 16, resultSlot.y + 16, 0x5514181E);
+                guiGraphics.pose().popPose();
+            }
+            for (int i = SteamCrafterMenu.CRAFT_SLOT_START; i < SteamCrafterMenu.CRAFT_SLOT_END; i++) {
                 Slot slot = menu.slots.get(i);
                 if (slot.hasItem()) {
                     guiGraphics.pose().pushPose();
@@ -140,37 +132,7 @@ public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterM
                 }
             }
         }
-        ItemStack outputStack = menu.slots.get(SteamCrafterMenu.OUTPUT_MENU_SLOT).getItem();
-        if (outputStack.isEmpty()) {
-            ItemStack preview = currentPreview();
-            if (!preview.isEmpty()) {
-                int ox = SteamCrafterMenu.OUTPUT_X;
-                int oy = SteamCrafterMenu.OUTPUT_Y;
-                guiGraphics.renderItem(preview, ox, oy);
-                guiGraphics.renderItemDecorations(font, preview, ox, oy);
-                guiGraphics.pose().pushPose();
-                guiGraphics.pose().translate(0.0F, 0.0F, 260.0F);
-                guiGraphics.fill(ox, oy, ox + 16, oy + 16, 0x8814181E);
-                guiGraphics.pose().popPose();
-            }
-        }
         super.renderLabels(guiGraphics, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        super.renderTooltip(guiGraphics, mouseX, mouseY);
-        if (menu.getCarried().isEmpty()
-                && menu.slots.get(SteamCrafterMenu.OUTPUT_MENU_SLOT).getItem().isEmpty()) {
-            int ox = leftPos + SteamCrafterMenu.OUTPUT_X;
-            int oy = topPos + SteamCrafterMenu.OUTPUT_Y;
-            if (mouseX >= ox && mouseX < ox + 16 && mouseY >= oy && mouseY < oy + 16) {
-                ItemStack preview = currentPreview();
-                if (!preview.isEmpty()) {
-                    guiGraphics.renderTooltip(font, preview, mouseX, mouseY);
-                }
-            }
-        }
     }
 
     private void drawArrow(GuiGraphics guiGraphics, int progress, int effectiveTicks) {
@@ -221,14 +183,14 @@ public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterM
         guiGraphics.fill(x + 6, y + 7, x + 8, y + 10, keyholeColor);
     }
 
-    private Slot findGridSlot(double mouseX, double mouseY) {
-        for (int i = 0; i < SteamCrafterMenu.GHOST_SLOTS; i++) {
+    private int findGridSlotId(double mouseX, double mouseY) {
+        for (int i = SteamCrafterMenu.CRAFT_SLOT_START; i < SteamCrafterMenu.CRAFT_SLOT_END; i++) {
             Slot slot = menu.slots.get(i);
             if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
-                return slot;
+                return i;
             }
         }
-        return null;
+        return -1;
     }
 
     @Override
@@ -244,12 +206,12 @@ public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterM
             return true;
         }
         if (menu.isPatternLocked() && (button == 0 || button == 1)) {
-            Slot slot = findGridSlot(mouseX, mouseY);
-            if (slot != null) {
+            int slotId = findGridSlotId(mouseX, mouseY);
+            if (slotId >= 0) {
                 ghostDragging = true;
                 ghostDragButton = button;
-                lastGhostDragSlot = slot.index;
-                slotClicked(slot, slot.index, button, ClickType.PICKUP);
+                lastGhostDragSlot = slotId;
+                slotClicked(menu.getSlot(slotId), slotId, button, ClickType.PICKUP);
                 return true;
             }
         }
@@ -259,10 +221,10 @@ public class SteamCrafterScreen extends AbstractSteamMachineScreen<SteamCrafterM
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (ghostDragging) {
-            Slot slot = findGridSlot(mouseX, mouseY);
-            if (slot != null && slot.index != lastGhostDragSlot) {
-                lastGhostDragSlot = slot.index;
-                slotClicked(slot, slot.index, ghostDragButton, ClickType.PICKUP);
+            int slotId = findGridSlotId(mouseX, mouseY);
+            if (slotId >= 0 && slotId != lastGhostDragSlot) {
+                lastGhostDragSlot = slotId;
+                slotClicked(menu.getSlot(slotId), slotId, ghostDragButton, ClickType.PICKUP);
             }
             return true;
         }

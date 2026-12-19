@@ -15,17 +15,26 @@ import com.kuronami.molta.compat.CompatMetalVisibility;
 import com.kuronami.molta.recipe.DynamicSawingResolver;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.menu.ModMenus;
+import com.kuronami.molta.registry.menu.SteamCrafterMenu;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
+import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
+import dev.emi.emi.api.recipe.handler.EmiCraftContext;
+import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -61,6 +70,48 @@ public class MoltaEmiPlugin implements EmiPlugin {
         registry.addWorkstation(MoltaCategories.CORE_FORGING, EmiStack.of(ModBlocks.MAGMA_CORE_CONTROLLER.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.SMELTING, EmiStack.of(ModBlocks.STEAM_FURNACE.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.STONECUTTING, EmiStack.of(ModBlocks.STEAM_SAW.get()));
+        registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(ModBlocks.STEAM_CRAFTER.get()));
+        registry.addRecipeHandler(ModMenus.STEAM_CRAFTER.get(), new StandardRecipeHandler<SteamCrafterMenu>() {
+            @Override
+            public List<Slot> getInputSources(SteamCrafterMenu handler) {
+                List<Slot> slots = new ArrayList<>();
+                for (int i = SteamCrafterMenu.CRAFT_SLOT_START; i < SteamCrafterMenu.CRAFT_SLOT_END; i++) {
+                    slots.add(handler.getSlot(i));
+                }
+                for (int i = SteamCrafterMenu.PLAYER_START; i < handler.slots.size(); i++) {
+                    slots.add(handler.getSlot(i));
+                }
+                return slots;
+            }
+
+            @Override
+            public List<Slot> getCraftingSlots(SteamCrafterMenu handler) {
+                List<Slot> slots = new ArrayList<>();
+                for (int i = SteamCrafterMenu.CRAFT_SLOT_START; i < SteamCrafterMenu.CRAFT_SLOT_END; i++) {
+                    slots.add(handler.getSlot(i));
+                }
+                return slots;
+            }
+
+            @Override
+            @Nullable
+            public Slot getOutputSlot(SteamCrafterMenu handler) {
+                return handler.getSlot(SteamCrafterMenu.RESULT_SLOT);
+            }
+
+            @Override
+            public boolean supportsRecipe(EmiRecipe recipe) {
+                return recipe.getCategory() == VanillaEmiRecipeCategories.CRAFTING && recipe.supportsRecipeTree();
+            }
+
+            @Override
+            public boolean canCraft(EmiRecipe recipe, EmiCraftContext<SteamCrafterMenu> context) {
+                if (context.getScreenHandler().isPatternLocked()) {
+                    return false;
+                }
+                return StandardRecipeHandler.super.canCraft(recipe, context);
+            }
+        });
 
         var recipeManager = registry.getRecipeManager();
         var emiLevel = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;

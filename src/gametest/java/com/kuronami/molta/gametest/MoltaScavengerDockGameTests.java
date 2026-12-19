@@ -3,6 +3,7 @@ package com.kuronami.molta.gametest;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.entity.ScavengerBotEntity;
 import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,6 +26,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
 import java.util.Map;
@@ -61,6 +64,26 @@ public class MoltaScavengerDockGameTests {
             }
         }
         return false;
+    }
+
+    private static boolean cargoHas(ScavengerBotEntity bot, net.minecraft.world.item.Item item) {
+        for (int slot = 0; slot < bot.getCargo().getSlots(); slot++) {
+            if (bot.getCargo().getStackInSlot(slot).is(item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int inventoryCount(SteamScavengerDockBlockEntity dock, net.minecraft.world.item.Item item) {
+        int count = 0;
+        for (int slot = 0; slot < dock.getInventory().getSlots(); slot++) {
+            ItemStack stack = dock.getInventory().getStackInSlot(slot);
+            if (stack.is(item)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
@@ -153,5 +176,94 @@ public class MoltaScavengerDockGameTests {
                 helper.succeed();
             });
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void scavengerBotBatchesStaggeredDropsBeforeReturning(GameTestHelper helper) {
+        layFloor(helper);
+        BlockPos dockPos = new BlockPos(2, 2, 2);
+        placeDock(helper, dockPos);
+        SteamScavengerDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+        BlockPos dockAbs = helper.absolutePos(dockPos);
+
+        ItemEntity cobble = new ItemEntity(helper.getLevel(), dockAbs.getX() + 1.5D, dockAbs.getY() + 0.5D,
+                dockAbs.getZ() + 0.5D, new ItemStack(Items.COBBLESTONE, 4));
+        cobble.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(cobble);
+
+        boolean[] cobblePicked = {false};
+        boolean[] ironRequested = {false};
+        boolean[] sawBothInCargo = {false};
+        long[] cobblePickupTick = {-1L};
+
+        helper.onEachTick(() -> {
+            List<ScavengerBotEntity> bots = helper.getLevel().getEntitiesOfClass(ScavengerBotEntity.class,
+                    new AABB(dockAbs).inflate(16.0D), bot -> dockAbs.equals(bot.getDockPos()));
+            if (bots.isEmpty()) {
+                return;
+            }
+            ScavengerBotEntity bot = bots.get(0);
+            boolean hasCobble = cargoHas(bot, Items.COBBLESTONE);
+            boolean hasIron = cargoHas(bot, Items.IRON_INGOT);
+            if (!cobblePicked[0] && hasCobble) {
+                cobblePicked[0] = true;
+                cobblePickupTick[0] = helper.getTick();
+                helper.assertFalse(bot.isReturning(),
+                        "scavenger bot returned immediately after picking up the first drop");
+                helper.assertFalse(bot.isDocked(),
+                        "scavenger bot parked on the dock after the first pickup");
+            }
+            if (cobblePicked[0] && !ironRequested[0] && helper.getTick() - cobblePickupTick[0] >= 40L) {
+                ironRequested[0] = true;
+                ItemEntity iron = new ItemEntity(helper.getLevel(), bot.getX(), bot.getY() + 0.5D, bot.getZ(),
+                        new ItemStack(Items.IRON_INGOT, 1));
+                iron.setNoPickUpDelay();
+                helper.getLevel().addFreshEntity(iron);
+            }
+            if (hasCobble && hasIron) {
+                sawBothInCargo[0] = true;
+            }
+            if (cobblePicked[0] && !sawBothInCargo[0] && bot.isReturning()) {
+                helper.fail("scavenger bot returned before picking up the staggered iron ingot");
+            }
+        });
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(cobblePicked[0], "bot never picked up cobblestone");
+            helper.assertTrue(ironRequested[0], "iron ingot was never dropped after the patrol delay");
+            helper.assertTrue(sawBothInCargo[0], "bot did not carry both drops before returning");
+            int cobbleCount = inventoryCount(dock, Items.COBBLESTONE);
+            int ironCount = inventoryCount(dock, Items.IRON_INGOT);
+            helper.assertTrue(cobbleCount == 4, "cobblestone was not deposited in the dock buffer: " + cobbleCount);
+            helper.assertTrue(ironCount == 1, "iron ingot was not deposited in the dock buffer: " + ironCount);
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 40)
+    public static void scavengerBotMigratesLegacyFourSlotCargoNbtToNineSlots(GameTestHelper helper) {
+        ScavengerBotEntity bot = ModEntities.SCAVENGER_BOT.get().create(helper.getLevel());
+        helper.assertTrue(bot != null, "failed to create scavenger bot");
+        ItemStackHandler legacy = new ItemStackHandler(4);
+        legacy.setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 12));
+        legacy.setStackInSlot(1, new ItemStack(Items.IRON_INGOT, 5));
+        legacy.setStackInSlot(2, new ItemStack(Items.COAL, 8));
+        legacy.setStackInSlot(3, new ItemStack(Items.OAK_PLANKS, 16));
+
+        CompoundTag tag = new CompoundTag();
+        tag.put("Cargo", legacy.serializeNBT(helper.getLevel().registryAccess()));
+        bot.readAdditionalSaveData(tag);
+
+        helper.assertValueEqual(ScavengerBotEntity.CARGO_SLOTS, bot.getCargo().getSlots(),
+                "legacy 4-slot cargo NBT must resize to 9 slots");
+        helper.assertTrue(bot.getCargo().getStackInSlot(0).is(Items.COBBLESTONE)
+                        && bot.getCargo().getStackInSlot(0).getCount() == 12,
+                "slot 0 lost during legacy cargo migration");
+        helper.assertTrue(bot.getCargo().getStackInSlot(3).is(Items.OAK_PLANKS)
+                        && bot.getCargo().getStackInSlot(3).getCount() == 16,
+                "slot 3 lost during legacy cargo migration");
+        helper.assertTrue(bot.getCargo().getStackInSlot(8).isEmpty(),
+                "new slot 8 must be accessible and empty");
+        helper.succeed();
     }
 }

@@ -16,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -294,8 +295,8 @@ public class MoltaSteamCrafterGameTests {
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
-        helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.CRAFTING_TABLE),
-                "menu preview must resolve crafting table");
+        helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.CRAFTING_TABLE),
+                "menu result slot must resolve crafting table");
 
         // Supply steam -> crafts directly from craftingGrid.
         crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
@@ -320,22 +321,24 @@ public class MoltaSteamCrafterGameTests {
         SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
 
         // 1) Right-click places exactly 1 item in unlocked 3x3 slot 0.
+        int grid0 = SteamCrafterMenu.CRAFT_SLOT_START;
         menu.setCarried(new ItemStack(Items.OAK_PLANKS, 8));
-        menu.clicked(0, 1, ClickType.PICKUP, player);
+        menu.clicked(grid0, 1, ClickType.PICKUP, player);
         helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(0).getCount() == 1
                         && menu.getCarried().getCount() == 7,
                 "right-click in unlocked mode must place 1 item");
 
         // Clear slot 0 back to carried.
-        menu.clicked(0, 0, ClickType.PICKUP, player); // swaps/merges into slot 0
-        menu.clicked(0, 0, ClickType.PICKUP, player); // picks all 8 back up
+        menu.clicked(grid0, 0, ClickType.PICKUP, player); // swaps/merges into slot 0
+        menu.clicked(grid0, 0, ClickType.PICKUP, player); // picks all 8 back up
         helper.assertTrue(menu.getCarried().getCount() == 8 && crafter.getCraftingGrid().getStackInSlot(0).isEmpty(),
                 "left-click pickup must retrieve stack from unlocked 3x3");
 
         // 2) QUICK_CRAFT drag across slots 0, 1, 3, 4 places 2 planks per slot.
         menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, player);
         for (int s : new int[] {0, 1, 3, 4}) {
-            menu.clicked(s, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+            menu.clicked(SteamCrafterMenu.CRAFT_SLOT_START + s,
+                    AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
         }
         menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, player);
         helper.assertTrue(menu.getCarried().isEmpty(), "QUICK_CRAFT must distribute all 8 planks");
@@ -343,8 +346,8 @@ public class MoltaSteamCrafterGameTests {
             helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(s).getCount() == 2,
                     "QUICK_CRAFT must distribute 2 planks to slot " + s);
         }
-        helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.CRAFTING_TABLE),
-                "preview must update immediately after QUICK_CRAFT");
+        helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.CRAFTING_TABLE),
+                "result slot must update immediately after QUICK_CRAFT");
 
         // 3) Shift-click moves stack from player inventory into unlocked 3x3, and back out.
         player.getInventory().setItem(0, new ItemStack(Items.STICK, 4));
@@ -352,7 +355,7 @@ public class MoltaSteamCrafterGameTests {
         menu.quickMoveStack(player, hotbarMenuSlot);
         helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(2).is(Items.STICK),
                 "shift-click in unlocked mode must place into first free 3x3 slot");
-        menu.quickMoveStack(player, 2);
+        menu.quickMoveStack(player, SteamCrafterMenu.CRAFT_SLOT_START + 2);
         helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(2).isEmpty()
                         && player.getInventory().countItem(Items.STICK) == 4,
                 "shift-click from unlocked 3x3 must return items to player inventory");
@@ -381,16 +384,17 @@ public class MoltaSteamCrafterGameTests {
         menu.setCarried(new ItemStack(Items.COBBLESTONE, 1));
         menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, player);
         for (int s : new int[] {0, 1, 2, 3, 5, 6, 7, 8}) {
-            menu.clicked(s, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+            menu.clicked(SteamCrafterMenu.CRAFT_SLOT_START + s,
+                    AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
         }
         menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, player);
         // Clear center slot 4 with right-click.
-        menu.clicked(4, 1, ClickType.PICKUP, player);
+        menu.clicked(SteamCrafterMenu.CRAFT_SLOT_START + 4, 1, ClickType.PICKUP, player);
         helper.assertTrue(menu.getCarried().getCount() == 1 && menu.getCarried().is(Items.COBBLESTONE),
                 "locked ghost drag edit must not consume carried stack");
-        helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.FURNACE),
-                "locked ghost pattern edit must update preview to furnace, got "
-                        + menu.getPreviewStack(helper.getLevel()));
+        ItemStack lockedResult = menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem();
+        helper.assertTrue(lockedResult.is(Items.FURNACE),
+                "locked ghost pattern edit must update result slot to furnace, got " + lockedResult);
 
         // 6) Unlock restores direct mode, clears ghost pattern, and buffer planks remain recoverable.
         menu.clickMenuButton(player, SteamCrafterMenu.BUTTON_TOGGLE_LOCK);
@@ -527,8 +531,9 @@ public class MoltaSteamCrafterGameTests {
             // Two planks stacked vertically match Sticks (1x2), as happens mid-placement for a chest/table.
             crafter.getCraftingGrid().setStackInSlot(0, new ItemStack(Items.OAK_PLANKS, 1));
             crafter.getCraftingGrid().setStackInSlot(3, new ItemStack(Items.OAK_PLANKS, 1));
-            helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.STICK),
-                    "preview must still show stick while GUI is open");
+            menu.broadcastChanges();
+            helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.STICK),
+                    "result slot must still show stick while GUI is open");
 
             helper.runAfterDelay(60, () -> {
                 helper.assertTrue(crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT).isEmpty(),
@@ -553,7 +558,7 @@ public class MoltaSteamCrafterGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
-    public static void crafterMenuCachesPreviewResultUntilGridChanges(GameTestHelper helper) {
+    public static void crafterMenuResultSlotTracksGridChanges(GameTestHelper helper) {
         BlockPos crafterPos = new BlockPos(2, 2, 2);
         helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
                 .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
@@ -563,22 +568,195 @@ public class MoltaSteamCrafterGameTests {
         SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
         crafter.getCraftingGrid().setStackInSlot(0, new ItemStack(Items.OAK_PLANKS, 1));
         crafter.getCraftingGrid().setStackInSlot(3, new ItemStack(Items.OAK_PLANKS, 1));
-
-        for (int i = 0; i < 5; i++) {
-            helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.STICK),
-                    "cached preview did not resolve stick on call " + i);
-        }
-        helper.assertValueEqual(1, menu.getPreviewRecomputeCount(),
-                "preview recomputed unnecessarily for an unchanged grid");
+        menu.broadcastChanges();
+        helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.STICK),
+                "result slot did not resolve stick");
 
         crafter.getCraftingGrid().setStackInSlot(1, new ItemStack(Items.OAK_PLANKS, 1));
         crafter.getCraftingGrid().setStackInSlot(4, new ItemStack(Items.OAK_PLANKS, 1));
-        for (int i = 0; i < 5; i++) {
-            helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.CRAFTING_TABLE),
-                    "cached preview did not update to crafting table on call " + i);
+        menu.broadcastChanges();
+        helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.CRAFTING_TABLE),
+                "result slot did not update to crafting table after grid change");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void steamCrafterResultSlotMatchesVanillaCraftingAndShiftCraft(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
+        for (int index : new int[] {0, 1, 3, 4}) {
+            crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 1));
         }
-        helper.assertValueEqual(2, menu.getPreviewRecomputeCount(),
-                "preview recomputed more than once after grid change");
+        menu.broadcastChanges();
+        helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.CRAFTING_TABLE),
+                "unlocked crafting grid must show crafting table in result slot");
+
+        ItemStack moved = menu.quickMoveStack(player, SteamCrafterMenu.RESULT_SLOT);
+        helper.assertTrue(!moved.isEmpty() && moved.is(Items.CRAFTING_TABLE),
+                "shift-click from result slot must craft and return the result");
+        helper.assertTrue(player.getInventory().countItem(Items.CRAFTING_TABLE) == 1,
+                "shift-crafted result must land in player inventory");
+        for (int index : new int[] {0, 1, 3, 4}) {
+            helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(index).isEmpty(),
+                    "shift-crafting must consume grid slot " + index);
+        }
+        helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().isEmpty(),
+                "result slot must be empty after shift-crafting");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void steamCrafterPreferredRecipeSelectionPersistsToAutoCraft(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+        for (int index : new int[] {0, 1, 3, 4}) {
+            crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 1));
+        }
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer observer = helper.makeMockServerPlayerInLevel();
+        try {
+            SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
+            // Simulate explicit player recipe selection through the menu (like RecipeBook / Polymorph / grid edit).
+            menu.slotsChanged(player.getInventory());
+            helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.CRAFTING_TABLE),
+                    "2x2 planks must resolve crafting table");
+            ResourceLocation expected = ResourceLocation.fromNamespaceAndPath("minecraft", "crafting_table");
+            helper.assertTrue(expected.equals(crafter.getPreferredRecipeId()),
+                    "menu must record selected crafting table recipe, got " + crafter.getPreferredRecipeId());
+
+            menu.clickMenuButton(player, SteamCrafterMenu.BUTTON_TOGGLE_LOCK);
+            helper.assertTrue(crafter.isPatternLocked(), "lock toggle button must lock pattern");
+            helper.assertTrue(expected.equals(crafter.getPreferredRecipeId()),
+                    "preferred recipe must survive locking into automation mode");
+
+            // Opening a second menu and running passive broadcastChanges must not wipe preferredRecipeId.
+            SteamCrafterMenu observerMenu = new SteamCrafterMenu(2, observer.getInventory(), crafter);
+            observerMenu.broadcastChanges();
+            helper.assertTrue(expected.equals(crafter.getPreferredRecipeId()),
+                    "passive menu open / broadcastChanges must not overwrite preferredRecipeId");
+
+            CompoundTag saved = crafter.saveWithFullMetadata(helper.getLevel().registryAccess());
+            helper.assertTrue(saved.contains("PreferredRecipe")
+                            && expected.toString().equals(saved.getString("PreferredRecipe")),
+                    "preferred recipe missing from saved NBT");
+            SteamCrafterBlockEntity restored = new SteamCrafterBlockEntity(crafterPos, crafter.getBlockState());
+            restored.loadWithComponents(saved, helper.getLevel().registryAccess());
+            helper.assertTrue(expected.equals(restored.getPreferredRecipeId()),
+                    "preferred recipe must restore from NBT, got " + restored.getPreferredRecipeId());
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(observer);
+        }
+
+        helper.succeedWhen(() -> helper.assertTrue(
+                crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT).is(Items.CRAFTING_TABLE),
+                "locked crafter did not auto-craft the preferred crafting table recipe"));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void steamCrafterTwoPlayersSharedGridCannotDuplicateFromStaleResultSlot(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        for (int index : new int[] {0, 1, 3, 4}) {
+            crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 1));
+        }
+
+        ServerPlayer playerA = helper.makeMockServerPlayerInLevel();
+        ServerPlayer playerB = helper.makeMockServerPlayerInLevel();
+        try {
+            SteamCrafterMenu menuA = new SteamCrafterMenu(1, playerA.getInventory(), crafter);
+            SteamCrafterMenu menuB = new SteamCrafterMenu(2, playerB.getInventory(), crafter);
+            helper.assertTrue(menuB.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.CRAFTING_TABLE),
+                    "precondition: player B sees crafting table before A clears grid");
+
+            // Player A removes one plank (breaking the recipe) on the same tick before B runs broadcastChanges.
+            menuA.clicked(SteamCrafterMenu.CRAFT_SLOT_START, 0, ClickType.PICKUP, playerA);
+            helper.assertTrue(menuA.getCarried().is(Items.OAK_PLANKS),
+                    "player A must pick up the plank");
+
+            // Without calling menuB.broadcastChanges(), player B tries to grab from the stale ResultSlot.
+            menuB.clicked(SteamCrafterMenu.RESULT_SLOT, 0, ClickType.PICKUP, playerB);
+            helper.assertTrue(menuB.getCarried().isEmpty(),
+                    "player B must NOT duplicate a crafting table from a stale ResultSlot");
+            helper.assertTrue(menuB.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().isEmpty(),
+                    "player B's stale ResultSlot must refresh to empty");
+
+            // Same check for shift-click after player A unlocks a locked ghost pattern.
+            for (int index : new int[] {0, 1, 3, 4}) {
+                crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 1));
+            }
+            menuA.clickMenuButton(playerA, SteamCrafterMenu.BUTTON_TOGGLE_LOCK);
+            menuB.broadcastChanges();
+            helper.assertTrue(menuB.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.CRAFTING_TABLE),
+                    "precondition: player B sees locked preview");
+            menuA.clickMenuButton(playerA, SteamCrafterMenu.BUTTON_TOGGLE_LOCK); // unlocks & clears ghost pattern
+            ItemStack shifted = menuB.quickMoveStack(playerB, SteamCrafterMenu.RESULT_SLOT);
+            helper.assertTrue(shifted.isEmpty() && playerB.getInventory().countItem(Items.CRAFTING_TABLE) == 0,
+                    "player B must NOT craft from stale locked preview after A unlocks");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(playerA);
+            helper.getLevel().getServer().getPlayerList().remove(playerB);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void steamCrafterServerPlayerUsesVanillaCraftingGridBridgeAndSlotZero(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+
+        ServerPlayer serverPlayer = helper.makeMockServerPlayerInLevel();
+        try {
+            SteamCrafterMenu menu = new SteamCrafterMenu(1, serverPlayer.getInventory(), crafter);
+            helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).container instanceof net.minecraft.world.inventory.ResultContainer,
+                    "slot 0 must be backed by vanilla ResultContainer for Polymorph auto-detection");
+            helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT) instanceof net.minecraft.world.inventory.ResultSlot,
+                    "slot 0 must be vanilla ResultSlot");
+
+            // Place 2x2 planks (2 each) via normal menu clicks as a real ServerPlayer.
+            menu.setCarried(new ItemStack(Items.OAK_PLANKS, 8));
+            menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, serverPlayer);
+            for (int s : new int[] {0, 1, 3, 4}) {
+                menu.clicked(SteamCrafterMenu.CRAFT_SLOT_START + s,
+                        AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, serverPlayer);
+            }
+            menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, serverPlayer);
+
+            helper.assertTrue(menu.getSlot(SteamCrafterMenu.RESULT_SLOT).getItem().is(Items.CRAFTING_TABLE),
+                    "ServerPlayer crafting grid must populate ResultSlot via vanilla CraftingGridBridge");
+
+            // Single left-click crafts 1 crafting table and leaves 1 plank per slot.
+            menu.clicked(SteamCrafterMenu.RESULT_SLOT, 0, ClickType.PICKUP, serverPlayer);
+            helper.assertTrue(menu.getCarried().is(Items.CRAFTING_TABLE) && menu.getCarried().getCount() == 1,
+                    "single click on ResultSlot must craft one table");
+            helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(0).getCount() == 1,
+                    "single click must consume exactly one plank per slot");
+
+            // Drop carried into inventory, then shift-click remaining recipe.
+            menu.setCarried(ItemStack.EMPTY);
+            ItemStack shifted = menu.quickMoveStack(serverPlayer, SteamCrafterMenu.RESULT_SLOT);
+            helper.assertTrue(shifted.is(Items.CRAFTING_TABLE)
+                            && serverPlayer.getInventory().countItem(Items.CRAFTING_TABLE) == 1,
+                    "shift-click on ResultSlot must craft remaining table into ServerPlayer inventory");
+            helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(0).isEmpty(),
+                    "grid must be empty after crafting second table");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(serverPlayer);
+        }
         helper.succeed();
     }
 }

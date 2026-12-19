@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -27,6 +29,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 @GameTestHolder(Molta.MODID)
 @PrefixGameTestTemplate(false)
@@ -185,6 +188,113 @@ public class MoltaHarvesterDockGameTests {
             }
             helper.assertTrue(berries >= 2 && berries <= 3,
                     "sweet berry yield outside 2..3 (double-drop regression?): " + berries);
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
+    public static void harvesterBotBatchHarvestsMultipleCropsBeforeReturning(GameTestHelper helper) {
+        BlockPos dockPos = new BlockPos(4, 2, 2);
+        BlockPos[] crops = {
+                new BlockPos(6, 2, 0),
+                new BlockPos(6, 2, 1),
+                new BlockPos(6, 2, 2),
+                new BlockPos(6, 2, 3)
+        };
+        placePlatform(helper, dockPos);
+        placeDock(helper, dockPos);
+        for (BlockPos cropPos : crops) {
+            helper.setBlock(cropPos.below(), Blocks.FARMLAND);
+            helper.setBlock(cropPos, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+        }
+        SteamHarvesterDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        fillSteam(dock);
+        BlockPos dockAbs = helper.absolutePos(dockPos);
+        boolean[] sawPartialHarvest = {false};
+
+        helper.onEachTick(() -> {
+            int harvested = 0;
+            for (BlockPos cropPos : crops) {
+                BlockState state = helper.getBlockState(cropPos);
+                if (state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == 0) {
+                    harvested++;
+                }
+            }
+            if (harvested == 0 || harvested == crops.length) {
+                return;
+            }
+            List<HarvesterBotEntity> bots = helper.getLevel().getEntitiesOfClass(HarvesterBotEntity.class,
+                    new AABB(dockAbs).inflate(16.0D), bot -> dockAbs.equals(bot.getDockPos()));
+            if (bots.isEmpty()) {
+                return;
+            }
+            sawPartialHarvest[0] = true;
+            helper.assertFalse(bots.get(0).isReturning(),
+                    "harvester bot started returning after only " + harvested + " of " + crops.length + " crops");
+        });
+
+        helper.succeedWhen(() -> {
+            for (BlockPos cropPos : crops) {
+                BlockState state = helper.getBlockState(cropPos);
+                helper.assertTrue(state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == 0,
+                        "crop at " + cropPos + " was not harvested: " + state);
+            }
+            helper.assertTrue(sawPartialHarvest[0], "test never observed a partial harvest");
+            int wheat = 0;
+            for (int slot = 0; slot < dock.getInventory().getSlots(); slot++) {
+                ItemStack stack = dock.getInventory().getStackInSlot(slot);
+                if (stack.is(Items.WHEAT)) {
+                    wheat += stack.getCount();
+                }
+            }
+            helper.assertTrue(wheat >= crops.length,
+                    "harvested wheat was not batched into the dock buffer: wheat=" + wheat);
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void harvesterBotSkipsProtectedCropAndContinuesToNextCrop(GameTestHelper helper) {
+        BlockPos dockPos = new BlockPos(4, 2, 2);
+        BlockPos protectedCrop = new BlockPos(5, 2, 2);
+        BlockPos openCrop = new BlockPos(6, 2, 2);
+
+        placePlatform(helper, dockPos);
+        placeDock(helper, dockPos);
+        helper.setBlock(protectedCrop.below(), Blocks.FARMLAND);
+        helper.setBlock(protectedCrop, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+        helper.setBlock(openCrop.below(), Blocks.FARMLAND);
+        helper.setBlock(openCrop, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+
+        SteamHarvesterDockBlockEntity dock = helper.getBlockEntity(dockPos);
+        fillSteam(dock);
+
+        BlockPos protectedAbs = helper.absolutePos(protectedCrop);
+        int[] cancelCount = {0};
+        Consumer<BlockEvent.BreakEvent> protector = event -> {
+            if (event.getPos().equals(protectedAbs)) {
+                cancelCount[0]++;
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(protector);
+
+        helper.succeedWhen(() -> {
+            BlockState protectedState = helper.getBlockState(protectedCrop);
+            BlockState openState = helper.getBlockState(openCrop);
+            helper.assertTrue(protectedState.is(Blocks.WHEAT) && protectedState.getValue(CropBlock.AGE) == 7,
+                    "protected wheat must remain untouched");
+            helper.assertTrue(openState.is(Blocks.WHEAT) && openState.getValue(CropBlock.AGE) == 0,
+                    "harvester bot stalled on protected crop instead of harvesting the next crop");
+            int wheat = 0;
+            for (int slot = 0; slot < dock.getInventory().getSlots(); slot++) {
+                ItemStack stack = dock.getInventory().getStackInSlot(slot);
+                if (stack.is(Items.WHEAT)) {
+                    wheat += stack.getCount();
+                }
+            }
+            helper.assertTrue(wheat >= 1, "harvested wheat from open crop was not returned to dock");
+            helper.assertTrue(cancelCount[0] <= 3,
+                    "protected crop was retried too many times instead of cooling down: " + cancelCount[0]);
+            NeoForge.EVENT_BUS.unregister(protector);
         });
     }
 }

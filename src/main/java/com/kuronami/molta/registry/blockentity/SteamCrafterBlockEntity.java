@@ -49,6 +49,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -85,6 +86,8 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
 
     private boolean patternLocked = false;
     private boolean suppressAutoLock = false;
+    @Nullable
+    private ResourceLocation preferredRecipeId;
     @Nullable
     private ResourceLocation activeRecipeId;
     private final Set<ServerPlayer> openMenuPlayers = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -159,6 +162,25 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         return patternLocked;
     }
 
+    /** Recipe explicitly selected for the current pattern, or {@code null} when none is selected. */
+    @Nullable
+    public ResourceLocation getPreferredRecipeId() {
+        return preferredRecipeId;
+    }
+
+    public void setPreferredRecipeId(@Nullable ResourceLocation recipeId) {
+        if (Objects.equals(this.preferredRecipeId, recipeId)) {
+            return;
+        }
+        this.preferredRecipeId = recipeId;
+        this.patternRevision++;
+        setChanged();
+    }
+
+    public int getPatternRevision() {
+        return patternRevision;
+    }
+
     /** Active 3x3 slot stack for world-deck rendering (ghost pattern when locked, crafting grid otherwise). */
     public ItemStack getDisplayPatternSlot(int index) {
         if (index < 0 || index >= GHOST_SLOTS) {
@@ -194,6 +216,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
                 this.patternLocked = true;
             } else {
                 this.patternLocked = false;
+                this.preferredRecipeId = null;
                 clearHandler(ghostPattern);
             }
         } finally {
@@ -575,7 +598,23 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
             return List.of();
         }
         CraftingInput patternInput = CraftingInput.of(3, 3, pattern);
-        return List.copyOf(manager.getRecipesFor(RecipeType.CRAFTING, patternInput, level));
+        List<RecipeHolder<CraftingRecipe>> candidates = manager.getRecipesFor(RecipeType.CRAFTING, patternInput, level);
+        if (preferredRecipeId != null && candidates.size() > 1) {
+            List<RecipeHolder<CraftingRecipe>> ordered = new ArrayList<>(candidates.size());
+            RecipeHolder<CraftingRecipe> preferred = null;
+            for (RecipeHolder<CraftingRecipe> holder : candidates) {
+                if (holder.id().equals(preferredRecipeId)) {
+                    preferred = holder;
+                } else {
+                    ordered.add(holder);
+                }
+            }
+            if (preferred != null) {
+                ordered.add(0, preferred);
+            }
+            return List.copyOf(ordered);
+        }
+        return List.copyOf(candidates);
     }
 
     @Nullable
@@ -989,6 +1028,9 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         tag.putBoolean("PatternLocked", patternLocked);
         tag.put("CraftingGrid", craftingGrid.serializeNBT(provider));
         tag.put("GhostPattern", ghostPattern.serializeNBT(provider));
+        if (preferredRecipeId != null) {
+            tag.putString("PreferredRecipe", preferredRecipeId.toString());
+        }
     }
 
     @Override
@@ -1012,6 +1054,9 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         } else {
             patternLocked = hasAnyItem(ghostPattern);
         }
+        preferredRecipeId = tag.contains("PreferredRecipe")
+                ? ResourceLocation.tryParse(tag.getString("PreferredRecipe"))
+                : null;
         patternRevision++;
         if (tag.contains("Deployed")) {
             animation.markDeployed();

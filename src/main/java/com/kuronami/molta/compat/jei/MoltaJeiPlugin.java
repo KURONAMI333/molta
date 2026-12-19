@@ -12,6 +12,7 @@ import com.kuronami.molta.client.OreWasherScreen;
 import com.kuronami.molta.client.SteamSawScreen;
 import com.kuronami.molta.client.DistillationAlembicScreen;
 import com.kuronami.molta.client.QuenchingBathScreen;
+import com.kuronami.molta.client.SteamCrafterScreen;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
@@ -26,25 +27,35 @@ import com.kuronami.molta.recipe.DistillingRecipe;
 import com.kuronami.molta.recipe.QuenchingRecipe;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModRecipeTypes;
+import com.kuronami.molta.registry.menu.ModMenus;
+import com.kuronami.molta.registry.menu.SteamCrafterMenu;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.transfer.IRecipeTransferError;
+import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @JeiPlugin
 public class MoltaJeiPlugin implements IModPlugin {
@@ -220,6 +231,57 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipeCatalysts(CORE_FORGING_TYPE,
                 ModBlocks.MAGMA_CORE_CONTROLLER.get());
         registration.addRecipeCatalysts(RecipeTypes.STONECUTTING, ModBlocks.STEAM_SAW.get());
+        registration.addRecipeCatalysts(RecipeTypes.CRAFTING, ModBlocks.STEAM_CRAFTER.get());
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        var transferHelper = registration.getTransferHelper();
+        registration.addRecipeTransferHandler(new IRecipeTransferInfo<SteamCrafterMenu, RecipeHolder<CraftingRecipe>>() {
+            @Override
+            public Class<? extends SteamCrafterMenu> getContainerClass() {
+                return SteamCrafterMenu.class;
+            }
+
+            @Override
+            public Optional<MenuType<SteamCrafterMenu>> getMenuType() {
+                return Optional.of(ModMenus.STEAM_CRAFTER.get());
+            }
+
+            @Override
+            public RecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
+                return RecipeTypes.CRAFTING;
+            }
+
+            @Override
+            public boolean canHandle(SteamCrafterMenu container, RecipeHolder<CraftingRecipe> recipe) {
+                return !container.isPatternLocked();
+            }
+
+            @Override
+            @Nullable
+            public IRecipeTransferError getHandlingError(SteamCrafterMenu container, RecipeHolder<CraftingRecipe> recipe) {
+                return container.isPatternLocked() ? transferHelper.createInternalError() : null;
+            }
+
+            @Override
+            public List<Slot> getRecipeSlots(SteamCrafterMenu container, RecipeHolder<CraftingRecipe> recipe) {
+                List<Slot> slots = new ArrayList<>(SteamCrafterMenu.GHOST_SLOTS);
+                for (int i = SteamCrafterMenu.CRAFT_SLOT_START; i < SteamCrafterMenu.CRAFT_SLOT_END; i++) {
+                    slots.add(container.getSlot(i));
+                }
+                return slots;
+            }
+
+            @Override
+            public List<Slot> getInventorySlots(SteamCrafterMenu container, RecipeHolder<CraftingRecipe> recipe) {
+                List<Slot> slots = new ArrayList<>(36);
+                for (int i = SteamCrafterMenu.PLAYER_START; i < container.slots.size(); i++) {
+                    slots.add(container.getSlot(i));
+                }
+                return slots;
+            }
+        });
     }
 
     @Override
@@ -234,5 +296,6 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipeClickArea(SteamSawScreen.class, 68, 35, 23, 17, SAWING_TYPE);
         registration.addRecipeClickArea(DistillationAlembicScreen.class, 74, 36, 23, 17, DISTILLING_TYPE);
         registration.addRecipeClickArea(QuenchingBathScreen.class, 74, 36, 23, 17, QUENCHING_TYPE);
+        registration.addRecipeClickArea(SteamCrafterScreen.class, 86, 38, 23, 17, RecipeTypes.CRAFTING);
     }
 }
