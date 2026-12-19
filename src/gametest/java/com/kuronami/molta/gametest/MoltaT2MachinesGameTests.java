@@ -16,10 +16,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -148,6 +150,48 @@ public class MoltaT2MachinesGameTests {
                     "steam pump did not pump 1000 mB lava");
             helper.assertTrue(helper.getBlockState(lavaSource).is(Blocks.COBBLESTONE),
                     "steam pump did not replace lava source with cobblestone");
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void oreWasherWaitsWithoutDroppingBonusWhenOutputsFull(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        Direction facing = Direction.EAST;
+        helper.setBlock(pos, ModBlocks.ORE_WASHER.get().defaultBlockState()
+                .setValue(OreWasherBlock.FACING, facing));
+        for (Vec3i offset : OreWasherBlock.FOOTPRINT.worldOffsets(facing)) {
+            helper.setBlock(pos.offset(offset),
+                    MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
+        }
+        OreWasherBlockEntity washer = helper.getBlockEntity(pos);
+        washer.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        washer.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        washer.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
+        // Primary slot has room for 1 washed dust, but slots 2 and 3 are full so bonus nuggets cannot fit.
+        washer.getInventory().setStackInSlot(1, new ItemStack(ModItems.WASHED_IRON_DUST.get(), 63));
+        washer.getInventory().setStackInSlot(2, new ItemStack(Items.COBBLESTONE, 64));
+        washer.getInventory().setStackInSlot(3, new ItemStack(Items.COBBLESTONE, 64));
+
+        BlockPos abs = helper.absolutePos(pos);
+        helper.runAfterDelay(120, () -> {
+            helper.assertValueEqual(washer.getProgress(), 0,
+                    "ore washer progressed despite lacking room for bonus outputs");
+            helper.assertTrue(washer.getInventory().getStackInSlot(0).is(Items.RAW_IRON),
+                    "ore washer consumed raw iron when bonus outputs could not fit");
+            int dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new AABB(abs).inflate(3.0)).size();
+            helper.assertValueEqual(dropped, 0, "ore washer dropped items on the ground");
+
+            // Free output slots 2 & 3 -> washing completes cleanly without dropping anything.
+            washer.getInventory().setStackInSlot(2, ItemStack.EMPTY);
+            washer.getInventory().setStackInSlot(3, ItemStack.EMPTY);
+            helper.succeedWhen(() -> {
+                helper.assertValueEqual(washer.getInventory().getStackInSlot(1).getCount(), 64,
+                        "ore washer did not resume once output slot opened");
+                int droppedAfter = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                        new AABB(abs).inflate(3.0)).size();
+                helper.assertValueEqual(droppedAfter, 0, "ore washer dropped bonus items on the ground");
+            });
         });
     }
 }

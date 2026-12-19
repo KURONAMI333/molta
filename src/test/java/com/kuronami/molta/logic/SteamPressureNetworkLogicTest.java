@@ -103,14 +103,42 @@ class SteamPressureNetworkLogicTest {
         assertEquals(8.0, SteamPressureNetworkLogic.pressureBar(15_000, 10_000, true), EPS);
         assertEquals(6.0, SteamPressureNetworkLogic.pressureBar(10_000, 10_000, false), EPS);
 
-        // Supply/load model: supply rating governs steady pressure regardless of volume.
-        assertEquals(0, SteamPressureNetworkLogic.networkPressureMbar(1_000, 1_000, false, 0, 0, 0, 0));
+        // Supply/load model: supply rating governs steady pressure when active;
+        // stored residual pressure (up to 6.0 / 8.0 BAR) takes over when unpowered.
+        assertEquals(6_000, SteamPressureNetworkLogic.networkPressureMbar(1_000, 1_000, false, 0, 0, 0, 0));
+        assertEquals(3_000, SteamPressureNetworkLogic.networkPressureMbar(500, 1_000, false, 0, 0, 0, 0));
+        assertEquals(0, SteamPressureNetworkLogic.networkPressureMbar(0, 1_000, false, 0, 0, 0, 0));
+        assertEquals(8_000, SteamPressureNetworkLogic.networkPressureMbar(1_000, 1_000, true, 0, 0, 0, 0));
         assertEquals(7_000, SteamPressureNetworkLogic.networkPressureMbar(1_000, 1_000, false, 7_000, 40, 40, 0));
         assertEquals(7_000, SteamPressureNetworkLogic.networkPressureMbar(1_000, 20_000, false, 7_000, 40, 40, 0));
         assertEquals(9_000, SteamPressureNetworkLogic.networkPressureMbar(1_000, 10_000, false, 11_500, 0, 0, 0));
         assertEquals(11_500, SteamPressureNetworkLogic.networkPressureMbar(1_000, 10_000, true, 11_500, 0, 0, 0));
         assertEquals(12_000, SteamPressureNetworkLogic.networkPressureMbar(1_000, 10_000, true, 15_000, 0, 0, 0));
         assertEquals(8_200, SteamPressureNetworkLogic.networkPressureMbar(1_000, 10_000, false, 9_000, 0, 0, 8_200));
+    }
+
+    @Test
+    void storedPressureAllowsResidualDrainAndZeroWhenEmpty() {
+        assertEquals(0, SteamPressureNetworkLogic.storedPressureMbar(0, 96_000, false));
+        assertEquals(0, SteamPressureNetworkLogic.storedPressureMbar(1_000, 0, false));
+        assertEquals(6_000, SteamPressureNetworkLogic.storedPressureMbar(96_000, 96_000, false));
+        assertEquals(6_000, SteamPressureNetworkLogic.storedPressureMbar(144_000, 96_000, false));
+        assertEquals(3_000, SteamPressureNetworkLogic.storedPressureMbar(48_000, 96_000, false));
+        assertEquals(8_000, SteamPressureNetworkLogic.storedPressureMbar(96_000, 96_000, true));
+        assertEquals(8_000, SteamPressureNetworkLogic.storedPressureMbar(144_000, 96_000, true));
+        // Even 1 mB left in a huge drum keeps 1 mbar so consumers can empty it.
+        assertEquals(1, SteamPressureNetworkLogic.storedPressureMbar(1, 96_000, false));
+    }
+
+    @Test
+    void bufferUsesActualStoredSteamAmountNotRatedVolume() {
+        int draw = SteamPressureNetworkLogic.greatForgePressImpactDrawMb(1);
+        int nearlyEmptyDrum = SteamPressureNetworkLogic.networkPressureMbar(
+                1_000, 96_000, false, 6_000, 0, draw, 0);
+        int fullDrum = SteamPressureNetworkLogic.networkPressureMbar(
+                96_000, 96_000, false, 6_000, 0, draw, 0);
+        assertEquals(0, nearlyEmptyDrum, "1,000 mB in a 96,000 mB drum must sag completely under 3,200 mB draw");
+        assertTrue(fullDrum > 5_700, "full 96,000 mB drum must damp 3,200 mB impact, got " + fullDrum);
     }
 
     @Test
@@ -193,7 +221,7 @@ class SteamPressureNetworkLogicTest {
     }
 
     @Test
-    void unloadSequentialPipesAndDrumAt84BarKeepsPressureAndReloadsExactly() {
+    void unloadSequentialPipesAndDrumKeepsRatioAndReloadsExactly() {
         long drum = SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB;
         PoolState pool = steamPool(106_000, 148_400);
         assertEquals(6_000, pool.pressureMbar());
@@ -204,10 +232,10 @@ class SteamPressureNetworkLogicTest {
             UnloadResult result = SteamPressureNetworkLogic.unloadMember(current, member);
             savedOrder.add(result.savedShareMb());
             current = result.remainingPool();
-            assertTrue(current.pressureMbar() <= 8_500, "pressure jumped after unload");
             if (current.ratedVolumeMb() > 0) {
                 assertEquals(current.ratedVolumeMb() * 14, current.amountMb() * 10);
-                assertEquals(6_000, current.pressureMbar());
+                long ratioMbar = (current.amountMb() * 6_000L) / current.ratedVolumeMb();
+                assertEquals(8_400L, ratioMbar, "amount-to-volume ratio jumped after unload");
             } else {
                 assertEquals(0, current.pressureMbar());
             }
@@ -226,26 +254,26 @@ class SteamPressureNetworkLogicTest {
         }
         assertEquals(106_000, reloaded.ratedVolumeMb());
         assertEquals(148_400, reloaded.amountMb());
-        assertEquals(6_000, reloaded.pressureMbar());
+        assertEquals(8_400L, (reloaded.amountMb() * 6_000L) / reloaded.ratedVolumeMb());
     }
 
     @Test
-    void unloadDrumFirstBulkAt84BarKeepsPressure() {
+    void unloadDrumFirstBulkKeepsRatio() {
         PoolState pool = steamPool(106_000, 148_400);
         UnloadResult drumOut = SteamPressureNetworkLogic.unloadMember(
                 pool, (int) SteamPressureNetworkLogic.PRESSURE_DRUM_VOLUME_MB);
         assertEquals(134_400, drumOut.savedShareMb());
         assertEquals(10_000, drumOut.remainingPool().ratedVolumeMb());
         assertEquals(14_000, drumOut.remainingPool().amountMb());
-        assertEquals(6_000, drumOut.remainingPool().pressureMbar());
+        assertEquals(8_400L, (drumOut.remainingPool().amountMb() * 6_000L) / drumOut.remainingPool().ratedVolumeMb());
 
         UnloadResult pipeOut = SteamPressureNetworkLogic.unloadMember(drumOut.remainingPool(), 5_000);
         assertEquals(7_000, pipeOut.savedShareMb());
-        assertEquals(6_000, pipeOut.remainingPool().pressureMbar());
+        assertEquals(8_400L, (pipeOut.remainingPool().amountMb() * 6_000L) / pipeOut.remainingPool().ratedVolumeMb());
     }
 
     @Test
-    void unloadAt80BarNeverApproachesOverpressure() {
+    void unloadAt80BarKeepsRatioAndNeverApproachesOverpressure() {
         PoolState pool = steamPool(106_000, 141_333);
         assertEquals(6_000, pool.pressureMbar());
         int[] members = {96_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000};
@@ -255,11 +283,9 @@ class SteamPressureNetworkLogicTest {
             UnloadResult result = SteamPressureNetworkLogic.unloadMember(current, member);
             savedTotal += result.savedShareMb();
             current = result.remainingPool();
-            assertTrue(current.pressureMbar() <= 8_500);
             if (current.ratedVolumeMb() > 0) {
                 long ratioMbar = (current.amountMb() * 6_000L) / current.ratedVolumeMb();
                 assertTrue(ratioMbar >= 7_900 && ratioMbar <= 8_500, "ratioMbar=" + ratioMbar);
-                assertEquals(6_000, current.pressureMbar());
             } else {
                 assertEquals(0, current.pressureMbar());
             }
@@ -268,7 +294,7 @@ class SteamPressureNetworkLogicTest {
         // Unloading a single pipe from a small pool keeps the ratio too.
         UnloadResult single = SteamPressureNetworkLogic.unloadMember(steamPool(10_000, 14_000), 1_000);
         assertEquals(1_400, single.savedShareMb());
-        assertEquals(6_000, single.remainingPool().pressureMbar());
+        assertEquals(8_400L, (single.remainingPool().amountMb() * 6_000L) / single.remainingPool().ratedVolumeMb());
         // Zero and oversized members are safe.
         assertEquals(0, SteamPressureNetworkLogic.unloadMember(pool, 0).savedShareMb());
         UnloadResult all = SteamPressureNetworkLogic.unloadMember(steamPool(1_000, 1_400), 8_000);

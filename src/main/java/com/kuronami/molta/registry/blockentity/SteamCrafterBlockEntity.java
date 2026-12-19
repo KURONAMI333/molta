@@ -46,7 +46,10 @@ import software.bernie.geckolib.animation.AnimatableManager;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Steam crafting machine with two modes controlled by {@link #isPatternLocked()}:
@@ -84,6 +87,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     private boolean suppressAutoLock = false;
     @Nullable
     private ResourceLocation activeRecipeId;
+    private final Set<ServerPlayer> openMenuPlayers = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private int clientSyncedPressureMbar = -1;
     private boolean clientSyncedSuperheated;
@@ -461,9 +465,38 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         return effectiveTicks;
     }
 
+    public void onMenuOpened(ServerPlayer player) {
+        if (player != null) {
+            openMenuPlayers.add(player);
+        }
+    }
+
+    public void onMenuClosed(ServerPlayer player) {
+        if (player != null) {
+            openMenuPlayers.remove(player);
+        }
+    }
+
+    public boolean hasOpenUnlockedGui() {
+        if (patternLocked || openMenuPlayers.isEmpty()) {
+            return false;
+        }
+        openMenuPlayers.removeIf(p -> p.isRemoved()
+                || !(p.containerMenu instanceof SteamCrafterMenu menu)
+                || menu.machine() != this);
+        return !openMenuPlayers.isEmpty();
+    }
+
     @Override
     protected void processTick() {
         if (level == null) {
+            setActive(false);
+            return;
+        }
+        if (!patternLocked && hasOpenUnlockedGui()) {
+            progress = 0;
+            activeRecipeId = null;
+            effectiveTicks = BASE_TICKS;
             setActive(false);
             return;
         }

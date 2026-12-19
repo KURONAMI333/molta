@@ -16,6 +16,9 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
+import javax.annotation.Nullable;
+import java.util.Arrays;
+
 /**
  * Menu for {@link SteamCrafterBlockEntity}.
  * Slots:
@@ -54,6 +57,13 @@ public class SteamCrafterMenu extends AbstractContainerMenu {
     private final boolean clientSide;
     private boolean ghostQuickCrafting;
     private int ghostQuickCraftType;
+    private final ItemStack[] cachedPreviewGrid = new ItemStack[GHOST_SLOTS];
+    private ItemStack cachedPreviewStack = ItemStack.EMPTY;
+    @Nullable
+    private Level cachedPreviewLevel;
+    private boolean cachedPreviewLocked;
+    private boolean previewCacheValid;
+    private int previewRecomputeCount;
 
     public SteamCrafterMenu(int windowId, Inventory playerInventory, BlockPos pos) {
         this(windowId, playerInventory, resolveMachine(playerInventory, pos));
@@ -108,8 +118,13 @@ public class SteamCrafterMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInventory, col, 8 + col * 18, 172));
         }
+        Arrays.fill(this.cachedPreviewGrid, ItemStack.EMPTY);
         addDataSlots(data);
         refreshFromMachine();
+        if (!this.clientSide && machine != null && playerInventory != null
+                && playerInventory.player instanceof ServerPlayer serverPlayer) {
+            machine.onMenuOpened(serverPlayer);
+        }
     }
 
     private void addGridSlots() {
@@ -175,9 +190,44 @@ public class SteamCrafterMenu extends AbstractContainerMenu {
         return machine != null && machine.isPatternLocked();
     }
 
-    /** Computes the live output preview stack for the current 3x3 pattern/grid on either side. */
+    /** Computes the cached output preview stack for the current 3x3 pattern/grid, recomputing only on changes. */
     public ItemStack getPreviewStack(Level level) {
-        return SteamCrafterBlockEntity.computePreviewResult(level, activeGridHandler);
+        if (level == null) {
+            return ItemStack.EMPTY;
+        }
+        boolean locked = isPatternLocked();
+        boolean match = previewCacheValid && cachedPreviewLevel == level && cachedPreviewLocked == locked;
+        if (match) {
+            for (int i = 0; i < GHOST_SLOTS; i++) {
+                if (!ItemStack.matches(cachedPreviewGrid[i], activeGridHandler.getStackInSlot(i))) {
+                    match = false;
+                    break;
+                }
+            }
+        }
+        if (!match) {
+            for (int i = 0; i < GHOST_SLOTS; i++) {
+                cachedPreviewGrid[i] = activeGridHandler.getStackInSlot(i).copy();
+            }
+            cachedPreviewLevel = level;
+            cachedPreviewLocked = locked;
+            cachedPreviewStack = SteamCrafterBlockEntity.computePreviewResult(level, activeGridHandler);
+            previewCacheValid = true;
+            previewRecomputeCount++;
+        }
+        return cachedPreviewStack.copy();
+    }
+
+    public int getPreviewRecomputeCount() {
+        return previewRecomputeCount;
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (!clientSide && machine != null && player instanceof ServerPlayer serverPlayer) {
+            machine.onMenuClosed(serverPlayer);
+        }
     }
 
     public void refreshFromMachine() {

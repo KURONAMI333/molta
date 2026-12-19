@@ -17,6 +17,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -506,6 +508,77 @@ public class MoltaSteamCrafterGameTests {
         int totalDropped = drops.stream().mapToInt(e -> e.getItem().getCount()).sum();
         helper.assertTrue(totalDropped == 5,
                 "breaking unlocked crafter must drop craftingGrid contents, got " + totalDropped);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void unlockedCrafterPausesWhileServerPlayerGuiOpenAndCraftsAfterClose(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+
+        ServerPlayer fakePlayer = FakePlayerFactory.getMinecraft(helper.getLevel());
+        SteamCrafterMenu menu = new SteamCrafterMenu(1, fakePlayer.getInventory(), crafter);
+        fakePlayer.containerMenu = menu;
+        try {
+            // Two planks stacked vertically match Sticks (1x2), as happens mid-placement for a chest/table.
+            crafter.getCraftingGrid().setStackInSlot(0, new ItemStack(Items.OAK_PLANKS, 1));
+            crafter.getCraftingGrid().setStackInSlot(3, new ItemStack(Items.OAK_PLANKS, 1));
+            helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.STICK),
+                    "preview must still show stick while GUI is open");
+
+            helper.runAfterDelay(60, () -> {
+                helper.assertTrue(crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT).isEmpty(),
+                        "unlocked crafter crafted sticks prematurely while GUI was open");
+                helper.assertValueEqual(0, crafter.getProgress(),
+                        "unlocked crafter advanced progress while GUI was open");
+                helper.assertTrue(crafter.getCraftingGrid().getStackInSlot(0).is(Items.OAK_PLANKS)
+                                && crafter.getCraftingGrid().getStackInSlot(3).is(Items.OAK_PLANKS),
+                        "unlocked crafter consumed planks while GUI was open");
+
+                menu.removed(fakePlayer);
+                fakePlayer.containerMenu = fakePlayer.inventoryMenu;
+
+                helper.succeedWhen(() -> helper.assertTrue(
+                        crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT).is(Items.STICK),
+                        "unlocked crafter did not resume crafting after GUI closed"));
+            });
+        } catch (Throwable t) {
+            fakePlayer.containerMenu = fakePlayer.inventoryMenu;
+            throw t;
+        }
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void crafterMenuCachesPreviewResultUntilGridChanges(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SteamCrafterMenu menu = new SteamCrafterMenu(1, player.getInventory(), crafter);
+        crafter.getCraftingGrid().setStackInSlot(0, new ItemStack(Items.OAK_PLANKS, 1));
+        crafter.getCraftingGrid().setStackInSlot(3, new ItemStack(Items.OAK_PLANKS, 1));
+
+        for (int i = 0; i < 5; i++) {
+            helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.STICK),
+                    "cached preview did not resolve stick on call " + i);
+        }
+        helper.assertValueEqual(1, menu.getPreviewRecomputeCount(),
+                "preview recomputed unnecessarily for an unchanged grid");
+
+        crafter.getCraftingGrid().setStackInSlot(1, new ItemStack(Items.OAK_PLANKS, 1));
+        crafter.getCraftingGrid().setStackInSlot(4, new ItemStack(Items.OAK_PLANKS, 1));
+        for (int i = 0; i < 5; i++) {
+            helper.assertTrue(menu.getPreviewStack(helper.getLevel()).is(Items.CRAFTING_TABLE),
+                    "cached preview did not update to crafting table on call " + i);
+        }
+        helper.assertValueEqual(2, menu.getPreviewRecomputeCount(),
+                "preview recomputed more than once after grid change");
         helper.succeed();
     }
 }

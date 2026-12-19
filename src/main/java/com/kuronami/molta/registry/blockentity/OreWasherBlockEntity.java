@@ -20,7 +20,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -36,6 +35,8 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
@@ -168,7 +169,12 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         }
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
         int batch = availableBatches(0, 1);
-        if (batch <= 0 || !canFitInOutputs(scaled(recipe.getPrimaryOutput(), batch))) {
+        float sieveBonus = (hasByproductSieve() ? 0.20F : 0.0F)
+                + (hasPrecisionBonus() ? 0.10F : 0.0F)
+                + overdriveByproductBonus();
+        float primaryChance = Math.min(1.0F, recipe.getBonusPrimaryChance() + sieveBonus);
+        float byproductChance = Math.min(1.0F, recipe.getBonusByproductChance() + sieveBonus);
+        if (batch <= 0 || !canFitPlannedOutputs(recipe, batch, primaryChance, byproductChance)) {
             setActive(false);
             return;
         }
@@ -190,6 +196,11 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
+            if (!canFitPlannedOutputs(recipe, batch, primaryChance, byproductChance)) {
+                progress = effectiveTicks;
+                setActive(false);
+                return;
+            }
             ItemStack remainder = insertIntoOutputs(scaled(recipe.getPrimaryOutput(), batch));
             if (!remainder.isEmpty()) {
                 progress = effectiveTicks;
@@ -197,18 +208,66 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
                 return;
             }
             consumeFromSlot(0, batch);
-            float sieveBonus = (hasByproductSieve() ? 0.20F : 0.0F)
-                    + (hasPrecisionBonus() ? 0.10F : 0.0F)
-                    + overdriveByproductBonus();
             for (int i = 0; i < batch; i++) {
-                rollBonus(recipe.getBonusPrimaryNugget(),
-                        Math.min(1.0F, recipe.getBonusPrimaryChance() + sieveBonus));
-                rollBonus(recipe.getBonusByproductNugget(),
-                        Math.min(1.0F, recipe.getBonusByproductChance() + sieveBonus));
+                rollBonus(recipe.getBonusPrimaryNugget(), primaryChance);
+                rollBonus(recipe.getBonusByproductNugget(), byproductChance);
             }
             progress = 0;
             waterConsumed = 0;
         }
+    }
+
+    private boolean canFitPlannedOutputs(WashingRecipe recipe, int batch,
+                                         float primaryChance, float byproductChance) {
+        List<ItemStack> expected = new ArrayList<>(3);
+        expected.add(scaled(recipe.getPrimaryOutput(), batch));
+        if (!recipe.getBonusPrimaryNugget().isEmpty() && primaryChance > 0.0F) {
+            expected.add(scaled(recipe.getBonusPrimaryNugget(), batch));
+        }
+        if (!recipe.getBonusByproductNugget().isEmpty() && byproductChance > 0.0F) {
+            expected.add(scaled(recipe.getBonusByproductNugget(), batch));
+        }
+        return canFitAllInOutputs(expected);
+    }
+
+    private boolean canFitAllInOutputs(List<ItemStack> stacks) {
+        int[] slots = outputSlots();
+        ItemStack[] sim = new ItemStack[slots.length];
+        for (int i = 0; i < slots.length; i++) {
+            sim[i] = inventory.getStackInSlot(slots[i]).copy();
+        }
+        for (ItemStack incoming : stacks) {
+            if (incoming == null || incoming.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = incoming.copy();
+            for (int i = 0; i < slots.length && !remaining.isEmpty(); i++) {
+                ItemStack existing = sim[i];
+                if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, remaining)) {
+                    continue;
+                }
+                int limit = Math.min(existing.getMaxStackSize(), inventory.getSlotLimit(slots[i]));
+                int room = limit - existing.getCount();
+                if (room > 0) {
+                    int moved = Math.min(room, remaining.getCount());
+                    existing.grow(moved);
+                    remaining.shrink(moved);
+                }
+            }
+            for (int i = 0; i < slots.length && !remaining.isEmpty(); i++) {
+                if (!sim[i].isEmpty()) {
+                    continue;
+                }
+                int limit = Math.min(remaining.getMaxStackSize(), inventory.getSlotLimit(slots[i]));
+                int moved = Math.min(limit, remaining.getCount());
+                sim[i] = remaining.copyWithCount(moved);
+                remaining.shrink(moved);
+            }
+            if (!remaining.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void resetWork() {
@@ -224,13 +283,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
             return;
         }
         if (level.random.nextFloat() < chance) {
-            ItemStack left = insertIntoOutputs(bonus);
-            if (!left.isEmpty()) {
-                ItemEntity entity = new ItemEntity(level, worldPosition.getX() + 0.5,
-                        worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, left);
-                entity.setDefaultPickUpDelay();
-                level.addFreshEntity(entity);
-            }
+            insertIntoOutputs(bonus);
         }
     }
 

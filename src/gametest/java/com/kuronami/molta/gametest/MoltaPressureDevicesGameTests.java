@@ -7,6 +7,7 @@ import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
@@ -31,6 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -147,8 +149,8 @@ public class MoltaPressureDevicesGameTests {
                     "drum controller must carry the whole rated volume");
 
             IFluidHandler drumHandler = drum.handler(null);
-            int filled = fillViaHandler(drumHandler, 48000, PressureDrumBlockEntity.MAX_FLOW_MB_PER_TICK);
-            helper.assertValueEqual(filled, 48000, "drum handler fill");
+            int filled = fillViaHandler(drumHandler, 96000, PressureDrumBlockEntity.MAX_FLOW_MB_PER_TICK);
+            helper.assertValueEqual(filled, 96000, "drum handler fill");
             before.reportSupplyPressure(6000);
             double pressureBefore = before.pressureBar();
             int drained = drainViaHandler(drumHandler, 3200, PressureDrumBlockEntity.MAX_FLOW_MB_PER_TICK);
@@ -158,7 +160,7 @@ public class MoltaPressureDevicesGameTests {
                             && pressureBefore - pressureAfter < 0.35,
                     "3200 mB drain moved pressure by " + (pressureBefore - pressureAfter)
                             + " BAR, expected in (0, 0.35)");
-            helper.assertValueEqual(before.amountMb(), 44800L, "pool amount after drain");
+            helper.assertValueEqual(before.amountMb(), 92800L, "pool amount after drain");
             helper.succeed();
         });
     }
@@ -489,6 +491,144 @@ public class MoltaPressureDevicesGameTests {
             helper.assertTrue(crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT)
                             .is(Items.CRAFTING_TABLE),
                     "crafter did not operate under stabilized 8.2 BAR bypass");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 500)
+    public static void boilerStopsAndCrusherConsumesDrumSteamWithoutManualInjection(GameTestHelper helper) {
+        // Real boiler -> pipe -> pressure drum -> pipe -> crusher (no reportSupplyPressure injection).
+        BlockPos boilerPos = new BlockPos(1, 1, 2);
+        helper.setBlock(boilerPos, ModBlocks.STEAM_BOILER.get().defaultBlockState()
+                .setValue(SteamBoilerBlock.FACING, Direction.EAST));
+        placeParts(helper, boilerPos, SteamBoilerBlock.FOOTPRINT, Direction.EAST);
+        BlockPos drumPos = new BlockPos(4, 1, 2);
+        BlockState drumState = ModBlocks.PRESSURE_DRUM.get().defaultBlockState()
+                .setValue(PressureDrumBlock.FACING, Direction.NORTH);
+        helper.setBlock(drumPos, drumState);
+        ((PressureDrumBlock) ModBlocks.PRESSURE_DRUM.get()).setPlacedBy(
+                helper.getLevel(), helper.absolutePos(drumPos), drumState, null, ItemStack.EMPTY);
+
+        helper.setBlock(new BlockPos(2, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL, Direction.EAST, PipeConnection.NORMAL)));
+        // Use EXTRACT towards crusher so pipe push never fills crusher's internal tank;
+        // the crusher must consume directly from the drum's segment pool via residual pressure.
+        helper.setBlock(new BlockPos(6, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL, Direction.EAST, PipeConnection.EXTRACT)));
+
+        BlockPos crusherPos = new BlockPos(7, 1, 2);
+        helper.setBlock(crusherPos, ModBlocks.STEAM_CRUSHER.get().defaultBlockState()
+                .setValue(SteamCrusherBlock.FACING, Direction.NORTH));
+        placeParts(helper, crusherPos, SteamCrusherBlock.FOOTPRINT, Direction.NORTH);
+
+        SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
+        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+
+        SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
+
+        helper.runAfterDelay(80, () -> {
+            SteamSegment segment = segmentAt(helper, drumPos);
+            helper.assertTrue(segment != null, "drum pool segment missing");
+            helper.assertTrue(segment.amountMb() >= 2000,
+                    "boiler did not store enough steam in drum pool: " + segment.amountMb());
+            helper.assertValueEqual(segment.pressureMbar(), 4500,
+                    "real 0-bellows boiler pressure mismatch");
+            helper.assertValueEqual(crusher.getSteamAmount(), 0,
+                    "crusher internal tank must stay empty");
+
+            // Remove the boiler completely so supply reporting stops.
+            helper.setBlock(boilerPos, Blocks.AIR);
+            helper.setBlock(boilerPos.above(), Blocks.AIR);
+
+            helper.runAfterDelay(100, () -> {
+                SteamSegment postStop = segmentAt(helper, drumPos);
+                helper.assertTrue(postStop != null, "drum pool vanished after boiler removal");
+                helper.assertValueEqual(postStop.supplyRatedMbar(), 0,
+                        "supply rating did not decay to 0 after boiler removal");
+                helper.assertTrue(postStop.pressureMbar() > 0,
+                        "residual stored pressure dropped to 0 while drum still had " + postStop.amountMb() + " mB");
+
+                long steamBeforeCrush = postStop.amountMb();
+                crusher.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
+
+                helper.succeedWhen(() -> {
+                    boolean hasDust = crusher.getInventory().getStackInSlot(1).is(ModItems.IRON_DUST.get())
+                            || crusher.getInventory().getStackInSlot(2).is(ModItems.IRON_DUST.get());
+                    helper.assertTrue(hasDust, "crusher did not finish crushing using stored drum steam");
+                    helper.assertTrue(postStop.amountMb() < steamBeforeCrush,
+                            "crusher did not draw from stored drum steam");
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
+    public static void removingStricterReliefValveRestoresHigherValveCap(GameTestHelper helper) {
+        BlockPos boilerPos = new BlockPos(1, 1, 2);
+        helper.setBlock(boilerPos, ModBlocks.STEAM_BOILER.get().defaultBlockState()
+                .setValue(SteamBoilerBlock.FACING, Direction.EAST));
+        placeParts(helper, boilerPos, SteamBoilerBlock.FOOTPRINT, Direction.EAST);
+        helper.setBlock(new BlockPos(2, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL, Direction.EAST, PipeConnection.NORMAL)));
+        helper.setBlock(new BlockPos(3, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL, Direction.EAST, PipeConnection.NORMAL)));
+        helper.setBlock(new BlockPos(4, 1, 2), pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(),
+                Map.of(Direction.WEST, PipeConnection.NORMAL)));
+
+        BlockPos autoValvePos = new BlockPos(3, 2, 2);
+        BlockPos lowValvePos = new BlockPos(4, 2, 2);
+        helper.setBlock(autoValvePos, ModBlocks.SAFETY_RELIEF_VALVE.get());
+        helper.setBlock(lowValvePos, ModBlocks.SAFETY_RELIEF_VALVE.get());
+        SafetyReliefValveBlockEntity lowValve = helper.getBlockEntity(lowValvePos);
+        lowValve.cycleDetent(); // 7.0 BAR
+        lowValve.cycleDetent(); // 6.0 BAR
+
+        SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
+        boiler.setOverdriveBypass(true); // 9.0 BAR supply
+        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
+
+        helper.runAfterDelay(80, () -> {
+            SteamSegment segment = segmentAt(helper, new BlockPos(3, 1, 2));
+            helper.assertTrue(segment != null, "pipe segment missing");
+            helper.assertValueEqual(segment.pressureMbar(), 6000,
+                    "stricter 6.0 BAR valve must initially cap the segment");
+
+            // Break the 6.0 BAR valve; only the 8.2 BAR AUTO valve remains.
+            helper.setBlock(lowValvePos, Blocks.AIR);
+
+            helper.runAfterDelay(10, () -> {
+                helper.assertValueEqual(segment.pressureMbar(), 8200,
+                        "segment cap stayed stuck at 6.0 BAR after removing stricter valve");
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void loadSagPersistsAfterEndNetworkTickAndFollowsStoredAmount(GameTestHelper helper) {
+        BlockPos drumPos = new BlockPos(4, 1, 2);
+        BlockState drumState = ModBlocks.PRESSURE_DRUM.get().defaultBlockState()
+                .setValue(PressureDrumBlock.FACING, Direction.NORTH);
+        helper.setBlock(drumPos, drumState);
+        placeParts(helper, drumPos, PressureDrumBlock.FOOTPRINT, Direction.NORTH);
+
+        helper.runAfterDelay(5, () -> {
+            PressureDrumBlockEntity drum = helper.getBlockEntity(drumPos);
+            SteamSegment segment = segmentAt(helper, drumPos);
+            helper.assertTrue(segment != null, "drum segment missing");
+
+            int filled = fillViaHandler(drum.handler(null), 1000, PressureDrumBlockEntity.MAX_FLOW_MB_PER_TICK);
+            helper.assertValueEqual(filled, 1000, "small drum fill");
+            segment.reportSupplyPressure(6000);
+            segment.recordDemandFlow(3200);
+            segment.endNetworkTick();
+
+            int afterEndTick = segment.pressureMbar();
+            helper.assertValueEqual(afterEndTick, 0,
+                    "nearly empty drum (1,000 mB) under 3,200 mB draw must sag to 0 even after endNetworkTick, got "
+                            + afterEndTick);
             helper.succeed();
         });
     }

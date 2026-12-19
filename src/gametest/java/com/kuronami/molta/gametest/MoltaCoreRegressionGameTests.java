@@ -146,11 +146,22 @@ public class MoltaCoreRegressionGameTests {
         helper.assertTrue(placementFacing(helper, p6, breaker, eastYaw, false) == Direction.WEST,
                 "two-axis connections must fall back to nearest looking direction");
 
-        // Non-pipe fluid handler neighbour counts as a connectable face.
+        // Generic water cauldrons and multi-fluid tanks must NOT hijack steam drill facing.
         BlockPos p7 = new BlockPos(6, 4, 2);
-        helper.setBlock(p7.north(), ModBlocks.CAST_IRON_TANK.get().defaultBlockState());
-        helper.assertTrue(placementFacing(helper, p7, breaker, eastYaw, false) == Direction.SOUTH,
-                "fluid handler neighbour did not influence steam breaker facing");
+        helper.setBlock(p7.north(), Blocks.WATER_CAULDRON.defaultBlockState());
+        helper.assertTrue(placementFacing(helper, p7, breaker, eastYaw, false) == Direction.WEST,
+                "water cauldron hijacked steam breaker facing");
+
+        BlockPos p8 = new BlockPos(4, 4, 4);
+        helper.setBlock(p8.north(), ModBlocks.CAST_IRON_TANK.get().defaultBlockState());
+        helper.assertTrue(placementFacing(helper, p8, breaker, eastYaw, false) == Direction.WEST,
+                "generic cast iron tank hijacked steam breaker facing");
+
+        // Steam-network devices (copper valve / pressure regulator) count as steam connections.
+        BlockPos p9 = new BlockPos(6, 4, 6);
+        helper.setBlock(p9.north(), ModBlocks.COPPER_VALVE.get().defaultBlockState());
+        helper.assertTrue(placementFacing(helper, p9, breaker, eastYaw, false) == Direction.SOUTH,
+                "steam valve neighbour did not influence steam breaker facing");
 
         helper.succeed();
     }

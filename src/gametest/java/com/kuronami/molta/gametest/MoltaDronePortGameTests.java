@@ -483,4 +483,43 @@ public class MoltaDronePortGameTests {
             helper.succeed();
         });
     }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void senderRefusesLaunchWhenReceiverOnlyHasOtherItemPartialSlot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper, 120);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(9, 0, 0);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        // Fill 8 slots with 64 cobblestone and slot 8 with 63 cobblestone: 1 space remains,
+        // but a diamond cannot fit anywhere!
+        for (int slot = 0; slot < SteamDronePortBlockEntity.INVENTORY_SLOTS - 1; slot++) {
+            receiver.getInventory().setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        receiver.getInventory().setStackInSlot(SteamDronePortBlockEntity.INVENTORY_SLOTS - 1,
+                new ItemStack(Items.COBBLESTONE, 63));
+
+        sender.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                IFluidHandler.FluidAction.EXECUTE);
+        sender.getInventory().setStackInSlot(0, new ItemStack(Items.DIAMOND, 1));
+        sender.setTargetPos(receiverPos);
+
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "sender launched despite receiver lacking space for diamond: " + sender.getFlightState());
+            helper.assertTrue(receiver.getIncomingTransfers().isEmpty(),
+                    "undeliverable diamond transfer accumulated in receiver incomingTransfers");
+            helper.assertValueEqual(1, countItem(sender, Items.DIAMOND),
+                    "sender consumed diamond for undeliverable cargo");
+            helper.assertValueEqual(SENDER_STEAM_MB, sender.getSteamTank().getFluidAmount(),
+                    "sender burned steam on undeliverable cargo");
+            helper.succeed();
+        });
+    }
 }

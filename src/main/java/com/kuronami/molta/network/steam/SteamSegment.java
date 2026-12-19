@@ -61,8 +61,10 @@ public class SteamSegment {
     private int ticksSinceSupply = SteamPressureNetworkLogic.SUPPLY_TTL_TICKS + 1;
     private long tickSupplyMb;
     private long tickDemandMb;
+    private long lastTickSupplyMb;
+    private long lastTickDemandMb;
     private int reliefCapMbar;
-    private int reliefCapTtlTicks;
+    private int tickReliefCapMbar;
     private long lastWhistleTick = -SteamPressureNetworkLogic.WHISTLE_COOLDOWN_TICKS;
     private int overpressureCursor;
     private long overpressureTickCount;
@@ -207,7 +209,7 @@ public class SteamSegment {
     /**
      * One server tick of overpressure drama for this segment. The
      * hysteresis state is recomputed from the live pool pressure
-     * (enter above 8.5/10.5 BAR, leave at 8.0/10.0 BAR). While venting,
+     * (enter above 8.5/11.0 BAR, leave at 8.0/10.5 BAR). While venting,
      * the pool bleeds 40 mB/t, vent particles and a non-destructive
      * knockback rotate over the loaded members (the knockback can be
      * switched off in the server config), and the whistle sounds
@@ -352,17 +354,38 @@ public class SteamSegment {
         return SteamPressureNetworkLogic.maxPoolAmount(ratedVolumeMb, compressibleSteam);
     }
 
+    private boolean useCurrentTickFlow() {
+        if (tickDemandMb > tickSupplyMb) {
+            return true;
+        }
+        return lastTickDemandMb <= lastTickSupplyMb && (tickSupplyMb > 0 || tickDemandMb > 0);
+    }
+
+    private long effectiveSupplyMb() {
+        return useCurrentTickFlow() ? tickSupplyMb : lastTickSupplyMb;
+    }
+
+    private long effectiveDemandMb() {
+        return useCurrentTickFlow() ? tickDemandMb : lastTickDemandMb;
+    }
+
+    private int effectiveReliefCapMbar() {
+        if (tickReliefCapMbar > 0) {
+            return reliefCapMbar > 0 ? Math.min(reliefCapMbar, tickReliefCapMbar) : tickReliefCapMbar;
+        }
+        return reliefCapMbar;
+    }
+
     /** Actually present network pressure in millibars (with relief cap). */
     public int pressureMbar() {
         return SteamPressureNetworkLogic.networkPressureMbar(amountMb, ratedVolumeMb, superheated,
-                supplyRatedMbar, tickSupplyMb, tickDemandMb,
-                reliefCapTtlTicks > 0 ? reliefCapMbar : 0);
+                supplyRatedMbar, effectiveSupplyMb(), effectiveDemandMb(), effectiveReliefCapMbar());
     }
 
     /** Pressure before any relief-valve clamp: the raw supply/load pressure. */
     public int rawPressureMbar() {
         return SteamPressureNetworkLogic.networkPressureMbar(amountMb, ratedVolumeMb, superheated,
-                supplyRatedMbar, tickSupplyMb, tickDemandMb, 0);
+                supplyRatedMbar, effectiveSupplyMb(), effectiveDemandMb(), 0);
     }
 
     public double pressureBar() {
@@ -420,13 +443,14 @@ public class SteamSegment {
         }
     }
 
-    /** A relief valve clamps the reported network pressure to its threshold. */
+    /** A relief valve clamps the reported network pressure to its threshold for this tick. */
     public void applyReliefPressureCap(int thresholdMbar) {
         if (thresholdMbar <= 0) {
             return;
         }
-        reliefCapMbar = reliefCapMbar <= 0 ? thresholdMbar : Math.min(reliefCapMbar, thresholdMbar);
-        reliefCapTtlTicks = 2;
+        tickReliefCapMbar = tickReliefCapMbar <= 0
+                ? thresholdMbar
+                : Math.min(tickReliefCapMbar, thresholdMbar);
         int enter = superheated ? SteamPressureNetworkLogic.OVERPRESSURE_ENTER_SUPER_MBAR
                 : SteamPressureNetworkLogic.OVERPRESSURE_ENTER_NORMAL_MBAR;
         if (pressureMbar() <= enter) {
@@ -436,12 +460,12 @@ public class SteamSegment {
 
     public void clearReliefPressureCap() {
         reliefCapMbar = 0;
-        reliefCapTtlTicks = 0;
+        tickReliefCapMbar = 0;
     }
 
     /** Clears the relief cap only if no stricter valve threshold is currently holding it lower. */
     public void clearReliefPressureCapIfAtLeast(int thresholdMbar) {
-        if (reliefCapMbar >= thresholdMbar) {
+        if (reliefCapMbar >= thresholdMbar && (tickReliefCapMbar == 0 || tickReliefCapMbar >= thresholdMbar)) {
             clearReliefPressureCap();
         }
     }
@@ -449,8 +473,9 @@ public class SteamSegment {
     /**
      * Called once per server tick after block entities ticked and the
      * overpressure pass ran: settles this tick's max supply rating, ages the
-     * supply rating when idle (TTL then linear decay), expires unrefreshed
-     * relief caps, and resets the per-tick flow counters.
+     * supply rating when idle (TTL then linear decay into stored residual
+     * pressure), settles this tick's per-tick relief cap, and snapshots flow
+     * counters for post-tick readers (GUI, Jade, pressure gauges).
      */
     public void endNetworkTick() {
         if (compressibleSteam) {
@@ -461,18 +486,20 @@ public class SteamSegment {
             } else if (ticksSinceSupply <= SteamPressureNetworkLogic.SUPPLY_TTL_TICKS) {
                 ticksSinceSupply++;
             } else if (supplyRatedMbar > 0) {
-                supplyRatedMbar = Math.max(0,
-                        supplyRatedMbar - SteamPressureNetworkLogic.SUPPLY_DECAY_MBAR_PER_TICK);
+                int stored = SteamPressureNetworkLogic.storedPressureMbar(
+                        amountMb, ratedVolumeMb, superheated);
+                int next = supplyRatedMbar - SteamPressureNetworkLogic.SUPPLY_DECAY_MBAR_PER_TICK;
+                supplyRatedMbar = next <= stored ? 0 : next;
             }
-            if (reliefCapTtlTicks > 0) {
-                reliefCapTtlTicks--;
-                if (reliefCapTtlTicks == 0) {
-                    reliefCapMbar = 0;
-                }
-            }
+            reliefCapMbar = tickReliefCapMbar;
+            tickReliefCapMbar = 0;
         } else {
             tickMaxSupplyRatedMbar = 0;
+            reliefCapMbar = 0;
+            tickReliefCapMbar = 0;
         }
+        lastTickSupplyMb = tickSupplyMb;
+        lastTickDemandMb = tickDemandMb;
         tickSupplyMb = 0;
         tickDemandMb = 0;
     }
@@ -506,7 +533,9 @@ public class SteamSegment {
         tickMaxSupplyRatedMbar = 0;
         ticksSinceSupply = SteamPressureNetworkLogic.SUPPLY_TTL_TICKS + 1;
         reliefCapMbar = 0;
-        reliefCapTtlTicks = 0;
+        tickReliefCapMbar = 0;
+        lastTickSupplyMb = 0;
+        lastTickDemandMb = 0;
     }
 
     private void refreshOverpressure() {

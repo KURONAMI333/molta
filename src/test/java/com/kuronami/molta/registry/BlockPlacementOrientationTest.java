@@ -101,10 +101,12 @@ class BlockPlacementOrientationTest {
         String connection = methodBody(source, "isSteamConnection");
         assertTrue(connection.contains("CastIronFluidPipeBlock"),
                 "steam pipes must count as connectable neighbours");
-        assertTrue(connection.contains("Capabilities.FluidHandler.BLOCK"),
-                "fluid handlers must count as connectable neighbours");
-        assertTrue(connection.contains("towardNeighbor.getOpposite()"),
-                "fluid capability must be queried from the placed block side");
+        assertTrue(connection.contains("PressureRegulatorBlock"),
+                "pressure regulators must count as connectable neighbours");
+        assertTrue(connection.contains("ISteamPoolMember"),
+                "steam pool members must count as connectable neighbours");
+        assertFalse(connection.contains("Capabilities.FluidHandler.BLOCK"),
+                "generic fluid handlers (cauldrons, water tanks) must not hijack drill facing");
     }
 
     @Test

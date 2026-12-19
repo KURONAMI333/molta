@@ -5,6 +5,7 @@ import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.MachineFluidInteraction;
 import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.network.steam.ISteamPoolMember;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -34,7 +35,6 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
 
 import javax.annotation.Nullable;
 
@@ -115,11 +115,17 @@ public class SteamBreakerBlock extends Block implements EntityBlock, IWrenchable
 
     private static boolean isSteamConnection(BlockPos neighborPos, Direction towardNeighbor, BlockPlaceContext ctx) {
         Level level = ctx.getLevel();
-        if (level.getBlockState(neighborPos).getBlock() instanceof CastIronFluidPipeBlock) {
+        BlockPos resolved = neighborPos;
+        BlockState neighborState = level.getBlockState(neighborPos);
+        Block block = neighborState.getBlock();
+        if (block instanceof MachinePartBlock) {
+            resolved = MachineFootprint.masterPos(neighborPos, neighborState);
+            block = level.getBlockState(resolved).getBlock();
+        }
+        if (block instanceof CastIronFluidPipeBlock || block instanceof PressureRegulatorBlock) {
             return true;
         }
-        return level.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos,
-                towardNeighbor.getOpposite()) != null;
+        return level.getBlockEntity(resolved) instanceof ISteamPoolMember;
     }
 
     @Override

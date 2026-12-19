@@ -140,27 +140,46 @@ public final class SteamPressureNetworkLogic {
     }
 
     /**
-     * Segment pressure in the supply/load model. The rated supply pressure is
-     * the operating pressure of the network; the fill ratio is only an
-     * inventory gauge. When this tick's demand exceeds supply, the over-demand
-     * ratio lowers the pressure smoothly, attenuated by the stored volume
-     * buffer so a large pressure drum damps burst draws. A relief valve can
-     * cap the reported pressure at its threshold.
+     * Residual pressure from stored steam alone when no supply source is active:
+     * proportional to fill ratio up to {@link #baseMbar(boolean)} (6.0 BAR normal,
+     * 8.0 BAR superheated), at least 1 mbar while any steam remains so consumers
+     * can drain tanks/drums completely, and 0 when empty.
+     */
+    public static int storedPressureMbar(long totalSteamMb, long ratedVolumeMb, boolean superheated) {
+        if (ratedVolumeMb <= 0 || totalSteamMb <= 0) {
+            return 0;
+        }
+        int base = baseMbar(superheated);
+        long raw = (totalSteamMb * base) / ratedVolumeMb;
+        return (int) Math.min(base, Math.max(1L, raw));
+    }
+
+    /**
+     * Segment pressure in the supply/load model. Active sources govern the
+     * operating pressure via {@code supplyRatedMbar} (so steady lines never
+     * dilute with pipe count and low-tier boilers keep their 4.5/5.8 BAR rating);
+     * once supply stops ({@code supplyRatedMbar <= 0}), residual stored pressure
+     * ({@link #storedPressureMbar}) sustains consumers until the pool empties.
+     * When demand exceeds supply, over-demand lowers pressure smoothly,
+     * attenuated by the actual stored steam amount so full drums damp bursts
+     * while nearly-empty drums sag. A relief valve can cap reported pressure.
      */
     public static int networkPressureMbar(long totalSteamMb, long ratedVolumeMb, boolean superheated,
                                           int supplyRatedMbar, long tickSupplyMb, long tickDemandMb,
                                           int pressureCapMbar) {
-        if (ratedVolumeMb <= 0 || totalSteamMb <= 0 || supplyRatedMbar <= 0) {
+        if (ratedVolumeMb <= 0 || totalSteamMb <= 0) {
             return 0;
         }
         int ceiling = maxPressureMbar(superheated);
-        int pressure = Math.min(supplyRatedMbar, ceiling);
+        int pressure = supplyRatedMbar > 0
+                ? Math.min(supplyRatedMbar, ceiling)
+                : storedPressureMbar(totalSteamMb, ratedVolumeMb, superheated);
         long supply = Math.max(0L, tickSupplyMb);
         long demand = Math.max(0L, tickDemandMb);
         if (demand > supply) {
             long deficit = demand - supply;
             double overload = deficit / (double) demand;
-            double buffer = Math.min(1.0, deficit / (double) ratedVolumeMb);
+            double buffer = Math.min(1.0, deficit / (double) Math.max(1L, totalSteamMb));
             pressure = (int) Math.round(pressure - pressure * overload * buffer);
         }
         if (pressureCapMbar > 0) {
@@ -453,8 +472,9 @@ public final class SteamPressureNetworkLogic {
 
     /**
      * Overpressure vent hysteresis: venting starts above 8.5 BAR
-     * (10.5 BAR superheated) and continues until the pressure falls
-     * to 8.0 BAR (10.0 BAR superheated), so the state cannot chatter.
+     * (11.0 BAR superheated) and continues while pressure stays above
+     * 8.0 BAR (10.5 BAR superheated) — i.e. until the supply rating decays
+     * or stored steam runs out — so the state cannot chatter.
      */
     public static boolean nextOverpressureState(boolean currentlyVenting, int currentPressureMbar, boolean superheated) {
         int enter = superheated ? OVERPRESSURE_ENTER_SUPER_MBAR : OVERPRESSURE_ENTER_NORMAL_MBAR;
