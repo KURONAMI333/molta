@@ -9,19 +9,22 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * Steam drone port menu. Slots match {@code steam_drone_port_gui.png}:
- * 3x3 cargo grid at (62,18)..(98,54), player inventory at y=84 and hotbar
- * at y=142. Synced values via {@link IntSplitContainerData}: [steam,
+ * 6x3 cargo grid at (48,26)..(138,62), player inventory at y=97 and hotbar
+ * at y=155. Synced values via {@link IntSplitContainerData}: [steam,
  * cargoFluid, hasTarget, targetX, targetY, targetZ, droneActive].
  */
 public class SteamDronePortMenu extends AbstractContainerMenu {
-    public static final int MACHINE_SLOTS = 9;
-    public static final int CARGO_X0 = 62;
-    public static final int CARGO_Y0 = 18;
+    public static final int MACHINE_SLOTS = SteamDronePortBlockEntity.INVENTORY_SLOTS;
+    public static final int CARGO_COLS = 6;
+    public static final int CARGO_ROWS = 3;
+    public static final int CARGO_X0 = 48;
+    public static final int CARGO_Y0 = 26;
     public static final int CARGO_STEP = 18;
+    public static final int PLAYER_INV_Y = 97;
+    public static final int HOTBAR_Y = 155;
     public static final int SYNCED_VALUES = 7;
 
     private final SteamDronePortBlockEntity port;
@@ -62,21 +65,22 @@ public class SteamDronePortMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
         }
         addDataSlots(data);
         refreshFromPort();
     }
 
     private void addCargoSlots(ItemStackHandler handler) {
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
-                int slot = row * 3 + col;
-                addSlot(new SlotItemHandler(handler, slot, CARGO_X0 + col * CARGO_STEP, CARGO_Y0 + row * CARGO_STEP));
+        for (int row = 0; row < CARGO_ROWS; row++) {
+            for (int col = 0; col < CARGO_COLS; col++) {
+                int slot = row * CARGO_COLS + col;
+                addSlot(new DirtyMarkingSlot(port, handler, slot,
+                        CARGO_X0 + col * CARGO_STEP, CARGO_Y0 + row * CARGO_STEP));
             }
         }
     }

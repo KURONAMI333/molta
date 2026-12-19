@@ -14,8 +14,8 @@ import javax.annotation.Nullable;
 
 /**
  * Steam automaton loadout menu. Slots match {@code steam_automaton_gui.png}:
- * weapon (81,18), shield (103,18), fuel (81,42), modules (151,16/35/54),
- * satchel (8+i*18,80). Synced values via {@link IntSplitContainerData}:
+ * weapon (82,18), shield (106,18), fuel (82,39), modules (151,16/35/54),
+ * satchel 9x2 (8+col*18,82+row*18). Synced values via {@link IntSplitContainerData}:
  * [steamMb, maxSteamMb, healthTenths, maxHealthTenths, modeOrdinal].
  * The client constructor resolves the automaton from the synced entity id and
  * falls back to an empty dummy loadout so a stale id cannot crash the screen.
@@ -24,18 +24,19 @@ public class SteamAutomatonMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = SteamAutomatonEntity.TOTAL_SLOTS;
     public static final int BUTTON_CYCLE_MODE = 0;
 
-    public static final int WEAPON_X = 81;
+    public static final int WEAPON_X = 82;
     public static final int WEAPON_Y = 18;
-    public static final int SHIELD_X = 103;
+    public static final int SHIELD_X = 106;
     public static final int SHIELD_Y = 18;
-    public static final int FUEL_X = 81;
-    public static final int FUEL_Y = 42;
+    public static final int FUEL_X = 82;
+    public static final int FUEL_Y = 39;
     public static final int MODULE_X = 151;
     public static final int[] MODULE_Y = {16, 35, 54};
+    public static final int SATCHEL_COLUMNS = 9;
     public static final int SATCHEL_X = 8;
-    public static final int SATCHEL_Y = 80;
-    public static final int PLAYER_INV_Y = 114;
-    public static final int HOTBAR_Y = 172;
+    public static final int SATCHEL_Y = 82;
+    public static final int PLAYER_INV_Y = 133;
+    public static final int HOTBAR_Y = 191;
 
     private final SteamAutomatonEntity automaton;
     private final IntSplitContainerData data = new IntSplitContainerData(5);
@@ -69,8 +70,10 @@ public class SteamAutomatonMenu extends AbstractContainerMenu {
                     MODULE_X, MODULE_Y[i]));
         }
         for (int i = 0; i < SteamAutomatonEntity.SLOT_SATCHEL_COUNT; i++) {
+            int col = i % SATCHEL_COLUMNS;
+            int row = i / SATCHEL_COLUMNS;
             addSlot(new AutomatonSlot(loadout, SteamAutomatonEntity.SLOT_SATCHEL_START + i,
-                    SATCHEL_X + i * 18, SATCHEL_Y));
+                    SATCHEL_X + col * 18, SATCHEL_Y + row * 18));
         }
 
         for (int row = 0; row < 3; row++) {

@@ -11,23 +11,25 @@ import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * Steam drone port screen: steam bar (12,18), cargo fluid bar (28,18),
- * 3x3 cargo grid (62,18)..(98,54), and a compact linked-coordinate readout
- * at the right of the cargo grid when the port is in sender mode.
+ * Steam drone port screen: steam bar (12,26), cargo fluid bar (28,26),
+ * 6x3 cargo grid (48,26)..(154,78), and a compact single-line linked-coordinate
+ * readout at (48,15) when the port is in sender mode.
  */
 public class SteamDronePortScreen extends AbstractSteamMachineScreen<SteamDronePortMenu> {
     private static final ResourceLocation TEXTURE_DRONE_PORT =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/steam_drone_port_gui.png");
+    private static final int MACHINE_HEIGHT = 88;
     private static final int STEAM_X = 12;
     private static final int CARGO_X = 28;
-    private static final int BAR_Y = 18;
+    private static final int BAR_Y = 26;
     private static final int BAR_U = 176;
-    private static final int LINK_X = 118;
-    private static final int LINK_Y = 20;
-    private static final int LINK_LINE = 11;
+    private static final int LINK_X = 48;
+    private static final int LINK_Y = 15;
 
     public SteamDronePortScreen(SteamDronePortMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageHeight = 179;
+        this.inventoryLabelY = 87;
     }
 
     @Override
@@ -48,7 +50,9 @@ public class SteamDronePortScreen extends AbstractSteamMachineScreen<SteamDroneP
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
+        guiGraphics.blit(guiTexture(), leftPos, topPos, 0, 0, imageWidth, MACHINE_HEIGHT, 256, 256);
+        guiGraphics.blit(VANILLA_INVENTORY, leftPos, topPos + MACHINE_HEIGHT, 0, 131,
+                imageWidth, imageHeight - MACHINE_HEIGHT, 256, 256);
         IntSplitContainerData data = menu.data();
         if (data == null) {
             return;
@@ -62,11 +66,8 @@ public class SteamDronePortScreen extends AbstractSteamMachineScreen<SteamDroneP
         drawFluidBar(guiGraphics, mouseX, mouseY, STEAM_X, steam, barCapacity(0), "steam", true);
         drawFluidBar(guiGraphics, mouseX, mouseY, CARGO_X, cargo, barCapacity(1), "cargo", false);
         if (hasTarget) {
-            guiGraphics.drawString(font, "X " + targetX, leftPos + LINK_X, topPos + LINK_Y, LABEL_DIM_COLOR, true);
-            guiGraphics.drawString(font, "Y " + targetY, leftPos + LINK_X, topPos + LINK_Y + LINK_LINE,
-                    LABEL_DIM_COLOR, true);
-            guiGraphics.drawString(font, "Z " + targetZ, leftPos + LINK_X, topPos + LINK_Y + LINK_LINE * 2,
-                    LABEL_DIM_COLOR, true);
+            guiGraphics.drawString(font, "→ " + targetX + ", " + targetY + ", " + targetZ,
+                    leftPos + LINK_X, topPos + LINK_Y, LABEL_DIM_COLOR, true);
         }
     }
 

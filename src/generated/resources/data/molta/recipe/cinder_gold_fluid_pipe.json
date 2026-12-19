@@ -2,17 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "P": {
-      "item": "molta:tantalum_plate"
-    },
-    "T": {
-      "item": "molta:cinder_gold_nugget"
+    "I": {
+      "item": "molta:cinder_gold_ingot"
     }
   },
   "pattern": [
-    "PPP",
-    " T ",
-    "PPP"
+    "III"
   ],
   "result": {
     "count": 8,

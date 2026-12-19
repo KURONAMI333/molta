@@ -112,8 +112,10 @@ public class MoltaM3MachinesGameTests {
         helper.assertTrue(cycle >= 0, "no cycle with two distinct drops found");
 
         // One free output slot, the rest full: two distinct drops cannot fit together.
-        for (int slot = 1; slot <= 8; slot++) {
-            bore.getInventory().setStackInSlot(slot, new ItemStack(Items.STONE, 64));
+        for (int slot : SubterraneanBoreBlockEntity.OUTPUT_SLOTS) {
+            if (slot != 0) {
+                bore.getInventory().setStackInSlot(slot, new ItemStack(Items.STONE, 64));
+            }
         }
         CompoundTag tag = new CompoundTag();
         tag.putInt("Progress", 9);
@@ -135,7 +137,7 @@ public class MoltaM3MachinesGameTests {
             bore.getInventory().setStackInSlot(8, ItemStack.EMPTY);
             helper.succeedWhen(() -> {
                 int inserted = 0;
-                for (int slot = 0; slot <= 8; slot++) {
+                for (int slot : SubterraneanBoreBlockEntity.OUTPUT_SLOTS) {
                     ItemStack stack = bore.getInventory().getStackInSlot(slot);
                     if (!stack.isEmpty() && !stack.is(Items.STONE)) {
                         inserted += stack.getCount();

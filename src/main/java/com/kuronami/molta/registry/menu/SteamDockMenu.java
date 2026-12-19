@@ -9,17 +9,18 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
- * Steam scavenger dock menu. Slots match {@code steam_dock_gui.png}: a 3x3
- * buffer grid starting at (62,18), player inventory rows at y=84/102/120 and
+ * Steam scavenger dock menu. Slots match {@code steam_dock_gui.png}: a 5x3
+ * buffer grid starting at (34,18), player inventory rows at y=84/102/120 and
  * hotbar at y=142. Synced values via {@link IntSplitContainerData}: [steam].
  */
 public class SteamDockMenu extends AbstractContainerMenu {
-    public static final int MACHINE_SLOTS = 9;
-    public static final int GRID_X = 62;
+    public static final int MACHINE_SLOTS = SteamScavengerDockBlockEntity.BUFFER_SLOTS;
+    public static final int GRID_X = 34;
     public static final int GRID_Y = 18;
+    public static final int GRID_COLS = 5;
+    public static final int GRID_ROWS = 3;
     public static final int SLOT_STEP = 18;
 
     private final SteamScavengerDockBlockEntity dock;
@@ -47,9 +48,10 @@ public class SteamDockMenu extends AbstractContainerMenu {
         this.dock = dock;
         ItemStackHandler inventory = dock != null ? dock.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
         for (int i = 0; i < MACHINE_SLOTS; i++) {
-            int col = i % 3;
-            int row = i / 3;
-            addSlot(new SlotItemHandler(inventory, i, GRID_X + col * SLOT_STEP, GRID_Y + row * SLOT_STEP));
+            int col = i % GRID_COLS;
+            int row = i / GRID_COLS;
+            addSlot(new DirtyMarkingSlot(dock, inventory, i,
+                    GRID_X + col * SLOT_STEP, GRID_Y + row * SLOT_STEP));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

@@ -212,6 +212,7 @@ public final class MachineClient {
         event.register(ModMenus.MAGMA_CORE.get(), MagmaCoreScreen::new);
         event.register(ModMenus.GREAT_FORGE_PRESS.get(), GreatForgePressScreen::new);
         event.register(ModMenus.LARGE_BRONZE_VAULT.get(), LargeBronzeVaultScreen::new);
+        event.register(ModMenus.METAL_CRATE.get(), MetalCrateScreen::new);
         event.register(ModMenus.STEAM_CRAFTER.get(), SteamCrafterScreen::new);
         event.register(ModMenus.FLUID_BOTTLER.get(), FluidBottlerScreen::new);
         event.register(ModMenus.STEAM_DOCK.get(), SteamDockScreen::new);

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "molta:block/cast_iron_crate_front",
+    "side": "molta:block/cast_iron_crate_side",
+    "top": "molta:block/cast_iron_crate_top",
+    "bottom": "molta:block/cast_iron_crate_bottom"
+  }
+}

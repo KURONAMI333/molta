@@ -16,11 +16,16 @@ import com.kuronami.molta.registry.menu.ItemFilterMenu;
 import com.kuronami.molta.registry.menu.LargeBronzeVaultMenu;
 import com.kuronami.molta.registry.menu.MagmaBoilerMenu;
 import com.kuronami.molta.registry.menu.MagmaCoreMenu;
+import com.kuronami.molta.registry.menu.MetalCrateMenu;
 import com.kuronami.molta.registry.menu.OreWasherMenu;
 import com.kuronami.molta.registry.menu.QuenchingBathMenu;
+import com.kuronami.molta.registry.menu.SteamAutomatonMenu;
 import com.kuronami.molta.registry.menu.SteamBoilerMenu;
 import com.kuronami.molta.registry.menu.SteamCrusherMenu;
+import com.kuronami.molta.registry.menu.SteamDockMenu;
+import com.kuronami.molta.registry.menu.SteamDronePortMenu;
 import com.kuronami.molta.registry.menu.SteamFurnaceMenu;
+import com.kuronami.molta.registry.menu.SteamHarvesterDockMenu;
 import com.kuronami.molta.registry.menu.SteamPumpMenu;
 import com.kuronami.molta.registry.menu.SteamRollerMenu;
 import com.kuronami.molta.registry.menu.SteamSawMenu;
@@ -133,6 +138,16 @@ public final class MoltaGuiSlotsDumpGameTest {
         menus.put("ItemFilterMenu", new ItemFilterMenu(window++, player.getInventory(), BlockPos.ZERO));
         menus.put("LargeBronzeVaultMenu",
                 new LargeBronzeVaultMenu(window++, player.getInventory(), BlockPos.ZERO));
+        menus.put("SteamDronePortMenu",
+                new SteamDronePortMenu(window++, player.getInventory(), BlockPos.ZERO));
+        menus.put("SteamDockMenu",
+                new SteamDockMenu(window++, player.getInventory(), BlockPos.ZERO));
+        menus.put("SteamHarvesterDockMenu",
+                new SteamHarvesterDockMenu(window++, player.getInventory(), BlockPos.ZERO));
+        menus.put("SteamAutomatonMenu",
+                new SteamAutomatonMenu(window++, player.getInventory(), (com.kuronami.molta.entity.SteamAutomatonEntity) null));
+        menus.put("MetalCrateMenu",
+                new MetalCrateMenu(window++, player.getInventory(), BlockPos.ZERO));
         return menus;
     }
 
@@ -165,7 +180,7 @@ public final class MoltaGuiSlotsDumpGameTest {
                 slotJson.addProperty("container_slot", slot.getContainerSlot());
                 slotJson.addProperty("x", slot.x);
                 slotJson.addProperty("y", slot.y);
-                if (inInventoryBand(slot.x, slot.y)) {
+                if (inInventoryBand(slot.x, slot.y) || isFullVerifiedMenu(name)) {
                     slots.add(slotJson);
                 } else {
                     slotJson.addProperty("reason", PLATE_REASON);
@@ -179,6 +194,16 @@ public final class MoltaGuiSlotsDumpGameTest {
         root.add("textures", textures);
         root.add("menus", menuArray);
         return root;
+    }
+
+    /** Menus whose machine-plate slots use crisp high-contrast bevels verified by v3 pixel gate. */
+    private static boolean isFullVerifiedMenu(String name) {
+        return "SubterraneanBoreMenu".equals(name)
+                || "SteamDronePortMenu".equals(name)
+                || "SteamDockMenu".equals(name)
+                || "SteamHarvesterDockMenu".equals(name)
+                || "SteamAutomatonMenu".equals(name)
+                || "MetalCrateMenu".equals(name);
     }
 
     /** True for a slot drawn over the shared 9x4 inventory band at the standard grid. */
@@ -218,6 +243,11 @@ public final class MoltaGuiSlotsDumpGameTest {
         TEXTURES.put("FluidFilterMenu", "fluid_filter_gui.png");
         TEXTURES.put("ItemFilterMenu", "item_filter_gui.png");
         TEXTURES.put("LargeBronzeVaultMenu", "large_bronze_vault_gui.png");
+        TEXTURES.put("SteamDronePortMenu", "steam_drone_port_gui.png");
+        TEXTURES.put("SteamDockMenu", "steam_dock_gui.png");
+        TEXTURES.put("SteamHarvesterDockMenu", "steam_dock_gui.png");
+        TEXTURES.put("SteamAutomatonMenu", "steam_automaton_gui.png");
+        TEXTURES.put("MetalCrateMenu", "cast_iron_crate_gui.png");
     }
 
     /**

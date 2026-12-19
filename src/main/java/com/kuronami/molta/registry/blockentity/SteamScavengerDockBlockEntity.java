@@ -54,14 +54,14 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Steam scavenger dock: stores steam (4,000 mB) and a 9-slot recovery
+ * Steam scavenger dock: stores steam (4,000 mB) and a 15-slot recovery
  * buffer, deploys a single {@code scavenger_bot} that gathers dropped items
  * within radius 14 and deposits them back into the dock, and pushes the
  * buffer into adjacent NORMAL-connected item pipes.
  */
 public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
     public static final int CAPACITY_MB = 4000;
-    public static final int BUFFER_SLOTS = 9;
+    public static final int BUFFER_SLOTS = 15;
     public static final int MANAGE_INTERVAL = 20;
     public static final int PUSH_INTERVAL = 10;
     private static final double BOT_SEARCH_RADIUS = 32.0;
@@ -454,7 +454,9 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         if (tag.contains("Inventory")) {
-            inventory.deserializeNBT(provider, tag.getCompound("Inventory"));
+            CompoundTag compat = tag.getCompound("Inventory").copy();
+            compat.putInt("Size", BUFFER_SLOTS);
+            inventory.deserializeNBT(provider, compat);
         }
         if (tag.contains("SteamTank")) {
             tank.readFromNBT(provider, tag.getCompound("SteamTank"));

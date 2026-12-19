@@ -75,6 +75,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(),
                 ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
+                ModBlocks.CAST_IRON_CRATE.get(), ModBlocks.BRONZE_CRATE.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         pickaxe.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
                 ModBlocks.FLUID_BOTTLER.get());

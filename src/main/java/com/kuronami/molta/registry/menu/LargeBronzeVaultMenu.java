@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * Large Bronze Vault menu: a 9x6 page of the 540-slot monument backed by
@@ -63,7 +62,7 @@ public class LargeBronzeVaultMenu extends AbstractContainerMenu {
         PagedHandler paged = new PagedHandler(handler);
         for (int row = 0; row < 6; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new SlotItemHandler(paged, row * 9 + col,
+                addSlot(new DirtyMarkingSlot(vault, paged, row * 9 + col,
                         GRID_X + col * 18, GRID_Y + row * 18));
             }
         }
@@ -93,7 +92,7 @@ public class LargeBronzeVaultMenu extends AbstractContainerMenu {
         }
         int next = id == BUTTON_PREVIOUS_PAGE ? page() - 1 : page() + 1;
         data.set(DATA_PAGE, Math.max(0, Math.min(PAGE_COUNT - 1, next)));
-        broadcastChanges();
+        sendAllDataToRemote();
         return true;
     }
 

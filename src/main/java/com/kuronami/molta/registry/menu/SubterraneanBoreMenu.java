@@ -13,20 +13,21 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * Subterranean bore menu. Slots match {@code subterranean_bore_gui.png}:
- * drill head in its own large frame at (43,35), outputs 3x3 at
- * (75/93/111, 17/35/53), modules (151,16/35) matching the block entity's two
- * upgrade slots. Synced values via {@link IntSplitContainerData}:
+ * drill head in its own large frame at (38,35), outputs 4x3 at
+ * (64/82/100/118, 17/35/53), modules (151,16/35) matching the block entity's
+ * two upgrade slots. Synced values via {@link IntSplitContainerData}:
  * [steam, progress, effectiveTicks, bedrockBand, drillLevel].
  */
 public class SubterraneanBoreMenu extends AbstractContainerMenu {
-    public static final int MACHINE_SLOTS = 12;
+    public static final int MACHINE_SLOTS = SubterraneanBoreBlockEntity.TOTAL_SLOTS;
     public static final int DRILL_SLOT_INDEX = SubterraneanBoreBlockEntity.DRILL_SLOT;
     public static final int[][] OUTPUT_SLOTS = {
-            {75, 17}, {93, 17}, {111, 17},
-            {75, 35}, {93, 35}, {111, 35},
-            {75, 53}, {93, 53}, {111, 53}};
+            {64, 17}, {82, 17}, {100, 17}, {118, 17},
+            {64, 35}, {82, 35}, {100, 35}, {118, 35},
+            {64, 53}, {82, 53}, {100, 53}, {118, 53}};
+    public static final int[] OUTPUT_SLOT_INDICES = SubterraneanBoreBlockEntity.OUTPUT_SLOTS;
     public static final int[][] MODULE_SLOTS = {{151, 16}, {151, 35}};
-    public static final int[][] DRILL_SLOT = {{43, 35}};
+    public static final int[][] DRILL_SLOT = {{38, 35}};
 
     private final SubterraneanBoreBlockEntity bore;
     private final IntSplitContainerData data = new IntSplitContainerData(5);
@@ -53,7 +54,7 @@ public class SubterraneanBoreMenu extends AbstractContainerMenu {
         this.bore = bore;
         if (bore != null) {
             for (int i = 0; i < OUTPUT_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(bore.getInventory(), i,
+                addSlot(new SlotItemHandler(bore.getInventory(), OUTPUT_SLOT_INDICES[i],
                         OUTPUT_SLOTS[i][0], OUTPUT_SLOTS[i][1]) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
@@ -70,7 +71,8 @@ public class SubterraneanBoreMenu extends AbstractContainerMenu {
         } else {
             ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
             for (int i = 0; i < OUTPUT_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, i, OUTPUT_SLOTS[i][0], OUTPUT_SLOTS[i][1]));
+                addSlot(new SlotItemHandler(dummy, OUTPUT_SLOT_INDICES[i],
+                        OUTPUT_SLOTS[i][0], OUTPUT_SLOTS[i][1]));
             }
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
                 addSlot(new SlotItemHandler(dummy, 9 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));

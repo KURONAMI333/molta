@@ -62,7 +62,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Steam harvester dock: stores steam (4,000 mB) and a 9-slot harvest buffer,
+ * Steam harvester dock: stores steam (4,000 mB) and a 15-slot harvest buffer,
  * deploys a single {@code harvester_bot} that harvests mature crops within
  * radius 9 / height +-2 and replants them, and pushes the buffer into
  * adjacent NORMAL-connected item pipes.
@@ -70,7 +70,7 @@ import java.util.function.Predicate;
 public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
     public static final int CAPACITY_MB = 4000;
     public static final int HARVEST_STEAM_MB = 20;
-    public static final int BUFFER_SLOTS = 9;
+    public static final int BUFFER_SLOTS = 15;
     public static final int MANAGE_INTERVAL = 10;
     /** Slower crop scan when the bot has nothing to do, to spare the server. */
     public static final int IDLE_SCAN_INTERVAL = 40;
@@ -566,7 +566,9 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         if (tag.contains("Inventory")) {
-            inventory.deserializeNBT(provider, tag.getCompound("Inventory"));
+            CompoundTag compat = tag.getCompound("Inventory").copy();
+            compat.putInt("Size", BUFFER_SLOTS);
+            inventory.deserializeNBT(provider, compat);
         }
         if (tag.contains("SteamTank")) {
             tank.readFromNBT(provider, tag.getCompound("SteamTank"));

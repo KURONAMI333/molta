@@ -301,23 +301,37 @@ public class ModRecipeProvider extends RecipeProvider {
         moltaStonecutting(output, RecipeCategory.BUILDING_BLOCKS,
                 ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get(), 1);
 
-        // Logistics: four plates and one tin nugget make eight pipes, no glass.
+        // Logistics: unified simple 1-row pipe recipes (no glass, no tin nuggets).
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_FLUID_PIPE.get(), 8)
-                .define('P', ModItems.CAST_IRON_PLATE.get())
-                .define('T', ModItems.TIN_NUGGET.get())
-                .pattern(" P ")
-                .pattern("PTP")
-                .pattern(" P ")
-                .unlockedBy(getHasName(ModItems.CAST_IRON_PLATE.get()), has(ModItems.CAST_IRON_PLATE.get()))
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .pattern("III")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
                 .save(output);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CAST_IRON_ITEM_PIPE.get(), 8)
-                .define('P', ModItems.CAST_IRON_PLATE.get())
-                .define('T', ModItems.TIN_NUGGET.get())
-                .pattern("P P")
-                .pattern(" T ")
-                .pattern("P P")
-                .unlockedBy(getHasName(ModItems.CAST_IRON_PLATE.get()), has(ModItems.CAST_IRON_PLATE.get()))
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .define('C', Items.CHEST)
+                .pattern("ICI")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
+                .save(output);
+
+        // Metal storage crates: compact single-block high-capacity storage that keeps contents on break.
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.CAST_IRON_CRATE.get())
+                .define('I', ModItems.CAST_IRON_INGOT.get())
+                .define('C', Items.CHEST)
+                .pattern(" I ")
+                .pattern("ICI")
+                .pattern(" I ")
+                .unlockedBy(getHasName(ModItems.CAST_IRON_INGOT.get()), has(ModItems.CAST_IRON_INGOT.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.BRONZE_CRATE.get())
+                .define('I', ModItems.BRONZE_INGOT.get())
+                .define('C', Items.CHEST)
+                .pattern(" I ")
+                .pattern("ICI")
+                .pattern(" I ")
+                .unlockedBy(getHasName(ModItems.BRONZE_INGOT.get()), has(ModItems.BRONZE_INGOT.get()))
                 .save(output);
 
         // Water intake: a light casing frame with two plates and two iron bars.
@@ -851,24 +865,19 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.BRONZE_FLUID_PIPE.get()), has(ModBlocks.BRONZE_FLUID_PIPE.get()))
                 .save(output);
 
-        // Bronze fluid pipe: bronze plate shell over a tin core.
+        // Bronze fluid pipe: unified 1-row recipe (3 bronze ingots -> 8 pipes).
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.BRONZE_FLUID_PIPE.get(), 8)
-                .define('P', ModItems.BRONZE_PLATE.get())
-                .define('T', ModItems.TIN_NUGGET.get())
-                .pattern("PPP")
-                .pattern(" T ")
-                .pattern("PPP")
-                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .define('I', ModItems.BRONZE_INGOT.get())
+                .pattern("III")
+                .unlockedBy(getHasName(ModItems.BRONZE_INGOT.get()), has(ModItems.BRONZE_INGOT.get()))
                 .save(output);
 
-        // Bronze item pipe: open bronze frame over a tin core.
+        // Bronze item pipe: unified 1-row recipe (2 bronze ingots + chest -> 8 pipes).
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.BRONZE_ITEM_PIPE.get(), 8)
-                .define('P', ModItems.BRONZE_PLATE.get())
-                .define('T', ModItems.TIN_NUGGET.get())
-                .pattern("P P")
-                .pattern(" T ")
-                .pattern("P P")
-                .unlockedBy(getHasName(ModItems.BRONZE_PLATE.get()), has(ModItems.BRONZE_PLATE.get()))
+                .define('I', ModItems.BRONZE_INGOT.get())
+                .define('C', Items.CHEST)
+                .pattern("ICI")
+                .unlockedBy(getHasName(ModItems.BRONZE_INGOT.get()), has(ModItems.BRONZE_INGOT.get()))
                 .save(output);
 
         // Item filter: cast-iron frame around a tin gear.
@@ -1249,15 +1258,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
 
-        // Tantalum heatproof fluid pipe (Lv 3): tantalum shell over a cinder-gold seal.
-        // The internal id stays cinder_gold_fluid_pipe for world compatibility.
+        // Cinder gold heatproof fluid pipe: unified 1-row recipe (3 cinder gold ingots -> 8 pipes).
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), 8)
-                .define('P', ModItems.TANTALUM_PLATE.get())
-                .define('T', ModItems.CINDER_GOLD_NUGGET.get())
-                .pattern("PPP")
-                .pattern(" T ")
-                .pattern("PPP")
-                .unlockedBy(getHasName(ModItems.TANTALUM_PLATE.get()), has(ModItems.TANTALUM_PLATE.get()))
+                .define('I', ModItems.CINDER_GOLD_INGOT.get())
+                .pattern("III")
+                .unlockedBy(getHasName(ModItems.CINDER_GOLD_INGOT.get()), has(ModItems.CINDER_GOLD_INGOT.get()))
                 .save(output);
 
 

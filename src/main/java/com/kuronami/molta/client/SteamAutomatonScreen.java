@@ -13,12 +13,12 @@ import net.minecraft.world.entity.player.Inventory;
 /**
  * Steam automaton screen: steam bar (10,18), live 3D automaton preview
  * (26,17,46x54) with a thin health gauge under it, and the behaviour mode
- * button (118,79,50x18). Labels only, no explanatory text.
+ * button (82,59,62x16) in the upper centre. Labels only, no explanatory text.
  */
 public class SteamAutomatonScreen extends AbstractSteamMachineScreen<SteamAutomatonMenu> {
     private static final ResourceLocation TEXTURE_AUTOMATON =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "textures/gui/steam_automaton_gui.png");
-    private static final int MACHINE_HEIGHT = 105;
+    private static final int MACHINE_HEIGHT = 124;
     private static final int STEAM_X = 10;
     private static final int STEAM_Y = 18;
     private static final int STEAM_U = 176;
@@ -31,16 +31,16 @@ public class SteamAutomatonScreen extends AbstractSteamMachineScreen<SteamAutoma
     private static final int HEALTH_Y = PREVIEW_Y + PREVIEW_H + 1;
     private static final int HEALTH_W = PREVIEW_W;
     private static final int HEALTH_H = 3;
-    private static final int BUTTON_X = 118;
-    private static final int BUTTON_Y = 79;
-    private static final int BUTTON_W = 50;
-    private static final int BUTTON_H = 18;
+    private static final int BUTTON_X = 82;
+    private static final int BUTTON_Y = 59;
+    private static final int BUTTON_W = 62;
+    private static final int BUTTON_H = 16;
     private static final String[] MODE_KEYS = {"follow", "guard", "wait"};
 
     public SteamAutomatonScreen(SteamAutomatonMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 196;
-        this.inventoryLabelY = 105;
+        this.imageHeight = 215;
+        this.inventoryLabelY = 123;
     }
 
     @Override
@@ -111,7 +111,7 @@ public class SteamAutomatonScreen extends AbstractSteamMachineScreen<SteamAutoma
                 hovered ? 0xFFE8B54A : 0xFFB8843C);
         guiGraphics.fill(x + 2, y + 2, x + BUTTON_W - 2, y + BUTTON_H - 2, 0xFF1B1610);
         Component label = Component.translatable("gui.molta.automaton_mode." + modeKey(modeOrdinal));
-        guiGraphics.drawCenteredString(font, label, x + BUTTON_W / 2, y + 5, 0xFFE8DFC8);
+        guiGraphics.drawCenteredString(font, label, x + BUTTON_W / 2, y + 4, 0xFFE8DFC8);
     }
 
     private int modeOrdinal(IntSplitContainerData data) {

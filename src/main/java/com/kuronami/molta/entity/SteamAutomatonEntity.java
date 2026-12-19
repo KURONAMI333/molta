@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -82,8 +83,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Steam automaton: a combat-focused steam golem with a 12-slot loadout
- * (weapon, shield, solid fuel, three free modules, six satchel slots).
+ * Steam automaton: a combat-focused steam golem with a 24-slot loadout
+ * (weapon, shield, solid fuel, three free modules, eighteen satchel slots).
  * Behavior follows/guards/waits according to its {@link BehaviorMode}.
  * Owned automatons that take lethal damage fall into broken dormancy
  * instead of dying and are repaired with iron or cast iron ingots.
@@ -129,8 +130,8 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
     public static final int SLOT_MODULE_START = 3;
     public static final int SLOT_MODULE_COUNT = 3;
     public static final int SLOT_SATCHEL_START = 6;
-    public static final int SLOT_SATCHEL_COUNT = 6;
-    public static final int TOTAL_SLOTS = 12;
+    public static final int SLOT_SATCHEL_COUNT = 18;
+    public static final int TOTAL_SLOTS = 24;
 
     /** CustomData key storing the automaton snapshot inside a recovered core. */
     public static final String CORE_SNAPSHOT_KEY = "MoltaAutomatonSnapshot";
@@ -267,7 +268,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
 
     // -- loadout API -----------------------------------------------------------
 
-    /** Mutable 12-slot loadout backing the automaton menu. */
+    /** Mutable 24-slot loadout backing the automaton menu. */
     public ItemStackHandler getLoadout() {
         return loadout;
     }
@@ -1412,7 +1413,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
     /** Restores a snapshot produced by {@link #writeCoreSnapshot(CompoundTag)}. */
     public void readCoreSnapshot(CompoundTag snapshot) {
         if (level() != null && snapshot.contains("Loadout", Tag.TAG_COMPOUND)) {
-            loadout.deserializeNBT(level().registryAccess(), snapshot.getCompound("Loadout"));
+            loadLoadoutTag(snapshot.getCompound("Loadout"));
         }
         ownerUuid = snapshot.hasUUID("OwnerUuid") ? snapshot.getUUID("OwnerUuid") : null;
         setPlayerCreated(snapshot.getBoolean("PlayerCreated"));
@@ -1437,6 +1438,31 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
             setHealth(Math.max(1.0F, Math.min(getMaxHealth(), health)));
             setDormant(steam <= 0);
         }
+    }
+
+    /**
+     * Loads a serialized loadout without letting a legacy save's smaller
+     * {@code Size} shrink the live 24-slot handler. Existing contents are
+     * cleared first, then items at valid slot indices are restored; slots
+     * beyond a legacy 12-slot payload stay empty.
+     */
+    private void loadLoadoutTag(CompoundTag tag) {
+        if (level() == null || tag == null) {
+            return;
+        }
+        for (int slot = 0; slot < TOTAL_SLOTS; slot++) {
+            loadout.setStackInSlot(slot, ItemStack.EMPTY);
+        }
+        ListTag items = tag.getList("Items", Tag.TAG_COMPOUND);
+        for (int i = 0; i < items.size(); i++) {
+            CompoundTag itemTag = items.getCompound(i);
+            int slot = itemTag.getInt("Slot");
+            if (slot >= 0 && slot < TOTAL_SLOTS) {
+                ItemStack.parse(level().registryAccess(), itemTag)
+                        .ifPresent(stack -> loadout.setStackInSlot(slot, stack));
+            }
+        }
+        refreshEquipmentModifiers();
     }
 
     // -- persistence --------------------------------------------------------------
@@ -1471,7 +1497,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
         setPlayerCreated(tag.getBoolean("PlayerCreated"));
         ownerUuid = tag.hasUUID("OwnerUuid") ? tag.getUUID("OwnerUuid") : null;
         if (level() != null && tag.contains("Loadout", Tag.TAG_COMPOUND)) {
-            loadout.deserializeNBT(level().registryAccess(), tag.getCompound("Loadout"));
+            loadLoadoutTag(tag.getCompound("Loadout"));
         }
         BehaviorMode mode = BehaviorMode.GUARD;
         if (tag.contains("BehaviorMode")) {

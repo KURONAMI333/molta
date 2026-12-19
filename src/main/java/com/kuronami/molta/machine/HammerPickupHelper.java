@@ -19,6 +19,7 @@ import com.kuronami.molta.registry.block.LargeBronzeVaultBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.MagmaBoilerBlock;
 import com.kuronami.molta.registry.block.MagmaCoreControllerBlock;
+import com.kuronami.molta.registry.block.MetalCrateBlock;
 import com.kuronami.molta.registry.block.MoltenSpoutBlock;
 import com.kuronami.molta.registry.block.MoltenTroughBlock;
 import com.kuronami.molta.registry.block.OreWasherBlock;
@@ -46,6 +47,7 @@ import com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
+import com.kuronami.molta.registry.blockentity.MetalCrateBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
@@ -170,7 +172,13 @@ public final class HammerPickupHelper {
         }
 
         ItemStack drop = new ItemStack(masterState.getBlock());
-        be.saveToItem(drop, level.registryAccess());
+        if (be instanceof MetalCrateBlockEntity crate) {
+            if (!crate.isEmpty()) {
+                crate.saveInto(drop, level.registryAccess());
+            }
+        } else {
+            be.saveToItem(drop, level.registryAccess());
+        }
         if (serializedBlockEntityDataBytes(drop) > MAX_SERIALIZED_NBT_BYTES) {
             return InteractionResult.FAIL;
         }
@@ -198,7 +206,7 @@ public final class HammerPickupHelper {
         return InteractionResult.sidedSuccess(false);
     }
 
-    private static int serializedBlockEntityDataBytes(ItemStack stack) {
+    public static int serializedBlockEntityDataBytes(ItemStack stack) {
         var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (data == null) {
             return 0;
@@ -223,7 +231,9 @@ public final class HammerPickupHelper {
             clearable.clearContent();
             return;
         }
-        if (be instanceof LargeBronzeVaultBlockEntity vault) {
+        if (be instanceof MetalCrateBlockEntity crate) {
+            crate.clearContents();
+        } else if (be instanceof LargeBronzeVaultBlockEntity vault) {
             clearInventory(vault.getInventory());
         } else if (be instanceof AbstractSteamProcessingBlockEntity machine) {
             clearInventory(machine.getInventory());
@@ -305,6 +315,7 @@ public final class HammerPickupHelper {
                 || block instanceof SteamChargingStandBlock
                 || block instanceof SteamCrafterBlock
                 || block instanceof SteamBreakerBlock
+                || block instanceof MetalCrateBlock
                 || block instanceof FluidBottlerBlock
                 || block instanceof com.kuronami.molta.registry.block.SteamScavengerDockBlock
                 || block instanceof com.kuronami.molta.registry.block.SteamHarvesterDockBlock
@@ -340,6 +351,7 @@ public final class HammerPickupHelper {
                 || be instanceof MagmaCoreBlockEntity
                 || be instanceof SteamChargingStandBlockEntity
                 || be instanceof SteamBreakerBlockEntity
+                || be instanceof MetalCrateBlockEntity
                 || be instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity
                 || be instanceof com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity
                 || be instanceof com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;

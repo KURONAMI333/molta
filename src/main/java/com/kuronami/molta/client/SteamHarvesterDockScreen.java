@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * Steam harvester dock screen: steam bar (12,18), 3x3 harvest buffer
- * (62,18)-(98,54) and the work arrow while the bot is harvesting. Labels
+ * Steam harvester dock screen: steam bar (12,18), 5x3 harvest buffer
+ * (34,18)-(122,70) and the work arrow while the bot is harvesting. Labels
  * only, no explanatory text.
  */
 public class SteamHarvesterDockScreen extends AbstractSteamMachineScreen<SteamHarvesterDockMenu> {
@@ -20,7 +20,7 @@ public class SteamHarvesterDockScreen extends AbstractSteamMachineScreen<SteamHa
     private static final int STEAM_X = 12;
     private static final int STEAM_Y = 18;
     private static final int BAR_U = 176;
-    private static final int ARROW_X = 124;
+    private static final int ARROW_X = 134;
     private static final int ARROW_Y = 35;
     private static final int ARROW_U = 176;
     private static final int ARROW_V = 52;

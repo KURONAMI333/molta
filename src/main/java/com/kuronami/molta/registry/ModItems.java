@@ -20,6 +20,9 @@ import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.item.SteamBucketItem;
 import com.kuronami.molta.item.SteamAutomatonCoreItem;
 import com.kuronami.molta.item.SteamBuggyItem;
+import com.kuronami.molta.registry.block.MetalCrateBlock;
+import com.kuronami.molta.registry.item.MetalCrateBlockItem;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -85,6 +88,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PRESSURE_GAUGE = ITEMS.registerSimpleBlockItem(ModBlocks.PRESSURE_GAUGE);
     public static final DeferredItem<BlockItem> PRESSURE_REGULATOR = ITEMS.registerSimpleBlockItem(ModBlocks.PRESSURE_REGULATOR);
     public static final DeferredItem<BlockItem> CAST_IRON_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_IRON_TANK);
+    public static final DeferredItem<MetalCrateBlockItem> CAST_IRON_CRATE =
+            crate("cast_iron_crate", ModBlocks.CAST_IRON_CRATE);
+    public static final DeferredItem<MetalCrateBlockItem> BRONZE_CRATE =
+            crate("bronze_crate", ModBlocks.BRONZE_CRATE);
     public static final DeferredItem<BlockItem> MOLTEN_TROUGH = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTEN_TROUGH);
     public static final DeferredItem<BlockItem> MOLTEN_SPOUT = ITEMS.registerSimpleBlockItem(ModBlocks.MOLTEN_SPOUT);
     public static final DeferredItem<GeoMachineBlockItem> STEAM_BOILER = ITEMS.registerItem("steam_boiler",
@@ -422,6 +429,12 @@ public final class ModItems {
 
     private static DeferredItem<Item> stacksOne(String name) {
         return ITEMS.registerItem(name, Item::new, new Item.Properties().stacksTo(1));
+    }
+
+    private static DeferredItem<MetalCrateBlockItem> crate(String name, DeferredBlock<MetalCrateBlock> block) {
+        return ITEMS.registerItem(name,
+                props -> new MetalCrateBlockItem(block.get(), props),
+                new Item.Properties());
     }
 
     public static void register(IEventBus modEventBus) {

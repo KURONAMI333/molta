@@ -44,14 +44,15 @@ import java.util.List;
  * directly on bedrock. The overworld ore table is learned at server start by
  * {@link OreWorldgenScanner}.
  *
- * <p>Inventory: slots 0-8 outputs, slots 9-10 upgrade modules, slot 11 drill head.
+ * <p>Inventory: slots 0-8 and 12-14 outputs, slots 9-10 upgrade modules, slot 11 drill head.
  */
 public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
+    public static final int TOTAL_SLOTS = 15;
     public static final int DRILL_SLOT = 11;
     public static final int BASE_STEAM_PER_TICK = 60;
     public static final int BASE_TICKS = SubterraneanBoreLogic.BASE_CYCLE_TICKS;
 
-    private static final int[] OUTPUT_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+    public static final int[] OUTPUT_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14};
     private static final int[] MODULE_SLOTS = {9, 10};
 
     private final MachineAnimation<SubterraneanBoreBlockEntity> animation =
@@ -64,7 +65,11 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
     private boolean initialized;
 
     public SubterraneanBoreBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.SUBTERRANEAN_BORE.get(), pos, state, 12);
+        super(ModBlockEntities.SUBTERRANEAN_BORE.get(), pos, state, TOTAL_SLOTS);
+    }
+
+    public int getSlots() {
+        return getInventory().getSlots();
     }
 
     @Override
@@ -77,10 +82,10 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
         if (slot == DRILL_SLOT) {
             return DrillTier.forItemId(itemId(stack)).isFitted();
         }
-        if (slot >= 9) {
+        if (slot == 9 || slot == 10) {
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES) && !isParallelChamber(stack);
         }
-        return true;
+        return isOutputSlot(slot);
     }
 
     @Override
@@ -95,7 +100,12 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
 
     @Override
     protected boolean isOutputSlot(int slot) {
-        return slot >= 0 && slot <= 8;
+        for (int output : OUTPUT_SLOTS) {
+            if (output == slot) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -389,7 +399,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+        super.loadAdditional(widenInventoryTag(tag), provider);
         progress = tag.getInt("Progress");
         effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
         initialized = tag.getBoolean("Initialized");
@@ -398,5 +408,17 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }
+    }
+
+    /** Keeps the 15-slot handler size when reading old 12-slot saves. */
+    private static CompoundTag widenInventoryTag(CompoundTag tag) {
+        if (!tag.contains("Inventory")) {
+            return tag;
+        }
+        CompoundTag copy = tag.copy();
+        CompoundTag inventoryTag = copy.getCompound("Inventory");
+        inventoryTag.putInt("Size", TOTAL_SLOTS);
+        copy.put("Inventory", inventoryTag);
+        return copy;
     }
 }

@@ -9,18 +9,19 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
- * Steam harvester dock menu. The 3x3 harvest buffer is drawn at (62,18)
- * through (98,54) in {@code steam_dock_gui.png}; the steam bar sits at
+ * Steam harvester dock menu. The 5x3 harvest buffer is drawn at (34,18)
+ * through (122,70) in {@code steam_dock_gui.png}; the steam bar sits at
  * (12,18). Synced values via {@link IntSplitContainerData}:
  * [steamMb, active].
  */
 public class SteamHarvesterDockMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = SteamHarvesterDockBlockEntity.BUFFER_SLOTS;
-    public static final int BUFFER_X = 62;
-    public static final int BUFFER_Y = 18;
+    public static final int GRID_X = 34;
+    public static final int GRID_Y = 18;
+    public static final int GRID_COLS = 5;
+    public static final int GRID_ROWS = 3;
     public static final int STEAM_BAR_X = 12;
     public static final int STEAM_BAR_Y = 18;
 
@@ -51,11 +52,11 @@ public class SteamHarvesterDockMenu extends AbstractContainerMenu {
         super(ModMenus.STEAM_HARVESTER_DOCK.get(), windowId);
         this.dock = dock;
         ItemStackHandler buffer = dock != null ? dock.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
+        for (int row = 0; row < GRID_ROWS; row++) {
+            for (int col = 0; col < GRID_COLS; col++) {
                 // Harvest buffer: output only, the player takes the crop out of it.
-                addSlot(new SlotItemHandler(buffer, row * 3 + col,
-                        BUFFER_X + col * 18, BUFFER_Y + row * 18) {
+                addSlot(new DirtyMarkingSlot(dock, buffer, row * GRID_COLS + col,
+                        GRID_X + col * 18, GRID_Y + row * 18) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;

@@ -24,6 +24,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 @GameTestHolder(Molta.MODID)
 @PrefixGameTestTemplate(false)
@@ -308,6 +309,127 @@ public class MoltaAutomatonRolesGameTests {
         automaton.kill();
         helper.assertTrue(automaton.isRemoved() || automaton.isDeadOrDying(),
                 "kill() could not remove a broken dormant automaton");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void automatonHas18SatchelSlotsAndMigratesLegacy12SlotSave(GameTestHelper helper) {
+        layFloor(helper, 9);
+        SteamAutomatonEntity automaton = spawnAutomaton(helper, new BlockPos(4, 1, 4));
+        Player owner = helper.makeMockPlayer(GameType.SURVIVAL);
+        automaton.setOwnerUuid(owner.getUUID());
+        automaton.setPlayerCreated(true);
+        owner.moveTo(automaton.getX(), automaton.getY(), automaton.getZ());
+
+        helper.assertTrue(SteamAutomatonEntity.SLOT_SATCHEL_START == 6, "satchel start index wrong");
+        helper.assertTrue(SteamAutomatonEntity.SLOT_SATCHEL_COUNT == 18,
+                "satchel count wrong: " + SteamAutomatonEntity.SLOT_SATCHEL_COUNT);
+        helper.assertTrue(SteamAutomatonEntity.TOTAL_SLOTS == 24,
+                "total slots wrong: " + SteamAutomatonEntity.TOTAL_SLOTS);
+
+        var loadout = automaton.getLoadout();
+        helper.assertTrue(loadout.getSlots() == 24, "loadout slots wrong: " + loadout.getSlots());
+        for (int i = 0; i < SteamAutomatonEntity.SLOT_SATCHEL_COUNT; i++) {
+            int slot = SteamAutomatonEntity.SLOT_SATCHEL_START + i;
+            loadout.setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, i + 1));
+            helper.assertTrue(loadout.getSlotLimit(slot) == 64, "satchel slot limit wrong at " + slot);
+        }
+        for (int i = 0; i < SteamAutomatonEntity.SLOT_SATCHEL_COUNT; i++) {
+            int slot = SteamAutomatonEntity.SLOT_SATCHEL_START + i;
+            helper.assertTrue(loadout.getStackInSlot(slot).getCount() == i + 1,
+                    "satchel stack lost at " + slot);
+        }
+        for (int i = 0; i < SteamAutomatonEntity.SLOT_SATCHEL_COUNT; i++) {
+            loadout.setStackInSlot(SteamAutomatonEntity.SLOT_SATCHEL_START + i, ItemStack.EMPTY);
+        }
+
+        SteamAutomatonMenu menu = new SteamAutomatonMenu(0, owner.getInventory(), automaton);
+        helper.assertTrue(menu.slots.size() == SteamAutomatonEntity.TOTAL_SLOTS + 36,
+                "menu slot count wrong: " + menu.slots.size());
+        helper.assertTrue(SteamAutomatonMenu.WEAPON_X == 82 && SteamAutomatonMenu.WEAPON_Y == 18
+                && SteamAutomatonMenu.SHIELD_X == 106 && SteamAutomatonMenu.SHIELD_Y == 18
+                && SteamAutomatonMenu.FUEL_X == 82 && SteamAutomatonMenu.FUEL_Y == 39,
+                "machine slot layout wrong");
+        helper.assertTrue(SteamAutomatonMenu.MODULE_X == 151
+                && SteamAutomatonMenu.MODULE_Y.length == SteamAutomatonEntity.SLOT_MODULE_COUNT
+                && SteamAutomatonMenu.MODULE_Y[0] == 16
+                && SteamAutomatonMenu.MODULE_Y[1] == 35
+                && SteamAutomatonMenu.MODULE_Y[2] == 54, "module slot layout wrong");
+        helper.assertTrue(SteamAutomatonMenu.PLAYER_INV_Y == 133 && SteamAutomatonMenu.HOTBAR_Y == 191,
+                "player inventory layout wrong");
+        for (int i = 0; i < SteamAutomatonEntity.SLOT_SATCHEL_COUNT; i++) {
+            var slot = menu.slots.get(SteamAutomatonEntity.SLOT_SATCHEL_START + i);
+            int expectedX = SteamAutomatonMenu.SATCHEL_X + (i % 9) * 18;
+            int expectedY = SteamAutomatonMenu.SATCHEL_Y + (i / 9) * 18;
+            helper.assertTrue(slot.x == expectedX && slot.y == expectedY,
+                    "satchel slot " + i + " placed at " + slot.x + "," + slot.y
+                            + " expected " + expectedX + "," + expectedY);
+        }
+
+        owner.getInventory().setItem(9, new ItemStack(Items.IRON_INGOT, 5));
+        menu.quickMoveStack(owner, SteamAutomatonEntity.TOTAL_SLOTS);
+        helper.assertTrue(owner.getInventory().getItem(9).isEmpty(),
+                "shift-click did not move the stack out of the player inventory");
+        helper.assertTrue(loadout.getStackInSlot(SteamAutomatonEntity.SLOT_SATCHEL_START).is(Items.IRON_INGOT)
+                && loadout.getStackInSlot(SteamAutomatonEntity.SLOT_SATCHEL_START).getCount() == 5,
+                "shift-click did not store the stack in the satchel");
+        helper.assertTrue(loadout.getStackInSlot(SteamAutomatonEntity.SLOT_SATCHEL_START + 17).isEmpty(),
+                "shift-click filled an unexpected satchel slot");
+
+        ItemStackHandler legacy = new ItemStackHandler(12);
+        legacy.setStackInSlot(0, new ItemStack(Items.IRON_SWORD));
+        legacy.setStackInSlot(1, new ItemStack(Items.SHIELD));
+        legacy.setStackInSlot(2, new ItemStack(Items.COAL, 8));
+        legacy.setStackInSlot(SteamAutomatonEntity.SLOT_MODULE_START,
+                new ItemStack(ModItems.STEAM_SAVER_VALVE.get()));
+        for (int i = 0; i < 6; i++) {
+            legacy.setStackInSlot(6 + i, new ItemStack(Items.COBBLESTONE, i + 1));
+        }
+        CompoundTag legacyLoadout = legacy.serializeNBT(helper.getLevel().registryAccess());
+        helper.assertTrue(legacyLoadout.getInt("Size") == 12, "legacy payload must carry the old 12-slot size");
+
+        CompoundTag saveTag = new CompoundTag();
+        saveTag.put("Loadout", legacyLoadout.copy());
+        saveTag.putString("BehaviorMode", SteamAutomatonEntity.BehaviorMode.GUARD.name());
+        saveTag.putInt("SteamMb", 1_500);
+        SteamAutomatonEntity migrated = ModEntities.STEAM_AUTOMATON.get().create(helper.getLevel());
+        helper.assertTrue(migrated != null, "failed to create migrated automaton");
+        migrated.readAdditionalSaveData(saveTag);
+        var migratedLoadout = migrated.getLoadout();
+        helper.assertTrue(migratedLoadout.getSlots() == 24,
+                "legacy save shrank loadout: " + migratedLoadout.getSlots());
+        helper.assertTrue(migratedLoadout.getStackInSlot(0).is(Items.IRON_SWORD), "legacy weapon lost");
+        helper.assertTrue(migratedLoadout.getStackInSlot(1).is(Items.SHIELD), "legacy shield lost");
+        helper.assertTrue(migratedLoadout.getStackInSlot(2).is(Items.COAL)
+                && migratedLoadout.getStackInSlot(2).getCount() == 8, "legacy fuel lost");
+        helper.assertTrue(migratedLoadout.getStackInSlot(SteamAutomatonEntity.SLOT_MODULE_START)
+                .is(ModItems.STEAM_SAVER_VALVE.get()), "legacy module lost");
+        for (int i = 0; i < 6; i++) {
+            helper.assertTrue(migratedLoadout.getStackInSlot(6 + i).getCount() == i + 1,
+                    "legacy satchel slot lost: " + (6 + i));
+        }
+        for (int slot = 12; slot < 24; slot++) {
+            helper.assertTrue(migratedLoadout.getStackInSlot(slot).isEmpty(),
+                    "new satchel slot not empty after legacy load: " + slot);
+        }
+
+        CompoundTag legacySnapshot = new CompoundTag();
+        legacySnapshot.put("Loadout", legacyLoadout.copy());
+        SteamAutomatonEntity coreRestored = ModEntities.STEAM_AUTOMATON.get().create(helper.getLevel());
+        helper.assertTrue(coreRestored != null, "failed to create core-restored automaton");
+        coreRestored.readCoreSnapshot(legacySnapshot);
+        var coreLoadout = coreRestored.getLoadout();
+        helper.assertTrue(coreLoadout.getSlots() == 24,
+                "legacy core snapshot shrank loadout: " + coreLoadout.getSlots());
+        helper.assertTrue(coreLoadout.getStackInSlot(0).is(Items.IRON_SWORD), "legacy core weapon lost");
+        for (int i = 0; i < 6; i++) {
+            helper.assertTrue(coreLoadout.getStackInSlot(6 + i).getCount() == i + 1,
+                    "legacy core satchel slot lost: " + (6 + i));
+        }
+        for (int slot = 12; slot < 24; slot++) {
+            helper.assertTrue(coreLoadout.getStackInSlot(slot).isEmpty(),
+                    "new satchel slot not empty after legacy core load: " + slot);
+        }
         helper.succeed();
     }
 

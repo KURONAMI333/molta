@@ -2,17 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "P": {
-      "item": "molta:cast_iron_plate"
-    },
-    "T": {
-      "item": "molta:tin_nugget"
+    "I": {
+      "item": "molta:cast_iron_ingot"
     }
   },
   "pattern": [
-    " P ",
-    "PTP",
-    " P "
+    "III"
   ],
   "result": {
     "count": 8,

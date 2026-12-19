@@ -1,0 +1,179 @@
+package com.kuronami.molta.registry.blockentity;
+
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.block.MetalCrateBlock;
+import com.kuronami.molta.registry.menu.MetalCrateMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+
+import javax.annotation.Nullable;
+
+/**
+ * Inventory block entity shared by both crate tiers. The tier is read from
+ * the block state, so cast iron exposes 54 slots and bronze 108 (two pages of
+ * 54). Stored contents are saved into the dropped crate item via
+ * {@link #saveInto} and restored through {@link #loadAdditional}, keeping the
+ * tier's slot count even when the saved tag carries a different size.
+ */
+public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
+    public static final int SLOTS_PER_PAGE = 54;
+
+    private final MetalCrateBlock.Tier tier;
+    private final ItemStackHandler inventory;
+    private boolean dropHandledByPlayerDestroy;
+
+    public MetalCrateBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.METAL_CRATE.get(), pos, state);
+        this.tier = state.getBlock() instanceof MetalCrateBlock crate
+                ? crate.tier() : MetalCrateBlock.Tier.CAST_IRON;
+        this.inventory = new ItemStackHandler(tier.totalSlots()) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                if (stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
+                    return false;
+                }
+                if (!stack.getItem().canFitInsideContainerItems()) {
+                    return false;
+                }
+                ItemContainerContents container = stack.get(DataComponents.CONTAINER);
+                if (container != null && container.nonEmptyStream().findAny().isPresent()) {
+                    return false;
+                }
+                return true;
+            }
+
+            @Override
+            protected void onContentsChanged(int slot) {
+                setChanged();
+                if (level != null && !level.isClientSide() && !isRemoved()) {
+                    level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+                }
+            }
+        };
+    }
+
+    public MetalCrateBlock.Tier tier() {
+        return tier;
+    }
+
+    public int pageCount() {
+        return tier.pageCount();
+    }
+
+    public ItemStackHandler getInventory() {
+        return inventory;
+    }
+
+    public IItemHandler externalItemHandler() {
+        return inventory;
+    }
+
+    public int getUsedSlots() {
+        int used = 0;
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            if (!inventory.getStackInSlot(i).isEmpty()) {
+                used++;
+            }
+        }
+        return used;
+    }
+
+    public boolean isEmpty() {
+        return getUsedSlots() == 0;
+    }
+
+    public int comparatorOutput() {
+        int used = getUsedSlots();
+        if (used <= 0) {
+            return 0;
+        }
+        int total = tier.totalSlots();
+        return Math.max(1, Math.min(15, (int) Math.round(15.0 * used / total)));
+    }
+
+    public void openMenu(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(this, worldPosition);
+        }
+    }
+
+    public void saveInto(ItemStack stack, HolderLookup.Provider registries) {
+        saveToItem(stack, registries);
+        if (!isEmpty()) {
+            stack.set(DataComponents.MAX_STACK_SIZE, 1);
+        }
+    }
+
+    /** Marks that the block's own destroy path already handled the item drop for this removal. */
+    public void markDropHandledByPlayerDestroy() {
+        this.dropHandledByPlayerDestroy = true;
+    }
+
+    public boolean isDropHandledByPlayerDestroy() {
+        return dropHandledByPlayerDestroy;
+    }
+
+    /** Empties the stored stacks and scatters them at {@code pos}. */
+    public void dropContents(Level level, BlockPos pos) {
+        if (level.isClientSide()) {
+            return;
+        }
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            ItemStack stack = inventory.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                inventory.setStackInSlot(i, ItemStack.EMPTY);
+                Block.popResource(level, pos, stack);
+            }
+        }
+    }
+
+    public void clearContents() {
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            inventory.setStackInSlot(i, ItemStack.EMPTY);
+        }
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return getBlockState().getBlock().getName();
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player) {
+        return new MetalCrateMenu(windowId, playerInventory, this);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put("Inventory", inventory.serializeNBT(provider));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        if (tag.contains("Inventory", Tag.TAG_COMPOUND)) {
+            CompoundTag inventoryTag = tag.getCompound("Inventory").copy();
+            inventoryTag.putInt("Size", tier.totalSlots());
+            inventory.deserializeNBT(provider, inventoryTag);
+        }
+    }
+}

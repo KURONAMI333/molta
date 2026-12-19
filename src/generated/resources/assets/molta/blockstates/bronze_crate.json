@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "molta:block/bronze_crate",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "molta:block/bronze_crate"
+    },
+    "facing=south": {
+      "model": "molta:block/bronze_crate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "molta:block/bronze_crate",
+      "y": 270
+    }
+  }
+}

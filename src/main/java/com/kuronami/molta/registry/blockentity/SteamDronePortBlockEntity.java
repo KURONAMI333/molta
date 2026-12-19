@@ -57,8 +57,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Steam drone port: holds 8,000 mB steam, 8,000 mB cargo fluid and 9 cargo
- * slots. A linked port (targetPos != null) is a sender that dispatches cargo
+ * Steam drone port: holds 8,000 mB steam, 16,000 mB cargo fluid and 18 cargo
+ * slots (served in a 6x3 grid). A linked port (targetPos != null) is a sender that dispatches cargo
  * through an OriTech-style timer flight: the port itself plays the GeckoLib
  * takeoff / away / landing clips and the receiver receives an
  * {@link IncomingTransfer} that lands with a matching GeckoLib clip. No
@@ -68,10 +68,15 @@ import java.util.UUID;
  */
 public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
     public static final int STEAM_CAPACITY_MB = 8000;
-    public static final int CARGO_CAPACITY_MB = 8000;
-    public static final int INVENTORY_SLOTS = 9;
+    public static final int CARGO_CAPACITY_MB = 16000;
+    public static final int INVENTORY_SLOTS = 18;
     public static final int EXPORT_INTERVAL = 10;
-    public static final int MAX_CARGO_FLUID_MB = 4000;
+    public static final int MAX_CARGO_FLUID_MB = 8000;
+    public static final int BATCH_MIN_SLOTS = 4;
+    public static final int BATCH_MIN_ITEMS = 192;
+    public static final int BATCH_MIN_FLUID_MB = 4000;
+    public static final int BATCH_QUIET_TICKS = 40;
+    public static final int BATCH_MAX_WAIT_TICKS = 120;
     public static final int TAKEOFF_TICKS = 100;
     public static final int LANDING_TICKS = 100;
     public static final int FLIGHT_TICKS = 200;
@@ -240,6 +245,12 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     private double targetPadZ;
     private final List<IncomingTransfer> incomingTransfers = new ArrayList<>();
     private int tickCount;
+    private boolean cargoSnapshotValid;
+    private long batchStartTick = -1L;
+    private long lastCargoChangeTick = -1L;
+    private int lastCargoSlotCount;
+    private int lastCargoItemCount;
+    private int lastCargoFluidMb;
 
     public SteamDronePortBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STEAM_DRONE_PORT.get(), pos, state);
@@ -307,6 +318,10 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
 
     public ItemStackHandler getInventory() {
         return inventory;
+    }
+
+    public int getSlots() {
+        return inventory.getSlots();
     }
 
     public int getSteamAmount() {
@@ -608,13 +623,13 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         if (cargoItems.isEmpty() && cargoFluid.isEmpty()) {
             return false;
         }
-        if (!targetPort.canAcceptCargo(cargoItems, cargoFluid)) {
-            // The receiver cannot fit the full cargo: do not burn steam on an undeliverable flight.
-            return false;
-        }
         double distance = Math.sqrt(worldPosition.distSqr(targetPos));
         int cost = flightSteamCost(distance);
         if (steamTank.getFluidAmount() < cost) {
+            return false;
+        }
+        if (!targetPort.canAcceptCargo(cargoItems, cargoFluid)) {
+            // The receiver cannot fit the full cargo: do not burn steam on an undeliverable flight.
             return false;
         }
         boolean shortRange = distance <= SHORT_RANGE_MAX_DISTANCE;
@@ -655,8 +670,18 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
         flightArrivalTick = arrivalTick;
         setFlightState(DroneFlightState.TAKING_OFF);
+        resetCargoBatchState();
         setChanged();
         return true;
+    }
+
+    private void resetCargoBatchState() {
+        cargoSnapshotValid = false;
+        batchStartTick = -1L;
+        lastCargoChangeTick = -1L;
+        lastCargoSlotCount = 0;
+        lastCargoItemCount = 0;
+        lastCargoFluidMb = 0;
     }
 
     /** Reserves the receiver pad for a visiting short-range drone and schedules when it may reappear. */
@@ -847,14 +872,67 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             syncToClient();
         }
         if (isSenderMode()) {
-            if (tickCount % EXPORT_INTERVAL == 0 && flightState == DroneFlightState.PARKED) {
-                tryLaunchDrone(serverLevel);
+            // Batch thresholds and quiet windows are multiples of EXPORT_INTERVAL, so evaluating
+            // on that cadence keeps launch timing exact without retrying canAcceptCargo every tick.
+            if (tickCount % EXPORT_INTERVAL == 0) {
+                tickSenderBatchLaunch(serverLevel, now);
             }
         } else {
+            resetCargoBatchState();
             if (tickCount % EXPORT_INTERVAL == 0) {
                 pushItemsToAdjacentPipes(serverLevel);
             }
             pushFluidToAdjacentPipes(serverLevel);
+        }
+    }
+
+    /**
+     * Delay a sender's automatic launch so a burst of pipe deliveries can board the
+     * same drone. The batch launches at once when it is large enough, after
+     * {@link #BATCH_QUIET_TICKS} without new cargo, or after
+     * {@link #BATCH_MAX_WAIT_TICKS} of waiting, whichever comes first.
+     */
+    private void tickSenderBatchLaunch(ServerLevel serverLevel, long now) {
+        int occupiedSlots = 0;
+        int totalItems = 0;
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (!stack.isEmpty()) {
+                occupiedSlots++;
+                totalItems += stack.getCount();
+            }
+        }
+        int fluidMb = cargoFluidTank.getFluidAmount();
+        boolean hasCargo = totalItems > 0 || fluidMb > 0;
+        if (!hasCargo) {
+            resetCargoBatchState();
+            lastCargoChangeTick = now;
+            return;
+        }
+        boolean cargoIncreased = !cargoSnapshotValid
+                || totalItems > lastCargoItemCount
+                || fluidMb > lastCargoFluidMb
+                || occupiedSlots > lastCargoSlotCount;
+        cargoSnapshotValid = true;
+        lastCargoSlotCount = occupiedSlots;
+        lastCargoItemCount = totalItems;
+        lastCargoFluidMb = fluidMb;
+        if (cargoIncreased || batchStartTick < 0L) {
+            lastCargoChangeTick = now;
+            if (batchStartTick < 0L) {
+                batchStartTick = now;
+            }
+        }
+        if (flightState != DroneFlightState.PARKED) {
+            return;
+        }
+        boolean thresholdReached = occupiedSlots >= BATCH_MIN_SLOTS
+                || totalItems >= BATCH_MIN_ITEMS
+                || fluidMb >= BATCH_MIN_FLUID_MB;
+        boolean quiet = now - lastCargoChangeTick >= BATCH_QUIET_TICKS;
+        boolean maxWait = now - batchStartTick >= BATCH_MAX_WAIT_TICKS;
+        if (thresholdReached || quiet || maxWait) {
+            tryLaunchDrone(serverLevel);
         }
     }
 
@@ -1198,7 +1276,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         if (tag.contains("Inventory")) {
-            inventory.deserializeNBT(provider, tag.getCompound("Inventory"));
+            deserializeInventoryCompat(provider, tag.getCompound("Inventory"));
         }
         if (tag.contains("SteamTank")) {
             steamTank.readFromNBT(provider, tag.getCompound("SteamTank"));
@@ -1227,6 +1305,13 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         targetPadZ = tag.getDouble("TargetPadZ");
         loadIncomingTransfers(tag, provider);
         animation.loadDeployTag(tag);
+    }
+
+    /** Loads old 9-slot saves into the full 18-slot inventory without shrinking the handler. */
+    private void deserializeInventoryCompat(HolderLookup.Provider provider, CompoundTag inventoryTag) {
+        CompoundTag compat = inventoryTag.copy();
+        compat.putInt("Size", INVENTORY_SLOTS);
+        inventory.deserializeNBT(provider, compat);
     }
 
     @Override

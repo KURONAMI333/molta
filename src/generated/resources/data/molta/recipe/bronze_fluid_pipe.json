@@ -2,17 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "P": {
-      "item": "molta:bronze_plate"
-    },
-    "T": {
-      "item": "molta:tin_nugget"
+    "I": {
+      "item": "molta:bronze_ingot"
     }
   },
   "pattern": [
-    "PPP",
-    " T ",
-    "PPP"
+    "III"
   ],
   "result": {
     "count": 8,

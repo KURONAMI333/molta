@@ -11,6 +11,7 @@ import com.kuronami.molta.registry.block.CopperBellowsBlock;
 import com.kuronami.molta.registry.block.CopperPipeNozzleBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
+import com.kuronami.molta.registry.block.MetalCrateBlock;
 import com.kuronami.molta.registry.block.BlastDoorPartBlock;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
 import com.kuronami.molta.registry.block.BronzeFluidPipeBlock;
@@ -490,6 +491,16 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.LargeBronzeTankBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<MetalCrateBlock> CAST_IRON_CRATE = BLOCKS.registerBlock(
+            "cast_iron_crate",
+            props -> new MetalCrateBlock(props, MetalCrateBlock.Tier.CAST_IRON),
+            metalProps(Blocks.IRON_BLOCK).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredBlock<MetalCrateBlock> BRONZE_CRATE = BLOCKS.registerBlock(
+            "bronze_crate",
+            props -> new MetalCrateBlock(props, MetalCrateBlock.Tier.BRONZE),
+            metalProps(Blocks.IRON_BLOCK).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
     public static final DeferredBlock<com.kuronami.molta.registry.block.CinderGoldFluidPipeBlock> CINDER_GOLD_FLUID_PIPE =
             BLOCKS.registerBlock("cinder_gold_fluid_pipe",

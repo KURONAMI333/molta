@@ -17,6 +17,7 @@ import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.ItemPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.MetalCrateBlockEntity;
 import com.kuronami.molta.registry.blockentity.SidePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
@@ -224,6 +225,11 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("steam_harvester_dock", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity::new,
                             ModBlocks.STEAM_HARVESTER_DOCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MetalCrateBlockEntity>> METAL_CRATE =
+            BLOCK_ENTITY_TYPES.register("metal_crate", () -> BlockEntityType.Builder
+                    .of(MetalCrateBlockEntity::new, ModBlocks.CAST_IRON_CRATE.get(), ModBlocks.BRONZE_CRATE.get())
+                    .build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity>> STEAM_DRONE_PORT =
             BLOCK_ENTITY_TYPES.register("steam_drone_port", () -> BlockEntityType.Builder
                     .of(com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity::new,

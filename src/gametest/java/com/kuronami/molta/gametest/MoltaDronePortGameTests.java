@@ -40,6 +40,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
 import java.util.Map;
@@ -244,7 +245,7 @@ public class MoltaDronePortGameTests {
                 "route card did not link the sender to the target: " + sender.getTargetPos());
         loadCargo(sender);
 
-        helper.runAfterDelay(15, () -> {
+        helper.runAfterDelay(60, () -> {
             helper.assertTrue(sender.hasActiveDrone(),
                     "sender did not launch the drone before the target was destroyed");
             // Clear the route so the returned cargo stays in the origin port.
@@ -404,7 +405,7 @@ public class MoltaDronePortGameTests {
         sender.setTargetPos(receiverPos);
         loadCargo(sender);
 
-        helper.runAfterDelay(40, () -> {
+        helper.runAfterDelay(70, () -> {
             // Fill the receiver after launch so the in-flight transfer cannot fit on arrival.
             for (int slot = 0; slot < SteamDronePortBlockEntity.INVENTORY_SLOTS; slot++) {
                 receiver.getInventory().setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, 64));
@@ -470,7 +471,7 @@ public class MoltaDronePortGameTests {
         loadCargo(sender);
         int steamBefore = sender.getSteamTank().getFluidAmount();
 
-        helper.runAfterDelay(30, () -> {
+        helper.runAfterDelay(60, () -> {
             helper.assertTrue(sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED,
                     "sender left PARKED for a full receiver: " + sender.getFlightState());
             helper.assertTrue(!sender.hasActiveDrone(),
@@ -511,7 +512,7 @@ public class MoltaDronePortGameTests {
         sender.getInventory().setStackInSlot(0, new ItemStack(Items.DIAMOND, 1));
         sender.setTargetPos(receiverPos);
 
-        helper.runAfterDelay(40, () -> {
+        helper.runAfterDelay(60, () -> {
             helper.assertTrue(sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED,
                     "sender launched despite receiver lacking space for diamond: " + sender.getFlightState());
             helper.assertTrue(receiver.getIncomingTransfers().isEmpty(),
@@ -524,7 +525,7 @@ public class MoltaDronePortGameTests {
         });
     }
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 300)
     public static void dronePortUsesShortRangeDirectFlightWhenWithinThreshold(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos base = highChunkOrigin(helper, 136);
@@ -591,7 +592,7 @@ public class MoltaDronePortGameTests {
         sender.setTargetPos(receiverPos);
         loadCargo(sender);
 
-        helper.runAfterDelay(20, () -> {
+        helper.runAfterDelay(60, () -> {
             helper.assertTrue(sender.getFlightState() != SteamDronePortBlockEntity.DroneFlightState.PARKED,
                     "far sender did not launch: state=" + sender.getFlightState());
             helper.assertTrue(!sender.isShortRangeFlight(),
@@ -682,6 +683,195 @@ public class MoltaDronePortGameTests {
                                 + model[0] + ", " + model[1] + ")");
             }
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void dronePortBatchesIncomingCargoBeforeLaunching(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper, 184);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(11, 0, 0);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        sender.setTargetPos(receiverPos);
+        sender.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                IFluidHandler.FluidAction.EXECUTE);
+
+        helper.runAfterDelay(2, () ->
+                sender.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 1)));
+        helper.runAfterDelay(22, () -> {
+            helper.assertTrue(sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "batch launched too early after a single item: " + sender.getFlightState());
+            helper.assertValueEqual(1, countItem(sender, Items.IRON_INGOT),
+                    "sender lost the first iron ingot while batching");
+            sender.getInventory().setStackInSlot(1, new ItemStack(Items.GOLD_INGOT, 1));
+        });
+        helper.runAfterDelay(45, () -> {
+            // More than BATCH_QUIET_TICKS after the first ingot, but the second
+            // insertion must extend the wait so the flight has not left yet.
+            helper.assertTrue(sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "batch did not extend its wait after a later delivery: " + sender.getFlightState());
+            helper.assertTrue(receiver.getIncomingTransfers().isEmpty(),
+                    "sender dispatched before the extended wait elapsed");
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(sender.getFlightState() != SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "batch did not launch after the quiet period: " + sender.getFlightState());
+            helper.assertValueEqual(1, receiver.getIncomingTransfers().size(),
+                    "expected one batched transfer after the quiet period");
+            SteamDronePortBlockEntity.IncomingTransfer transfer = receiver.getIncomingTransfers().get(0);
+            int iron = 0;
+            int gold = 0;
+            for (ItemStack stack : transfer.getItems()) {
+                if (stack.is(Items.IRON_INGOT)) {
+                    iron += stack.getCount();
+                } else if (stack.is(Items.GOLD_INGOT)) {
+                    gold += stack.getCount();
+                }
+            }
+            helper.assertValueEqual(1, iron, "batched transfer is missing the earlier iron ingot");
+            helper.assertValueEqual(1, gold, "batched transfer is missing the later gold ingot");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertValueEqual(1, countItem(receiver, Items.IRON_INGOT),
+                    "batched iron did not arrive");
+            helper.assertValueEqual(1, countItem(receiver, Items.GOLD_INGOT),
+                    "batched gold did not arrive");
+            helper.assertTrue(receiver.getIncomingTransfers().isEmpty(),
+                    "batched transfer was not fully consumed");
+            helper.assertTrue(sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "sender did not finish the batched flight: " + sender.getFlightState());
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 50)
+    public static void dronePortLaunchesImmediatelyWhenBatchThresholdReached(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper, 200);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(11, 0, 0);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        sender.setTargetPos(receiverPos);
+        sender.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.runAfterDelay(2, () -> {
+            for (int slot = 0; slot < SteamDronePortBlockEntity.BATCH_MIN_SLOTS; slot++) {
+                sender.getInventory().setStackInSlot(slot, new ItemStack(Items.IRON_INGOT, 64));
+            }
+        });
+        helper.runAfterDelay(14, () -> {
+            helper.assertTrue(sender.getFlightState() != SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "threshold cargo did not launch without waiting: " + sender.getFlightState());
+            helper.assertValueEqual(1, receiver.getIncomingTransfers().size(),
+                    "expected one transfer for the threshold batch");
+            SteamDronePortBlockEntity.IncomingTransfer transfer = receiver.getIncomingTransfers().get(0);
+            int iron = 0;
+            for (ItemStack stack : transfer.getItems()) {
+                if (stack.is(Items.IRON_INGOT)) {
+                    iron += stack.getCount();
+                }
+            }
+            helper.assertValueEqual(SteamDronePortBlockEntity.BATCH_MIN_SLOTS * 64, iron,
+                    "threshold batch did not carry every stack in one flight");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void dronePortLaunchesAtMaxWaitWhileCargoKeepsTricklingIn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = highChunkOrigin(helper, 216);
+        BlockPos senderPos = base.offset(1, 0, 0);
+        BlockPos receiverPos = base.offset(11, 0, 0);
+        level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        level.setBlockAndUpdate(receiverPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        if (!(level.getBlockEntity(senderPos) instanceof SteamDronePortBlockEntity sender)
+                || !(level.getBlockEntity(receiverPos) instanceof SteamDronePortBlockEntity receiver)) {
+            helper.fail("steam drone ports did not create block entities");
+            return;
+        }
+        sender.setTargetPos(receiverPos);
+        sender.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                IFluidHandler.FluidAction.EXECUTE);
+        // One ingot every 10 ticks keeps resetting the quiet window so only max-wait can launch.
+        int deliveries = 12;
+        for (int i = 0; i < deliveries; i++) {
+            helper.runAfterDelay(2 + i * 10, () -> {
+                ItemStack current = sender.getInventory().getStackInSlot(0);
+                int count = current.isEmpty() ? 0 : current.getCount();
+                sender.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, count + 1));
+            });
+        }
+        boolean[] launchedEarly = { false };
+        helper.runAfterDelay(100, () -> {
+            if (sender.getFlightState() != SteamDronePortBlockEntity.DroneFlightState.PARKED) {
+                launchedEarly[0] = true;
+            }
+        });
+        boolean[] launched = { false };
+        helper.runAfterDelay(140, () -> {
+            launched[0] = sender.getFlightState() != SteamDronePortBlockEntity.DroneFlightState.PARKED;
+            helper.assertTrue(!launchedEarly[0],
+                    "batch launched before max wait while cargo kept trickling in");
+            helper.assertTrue(launched[0],
+                    "batch did not launch at max wait while cargo kept trickling in");
+            if (!receiver.getIncomingTransfers().isEmpty()) {
+                int iron = 0;
+                for (ItemStack stack : receiver.getIncomingTransfers().get(0).getItems()) {
+                    if (stack.is(Items.IRON_INGOT)) {
+                        iron += stack.getCount();
+                    }
+                }
+                helper.assertValueEqual(deliveries, iron,
+                        "max-wait batch did not carry every trickled ingot");
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(launched[0], "max-wait launch never happened");
+            helper.assertValueEqual(deliveries, countItem(receiver, Items.IRON_INGOT),
+                    "max-wait batch did not arrive in full");
+            helper.assertTrue(receiver.getIncomingTransfers().isEmpty(),
+                    "max-wait transfer was not consumed");
+            helper.assertTrue(sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED,
+                    "sender did not finish the max-wait flight: " + sender.getFlightState());
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 40)
+    public static void dronePortLoadsLegacyNineSlotInventory(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
+        SteamDronePortBlockEntity port = helper.getBlockEntity(pos);
+        ServerLevel level = helper.getLevel();
+        ItemStackHandler legacy = new ItemStackHandler(9);
+        legacy.setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 10));
+        legacy.setStackInSlot(8, new ItemStack(Items.GOLD_INGOT, 3));
+        CompoundTag tag = new CompoundTag();
+        tag.put("Inventory", legacy.serializeNBT(level.registryAccess()));
+        port.loadWithComponents(tag, level.registryAccess());
+
+        helper.assertValueEqual(SteamDronePortBlockEntity.INVENTORY_SLOTS, port.getInventory().getSlots(),
+                "legacy 9-slot drone port NBT must resize to 18 slots");
+        helper.assertTrue(port.getInventory().getStackInSlot(0).is(Items.IRON_INGOT)
+                        && port.getInventory().getStackInSlot(0).getCount() == 10,
+                "legacy slot 0 contents lost during drone port migration");
+        helper.assertTrue(port.getInventory().getStackInSlot(8).is(Items.GOLD_INGOT)
+                        && port.getInventory().getStackInSlot(8).getCount() == 3,
+                "legacy slot 8 contents lost during drone port migration");
+        helper.assertTrue(port.getInventory().getStackInSlot(17).isEmpty(),
+                "new slot 17 must be accessible and empty after legacy load");
         helper.succeed();
     }
 }

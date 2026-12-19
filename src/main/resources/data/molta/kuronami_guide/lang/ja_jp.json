@@ -70,7 +70,7 @@
   "progression.molta.tier3_rare_metal.quenching.title": "急冷強化槽",
   "progression.molta.tier3_rare_metal.quenching.desc": "{spotlight:molta:quenching_bath scale=1.6}\n\n武器・道具・防具を&b冷却液&rや触媒油を張った{item_name:molta:quenching_bath}へ直接右クリック（またはGUI）すると&6急冷強化&r・耐久回復できます。水や触媒油でレアメタルインゴットの急冷圧延も行えます。\n\n{embed:molta:quenching_bath}",
   "progression.molta.tier3_rare_metal.power.title": "冷却とノズル",
-  "progression.molta.tier3_rare_metal.power.desc": "{item_grid:molta:cooling_jacket,molta:copper_pipe_nozzle,molta:handheld_nozzle cols=3 scale=1.35 labels=true}\n\n{item_name:molta:cooling_jacket}は冷却液を流すだけで隣接機械を高速化します。\n\n{item_name:molta:copper_pipe_nozzle}は成長ミスト・回復ミストを範囲噴霧し、{item_name:molta:handheld_nozzle}は内蔵タンク 1,000 mB の蒸気や地熱燃料を携えて噴射できます。\n\n{item:molta:cinder_gold_fluid_pipe label}はレアメタルの時代に解禁される高温密閉流体パイプで、溶岩・溶融金属・過熱蒸気も密閉輸送できます。",
+  "progression.molta.tier3_rare_metal.power.desc": "{item_grid:molta:cooling_jacket,molta:copper_pipe_nozzle,molta:handheld_nozzle cols=3 scale=1.35 labels=true}\n\n{item_name:molta:cooling_jacket}は冷却液を流すだけで隣接機械を高速化します。\n\n{item_name:molta:copper_pipe_nozzle}は成長ミスト・回復ミストを範囲噴霧し、{item_name:molta:handheld_nozzle}は内蔵タンク 1,000 mB の蒸気や地熱燃料を携えて噴射できます。\n\n{item:molta:cinder_gold_fluid_pipe label}は赤金で仕立てた高温密閉流体パイプで、溶岩・溶融金属・過熱蒸気も密閉輸送できます。",
   "progression.molta.tier3_rare_metal.core_tools.title": "強化道具と相棒",
   "progression.molta.tier3_rare_metal.core_tools.desc": "{item_grid:molta:steam_pile_hammer,molta:high_pressure_grapple cols=2 scale=1.35 labels=true}\n\n{item_name:molta:steam_pile_hammer}は壊れない万能レンチ兼大槌で、溜め衝撃波で敵を吹き飛ばします。{item_name:molta:high_pressure_grapple}は空中からも撃ち直せます。蒸気ゴーレムにはバニラの盾を装備させて防衛を固められます。\n\n{embed:molta:steam_pile_hammer}",
   "progression.molta.tier3_rare_metal.buggy_upgrades.title": "バギーの強化",
