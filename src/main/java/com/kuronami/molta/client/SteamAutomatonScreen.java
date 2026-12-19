@@ -40,7 +40,7 @@ public class SteamAutomatonScreen extends AbstractSteamMachineScreen<SteamAutoma
     public SteamAutomatonScreen(SteamAutomatonMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageHeight = 215;
-        this.inventoryLabelY = 123;
+        this.inventoryLabelY = 124;
     }
 
     @Override

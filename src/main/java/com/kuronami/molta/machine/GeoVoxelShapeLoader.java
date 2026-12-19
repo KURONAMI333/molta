@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -222,8 +223,9 @@ public final class GeoVoxelShapeLoader {
             JsonObject bone = boneElement.getAsJsonObject();
             String boneName = bone.has("name") && bone.get("name").isJsonPrimitive()
                     ? bone.get("name").getAsString() : "";
-            // Dynamic visual-only aircraft/docked-robot bones must not become static block collision.
-            if (boneName.startsWith("drone_") || boneName.startsWith("docked_bot")) {
+            // Dynamic visual-only aircraft/docked-robot/gyroscope bones must not become static block collision.
+            if (boneName.startsWith("drone_") || boneName.startsWith("docked_bot")
+                    || boneName.startsWith("gyro_")) {
                 continue;
             }
             double[] offset = boneOffsets == null ? null : boneOffsets.get(boneName);
@@ -558,6 +560,105 @@ public final class GeoVoxelShapeLoader {
     }
 
     /**
+     * Quantises and unions pixel boxes into one shape. Every coordinate is
+     * snapped to a {@code snapPx} grid (keeping at least one grid step on
+     * collapsed axes, and optionally clamping into {@code [0..16]}); exact
+     * duplicates and boxes fully contained in another box are dropped so the
+     * grid union stays small. The remaining boxes are combined through a
+     * balanced binary tree of {@link Shapes#joinUnoptimized} with a single
+     * {@link VoxelShape#optimize()} at the root, avoiding the direct-product
+     * {@code BitSet} blowup of linear unions of hundreds of rotated slices.
+     */
+    public static VoxelShape unionBoxes(List<BoxPx> boxes, double snapPx, boolean clampToCell) {
+        if (boxes == null || boxes.isEmpty()) {
+            return Shapes.empty();
+        }
+        List<BoxPx> snapped = new ArrayList<>(boxes.size());
+        Set<BoxPx> seen = new LinkedHashSet<>();
+        for (BoxPx box : boxes) {
+            if (box == null) {
+                continue;
+            }
+            double[] xs = quantizeAxis(box.x0(), box.x1(), snapPx, clampToCell);
+            double[] ys = quantizeAxis(box.y0(), box.y1(), snapPx, clampToCell);
+            double[] zs = quantizeAxis(box.z0(), box.z1(), snapPx, clampToCell);
+            BoxPx quantised = new BoxPx(xs[0], ys[0], zs[0], xs[1], ys[1], zs[1]);
+            if (seen.add(quantised)) {
+                snapped.add(quantised);
+            }
+        }
+        if (snapped.isEmpty()) {
+            return Shapes.empty();
+        }
+        List<BoxPx> minimal = new ArrayList<>(snapped.size());
+        for (int i = 0; i < snapped.size(); i++) {
+            BoxPx b = snapped.get(i);
+            boolean contained = false;
+            for (int j = 0; j < snapped.size(); j++) {
+                if (i == j) {
+                    continue;
+                }
+                BoxPx a = snapped.get(j);
+                if (a.x0() <= b.x0() && a.y0() <= b.y0() && a.z0() <= b.z0()
+                        && a.x1() >= b.x1() && a.y1() >= b.y1() && a.z1() >= b.z1()) {
+                    contained = true;
+                    break;
+                }
+            }
+            if (!contained) {
+                minimal.add(b);
+            }
+        }
+        if (minimal.isEmpty()) {
+            return Shapes.empty();
+        }
+        List<VoxelShape> level = new ArrayList<>(minimal.size());
+        for (BoxPx b : minimal) {
+            level.add(Block.box(b.x0(), b.y0(), b.z0(), b.x1(), b.y1(), b.z1()));
+        }
+        while (level.size() > 1) {
+            List<VoxelShape> next = new ArrayList<>((level.size() + 1) / 2);
+            for (int i = 0; i < level.size(); i += 2) {
+                if (i + 1 < level.size()) {
+                    next.add(Shapes.joinUnoptimized(level.get(i), level.get(i + 1), BooleanOp.OR));
+                } else {
+                    next.add(level.get(i));
+                }
+            }
+            level = next;
+        }
+        return level.get(0).optimize();
+    }
+
+    private static double[] quantizeAxis(double lo, double hi, double snapPx, boolean clampToCell) {
+        double a = Math.min(lo, hi);
+        double b = Math.max(lo, hi);
+        double q0 = Math.round(a / snapPx) * snapPx;
+        double q1 = Math.round(b / snapPx) * snapPx;
+        if (q1 <= q0) {
+            q0 = Math.floor(a / snapPx) * snapPx;
+            q1 = Math.ceil(b / snapPx) * snapPx;
+            if (q1 <= q0) {
+                q1 = q0 + snapPx;
+            }
+        }
+        if (clampToCell) {
+            q0 = Math.max(0.0, Math.min(16.0, q0));
+            q1 = Math.max(0.0, Math.min(16.0, q1));
+            if (q1 <= q0) {
+                if (q1 >= 16.0) {
+                    q0 = 16.0 - snapPx;
+                    q1 = 16.0;
+                } else if (q0 <= 0.0) {
+                    q0 = 0.0;
+                    q1 = snapPx;
+                }
+            }
+        }
+        return new double[]{q0, q1};
+    }
+
+    /**
      * Loads the {@code elements} of
      * {@code /assets/molta/models/block/<modelName>.json} as block-pixel
      * boxes. Returns an empty list when the file cannot be read.
@@ -678,15 +779,11 @@ public final class GeoVoxelShapeLoader {
             if (clipped.isEmpty()) {
                 return Shapes.empty();
             }
-            VoxelShape shape = Shapes.empty();
+            List<BoxPx> rotated = new ArrayList<>(clipped.size());
             for (BoxPx box : clipped) {
-                BoxPx rotated = rotatePitch(box, facing);
-                shape = Shapes.joinUnoptimized(shape,
-                        Block.box(rotated.x0(), rotated.y0(), rotated.z0(),
-                                rotated.x1(), rotated.y1(), rotated.z1()),
-                        BooleanOp.OR);
+                rotated.add(rotatePitch(box, facing));
             }
-            return shape.optimize();
+            return unionBoxes(rotated, clipped.size() > 24 ? 1.0 : 0.5, true);
         });
     }
 
@@ -710,15 +807,11 @@ public final class GeoVoxelShapeLoader {
                 return Shapes.empty();
             }
             int rot = facingToGeoYRot(facing);
-            VoxelShape shape = Shapes.empty();
+            List<BoxPx> rotated = new ArrayList<>(clipped.size());
             for (BoxPx box : clipped) {
-                BoxPx rotated = rotateCW(box, rot);
-                shape = Shapes.joinUnoptimized(shape,
-                        Block.box(rotated.x0(), rotated.y0(), rotated.z0(),
-                                rotated.x1(), rotated.y1(), rotated.z1()),
-                        BooleanOp.OR);
+                rotated.add(rotateCW(box, rot));
             }
-            return shape.optimize();
+            return unionBoxes(rotated, clipped.size() > 24 ? 1.0 : 0.5, true);
         });
     }
 
@@ -751,15 +844,11 @@ public final class GeoVoxelShapeLoader {
                 return Shapes.empty();
             }
             int rot = facingToGeoYRot(facing);
-            VoxelShape shape = Shapes.empty();
+            List<BoxPx> rotated = new ArrayList<>(clipped.size());
             for (BoxPx box : clipped) {
-                BoxPx rotated = rotateCW(box, rot);
-                shape = Shapes.joinUnoptimized(shape,
-                        Block.box(rotated.x0(), rotated.y0(), rotated.z0(),
-                                rotated.x1(), rotated.y1(), rotated.z1()),
-                        BooleanOp.OR);
+                rotated.add(rotateCW(box, rot));
             }
-            return shape.optimize();
+            return unionBoxes(rotated, clipped.size() > 24 ? 1.0 : 0.5, true);
         });
     }
 
@@ -813,15 +902,11 @@ public final class GeoVoxelShapeLoader {
                 return Shapes.empty();
             }
             int rot = facingToGeoYRot(facing);
-            VoxelShape shape = Shapes.empty();
+            List<BoxPx> rotated = new ArrayList<>(boxes.size());
             for (BoxPx box : boxes) {
-                BoxPx rotated = rotateFullCW(box, rot);
-                shape = Shapes.joinUnoptimized(shape,
-                        Block.box(rotated.x0(), rotated.y0(), rotated.z0(),
-                                rotated.x1(), rotated.y1(), rotated.z1()),
-                        BooleanOp.OR);
+                rotated.add(rotateFullCW(box, rot));
             }
-            return shape.optimize();
+            return unionBoxes(rotated, boxes.size() > 120 ? 2.0 : 1.0, false);
         });
     }
 

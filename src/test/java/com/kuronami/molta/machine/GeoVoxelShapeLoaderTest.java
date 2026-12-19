@@ -425,4 +425,37 @@ class GeoVoxelShapeLoaderTest {
         assertEquals(original,
                 GeoVoxelShapeLoader.rotateCW(GeoVoxelShapeLoader.rotateCW(original, 180), 180));
     }
+
+    @Test
+    void magmaCoreExcludesSpinningGyrosAndStaysBounded() {
+        List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth("magma_core_controller");
+        assertFalse(north.isEmpty(), "magma_core_controller: geo model did not load");
+
+        // The spinning gyro rings sit at model y=25..27; the inner bar would cover
+        // block-pixel point (8, 26, -1), which no static magma core bone covers.
+        assertFalse(north.stream().anyMatch(box -> containsPoint(box, 8.0, 26.0, -1.0)),
+                "gyro_inner bar leaked into the static magma core collision boxes");
+
+        // The 45-degree plinth still keeps its tight footprint without air corners.
+        assertTrue(north.stream().anyMatch(box -> containsPoint(box, 31.5, 2.0, 8.0)),
+                "magma_core_controller 45-degree plinth missing cardinal tip");
+        assertFalse(north.stream().anyMatch(box -> containsPoint(box, 31.5, 2.0, 31.5)),
+                "magma_core_controller 45-degree plinth bloated into diagonal air corner");
+
+        int cells = 0;
+        for (int up = 0; up <= 2; up++) {
+            for (int back = -1; back <= 1; back++) {
+                for (int right = -1; right <= 1; right++) {
+                    List<BoxPx> cell = GeoVoxelShapeLoader.clipToCell(north, right, up, back);
+                    String what = "magma_core_controller cell (" + right + "," + up + "," + back + ")";
+                    assertFalse(cell.isEmpty(), what + " has no boxes");
+                    assertInCell(cell, what);
+                    cells++;
+                }
+            }
+        }
+        assertEquals(27, cells, "magma_core_controller must occupy 27 cells");
+        assertTrue(north.size() <= 320,
+                "magma_core_controller static box count should stay bounded: " + north.size());
+    }
 }
