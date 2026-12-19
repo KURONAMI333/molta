@@ -102,22 +102,6 @@ public final class MachineAtmosphere {
         }
     }
 
-    /** Electric sparks and steam while the dynamo runs. */
-    public static void animateDynamo(Level level, BlockPos pos, RandomSource random, boolean active) {
-        if (!active) {
-            return;
-        }
-        double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.4;
-        double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.4;
-        if (random.nextInt(3) == 0) {
-            level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, pos.getY() + 0.8, z,
-                    (random.nextDouble() - 0.5) * 0.05, 0.02, (random.nextDouble() - 0.5) * 0.05);
-        }
-        if (random.nextInt(4) == 0) {
-            level.addParticle(ModParticles.STEAM_WISP.get(), x, pos.getY() + 1.05, z, 0.0, 0.03, 0.0);
-        }
-    }
-
     /** A small breath of air at the bellows mouth while it works. */
     public static void animateBellows(Level level, BlockPos pos, Direction facing, RandomSource random,
             boolean working) {

@@ -5,8 +5,8 @@
     "#": {
       "item": "molta:bronze_casing"
     },
-    "G": {
-      "item": "molta:forged_glass"
+    "C": {
+      "item": "molta:cinder_gold_plate"
     },
     "P": {
       "item": "molta:bronze_plate"
@@ -17,8 +17,8 @@
   },
   "pattern": [
     "###",
-    "GRG",
-    "PPP"
+    "CRC",
+    "PRP"
   ],
   "result": {
     "count": 1,

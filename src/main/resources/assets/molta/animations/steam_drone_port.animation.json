@@ -2,29 +2,26 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.steam_drone_port.deploy": {
-      "animation_length": 0.9,
+      "animation_length": 0.8,
       "sound_effects": {
         "0.05": {
           "effect": "molta:deploy_anchor"
         },
         "0.45": {
-          "effect": "molta:deploy_extend"
-        },
-        "0.75": {
           "effect": "molta:deploy_lock"
         }
       },
       "bones": {
-        "radar": {
-          "rotation": {
+        "antenna": {
+          "position": {
             "0.0": [
               0,
-              0,
+              -3,
               0
             ],
-            "0.9": [
+            "0.8": [
               0,
-              360,
+              0,
               0
             ]
           }
@@ -35,7 +32,7 @@
       "loop": true,
       "animation_length": 4.0,
       "bones": {
-        "radar": {
+        "antenna": {
           "rotation": {
             "0.0": [
               0,
@@ -53,16 +50,16 @@
     },
     "animation.steam_drone_port.working": {
       "loop": true,
-      "animation_length": 1.0,
+      "animation_length": 1.2,
       "bones": {
-        "radar": {
+        "antenna": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "1.0": [
+            "1.2": [
               0,
               360,
               0
@@ -73,16 +70,16 @@
     },
     "animation.steam_drone_port.overclock": {
       "loop": true,
-      "animation_length": 0.5,
+      "animation_length": 0.6,
       "bones": {
-        "radar": {
+        "antenna": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.5": [
+            "0.6": [
               0,
               360,
               0

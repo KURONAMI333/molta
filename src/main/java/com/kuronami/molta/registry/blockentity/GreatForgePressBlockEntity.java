@@ -4,6 +4,7 @@ import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.PressStrikeLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.network.CameraShakeServer;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.CrushingRecipe;
@@ -35,6 +36,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
@@ -295,7 +297,8 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             consumeUnits(anchor, 1, units);
             // One byproduct roll per crushed unit, exactly like the Lv 1 crusher.
             ItemStack secondary = recipe.getSecondaryOutput();
-            float secChance = PressStrikeLogic.secondaryChance(recipe.getSecondaryChance(), hasByproductSieve());
+            float secChance = PressStrikeLogic.secondaryChance(recipe.getSecondaryChance(), hasByproductSieve())
+                    + overdriveByproductBonus();
             if (!secondary.isEmpty() && secChance > 0.0F) {
                 for (int i = 0; i < units; i++) {
                     if (level.random.nextFloat() >= Math.min(1.0F, secChance)) {
@@ -379,6 +382,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(),
                     worldPosition.getX() + 0.5, worldPosition.getY() + 0.6, worldPosition.getZ() + 0.5,
                     3, 0.4, 0.1, 0.4, 0.02);
+            CameraShakeServer.pulse(serverLevel, Vec3.atCenterOf(worldPosition), 10.0D, 0.22F, 4);
         }
     }
 

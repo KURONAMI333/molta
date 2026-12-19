@@ -1,5 +1,7 @@
 package com.kuronami.molta.item;
 
+import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.SteamDronePortBlock;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -94,7 +97,15 @@ public class DroneRouteCardItem extends Item {
         }
         Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos();
-        if (!(level.getBlockState(pos).getBlock() instanceof SteamDronePortBlock)) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof MachinePartBlock) {
+            pos = MachineFootprint.masterPos(pos, state);
+            if (!level.isLoaded(pos)) {
+                return InteractionResult.PASS;
+            }
+            state = level.getBlockState(pos);
+        }
+        if (!(state.getBlock() instanceof SteamDronePortBlock)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide) {

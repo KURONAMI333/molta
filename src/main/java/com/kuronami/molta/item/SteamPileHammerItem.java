@@ -2,6 +2,7 @@ package com.kuronami.molta.item;
 
 import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.EndgameGearLogic;
+import com.kuronami.molta.network.CameraShakeServer;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -135,6 +136,7 @@ public class SteamPileHammerItem extends SmithingHammerItem {
                     12, 0.8D, 0.4D, 0.8D, 0.08D);
             serverLevel.sendParticles(ModParticles.STEAM_JET.get(), front.x, front.y, front.z,
                     10, 0.5D, 0.3D, 0.5D, 0.08D);
+            CameraShakeServer.pulse(serverLevel, player.position(), 12.0D, 0.45F, 8);
         }
         player.swing(InteractionHand.MAIN_HAND);
     }

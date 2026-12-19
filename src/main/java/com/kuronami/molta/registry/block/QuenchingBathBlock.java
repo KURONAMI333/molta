@@ -1,8 +1,11 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.item.SmithingHammerItem;
 import com.kuronami.molta.machine.MachineFluidInteraction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.IMoltaMachine;
@@ -169,11 +172,36 @@ public class QuenchingBathBlock extends Block implements EntityBlock, IWrenchabl
         return level.getBlockEntity(pos) instanceof IMoltaMachine machine ? machine : null;
     }
 
+    /** Shared in-world tempering interaction used by both the controller and its proxy cell. */
+    @Nullable
+    public static ItemInteractionResult tryTemperInteraction(ItemStack stack, Level level, BlockPos masterPos,
+            Player player) {
+        if (!player.isShiftKeyDown()
+                && !stack.isEmpty()
+                && !(stack.getItem() instanceof SmithingHammerItem)
+                && FluidUtil.getFluidHandler(stack.copyWithCount(1)).isEmpty()
+                && level.getBlockEntity(masterPos) instanceof QuenchingBathBlockEntity bath
+                && bath.canTemperInWorld(stack)) {
+            if (level instanceof ServerLevel serverLevel) {
+                if (bath.tryTemperInWorld(serverLevel, player, stack)) {
+                    return ItemInteractionResult.sidedSuccess(false);
+                }
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            return ItemInteractionResult.sidedSuccess(true);
+        }
+        return null;
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (MachineFluidInteraction.tryInteract(stack, level, pos, player, hand, hitResult.getDirection())) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        ItemInteractionResult tempered = tryTemperInteraction(stack, level, pos, player);
+        if (tempered != null) {
+            return tempered;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

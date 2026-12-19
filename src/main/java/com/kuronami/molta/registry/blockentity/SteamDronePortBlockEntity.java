@@ -3,9 +3,11 @@ package com.kuronami.molta.registry.blockentity;
 import com.kuronami.molta.entity.SteamDroneEntity;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.block.SteamDronePortBlock;
 import com.kuronami.molta.registry.menu.SteamDronePortMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +44,9 @@ import software.bernie.geckolib.animation.AnimatableManager;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -379,40 +383,54 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
     }
 
+    private List<BlockPos> occupiedCells() {
+        Direction facing = getBlockState().getValue(SteamDronePortBlock.FACING);
+        return MachinePlacementSupport.occupiedPositions(worldPosition, facing, SteamDronePortBlock.FOOTPRINT);
+    }
+
     private void pushItemsToAdjacentPipes(ServerLevel serverLevel) {
         boolean movedAny = false;
+        List<BlockPos> cells = occupiedCells();
+        Set<BlockPos> ownCells = new HashSet<>(cells);
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             ItemStack stack = inventory.getStackInSlot(slot);
             if (stack.isEmpty()) {
                 continue;
             }
             ItemStack remaining = stack.copy();
-            for (Direction dir : Direction.values()) {
-                if (remaining.isEmpty()) {
-                    break;
-                }
-                BlockPos neighborPos = worldPosition.relative(dir);
-                if (!serverLevel.isLoaded(neighborPos)) {
-                    continue;
-                }
-                if (!(serverLevel.getBlockEntity(neighborPos) instanceof ItemPipeBlockEntity pipe)) {
-                    continue;
-                }
-                Direction pipeSide = dir.getOpposite();
-                if (pipe.connection(pipeSide) != PipeConnection.NORMAL) {
-                    continue;
-                }
-                ItemStack simulated = pipe.pushIntoNetwork(remaining.copy(), pipeSide, true);
-                int insertable = remaining.getCount() - simulated.getCount();
-                if (insertable <= 0) {
-                    continue;
-                }
-                ItemStack offer = remaining.copyWithCount(insertable);
-                ItemStack left = pipe.pushIntoNetwork(offer, pipeSide, false);
-                int moved = insertable - left.getCount();
-                if (moved > 0) {
-                    remaining.shrink(moved);
-                    movedAny = true;
+            Set<BlockPos> visitedPipes = new HashSet<>();
+            for (BlockPos cell : cells) {
+                for (Direction dir : Direction.values()) {
+                    if (remaining.isEmpty()) {
+                        break;
+                    }
+                    BlockPos neighborPos = cell.relative(dir);
+                    if (ownCells.contains(neighborPos) || visitedPipes.contains(neighborPos)) {
+                        continue;
+                    }
+                    if (!serverLevel.isLoaded(neighborPos)) {
+                        continue;
+                    }
+                    if (!(serverLevel.getBlockEntity(neighborPos) instanceof ItemPipeBlockEntity pipe)) {
+                        continue;
+                    }
+                    Direction pipeSide = dir.getOpposite();
+                    if (pipe.connection(pipeSide) != PipeConnection.NORMAL) {
+                        continue;
+                    }
+                    visitedPipes.add(neighborPos);
+                    ItemStack simulated = pipe.pushIntoNetwork(remaining.copy(), pipeSide, true);
+                    int insertable = remaining.getCount() - simulated.getCount();
+                    if (insertable <= 0) {
+                        continue;
+                    }
+                    ItemStack offer = remaining.copyWithCount(insertable);
+                    ItemStack left = pipe.pushIntoNetwork(offer, pipeSide, false);
+                    int moved = insertable - left.getCount();
+                    if (moved > 0) {
+                        remaining.shrink(moved);
+                        movedAny = true;
+                    }
                 }
             }
             if (remaining.getCount() != stack.getCount()) {
@@ -430,40 +448,52 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             return;
         }
         int remaining = Math.min(FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK, fluid.getAmount());
-        for (Direction dir : Direction.values()) {
+        List<BlockPos> cells = occupiedCells();
+        Set<BlockPos> ownCells = new HashSet<>(cells);
+        Set<BlockPos> visitedPipes = new HashSet<>();
+        for (BlockPos cell : cells) {
+            for (Direction dir : Direction.values()) {
+                if (remaining <= 0) {
+                    break;
+                }
+                BlockPos neighborPos = cell.relative(dir);
+                if (ownCells.contains(neighborPos) || visitedPipes.contains(neighborPos)) {
+                    continue;
+                }
+                if (!serverLevel.isLoaded(neighborPos)) {
+                    continue;
+                }
+                if (!(serverLevel.getBlockEntity(neighborPos) instanceof FluidPipeBlockEntity pipe)) {
+                    continue;
+                }
+                Direction pipeSide = dir.getOpposite();
+                if (pipe.connection(pipeSide) != PipeConnection.NORMAL) {
+                    continue;
+                }
+                visitedPipes.add(neighborPos);
+                FluidStack poolFluid = pipe.getPoolFluid();
+                if (!poolFluid.isEmpty() && !poolFluid.isFluidEqual(fluid)) {
+                    continue;
+                }
+                FluidStack offer = fluid.copyWithAmount(remaining);
+                if (!pipe.canCarry(offer)) {
+                    continue;
+                }
+                IFluidHandler dest = pipe.handler(pipeSide);
+                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                if (accepted <= 0) {
+                    continue;
+                }
+                offer.setAmount(accepted);
+                int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                if (moved > 0) {
+                    cargoFluidTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    remaining -= moved;
+                    setChanged();
+                }
+            }
             if (remaining <= 0) {
                 break;
-            }
-            BlockPos neighborPos = worldPosition.relative(dir);
-            if (!serverLevel.isLoaded(neighborPos)) {
-                continue;
-            }
-            if (!(serverLevel.getBlockEntity(neighborPos) instanceof FluidPipeBlockEntity pipe)) {
-                continue;
-            }
-            Direction pipeSide = dir.getOpposite();
-            if (pipe.connection(pipeSide) != PipeConnection.NORMAL) {
-                continue;
-            }
-            FluidStack poolFluid = pipe.getPoolFluid();
-            if (!poolFluid.isEmpty() && !poolFluid.isFluidEqual(fluid)) {
-                continue;
-            }
-            FluidStack offer = fluid.copyWithAmount(remaining);
-            if (!pipe.canCarry(offer)) {
-                continue;
-            }
-            IFluidHandler dest = pipe.handler(pipeSide);
-            int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
-            if (accepted <= 0) {
-                continue;
-            }
-            offer.setAmount(accepted);
-            int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
-            if (moved > 0) {
-                cargoFluidTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
-                remaining -= moved;
-                setChanged();
             }
         }
     }

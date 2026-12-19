@@ -434,6 +434,8 @@ public class MoltaHammerPickupGameTests {
         BlockState crafterState = ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
                 .setValue(SteamCrafterBlock.FACING, Direction.EAST);
         helper.setBlock(crafterPos, crafterState);
+        ModBlocks.STEAM_CRAFTER.get().setPlacedBy(helper.getLevel(), helper.absolutePos(crafterPos),
+                crafterState, restorer, ItemStack.EMPTY);
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
         crafter.getGhostPattern().setStackInSlot(0, new ItemStack(Items.OAK_PLANKS));
         crafter.getGhostPattern().setStackInSlot(4, new ItemStack(Items.STICK));
@@ -444,7 +446,13 @@ public class MoltaHammerPickupGameTests {
                 ModItems.STEAM_CRAFTER.get(), 3.0);
         helper.assertTrue(crafter.getInventory().getStackInSlot(0).isEmpty(),
                 "picked steam crafter block entity still held its input stack");
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), crafterPos.offset(0, 0, 1));
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), crafterPos.offset(-1, 0, 0));
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), crafterPos.offset(-1, 0, 1));
         replacePickedBlock(helper, restorer, crafterPos, crafterState, pickedCrafter);
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), crafterPos.offset(0, 0, 1));
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), crafterPos.offset(-1, 0, 0));
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), crafterPos.offset(-1, 0, 1));
         SteamCrafterBlockEntity restoredCrafter = helper.getBlockEntity(crafterPos);
         helper.assertTrue(restoredCrafter != null, "re-placed steam crafter has no block entity");
         helper.assertTrue(restoredCrafter.getGhostPattern().getStackInSlot(0).is(Items.OAK_PLANKS)

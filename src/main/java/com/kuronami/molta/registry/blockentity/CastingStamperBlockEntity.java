@@ -8,6 +8,7 @@ import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CastingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.CastingStamperBlock;
@@ -48,6 +49,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
     public static final int BASE_STEAM_PER_TICK = 16;
     public static final int BASE_TICKS = 80;
     public static final int TANK_CAPACITY_MB = 4000;
+    public static final int FOUNDRY_SURGE_MAX_TICKS = 120;
 
     private static final int[] OUTPUT_SLOTS = {1};
     private static final int[] MODULE_SLOTS = {2, 3, 4};
@@ -62,6 +64,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
+    private int foundrySurgeTicks;
     @Nullable
     private CastingRecipe currentRecipe;
     @Nullable
@@ -135,6 +138,15 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         return moltenTank.getFluidAmount();
     }
 
+    public int getFoundrySurgeTicks() {
+        return foundrySurgeTicks;
+    }
+
+    public void notifyFoundrySurge() {
+        this.foundrySurgeTicks = FOUNDRY_SURGE_MAX_TICKS;
+        setChanged();
+    }
+
     @Override
     protected int progressValue() {
         return progress;
@@ -155,6 +167,15 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         if (level == null) {
             setActive(false);
             return;
+        }
+        boolean surged = foundrySurgeTicks > 0;
+        if (surged) {
+            foundrySurgeTicks--;
+            if (tickCount % 6 == 0 && level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
+                        worldPosition.getX() + 0.5D, worldPosition.getY() + 1.05D, worldPosition.getZ() + 0.5D,
+                        2, 0.25D, 0.12D, 0.25D, 0.04D);
+            }
         }
         ItemStack castStack = inventory.getStackInSlot(0);
         FluidStack molten = moltenTank.getFluidInTank(0);
@@ -190,7 +211,10 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         }
         currentRecipe = found;
         currentResult = foundResult;
-        effectiveTicks = effectiveTicksFor(found.getTicks());
+        int baseEffective = effectiveTicksFor(found.getTicks());
+        effectiveTicks = surged
+                ? Math.max(1, (int) Math.round(baseEffective / 1.35D))
+                : baseEffective;
         int batch = Math.min(batchSize(), molten.getAmount() / Math.max(1, found.getAmount()));
         if (batch <= 0 || !canFitInOutputs(scaled(foundResult, batch))) {
             setActive(false);
@@ -210,6 +234,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
                 return;
             }
             moltenTank.drain(new FluidStack(molten.getFluid(), found.getAmount() * batch), IFluidHandler.FluidAction.EXECUTE);
+            consumeImpactSteamPulse(160);
             MoltaSoundCues.playStamperClang(level, worldPosition, SoundSource.BLOCKS, 0.50F, 1.0F);
             MachineAtmosphere.burstStampImpact(level, worldPosition);
             progress = 0;
@@ -279,6 +304,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         super.saveAdditional(tag, provider);
         tag.putInt("Progress", progress);
         tag.putInt("EffectiveTicks", effectiveTicks);
+        tag.putInt("FoundrySurgeTicks", foundrySurgeTicks);
         tag.put("MoltenTank", moltenTank.writeToNBT(provider, new CompoundTag()));
     }
 
@@ -287,6 +313,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         super.loadAdditional(tag, provider);
         progress = tag.getInt("Progress");
         effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
+        foundrySurgeTicks = Math.max(0, Math.min(FOUNDRY_SURGE_MAX_TICKS, tag.getInt("FoundrySurgeTicks")));
         if (tag.contains("MoltenTank")) {
             moltenTank.readFromNBT(provider, tag.getCompound("MoltenTank"));
         }

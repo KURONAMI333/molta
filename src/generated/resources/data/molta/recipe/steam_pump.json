@@ -5,8 +5,8 @@
     "#": {
       "item": "molta:bronze_casing"
     },
-    "G": {
-      "item": "molta:forged_glass"
+    "F": {
+      "item": "molta:bronze_fluid_pipe"
     },
     "P": {
       "item": "molta:bronze_plate"
@@ -17,7 +17,7 @@
   },
   "pattern": [
     "###",
-    "GRG",
+    "FRF",
     "PPP"
   ],
   "result": {

@@ -1,10 +1,14 @@
 package com.kuronami.molta.client;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.MagmaCoreThermalLogic;
+import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
 import com.kuronami.molta.registry.menu.IntSplitContainerData;
 import com.kuronami.molta.registry.menu.MagmaCoreMenu;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,6 +45,13 @@ public class MagmaCoreScreen extends AbstractSteamMachineScreen<MagmaCoreMenu> {
     private static final int ARROW_V = 54;
     private static final int ARROW_W = 14;
     private static final int ARROW_H = 15;
+    /** Compact coolant throttle button aligned below the three supply bars (empty strip y=83..103). */
+    private static final int THROTTLE_X = 14;
+    private static final int THROTTLE_Y = 86;
+    private static final int THROTTLE_W = 42;
+    private static final int THROTTLE_H = 15;
+    /** Right edge for the overclock status tag, aligned with the temperature bar. */
+    private static final int OVERCLOCK_RIGHT_X = 164;
 
     public MagmaCoreScreen(MagmaCoreMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -87,6 +98,8 @@ public class MagmaCoreScreen extends AbstractSteamMachineScreen<MagmaCoreMenu> {
             drawBar(guiGraphics, leftPos + BAR_X[i], topPos + BAR_Y, BAR_U[i], amounts[i], barCapacity(i));
         }
         drawForgeProgress(guiGraphics, data);
+        drawThrottleButton(guiGraphics, mouseX, mouseY, menu.throttle());
+        drawOverclockIndicator(guiGraphics, data.value(4), state);
         for (int i = 0; i < BAR_X.length; i++) {
             int x = leftPos + BAR_X[i];
             if (mouseX >= x && mouseX < x + BAR_W && mouseY >= topPos + BAR_Y
@@ -98,6 +111,73 @@ public class MagmaCoreScreen extends AbstractSteamMachineScreen<MagmaCoreMenu> {
                 break;
             }
         }
+    }
+
+    private void drawThrottleButton(GuiGraphics guiGraphics, int mouseX, int mouseY,
+            MagmaCoreThermalLogic.CoolantThrottle throttle) {
+        int x = leftPos + THROTTLE_X;
+        int y = topPos + THROTTLE_Y;
+        boolean hovered = mouseX >= x && mouseX < x + THROTTLE_W
+                && mouseY >= y && mouseY < y + THROTTLE_H;
+        guiGraphics.fill(x, y, x + THROTTLE_W, y + THROTTLE_H, 0xFF2B2118);
+        guiGraphics.fill(x + 1, y + 1, x + THROTTLE_W - 1, y + THROTTLE_H - 1,
+                hovered ? 0xFFE8B54A : 0xFFB8843C);
+        guiGraphics.fill(x + 2, y + 2, x + THROTTLE_W - 2, y + THROTTLE_H - 2, 0xFF1B1610);
+        String percent = throttlePercentText(throttle);
+        guiGraphics.drawCenteredString(font, percent, x + THROTTLE_W / 2, y + 4, throttleColor(throttle));
+        if (hovered) {
+            pendingTooltip = List.of(Component.translatable("gui.molta.magma_core.throttle." + throttle.key()));
+        }
+    }
+
+    private void drawOverclockIndicator(GuiGraphics guiGraphics, int temperatureK, int state) {
+        if (state == MagmaCoreBlockEntity.STATE_SCRAM
+                || temperatureK <= MagmaCoreThermalLogic.BAND_MAX_K) {
+            return;
+        }
+        Component label = Component.translatable("gui.molta.magma_core.overclock_active");
+        int textWidth = font.width(label);
+        int minX = leftPos + THROTTLE_X + THROTTLE_W + 6;
+        int x = Math.max(minX, leftPos + OVERCLOCK_RIGHT_X - textWidth);
+        int y = topPos + THROTTLE_Y + 4;
+        int color = temperatureK >= MagmaCoreThermalLogic.RAZOR_HEAT_THRESHOLD_K
+                ? 0xFFFF6B5E : 0xFFFFB347;
+        guiGraphics.drawString(font, label, x, y, color, true);
+    }
+
+    private static String throttlePercentText(MagmaCoreThermalLogic.CoolantThrottle throttle) {
+        return switch (throttle) {
+            case SAFE -> "100%";
+            case OVERCLOCK -> "60%";
+            case RAZOR -> "35%";
+            case OFF -> "0%";
+        };
+    }
+
+    private static int throttleColor(MagmaCoreThermalLogic.CoolantThrottle throttle) {
+        return switch (throttle) {
+            case SAFE -> LABEL_COLOR;
+            case OVERCLOCK -> 0xFFFFB347;
+            case RAZOR -> 0xFFFF6B5E;
+            case OFF -> 0xFF9FB4CC;
+        };
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int x = leftPos + THROTTLE_X;
+        int y = topPos + THROTTLE_Y;
+        if (button == 0 && mouseX >= x && mouseX < x + THROTTLE_W
+                && mouseY >= y && mouseY < y + THROTTLE_H) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft != null && minecraft.gameMode != null) {
+                minecraft.getSoundManager().play(
+                        SimpleSoundInstance.forUI(ModSounds.VALVE_TURN.get(), 1.20F, 0.55F));
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MagmaCoreMenu.BUTTON_THROTTLE);
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     /** Labelled bar tooltip: name plus value, no explanatory text. */

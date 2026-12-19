@@ -16,9 +16,9 @@
     }
   },
   "pattern": [
-    "###",
+    "P#P",
     "GRG",
-    "PPP"
+    " # "
   ],
   "result": {
     "count": 1,

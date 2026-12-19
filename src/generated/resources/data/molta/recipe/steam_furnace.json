@@ -10,12 +10,15 @@
     },
     "G": {
       "item": "molta:forged_glass"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
     }
   },
   "pattern": [
-    "###",
+    "P#P",
     "GFG",
-    "###"
+    "P#P"
   ],
   "result": {
     "count": 1,

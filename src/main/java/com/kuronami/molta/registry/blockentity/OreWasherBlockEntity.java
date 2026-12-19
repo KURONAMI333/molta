@@ -198,7 +198,8 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
             }
             consumeFromSlot(0, batch);
             float sieveBonus = (hasByproductSieve() ? 0.20F : 0.0F)
-                    + (hasPrecisionBonus() ? 0.10F : 0.0F);
+                    + (hasPrecisionBonus() ? 0.10F : 0.0F)
+                    + overdriveByproductBonus();
             for (int i = 0; i < batch; i++) {
                 rollBonus(recipe.getBonusPrimaryNugget(),
                         Math.min(1.0F, recipe.getBonusPrimaryChance() + sieveBonus));

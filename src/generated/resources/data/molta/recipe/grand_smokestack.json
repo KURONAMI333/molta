@@ -4,11 +4,14 @@
   "key": {
     "#": {
       "item": "molta:cast_iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
     }
   },
   "pattern": [
     "# #",
-    "# #",
+    "#B#",
     "###"
   ],
   "result": {

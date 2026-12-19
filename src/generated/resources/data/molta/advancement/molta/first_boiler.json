@@ -16,6 +16,7 @@
     "description": {
       "translate": "advancements.molta.first_boiler.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
       "id": "molta:steam_boiler"
@@ -29,5 +30,8 @@
       "has_first_boiler"
     ]
   ],
+  "rewards": {
+    "experience": 50
+  },
   "sends_telemetry_event": true
 }

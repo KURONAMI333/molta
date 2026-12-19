@@ -16,6 +16,7 @@
     "description": {
       "translate": "advancements.molta.moltanium.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
       "id": "molta:moltanium_ingot"
@@ -29,5 +30,8 @@
       "has_moltanium"
     ]
   ],
+  "rewards": {
+    "experience": 200
+  },
   "sends_telemetry_event": true
 }

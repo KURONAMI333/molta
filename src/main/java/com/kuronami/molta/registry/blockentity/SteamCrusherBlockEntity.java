@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.recipe.CrushingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -19,6 +20,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -29,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -128,6 +131,9 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
             setActive(false);
             return;
         }
+        if (level instanceof ServerLevel serverLevel && tickCount % 5 == 0) {
+            suckTopItemEntities(serverLevel);
+        }
         ItemStack input = inventory.getStackInSlot(0);
         if (input.isEmpty()) {
             currentRecipe = null;
@@ -172,13 +178,16 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
                 return;
             }
             consumeFromSlot(0, batch);
+            consumeImpactSteamPulse(160);
             level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 0.28F, 0.85F);
             if (level instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), worldPosition.getX() + 0.5,
                         worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0.05);
             }
             ItemStack secondary = recipe.getSecondaryOutput();
-            float secChance = recipe.getSecondaryChance() + (hasByproductSieve() ? 0.20F : 0.0F);
+            float secChance = recipe.getSecondaryChance()
+                    + (hasByproductSieve() ? 0.20F : 0.0F)
+                    + overdriveByproductBonus();
             if (!secondary.isEmpty() && secChance > 0.0F) {
                 for (int i = 0; i < batch; i++) {
                     if (level.random.nextFloat() >= Math.min(1.0F, secChance)) {
@@ -194,6 +203,60 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
                 }
             }
             progress = 0;
+        }
+    }
+
+    private void suckTopItemEntities(ServerLevel serverLevel) {
+        ItemStack existing = inventory.getStackInSlot(0);
+        if (!existing.isEmpty() && existing.getCount() >= Math.min(existing.getMaxStackSize(), inventory.getSlotLimit(0))) {
+            return;
+        }
+        var cells = MachinePlacementSupport.occupiedPositions(worldPosition, machineFacing(), footprint());
+        int maxY = Integer.MIN_VALUE;
+        for (BlockPos cell : cells) {
+            if (cell.getY() > maxY) {
+                maxY = cell.getY();
+            }
+        }
+        for (BlockPos cell : cells) {
+            if (cell.getY() != maxY) {
+                continue;
+            }
+            AABB topBox = new AABB(cell.getX(), cell.getY() + 0.85D, cell.getZ(),
+                    cell.getX() + 1.0D, cell.getY() + 1.5D, cell.getZ() + 1.0D);
+            for (ItemEntity itemEntity : serverLevel.getEntitiesOfClass(ItemEntity.class, topBox)) {
+                if (!itemEntity.isAlive() || itemEntity.hasPickUpDelay() || itemEntity.getItem().isEmpty()) {
+                    continue;
+                }
+                ItemStack stack = itemEntity.getItem();
+                if (serverLevel.getRecipeManager()
+                        .getRecipeFor(ModRecipeTypes.CRUSHING.get(), new CrushingRecipeInput(stack), serverLevel)
+                        .isEmpty()) {
+                    continue;
+                }
+                ItemStack remainder = inventory.insertItem(0, stack.copy(), false);
+                int inserted = stack.getCount() - remainder.getCount();
+                if (inserted <= 0) {
+                    continue;
+                }
+                double px = itemEntity.getX();
+                double py = itemEntity.getY() + 0.1D;
+                double pz = itemEntity.getZ();
+                if (remainder.isEmpty()) {
+                    itemEntity.discard();
+                } else {
+                    itemEntity.setItem(remainder);
+                }
+                serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), px, py, pz,
+                        3, 0.15D, 0.1D, 0.15D, 0.04D);
+                serverLevel.playSound(null, worldPosition, SoundEvents.COPPER_HIT,
+                        SoundSource.BLOCKS, 0.30F, 1.35F);
+                setChanged();
+                ItemStack updated = inventory.getStackInSlot(0);
+                if (!updated.isEmpty() && updated.getCount() >= Math.min(updated.getMaxStackSize(), inventory.getSlotLimit(0))) {
+                    return;
+                }
+            }
         }
     }
 

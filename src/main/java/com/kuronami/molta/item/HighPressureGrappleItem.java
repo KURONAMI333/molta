@@ -2,8 +2,8 @@ package com.kuronami.molta.item;
 
 import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.EndgameGearLogic;
-import com.kuronami.molta.registry.ModSounds;
-import net.minecraft.core.particles.ParticleTypes;
+import com.kuronami.molta.network.ModNetworking;
+import com.kuronami.molta.registry.ModParticles;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -128,12 +128,13 @@ public class HighPressureGrappleItem extends SteamGrappleItem {
             serverPlayer.connection.clientIsFloating = false;
         }
         if (level instanceof ServerLevel serverLevel) {
-            int steps = 20;
-            for (int i = 0; i <= steps; i++) {
-                Vec3 point = eye.lerp(target, (double) i / steps);
-                serverLevel.sendParticles(ParticleTypes.POOF, point.x, point.y, point.z,
-                        1, 0.05, 0.05, 0.05, 0.01);
-            }
+            ModNetworking.sendGrappleLine(serverLevel, player, eye, target, true, 16);
+            serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), target.x, target.y, target.z,
+                    14, 0.22D, 0.22D, 0.22D, 0.10D);
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(), target.x, target.y, target.z,
+                    10, 0.20D, 0.20D, 0.20D, 0.06D);
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(), eye.x, eye.y - 0.15D, eye.z,
+                    6, 0.12D, 0.12D, 0.12D, 0.04D);
         }
         player.swing(hand);
         return InteractionResultHolder.success(stack);

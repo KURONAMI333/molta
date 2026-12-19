@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.Map;
 
@@ -210,6 +212,51 @@ public class MoltaSteamCrafterGameTests {
                 "steam crafter did not store the accepted pattern item");
         helper.assertTrue(handler.isItemValid(0, planks),
                 "steam crafter reports pattern item invalid");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void steamCrafterPlacesAndRemovesTwoByTwoFootprint(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        BlockState state = ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH);
+        helper.setBlock(crafterPos, state);
+        BlockPos absPos = helper.absolutePos(crafterPos);
+        ModBlocks.STEAM_CRAFTER.get().setPlacedBy(helper.getLevel(), absPos,
+                helper.getBlockState(crafterPos), null, ItemStack.EMPTY);
+
+        BlockPos right = crafterPos.offset(1, 0, 0);
+        BlockPos back = crafterPos.offset(0, 0, 1);
+        BlockPos corner = crafterPos.offset(1, 0, 1);
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), right);
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), back);
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), corner);
+        helper.assertBlockPresent(ModBlocks.STEAM_CRAFTER.get(), crafterPos);
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), crafterPos.above());
+
+        helper.setBlock(crafterPos, Blocks.AIR);
+        helper.assertBlockNotPresent(ModBlocks.STEAM_CRAFTER.get(), crafterPos);
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), right);
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), back);
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), corner);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void steamCrafterGhostPatternUpdateTagCarriesChanges(GameTestHelper helper) {
+        BlockPos crafterPos = new BlockPos(2, 2, 2);
+        helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
+                .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
+        SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
+        crafter.getGhostPattern().setStackInSlot(4, new ItemStack(Items.OAK_PLANKS));
+
+        var registries = helper.getLevel().registryAccess();
+        CompoundTag tag = crafter.getUpdateTag(registries);
+        helper.assertTrue(tag.contains("GhostPattern"), "ghost pattern missing from update tag");
+        ItemStackHandler synced = new ItemStackHandler(SteamCrafterBlockEntity.GHOST_SLOTS);
+        synced.deserializeNBT(registries, tag.getCompound("GhostPattern"));
+        helper.assertTrue(synced.getStackInSlot(4).is(Items.OAK_PLANKS),
+                "update tag did not carry the changed ghost pattern slot: " + synced.getStackInSlot(4));
         helper.succeed();
     }
 }

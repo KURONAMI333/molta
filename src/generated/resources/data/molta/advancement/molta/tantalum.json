@@ -16,6 +16,7 @@
     "description": {
       "translate": "advancements.molta.tantalum.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
       "id": "molta:tantalum_ingot"
@@ -29,5 +30,8 @@
       "has_tantalum"
     ]
   ],
+  "rewards": {
+    "experience": 150
+  },
   "sends_telemetry_event": true
 }

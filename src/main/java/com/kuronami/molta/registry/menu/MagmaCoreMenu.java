@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.menu;
 
+import com.kuronami.molta.logic.MagmaCoreThermalLogic;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,14 +17,15 @@ import net.neoforged.neoforge.items.SlotItemHandler;
  * (66,26) (86,26) (106,26), output (86,66). Synced values via
  * {@link IntSplitContainerData}: [water, geothermal fuel, coolant,
  * superheated steam out, temperature K, stateCode, forgeProgress,
- * forgeDuration, scramCooldownTicks].
+ * forgeDuration, scramCooldownTicks, throttleOrdinal].
  */
 public class MagmaCoreMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 4;
     public static final int[][] INPUT_SLOTS = {{66, 26}, {86, 26}, {106, 26}};
     public static final int OUTPUT_SLOT_X = 86;
     public static final int OUTPUT_SLOT_Y = 66;
-    public static final int DATA_COUNT = 9;
+    public static final int DATA_COUNT = 10;
+    public static final int BUTTON_THROTTLE = 0;
 
     private final MagmaCoreBlockEntity core;
     private final IntSplitContainerData data = new IntSplitContainerData(DATA_COUNT);
@@ -73,6 +75,10 @@ public class MagmaCoreMenu extends AbstractContainerMenu {
         return data;
     }
 
+    public MagmaCoreThermalLogic.CoolantThrottle throttle() {
+        return MagmaCoreThermalLogic.CoolantThrottle.byOrdinal(data.value(9));
+    }
+
     public void refreshFromCore() {
         if (core == null) {
             return;
@@ -86,6 +92,18 @@ public class MagmaCoreMenu extends AbstractContainerMenu {
         data.setValue(6, core.getForgeProgress());
         data.setValue(7, Math.max(1, core.getForgeDuration()));
         data.setValue(8, core.getScramCooldownTicks());
+        data.setValue(9, core.getThrottle().ordinal());
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_THROTTLE && core != null && !player.level().isClientSide
+                && !player.isSpectator() && stillValid(player)) {
+            core.cycleThrottle();
+            refreshFromCore();
+            return true;
+        }
+        return false;
     }
 
     @Override

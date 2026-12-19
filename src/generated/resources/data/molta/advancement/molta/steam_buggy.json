@@ -16,6 +16,7 @@
     "description": {
       "translate": "advancements.molta.steam_buggy.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
       "id": "molta:steam_buggy"
@@ -29,5 +30,8 @@
       "has_steam_buggy"
     ]
   ],
+  "rewards": {
+    "experience": 120
+  },
   "sends_telemetry_event": true
 }

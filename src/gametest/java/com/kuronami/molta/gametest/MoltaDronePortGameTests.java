@@ -9,6 +9,7 @@ import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.PipeConnection;
+import com.kuronami.molta.registry.block.SteamDronePortBlock;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
@@ -38,6 +39,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.Map;
 
 @GameTestHolder(Molta.MODID)
@@ -53,9 +55,9 @@ public class MoltaDronePortGameTests {
      * the 20-block route and its pipe sinks stay ticking above the shared
      * 9x9x9 GameTest grid.
      */
-    private static BlockPos highChunkOrigin(GameTestHelper helper) {
+    private static BlockPos highChunkOrigin(GameTestHelper helper, int yOffset) {
         BlockPos corner = helper.absolutePos(BlockPos.ZERO);
-        return new BlockPos(corner.getX() & ~15, corner.getY() + 40, corner.getZ() & ~15);
+        return new BlockPos(corner.getX() & ~15, corner.getY() + yOffset, corner.getZ() & ~15);
     }
 
     private static BlockState pipeState(Block block, Map<Direction, PipeConnection> connections) {
@@ -129,7 +131,7 @@ public class MoltaDronePortGameTests {
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
     public static void dronePortTransportsItemsAndFluidOverDistance(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = highChunkOrigin(helper);
+        BlockPos base = highChunkOrigin(helper, 40);
         BlockPos senderPos = base.offset(1, 0, 0);
         BlockPos receiverPos = base.offset(15, 0, 15);
         BlockPos itemPipePos = receiverPos.west(1);
@@ -218,7 +220,7 @@ public class MoltaDronePortGameTests {
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 600)
     public static void droneReturnsCargoWhenTargetDestroyed(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = highChunkOrigin(helper);
+        BlockPos base = highChunkOrigin(helper, 56);
         BlockPos senderPos = base.offset(1, 0, 0);
         BlockPos targetPos = base.offset(15, 0, 15);
 
@@ -302,10 +304,101 @@ public class MoltaDronePortGameTests {
         helper.succeed();
     }
 
+    private static void assertDroneAt(GameTestHelper helper, SteamDroneEntity drone,
+            double x, double y, double z, String what) {
+        boolean matches = Math.abs(drone.getX() - x) < 1.0e-4
+                && Math.abs(drone.getY() - y) < 1.0e-4
+                && Math.abs(drone.getZ() - z) < 1.0e-4;
+        helper.assertTrue(matches, what + ": expected (" + x + ", " + y + ", " + z
+                + ") but drone is at " + drone.position());
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void dronePortPlacesTwoByTwoFootprintAndExportsThroughPartCells(GameTestHelper helper) {
+        BlockPos portPos = new BlockPos(2, 2, 2);
+        BlockState portState = ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState()
+                .setValue(SteamDronePortBlock.FACING, Direction.NORTH);
+        helper.setBlock(portPos, portState);
+        BlockPos absPort = helper.absolutePos(portPos);
+        ModBlocks.STEAM_DRONE_PORT.get().setPlacedBy(helper.getLevel(), absPort,
+                helper.getBlockState(portPos), null, ItemStack.EMPTY);
+
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), portPos.offset(1, 0, 0));
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), portPos.offset(0, 0, 1));
+        helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), portPos.offset(1, 0, 1));
+        helper.assertBlockNotPresent(ModBlocks.MACHINE_PART.get(), portPos.above());
+
+        // Both pipes touch footprint part cells, not the controller cell.
+        BlockPos itemPipePos = new BlockPos(4, 2, 2);
+        BlockPos chestPos = new BlockPos(5, 2, 2);
+        helper.setBlock(itemPipePos, pipeState(ModBlocks.CAST_IRON_ITEM_PIPE.get(), Map.of(
+                Direction.WEST, PipeConnection.NORMAL,
+                Direction.EAST, PipeConnection.NORMAL)));
+        helper.setBlock(chestPos, Blocks.CHEST);
+
+        BlockPos fluidPipePos = new BlockPos(2, 2, 4);
+        BlockPos tankPos = new BlockPos(2, 2, 5);
+        helper.setBlock(fluidPipePos, pipeState(ModBlocks.CAST_IRON_FLUID_PIPE.get(), Map.of(
+                Direction.NORTH, PipeConnection.NORMAL,
+                Direction.SOUTH, PipeConnection.NORMAL)));
+        helper.setBlock(tankPos, ModBlocks.CAST_IRON_TANK.get());
+
+        SteamDronePortBlockEntity port = helper.getBlockEntity(portPos);
+        port.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 4));
+        port.getCargoFluidTank().fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE);
+
+        helper.succeedWhen(() -> {
+            helper.assertBlockEntityData(chestPos,
+                    (ChestBlockEntity chest) -> countItem(chest, Items.IRON_INGOT) == 4,
+                    () -> "drone port did not export items through a footprint part cell");
+            helper.assertBlockEntityData(tankPos,
+                    (CastIronTankBlockEntity tank) -> tank.getCombinedFluid().getFluid() == Fluids.WATER
+                            && tank.getFluidAmountMb() == 500,
+                    () -> "drone port did not export fluid through a footprint part cell");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 100)
+    public static void droneSpawnsAtLandingPadCenterForPortFacing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos northPos = new BlockPos(2, 2, 2);
+        BlockPos eastPos = new BlockPos(5, 2, 2);
+        helper.setBlock(northPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState()
+                .setValue(SteamDronePortBlock.FACING, Direction.NORTH));
+        helper.setBlock(eastPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState()
+                .setValue(SteamDronePortBlock.FACING, Direction.EAST));
+
+        BlockPos northAbs = helper.absolutePos(northPos);
+        SteamDroneEntity northDrone = SteamDroneEntity.spawnForFlight(level, northAbs,
+                helper.absolutePos(northPos.offset(4, 0, 4)), List.of(), FluidStack.EMPTY);
+        helper.assertTrue(northDrone != null, "failed to spawn drone at north-facing port");
+        if (northDrone == null) {
+            return;
+        }
+        assertDroneAt(helper, northDrone, northAbs.getX() + 1.0,
+                northAbs.getY() + SteamDroneEntity.LANDING_Y_OFFSET, northAbs.getZ() + 1.0,
+                "north-facing pad center spawn");
+        northDrone.discard();
+
+        BlockPos eastAbs = helper.absolutePos(eastPos);
+        SteamDroneEntity eastDrone = SteamDroneEntity.spawnForFlight(level, eastAbs,
+                helper.absolutePos(eastPos.offset(-4, 0, 4)), List.of(), FluidStack.EMPTY);
+        helper.assertTrue(eastDrone != null, "failed to spawn drone at east-facing port");
+        if (eastDrone == null) {
+            return;
+        }
+        assertDroneAt(helper, eastDrone, eastAbs.getX() + 0.5 - 0.5,
+                eastAbs.getY() + SteamDroneEntity.LANDING_Y_OFFSET, eastAbs.getZ() + 0.5 + 0.5,
+                "east-facing pad center spawn");
+        eastDrone.discard();
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void senderDoesNotLaunchIntoFullReceiver(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = highChunkOrigin(helper);
+        BlockPos base = highChunkOrigin(helper, 72);
         BlockPos senderPos = base.offset(1, 0, 0);
         BlockPos receiverPos = base.offset(9, 0, 0);
         level.setBlockAndUpdate(senderPos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());

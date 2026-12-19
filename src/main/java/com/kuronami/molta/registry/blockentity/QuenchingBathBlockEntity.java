@@ -1,17 +1,24 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.event.ForgeTemperEvents;
+import com.kuronami.molta.logic.ForgeTemperLogic;
 import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.QuenchingRecipe;
 import com.kuronami.molta.recipe.QuenchingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModDataComponents;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.menu.QuenchingBathMenu;
 import com.kuronami.molta.machine.MachineAtmosphere;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
@@ -34,6 +41,8 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+
+import javax.annotation.Nullable;
 
 /**
  * Quenching bath: one item input plus a quench fluid (consumed, never
@@ -177,6 +186,9 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
             }
         }
         if (recipe == null) {
+            if (temperTick(input)) {
+                return;
+            }
             if (repairTick(input)) {
                 return;
             }
@@ -214,6 +226,121 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
             progress = 0;
             setChanged();
         }
+    }
+
+    public static boolean isForgeTempered(ItemStack stack) {
+        return !stack.isEmpty() && Boolean.TRUE.equals(stack.get(ModDataComponents.FORGE_TEMPERED.get()));
+    }
+
+    public boolean canTemperInWorld(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        return ForgeTemperLogic.isTemperCandidate(
+                ForgeTemperEvents.isTemperableGear(stack), isForgeTempered(stack))
+                && hasTemperFluid();
+    }
+
+    public boolean tryTemperInWorld(ServerLevel serverLevel, ItemStack stack) {
+        return tryTemperInWorld(serverLevel, null, stack);
+    }
+
+    public boolean tryTemperInWorld(ServerLevel serverLevel, @Nullable Player player, ItemStack stack) {
+        if (!canTemperInWorld(stack)) {
+            return false;
+        }
+        if (stack.getCount() > 1) {
+            ItemStack single = stack.copyWithCount(1);
+            applyTemperAndHeal(single);
+            stack.shrink(1);
+            if (player != null) {
+                if (!player.getInventory().add(single)) {
+                    player.drop(single, false);
+                }
+            } else {
+                ItemEntity drop = new ItemEntity(serverLevel,
+                        worldPosition.getX() + 0.5D, worldPosition.getY() + 1.0D, worldPosition.getZ() + 0.5D,
+                        single);
+                drop.setDefaultPickUpDelay();
+                serverLevel.addFreshEntity(drop);
+            }
+        } else {
+            applyTemperAndHeal(stack);
+        }
+        drainTank(quenchFluidTank, ForgeTemperLogic.TEMPER_FLUID_MB);
+        emitTemperEffects(serverLevel);
+        FluidStack remaining = quenchFluidTank.getFluidInTank(0);
+        lastSyncedFluid = remaining.isEmpty() ? null : remaining.getFluid();
+        lastSyncedAmount = remaining.getAmount();
+        setChanged();
+        serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        return true;
+    }
+
+    private boolean temperTick(ItemStack input) {
+        if (input.isEmpty()
+                || !ForgeTemperLogic.isTemperCandidate(
+                        ForgeTemperEvents.isTemperableGear(input), isForgeTempered(input))
+                || !hasTemperFluid()) {
+            return false;
+        }
+        ItemStack tempered = input.copy();
+        tempered.setCount(1);
+        applyTemperAndHeal(tempered);
+        if (!canFitInOutputs(tempered)) {
+            setActive(false);
+            return true;
+        }
+        effectiveTicks = effectiveTicksFor(BASE_TICKS);
+        if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
+            setActive(false);
+            return true;
+        }
+        progress++;
+        setActive(true);
+        if (progress >= effectiveTicks) {
+            ItemStack remainder = insertIntoOutputs(tempered);
+            if (!remainder.isEmpty()) {
+                progress = effectiveTicks;
+                setActive(false);
+                return true;
+            }
+            consumeFromSlot(0, 1);
+            drainTank(quenchFluidTank, ForgeTemperLogic.TEMPER_FLUID_MB);
+            if (level instanceof ServerLevel serverLevel) {
+                emitTemperEffects(serverLevel);
+            }
+            progress = 0;
+            setChanged();
+        }
+        return true;
+    }
+
+    private static void applyTemperAndHeal(ItemStack stack) {
+        stack.set(ModDataComponents.FORGE_TEMPERED.get(), Boolean.TRUE);
+        int heal = ForgeTemperLogic.temperedDurabilityHeal(stack.getMaxDamage());
+        if (heal > 0 && stack.getDamageValue() > 0) {
+            stack.setDamageValue(Math.max(0, stack.getDamageValue() - heal));
+        }
+    }
+
+    private void emitTemperEffects(ServerLevel serverLevel) {
+        MachineAtmosphere.burstQuenchSteam(serverLevel, worldPosition);
+        serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH,
+                SoundSource.BLOCKS, 0.45F, 1.20F);
+        serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
+                worldPosition.getX() + 0.5D, worldPosition.getY() + 0.9D, worldPosition.getZ() + 0.5D,
+                ForgeTemperLogic.TEMPER_SPARK_COUNT, 0.30D, 0.15D, 0.30D, 0.08D);
+    }
+
+    private boolean hasTemperFluid() {
+        FluidStack fluid = quenchFluidTank.getFluidInTank(0);
+        if (fluid.isEmpty()) {
+            return false;
+        }
+        boolean coolant = fluid.getFluid() == ModFluids.COOLANT_FLUID.get();
+        boolean catalyst = fluid.getFluid() == ModFluids.CATALYST_OIL.get();
+        return ForgeTemperLogic.acceptsQuenchFluid(coolant, catalyst, fluid.getAmount());
     }
 
     /**
@@ -321,7 +448,9 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         Fluid fluid = current.isEmpty() ? null : current.getFluid();
         int amount = current.getAmount();
         boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
-        if (fluid != lastSyncedFluid || emptyFlipped
+        boolean temperThresholdFlipped = (amount < ForgeTemperLogic.TEMPER_FLUID_MB)
+                != (lastSyncedAmount < ForgeTemperLogic.TEMPER_FLUID_MB);
+        if (fluid != lastSyncedFluid || emptyFlipped || temperThresholdFlipped
                 || Math.abs(amount - lastSyncedAmount) >= FLUID_SYNC_STEP_MB) {
             lastSyncedFluid = fluid;
             lastSyncedAmount = amount;

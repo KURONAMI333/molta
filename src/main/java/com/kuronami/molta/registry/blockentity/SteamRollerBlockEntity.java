@@ -166,6 +166,7 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
                 return;
             }
             consumeFromSlot(0, recipe.getInputCount() * batch);
+            consumeImpactSteamPulse(160);
             MoltaSoundCues.playRollerPressThud(level, worldPosition, SoundSource.BLOCKS, 0.32F, 1.0F);
             MachineAtmosphere.burstHammerSpark(level, worldPosition);
             progress = 0;

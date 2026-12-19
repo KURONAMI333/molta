@@ -46,13 +46,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
- * 1x1x1 steam crafting machine controller. The controller cell owns the block
- * entity and the block is rotated in place with a wrench.
+ * 2x1x2 steam crafting machine controller. The block at local (0,0,0) owns
+ * the block entity; the other footprint cells are {@link MachinePartBlock}
+ * proxies. The whole machine is rotated in place with a wrench.
  */
 public class SteamCrafterBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<SteamCrafterBlock> CODEC = simpleCodec(SteamCrafterBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 0, 0, 0, 0, 0);
+    public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 1, 0, 0, 0, 1);
 
     public SteamCrafterBlock(Properties properties) {
         super(properties);

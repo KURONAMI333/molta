@@ -10,9 +10,9 @@
     }
   },
   "pattern": [
-    "P P",
-    " G ",
-    "P P"
+    " P ",
+    "PGP",
+    " P "
   ],
   "result": {
     "count": 1,

@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.block;
 
 import com.kuronami.molta.api.IWrenchable;
+import com.kuronami.molta.logic.MagmaCoreThermalLogic;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.MachineAtmosphere;
 import com.kuronami.molta.machine.MachineFluidInteraction;
@@ -176,7 +177,7 @@ public class MagmaCoreControllerBlock extends Block implements EntityBlock, IWre
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof MagmaCoreBlockEntity core) {
-            return core.comparatorOutput();
+            return MagmaCoreThermalLogic.comparatorOutput(core.getTemperatureK());
         }
         return 0;
     }

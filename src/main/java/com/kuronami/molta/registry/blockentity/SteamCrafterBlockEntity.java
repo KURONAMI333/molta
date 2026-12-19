@@ -82,6 +82,9 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         protected void onContentsChanged(int slot) {
             patternRevision++;
             setChanged();
+            if (level != null && !level.isClientSide) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            }
         }
     };
 

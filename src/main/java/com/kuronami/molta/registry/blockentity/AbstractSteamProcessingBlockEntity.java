@@ -381,6 +381,10 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
                 bellowsCount, superheated);
     }
 
+    public float overdriveByproductBonus() {
+        return SteamPressureLogic.overdriveByproductBonus(currentPressureBar());
+    }
+
     public boolean hasPrecisionBonus() {
         return SteamPressureLogic.hasPrecisionBonus(currentPressureBand(), pressureProfile());
     }
@@ -630,6 +634,35 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         return true;
     }
 
+    /**
+     * Drains an impact steam pulse in one shot from the connected steam pool
+     * (falling back to the internal tank). If less than {@code pulseMb} is
+     * available, drains whatever remains without stalling processing.
+     */
+    protected void consumeImpactSteamPulse(int pulseMb) {
+        if (pulseMb <= 0) {
+            return;
+        }
+        int remaining = pulseMb;
+        SteamSegment segment = adjacentPoolSegment();
+        if (segment != null) {
+            FluidStack template = segment.getFluidTemplate();
+            if (!template.isEmpty() && isSteamTankFluid(template)) {
+                FluidStack drained = segment.drain(template.copyWithAmount(remaining),
+                        IFluidHandler.FluidAction.EXECUTE, remaining);
+                remaining -= drained.getAmount();
+                if (drained.getAmount() > 0) {
+                    setChanged();
+                }
+            }
+        }
+        if (remaining > 0 && steamTank.getFluidAmount() > 0) {
+            int fromTank = Math.min(remaining, steamTank.getFluidAmount());
+            steamTank.drain(fromTank, IFluidHandler.FluidAction.EXECUTE);
+            setChanged();
+        }
+    }
+
     /** True when the full {@code stack} fits into the output slots (merge-aware). */
     protected boolean canFitInOutputs(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -697,6 +730,14 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             pushItemsToAdjacentItemPipes(serverLevel);
         }
         processTick();
+        if (active && tickCount % 10 == 0) {
+            SteamPressureLogic.Band band = currentPressureBand();
+            if (band == SteamPressureLogic.Band.HIGH || band == SteamPressureLogic.Band.OVERPRESSURE) {
+                serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
+                        worldPosition.getX() + 0.5D, worldPosition.getY() + 1.0D, worldPosition.getZ() + 0.5D,
+                        2, 0.25D, 0.15D, 0.25D, 0.05D);
+            }
+        }
         maybeVentOverpressure(serverLevel);
         syncEffectivePressure(serverLevel);
         syncLitState(serverLevel);

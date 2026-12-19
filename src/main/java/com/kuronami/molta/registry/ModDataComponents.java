@@ -46,6 +46,11 @@ public final class ModDataComponents {
                     builder -> builder.persistent(SimpleFluidContent.CODEC)
                             .networkSynchronized(SimpleFluidContent.STREAM_CODEC));
 
+    /** Permanent dwarven forge-tempered flag carried by a quenched tool, weapon or armour piece. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FORGE_TEMPERED =
+            DATA_COMPONENTS.registerComponentType("forge_tempered",
+                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     private ModDataComponents() {
     }
 

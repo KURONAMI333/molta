@@ -13,9 +13,8 @@
     }
   },
   "pattern": [
-    "PPP",
-    "BCB",
-    "P P"
+    "B B",
+    "PCP"
   ],
   "result": {
     "count": 1,

@@ -3,12 +3,17 @@ package com.kuronami.molta.logic;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -112,5 +117,137 @@ class RecipeDagValidatorTest {
         for (String target : targets) {
             assertTrue(reached.contains(target), "unreachable from base resources: " + target);
         }
+    }
+
+    @Test
+    void noShapedCraftingRecipeCollisions() throws IOException {
+        Map<String, List<String>> seen = new LinkedHashMap<>();
+        List<Path> dirs = List.of(
+                generatedDir("data/molta/recipe"),
+                generatedDir("data/minecraft/recipe"));
+        int shapedCount = 0;
+        for (Path dir : dirs) {
+            if (!Files.isDirectory(dir)) {
+                continue;
+            }
+            List<Path> files;
+            try (Stream<Path> stream = Files.walk(dir)) {
+                files = stream.filter(p -> p.getFileName().toString().endsWith(".json"))
+                        .sorted(Comparator.comparing(Path::toString))
+                        .toList();
+            }
+            for (Path file : files) {
+                Object parsed = RecipeDagValidator.JsonParser.parse(Files.readString(file, StandardCharsets.UTF_8));
+                if (!(parsed instanceof Map<?, ?> map)) {
+                    continue;
+                }
+                if (!"minecraft:crafting_shaped".equals(map.get("type"))) {
+                    continue;
+                }
+                shapedCount++;
+                String signature = canonicalShapedSignature(map);
+                String rel = dir.getParent().getParent().relativize(file).toString();
+                seen.computeIfAbsent(signature, k -> new ArrayList<>()).add(rel);
+            }
+        }
+        assertTrue(shapedCount >= 50, "expected >= 50 shaped crafting recipes, got " + shapedCount);
+        List<String> collisions = new ArrayList<>();
+        for (Map.Entry<String, List<String>> entry : seen.entrySet()) {
+            if (entry.getValue().size() > 1) {
+                collisions.add(entry.getValue() + " -> " + entry.getKey());
+            }
+        }
+        assertTrue(collisions.isEmpty(),
+                "shaped crafting recipes with identical normalized pattern and keys: " + collisions);
+    }
+
+    private static String canonicalShapedSignature(Map<?, ?> map) {
+        Map<Character, String> keyNorm = new HashMap<>();
+        if (map.get("key") instanceof Map<?, ?> keyMap) {
+            for (Map.Entry<?, ?> entry : keyMap.entrySet()) {
+                String k = String.valueOf(entry.getKey());
+                if (k.length() == 1) {
+                    keyNorm.put(k.charAt(0), canonicalIngredient(entry.getValue()));
+                }
+            }
+        }
+        List<String> rawRows = new ArrayList<>();
+        if (map.get("pattern") instanceof List<?> pattern) {
+            for (Object row : pattern) {
+                if (row instanceof String s) {
+                    rawRows.add(s);
+                }
+            }
+        }
+        int width = 0;
+        for (String row : rawRows) {
+            width = Math.max(width, row.length());
+        }
+        int height = rawRows.size();
+        String[][] grid = new String[height][width];
+        int minR = height, maxR = -1, minC = width, maxC = -1;
+        for (int r = 0; r < height; r++) {
+            String row = rawRows.get(r);
+            for (int c = 0; c < width; c++) {
+                char ch = c < row.length() ? row.charAt(c) : ' ';
+                String token = ch == ' ' ? "" : keyNorm.getOrDefault(ch, "unknown:" + ch);
+                grid[r][c] = token;
+                if (!token.isEmpty()) {
+                    minR = Math.min(minR, r);
+                    maxR = Math.max(maxR, r);
+                    minC = Math.min(minC, c);
+                    maxC = Math.max(maxC, c);
+                }
+            }
+        }
+        if (maxR < minR || maxC < minC) {
+            return "";
+        }
+        String forward = encodeGrid(grid, minR, maxR, minC, maxC, false);
+        String mirrored = encodeGrid(grid, minR, maxR, minC, maxC, true);
+        return forward.compareTo(mirrored) <= 0 ? forward : mirrored;
+    }
+
+    private static String encodeGrid(String[][] grid, int minR, int maxR, int minC, int maxC, boolean mirror) {
+        StringBuilder sb = new StringBuilder();
+        for (int r = minR; r <= maxR; r++) {
+            if (r > minR) {
+                sb.append('|');
+            }
+            for (int c = minC; c <= maxC; c++) {
+                if (c > minC) {
+                    sb.append(',');
+                }
+                int col = mirror ? (maxC - (c - minC)) : c;
+                sb.append(grid[r][col]);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String canonicalIngredient(Object node) {
+        if (node instanceof Map<?, ?> m) {
+            if (m.get("item") instanceof String item) {
+                return "item:" + item;
+            }
+            if (m.get("tag") instanceof String tag) {
+                return "tag:" + tag;
+            }
+            List<String> parts = new ArrayList<>();
+            for (Map.Entry<?, ?> e : m.entrySet()) {
+                parts.add(e.getKey() + "=" + canonicalIngredient(e.getValue()));
+            }
+            parts.sort(Comparator.naturalOrder());
+            return "{" + String.join(";", parts) + "}";
+        }
+        if (node instanceof List<?> list) {
+            List<String> parts = new ArrayList<>();
+            for (Object item : list) {
+                parts.add(canonicalIngredient(item));
+            }
+            parts.sort(Comparator.naturalOrder());
+            return "[" + String.join("+", parts) + "]";
+        }
+        return String.valueOf(node);
     }
 }

@@ -4,10 +4,12 @@ import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.CrucibleMelterBlock;
@@ -23,11 +25,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -165,6 +169,9 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         }
         if (level instanceof ServerLevel serverLevel) {
             pushFluidToAdjacentPipes(serverLevel, outputTank, FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK);
+            if (tickCount % 5 == 0) {
+                suckTopItemEntities(serverLevel);
+            }
         }
         ItemStack input = inventory.getStackInSlot(0);
         if (input.isEmpty()) {
@@ -213,6 +220,60 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
             MoltaSoundCues.playMoltenPour(level, worldPosition, SoundSource.BLOCKS, 0.50F, 1.0F);
             progress = 0;
             setChanged();
+        }
+    }
+
+    private void suckTopItemEntities(ServerLevel serverLevel) {
+        ItemStack existing = inventory.getStackInSlot(0);
+        if (!existing.isEmpty() && existing.getCount() >= Math.min(existing.getMaxStackSize(), inventory.getSlotLimit(0))) {
+            return;
+        }
+        var cells = MachinePlacementSupport.occupiedPositions(worldPosition, machineFacing(), footprint());
+        int maxY = Integer.MIN_VALUE;
+        for (BlockPos cell : cells) {
+            if (cell.getY() > maxY) {
+                maxY = cell.getY();
+            }
+        }
+        for (BlockPos cell : cells) {
+            if (cell.getY() != maxY) {
+                continue;
+            }
+            AABB topBox = new AABB(cell.getX(), cell.getY() + 0.85D, cell.getZ(),
+                    cell.getX() + 1.0D, cell.getY() + 1.5D, cell.getZ() + 1.0D);
+            for (ItemEntity itemEntity : serverLevel.getEntitiesOfClass(ItemEntity.class, topBox)) {
+                if (!itemEntity.isAlive() || itemEntity.hasPickUpDelay() || itemEntity.getItem().isEmpty()) {
+                    continue;
+                }
+                ItemStack stack = itemEntity.getItem();
+                if (serverLevel.getRecipeManager()
+                        .getRecipeFor(ModRecipeTypes.MELTING.get(), new MeltingRecipeInput(stack), serverLevel)
+                        .isEmpty()) {
+                    continue;
+                }
+                ItemStack remainder = inventory.insertItem(0, stack.copy(), false);
+                int inserted = stack.getCount() - remainder.getCount();
+                if (inserted <= 0) {
+                    continue;
+                }
+                double px = itemEntity.getX();
+                double py = itemEntity.getY() + 0.1D;
+                double pz = itemEntity.getZ();
+                if (remainder.isEmpty()) {
+                    itemEntity.discard();
+                } else {
+                    itemEntity.setItem(remainder);
+                }
+                serverLevel.sendParticles(ModParticles.MOLTEN_DROP.get(), px, py, pz,
+                        2, 0.10D, 0.08D, 0.10D, 0.02D);
+                serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), px, py, pz,
+                        3, 0.15D, 0.10D, 0.15D, 0.04D);
+                setChanged();
+                ItemStack updated = inventory.getStackInSlot(0);
+                if (!updated.isEmpty() && updated.getCount() >= Math.min(updated.getMaxStackSize(), inventory.getSlotLimit(0))) {
+                    return;
+                }
+            }
         }
     }
 

@@ -10,9 +10,9 @@
     }
   },
   "pattern": [
-    "PPP",
-    " T ",
-    "PPP"
+    " P ",
+    "PTP",
+    " P "
   ],
   "result": {
     "count": 8,

@@ -16,6 +16,7 @@
     "description": {
       "translate": "advancements.molta.bronze_alloy.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
       "id": "molta:bronze_ingot"
@@ -29,5 +30,8 @@
       "has_bronze_alloy"
     ]
   ],
+  "rewards": {
+    "experience": 80
+  },
   "sends_telemetry_event": true
 }

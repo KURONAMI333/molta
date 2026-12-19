@@ -7,6 +7,7 @@ import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.AlloyingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModItems;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.block.AlloyMixerBlock;
 import com.kuronami.molta.registry.menu.AlloyMixerMenu;
@@ -44,6 +45,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
     public static final int BASE_STEAM_PER_TICK = 16;
     public static final int BASE_TICKS = 60;
     public static final int TANK_CAPACITY_MB = 4000;
+    public static final int FOUNDRY_SURGE_MAX_TICKS = 120;
 
     private static final int[] MODULE_SLOTS = {0, 1, 2};
 
@@ -57,6 +59,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
+    private int foundrySurgeTicks;
     @Nullable
     private AlloyingRecipe currentRecipe;
     private int[] currentDrains = new int[] {0, 0};
@@ -142,6 +145,15 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         return outputTank.getFluidAmount();
     }
 
+    public int getFoundrySurgeTicks() {
+        return foundrySurgeTicks;
+    }
+
+    public void notifyFoundrySurge() {
+        this.foundrySurgeTicks = FOUNDRY_SURGE_MAX_TICKS;
+        setChanged();
+    }
+
     @Override
     protected int progressValue() {
         return progress;
@@ -173,6 +185,15 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         if (level == null) {
             setActive(false);
             return;
+        }
+        boolean surged = foundrySurgeTicks > 0;
+        if (surged) {
+            foundrySurgeTicks--;
+            if (tickCount % 6 == 0 && level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
+                        worldPosition.getX() + 0.5D, worldPosition.getY() + 1.05D, worldPosition.getZ() + 0.5D,
+                        2, 0.25D, 0.12D, 0.25D, 0.04D);
+            }
         }
         if (level instanceof ServerLevel serverLevel) {
             pushFluidToAdjacentPipes(serverLevel, outputTank, FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK);
@@ -206,7 +227,10 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         }
         currentRecipe = recipe;
         currentDrains = drains;
-        effectiveTicks = effectiveTicksFor(recipe.getTicks());
+        int baseEffective = effectiveTicksFor(recipe.getTicks());
+        effectiveTicks = surged
+                ? Math.max(1, (int) Math.round(baseEffective / 1.35D))
+                : baseEffective;
         int batch = batchSize();
         if (currentDrains[0] > 0) {
             batch = Math.min(batch, inputA.getFluidAmount() / currentDrains[0]);
@@ -330,6 +354,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         super.saveAdditional(tag, provider);
         tag.putInt("Progress", progress);
         tag.putInt("EffectiveTicks", effectiveTicks);
+        tag.putInt("FoundrySurgeTicks", foundrySurgeTicks);
         tag.put("InputA", inputA.writeToNBT(provider, new CompoundTag()));
         tag.put("InputB", inputB.writeToNBT(provider, new CompoundTag()));
         tag.put("OutputTank", outputTank.writeToNBT(provider, new CompoundTag()));
@@ -340,6 +365,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         super.loadAdditional(tag, provider);
         progress = tag.getInt("Progress");
         effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
+        foundrySurgeTicks = Math.max(0, Math.min(FOUNDRY_SURGE_MAX_TICKS, tag.getInt("FoundrySurgeTicks")));
         if (tag.contains("InputA")) {
             inputA.readFromNBT(provider, tag.getCompound("InputA"));
         }

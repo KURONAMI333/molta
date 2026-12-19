@@ -1,9 +1,12 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.item.DroneRouteCardItem;
 import com.kuronami.molta.machine.MachineFluidInteraction;
+import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -157,14 +160,44 @@ public class MachinePartBlock extends Block {
     public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         BlockPos masterPos = MachineFootprint.masterPos(pos, state);
-        if (level.getBlockState(masterPos).getBlock() instanceof SteamChargingStandBlock stand) {
+        if (!level.isLoaded(masterPos)) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        }
+        BlockState masterState = level.getBlockState(masterPos);
+        Block masterBlock = masterState.getBlock();
+        if (masterBlock instanceof SteamChargingStandBlock stand) {
             InteractionResult dock = stand.interactDock(level, masterPos, player, hand);
             if (dock == InteractionResult.SUCCESS) {
                 return ItemInteractionResult.sidedSuccess(level.isClientSide());
             }
         }
+        if (masterBlock instanceof SteamDronePortBlock) {
+            if (stack.getItem() instanceof DroneRouteCardItem) {
+                return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (level.getBlockEntity(masterPos) instanceof SteamDronePortBlockEntity port) {
+                if (FluidUtil.getFluidHandler(stack.copyWithCount(1)).isPresent()) {
+                    boolean handled = FluidUtil.interactWithFluidHandler(player, hand, port.bucketFluidHandler());
+                    if (handled) {
+                        port.setChanged();
+                        if (!level.isClientSide) {
+                            level.sendBlockUpdated(masterPos, masterState, masterState, 3);
+                        }
+                        return ItemInteractionResult.sidedSuccess(level.isClientSide());
+                    }
+                }
+                port.openMenu(player);
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            }
+        }
         if (MachineFluidInteraction.tryInteract(stack, level, masterPos, player, hand, null)) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (masterBlock instanceof QuenchingBathBlock) {
+            ItemInteractionResult tempered = QuenchingBathBlock.tryTemperInteraction(stack, level, masterPos, player);
+            if (tempered != null) {
+                return tempered;
+            }
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

@@ -2,8 +2,10 @@ package com.kuronami.molta.entity;
 
 import com.kuronami.molta.registry.ModEntities;
 import com.kuronami.molta.registry.ModParticles;
+import com.kuronami.molta.registry.block.SteamDronePortBlock;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -18,6 +20,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -45,8 +49,8 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
     public static final double CLIMB_SPEED = 0.25;
     public static final double LAND_SPEED = 0.25;
     public static final double CRUISE_HEIGHT_OFFSET = 7.5;
-    /** Landing/spawn height above the port block base, just over the 10px (0.625) top plate. */
-    public static final double LANDING_Y_OFFSET = 0.65;
+    /** Landing/spawn height above the port block base, just over the pad surface. */
+    public static final double LANDING_Y_OFFSET = 10.6 / 16.0;
     public static final double CRUISE_ARRIVE_DISTANCE = 0.7;
     public static final int MAX_FLIGHT_TICKS = 3600;
 
@@ -116,11 +120,32 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
         drone.cargoFluid = fluidCopy;
         drone.phase = FlightPhase.TAKEOFF;
         drone.flightAgeTicks = 0;
-        drone.setPos(originPos.getX() + 0.5, originPos.getY() + LANDING_Y_OFFSET, originPos.getZ() + 0.5);
+        Vec3 spawnPad = landingCenter(serverLevel, originPos);
+        drone.setPos(spawnPad.x, spawnPad.y + LANDING_Y_OFFSET, spawnPad.z);
         if (!serverLevel.addFreshEntity(drone)) {
             return null;
         }
         return drone;
+    }
+
+    /**
+     * Center of a port's 2x1x2 landing pad in world coordinates. Falls back to
+     * the controller cell center when no steam drone port stands at {@code portPos}.
+     */
+    private static Vec3 landingCenter(ServerLevel serverLevel, BlockPos portPos) {
+        double x = portPos.getX() + 0.5;
+        double z = portPos.getZ() + 0.5;
+        if (serverLevel.isLoaded(portPos)) {
+            BlockState state = serverLevel.getBlockState(portPos);
+            if (state.getBlock() instanceof SteamDronePortBlock) {
+                Direction facing = state.getValue(SteamDronePortBlock.FACING);
+                Direction rightDir = facing.getClockWise();
+                Direction backDir = facing.getOpposite();
+                x = portPos.getX() + 0.5 + 0.5 * rightDir.getStepX() + 0.5 * backDir.getStepX();
+                z = portPos.getZ() + 0.5 + 0.5 * rightDir.getStepZ() + 0.5 * backDir.getStepZ();
+            }
+        }
+        return new Vec3(x, portPos.getY(), z);
     }
 
     @Override
@@ -203,10 +228,10 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
         }
         switch (phase) {
             case TAKEOFF -> tickClimb(FlightPhase.CRUISE);
-            case CRUISE -> tickCruise(targetPos, FlightPhase.LAND);
+            case CRUISE -> tickCruise(serverLevel, targetPos, FlightPhase.LAND);
             case LAND -> tickLand(serverLevel);
             case RETURN_TAKEOFF -> tickClimb(FlightPhase.RETURN_CRUISE);
-            case RETURN_CRUISE -> tickCruise(originPos, FlightPhase.RETURN_LAND);
+            case RETURN_CRUISE -> tickCruise(serverLevel, originPos, FlightPhase.RETURN_LAND);
             case RETURN_LAND -> tickReturnLand(serverLevel);
         }
         boolean flyingNow = isAirbornePhase(phase);
@@ -226,9 +251,10 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
         }
     }
 
-    private void tickCruise(BlockPos destination, FlightPhase nextPhase) {
-        double targetX = destination.getX() + 0.5;
-        double targetZ = destination.getZ() + 0.5;
+    private void tickCruise(ServerLevel serverLevel, BlockPos destination, FlightPhase nextPhase) {
+        Vec3 center = landingCenter(serverLevel, destination);
+        double targetX = center.x;
+        double targetZ = center.z;
         double dx = targetX - getX();
         double dz = targetZ - getZ();
         double horizontal = Math.sqrt(dx * dx + dz * dz);
@@ -248,9 +274,10 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
             // Chunk not loaded: hold in place instead of reading a missing block entity.
             return;
         }
-        double landingX = targetPos.getX() + 0.5;
+        Vec3 pad = landingCenter(serverLevel, targetPos);
+        double landingX = pad.x;
         double landingY = targetPos.getY() + LANDING_Y_OFFSET;
-        double landingZ = targetPos.getZ() + 0.5;
+        double landingZ = pad.z;
         double nextY = getY() - LAND_SPEED;
         if (nextY <= landingY + 1.0e-4) {
             setPos(landingX, landingY, landingZ);
@@ -275,9 +302,10 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
             // Chunk not loaded: hold in place instead of reading a missing block entity.
             return;
         }
-        double landingX = originPos.getX() + 0.5;
+        Vec3 pad = landingCenter(serverLevel, originPos);
+        double landingX = pad.x;
         double landingY = originPos.getY() + LANDING_Y_OFFSET;
-        double landingZ = originPos.getZ() + 0.5;
+        double landingZ = pad.z;
         if (!returnLanded) {
             double nextY = getY() - LAND_SPEED;
             if (nextY <= landingY + 1.0e-4) {
@@ -313,12 +341,14 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
             discard();
             return;
         }
-        // The port cannot take everything yet: hover above it and retry every 20 ticks.
-        setPos(originPos.getX() + 0.5, originPos.getY() + 1.6, originPos.getZ() + 0.5);
+        // The port cannot take everything yet: hover above the pad and retry every 20 ticks.
+        Vec3 pad = landingCenter(serverLevel, originPos);
+        setPos(pad.x, originPos.getY() + 1.6, pad.z);
     }
 
     private void abortToOrigin(ServerLevel serverLevel) {
-        setPos(originPos.getX() + 0.5, originPos.getY() + LANDING_Y_OFFSET, originPos.getZ() + 0.5);
+        Vec3 pad = landingCenter(serverLevel, originPos);
+        setPos(pad.x, originPos.getY() + LANDING_Y_OFFSET, pad.z);
         finishReturnLanding(serverLevel);
     }
 

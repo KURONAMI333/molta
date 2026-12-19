@@ -7,6 +7,7 @@ import com.kuronami.molta.item.SteamGrappleItem;
 import com.kuronami.molta.logic.MagmaCoreThermalLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.network.CameraShakeServer;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CoreForgingRecipeInput;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -128,6 +130,9 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     private boolean active;
     private boolean overclock;
     private boolean lastActiveSync;
+    private MagmaCoreThermalLogic.CoolantThrottle throttle = MagmaCoreThermalLogic.CoolantThrottle.SAFE;
+    private boolean forgingActive;
+    private int dangerWarningCooldown;
     private int forgeProgress;
     private int forgeDuration = FORGE_BASE_TICKS;
     /** Superheated steam made by the water consumed this tick (0 while not forging). */
@@ -212,6 +217,30 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         return overclock;
     }
 
+    public MagmaCoreThermalLogic.CoolantThrottle getThrottle() {
+        return throttle;
+    }
+
+    public void setThrottle(MagmaCoreThermalLogic.CoolantThrottle next) {
+        this.throttle = next == null ? MagmaCoreThermalLogic.CoolantThrottle.SAFE : next;
+        setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** Cycles the coolant throttle (SAFE -> OVERCLOCK -> RAZOR -> OFF -> SAFE) with a valve sound. */
+    public MagmaCoreThermalLogic.CoolantThrottle cycleThrottle() {
+        throttle = throttle.next();
+        setChanged();
+        if (level != null && !level.isClientSide()) {
+            MoltaSoundCues.playValveTurn(level, worldPosition, SoundSource.BLOCKS,
+                    0.70F, 0.90F + throttle.ordinal() * 0.12F);
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+        return throttle;
+    }
+
     /** The monument always forms from one placement, so a controller is always whole. */
     public boolean isFormed() {
         return true;
@@ -222,7 +251,13 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     }
 
     public int getLastSteamPerTickMb() {
-        return active ? MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK : 0;
+        if (!active) {
+            return 0;
+        }
+        return steamMadeThisTick > 0
+                ? steamMadeThisTick
+                : (int) Math.round(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK
+                        * MagmaCoreThermalLogic.steamOutputMultiplier(temperatureK));
     }
 
     public int getForgeProgress() {
@@ -234,12 +269,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     }
 
     public int comparatorOutput() {
-        int capacity = outputSteamTank.getCapacity();
-        if (capacity <= 0) {
-            return 0;
-        }
-        return Math.max(0, Math.min(15,
-                (int) Math.round(15.0 * outputSteamTank.getFluidAmount() / capacity)));
+        return MagmaCoreThermalLogic.comparatorOutput(temperatureK);
     }
 
     @Override
@@ -312,6 +342,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
             produceOutput();
             forgeTick();
         } else {
+            forgingActive = false;
             forgeProgress = 0;
             forgeDuration = FORGE_BASE_TICKS;
             lastForgeRecipeId = null;
@@ -330,10 +361,14 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     }
 
     private void stepThermal(ServerLevel serverLevel) {
+        if (dangerWarningCooldown > 0) {
+            dangerWarningCooldown--;
+        }
         boolean fuel = fuelTank.getFluidAmount() >= MagmaCoreThermalLogic.THERMAL_FUEL_MB_PER_TICK;
         boolean water = waterTank.getFluidAmount() > 0;
+        int coolantDrain = MagmaCoreThermalLogic.coolantDrainMb(throttle);
         MagmaCoreThermalLogic.Coolant coolant =
-                coolantTank.getFluidAmount() >= MagmaCoreThermalLogic.COOLANT_MB_PER_TICK
+                coolantDrain > 0 && coolantTank.getFluidAmount() >= coolantDrain
                         ? MagmaCoreThermalLogic.Coolant.COOLANT
                         : MagmaCoreThermalLogic.Coolant.NONE;
 
@@ -344,23 +379,31 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
             waterUsed = Math.min(MagmaCoreThermalLogic.WATER_MB_PER_TICK, waterTank.getFluidAmount());
             waterTank.drain(waterUsed, IFluidHandler.FluidAction.EXECUTE);
         }
-        boolean cooling = temperatureK > MagmaCoreThermalLogic.NOMINAL_K
-                && coolant == MagmaCoreThermalLogic.Coolant.COOLANT;
+        boolean cooling = scramCooldownTicks <= 0
+                && coolantDrain > 0
+                && MagmaCoreThermalLogic.coolingPerTick(temperatureK, coolant, throttle) > 0;
         if (cooling) {
-            coolantTank.drain(MagmaCoreThermalLogic.COOLANT_MB_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
+            coolantTank.drain(coolantDrain, IFluidHandler.FluidAction.EXECUTE);
         }
 
         MagmaCoreThermalLogic.StepResult step = MagmaCoreThermalLogic.step(
-                temperatureK, scramCooldownTicks, water, fuel, coolant);
+                temperatureK, scramCooldownTicks, water, fuel, coolant, forgingActive, throttle);
         temperatureK = step.temperatureK();
         scramCooldownTicks = step.scramCooldownTicks();
         overclock = step.overclock();
         active = step.forging();
-        steamMadeThisTick = active ? MagmaCoreThermalLogic.steamFromWaterMb(waterUsed) : 0;
+        int baseSteam = MagmaCoreThermalLogic.steamFromWaterMb(waterUsed);
+        steamMadeThisTick = active
+                ? (int) Math.round(baseSteam * MagmaCoreThermalLogic.steamOutputMultiplier(temperatureK))
+                : 0;
         if (step.scramTriggered()) {
             onScram(serverLevel);
         } else if (scramCooldownTicks > 0 && scramCooldownTicks % 10 == 0) {
             ventPlume(serverLevel, 6, 0.06D);
+        } else if (scramCooldownTicks <= 0
+                && temperatureK >= MagmaCoreThermalLogic.RAZOR_HEAT_THRESHOLD_K
+                && serverLevel.getGameTime() % 10L == 0L) {
+            emitDangerEffects(serverLevel);
         }
     }
 
@@ -371,6 +414,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         double z = worldPosition.getZ() + 0.5D;
         MoltaSoundCues.playShockwaveBlast(serverLevel, worldPosition, SoundSource.BLOCKS, 0.65F, 0.75F);
         MoltaSoundCues.playSteamPuff(serverLevel, worldPosition, SoundSource.BLOCKS, 0.55F, 0.65F);
+        CameraShakeServer.pulse(serverLevel, Vec3.atCenterOf(worldPosition), 16.0D, 0.55F, 10);
         serverLevel.sendParticles(ModParticles.STEAM_JET.get(), x, y, z,
                 60, 1.4D, 1.0D, 1.4D, 0.16D);
         serverLevel.sendParticles(ModParticles.PRESSURE_RING.get(), x, y, z,
@@ -378,6 +422,21 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         serverLevel.sendParticles(ModParticles.STEAM_WISP.get(), x, y, z,
                 30, 1.0D, 1.2D, 1.0D, 0.04D);
         setChanged();
+    }
+
+    /** Sparks, steam jet and cooldown-gated warning whistle at or above 1,880 K. */
+    private void emitDangerEffects(ServerLevel serverLevel) {
+        double x = worldPosition.getX() + 0.5D;
+        double y = worldPosition.getY() + 1.5D;
+        double z = worldPosition.getZ() + 0.5D;
+        serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), x, y, z,
+                10, 0.9D, 0.8D, 0.9D, 0.08D);
+        serverLevel.sendParticles(ModParticles.STEAM_JET.get(), x, y + 0.9D, z,
+                8, 0.5D, 0.4D, 0.5D, 0.10D);
+        if (dangerWarningCooldown <= 0) {
+            MoltaSoundCues.playWhistleBlast(serverLevel, worldPosition, SoundSource.BLOCKS, 0.55F, 1.35F);
+            dangerWarningCooldown = 40;
+        }
     }
 
     private void ventPlume(ServerLevel serverLevel, int count, double speed) {
@@ -432,11 +491,13 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
             }
         }
         if (recipe == null) {
+            forgingActive = false;
             forgeProgress = 0;
             forgeDuration = FORGE_BASE_TICKS;
             lastForgeRecipeId = null;
             return;
         }
+        forgingActive = true;
         if (!recipeId.equals(lastForgeRecipeId)) {
             // A different recipe must never inherit the previous one's progress.
             forgeProgress = 0;
@@ -445,18 +506,44 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         int baseDuration = Math.max(1, recipe.durationTicks());
         forgeDuration = MoltaConfig.scaleDurationPercent(baseDuration, MoltaConfig.coreForgingTimePercent());
         outputSteamTank.drain(recipe.steamPerTick(), IFluidHandler.FluidAction.EXECUTE);
-        forgeProgress++;
+        int progressStep = Math.max(1, (int) Math.round(MagmaCoreThermalLogic.forgeSpeedMultiplier(temperatureK)));
+        forgeProgress += progressStep;
         if (forgeProgress >= forgeDuration) {
             forgeProgress = 0;
             for (int slot : matchedSlots) {
                 inventory.extractItem(slot, 1, false);
             }
+            int producedCount = forgedResult.getCount();
+            float bonusChance = MagmaCoreThermalLogic.overclockBonusChance(temperatureK);
+            if (bonusChance > 0.0F
+                    && forgedResult.getMaxStackSize() > 1
+                    && level != null
+                    && level.getRandom().nextFloat() < bonusChance) {
+                producedCount += 1;
+            }
             ItemStack out = inventory.getStackInSlot(3);
+            int overflow = 0;
             if (out.isEmpty()) {
-                inventory.setStackInSlot(3, forgedResult.copy());
+                ItemStack created = forgedResult.copy();
+                int placed = Math.min(producedCount, created.getMaxStackSize());
+                created.setCount(placed);
+                inventory.setStackInSlot(3, created);
+                overflow = producedCount - placed;
             } else {
-                out.grow(forgedResult.getCount());
+                int canAdd = Math.max(0, out.getMaxStackSize() - out.getCount());
+                int added = Math.min(producedCount, canAdd);
+                out.grow(added);
                 inventory.setStackInSlot(3, out);
+                overflow = producedCount - added;
+            }
+            if (overflow > 0 && level != null && !level.isClientSide()) {
+                ItemStack dropStack = forgedResult.copy();
+                dropStack.setCount(overflow);
+                ItemEntity entity = new ItemEntity(level,
+                        worldPosition.getX() + 0.5D, worldPosition.getY() + 1.1D, worldPosition.getZ() + 0.5D,
+                        dropStack);
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
             }
         }
     }
@@ -504,7 +591,9 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     // --------------------------------------------------------------- output
 
     private void pushOutput(ServerLevel serverLevel) {
-        int remaining = Math.min(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK, outputSteamTank.getFluidAmount());
+        int maxPush = (int) Math.round(MagmaCoreThermalLogic.STEAM_OUTPUT_MB_PER_TICK
+                * MagmaCoreThermalLogic.steamOutputMultiplier(temperatureK));
+        int remaining = Math.min(maxPush, outputSteamTank.getFluidAmount());
         if (remaining <= 0) {
             return;
         }
@@ -590,6 +679,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         }
         tag.putBoolean("Active", active);
         tag.putBoolean("Overclock", overclock);
+        tag.putString("Throttle", throttle.key());
         tag.putBoolean(MachineAnimation.DeploySyncGate.TAG_DEPLOYED, animation.isDeployFinished());
     }
 
@@ -618,11 +708,15 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
                 : Math.max(MagmaCoreThermalLogic.AMBIENT_K, tag.getInt("RenderTempK"));
         scramCooldownTicks = tag.getInt("ScramCooldown");
         forgeProgress = tag.getInt("ForgeProgress");
+        forgingActive = forgeProgress > 0;
         lastForgeRecipeId = tag.contains("ForgeRecipe")
                 ? ResourceLocation.tryParse(tag.getString("ForgeRecipe")) : null;
         active = tag.getBoolean("Active");
         lastActiveSync = active;
         overclock = tag.getBoolean("Overclock");
+        throttle = tag.contains("Throttle")
+                ? MagmaCoreThermalLogic.CoolantThrottle.byKey(tag.getString("Throttle"))
+                : MagmaCoreThermalLogic.CoolantThrottle.SAFE;
         animation.loadDeployTag(tag);
     }
 
@@ -632,6 +726,7 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("Active", active);
         tag.putBoolean("Overclock", overclock);
+        tag.putString("Throttle", throttle.key());
         tag.putInt("TempK", temperatureK);
         tag.putInt("Scram", scramCooldownTicks);
         tag.putInt("Fuel", fuelTank.getFluidAmount());
@@ -647,6 +742,9 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
         active = tag.getBoolean("Active");
         overclock = tag.getBoolean("Overclock");
+        throttle = tag.contains("Throttle")
+                ? MagmaCoreThermalLogic.CoolantThrottle.byKey(tag.getString("Throttle"))
+                : MagmaCoreThermalLogic.CoolantThrottle.SAFE;
         temperatureK = tag.contains("TempK") ? tag.getInt("TempK") : MagmaCoreThermalLogic.AMBIENT_K;
         scramCooldownTicks = tag.getInt("Scram");
         animation.loadDeployTag(tag);

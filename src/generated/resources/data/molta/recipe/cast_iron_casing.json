@@ -4,15 +4,18 @@
   "key": {
     "#": {
       "item": "molta:cast_iron_plate"
+    },
+    "I": {
+      "item": "molta:cast_iron_ingot"
     }
   },
   "pattern": [
-    "###",
-    "###",
-    "###"
+    "#I#",
+    "I I",
+    "#I#"
   ],
   "result": {
-    "count": 1,
+    "count": 2,
     "id": "molta:cast_iron_casing"
   }
 }

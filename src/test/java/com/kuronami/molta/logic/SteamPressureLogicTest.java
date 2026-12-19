@@ -89,4 +89,17 @@ class SteamPressureLogicTest {
         assertEquals("1.0-8.9 BAR", SteamPressureLogic.rangeLabel(Profile.PRECISION, false));
         assertEquals("1.0-8.9 BAR", SteamPressureLogic.rangeLabel(Profile.HEAVY, true));
     }
+
+    @Test
+    void overdriveByproductBonusAppliesFromBoostBandUpwards() {
+        assertEquals(0.0F, SteamPressureLogic.overdriveByproductBonus(0.0), 1e-6F);
+        assertEquals(0.0F, SteamPressureLogic.overdriveByproductBonus(1.0), 1e-6F);
+        assertEquals(0.0F, SteamPressureLogic.overdriveByproductBonus(5.99), 1e-6F);
+        assertEquals(SteamPressureLogic.OVERDRIVE_BYPRODUCT_BONUS,
+                SteamPressureLogic.overdriveByproductBonus(6.0), 1e-6F);
+        assertEquals(SteamPressureLogic.OVERDRIVE_BYPRODUCT_BONUS,
+                SteamPressureLogic.overdriveByproductBonus(8.9), 1e-6F);
+        assertEquals(SteamPressureLogic.OVERDRIVE_BYPRODUCT_BONUS,
+                SteamPressureLogic.overdriveByproductBonus(11.5), 1e-6F);
+    }
 }

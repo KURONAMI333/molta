@@ -16,6 +16,7 @@
     "description": {
       "translate": "advancements.molta.high_pressure_boiler.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
       "id": "molta:high_pressure_boiler_controller"
@@ -29,5 +30,8 @@
       "has_high_pressure_boiler"
     ]
   ],
+  "rewards": {
+    "experience": 140
+  },
   "sends_telemetry_event": true
 }

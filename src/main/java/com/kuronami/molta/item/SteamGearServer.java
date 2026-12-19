@@ -4,6 +4,7 @@ import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.EndgameGearLogic;
 import com.kuronami.molta.logic.SteamGearLogic;
+import com.kuronami.molta.network.CameraShakeServer;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -200,6 +201,7 @@ public final class SteamGearServer {
                     EndgameGearLogic.SHOCKWAVE_RADIUS * 0.4D, 0.08D);
             serverLevel.sendParticles(ModParticles.STEAM_JET.get(), pos.x, pos.y + 0.2D, pos.z,
                     20, 0.6D, 0.15D, 0.6D, 0.1D);
+            CameraShakeServer.pulse(serverLevel, pos, 14.0D, 0.40F, 7);
         }
     }
 

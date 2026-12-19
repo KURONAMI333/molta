@@ -2,9 +2,11 @@ package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.MoltenTroughLogic;
+import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.block.MoltenSpoutBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -197,6 +199,9 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
         }
         int filled = handler.fill(drained, IFluidHandler.FluidAction.EXECUTE);
         remainingBatch -= filled;
+        if (filled > 0) {
+            notifyFoundrySurgeReceiver(lvl, target);
+        }
         if (lvl instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ModParticles.MOLTEN_DROP.get(),
                     target.getX() + 0.5, target.getY() + 1.05, target.getZ() + 0.5,
@@ -207,6 +212,23 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
         }
         if (remainingBatch <= 0 || tank.getFluidAmount() <= 0) {
             finishBatch();
+        }
+    }
+
+    private static void notifyFoundrySurgeReceiver(Level lvl, BlockPos target) {
+        BlockPos resolved = target;
+        BlockState targetState = lvl.getBlockState(target);
+        if (targetState.getBlock() instanceof MachinePartBlock) {
+            resolved = MachineFootprint.masterPos(target, targetState);
+            if (!lvl.isLoaded(resolved)) {
+                return;
+            }
+        }
+        BlockEntity be = lvl.getBlockEntity(resolved);
+        if (be instanceof CastingStamperBlockEntity stamper) {
+            stamper.notifyFoundrySurge();
+        } else if (be instanceof AlloyMixerBlockEntity mixer) {
+            mixer.notifyFoundrySurge();
         }
     }
 

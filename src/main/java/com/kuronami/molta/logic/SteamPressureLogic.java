@@ -47,8 +47,15 @@ public final class SteamPressureLogic {
     public static final double BOOST_MAX_MULTIPLIER = 1.5;
     /** Speed multiplier while starved. */
     public static final double STARVED_MULTIPLIER = 0.5;
+    /** Extra byproduct yield while the machine runs in the high boost band or above. */
+    public static final float OVERDRIVE_BYPRODUCT_BONUS = 0.15F;
 
     private SteamPressureLogic() {
+    }
+
+    /** Byproduct bonus for a pressure value: +0.15 from the boost band (6.0 BAR) up, else 0. */
+    public static float overdriveByproductBonus(double bar) {
+        return bar >= BOOST_BAR ? OVERDRIVE_BYPRODUCT_BONUS : 0.0F;
     }
 
     public static double computeBar(int amountMb, int capacityMb, boolean superheated,

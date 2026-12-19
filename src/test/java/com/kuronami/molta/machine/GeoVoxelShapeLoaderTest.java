@@ -210,22 +210,54 @@ class GeoVoxelShapeLoaderTest {
     }
 
     @Test
-    void steamDronePortRadarStaysAtExpectedNorthCoordinates() {
+    void steamDronePortPadStaysAtExpectedNorthCoordinates() {
         List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth("steam_drone_port");
         assertFalse(north.isEmpty(), "steam_drone_port: geo model did not load");
         List<BoxPx> controller = GeoVoxelShapeLoader.clipToCell(north, 0, 0, 0);
         assertTrue(controller.stream().anyMatch(box ->
-                        Math.abs(box.x0() - 0.0) < EPS && Math.abs(box.x1() - 3.0) < EPS
-                                && Math.abs(box.y0() - 15.0) < EPS && Math.abs(box.y1() - 16.0) < EPS
-                                && Math.abs(box.z0() - 13.0) < EPS && Math.abs(box.z1() - 16.0) < EPS),
-                "steam_drone_port radar box missing or shifted: " + controller);
+                        Math.abs(box.x0() - 14.0) < EPS && Math.abs(box.x1() - 16.0) < EPS
+                                && Math.abs(box.y0() - 10.0) < EPS && Math.abs(box.y1() - 11.0) < EPS
+                                && Math.abs(box.z0() - 14.0) < EPS && Math.abs(box.z1() - 16.0) < EPS),
+                "steam_drone_port landing pad missing or shifted in controller cell: " + controller);
+        List<BoxPx> corner = GeoVoxelShapeLoader.clipToCell(north, 1, 0, 1);
+        assertTrue(corner.stream().anyMatch(box ->
+                        Math.abs(box.x0() - 0.0) < EPS && Math.abs(box.x1() - 2.0) < EPS
+                                && Math.abs(box.y0() - 10.0) < EPS && Math.abs(box.y1() - 11.0) < EPS
+                                && Math.abs(box.z0() - 0.0) < EPS && Math.abs(box.z1() - 2.0) < EPS),
+                "steam_drone_port landing pad missing or shifted in corner cell: " + corner);
+    }
+
+    @Test
+    void steamCrafterAndDronePortOccupyAllFourFootprintCells() {
+        for (String machineId : List.of("steam_crafter", "steam_drone_port")) {
+            List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth(machineId);
+            assertFalse(north.isEmpty(), machineId + ": geo model did not load");
+            for (int right = 0; right <= 1; right++) {
+                for (int back = 0; back <= 1; back++) {
+                    List<BoxPx> cell = GeoVoxelShapeLoader.clipToCell(north, right, 0, back);
+                    assertFalse(cell.isEmpty(),
+                            machineId + " cell (" + right + ",0," + back + ") has no boxes");
+                    assertInCell(cell, machineId + " (" + right + ",0," + back + ")");
+                }
+            }
+            assertTrue(GeoVoxelShapeLoader.clipToCell(north, 0, 1, 0).isEmpty(),
+                    machineId + " must not occupy the cell above the controller");
+        }
+        List<BoxPx> crafter = GeoVoxelShapeLoader.loadGeoBoxesNorth("steam_crafter");
+        List<BoxPx> deck = GeoVoxelShapeLoader.clipToCell(crafter, 0, 0, 0);
+        assertTrue(deck.stream().anyMatch(box ->
+                        Math.abs(box.x0() - 2.0) < EPS && Math.abs(box.x1() - 16.0) < EPS
+                                && Math.abs(box.y0() - 10.0) < EPS && Math.abs(box.y1() - 11.0) < EPS
+                                && Math.abs(box.z0() - 2.0) < EPS && Math.abs(box.z1() - 16.0) < EPS),
+                "steam_crafter table deck missing or unshifted in controller cell: " + deck);
     }
 
     @Test
     void onlyKnownTwoWideMachinesAreRightShifted() {
         assertTrue(GeoVoxelShapeLoader.TWO_WIDE_RIGHT_SHIFTED.contains("ore_washer"));
+        assertTrue(GeoVoxelShapeLoader.TWO_WIDE_RIGHT_SHIFTED.contains("steam_crafter"));
+        assertTrue(GeoVoxelShapeLoader.TWO_WIDE_RIGHT_SHIFTED.contains("steam_drone_port"));
         assertFalse(GeoVoxelShapeLoader.TWO_WIDE_RIGHT_SHIFTED.contains("crucible_melter"));
-        assertFalse(GeoVoxelShapeLoader.TWO_WIDE_RIGHT_SHIFTED.contains("steam_drone_port"));
 
         List<BoxPx> crucible = GeoVoxelShapeLoader.clipToCell(
                 GeoVoxelShapeLoader.loadGeoBoxesNorth("crucible_melter"), 0, 0, 0);

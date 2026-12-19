@@ -16,6 +16,7 @@
     "description": {
       "translate": "advancements.molta.magma_core.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
       "id": "molta:magma_core_controller"
@@ -29,5 +30,8 @@
       "has_magma_core"
     ]
   ],
+  "rewards": {
+    "experience": 180
+  },
   "sends_telemetry_event": true
 }

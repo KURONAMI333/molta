@@ -1,17 +1,24 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.block.SteamDronePortBlock;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
- * Steam drone port renderer: centered 1x1x1 GeckoLib model with the
- * deploy / idle / working / overclock clips driven by the block entity.
+ * 2x1x2 steam drone port renderer: GeckoLib model shifted into its
+ * right-hand footprint, emissive glow layer, and the deploy / idle /
+ * working / overclock clips driven by the block entity.
  */
 public class SteamDronePortRenderer extends GeoBlockRenderer<SteamDronePortBlockEntity> {
     private static final ResourceLocation MODEL =
@@ -40,11 +47,38 @@ public class SteamDronePortRenderer extends GeoBlockRenderer<SteamDronePortBlock
 
     public SteamDronePortRenderer(BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
+    }
+
+    @Override
+    public void render(SteamDronePortBlockEntity animatable, float partialTick, PoseStack poseStack,
+            MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        Direction facing = animatable.getBlockState().getValue(SteamDronePortBlock.FACING);
+        Direction rightDir = facing.getClockWise();
+        poseStack.pushPose();
+        poseStack.translate(0.5 * rightDir.getStepX(), 0.0, 0.5 * rightDir.getStepZ());
+        super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        poseStack.popPose();
     }
 
     @Override
     public AABB getRenderBoundingBox(SteamDronePortBlockEntity be) {
         BlockPos pos = be.getBlockPos();
-        return new AABB(pos).inflate(0.5);
+        Direction facing = be.getBlockState().getValue(SteamDronePortBlock.FACING);
+        int minX = pos.getX();
+        int minY = pos.getY();
+        int minZ = pos.getZ();
+        int maxX = pos.getX();
+        int maxY = pos.getY();
+        int maxZ = pos.getZ();
+        for (Vec3i offset : SteamDronePortBlock.FOOTPRINT.worldOffsets(facing)) {
+            minX = Math.min(minX, pos.getX() + offset.getX());
+            minY = Math.min(minY, pos.getY() + offset.getY());
+            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+            maxX = Math.max(maxX, pos.getX() + offset.getX());
+            maxY = Math.max(maxY, pos.getY() + offset.getY());
+            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        }
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
     }
 }

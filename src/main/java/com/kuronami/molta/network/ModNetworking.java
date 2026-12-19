@@ -32,9 +32,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -325,6 +327,42 @@ public final class ModNetworking {
                 ModNetworking::handleBuggyToggleDrill);
         registrar.playToClient(TubeTransitPayload.TYPE, TubeTransitPayload.STREAM_CODEC,
                 ModNetworking::handleTubeTransit);
+        registrar.playToClient(GrappleLinePayload.TYPE, GrappleLinePayload.STREAM_CODEC,
+                ModNetworking::handleGrappleLine);
+        registrar.playToClient(CameraShakePayload.TYPE, CameraShakePayload.STREAM_CODEC,
+                ModNetworking::handleCameraShake);
+    }
+
+    private static void handleGrappleLine(GrappleLinePayload payload, IPayloadContext context) {
+        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            return;
+        }
+        context.enqueueWork(() -> com.kuronami.molta.client.GrappleChainClientRenderer.accept(
+                payload.playerEntityId(),
+                payload.startX(), payload.startY(), payload.startZ(),
+                payload.targetX(), payload.targetY(), payload.targetZ(),
+                payload.highPressure(), payload.durationTicks()));
+    }
+
+    private static void handleCameraShake(CameraShakePayload payload, IPayloadContext context) {
+        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            return;
+        }
+        context.enqueueWork(() -> com.kuronami.molta.client.MoltaCameraShakeClient.accept(
+                payload.strength(), payload.durationTicks()));
+    }
+
+    /** Sends an active grapple chain render cue to players within 48 blocks of the shooter. */
+    public static void sendGrappleLine(ServerLevel level, Player shooter, Vec3 start, Vec3 target,
+            boolean highPressure, int durationTicks) {
+        if (level == null || shooter == null || start == null || target == null) {
+            return;
+        }
+        PacketDistributor.sendToPlayersNear(level, null, start.x, start.y, start.z, 48.0D,
+                new GrappleLinePayload(shooter.getId(),
+                        start.x, start.y, start.z,
+                        target.x, target.y, target.z,
+                        highPressure, durationTicks));
     }
 
     private static void handleTubeTransit(TubeTransitPayload payload, IPayloadContext context) {

@@ -16,6 +16,7 @@
     "description": {
       "translate": "advancements.molta.great_forge_press.description"
     },
+    "frame": "challenge",
     "icon": {
       "count": 1,
       "id": "molta:great_forge_press"
@@ -29,5 +30,8 @@
       "has_great_forge_press"
     ]
   ],
+  "rewards": {
+    "experience": 350
+  },
   "sends_telemetry_event": true
 }

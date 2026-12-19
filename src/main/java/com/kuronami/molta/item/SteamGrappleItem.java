@@ -2,8 +2,8 @@ package com.kuronami.molta.item;
 
 import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.SteamGearLogic;
-import com.kuronami.molta.registry.ModSounds;
-import net.minecraft.core.particles.ParticleTypes;
+import com.kuronami.molta.network.ModNetworking;
+import com.kuronami.molta.registry.ModParticles;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -66,12 +66,13 @@ public class SteamGrappleItem extends Item {
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
         if (level instanceof ServerLevel serverLevel) {
-            int steps = 14;
-            for (int i = 0; i <= steps; i++) {
-                Vec3 point = eye.lerp(target, (double) i / steps);
-                serverLevel.sendParticles(ParticleTypes.POOF, point.x, point.y, point.z,
-                        1, 0.05, 0.05, 0.05, 0.01);
-            }
+            ModNetworking.sendGrappleLine(serverLevel, player, eye, target, false, 14);
+            serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(), target.x, target.y, target.z,
+                    10, 0.18D, 0.18D, 0.18D, 0.08D);
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(), target.x, target.y, target.z,
+                    7, 0.16D, 0.16D, 0.16D, 0.05D);
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(), eye.x, eye.y - 0.15D, eye.z,
+                    4, 0.10D, 0.10D, 0.10D, 0.03D);
         }
         player.swing(hand);
         return InteractionResultHolder.success(stack);

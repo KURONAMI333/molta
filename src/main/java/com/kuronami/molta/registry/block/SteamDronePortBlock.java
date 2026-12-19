@@ -6,7 +6,9 @@ import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.HammerPickupHelper;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
+import com.kuronami.molta.machine.MachinePlacementSupport;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModBlocks;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -14,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,6 +24,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -40,14 +44,16 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import javax.annotation.Nullable;
 
 /**
- * Steam drone port (1x1x1): stores steam and cargo for the steam drone.
- * A port with a linked target dispatches drones that carry cargo to the
- * target; an unlinked port receives cargo and feeds it into adjacent pipes.
+ * Steam drone port (2x1x2): stores steam and cargo for the steam drone.
+ * The controller cell owns the block entity and the other footprint cells
+ * are {@link MachinePartBlock} proxies. A port with a linked target
+ * dispatches drones that carry cargo to the target; an unlinked port
+ * receives cargo and feeds it into adjacent pipes.
  */
 public class SteamDronePortBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<SteamDronePortBlock> CODEC = simpleCodec(SteamDronePortBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final MachineFootprint FOOTPRINT = MachineFootprint.of();
+    public static final MachineFootprint FOOTPRINT = MachineFootprint.box(0, 1, 0, 0, 0, 1);
 
     public SteamDronePortBlock(Properties properties) {
         super(properties);
@@ -88,7 +94,25 @@ public class SteamDronePortBlock extends Block implements EntityBlock, IWrenchab
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction facing = ctx.getHorizontalDirection().getOpposite();
+        if (!FOOTPRINT.canPlace(ctx.getLevel(), ctx.getClickedPos(), facing, ctx)) {
+            MachinePlacementSupport.notifyBlocked(ctx.getLevel(), ctx.getPlayer());
+            return null;
+        }
         return this.defaultBlockState().setValue(FACING, facing);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
+            ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide()) {
+            return;
+        }
+        Direction facing = state.getValue(FACING);
+        if (!FOOTPRINT.placeParts(level, pos, facing, ModBlocks.MACHINE_PART.get())) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            MachinePlacementSupport.notifyBlocked(level, placer instanceof Player player ? player : null);
+        }
     }
 
     @Override
@@ -112,7 +136,7 @@ public class SteamDronePortBlock extends Block implements EntityBlock, IWrenchab
         Direction oldFacing = state.getValue(FACING);
         Direction newFacing = oldFacing.getClockWise();
         BlockState rotated = state.setValue(FACING, newFacing);
-        boolean ok = FOOTPRINT.tryRotate(level, pos, oldFacing, rotated, newFacing, null);
+        boolean ok = FOOTPRINT.tryRotate(level, pos, oldFacing, rotated, newFacing, ModBlocks.MACHINE_PART.get());
         return ok ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 
@@ -123,6 +147,7 @@ public class SteamDronePortBlock extends Block implements EntityBlock, IWrenchab
                     && level.getBlockEntity(pos) instanceof SteamDronePortBlockEntity port) {
                 port.dropMachineContents(level, pos);
             }
+            FOOTPRINT.removeParts(level, pos, state.getValue(FACING), ModBlocks.MACHINE_PART.get());
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
