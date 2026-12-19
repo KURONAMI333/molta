@@ -442,6 +442,38 @@ public class MoltaKuronamiGuideGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void guideLangCoversCratesAndRespectsProgressionOrder(GameTestHelper helper) {
+        JsonObject ja = readGuideJson(helper, "lang/ja_jp.json");
+        JsonObject en = readGuideJson(helper, "lang/en_us.json");
+        helper.assertTrue(ja != null && en != null, "guide ja_jp.json and en_us.json must exist");
+        if (ja == null || en == null) {
+            return;
+        }
+        helper.assertTrue(ja.keySet().equals(en.keySet()),
+                "guide lang JA and EN key sets must match");
+        String jaAll = ja.toString();
+        String enAll = en.toString();
+        for (String required : List.of("molta:cast_iron_crate", "molta:bronze_crate", "molta:cinder_gold_fluid_pipe")) {
+            helper.assertTrue(jaAll.contains(required) && enAll.contains(required),
+                    "both JA and EN guide lang must mention " + required);
+        }
+        JsonObject tier2 = readGuideJson(helper, "chapters/tier2_alloy.json");
+        helper.assertTrue(tier2 != null, "chapters/tier2_alloy.json must exist");
+        if (tier2 != null) {
+            JsonObject nodes = tier2.getAsJsonObject("nodes");
+            int yAutomation = nodes.getAsJsonObject("automation").get("y").getAsInt();
+            int yDocks = nodes.getAsJsonObject("autonomous_docks").get("y").getAsInt();
+            int yAutomaton = nodes.getAsJsonObject("automaton").get("y").getAsInt();
+            int yDrill = nodes.getAsJsonObject("drill_entry").get("y").getAsInt();
+            helper.assertTrue(yAutomation < yDocks && yAutomation < yAutomaton,
+                    "automation (precision_gearwork) must precede autonomous_docks and automaton");
+            helper.assertTrue(yDrill > yAutomation && yDrill > yDocks && yDrill > yAutomaton,
+                    "drill_entry must sit at the end of tier2_alloy as the bridge to tier3_rare_metal");
+        }
+        helper.succeed();
+    }
+
     /** Every block of the scene as a position to state map; a later entry wins over an earlier fill. */
     private static Map<Vec3i, String> sceneBlocks(JsonObject root) {
         Map<Vec3i, String> blocks = new LinkedHashMap<>();

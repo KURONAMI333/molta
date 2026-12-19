@@ -47,17 +47,17 @@
       "tasks": [],
       "rewards": []
     },
-    "large_storage": {
+    "pipes_and_filters": {
       "x": 0,
       "y": 5,
-      "icon": { "id": "molta:large_bronze_tank" },
+      "icon": { "id": "molta:bronze_fluid_pipe" },
       "tasks": [],
       "rewards": []
     },
-    "pipes_and_filters": {
+    "large_storage": {
       "x": 0,
       "y": 6,
-      "icon": { "id": "molta:bronze_fluid_pipe" },
+      "icon": { "id": "molta:large_bronze_tank" },
       "tasks": [],
       "rewards": []
     },
@@ -82,45 +82,45 @@
       "tasks": [],
       "rewards": []
     },
-    "dwarven_gear": {
-      "x": 0,
-      "y": 10,
-      "icon": { "id": "molta:dwarven_goggles_helmet" },
-      "tasks": [],
-      "rewards": []
-    },
-    "automaton": {
-      "x": 0,
-      "y": 11,
-      "icon": { "id": "molta:steam_automaton_core" },
-      "tasks": [],
-      "rewards": []
-    },
-    "steam_buggy": {
-      "x": 0,
-      "y": 12,
-      "icon": { "id": "molta:steam_buggy" },
-      "tasks": [],
-      "rewards": []
-    },
-    "drill_entry": {
-      "x": 0,
-      "y": 13,
-      "icon": { "id": "molta:bronze_cinder_drill" },
-      "tasks": [],
-      "rewards": []
-    },
     "automation": {
       "x": 0,
-      "y": 14,
+      "y": 10,
       "icon": { "id": "molta:steam_crafter" },
       "tasks": [],
       "rewards": []
     },
     "autonomous_docks": {
       "x": 0,
-      "y": 15,
+      "y": 11,
       "icon": { "id": "molta:steam_drone_port" },
+      "tasks": [],
+      "rewards": []
+    },
+    "automaton": {
+      "x": 0,
+      "y": 12,
+      "icon": { "id": "molta:steam_automaton_core" },
+      "tasks": [],
+      "rewards": []
+    },
+    "dwarven_gear": {
+      "x": 0,
+      "y": 13,
+      "icon": { "id": "molta:dwarven_goggles_helmet" },
+      "tasks": [],
+      "rewards": []
+    },
+    "steam_buggy": {
+      "x": 0,
+      "y": 14,
+      "icon": { "id": "molta:steam_buggy" },
+      "tasks": [],
+      "rewards": []
+    },
+    "drill_entry": {
+      "x": 0,
+      "y": 15,
+      "icon": { "id": "molta:bronze_cinder_drill" },
       "tasks": [],
       "rewards": []
     }

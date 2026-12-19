@@ -33,15 +33,6 @@ public final class ModCreativeTabs {
                             }
                             output.accept(item);
                         }
-                        for (String crate : java.util.List.of("cast_iron_crate", "bronze_crate")) {
-                            Item crateItem = BuiltInRegistries.ITEM.get(
-                                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, crate));
-                            if (crateItem == Items.AIR) {
-                                throw new IllegalStateException(
-                                        "Metal crate is not a registered item: " + crate);
-                            }
-                            output.accept(crateItem);
-                        }
                         for (String distilled : ModFluids.DISTILLED) {
                             output.accept(ModItems.distilledBucket(distilled).get());
                         }

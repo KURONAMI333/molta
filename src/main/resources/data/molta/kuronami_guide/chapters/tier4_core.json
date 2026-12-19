@@ -26,24 +26,24 @@
       "tasks": [],
       "rewards": []
     },
-    "overpressure": {
+    "great_press": {
       "x": 0,
       "y": 2,
+      "icon": { "id": "molta:great_forge_press" },
+      "tasks": [],
+      "rewards": []
+    },
+    "overpressure": {
+      "x": 0,
+      "y": 3,
       "icon": { "id": "molta:overpressure_chestplate" },
       "tasks": [],
       "rewards": []
     },
     "core_tools": {
       "x": 0,
-      "y": 3,
-      "icon": { "id": "molta:moltanium_drill" },
-      "tasks": [],
-      "rewards": []
-    },
-    "great_press": {
-      "x": 0,
       "y": 4,
-      "icon": { "id": "molta:great_forge_press" },
+      "icon": { "id": "molta:moltanium_drill" },
       "tasks": [],
       "rewards": []
     },
