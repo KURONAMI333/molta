@@ -2,7 +2,7 @@
   "book": "molta",
   "group": "molta",
   "icon": {
-    "id": "molta:steam_boiler"
+    "id": "molta:cast_iron_ingot"
   },
   "order": 0,
   "layout": "tree",
