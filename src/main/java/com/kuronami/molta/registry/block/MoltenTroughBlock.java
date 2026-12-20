@@ -185,7 +185,8 @@ public class MoltenTroughBlock extends Block implements EntityBlock, IWrenchable
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState();
+        return MoltenTroughBlockEntity.computeConnectedState(
+                ctx.getLevel(), ctx.getClickedPos(), this.defaultBlockState());
     }
 
     @Override

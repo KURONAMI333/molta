@@ -76,6 +76,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         withExistingParent("pressure_regulator", ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/pressure_regulator"));
         withExistingParent("cast_iron_tank",
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/cast_iron_tank_item"));
+        simpleBlockItem(ModBlocks.CAST_IRON_CRATE.get());
+        simpleBlockItem(ModBlocks.BRONZE_CRATE.get());
         geoMachineItem("steam_boiler");
         geoMachineItem("steam_crusher");
         geoMachineItem("steam_furnace");
@@ -175,11 +177,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.COPPER_DUST.get());
         basicItem(ModItems.GOLD_DUST.get());
         basicItem(ModItems.COAL_DUST.get());
-        basicItem(ModItems.WASHED_IRON_DUST.get());
-        basicItem(ModItems.WASHED_COPPER_DUST.get());
-        basicItem(ModItems.WASHED_GOLD_DUST.get());
-        basicItem(ModItems.WASHED_TIN_DUST.get());
-        basicItem(ModItems.WASHED_LEAD_DUST.get());
         basicItem(ModItems.SAWDUST.get());
         basicItem(ModItems.SAWDUST_BRIQUETTE.get());
         basicItem(ModItems.CAST_IRON_PLATE.get());

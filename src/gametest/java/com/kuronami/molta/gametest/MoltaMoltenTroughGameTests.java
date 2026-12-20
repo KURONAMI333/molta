@@ -19,10 +19,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -292,5 +300,158 @@ public class MoltaMoltenTroughGameTests {
             helper.assertTrue(cinder > 0, "cinder gold pipe refused molten metal: " + cinder);
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 400)
+    public static void spoutPlacedOnTroughEastFaceFacesEastOpensImmediatelyAndCastsIngot(GameTestHelper helper) {
+        BlockPos troughPos = new BlockPos(1, 3, 2);
+        BlockPos spoutPos = troughPos.east();
+        BlockPos stamperPos = new BlockPos(2, 1, 2);
+        placeTrough(helper, troughPos);
+        placeStamper(helper, stamperPos);
+
+        var fakePlayer = FakePlayerFactory.getMinecraft(helper.getLevel());
+        float prevYRot = fakePlayer.getYRot();
+        BlockState placedState;
+        try {
+            // Player looking WEST at the trough's EAST face: old code would place FACING=WEST (backward).
+            fakePlayer.setYRot(90.0F);
+            BlockPos absTrough = helper.absolutePos(troughPos);
+            BlockHitResult hit = new BlockHitResult(
+                    Vec3.atCenterOf(absTrough).add(0.5, 0.0, 0.0),
+                    Direction.EAST, absTrough, false);
+            BlockPlaceContext ctx = new BlockPlaceContext(helper.getLevel(), fakePlayer,
+                    InteractionHand.MAIN_HAND, new ItemStack(ModBlocks.MOLTEN_SPOUT.get()), hit);
+            helper.assertValueEqual(helper.absolutePos(spoutPos), ctx.getClickedPos(),
+                    "east-face click did not target trough.east()");
+            placedState = ModBlocks.MOLTEN_SPOUT.get().getStateForPlacement(ctx);
+        } finally {
+            fakePlayer.setYRot(prevYRot);
+        }
+
+        helper.assertTrue(placedState != null
+                        && placedState.getValue(MoltenSpoutBlock.FACING) == Direction.EAST,
+                "spout placed on trough east face did not face EAST: " + placedState);
+        helper.setBlock(spoutPos, placedState);
+
+        // Same-tick immediate check: no 1-tick or 20-tick wait required.
+        helper.assertValueEqual(MoltenTroughBlock.TroughSide.OPEN,
+                helper.getBlockState(troughPos).getValue(MoltenTroughBlock.EAST),
+                "trough EAST side did not immediately open when spout was placed");
+
+        MoltenTroughBlockEntity trough = helper.getBlockEntity(troughPos);
+        CastingStamperBlockEntity stamper = helper.getBlockEntity(stamperPos);
+        int filled = trough.getTank().fill(
+                new FluidStack(ModFluids.sourceFor("copper").get(), 1000),
+                IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(filled == 1000, "trough refused molten copper: " + filled);
+        stamper.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
+                IFluidHandler.FluidAction.EXECUTE);
+        stamper.getInventory().setStackInSlot(0, new ItemStack(ModItems.INGOT_CAST.get()));
+
+        helper.succeedWhen(() -> helper.assertTrue(
+                stamper.getInventory().getStackInSlot(1).is(Items.COPPER_INGOT),
+                "stamper produced no copper ingot via side-clicked spout: "
+                        + stamper.getInventory().getStackInSlot(1)));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void spoutFloorPlacementAndImmediateTroughSyncOnRotateBreakAndGate(GameTestHelper helper) {
+        BlockPos troughPos = new BlockPos(2, 2, 2);
+        BlockPos spoutPos = troughPos.east();
+        BlockPos floorPos = spoutPos.below();
+        placeTrough(helper, troughPos);
+        helper.setBlock(floorPos, Blocks.STONE);
+
+        // 1) Vertical click (UP) next to a trough prefers facing outward from the trough regardless of player yaw.
+        var fakePlayer = FakePlayerFactory.getMinecraft(helper.getLevel());
+        float prevYRot = fakePlayer.getYRot();
+        try {
+            fakePlayer.setYRot(0.0F); // Player facing SOUTH (unrelated to EAST).
+            BlockPos absFloor = helper.absolutePos(floorPos);
+            BlockHitResult upHit = new BlockHitResult(
+                    Vec3.atCenterOf(absFloor).add(0.0, 0.5, 0.0),
+                    Direction.UP, absFloor, false);
+            BlockPlaceContext ctx = new BlockPlaceContext(helper.getLevel(), fakePlayer,
+                    InteractionHand.MAIN_HAND, new ItemStack(ModBlocks.MOLTEN_SPOUT.get()), upHit);
+            BlockState floorPlaced = ModBlocks.MOLTEN_SPOUT.get().getStateForPlacement(ctx);
+            helper.assertTrue(floorPlaced != null
+                            && floorPlaced.getValue(MoltenSpoutBlock.FACING) == Direction.EAST,
+                    "floor-placed spout next to trough did not face outward (EAST): " + floorPlaced);
+
+            // 2) Vertical click (UP) next to a fluid handler (Cast Iron Tank) faces outward from the tank.
+            BlockPos tankPos = new BlockPos(6, 2, 2);
+            BlockPos tankSpoutFloor = tankPos.south().below();
+            helper.setBlock(tankPos, ModBlocks.CAST_IRON_TANK.get());
+            helper.setBlock(tankSpoutFloor, Blocks.STONE);
+            fakePlayer.setYRot(90.0F); // Player facing WEST.
+            BlockPos absTankFloor = helper.absolutePos(tankSpoutFloor);
+            BlockHitResult tankUpHit = new BlockHitResult(
+                    Vec3.atCenterOf(absTankFloor).add(0.0, 0.5, 0.0),
+                    Direction.UP, absTankFloor, false);
+            BlockPlaceContext tankCtx = new BlockPlaceContext(helper.getLevel(), fakePlayer,
+                    InteractionHand.MAIN_HAND, new ItemStack(ModBlocks.MOLTEN_SPOUT.get()), tankUpHit);
+            BlockState tankSpoutPlaced = ModBlocks.MOLTEN_SPOUT.get().getStateForPlacement(tankCtx);
+            helper.assertTrue(tankSpoutPlaced != null
+                            && tankSpoutPlaced.getValue(MoltenSpoutBlock.FACING) == Direction.SOUTH,
+                    "floor-placed spout next to fluid tank did not face outward (SOUTH): " + tankSpoutPlaced);
+        } finally {
+            fakePlayer.setYRot(prevYRot);
+        }
+
+        // 3) Place -> immediately OPEN (0 tick).
+        placeSpout(helper, spoutPos, Direction.EAST);
+        helper.assertValueEqual(MoltenTroughBlock.TroughSide.OPEN,
+                helper.getBlockState(troughPos).getValue(MoltenTroughBlock.EAST),
+                "trough EAST not OPEN immediately after spout place");
+
+        // 4) Hammer rotate away -> immediately WALL (0 tick); rotate back -> immediately OPEN (0 tick).
+        BlockPos absSpout = helper.absolutePos(spoutPos);
+        UseOnContext hammerCtx = new UseOnContext(helper.getLevel(), fakePlayer,
+                InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMITHING_HAMMER.get()),
+                new BlockHitResult(Vec3.atCenterOf(absSpout), Direction.UP, absSpout, false));
+        helper.assertValueEqual(InteractionResult.SUCCESS,
+                ModBlocks.MOLTEN_SPOUT.get().onHammerUse(hammerCtx),
+                "hammer rotate on spout did not succeed");
+        helper.assertValueEqual(Direction.SOUTH,
+                helper.getBlockState(spoutPos).getValue(MoltenSpoutBlock.FACING),
+                "spout did not rotate EAST -> SOUTH");
+        helper.assertValueEqual(MoltenTroughBlock.TroughSide.WALL,
+                helper.getBlockState(troughPos).getValue(MoltenTroughBlock.EAST),
+                "trough EAST did not immediately return to WALL on spout rotate away");
+
+        for (int i = 0; i < 3; i++) {
+            ModBlocks.MOLTEN_SPOUT.get().onHammerUse(hammerCtx);
+        }
+        helper.assertValueEqual(Direction.EAST,
+                helper.getBlockState(spoutPos).getValue(MoltenSpoutBlock.FACING),
+                "spout did not rotate back to EAST");
+        helper.assertValueEqual(MoltenTroughBlock.TroughSide.OPEN,
+                helper.getBlockState(troughPos).getValue(MoltenTroughBlock.EAST),
+                "trough EAST did not immediately reopen when spout rotated back");
+
+        // 5) Break spout -> immediately WALL (0 tick).
+        helper.setBlock(spoutPos, Blocks.AIR.defaultBlockState());
+        helper.assertValueEqual(MoltenTroughBlock.TroughSide.WALL,
+                helper.getBlockState(troughPos).getValue(MoltenTroughBlock.EAST),
+                "trough EAST did not immediately return to WALL on spout break");
+
+        // 6) Existing GATE must not be broken when spout is rotated or removed.
+        placeSpout(helper, spoutPos, Direction.EAST);
+        MoltenTroughBlockEntity trough = helper.getBlockEntity(troughPos);
+        helper.assertTrue(trough.toggleGate(Direction.EAST), "failed to close trough EAST gate");
+        helper.assertValueEqual(MoltenTroughBlock.TroughSide.GATE,
+                helper.getBlockState(troughPos).getValue(MoltenTroughBlock.EAST),
+                "trough EAST did not enter GATE state");
+        ModBlocks.MOLTEN_SPOUT.get().onHammerUse(hammerCtx);
+        helper.assertValueEqual(MoltenTroughBlock.TroughSide.GATE,
+                helper.getBlockState(troughPos).getValue(MoltenTroughBlock.EAST),
+                "spout rotation overwrote existing GATE state");
+        helper.setBlock(spoutPos, Blocks.AIR.defaultBlockState());
+        helper.assertValueEqual(MoltenTroughBlock.TroughSide.GATE,
+                helper.getBlockState(troughPos).getValue(MoltenTroughBlock.EAST),
+                "spout removal overwrote existing GATE state");
+
+        helper.succeed();
     }
 }

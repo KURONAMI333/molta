@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
   "textures": {
+    "bottom": "molta:block/bronze_crate_bottom",
     "front": "molta:block/bronze_crate_front",
     "side": "molta:block/bronze_crate_side",
-    "top": "molta:block/bronze_crate_top",
-    "bottom": "molta:block/bronze_crate_bottom"
+    "top": "molta:block/bronze_crate_top"
   }
 }

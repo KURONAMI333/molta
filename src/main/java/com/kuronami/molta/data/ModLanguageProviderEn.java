@@ -94,11 +94,6 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.IRON_DUST.get(), "Iron Dust");
         add(ModItems.COPPER_DUST.get(), "Copper Dust");
         add(ModItems.GOLD_DUST.get(), "Gold Dust");
-        add(ModItems.WASHED_IRON_DUST.get(), "Washed Iron Dust");
-        add(ModItems.WASHED_COPPER_DUST.get(), "Washed Copper Dust");
-        add(ModItems.WASHED_GOLD_DUST.get(), "Washed Gold Dust");
-        add(ModItems.WASHED_TIN_DUST.get(), "Washed Tin Dust");
-        add(ModItems.WASHED_LEAD_DUST.get(), "Washed Lead Dust");
         add(ModItems.SAWDUST.get(), "Sawdust");
         add(ModItems.SAWDUST_BRIQUETTE.get(), "Compressed Sawdust");
         add(ModItems.COAL_DUST.get(), "Coal Dust");

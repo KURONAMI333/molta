@@ -85,16 +85,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 RecipeCategory.MISC, Items.COPPER_INGOT, 0.1F, 200, "copper_dust");
         moltaSmelting(output, List.of(ModItems.GOLD_DUST.get()),
                 RecipeCategory.MISC, Items.GOLD_INGOT, 0.1F, 200, "gold_dust");
-        moltaSmelting(output, List.of(ModItems.WASHED_IRON_DUST.get()),
-                RecipeCategory.MISC, Items.IRON_INGOT, 0.1F, 200, "washed_iron_dust");
-        moltaSmelting(output, List.of(ModItems.WASHED_COPPER_DUST.get()),
-                RecipeCategory.MISC, Items.COPPER_INGOT, 0.1F, 200, "washed_copper_dust");
-        moltaSmelting(output, List.of(ModItems.WASHED_GOLD_DUST.get()),
-                RecipeCategory.MISC, Items.GOLD_INGOT, 0.1F, 200, "washed_gold_dust");
-        moltaSmelting(output, List.of(ModItems.WASHED_TIN_DUST.get()),
-                RecipeCategory.MISC, ModItems.TIN_INGOT.get(), 0.1F, 200, "washed_tin_dust");
-        moltaSmelting(output, List.of(ModItems.WASHED_LEAD_DUST.get()),
-                RecipeCategory.MISC, ModItems.LEAD_INGOT.get(), 0.1F, 200, "washed_lead_dust");
 
         // Sawdust: 4 -> paper.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.PAPER)
@@ -1316,28 +1306,28 @@ public class ModRecipeProvider extends RecipeProvider {
     private static void buildWashingRecipes(RecipeOutput output) {
         // Metal washing takes raw ore only, never metal dust. This keeps the
         // ingot -> crusher -> dust route from ever re-entering the washer, so the
-        // washed dust -> smelt -> ingot -> dust loop cannot multiply metal.
-        // 1 raw ore -> 1 washed dust + 5 same-metal nuggets (100%)
+        // dust -> smelt -> ingot -> dust loop cannot multiply metal.
+        // 1 raw ore -> 1 metal dust + 5 same-metal nuggets (100%)
         //            + 3 byproduct nuggets (50%) = ~1.72 ingots expected,
         // strictly above the Tier 1 crusher's 1.5 ingots from 1 raw ore.
         washing(output, "iron", Ingredient.of(itemTag("raw_materials/iron")),
-                new ItemStack(ModItems.WASHED_IRON_DUST.get()),
+                new ItemStack(ModItems.IRON_DUST.get()),
                 new ItemStack(Items.IRON_NUGGET, 5), 1.0F,
                 new ItemStack(ModItems.TIN_NUGGET.get(), 3), 0.5F);
         washing(output, "copper", Ingredient.of(itemTag("raw_materials/copper")),
-                new ItemStack(ModItems.WASHED_COPPER_DUST.get()),
+                new ItemStack(ModItems.COPPER_DUST.get()),
                 new ItemStack(ModItems.COPPER_NUGGET.get(), 5), 1.0F,
                 new ItemStack(Items.GOLD_NUGGET, 3), 0.5F);
         washing(output, "gold", Ingredient.of(itemTag("raw_materials/gold")),
-                new ItemStack(ModItems.WASHED_GOLD_DUST.get()),
+                new ItemStack(ModItems.GOLD_DUST.get()),
                 new ItemStack(Items.GOLD_NUGGET, 5), 1.0F,
                 new ItemStack(ModItems.COPPER_NUGGET.get(), 3), 0.5F);
         washing(output, "tin", Ingredient.of(itemTag("raw_materials/tin")),
-                new ItemStack(ModItems.WASHED_TIN_DUST.get()),
+                new ItemStack(ModItems.TIN_DUST.get()),
                 new ItemStack(ModItems.TIN_NUGGET.get(), 5), 1.0F,
                 new ItemStack(ModItems.LEAD_NUGGET.get(), 3), 0.5F);
         washing(output, "lead", Ingredient.of(itemTag("raw_materials/lead")),
-                new ItemStack(ModItems.WASHED_LEAD_DUST.get()),
+                new ItemStack(ModItems.LEAD_DUST.get()),
                 new ItemStack(ModItems.LEAD_NUGGET.get(), 5), 1.0F,
                 new ItemStack(Items.IRON_NUGGET, 3), 0.5F);
         // Vanilla-material washing: gravel sifts to flint with iron flecks.
@@ -1870,11 +1860,6 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "gold_ingot", Ingredient.of(Items.GOLD_INGOT), "gold", 144);
         melting(output, "gold_plate", Ingredient.of(ModItems.GOLD_PLATE.get()), "gold", 144);
         melting(output, "gold_dust", Ingredient.of(ModItems.GOLD_DUST.get()), "gold", 144);
-        melting(output, "washed_iron_dust", Ingredient.of(ModItems.WASHED_IRON_DUST.get()), "iron", 144);
-        melting(output, "washed_copper_dust", Ingredient.of(ModItems.WASHED_COPPER_DUST.get()), "copper", 144);
-        melting(output, "washed_gold_dust", Ingredient.of(ModItems.WASHED_GOLD_DUST.get()), "gold", 144);
-        melting(output, "washed_tin_dust", Ingredient.of(ModItems.WASHED_TIN_DUST.get()), "tin", 144);
-        melting(output, "washed_lead_dust", Ingredient.of(ModItems.WASHED_LEAD_DUST.get()), "lead", 144);
         melting(output, "gold_nugget", Ingredient.of(Items.GOLD_NUGGET), "gold", 16);
         melting(output, "gold_block", Ingredient.of(Items.GOLD_BLOCK), "gold", 1296);
         melting(output, "raw_gold", Ingredient.of(Items.RAW_GOLD), "gold", 144);

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_bronze_plate": {
+    "has_bronze_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "molta:bronze_plate"
+            "items": "molta:bronze_ingot"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_bronze_plate"
+      "has_bronze_ingot"
     ]
   ],
   "rewards": {

@@ -150,8 +150,6 @@ public final class ProgressionAuditPolicy {
             String prefix = path.substring(0, path.length() - suffix.length());
             if (prefix.startsWith("raw_")) {
                 prefix = prefix.substring("raw_".length());
-            } else if (prefix.startsWith("washed_")) {
-                prefix = prefix.substring("washed_".length());
             }
             return NATIVE_METALS.contains(prefix) ? form.getValue() : -1;
         }

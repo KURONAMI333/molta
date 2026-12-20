@@ -396,20 +396,15 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         }
     }
 
-    /** Opens sides toward connected troughs, backing spouts and fluid handlers; gates stay shut. */
-    public void updateConnections() {
-        Level lvl = level;
-        if (lvl == null || lvl.isClientSide) {
-            return;
-        }
-        BlockState state = getBlockState();
+    /** Computes the connected block state without mutating {@code GATE} sides. */
+    public static BlockState computeConnectedState(Level lvl, BlockPos pos, BlockState state) {
         BlockState updated = state;
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             var property = MoltenTroughBlock.propertyFor(dir);
             if (state.getValue(property) == MoltenTroughBlock.TroughSide.GATE) {
                 continue;
             }
-            BlockPos neighborPos = worldPosition.relative(dir);
+            BlockPos neighborPos = pos.relative(dir);
             MoltenTroughBlock.TroughSide desired = MoltenTroughBlock.TroughSide.WALL;
             if (lvl.isLoaded(neighborPos)) {
                 BlockState neighborState = lvl.getBlockState(neighborPos);
@@ -431,6 +426,17 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             }
             updated = updated.setValue(property, desired);
         }
+        return updated;
+    }
+
+    /** Opens sides toward connected troughs, backing spouts and fluid handlers; gates stay shut. */
+    public void updateConnections() {
+        Level lvl = level;
+        if (lvl == null || lvl.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        BlockState updated = computeConnectedState(lvl, worldPosition, state);
         if (!updated.equals(state)) {
             lvl.setBlock(worldPosition, updated, net.minecraft.world.level.block.Block.UPDATE_ALL);
         }

@@ -44,7 +44,7 @@ class ProgressionInvariantsTest {
     private static final Map<String, String> CHAPTER_TITLES_JA = Map.of(
             "tier1_steam", "1. 蒸気の時代",
             "tier2_alloy", "2. 合金の時代",
-            "tier3_rare_metal", "3. レアメタルの時代",
+            "tier3_rare_metal", "3. 希少金属の時代",
             "tier4_core", "4. 炉心の時代",
             "building", "建築とからくり");
 
@@ -120,11 +120,6 @@ class ProgressionInvariantsTest {
             Map.entry("raw_lead_block", "raw_lead"),
             Map.entry("steam_bucket", "steam_boiler"),
             // Era 2: alloy intermediates and workshop products
-            Map.entry("washed_iron_dust", "minecraft:iron_ingot"),
-            Map.entry("washed_copper_dust", "minecraft:copper_ingot"),
-            Map.entry("washed_gold_dust", "minecraft:gold_ingot"),
-            Map.entry("washed_tin_dust", "tin_ingot"),
-            Map.entry("washed_lead_dust", "lead_ingot"),
             Map.entry("sawdust", "steam_saw"),
             Map.entry("bronze_nugget", "bronze_ingot"),
             Map.entry("bronze_dust", "bronze_ingot"),
@@ -201,7 +196,7 @@ class ProgressionInvariantsTest {
 
     /**
      * Vanilla furnace conversions turn a refined material back into an earlier-era
-     * form (washed dust into its ingot). They are yield upgrades, not gates: the
+     * form (metal dust into its ingot). They are yield upgrades, not gates: the
      * base ore route to the same ingot stays in the lower era, so they are not an
      * era inversion.
      */

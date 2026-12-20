@@ -87,7 +87,6 @@ class RecipeDagValidatorTest {
             items.add(blockId(metal));
             items.add(rawId(metal));
             items.add("molta:" + metal + "_dust");
-            items.add("molta:washed_" + metal + "_dust");
         }
         return items;
     }
@@ -157,10 +156,10 @@ class RecipeDagValidatorTest {
                 .filter(r -> r.type().equals("molta:washing"))
                 .toList();
         for (String metal : WASH_METALS) {
-            String washed = "molta:washed_" + metal + "_dust";
+            String dust = "molta:" + metal + "_dust";
             String rawTag = "c:raw_materials/" + metal;
             List<RecipeDagValidator.Recipe> matching = washing.stream()
-                    .filter(r -> r.expectedOutputCounts().containsKey(washed))
+                    .filter(r -> r.expectedOutputCounts().containsKey(dust))
                     .toList();
             assertEquals(1, matching.size(), "expected exactly one washing recipe for " + metal);
             RecipeDagValidator.Recipe recipe = matching.get(0);
@@ -168,11 +167,11 @@ class RecipeDagValidatorTest {
                     metal + " washing must take only the raw ore tag");
             assertTrue(recipe.inputs().isEmpty(),
                     metal + " washing must not take a concrete dust item: " + recipe.inputs());
-            assertEquals(1.0, recipe.expectedOutputCounts().getOrDefault(washed, 0.0), 1.0e-9,
-                    metal + " washing must output 1 washed dust");
+            assertEquals(1.0, recipe.expectedOutputCounts().getOrDefault(dust, 0.0), 1.0e-9,
+                    metal + " washing must output 1 dust");
             double sameNuggets = recipe.expectedOutputCounts().getOrDefault(nuggetId(metal), 0.0);
             double byproductNuggets = recipe.expectedOutputCounts().entrySet().stream()
-                    .filter(e -> !e.getKey().equals(washed) && !e.getKey().equals(nuggetId(metal)))
+                    .filter(e -> !e.getKey().equals(dust) && !e.getKey().equals(nuggetId(metal)))
                     .mapToDouble(Map.Entry::getValue).sum();
             assertTrue(sameNuggets >= 5.0,
                     metal + " washing expected same-metal nuggets >= 5, got " + sameNuggets);
@@ -206,13 +205,13 @@ class RecipeDagValidatorTest {
         recipes.addAll(vanillaMetalStorageRecipes());
         recipes.add(syntheticMassRecipe("synthetic_old_iron_washing.json", "molta:washing",
                 Map.of("molta:iron_dust", 1), Map.of(),
-                Map.of("molta:washed_iron_dust", 1.0,
+                Map.of("molta:iron_dust", 1.0,
                         "minecraft:iron_nugget", 0.66,
                         "molta:tin_nugget", 0.66)));
         List<String> cycles = RecipeDagValidator.profitableConversionCycles(
                 recipes, trackedMetalItems(), tagMembers());
         assertFalse(cycles.isEmpty(),
-                "detector must flag the old dust -> washed dust -> ingot -> dust loop");
+                "detector must flag a dust -> dust + nugget -> ingot -> dust loop");
     }
 
     @Test

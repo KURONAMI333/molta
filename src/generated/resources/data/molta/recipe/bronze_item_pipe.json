@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "I": {
-      "item": "molta:bronze_ingot"
-    },
     "C": {
       "item": "minecraft:chest"
+    },
+    "I": {
+      "item": "molta:bronze_ingot"
     }
   },
   "pattern": [

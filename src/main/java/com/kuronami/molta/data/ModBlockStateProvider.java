@@ -77,6 +77,19 @@ public class ModBlockStateProvider extends BlockStateProvider {
         }
         simpleBlock(ModBlocks.RIVETED_CAST_IRON_PLATE.get());
 
+        horizontalBlock(ModBlocks.CAST_IRON_CRATE.get(), models().orientableWithBottom(
+                "cast_iron_crate",
+                modBlockTex("cast_iron_crate_side"),
+                modBlockTex("cast_iron_crate_front"),
+                modBlockTex("cast_iron_crate_bottom"),
+                modBlockTex("cast_iron_crate_top")));
+        horizontalBlock(ModBlocks.BRONZE_CRATE.get(), models().orientableWithBottom(
+                "bronze_crate",
+                modBlockTex("bronze_crate_side"),
+                modBlockTex("bronze_crate_front"),
+                modBlockTex("bronze_crate_bottom"),
+                modBlockTex("bronze_crate_top")));
+
         var grateModel = models().cubeAll("cast_iron_grate", modBlockTex("cast_iron_grate")).renderType("cutout");
         simpleBlock(ModBlocks.CAST_IRON_GRATE.get(), grateModel);
 

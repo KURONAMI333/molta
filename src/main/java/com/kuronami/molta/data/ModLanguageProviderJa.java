@@ -93,11 +93,6 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.IRON_DUST.get(), "鉄粉");
         add(ModItems.COPPER_DUST.get(), "銅粉");
         add(ModItems.GOLD_DUST.get(), "金粉");
-        add(ModItems.WASHED_IRON_DUST.get(), "洗浄済み鉄粉");
-        add(ModItems.WASHED_COPPER_DUST.get(), "洗浄済み銅粉");
-        add(ModItems.WASHED_GOLD_DUST.get(), "洗浄済み金粉");
-        add(ModItems.WASHED_TIN_DUST.get(), "洗浄済み錫粉");
-        add(ModItems.WASHED_LEAD_DUST.get(), "洗浄済み鉛粉");
         add(ModItems.SAWDUST.get(), "おがくず");
         add(ModItems.SAWDUST_BRIQUETTE.get(), "圧縮おがくず");
         add(ModItems.COAL_DUST.get(), "石炭粉");
@@ -198,9 +193,9 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.MOLTANIUM_PLATE.get(), "モルタニウムプレート");
         add(ModItems.MOLTANIUM_GEAR.get(), "モルタニウム歯車");
         add(ModItems.MOLTANIUM_DUST.get(), "モルタニウム粉");
-        add(ModItems.BRONZE_CINDER_DRILL.get(), "青銅ドリル刃");
-        add(ModItems.TANTALUM_QUENCHED_DRILL.get(), "強化タンタルドリル刃");
-        add(ModItems.MOLTANIUM_DRILL.get(), "モルタニウムドリル刃");
+        add(ModItems.BRONZE_CINDER_DRILL.get(), "青銅ドリル");
+        add(ModItems.TANTALUM_QUENCHED_DRILL.get(), "強化タンタルドリル");
+        add(ModItems.MOLTANIUM_DRILL.get(), "モルタニウムドリル");
         add(ModItems.distilledBucket("catalyst_oil").get(), "触媒油入りバケツ");
         add(ModItems.distilledBucket("coolant_fluid").get(), "冷却液入りバケツ");
         add(ModItems.distilledBucket("geothermal_fuel").get(), "地熱燃料入りバケツ");

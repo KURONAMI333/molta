@@ -14,8 +14,10 @@ import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,8 +36,8 @@ import java.util.concurrent.atomic.AtomicLong;
 @PrefixGameTestTemplate(false)
 public class MoltaT2MachinesGameTests {
 
-    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 700)
-    public static void oreWasherProducesWashedDustAndDoesNotLoop(GameTestHelper helper) {
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 550)
+    public static void oreWasherProducesDustAndDoesNotLoop(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         Direction facing = Direction.EAST;
         helper.setBlock(pos, ModBlocks.ORE_WASHER.get().defaultBlockState()
@@ -51,19 +53,18 @@ public class MoltaT2MachinesGameTests {
         washer.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
 
         AtomicLong stageStart = new AtomicLong(0);
-        AtomicBoolean washed = new AtomicBoolean(false);
+        AtomicBoolean completed = new AtomicBoolean(false);
         AtomicBoolean dustWindow = new AtomicBoolean(false);
-        AtomicBoolean washedDustWindow = new AtomicBoolean(false);
         helper.succeedWhen(() -> {
-            if (!washed.get()) {
-                helper.assertTrue(washer.getInventory().getStackInSlot(1).is(ModItems.WASHED_IRON_DUST.get()),
-                        "ore washer did not produce washed iron dust from raw iron");
+            if (!completed.get()) {
+                helper.assertTrue(washer.getInventory().getStackInSlot(1).is(ModItems.IRON_DUST.get()),
+                        "ore washer did not produce iron dust from raw iron");
                 for (int slot = 1; slot <= 3; slot++) {
                     washer.getInventory().setStackInSlot(slot, ItemStack.EMPTY);
                 }
                 washer.getInventory().setStackInSlot(0, new ItemStack(ModItems.IRON_DUST.get(), 1));
                 stageStart.set(helper.getLevel().getGameTime());
-                washed.set(true);
+                completed.set(true);
                 helper.assertTrue(false, "waiting for dust rejection window");
             }
             if (!dustWindow.get()) {
@@ -73,19 +74,7 @@ public class MoltaT2MachinesGameTests {
                         "ore washer consumed iron dust (dust must not be washable)");
                 helper.assertTrue(washer.getInventory().getStackInSlot(1).isEmpty(),
                         "ore washer processed iron dust (dust must not be washable)");
-                washer.getInventory().setStackInSlot(0, new ItemStack(ModItems.WASHED_IRON_DUST.get(), 1));
-                stageStart.set(helper.getLevel().getGameTime());
                 dustWindow.set(true);
-                helper.assertTrue(false, "waiting for washed dust rejection window");
-            }
-            if (!washedDustWindow.get()) {
-                long elapsed = helper.getLevel().getGameTime() - stageStart.get();
-                helper.assertTrue(elapsed >= 150, "washed dust no-loop window not elapsed yet");
-                helper.assertTrue(washer.getInventory().getStackInSlot(0).is(ModItems.WASHED_IRON_DUST.get()),
-                        "ore washer consumed washed iron dust (loop)");
-                helper.assertTrue(washer.getInventory().getStackInSlot(1).isEmpty(),
-                        "ore washer reprocessed washed iron dust (loop)");
-                washedDustWindow.set(true);
             }
         });
     }
@@ -167,8 +156,8 @@ public class MoltaT2MachinesGameTests {
         washer.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
         washer.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
         washer.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
-        // Primary slot has room for 1 washed dust, but slots 2 and 3 are full so bonus nuggets cannot fit.
-        washer.getInventory().setStackInSlot(1, new ItemStack(ModItems.WASHED_IRON_DUST.get(), 63));
+        // Primary slot has room for 1 iron dust, but slots 2 and 3 are full so bonus nuggets cannot fit.
+        washer.getInventory().setStackInSlot(1, new ItemStack(ModItems.IRON_DUST.get(), 63));
         washer.getInventory().setStackInSlot(2, new ItemStack(Items.COBBLESTONE, 64));
         washer.getInventory().setStackInSlot(3, new ItemStack(Items.COBBLESTONE, 64));
 
@@ -193,5 +182,15 @@ public class MoltaT2MachinesGameTests {
                 helper.assertValueEqual(droppedAfter, 0, "ore washer dropped bonus items on the ground");
             });
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 40)
+    public static void legacyWashedDustAliasesResolveToNormalDust(GameTestHelper helper) {
+        helper.assertTrue(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washed_iron_dust")) == ModItems.IRON_DUST.get(), "washed_iron_dust alias failed");
+        helper.assertTrue(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washed_copper_dust")) == ModItems.COPPER_DUST.get(), "washed_copper_dust alias failed");
+        helper.assertTrue(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washed_gold_dust")) == ModItems.GOLD_DUST.get(), "washed_gold_dust alias failed");
+        helper.assertTrue(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washed_tin_dust")) == ModItems.TIN_DUST.get(), "washed_tin_dust alias failed");
+        helper.assertTrue(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washed_lead_dust")) == ModItems.LEAD_DUST.get(), "washed_lead_dust alias failed");
+        helper.succeed();
     }
 }

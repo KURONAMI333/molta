@@ -1,8 +1,10 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
+import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +15,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -31,9 +34,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,7 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Batch pouring spout. FACING is the pour direction; the back face
  * (facing opposite) draws fluid from a trough or machine behind it.
  */
-public class MoltenSpoutBlock extends Block implements EntityBlock {
+public class MoltenSpoutBlock extends Block implements EntityBlock, IWrenchable {
 
     public static final MapCodec<MoltenSpoutBlock> CODEC = simpleCodec(MoltenSpoutBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -142,7 +147,88 @@ public class MoltenSpoutBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
+        Direction clickedFace = ctx.getClickedFace();
+        if (clickedFace.getAxis().isHorizontal()) {
+            return this.defaultBlockState().setValue(FACING, clickedFace);
+        }
+        Direction playerHorizontal = ctx.getHorizontalDirection();
+        Direction preferred = resolveHorizontalSourceDirection(ctx.getLevel(), ctx.getClickedPos(), playerHorizontal);
+        return this.defaultBlockState().setValue(FACING, preferred);
+    }
+
+    private static Direction resolveHorizontalSourceDirection(Level level, BlockPos pos, Direction playerHorizontal) {
+        List<Direction> order = new ArrayList<>(4);
+        Direction behindPlayer = playerHorizontal.getOpposite();
+        order.add(behindPlayer);
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (dir != behindPlayer) {
+                order.add(dir);
+            }
+        }
+        for (Direction dir : order) {
+            BlockPos neighborPos = pos.relative(dir);
+            if (!level.isLoaded(neighborPos)) {
+                continue;
+            }
+            if (level.getBlockState(neighborPos).getBlock() instanceof MoltenTroughBlock) {
+                return dir.getOpposite();
+            }
+        }
+        for (Direction dir : order) {
+            BlockPos neighborPos = pos.relative(dir);
+            if (!level.isLoaded(neighborPos)) {
+                continue;
+            }
+            if (level.getBlockState(neighborPos).getBlock() instanceof MoltenSpoutBlock) {
+                continue;
+            }
+            if (level.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos, dir.getOpposite()) != null) {
+                return dir.getOpposite();
+            }
+        }
+        return playerHorizontal;
+    }
+
+    @Override
+    public InteractionResult onHammerUse(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        BlockPos pos = ctx.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(this)) {
+            return InteractionResult.PASS;
+        }
+        Direction next = state.getValue(FACING).getClockWise();
+        level.setBlock(pos, state.setValue(FACING, next), Block.UPDATE_ALL);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide() && (!oldState.is(this) || oldState.getValue(FACING) != state.getValue(FACING))) {
+            notifyNeighborTroughs(level, pos);
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!level.isClientSide() && !newState.is(this)) {
+            notifyNeighborTroughs(level, pos);
+        }
+    }
+
+    private static void notifyNeighborTroughs(Level level, BlockPos pos) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            BlockPos neighborPos = pos.relative(dir);
+            if (level.isLoaded(neighborPos)
+                    && level.getBlockEntity(neighborPos) instanceof MoltenTroughBlockEntity trough) {
+                trough.updateConnections();
+            }
+        }
     }
 
     @Override

@@ -237,11 +237,6 @@ public final class MoltaProgression {
             new Entry("lead_block", Category.MATERIALS_AND_BUCKETS, Era.LV1_STEAM, "tier1_steam", 148),
             new Entry("steam_bucket", Category.MATERIALS_AND_BUCKETS, Era.LV1_STEAM, "tier1_steam", 149),
             // ---- Materials and buckets: era 2 ----
-            new Entry("washed_iron_dust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 150),
-            new Entry("washed_copper_dust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 151),
-            new Entry("washed_gold_dust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 152),
-            new Entry("washed_tin_dust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 153),
-            new Entry("washed_lead_dust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 154),
             new Entry("sawdust", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 155),
             new Entry("sawdust_briquette", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 156),
             new Entry("bronze_ingot", Category.MATERIALS_AND_BUCKETS, Era.LV2_ALLOY, "tier2_alloy", 156),

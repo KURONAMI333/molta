@@ -57,12 +57,6 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(cTag("dusts/coal")).add(ModItems.COAL_DUST.get());
         this.tag(cTag("dusts/bronze")).add(ModItems.BRONZE_DUST.get());
         this.tag(cTag("dusts/cinder_gold")).add(ModItems.CINDER_GOLD_DUST.get());
-
-        this.tag(TagKey.create(Registries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washed_dusts")))
-                .add(ModItems.WASHED_IRON_DUST.get(), ModItems.WASHED_COPPER_DUST.get(),
-                        ModItems.WASHED_GOLD_DUST.get(), ModItems.WASHED_TIN_DUST.get(),
-                        ModItems.WASHED_LEAD_DUST.get());
         this.tag(cTag("dusts/wood")).add(ModItems.SAWDUST.get());
 
         this.tag(cTag("plates/cast_iron")).add(ModItems.CAST_IRON_PLATE.get());

@@ -23,11 +23,14 @@ import com.kuronami.molta.item.SteamBuggyItem;
 import com.kuronami.molta.registry.block.MetalCrateBlock;
 import com.kuronami.molta.registry.item.MetalCrateBlockItem;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
 
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Molta.MODID);
@@ -357,11 +360,6 @@ public final class ModItems {
     public static final DeferredItem<Item> COPPER_DUST = plain("copper_dust");
     public static final DeferredItem<Item> GOLD_DUST = plain("gold_dust");
     public static final DeferredItem<Item> COAL_DUST = plain("coal_dust");
-    public static final DeferredItem<Item> WASHED_IRON_DUST = plain("washed_iron_dust");
-    public static final DeferredItem<Item> WASHED_COPPER_DUST = plain("washed_copper_dust");
-    public static final DeferredItem<Item> WASHED_GOLD_DUST = plain("washed_gold_dust");
-    public static final DeferredItem<Item> WASHED_TIN_DUST = plain("washed_tin_dust");
-    public static final DeferredItem<Item> WASHED_LEAD_DUST = plain("washed_lead_dust");
     public static final DeferredItem<Item> SAWDUST = plain("sawdust");
     public static final DeferredItem<Item> SAWDUST_BRIQUETTE = plain("sawdust_briquette");
 
@@ -438,6 +436,12 @@ public final class ModItems {
     }
 
     public static void register(IEventBus modEventBus) {
+        // Legacy save migration: washed_*_dust items were unified into normal *_dust in v3.0.
+        for (String metal : List.of("iron", "copper", "gold", "tin", "lead")) {
+            ITEMS.addAlias(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washed_" + metal + "_dust"),
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, metal + "_dust"));
+        }
         ITEMS.register(modEventBus);
     }
 }
