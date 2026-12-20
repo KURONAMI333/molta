@@ -29,8 +29,6 @@
     "gimmicks": {
       "x": 5.0,
       "y": 0,
-      "shape": "gear",
-      "size": 1.15,
       "icon": { "id": "molta:heavy_blast_door" },
       "tasks": [],
       "rewards": []

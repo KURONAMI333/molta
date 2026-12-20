@@ -15,8 +15,8 @@
     "ores_and_metals": {
       "x": 0,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:tin_ore" },
       "tasks": [],
       "rewards": []
@@ -32,8 +32,8 @@
     "first_steam": {
       "x": 4,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:steam_boiler" },
       "requires": { "nodes": ["hammer"] },
       "tasks": [],
@@ -66,8 +66,8 @@
     "steam_machines": {
       "x": 8,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:steam_crusher" },
       "requires": { "nodes": ["pipes_and_valves"] },
       "tasks": [],

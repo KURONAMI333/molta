@@ -15,8 +15,8 @@
     "foundry": {
       "x": 0,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:crucible_melter" },
       "tasks": [],
       "rewards": []
@@ -32,8 +32,8 @@
     "alloys": {
       "x": 4,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:alloy_mixer" },
       "requires": { "nodes": ["molten_river"] },
       "tasks": [],
@@ -42,8 +42,8 @@
     "casting": {
       "x": 6,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:casting_stamper" },
       "requires": { "nodes": ["alloys"] },
       "tasks": [],
@@ -118,8 +118,6 @@
     "automation": {
       "x": 6,
       "y": 2,
-      "shape": "gear",
-      "size": 1.15,
       "icon": { "id": "molta:steam_crafter" },
       "requires": { "nodes": ["casting"] },
       "tasks": [],

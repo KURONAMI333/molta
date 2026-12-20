@@ -15,8 +15,8 @@
     "high_pressure_boiler": {
       "x": 0,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:high_pressure_boiler_controller" },
       "tasks": [],
       "rewards": []
@@ -24,8 +24,6 @@
     "bore": {
       "x": 2,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
       "icon": { "id": "molta:subterranean_bore" },
       "requires": { "nodes": ["high_pressure_boiler"] },
       "tasks": [],
@@ -34,8 +32,8 @@
     "distillation": {
       "x": 4,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:distillation_alembic" },
       "requires": { "nodes": ["bore"] },
       "tasks": [],
@@ -52,8 +50,8 @@
     "rare_metals": {
       "x": 6,
       "y": 0,
-      "shape": "gear",
-      "size": 1.25,
+      "shape": "octagon",
+      "size": 1.2,
       "icon": { "id": "molta:tantalum_ingot" },
       "requires": { "nodes": ["distillation"] },
       "tasks": [],
