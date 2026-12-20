@@ -24,7 +24,7 @@
     "click": "minecraft:ui.button.click"
   },
   "features": {
-    "index_layout": "tree",
+    "index_layout": "book_tree",
     "page_layout": "spread",
     "recipe_embeds": true,
     "unread_marks": false

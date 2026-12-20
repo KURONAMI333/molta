@@ -132,9 +132,14 @@ repositories {
 }
 
 // Kuronami's Guide is a required dependency; wire the local jar for dev runs.
-def kgJarRelease = file('../release-jars/kuronami_guide-2.1.4+neoforge-1.21.1.jar')
+// Prefer v2.2.0+ release jar (with book_tree), else the pre-release dev jar, else legacy 2.1.4.
+def kgJarRelease220 = file('../release-jars/kuronami_guide-2.2.0+neoforge-1.21.1.jar')
 def kgJarDev = file('../_work/kqt-guide-expansion/worktree/neoforge/build/libs/kuronami_guide-neoforge-1.21.1-2.1.4.jar')
-def kgJar = file(System.getenv('KG_JAR') ?: (kgJarRelease.exists() ? kgJarRelease.absolutePath : kgJarDev.absolutePath))
+def kgJarRelease214 = file('../release-jars/kuronami_guide-2.1.4+neoforge-1.21.1.jar')
+def kgJar = file(System.getenv('KG_JAR') ?: (
+        kgJarRelease220.exists() ? kgJarRelease220.absolutePath :
+        kgJarDev.exists() ? kgJarDev.absolutePath : kgJarRelease214.absolutePath
+))
 if (!kgJar.exists()) {
     throw new GradleException("Kuronami's Guide jar not found: ${kgJar.absolutePath} (set KG_JAR to override)")
 }

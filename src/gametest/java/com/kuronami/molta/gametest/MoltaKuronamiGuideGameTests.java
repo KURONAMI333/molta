@@ -162,8 +162,8 @@ public class MoltaKuronamiGuideGameTests {
         helper.assertTrue(features != null, "books/molta.json has no features object");
         if (features != null) {
             helper.assertTrue(features.has("index_layout")
-                            && "tree".equals(features.get("index_layout").getAsString()),
-                    "books/molta.json features.index_layout must be \"tree\"");
+                            && "book_tree".equals(features.get("index_layout").getAsString()),
+                    "books/molta.json features.index_layout must be \"book_tree\"");
             helper.assertTrue(features.has("page_layout")
                             && "spread".equals(features.get("page_layout").getAsString()),
                     "books/molta.json features.page_layout must be \"spread\"");
