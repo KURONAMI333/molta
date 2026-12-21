@@ -9,11 +9,15 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
@@ -24,6 +28,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Inventory block entity shared by both crate tiers. The tier is read from
@@ -37,6 +43,7 @@ public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
 
     private final MetalCrateBlock.Tier tier;
     private final ItemStackHandler inventory;
+    private ItemStack displayItem = ItemStack.EMPTY;
     private boolean dropHandledByPlayerDestroy;
 
     public MetalCrateBlockEntity(BlockPos pos, BlockState state) {
@@ -62,6 +69,7 @@ public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
+                refreshDisplayItem(true);
                 if (level != null && !level.isClientSide() && !isRemoved()) {
                     level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
                 }
@@ -83,6 +91,63 @@ public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
 
     public IItemHandler externalItemHandler() {
         return inventory;
+    }
+
+    /**
+     * Representative item rendered on the crate's front display face: the item
+     * with the largest total count across all slots (ties broken by first-seen
+     * slot order), or {@link ItemStack#EMPTY} when the crate is empty.
+     */
+    public ItemStack getDisplayItem() {
+        return displayItem;
+    }
+
+    public static ItemStack computeMostAbundantDisplay(ItemStackHandler handler) {
+        Map<Item, Long> totals = new LinkedHashMap<>();
+        Map<Item, ItemStack> samples = new LinkedHashMap<>();
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            ItemStack stack = handler.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            Item item = stack.getItem();
+            totals.merge(item, (long) stack.getCount(), Long::sum);
+            samples.putIfAbsent(item, stack);
+        }
+        Item bestItem = null;
+        long bestCount = 0L;
+        for (Map.Entry<Item, Long> entry : totals.entrySet()) {
+            if (entry.getValue() > bestCount) {
+                bestItem = entry.getKey();
+                bestCount = entry.getValue();
+            }
+        }
+        if (bestItem == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack sample = samples.get(bestItem);
+        return sample == null || sample.isEmpty() ? ItemStack.EMPTY : sample.copyWithCount(1);
+    }
+
+    private void refreshDisplayItem(boolean syncToClient) {
+        ItemStack previous = this.displayItem;
+        ItemStack next = computeMostAbundantDisplay(this.inventory);
+        this.displayItem = next;
+        if (syncToClient && level != null && !level.isClientSide() && !isRemoved()
+                && !sameDisplayStack(previous, next)) {
+            BlockState state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static boolean sameDisplayStack(ItemStack a, ItemStack b) {
+        if (a.isEmpty() && b.isEmpty()) {
+            return true;
+        }
+        if (a.isEmpty() || b.isEmpty()) {
+            return false;
+        }
+        return ItemStack.isSameItemSameComponents(a, b);
     }
 
     public int getUsedSlots() {
@@ -174,6 +239,31 @@ public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
             CompoundTag inventoryTag = tag.getCompound("Inventory").copy();
             inventoryTag.putInt("Size", tier.totalSlots());
             inventory.deserializeNBT(provider, inventoryTag);
+            refreshDisplayItem(false);
+        } else if (tag.contains("DisplayItem", Tag.TAG_COMPOUND)) {
+            this.displayItem = ItemStack.parseOptional(provider, tag.getCompound("DisplayItem"));
+        } else {
+            this.displayItem = ItemStack.EMPTY;
         }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        if (!displayItem.isEmpty()) {
+            tag.put("DisplayItem", displayItem.saveOptional(provider));
+        }
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
+        loadAdditional(tag, lookupProvider);
     }
 }

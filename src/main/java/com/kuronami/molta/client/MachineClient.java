@@ -129,6 +129,7 @@ public final class MachineClient {
                 com.kuronami.molta.machine.client.render.SteamHarvesterDockRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_DRONE_PORT.get(),
                 com.kuronami.molta.machine.client.render.SteamDronePortRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.METAL_CRATE.get(), MetalCrateRenderer::new);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_BOILER.get(), ModBlocks.STEAM_BOILER.get(),
                 SteamBoilerBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.STEAM_CRUSHER.get(), ModBlocks.STEAM_CRUSHER.get(),

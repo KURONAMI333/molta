@@ -16,10 +16,12 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -39,11 +41,11 @@ import java.util.Locale;
  * creating oversized NBT. Creative breaks drop only a non-empty crate, or
  * scatter its contents when they are too large.
  */
-public class MetalCrateBlock extends HorizontalDirectionalBlock implements EntityBlock, IWrenchable {
+public class MetalCrateBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<MetalCrateBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             StringRepresentable.fromEnum(Tier::values).fieldOf("tier").forGetter(MetalCrateBlock::tier),
             propertiesCodec()).apply(instance, (tier, properties) -> new MetalCrateBlock(properties, tier)));
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
     public enum Tier implements StringRepresentable {
         CAST_IRON(1),
@@ -108,6 +110,16 @@ public class MetalCrateBlock extends HorizontalDirectionalBlock implements Entit
     }
 
     @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
     public InteractionResult onHammerUse(UseOnContext ctx) {
         Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos();
@@ -120,8 +132,10 @@ public class MetalCrateBlock extends HorizontalDirectionalBlock implements Entit
             // Sneak pickup is handled by HammerPickupHelper.tryPickup.
             return InteractionResult.PASS;
         }
-        BlockState rotated = state.setValue(FACING, state.getValue(FACING).getClockWise());
-        level.setBlock(pos, rotated, Block.UPDATE_ALL);
+        Direction clickedFace = ctx.getClickedFace();
+        if (state.getValue(FACING) != clickedFace) {
+            level.setBlock(pos, state.setValue(FACING, clickedFace), Block.UPDATE_ALL);
+        }
         return InteractionResult.SUCCESS;
     }
 

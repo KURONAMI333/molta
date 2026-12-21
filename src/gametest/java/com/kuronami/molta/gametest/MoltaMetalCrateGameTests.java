@@ -306,4 +306,59 @@ public class MoltaMetalCrateGameTests {
                 "page 0 slot 0 did not show the original cobblestone");
         helper.succeed();
     }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void hammerClickTurnsCrateFrontToClickedFaceInAllSixDirections(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 1, 3);
+        helper.setBlock(pos, ModBlocks.CAST_IRON_CRATE.get().defaultBlockState()
+                .setValue(MetalCrateBlock.FACING, Direction.NORTH));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMITHING_HAMMER.get()));
+        player.setShiftKeyDown(false);
+
+        for (Direction face : new Direction[] { Direction.EAST, Direction.SOUTH, Direction.UP, Direction.DOWN, Direction.WEST, Direction.NORTH }) {
+            BlockPos abs = helper.absolutePos(pos);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), face, abs, false);
+            ItemStack hammer = player.getItemInHand(InteractionHand.MAIN_HAND);
+            UseOnContext ctx = new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, hammer, hit);
+            InteractionResult result = hammer.useOn(ctx);
+            helper.assertTrue(result.consumesAction(), "hammer click on " + face + " did not consume: " + result);
+            Direction actual = helper.getBlockState(pos).getValue(MetalCrateBlock.FACING);
+            helper.assertValueEqual(face, actual, "crate did not face clicked side " + face);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void crateAutoDisplayShowsMostAbundantItemAndSyncsLightweightTag(GameTestHelper helper) {
+        helper.setBlock(CORE, ModBlocks.BRONZE_CRATE.get());
+        MetalCrateBlockEntity crate = helper.getBlockEntity(CORE);
+        helper.assertTrue(crate.getDisplayItem().isEmpty(), "empty crate should display nothing");
+
+        crate.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 8));
+        helper.assertTrue(crate.getDisplayItem().is(Items.IRON_INGOT),
+                "crate did not display sole stored item");
+
+        // Split 20 copper ingots across two slots (12 + 8 > 8 iron) -> should switch to copper.
+        crate.getInventory().setStackInSlot(1, new ItemStack(Items.COPPER_INGOT, 12));
+        crate.getInventory().setStackInSlot(54, new ItemStack(Items.COPPER_INGOT, 8));
+        helper.assertTrue(crate.getDisplayItem().is(Items.COPPER_INGOT),
+                "crate did not sum across slots to pick most abundant item (copper)");
+
+        // Client sync update tag carries only DisplayItem, never the full Inventory.
+        CompoundTag updateTag = crate.getUpdateTag(helper.getLevel().registryAccess());
+        helper.assertTrue(updateTag.contains("DisplayItem"), "update tag missing DisplayItem");
+        helper.assertTrue(!updateTag.contains("Inventory"), "update tag leaked full Inventory");
+
+        // Adding 16 more iron (total 24 > 20 copper) switches display back to iron.
+        crate.getInventory().setStackInSlot(2, new ItemStack(Items.IRON_INGOT, 16));
+        helper.assertTrue(crate.getDisplayItem().is(Items.IRON_INGOT),
+                "crate did not switch display to iron once iron total exceeded copper");
+
+        // Emptying crate clears the displayed item.
+        crate.clearContents();
+        helper.assertTrue(crate.getDisplayItem().isEmpty(),
+                "emptied crate did not clear DisplayItem");
+        helper.succeed();
+    }
 }

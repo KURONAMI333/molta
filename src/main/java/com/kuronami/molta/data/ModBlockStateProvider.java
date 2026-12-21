@@ -77,13 +77,13 @@ public class ModBlockStateProvider extends BlockStateProvider {
         }
         simpleBlock(ModBlocks.RIVETED_CAST_IRON_PLATE.get());
 
-        horizontalBlock(ModBlocks.CAST_IRON_CRATE.get(), models().orientableWithBottom(
+        directionalOrientableBlock(ModBlocks.CAST_IRON_CRATE.get(), models().orientableWithBottom(
                 "cast_iron_crate",
                 modBlockTex("cast_iron_crate_side"),
                 modBlockTex("cast_iron_crate_front"),
                 modBlockTex("cast_iron_crate_bottom"),
                 modBlockTex("cast_iron_crate_top")));
-        horizontalBlock(ModBlocks.BRONZE_CRATE.get(), models().orientableWithBottom(
+        directionalOrientableBlock(ModBlocks.BRONZE_CRATE.get(), models().orientableWithBottom(
                 "bronze_crate",
                 modBlockTex("bronze_crate_side"),
                 modBlockTex("bronze_crate_front"),
@@ -296,6 +296,34 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .modelFile(fluidFilterModel)
                         .rotationY((int) state.getValue(FluidFilterBlock.FACING).toYRot())
                         .build());
+    }
+
+    /**
+     * Six-way variant mapping for an {@code orientable_with_bottom} model whose
+     * front face is authored on NORTH (so inventory icons show the front face,
+     * while all six {@code FACING} values orient that front face outward).
+     */
+    private void directionalOrientableBlock(net.minecraft.world.level.block.Block block,
+            net.neoforged.neoforge.client.model.generators.ModelFile model) {
+        getVariantBuilder(block).forAllStates(state -> {
+            Direction dir = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING);
+            int rx = switch (dir) {
+                case UP -> 270;
+                case DOWN -> 90;
+                default -> 0;
+            };
+            int ry = switch (dir) {
+                case EAST -> 90;
+                case SOUTH -> 180;
+                case WEST -> 270;
+                default -> 0;
+            };
+            return ConfiguredModel.builder()
+                    .modelFile(model)
+                    .rotationX(rx)
+                    .rotationY(ry)
+                    .build();
+        });
     }
 
     /**
