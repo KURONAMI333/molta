@@ -96,6 +96,22 @@ public class MoltaRollerAndDoorGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
+    public static void blastDoorAutoOpensForActiveSteamAutomaton(GameTestHelper helper) {
+        placeFloor(helper);
+        BlockPos doorPos = new BlockPos(4, 2, 4);
+        placeDoor(helper, doorPos, Direction.NORTH, true);
+        var automaton = com.kuronami.molta.registry.ModEntities.STEAM_AUTOMATON.get().create(helper.getLevel());
+        helper.assertTrue(automaton != null, "failed to create steam automaton");
+        BlockPos absSpawn = helper.absolutePos(new BlockPos(4, 2, 2));
+        automaton.moveTo(absSpawn.getX() + 0.5, absSpawn.getY(), absSpawn.getZ() + 0.5, 0.0F, 0.0F);
+        automaton.setSteamMb(4000);
+        automaton.setBehaviorMode(com.kuronami.molta.entity.SteamAutomatonEntity.BehaviorMode.WAIT);
+        helper.getLevel().addFreshEntity(automaton);
+        helper.succeedWhen(() -> helper.assertTrue(doorOpen(helper, doorPos),
+                "blast door did not auto-open for active steam automaton"));
+    }
+
+    @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 200)
     public static void blastDoorRefusesCloseWhileEntityInside(GameTestHelper helper) {
         placeFloor(helper);
         BlockPos doorPos = new BlockPos(4, 2, 4);

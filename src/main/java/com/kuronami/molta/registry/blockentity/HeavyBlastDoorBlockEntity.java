@@ -191,22 +191,32 @@ public class HeavyBlastDoorBlockEntity extends BlockEntity implements GeoBlockEn
                 entity -> !entity.isSpectator() && entity.isAlive()).isEmpty();
     }
 
-    /** True when a non-spectator player (or a vehicle carrying one) is within 3.5 m of the door. */
+    /**
+     * True when an authorized entity (a non-spectator player, a vehicle carrying
+     * one, or an active friendly Molta automaton/bot) is within 3.5 m of the door.
+     */
     public boolean isPlayerNearDoor() {
         if (level == null) {
             return false;
         }
         AABB area = doorwayAabb().inflate(PLAYER_NEAR_RANGE);
         return !level.getEntitiesOfClass(Entity.class, area,
-                HeavyBlastDoorBlockEntity::isPlayerOrCarryingPlayer).isEmpty();
+                HeavyBlastDoorBlockEntity::isAuthorizedForAutoOpen).isEmpty();
     }
 
-    private static boolean isPlayerOrCarryingPlayer(Entity entity) {
+    private static boolean isAuthorizedForAutoOpen(Entity entity) {
         if (entity instanceof Player player) {
             return !player.isSpectator() && player.isAlive();
         }
+        if (entity instanceof com.kuronami.molta.entity.SteamAutomatonEntity automaton) {
+            return automaton.isAlive() && !automaton.isDormant();
+        }
+        if (entity instanceof com.kuronami.molta.entity.HarvesterBotEntity
+                || entity instanceof com.kuronami.molta.entity.ScavengerBotEntity) {
+            return entity.isAlive();
+        }
         for (Entity passenger : entity.getPassengers()) {
-            if (isPlayerOrCarryingPlayer(passenger)) {
+            if (isAuthorizedForAutoOpen(passenger)) {
                 return true;
             }
         }
