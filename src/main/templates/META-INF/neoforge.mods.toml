@@ -13,6 +13,7 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 logoFile="logo.png"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/molta"
+issueTrackerURL="https://www.curseforge.com/minecraft/mc-mods/molta/comments"
 description='''
 ${mod_description}
 '''
@@ -41,6 +42,6 @@ ${mod_description}
 [[dependencies.${mod_id}]]
     modId="kuronami_guide"
     type="required"
-    versionRange="[2.1.4,3.0.0)"
+    versionRange="[2.2.0,3.0.0)"
     ordering="AFTER"
     side="BOTH"

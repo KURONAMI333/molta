@@ -1,38 +1,34 @@
-# Molta (MLT)
+# Molta
 
-> A dwarven steam-and-molten-metal industrial mod featuring cast-iron machines, alloy forging, distillation nozzles, and colossal geothermal cores.
+> Build steam-powered dwarven factories, pour molten metals through open troughs, run autonomous bots and drones, and forge Moltanium in geothermal cores.
 
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All_Rights_Reserved-red.svg)](LICENSE)
-[![Modrinth](https://img.shields.io/badge/Modrinth-molta-00AF5C)](https://modrinth.com/mod/molta)
 [![CurseForge](https://img.shields.io/badge/CurseForge-molta-F16436)](https://www.curseforge.com/minecraft/mc-mods/molta)
 
----
+## Overview
 
-## Supported Loaders / Versions
+> **Early Preview (`0.1.0-preview`):** All four eras are playable from start to finish while polish, balance, and additional content expand toward `1.0.0`.
 
-| Minecraft | NeoForge | Forge | Fabric |
-|---|:---:|:---:|:---:|
-| 1.21.1 | TBD | TBD | TBD |
-| 1.20.1 |  —  | TBD | TBD |
+Molta is a dwarven steam-and-molten-metal industrial mod organized into four progression eras:
 
-(TBD: 実装後に更新)
+1. **Era 1 — Steam:** Water Intakes, Cast Iron Boilers, pressure pipes, valves, gauges, Steam Crushers, Furnaces, Rollers, and Cast Iron Tanks and Crates.
+2. **Era 2 — Alloy:** Crucible Melters, Alloy Mixers, open Molten Troughs and Spouts, Casting Stampers, Ore Washers, Steam Crafters, Harvester/Scavenger Bots, Steam Drone Ports, Steam Golems, Steam Buggies, and Bronze Crates/Tanks/Vaults.
+3. **Era 3 — Rare Metal:** High-Pressure Boilers, Distillation Alembics, Quenching Baths, Subterranean Bores, and Tantalum/Palladium refining.
+4. **Era 4 — Magma Core:** Multiblock Magma Cores, Great Forge Presses, Moltanium forging, drills, and Overpressure Armor.
 
----
+An in-game **Engineer's Manual** (powered by Kuronami's Guide) provides the full four-era progression tree and 3D multiblock assembly scenes.
 
-## Why?
+## Environment & Dependencies
 
-(目的、解決する問題を 2-3 行で)
+- **Minecraft:** 1.21.1 (NeoForge 21.1.72+)
+- **Required:** [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4.8.0+, [Kuronami's Guide](https://www.curseforge.com/minecraft/mc-mods/kuronamis-guide)
+- **Optional Integrations:** JEI, EMI, Jade, Curios API
 
-## Installation
+## Download & Support
 
-1. ローダー導入
-2. 依存 MOD 導入（あれば）
-3. `molta-X.Y.Z-{loader}-{mc}.jar` を `mods/` に配置
+- **Download:** [CurseForge](https://www.curseforge.com/minecraft/mc-mods/molta)
+- **Bugs & Questions:** Comment on the [CurseForge page](https://www.curseforge.com/minecraft/mc-mods/molta/comments) or DM [@kuronami333 on X](https://x.com/kuronami333).
 
 ## License
 
-[All Rights Reserved](LICENSE) — modpack inclusion welcome, no credit required.
-
-## Credits
-
-- Author: KURONAMI
+[All Rights Reserved](LICENSE) — You may include this mod in any modpack on any platform without asking or crediting.
