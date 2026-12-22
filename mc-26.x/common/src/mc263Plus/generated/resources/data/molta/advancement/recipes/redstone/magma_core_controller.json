@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_tantalum_casing": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:tantalum_casing"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "molta:magma_core_controller"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tantalum_casing"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:magma_core_controller"
+    ]
+  }
+}

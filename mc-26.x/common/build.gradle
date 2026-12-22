@@ -1,0 +1,95 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    neoFormVersion = neo_form_version
+    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+def kgJarPath = rootProject.file(System.getenv('KG_JAR_NEOFORGE') ?: "../../release-jars/kuronami_guide-2.2.0+neoforge-${minecraft_version}.jar")
+if (!kgJarPath.exists()) {
+    throw new GradleException("Kuronami's Guide NeoForge jar not found: ${kgJarPath.absolutePath}")
+}
+
+dependencies {
+    compileOnly group: 'com.google.code.gson', name: 'gson', version: '2.11.0'
+    compileOnly group: 'org.jetbrains', name: 'annotations', version: '26.0.2'
+    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+    annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+
+    compileOnly files(kgJarPath)
+    compileOnly "maven.modrinth:geckolib:${geckolib_nf_mr}"
+    compileOnly "maven.modrinth:forge-config-api-port:${fcap_fab_mr}"
+    compileOnly "maven.modrinth:jei:${jei_nf_mr}"
+    compileOnly "maven.modrinth:jade:${jade_nf_mr}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation "maven.modrinth:geckolib:${geckolib_nf_mr}"
+    testImplementation "maven.modrinth:forge-config-api-port:${fcap_fab_mr}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def mcSel = (rootProject.findProperty('mc') ?: '26.3').toString()
+def isEarly = mcSel in ['26.1.2', '26.2']
+sourceSets.main.java {
+    if (isEarly) {
+        srcDir 'src/mcEarly/java'
+        srcDir(mcSel == '26.1.2' ? 'src/mc261/java' : 'src/mc262/java')
+    } else {
+        srcDir 'src/mc263Plus/java'
+        srcDir(mcSel == '26.4' ? 'src/mc264/java' : 'src/mcPre264/java')
+    }
+}
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    srcDir(isEarly ? 'src/mcEarly/generated/resources' : 'src/mc263Plus/generated/resources')
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava file('src/main/java')
+    if (isEarly) {
+        commonJava file('src/mcEarly/java')
+        commonJava file(mcSel == '26.1.2' ? 'src/mc261/java' : 'src/mc262/java')
+    } else {
+        commonJava file('src/mc263Plus/java')
+        commonJava file(mcSel == '26.4' ? 'src/mc264/java' : 'src/mcPre264/java')
+    }
+    commonResources file('src/main/resources')
+    if (file('src/generated/resources').exists()) {
+        commonResources file('src/generated/resources')
+    }
+    def versionResources = file(isEarly ? 'src/mcEarly/generated/resources' : 'src/mc263Plus/generated/resources')
+    if (versionResources.exists()) {
+        commonResources versionResources
+    }
+}
+
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations."$variant".outgoing {
+        capability("$group:$mod_id:$version")
+    }
+}
+
+test {
+    useJUnitPlatform()
+}

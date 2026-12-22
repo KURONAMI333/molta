@@ -1,0 +1,13 @@
+{
+  "type": "molta:crushing",
+  "input": "minecraft:raw_iron",
+  "primary_output": {
+    "count": 1,
+    "id": "molta:iron_dust"
+  },
+  "secondary_chance": 0.5,
+  "secondary_output": {
+    "count": 1,
+    "id": "molta:iron_dust"
+  }
+}

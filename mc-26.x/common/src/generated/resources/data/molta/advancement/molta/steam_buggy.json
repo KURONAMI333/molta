@@ -1,0 +1,37 @@
+{
+  "parent": "molta:molta/steam_backtank",
+  "criteria": {
+    "has_steam_buggy": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:steam_buggy"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.steam_buggy.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "molta:steam_buggy"
+    },
+    "title": {
+      "translate": "advancements.molta.steam_buggy.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_steam_buggy"
+    ]
+  ],
+  "rewards": {
+    "experience": 120
+  },
+  "sends_telemetry_event": true
+}

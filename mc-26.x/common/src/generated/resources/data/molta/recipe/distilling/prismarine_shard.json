@@ -1,0 +1,14 @@
+{
+  "type": "molta:distilling",
+  "input_a": "minecraft:lapis_lazuli",
+  "input_b": "minecraft:sand",
+  "input_b_count": 2,
+  "input_fluid": {
+    "amount": 500,
+    "id": "minecraft:water"
+  },
+  "result_item": {
+    "count": 2,
+    "id": "minecraft:prismarine_shard"
+  }
+}

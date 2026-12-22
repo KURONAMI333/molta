@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_cinder_gold",
+    {
+      "id": "molta:molten_cinder_gold_flowing",
+      "required": false
+    }
+  ]
+}

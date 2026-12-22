@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_zinc",
+    {
+      "id": "molta:molten_zinc_flowing",
+      "required": false
+    }
+  ]
+}

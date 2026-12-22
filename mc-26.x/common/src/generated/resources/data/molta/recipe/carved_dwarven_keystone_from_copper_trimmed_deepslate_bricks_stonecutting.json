@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "molta:copper_trimmed_deepslate_bricks",
+  "result": {
+    "count": 1,
+    "id": "molta:carved_dwarven_keystone"
+  }
+}

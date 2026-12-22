@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "molta:cast_iron_ingot",
+    "B": "minecraft:iron_bars"
+  },
+  "pattern": [
+    "# #",
+    "#B#",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:grand_smokestack"
+  }
+}

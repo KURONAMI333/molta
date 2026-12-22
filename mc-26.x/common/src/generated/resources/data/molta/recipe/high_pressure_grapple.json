@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "molta:palladium_gear",
+    "G": "molta:steam_grapple",
+    "T": "molta:tantalum_ingot"
+  },
+  "pattern": [
+    " T ",
+    "TGT",
+    " D "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:high_pressure_grapple"
+  }
+}

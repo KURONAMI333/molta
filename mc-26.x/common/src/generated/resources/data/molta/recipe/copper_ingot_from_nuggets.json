@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:copper_nugget",
+    "molta:copper_nugget",
+    "molta:copper_nugget",
+    "molta:copper_nugget",
+    "molta:copper_nugget",
+    "molta:copper_nugget",
+    "molta:copper_nugget",
+    "molta:copper_nugget",
+    "molta:copper_nugget"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:copper_ingot"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:tin_ingot",
+    "molta:tin_ingot",
+    "molta:smithing_hammer"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:tin_plate"
+  }
+}

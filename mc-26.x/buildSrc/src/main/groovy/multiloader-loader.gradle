@@ -1,0 +1,51 @@
+plugins {
+    id 'multiloader-common'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
+    commonResources {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    compileOnly(project(':common')) {
+        capabilities {
+            requireCapability "$group:$mod_id"
+        }
+    }
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+}
+
+def loaderMcSel = (rootProject.findProperty('mc') ?: '26.3').toString()
+def loaderAdapterDirs = []
+def pre264Dir = project(':common').file('src/mcPre264/java')
+def mc264Dir = project(':common').file('src/mc264/java')
+if (loaderMcSel in ['26.1.2', '26.2']) {
+    // Early versions select their adapter dirs through common/build.gradle.
+} else if (loaderMcSel == '26.4') {
+    if (mc264Dir.exists()) loaderAdapterDirs << mc264Dir
+} else {
+    if (pre264Dir.exists()) loaderAdapterDirs << pre264Dir
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava, loaderAdapterDirs)
+}
+
+processResources {
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+tasks.named('sourcesJar', Jar) {
+    dependsOn(configurations.commonJava)
+    from(configurations.commonJava, loaderAdapterDirs)
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "molta:block/large_bronze_tank",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "molta:block/large_bronze_tank",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "molta:block/large_bronze_tank"
+    },
+    "facing=west": {
+      "model": "molta:block/large_bronze_tank",
+      "y": 90
+    }
+  }
+}

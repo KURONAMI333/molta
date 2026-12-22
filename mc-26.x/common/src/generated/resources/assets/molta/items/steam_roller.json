@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/steam_roller",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

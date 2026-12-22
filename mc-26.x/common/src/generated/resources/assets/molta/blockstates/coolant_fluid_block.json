@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "molta:block/coolant_fluid_block"
+    }
+  }
+}

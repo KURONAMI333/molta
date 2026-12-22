@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "molta:bronze_gear",
+    "C": "molta:bronze_casing",
+    "G": "molta:cinder_gold_ingot",
+    "P": "molta:cast_iron_plate",
+    "T": "minecraft:chest"
+  },
+  "pattern": [
+    "BPB",
+    "CTC",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_buggy"
+  }
+}

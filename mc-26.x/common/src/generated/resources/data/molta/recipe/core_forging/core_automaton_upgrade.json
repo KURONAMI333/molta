@@ -1,0 +1,15 @@
+{
+  "type": "molta:core_forging",
+  "duration_ticks": 260,
+  "ingredients": [
+    "molta:steam_automaton_core",
+    "molta:moltanium_ingot",
+    "molta:palladium_gear"
+  ],
+  "min_temp_k": 1600,
+  "result": {
+    "count": 1,
+    "id": "molta:core_automaton_upgrade"
+  },
+  "steam_per_tick": 60
+}

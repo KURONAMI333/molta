@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/aluminum"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:storage_blocks/aluminum"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": "#c:storage_blocks/aluminum",
+  "output": {
+    "amount": 1296,
+    "id": "molta:molten_aluminum"
+  }
+}

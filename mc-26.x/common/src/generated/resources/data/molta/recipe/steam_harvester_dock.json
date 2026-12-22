@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "molta:cast_iron_casing",
+    "G": "molta:bronze_gear",
+    "I": "minecraft:iron_hoe",
+    "P": "molta:precision_gearwork",
+    "Q": "minecraft:chest"
+  },
+  "pattern": [
+    "CIC",
+    "GPG",
+    "CQC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_harvester_dock"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "molta:cast_iron_casing",
+    "G": "molta:forged_glass",
+    "P": "molta:cast_iron_plate",
+    "R": "molta:copper_gear"
+  },
+  "pattern": [
+    "P#P",
+    "GRG",
+    " # "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_roller"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,wall=false": {
+      "model": "molta:block/brass_sconce",
+      "y": 90
+    },
+    "facing=east,wall=true": {
+      "model": "molta:block/brass_sconce_wall",
+      "y": 90
+    },
+    "facing=north,wall=false": {
+      "model": "molta:block/brass_sconce"
+    },
+    "facing=north,wall=true": {
+      "model": "molta:block/brass_sconce_wall"
+    },
+    "facing=south,wall=false": {
+      "model": "molta:block/brass_sconce",
+      "y": 180
+    },
+    "facing=south,wall=true": {
+      "model": "molta:block/brass_sconce_wall",
+      "y": 180
+    },
+    "facing=west,wall=false": {
+      "model": "molta:block/brass_sconce",
+      "y": 270
+    },
+    "facing=west,wall=true": {
+      "model": "molta:block/brass_sconce_wall",
+      "y": 270
+    }
+  }
+}

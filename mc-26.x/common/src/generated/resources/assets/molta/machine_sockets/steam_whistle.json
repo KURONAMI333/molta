@@ -1,0 +1,19 @@
+{
+  "machine": "steam_whistle",
+  "socket_half_px": 4.0,
+  "cells": [
+    {
+      "right": 0,
+      "up": 0,
+      "back": 0,
+      "faces": {
+        "front": 4.0,
+        "back": 4.0,
+        "right": 4.0,
+        "left": 4.0,
+        "up": 8.0,
+        "down": 0.0
+      }
+    }
+  ]
+}

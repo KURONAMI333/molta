@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/quenching_bath",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "molta:crushing",
+  "input": "minecraft:gold_ingot",
+  "primary_output": {
+    "count": 1,
+    "id": "molta:gold_dust"
+  }
+}

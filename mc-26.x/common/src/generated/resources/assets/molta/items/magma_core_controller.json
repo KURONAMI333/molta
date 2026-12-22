@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/magma_core_controller",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

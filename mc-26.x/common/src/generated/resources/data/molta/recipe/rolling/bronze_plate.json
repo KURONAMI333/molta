@@ -1,0 +1,8 @@
+{
+  "type": "molta:rolling",
+  "input": "molta:bronze_ingot",
+  "result": {
+    "count": 1,
+    "id": "molta:bronze_plate"
+  }
+}

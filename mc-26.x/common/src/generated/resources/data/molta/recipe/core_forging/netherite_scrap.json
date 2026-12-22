@@ -1,0 +1,14 @@
+{
+  "type": "molta:core_forging",
+  "duration_ticks": 200,
+  "ingredients": [
+    "minecraft:ancient_debris",
+    "molta:cast_iron_ingot"
+  ],
+  "min_temp_k": 1600,
+  "result": {
+    "count": 2,
+    "id": "minecraft:netherite_scrap"
+  },
+  "steam_per_tick": 40
+}

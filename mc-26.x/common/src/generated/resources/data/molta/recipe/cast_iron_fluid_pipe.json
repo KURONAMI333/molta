@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "molta:cast_iron_ingot"
+  },
+  "pattern": [
+    "III"
+  ],
+  "result": {
+    "count": 8,
+    "id": "molta:cast_iron_fluid_pipe"
+  }
+}

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Sync Molta's 1.21.1 canonical resources into a target Minecraft band.
 
-Phase 3 target: 1.20.1 (Forge + Fabric overlays under mc-1.20.1/).
-The 26.x target is accepted by the CLI as a Phase 4 stub and exits with code 2.
+Targets:
+- 1.20.1 (Forge + Fabric overlays under mc-1.20.1/)
+- 26.x (NeoForge + Fabric overlays under mc-26.x/): stringifies recipe
+  Ingredients, generates 1.21.4+ item model definitions, keeps singular data
+  directory names and omits pack.mcmeta.
 """
 
 from __future__ import annotations
@@ -102,9 +105,47 @@ VANILLA_1_21_ONLY_PREFIXES_1_20_1: tuple[str, ...] = (
 
 MOD_ID = "molta"
 BAND_1201 = "mc-1.20.1"
+BAND_26X = "mc-26.x"
 OUTPUT_PARTS: tuple[str, str, str] = ("common", "forge", "fabric")
+OUTPUT_PARTS_26X: tuple[str, str, str] = ("common", "neoforge", "fabric")
+# Version-specific resource overlays for 26.x: 26.1.2/26.2 read the early
+# datapack shapes (worldgen/configured_feature with "config", recipe_unlocked
+# condition key "recipe"), 26.3/26.4 the renamed shapes (worldgen/feature
+# flattened, condition key "recipes").
+VERSION_PARTS_26X: tuple[str, str] = ("mcEarly", "mc263Plus")
+ALL_PARTS_26X: tuple[str, ...] = OUTPUT_PARTS_26X + VERSION_PARTS_26X
 PACK_FORMAT_1201 = 15
 PACK_DESCRIPTION = "Molta"
+
+# 26.x Ingredient codec accepts only string ingredients ("ns:id" / "#ns:tag").
+# These recipe keys hold Ingredient values (a direct object, a list of
+# objects, or a map of pattern symbol -> object).
+INGREDIENT_KEYS_26X: frozenset[str] = frozenset(
+    {
+        "key",
+        "ingredient",
+        "ingredients",
+        "input",
+        "inputs",
+        "input_a",
+        "input_b",
+        "cast",
+        "base",
+        "addition",
+        "template",
+        "primary_ingredient",
+        "secondary_ingredient",
+    }
+)
+
+SKIPPED_COMMON_MAIN_26X: frozenset[str] = frozenset(
+    {
+        "META-INF/accesstransformer.cfg",
+        "logo.png",
+        "molta.accesswidener",
+        "pack.mcmeta",
+    }
+)
 
 SKIPPED_MAIN_METADATA: frozenset[str] = frozenset(
     {
@@ -219,6 +260,24 @@ class Stats:
     sounds_rewritten: int = 0
     render_type_files: int = 0
     gui_light_files: int = 0
+
+
+@dataclass
+class Stats26x:
+    recipes_stringified: int = 0
+    ingredients_item_to_string: int = 0
+    ingredients_tag_to_string: int = 0
+    model_item_sources: int = 0
+    item_model_defs: int = 0
+    item_model_defs_special: int = 0
+    item_model_overrides: list[str] = field(default_factory=list)
+    stripped_builtin_entity_parents: int = 0
+    common_main_files: int = 0
+    common_generated_files: int = 0
+    early_version_files: int = 0
+    late_version_files: int = 0
+    neoforge_files: int = 0
+    fabric_files: int = 0
 
 
 @dataclass
@@ -996,6 +1055,454 @@ def plan_loader_main_resources(
             )
 
 
+def generated_resources_root_26x(band_root: Path, part: str) -> Path:
+    return band_root / part / "src" / "generated" / "resources"
+
+
+def version_resources_root_26x(band_root: Path, part: str) -> Path:
+    """Overlay resources consumed only by one 26.x version family."""
+    return band_root / "common" / "src" / part / "generated" / "resources"
+
+
+def stringify_ingredient_26x(value: Any, stats: Stats26x) -> Any:
+    if isinstance(value, dict):
+        if len(value) == 1:
+            only_key = next(iter(value))
+            only_val = value[only_key]
+            if only_key == "item" and isinstance(only_val, str):
+                stats.ingredients_item_to_string += 1
+                return only_val
+            if only_key == "tag" and isinstance(only_val, str):
+                stats.ingredients_tag_to_string += 1
+                return "#" + only_val
+        return {
+            key: stringify_ingredient_26x(item, stats)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [stringify_ingredient_26x(item, stats) for item in value]
+    return copy.deepcopy(value)
+
+
+def convert_recipe_ingredients_26x(node: Any, stats: Stats26x) -> Any:
+    """Stringify Ingredient codec fields only; output stacks and conditions stay."""
+    if isinstance(node, dict):
+        out: dict[str, Any] = {}
+        for key, value in node.items():
+            if key in CONDITION_KEYS:
+                out[key] = copy.deepcopy(value)
+            elif key in INGREDIENT_KEYS_26X:
+                out[key] = stringify_ingredient_26x(value, stats)
+            else:
+                out[key] = convert_recipe_ingredients_26x(value, stats)
+        return out
+    if isinstance(node, list):
+        return [convert_recipe_ingredients_26x(item, stats) for item in node]
+    return copy.deepcopy(node)
+
+
+def item_model_definition_26x(item_id: str, parent: Any) -> dict[str, Any]:
+    if parent == "minecraft:builtin/entity":
+        return {
+            "model": {
+                "type": "minecraft:special",
+                "base": f"{MOD_ID}:item/{item_id}",
+                "model": {"type": "geckolib:geckolib"},
+            }
+        }
+    return {
+        "model": {
+            "type": "minecraft:model",
+            "model": f"{MOD_ID}:item/{item_id}",
+        }
+    }
+
+
+def collect_item_model_sources_26x(root: Path) -> tuple[dict[str, Path], int]:
+    sources: dict[str, Path] = {}
+    raw_count = 0
+    for base in (
+        root / "common" / "src" / "main" / "resources",
+        root / "common" / "src" / "generated" / "resources",
+    ):
+        item_dir = base / "assets" / MOD_ID / "models" / "item"
+        if not item_dir.is_dir():
+            continue
+        for path in sorted(item_dir.rglob("*.json")):
+            raw_count += 1
+            item_id = path.stem
+            if item_id in sources:
+                raise ValueError(
+                    f"Duplicate item model id {item_id!r}: "
+                    f"{sources[item_id]} and {path}"
+                )
+            sources[item_id] = path
+    return sources, raw_count
+
+
+def plan_item_model_definitions_26x(
+    root: Path, common_plan: OutputPlan, stats: Stats26x
+) -> None:
+    sources, raw_count = collect_item_model_sources_26x(root)
+    stats.model_item_sources = raw_count
+    for item_id in sorted(sources):
+        path = sources[item_id]
+        raw = load_json(path)
+        if not isinstance(raw, dict):
+            raise ValueError(f"Item model root must be an object: {path}")
+        if "overrides" in raw:
+            stats.item_model_overrides.append(
+                f"{item_id} ({path.relative_to(root).as_posix()})"
+            )
+        definition = item_model_definition_26x(item_id, raw.get("parent"))
+        if definition["model"]["type"] == "minecraft:special":
+            stats.item_model_defs_special += 1
+        rel = Path("assets") / MOD_ID / "items" / f"{item_id}.json"
+        common_plan.add_json(rel, definition, f"item_model:{item_id}")
+        stats.item_model_defs += 1
+    if stats.item_model_defs != stats.model_item_sources:
+        raise ValueError(
+            "Item model definition count mismatch: "
+            f"models/item={stats.model_item_sources} "
+            f"items={stats.item_model_defs}"
+        )
+
+
+def remap_geckolib5_asset_path(rel: Path) -> Path:
+    parts = rel.parts
+    if len(parts) >= 4 and parts[0] == "assets" and parts[1] == MOD_ID:
+        if parts[2] == "geo":
+            return Path("assets", MOD_ID, "geckolib", "models", *parts[3:])
+        if parts[2] == "animations":
+            return Path("assets", MOD_ID, "geckolib", "animations", *parts[3:])
+    return rel
+
+
+def plan_common_main_resources_26x(
+    root: Path, common_plan: OutputPlan, stats: Stats26x
+) -> None:
+    main_root = root / "common" / "src" / "main" / "resources"
+    if not main_root.is_dir():
+        raise FileNotFoundError(f"Main resources directory not found: {main_root}")
+    for path in sorted(main_root.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(main_root)
+        rel_str = rel.as_posix()
+        if rel_str in SKIPPED_COMMON_MAIN_26X or path.name == "pack.mcmeta":
+            continue
+        if not rel.parts or rel.parts[0] not in {"assets", "data"}:
+            raise ValueError(f"Unexpected common main resource: {rel_str}")
+        common_plan.add_bytes(remap_geckolib5_asset_path(rel), path.read_bytes(), f"main:{rel_str}")
+        stats.common_main_files += 1
+
+
+def plan_common_generated_resources_26x(
+    root: Path,
+    common_plan: OutputPlan,
+    early_plan: OutputPlan,
+    late_plan: OutputPlan,
+    stats: Stats26x,
+) -> None:
+    gen_root = root / "common" / "src" / "generated" / "resources"
+    if not gen_root.is_dir():
+        raise FileNotFoundError(
+            f"Generated resources directory not found: {gen_root}"
+        )
+    for top in ("assets", "data"):
+        top_root = gen_root / top
+        if not top_root.is_dir():
+            continue
+        for path in sorted(top_root.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(gen_root)
+            if path.name == "pack.mcmeta":
+                continue
+            label = f"generated:{rel.as_posix()}"
+            parts = rel.parts
+            # NeoForge-only data (data/neoforge/** and data/<ns>/neoforge/**) belongs
+            # solely in neoforge/src/generated/resources (planned by plan_neoforge_resources_26x).
+            if (
+                parts[0] == "data"
+                and len(parts) >= 4
+                and (parts[1] == "neoforge" or parts[2] == "neoforge")
+            ):
+                continue
+            if (
+                parts[0] == "data"
+                and len(parts) >= 5
+                and parts[2] == "tags"
+                and parts[3] == "fluid"
+                and path.suffix.lower() == ".json"
+            ):
+                raw = load_json(path)
+                if isinstance(raw, dict):
+                    make_flowing_fluid_entries_optional_26x(raw)
+                    common_plan.add_json(rel, raw, label)
+                    stats.common_generated_files += 1
+                    continue
+            if (
+                parts[0] == "data"
+                and len(parts) >= 4
+                and parts[2] == "worldgen"
+                and parts[3] == "configured_feature"
+                and path.suffix.lower() == ".json"
+            ):
+                # 26.1.2/26.2 keep worldgen/configured_feature with a top-level
+                # "config"; 26.3 renamed the directory to worldgen/feature and
+                # flattened the config into the feature root.
+                raw = load_json(path)
+                if not isinstance(raw, dict):
+                    raise ValueError(f"Feature root must be an object: {path}")
+                early_plan.add_json(rel, raw, label)
+                stats.early_version_files += 1
+                converted_feat: dict[str, Any] = {}
+                if "type" in raw:
+                    converted_feat["type"] = raw["type"]
+                cfg = raw.get("config")
+                if isinstance(cfg, dict):
+                    for k, v in cfg.items():
+                        converted_feat[k] = v
+                for k, v in raw.items():
+                    if k not in ("type", "config"):
+                        converted_feat[k] = v
+                if isinstance(converted_feat.get("targets"), list):
+                    for tgt in converted_feat["targets"]:
+                        if (
+                            isinstance(tgt, dict)
+                            and isinstance(tgt.get("state"), dict)
+                            and "Name" in tgt["state"]
+                            and "Properties" not in tgt["state"]
+                        ):
+                            tgt["state"] = tgt["state"]["Name"]
+                dest_rel = Path("data", parts[1], "worldgen", "feature", *parts[4:])
+                late_plan.add_json(dest_rel, converted_feat, label)
+                stats.late_version_files += 1
+                continue
+            if (
+                parts[0] == "data"
+                and len(parts) >= 4
+                and parts[2] == "advancement"
+                and path.suffix.lower() == ".json"
+            ):
+                raw = load_json(path)
+                if not isinstance(raw, dict):
+                    raise ValueError(f"Advancement root must be an object: {path}")
+                criteria = raw.get("criteria")
+                has_recipe_unlocked = False
+                if isinstance(criteria, dict):
+                    for crit in criteria.values():
+                        if (
+                            isinstance(crit, dict)
+                            and crit.get("trigger") == "minecraft:recipe_unlocked"
+                        ):
+                            has_recipe_unlocked = True
+                if not has_recipe_unlocked:
+                    common_plan.add_json(rel, raw, label)
+                    stats.common_generated_files += 1
+                    continue
+                # MC 26.3 renamed the recipe_unlocked condition key
+                # "recipe" -> "recipes"; 26.1.2/26.2 keep the original JSON.
+                early_plan.add_json(rel, raw, label)
+                stats.early_version_files += 1
+                converted_adv = copy.deepcopy(raw)
+                converted_criteria = converted_adv.get("criteria")
+                if isinstance(converted_criteria, dict):
+                    for crit in converted_criteria.values():
+                        if (
+                            isinstance(crit, dict)
+                            and crit.get("trigger") == "minecraft:recipe_unlocked"
+                            and isinstance(crit.get("conditions"), dict)
+                            and "recipe" in crit["conditions"]
+                            and "recipes" not in crit["conditions"]
+                        ):
+                            crit["conditions"]["recipes"] = crit["conditions"].pop("recipe")
+                late_plan.add_json(rel, converted_adv, label)
+                stats.late_version_files += 1
+                continue
+            if (
+                parts[0] == "data"
+                and len(parts) >= 4
+                and parts[2] == "recipe"
+                and path.suffix.lower() == ".json"
+            ):
+                raw = load_json(path)
+                if not isinstance(raw, dict):
+                    raise ValueError(f"Recipe root must be an object: {path}")
+                converted = convert_recipe_ingredients_26x(raw, stats)
+                common_plan.add_json(rel, converted, label)
+                stats.recipes_stringified += 1
+                continue
+            if (
+                parts[0] == "assets"
+                and len(parts) >= 5
+                and parts[1] == MOD_ID
+                and parts[2] == "models"
+                and parts[3] == "item"
+                and path.suffix.lower() == ".json"
+            ):
+                # 26.x no longer resolves the geckolib item parent
+                # "minecraft:builtin/entity"; keep display/transform data and
+                # drop only the parent so the client stops logging
+                # "Missing block model".
+                raw = load_json(path)
+                if isinstance(raw, dict) and raw.get("parent") in (
+                    "minecraft:builtin/entity",
+                    "builtin/entity",
+                ):
+                    raw.pop("parent")
+                    common_plan.add_json(rel, raw, label)
+                    stats.stripped_builtin_entity_parents += 1
+                    continue
+            common_plan.add_bytes(remap_geckolib5_asset_path(rel), path.read_bytes(), label)
+            stats.common_generated_files += 1
+
+
+def copy_loader_tree_26x(
+    source_root: Path,
+    plan: OutputPlan,
+    *,
+    label_prefix: str,
+    skip_fn: Any = None,
+) -> int:
+    if not source_root.is_dir():
+        return 0
+    added = 0
+    for path in sorted(source_root.rglob("*")):
+        if not path.is_file():
+            continue
+        if path.name == "pack.mcmeta":
+            continue
+        rel = path.relative_to(source_root)
+        if skip_fn is not None and skip_fn(rel):
+            continue
+        plan.add_bytes(rel, path.read_bytes(), f"{label_prefix}:{rel.as_posix()}")
+        added += 1
+    return added
+
+
+def plan_neoforge_resources_26x(
+    root: Path, plan: OutputPlan, stats: Stats26x
+) -> None:
+    stats.neoforge_files += copy_loader_tree_26x(
+        root / "neoforge" / "src" / "generated" / "resources",
+        plan,
+        label_prefix="neoforge-generated",
+    )
+    stats.neoforge_files += copy_loader_tree_26x(
+        root / "neoforge" / "src" / "main" / "resources",
+        plan,
+        label_prefix="neoforge-main",
+        skip_fn=lambda rel: (
+            rel.as_posix() == "META-INF/neoforge.mods.toml"
+            or rel.name == "neoforge.mods.toml"
+        ),
+    )
+    # In the 1.21.1 canonical tree, NeoForge-only data is generated into common
+    # (data/neoforge/** and data/<ns>/neoforge/**). Mirror it for 26.x NeoForge.
+    common_gen = root / "common" / "src" / "generated" / "resources"
+    if common_gen.is_dir():
+        for path in sorted(common_gen.rglob("*")):
+            if not path.is_file() or path.name == "pack.mcmeta":
+                continue
+            rel = path.relative_to(common_gen)
+            parts = rel.parts
+            if len(parts) < 4 or parts[0] != "data":
+                continue
+            if parts[1] != "neoforge" and parts[2] != "neoforge":
+                continue
+            plan.add_bytes(rel, path.read_bytes(), f"generated:{rel.as_posix()}")
+            stats.neoforge_files += 1
+    logo = root / "common" / "src" / "main" / "resources" / "logo.png"
+    if logo.is_file() and Path("logo.png") not in plan.files:
+        plan.add_bytes(Path("logo.png"), logo.read_bytes(), "main:logo.png")
+        stats.neoforge_files += 1
+
+
+def make_flowing_fluid_entries_optional_26x(raw: dict[str, Any]) -> None:
+    """MC 26.4 merged flowing/still fluids into single IDs; mark flowing_* / *_flowing
+    fluid tag entries optional so 26.1.2-26.3 include them and 26.4 skips them cleanly."""
+    values = raw.get("values")
+    if not isinstance(values, list):
+        return
+    updated: list[Any] = []
+    for entry in values:
+        if isinstance(entry, str) and not entry.startswith("#"):
+            path_part = entry.split(":", 1)[1] if ":" in entry else entry
+            if path_part.startswith("flowing_") or path_part.endswith("_flowing"):
+                updated.append({"id": entry, "required": False})
+                continue
+        updated.append(entry)
+    raw["values"] = updated
+
+
+def plan_fabric_resources_26x(
+    root: Path, plan: OutputPlan, stats: Stats26x
+) -> None:
+    stats.fabric_files += copy_loader_tree_26x(
+        root / "fabric" / "src" / "generated" / "resources",
+        plan,
+        label_prefix="fabric-generated",
+    )
+    stats.fabric_files += copy_loader_tree_26x(
+        root / "fabric" / "src" / "main" / "resources",
+        plan,
+        label_prefix="fabric-main",
+        skip_fn=lambda rel: (
+            rel.as_posix() == "fabric.mod.json"
+            or rel.name == "fabric.mod.json"
+            or rel.name.endswith(".mixins.json")
+        ),
+    )
+    for rel, content in list(plan.files.items()):
+        parts = rel.parts
+        if (
+            len(parts) >= 5
+            and parts[0] == "data"
+            and parts[2] == "tags"
+            and parts[3] == "fluid"
+            and rel.suffix.lower() == ".json"
+        ):
+            raw = json.loads(content.decode("utf-8"))
+            if isinstance(raw, dict):
+                make_flowing_fluid_entries_optional_26x(raw)
+                plan.files[rel] = (json.dumps(raw, indent=2) + "\n").encode("utf-8")
+    logo = root / "common" / "src" / "main" / "resources" / "logo.png"
+    if logo.is_file() and Path("logo.png") not in plan.files:
+        plan.add_bytes(Path("logo.png"), logo.read_bytes(), "main:logo.png")
+        stats.fabric_files += 1
+
+
+def build_plans_26x(
+    root: Path, output_root: Path
+) -> tuple[dict[str, OutputPlan], Stats26x, Path]:
+    main_root = root / "common" / "src" / "main" / "resources"
+    gen_root = root / "common" / "src" / "generated" / "resources"
+    if not main_root.is_dir():
+        raise FileNotFoundError(f"Main resources directory not found: {main_root}")
+    if not gen_root.is_dir():
+        raise FileNotFoundError(f"Generated resources directory not found: {gen_root}")
+
+    band_root = output_root / BAND_26X
+    plans = {
+        part: OutputPlan(part, generated_resources_root_26x(band_root, part))
+        for part in OUTPUT_PARTS_26X
+    }
+    for part in VERSION_PARTS_26X:
+        plans[part] = OutputPlan(part, version_resources_root_26x(band_root, part))
+    stats = Stats26x()
+
+    plan_common_main_resources_26x(root, plans["common"], stats)
+    plan_common_generated_resources_26x(
+        root, plans["common"], plans["mcEarly"], plans["mc263Plus"], stats
+    )
+    plan_item_model_definitions_26x(root, plans["common"], stats)
+    plan_neoforge_resources_26x(root, plans["neoforge"], stats)
+    plan_fabric_resources_26x(root, plans["fabric"], stats)
+    return plans, stats, band_root
+
+
 def build_plans(
     root: Path, output_root: Path
 ) -> tuple[dict[str, OutputPlan], Stats, FallbackTracker, Path]:
@@ -1190,17 +1697,63 @@ def print_summary(
         print("  UNMAPPED 1.21-only IDs: none")
 
 
+def print_summary_26x(
+    root: Path,
+    band_root: Path,
+    plans: dict[str, OutputPlan],
+    stats: Stats26x,
+    dry_run: bool,
+) -> None:
+    mode = "dry-run; no files written" if dry_run else "write mode"
+    print(f"Target: 26.x ({mode})")
+    print(f"Canonical root: {root}")
+    print(f"Band root: {band_root}")
+    print("Output plans:")
+    for part in ALL_PARTS_26X:
+        plan = plans[part]
+        print(f"  {part}: {len(plan.files)} files -> {plan.root}")
+    print("Recipes:")
+    print(
+        f"  converted={stats.recipes_stringified} "
+        f"ingredient item->string={stats.ingredients_item_to_string} "
+        f"tag->string={stats.ingredients_tag_to_string}"
+    )
+    print("Item model definitions:")
+    print(
+        f"  models/item={stats.model_item_sources} "
+        f"items={stats.item_model_defs} "
+        f"special(geckolib)={stats.item_model_defs_special} "
+        f"model={stats.item_model_defs - stats.item_model_defs_special} "
+        f"builtin/entity parent stripped={stats.stripped_builtin_entity_parents}"
+    )
+    if stats.item_model_overrides:
+        print(f"  overrides present ({len(stats.item_model_overrides)}):")
+        for entry in stats.item_model_overrides:
+            print(f"    {entry}")
+    else:
+        print("  overrides present: none")
+    print("Resource copies:")
+    print(
+        f"  common main={stats.common_main_files} "
+        f"common generated={stats.common_generated_files} "
+        f"mcEarly={stats.early_version_files} "
+        f"mc263Plus={stats.late_version_files} "
+        f"neoforge={stats.neoforge_files} fabric={stats.fabric_files}"
+    )
+    print("pack.mcmeta: omitted")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Sync Molta's 1.21.1 canonical resources into mc-1.20.1 "
-            "(Phase 3) and, as a future stub, mc-26.x (Phase 4)."
+            "(Phase 3) or mc-26.x (Phase 4)."
         )
     )
     parser.add_argument(
         "--target",
         required=True,
-        help="Target Minecraft band: 1.20.1 (implemented) or 26.x (stub)",
+        help="Target Minecraft band: 1.20.1 or 26.x",
     )
     parser.add_argument(
         "--dry-run",
@@ -1217,17 +1770,11 @@ def main(argv: list[str] | None = None) -> int:
         "--output-root",
         type=Path,
         default=None,
-        help="Root that receives mc-1.20.1/ (default: --root)",
+        help="Root that receives mc-1.20.1/ or mc-26.x/ (default: --root)",
     )
     args = parser.parse_args(argv)
 
-    if args.target == "26.x":
-        print(
-            "Target 26.x is not implemented in Phase 3; planned for Phase 4.",
-            file=sys.stderr,
-        )
-        return 2
-    if args.target != "1.20.1":
+    if args.target not in {"1.20.1", "26.x"}:
         print(
             f"Unsupported target: {args.target} (expected 1.20.1 or 26.x)",
             file=sys.stderr,
@@ -1236,6 +1783,28 @@ def main(argv: list[str] | None = None) -> int:
 
     root = args.root.resolve()
     output_root = args.output_root.resolve() if args.output_root else root
+
+    if args.target == "26.x":
+        try:
+            plans_26x, stats_26x, band_root_26x = build_plans_26x(root, output_root)
+        except (FileNotFoundError, ValueError, OSError, json.JSONDecodeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print_summary_26x(
+            root, band_root_26x, plans_26x, stats_26x, args.dry_run
+        )
+        if args.dry_run:
+            return 0
+        total_files = 0
+        for part in ALL_PARTS_26X:
+            plan = plans_26x[part]
+            if plan.root.exists():
+                shutil.rmtree(plan.root)
+            plan.write()
+            total_files += len(plan.files)
+        print(f"Wrote {total_files} files under {band_root_26x}")
+        return 0
+
     try:
         plans, stats, tracker, band_root = build_plans(root, output_root)
         audit = audit_vanilla_1_21_ids(root)

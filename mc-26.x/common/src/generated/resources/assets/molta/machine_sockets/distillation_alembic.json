@@ -1,0 +1,50 @@
+{
+  "machine": "distillation_alembic",
+  "socket_half_px": 4.0,
+  "cells": [
+    {
+      "right": 0,
+      "up": 0,
+      "back": 0,
+      "faces": {
+        "front": 1.0,
+        "back": 1.0,
+        "left": 1.0,
+        "down": 0.0
+      }
+    },
+    {
+      "right": 1,
+      "up": 0,
+      "back": 0,
+      "faces": {
+        "front": 1.0,
+        "back": 1.0,
+        "right": 1.0,
+        "down": 0.0
+      }
+    },
+    {
+      "right": 0,
+      "up": 1,
+      "back": 0,
+      "faces": {
+        "front": 3.0,
+        "back": 3.0,
+        "left": 2.0,
+        "up": 4.0
+      }
+    },
+    {
+      "right": 1,
+      "up": 1,
+      "back": 0,
+      "faces": {
+        "front": 3.0,
+        "back": 3.0,
+        "right": 3.0,
+        "up": 1.0
+      }
+    }
+  ]
+}

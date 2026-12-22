@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_aluminum",
+    {
+      "id": "molta:molten_aluminum_flowing",
+      "required": false
+    }
+  ]
+}

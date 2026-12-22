@@ -1,0 +1,15 @@
+{
+  "type": "molta:distilling",
+  "input_a": "molta:coal_dust",
+  "input_a_count": 2,
+  "input_b": "molta:cinder_gold_dust",
+  "input_b_count": 1,
+  "input_fluid": {
+    "amount": 1000,
+    "id": "minecraft:lava"
+  },
+  "output_fluid": {
+    "amount": 500,
+    "id": "molta:geothermal_fuel"
+  }
+}

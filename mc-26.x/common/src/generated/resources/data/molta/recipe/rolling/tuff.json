@@ -1,0 +1,9 @@
+{
+  "type": "molta:rolling",
+  "input": "minecraft:cobbled_deepslate",
+  "input_count": 2,
+  "result": {
+    "count": 1,
+    "id": "minecraft:tuff"
+  }
+}

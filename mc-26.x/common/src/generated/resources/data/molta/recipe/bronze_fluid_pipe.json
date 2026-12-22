@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "molta:bronze_ingot"
+  },
+  "pattern": [
+    "III"
+  ],
+  "result": {
+    "count": 8,
+    "id": "molta:bronze_fluid_pipe"
+  }
+}

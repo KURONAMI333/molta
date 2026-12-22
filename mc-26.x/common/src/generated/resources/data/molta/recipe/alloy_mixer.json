@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "molta:cast_iron_casing",
+    "G": "molta:forged_glass",
+    "L": "molta:lead_plate",
+    "R": "molta:cast_iron_gear"
+  },
+  "pattern": [
+    "###",
+    "GRG",
+    "LLL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:alloy_mixer"
+  }
+}

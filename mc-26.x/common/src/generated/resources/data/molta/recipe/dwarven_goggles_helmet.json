@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "molta:bronze_plate",
+    "G": "molta:forged_glass"
+  },
+  "pattern": [
+    "GGG",
+    "B B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:dwarven_goggles_helmet"
+  }
+}

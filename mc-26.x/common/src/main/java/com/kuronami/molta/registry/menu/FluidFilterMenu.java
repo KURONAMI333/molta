@@ -1,0 +1,129 @@
+package com.kuronami.molta.registry.menu;
+
+import com.kuronami.molta.transfer.MoltaSlots;
+
+import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
+
+public class FluidFilterMenu extends AbstractContainerMenu {
+    public static final int BUTTON_TOGGLE_MODE = 0;
+
+    private final FluidFilterBlockEntity filter;
+    private final IntSplitContainerData data = new IntSplitContainerData(1);
+
+    public FluidFilterMenu(int windowId, Inventory playerInventory, BlockPos pos) {
+        this(windowId, playerInventory, resolveFilter(playerInventory, pos));
+    }
+
+    private static FluidFilterBlockEntity resolveFilter(Inventory playerInventory, BlockPos pos) {
+        if (playerInventory == null || pos == null || playerInventory.player == null) {
+            return null;
+        }
+        BlockEntity be;
+        try {
+            be = playerInventory.player.level().getBlockEntity(pos);
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+        return be instanceof FluidFilterBlockEntity filter ? filter : null;
+    }
+
+    public FluidFilterMenu(int windowId, Inventory playerInventory, FluidFilterBlockEntity filter) {
+        super(ModMenus.FLUID_FILTER.get(), windowId);
+        this.filter = filter;
+        MoltaItemInventory inv = filter != null ? filter.getInventory() : new MoltaItemInventory(5);
+        for (int i = 0; i < 5; i++) {
+            addSlot(new MoltaSlot(inv, i, 44 + i * 18, 36));
+        }
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(MoltaSlots.player(playerInventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            addSlot(MoltaSlots.player(playerInventory, col, 8 + col * 18, 142));
+        }
+        addDataSlots(data);
+        refreshFromFilter();
+    }
+
+    public FluidFilterBlockEntity filter() {
+        return filter;
+    }
+
+    public IntSplitContainerData data() {
+        return data;
+    }
+
+    public void refreshFromFilter() {
+        if (filter == null) {
+            return;
+        }
+        data.setValue(0, filter.isWhitelist() ? 1 : 0);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_TOGGLE_MODE && filter != null) {
+            filter.toggleMode();
+            refreshFromFilter();
+            return true;
+        }
+        return super.clickMenuButton(player, id);
+    }
+
+    @Override
+    public void broadcastChanges() {
+        refreshFromFilter();
+        super.broadcastChanges();
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        BlockEntity be = filter;
+        if (be == null || be.isRemoved() || be.getLevel() == null) {
+            return false;
+        }
+        if (be.getLevel().getBlockEntity(be.getBlockPos()) != be) {
+            return false;
+        }
+        return player.distanceToSqr(
+                be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + 0.5, be.getBlockPos().getZ() + 0.5) <= 64.0;
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        ItemStack result = ItemStack.EMPTY;
+        Slot slot = slots.get(index);
+        if (slot == null || !slot.hasItem()) {
+            return result;
+        }
+        ItemStack stack = slot.getItem();
+        result = stack.copy();
+        if (index < 5) {
+            if (!moveItemStackTo(stack, 5, slots.size(), true)) {
+                return ItemStack.EMPTY;
+            }
+        } else if (!moveItemStackTo(stack, 0, 5, false)) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        if (stack.getCount() == result.getCount()) {
+            return ItemStack.EMPTY;
+        }
+        slot.onTake(player, stack);
+        return result;
+    }
+}

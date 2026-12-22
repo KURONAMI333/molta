@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/subterranean_relay",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

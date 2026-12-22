@@ -1,0 +1,9 @@
+{
+  "type": "molta:rolling",
+  "input": "minecraft:gravel",
+  "input_count": 2,
+  "result": {
+    "count": 1,
+    "id": "minecraft:andesite"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/side_port",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "molta:molta/tantalum",
+  "criteria": {
+    "has_quench_master": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:quenching_bath"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.quench_master.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "molta:quenching_bath"
+    },
+    "title": {
+      "translate": "advancements.molta.quench_master.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_quench_master"
+    ]
+  ],
+  "rewards": {
+    "experience": 120
+  },
+  "sends_telemetry_event": true
+}

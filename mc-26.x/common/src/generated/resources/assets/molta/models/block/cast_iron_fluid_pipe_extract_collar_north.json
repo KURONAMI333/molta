@@ -1,0 +1,67 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "rotation": 90,
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
+        },
+        "east": {
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
+        },
+        "north": {
+          "texture": "#flange"
+        },
+        "south": {
+          "texture": "#flange"
+        },
+        "up": {
+          "rotation": 90,
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
+        },
+        "west": {
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
+        }
+      },
+      "from": [
+        3,
+        3,
+        0.05
+      ],
+      "to": [
+        13,
+        13,
+        2.05
+      ]
+    }
+  ],
+  "textures": {
+    "flange": "molta:block/cast_iron_fluid_pipe_extract",
+    "particle": "molta:block/cast_iron_fluid_pipe"
+  }
+}

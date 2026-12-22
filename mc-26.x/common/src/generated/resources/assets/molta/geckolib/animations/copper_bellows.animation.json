@@ -1,0 +1,107 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.copper_bellows.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "top_board": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              3,
+              0,
+              0
+            ],
+            "2.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "crank_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.4": [
+              0,
+              0,
+              90
+            ]
+          }
+        }
+      }
+    },
+    "animation.copper_bellows.work": {
+      "loop": true,
+      "animation_length": 0.92,
+      "bones": {
+        "top_board": {
+          "rotation": {
+            "0.0": [
+              14,
+              0,
+              0
+            ],
+            "0.46": [
+              -10,
+              0,
+              0
+            ],
+            "0.92": [
+              14,
+              0,
+              0
+            ]
+          }
+        },
+        "pleats": {
+          "scale": {
+            "0.0": [
+              1,
+              1.18,
+              1
+            ],
+            "0.46": [
+              1,
+              0.72,
+              1
+            ],
+            "0.92": [
+              1,
+              1.18,
+              1
+            ]
+          }
+        },
+        "crank_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.92": [
+              0,
+              0,
+              360
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.389": {
+          "effect": "molta:bellows_puff"
+        }
+      }
+    }
+  }
+}

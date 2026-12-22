@@ -1,0 +1,15 @@
+{
+  "type": "molta:distilling",
+  "input_a": "#minecraft:coals",
+  "input_a_count": 2,
+  "input_b": "#c:seeds",
+  "input_b_count": 4,
+  "input_fluid": {
+    "amount": 500,
+    "id": "minecraft:water"
+  },
+  "output_fluid": {
+    "amount": 500,
+    "id": "molta:catalyst_oil"
+  }
+}

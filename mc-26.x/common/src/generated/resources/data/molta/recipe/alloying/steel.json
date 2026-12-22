@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/steel"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:ingots/steel"
+      ]
+    }
+  ],
+  "type": "molta:alloying",
+  "amount_a": 144,
+  "amount_b": 144,
+  "input_a": "c:molten_iron",
+  "input_b": "c:molten_cast_iron",
+  "output": {
+    "amount": 288,
+    "id": "molta:molten_steel"
+  }
+}

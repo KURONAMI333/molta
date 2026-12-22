@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": "molta:tin_gear",
+    "P": "molta:tin_plate"
+  },
+  "pattern": [
+    "P P",
+    " G ",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:byproduct_sieve"
+  }
+}

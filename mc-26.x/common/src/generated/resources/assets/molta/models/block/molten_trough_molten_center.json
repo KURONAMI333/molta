@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "fluid": "molta:block/molten_iron_surface",
+    "particle": "molta:block/molten_trough_side"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2.05,
+        3
+      ],
+      "to": [
+        13,
+        2.6,
+        13
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#fluid",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

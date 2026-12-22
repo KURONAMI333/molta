@@ -1,0 +1,8 @@
+{
+  "type": "molta:rolling",
+  "input": "molta:tantalum_ingot",
+  "result": {
+    "count": 1,
+    "id": "molta:tantalum_plate"
+  }
+}

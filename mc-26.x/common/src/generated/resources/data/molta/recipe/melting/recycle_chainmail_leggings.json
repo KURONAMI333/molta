@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "minecraft:chainmail_leggings",
+  "output": {
+    "amount": 288,
+    "id": "molta:molten_iron"
+  }
+}

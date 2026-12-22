@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "minecraft:iron_leggings",
+  "output": {
+    "amount": 432,
+    "id": "molta:molten_iron"
+  }
+}

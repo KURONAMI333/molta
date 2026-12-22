@@ -1,0 +1,14 @@
+{
+  "values": [
+    "molta:raw_tin_block",
+    "molta:raw_lead_block",
+    "molta:cast_iron_block",
+    "molta:tin_block",
+    "molta:lead_block",
+    "molta:bronze_block",
+    "molta:cinder_gold_block",
+    "molta:tantalum_block",
+    "molta:palladium_block",
+    "molta:moltanium_block"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:tantalum_nugget",
+    "molta:tantalum_nugget",
+    "molta:tantalum_nugget",
+    "molta:tantalum_nugget",
+    "molta:tantalum_nugget",
+    "molta:tantalum_nugget",
+    "molta:tantalum_nugget",
+    "molta:tantalum_nugget",
+    "molta:tantalum_nugget"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:tantalum_ingot"
+  }
+}

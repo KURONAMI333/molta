@@ -1,0 +1,8 @@
+{
+  "type": "molta:crushing",
+  "input": "minecraft:gravel",
+  "primary_output": {
+    "count": 1,
+    "id": "minecraft:sand"
+  }
+}

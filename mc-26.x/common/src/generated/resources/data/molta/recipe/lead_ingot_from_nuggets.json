@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:lead_nugget",
+    "molta:lead_nugget",
+    "molta:lead_nugget",
+    "molta:lead_nugget",
+    "molta:lead_nugget",
+    "molta:lead_nugget",
+    "molta:lead_nugget",
+    "molta:lead_nugget",
+    "molta:lead_nugget"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:lead_ingot"
+  }
+}

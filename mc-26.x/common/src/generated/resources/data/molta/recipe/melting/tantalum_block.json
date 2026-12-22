@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "molta:tantalum_block",
+  "output": {
+    "amount": 1296,
+    "id": "molta:molten_tantalum"
+  }
+}

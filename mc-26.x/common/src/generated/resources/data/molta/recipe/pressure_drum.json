@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "molta:cast_iron_plate",
+    "L": "molta:lead_plate",
+    "T": "molta:cast_iron_tank"
+  },
+  "pattern": [
+    "III",
+    "ITI",
+    "LLL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:pressure_drum"
+  }
+}

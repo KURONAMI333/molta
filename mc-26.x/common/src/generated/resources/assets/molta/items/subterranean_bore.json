@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/subterranean_bore",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/first_boiler",
+  "criteria": {
+    "has_steam_crusher": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:steam_crusher"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.steam_crusher.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:steam_crusher"
+    },
+    "title": {
+      "translate": "advancements.molta.steam_crusher.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_steam_crusher"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

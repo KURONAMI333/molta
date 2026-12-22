@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/steam_roller",
+  "criteria": {
+    "has_heavy_blast_door": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:heavy_blast_door"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.heavy_blast_door.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:heavy_blast_door"
+    },
+    "title": {
+      "translate": "advancements.molta.heavy_blast_door.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_heavy_blast_door"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

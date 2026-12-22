@@ -1,0 +1,8 @@
+{
+  "type": "molta:rolling",
+  "input": "molta:tin_ingot",
+  "result": {
+    "count": 1,
+    "id": "molta:tin_plate"
+  }
+}

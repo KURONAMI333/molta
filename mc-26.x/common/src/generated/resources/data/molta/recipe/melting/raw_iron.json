@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "minecraft:raw_iron",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_iron"
+  }
+}

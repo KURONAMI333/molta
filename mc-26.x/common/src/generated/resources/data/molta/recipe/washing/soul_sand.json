@@ -1,0 +1,13 @@
+{
+  "type": "molta:washing",
+  "bonus_primary_chance": 0.2,
+  "bonus_primary_nugget": {
+    "count": 1,
+    "id": "minecraft:gold_nugget"
+  },
+  "input": "minecraft:soul_sand",
+  "primary_output": {
+    "count": 1,
+    "id": "minecraft:quartz"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "molta:crushing",
+  "input": "minecraft:netherrack",
+  "primary_output": {
+    "count": 1,
+    "id": "minecraft:glowstone_dust"
+  },
+  "secondary_chance": 0.25,
+  "secondary_output": {
+    "count": 1,
+    "id": "minecraft:quartz"
+  }
+}

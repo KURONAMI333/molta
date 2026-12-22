@@ -1,0 +1,13 @@
+{
+  "type": "molta:sawing",
+  "input": "#minecraft:beds",
+  "output": {
+    "count": 2,
+    "id": "minecraft:white_wool"
+  },
+  "secondary_chance": 0.5,
+  "secondary_output": {
+    "count": 1,
+    "id": "molta:sawdust"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/nickel"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:storage_blocks/nickel"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": "#c:storage_blocks/nickel",
+  "output": {
+    "amount": 1296,
+    "id": "molta:molten_nickel"
+  }
+}

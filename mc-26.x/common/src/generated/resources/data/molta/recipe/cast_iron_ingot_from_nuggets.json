@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:cast_iron_nugget",
+    "molta:cast_iron_nugget",
+    "molta:cast_iron_nugget",
+    "molta:cast_iron_nugget",
+    "molta:cast_iron_nugget",
+    "molta:cast_iron_nugget",
+    "molta:cast_iron_nugget",
+    "molta:cast_iron_nugget",
+    "molta:cast_iron_nugget"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:cast_iron_ingot"
+  }
+}

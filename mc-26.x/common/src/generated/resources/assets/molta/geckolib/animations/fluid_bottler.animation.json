@@ -1,0 +1,122 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fluid_bottler.deploy": {
+      "animation_length": 0.8,
+      "sound_effects": {
+        "0.05": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.45": {
+          "effect": "molta:deploy_lock"
+        }
+      },
+      "bones": {
+        "nozzle_head": {
+          "position": {
+            "0.0": [
+              0,
+              2,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.fluid_bottler.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "nozzle_head": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0.25,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.fluid_bottler.work": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "nozzle_head": {
+          "position": {
+            "0.0": [
+              0,
+              0.5,
+              0
+            ],
+            "0.3": [
+              0,
+              -2.0,
+              0
+            ],
+            "0.75": [
+              0,
+              -2.0,
+              0
+            ],
+            "1.0": [
+              0,
+              0.5,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.fluid_bottler.overclock": {
+      "loop": true,
+      "animation_length": 0.7,
+      "bones": {
+        "nozzle_head": {
+          "position": {
+            "0.0": [
+              0,
+              0.5,
+              0
+            ],
+            "0.21": [
+              0,
+              -2.0,
+              0
+            ],
+            "0.52": [
+              0,
+              -2.0,
+              0
+            ],
+            "0.7": [
+              0,
+              0.5,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

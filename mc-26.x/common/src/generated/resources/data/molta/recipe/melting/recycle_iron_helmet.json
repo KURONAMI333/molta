@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "minecraft:iron_helmet",
+  "output": {
+    "amount": 288,
+    "id": "molta:molten_iron"
+  }
+}

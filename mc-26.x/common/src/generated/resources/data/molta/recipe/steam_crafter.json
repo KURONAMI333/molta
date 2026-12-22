@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "molta:cast_iron_casing",
+    "G": "molta:precision_gearwork",
+    "W": "minecraft:crafting_table"
+  },
+  "pattern": [
+    "#W#",
+    "#G#",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_crafter"
+  }
+}

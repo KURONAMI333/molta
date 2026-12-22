@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "minecraft:iron_chestplate",
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_iron"
+  }
+}

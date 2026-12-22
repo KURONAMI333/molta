@@ -1,0 +1,13 @@
+{
+  "type": "molta:sawing",
+  "input": "minecraft:bamboo_block",
+  "output": {
+    "count": 6,
+    "id": "minecraft:bamboo_planks"
+  },
+  "secondary_chance": 1.0,
+  "secondary_output": {
+    "count": 1,
+    "id": "molta:sawdust"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/steam_harvester_dock",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

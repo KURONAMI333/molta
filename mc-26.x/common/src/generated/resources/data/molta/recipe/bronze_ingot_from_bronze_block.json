@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:bronze_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "molta:bronze_ingot"
+  }
+}

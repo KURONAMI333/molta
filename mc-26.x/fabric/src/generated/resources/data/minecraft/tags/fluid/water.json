@@ -1,0 +1,135 @@
+{
+  "replace": false,
+  "values": [
+    "molta:catalyst_oil",
+    {
+      "id": "molta:catalyst_oil_flowing",
+      "required": false
+    },
+    "molta:coolant_fluid",
+    {
+      "id": "molta:coolant_fluid_flowing",
+      "required": false
+    },
+    "molta:geothermal_fuel",
+    {
+      "id": "molta:geothermal_fuel_flowing",
+      "required": false
+    },
+    "molta:growth_mist",
+    {
+      "id": "molta:growth_mist_flowing",
+      "required": false
+    },
+    "molta:healing_mist",
+    {
+      "id": "molta:healing_mist_flowing",
+      "required": false
+    },
+    "molta:molten_iron",
+    {
+      "id": "molta:molten_iron_flowing",
+      "required": false
+    },
+    "molta:molten_copper",
+    {
+      "id": "molta:molten_copper_flowing",
+      "required": false
+    },
+    "molta:molten_gold",
+    {
+      "id": "molta:molten_gold_flowing",
+      "required": false
+    },
+    "molta:molten_tin",
+    {
+      "id": "molta:molten_tin_flowing",
+      "required": false
+    },
+    "molta:molten_lead",
+    {
+      "id": "molta:molten_lead_flowing",
+      "required": false
+    },
+    "molta:molten_cast_iron",
+    {
+      "id": "molta:molten_cast_iron_flowing",
+      "required": false
+    },
+    "molta:molten_bronze",
+    {
+      "id": "molta:molten_bronze_flowing",
+      "required": false
+    },
+    "molta:molten_cinder_gold",
+    {
+      "id": "molta:molten_cinder_gold_flowing",
+      "required": false
+    },
+    "molta:molten_tantalum",
+    {
+      "id": "molta:molten_tantalum_flowing",
+      "required": false
+    },
+    "molta:molten_palladium",
+    {
+      "id": "molta:molten_palladium_flowing",
+      "required": false
+    },
+    "molta:molten_moltanium",
+    {
+      "id": "molta:molten_moltanium_flowing",
+      "required": false
+    },
+    "molta:molten_zinc",
+    {
+      "id": "molta:molten_zinc_flowing",
+      "required": false
+    },
+    "molta:molten_silver",
+    {
+      "id": "molta:molten_silver_flowing",
+      "required": false
+    },
+    "molta:molten_nickel",
+    {
+      "id": "molta:molten_nickel_flowing",
+      "required": false
+    },
+    "molta:molten_aluminum",
+    {
+      "id": "molta:molten_aluminum_flowing",
+      "required": false
+    },
+    "molta:molten_osmium",
+    {
+      "id": "molta:molten_osmium_flowing",
+      "required": false
+    },
+    "molta:molten_brass",
+    {
+      "id": "molta:molten_brass_flowing",
+      "required": false
+    },
+    "molta:molten_electrum",
+    {
+      "id": "molta:molten_electrum_flowing",
+      "required": false
+    },
+    "molta:molten_invar",
+    {
+      "id": "molta:molten_invar_flowing",
+      "required": false
+    },
+    "molta:molten_constantan",
+    {
+      "id": "molta:molten_constantan_flowing",
+      "required": false
+    },
+    "molta:molten_steel",
+    {
+      "id": "molta:molten_steel_flowing",
+      "required": false
+    }
+  ]
+}

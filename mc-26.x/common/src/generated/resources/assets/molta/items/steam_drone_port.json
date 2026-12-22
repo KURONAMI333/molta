@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/steam_drone_port",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

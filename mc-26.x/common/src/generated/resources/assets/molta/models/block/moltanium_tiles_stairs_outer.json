@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "molta:block/moltanium_tiles",
+    "side": "molta:block/moltanium_tiles",
+    "top": "molta:block/moltanium_tiles"
+  }
+}

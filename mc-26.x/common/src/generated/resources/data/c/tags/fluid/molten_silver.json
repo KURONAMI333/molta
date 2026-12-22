@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_silver",
+    {
+      "id": "molta:molten_silver_flowing",
+      "required": false
+    }
+  ]
+}

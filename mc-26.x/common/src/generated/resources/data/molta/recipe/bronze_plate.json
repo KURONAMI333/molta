@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:bronze_ingot",
+    "molta:bronze_ingot",
+    "molta:smithing_hammer"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:bronze_plate"
+  }
+}

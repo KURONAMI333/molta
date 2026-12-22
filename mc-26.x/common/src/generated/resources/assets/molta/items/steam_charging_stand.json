@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/steam_charging_stand",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

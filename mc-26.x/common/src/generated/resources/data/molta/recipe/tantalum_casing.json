@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "molta:cast_iron_casing",
+    "L": "molta:lead_plate",
+    "T": "molta:tantalum_plate"
+  },
+  "pattern": [
+    "TTT",
+    "LCL",
+    "TTT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:tantalum_casing"
+  }
+}

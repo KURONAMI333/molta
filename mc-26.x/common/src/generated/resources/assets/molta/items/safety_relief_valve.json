@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/safety_relief_valve",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

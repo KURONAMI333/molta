@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/alloy_mixer",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:plates/silver"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:plates/silver"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": "#c:plates/silver",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_silver"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": "molta:plate_cast",
+  "fluid": "c:molten_tantalum",
+  "result": {
+    "count": 1,
+    "id": "molta:tantalum_plate"
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.waste_heat_boiler.deploy": {
+      "animation_length": 1.1,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.34": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.84": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "top_impeller": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "side_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              180,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.waste_heat_boiler.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "top_impeller": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.4": [
+              0,
+              90,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -24
+            ],
+            "1.2": [
+              0,
+              0,
+              -18
+            ],
+            "2.4": [
+              0,
+              0,
+              -24
+            ]
+          }
+        }
+      }
+    },
+    "animation.waste_heat_boiler.work": {
+      "loop": true,
+      "animation_length": 1.1,
+      "bones": {
+        "top_impeller": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "side_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              10
+            ],
+            "0.55": [
+              0,
+              0,
+              32
+            ],
+            "1.1": [
+              0,
+              0,
+              10
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.501": {
+          "effect": "molta:steam_puff"
+        }
+      }
+    },
+    "animation.waste_heat_boiler.overclock": {
+      "loop": true,
+      "animation_length": 0.85,
+      "bones": {
+        "top_impeller": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "side_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              22
+            ],
+            "0.416": [
+              0,
+              0,
+              42
+            ],
+            "0.85": [
+              0,
+              0,
+              22
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.378": {
+          "effect": "molta:steam_puff"
+        }
+      }
+    }
+  }
+}

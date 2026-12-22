@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "molta:copper_plate",
+    "i": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "P P",
+    " i ",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:copper_gear"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "molta:rolling",
+  "input": "molta:cinder_gold_ingot",
+  "result": {
+    "count": 1,
+    "id": "molta:cinder_gold_plate"
+  }
+}

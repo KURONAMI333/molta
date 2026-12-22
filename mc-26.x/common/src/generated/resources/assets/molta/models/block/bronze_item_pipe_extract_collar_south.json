@@ -1,0 +1,67 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "rotation": 90,
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
+        },
+        "east": {
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
+        },
+        "north": {
+          "texture": "#flange"
+        },
+        "south": {
+          "texture": "#flange"
+        },
+        "up": {
+          "rotation": 90,
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
+        },
+        "west": {
+          "texture": "#flange",
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            13.0
+          ]
+        }
+      },
+      "from": [
+        3,
+        3,
+        13.95
+      ],
+      "to": [
+        13,
+        13,
+        15.95
+      ]
+    }
+  ],
+  "textures": {
+    "flange": "molta:block/bronze_item_pipe_extract",
+    "particle": "molta:block/bronze_item_pipe"
+  }
+}

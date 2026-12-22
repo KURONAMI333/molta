@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "molta:block/crucible_melter"
+    }
+  }
+}

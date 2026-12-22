@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "molta:block/molten_tin_block"
+    }
+  }
+}

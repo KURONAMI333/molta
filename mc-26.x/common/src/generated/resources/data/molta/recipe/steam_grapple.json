@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "molta:bronze_plate",
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "C",
+    "B",
+    "S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_grapple"
+  }
+}

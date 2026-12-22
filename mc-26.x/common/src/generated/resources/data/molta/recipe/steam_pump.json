@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "molta:bronze_casing",
+    "F": "molta:bronze_fluid_pipe",
+    "P": "molta:bronze_plate",
+    "R": "molta:bronze_gear"
+  },
+  "pattern": [
+    "###",
+    "FRF",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_pump"
+  }
+}

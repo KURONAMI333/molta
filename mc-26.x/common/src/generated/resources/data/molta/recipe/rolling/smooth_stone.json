@@ -1,0 +1,8 @@
+{
+  "type": "molta:rolling",
+  "input": "minecraft:cobblestone",
+  "result": {
+    "count": 1,
+    "id": "minecraft:smooth_stone"
+  }
+}

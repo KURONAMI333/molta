@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/large_bronze_vault",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

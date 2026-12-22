@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "molta:bronze_plate",
+    "C": "minecraft:copper_ingot",
+    "T": "molta:cast_iron_tank",
+    "V": "molta:steam_saver_valve"
+  },
+  "pattern": [
+    " B ",
+    "TVT",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:portable_steam_boiler"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "values": {
+    "molta:sawdust": {
+      "burn_time": 100
+    },
+    "molta:sawdust_briquette": {
+      "burn_time": 1600
+    }
+  }
+}

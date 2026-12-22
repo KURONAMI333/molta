@@ -1,0 +1,108 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+    id 'idea'
+}
+
+base {
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
+}
+
+neoForge {
+    version = neoforge_version
+
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.getByName(mod_id)
+    }
+}
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+def kgJarPath = rootProject.file(System.getenv('KG_JAR_NEOFORGE') ?: "../../release-jars/kuronami_guide-2.2.0+neoforge-${minecraft_version}.jar")
+if (!kgJarPath.exists()) {
+    throw new GradleException("Kuronami's Guide NeoForge jar not found: ${kgJarPath.absolutePath}")
+}
+
+dependencies {
+    compileOnly group: 'com.google.code.gson', name: 'gson', version: '2.11.0'
+    compileOnly group: 'org.jetbrains', name: 'annotations', version: '26.0.2'
+
+    compileOnly files(kgJarPath)
+    localRuntime files(kgJarPath)
+
+    implementation "maven.modrinth:geckolib:${geckolib_nf_mr}"
+    compileOnly "maven.modrinth:jei:${jei_nf_mr}"
+    compileOnly "maven.modrinth:jade:${jade_nf_mr}"
+    compileOnly "maven.modrinth:curios:${curios_nf_mr}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation(project(':common')) {
+        capabilities {
+            requireCapability "$group:$mod_id"
+        }
+    }
+    testRuntimeOnly files(kgJarPath)
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+def mcSel = (rootProject.findProperty('mc') ?: '26.3').toString()
+sourceSets.main.java {
+    if (mcSel in ['26.1.2', '26.2']) {
+        srcDir 'src/mcEarly/java'
+        srcDir(mcSel == '26.1.2' ? 'src/mc261/java' : 'src/mc262/java')
+    } else {
+        srcDir 'src/mc263Plus/java'
+        if (mcSel == '26.3') {
+            srcDir 'src/mcMid/java'
+        }
+    }
+    if (mcSel == '26.4') {
+        srcDir 'src/mc264/java'
+    } else {
+        srcDir 'src/mcPre264/java'
+    }
+}
+
+processResources {
+    exclude 'molta.accesswidener'
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName.set("${mod_id}-neoforge-${minecraft_version}-${mod_version}.jar")
+}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/great_forge_press",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

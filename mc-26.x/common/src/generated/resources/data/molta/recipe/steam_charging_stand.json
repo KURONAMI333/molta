@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "molta:bronze_casing",
+    "C": "molta:copper_plate",
+    "G": "molta:bronze_gear"
+  },
+  "pattern": [
+    "BBB",
+    "BGB",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_charging_stand"
+  }
+}

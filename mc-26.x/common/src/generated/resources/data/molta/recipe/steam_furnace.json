@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "molta:cast_iron_casing",
+    "F": "molta:cast_iron_grate",
+    "G": "molta:forged_glass",
+    "P": "molta:cast_iron_plate"
+  },
+  "pattern": [
+    "P#P",
+    "GFG",
+    "P#P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_furnace"
+  }
+}

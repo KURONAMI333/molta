@@ -1,0 +1,13 @@
+{
+  "type": "molta:sawing",
+  "input": "#minecraft:planks",
+  "output": {
+    "count": 4,
+    "id": "minecraft:stick"
+  },
+  "secondary_chance": 0.5,
+  "secondary_output": {
+    "count": 1,
+    "id": "molta:sawdust"
+  }
+}

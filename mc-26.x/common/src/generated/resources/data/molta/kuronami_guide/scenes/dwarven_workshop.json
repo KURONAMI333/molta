@@ -1,0 +1,178 @@
+{
+  "title": "Dwarven Forge Architecture",
+  "size": 5,
+  "scale": 0.92,
+  "height": 126,
+  "static": true,
+  "yaw": -32.0,
+  "pitch": 26.0,
+  "blocks": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        4,
+        0,
+        4
+      ],
+      "state": "molta:gilded_forge_tiles"
+    },
+    {
+      "pos": [
+        1,
+        0,
+        2
+      ],
+      "state": "molta:ember_grate"
+    },
+    {
+      "pos": [
+        2,
+        0,
+        2
+      ],
+      "state": "molta:ember_grate"
+    },
+    {
+      "pos": [
+        3,
+        0,
+        2
+      ],
+      "state": "molta:ember_grate"
+    },
+    {
+      "pos": [
+        2,
+        0,
+        3
+      ],
+      "state": "molta:steam_vent_grate"
+    },
+    {
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        4,
+        4,
+        0
+      ],
+      "state": "molta:copper_trimmed_deepslate_bricks"
+    },
+    {
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        0,
+        4,
+        0
+      ],
+      "state": "molta:forged_pillar[axis=y]"
+    },
+    {
+      "from": [
+        4,
+        1,
+        0
+      ],
+      "to": [
+        4,
+        4,
+        0
+      ],
+      "state": "molta:forged_pillar[axis=y]"
+    },
+    {
+      "from": [
+        0,
+        1,
+        4
+      ],
+      "to": [
+        0,
+        3,
+        4
+      ],
+      "state": "molta:forged_pillar[axis=y]"
+    },
+    {
+      "from": [
+        4,
+        1,
+        4
+      ],
+      "to": [
+        4,
+        3,
+        4
+      ],
+      "state": "molta:forged_pillar[axis=y]"
+    },
+    {
+      "pos": [
+        2,
+        3,
+        0
+      ],
+      "state": "molta:carved_dwarven_keystone"
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1
+      ],
+      "state": "molta:brass_sconce[facing=south,wall=true]"
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1
+      ],
+      "state": "molta:brass_sconce[facing=south,wall=true]"
+    },
+    {
+      "pos": [
+        2,
+        4,
+        0
+      ],
+      "state": "molta:gilded_forge_tiles_slab[type=bottom]"
+    },
+    {
+      "pos": [
+        4,
+        4,
+        4
+      ],
+      "state": "molta:grand_smokestack"
+    },
+    {
+      "pos": [
+        4,
+        5,
+        4
+      ],
+      "state": "molta:grand_smokestack"
+    },
+    {
+      "pos": [
+        4,
+        6,
+        4
+      ],
+      "state": "molta:grand_smokestack"
+    }
+  ],
+  "steps": []
+}

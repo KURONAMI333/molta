@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:cinder_gold_ingot"
+  ],
+  "result": {
+    "count": 9,
+    "id": "molta:cinder_gold_nugget"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "molta:crushing",
+  "input": "minecraft:allium",
+  "primary_output": {
+    "count": 3,
+    "id": "minecraft:magenta_dye"
+  }
+}

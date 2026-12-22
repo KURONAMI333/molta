@@ -1,0 +1,8 @@
+{
+  "type": "molta:rolling",
+  "input": "molta:cast_iron_ingot",
+  "result": {
+    "count": 1,
+    "id": "molta:cast_iron_plate"
+  }
+}

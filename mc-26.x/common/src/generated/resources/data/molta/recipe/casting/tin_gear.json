@@ -1,0 +1,10 @@
+{
+  "type": "molta:casting",
+  "amount": 576,
+  "cast": "molta:gear_cast",
+  "fluid": "c:molten_tin",
+  "result": {
+    "count": 1,
+    "id": "molta:tin_gear"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "group": "lead",
+  "ingredient": "molta:deepslate_lead_ore",
+  "result": {
+    "count": 1,
+    "id": "molta:lead_ingot"
+  }
+}

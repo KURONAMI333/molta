@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "molta:steam_boiler",
+    "C": "molta:cast_iron_casing",
+    "G": "molta:precision_gearwork",
+    "P": "molta:copper_plate"
+  },
+  "pattern": [
+    "CBC",
+    "PGP",
+    "CPC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:steam_automaton_core"
+  }
+}

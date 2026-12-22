@@ -1,0 +1,47 @@
+package com.kuronami.molta.machine.client.render;
+
+import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
+import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
+import com.kuronami.molta.registry.ModSounds;
+import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
+import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Waste heat boiler renderer: GeckoLib model with pipe sockets from the
+ * machine-socket data, and the burn loop sound while active.
+ */
+public class WasteHeatBoilerRenderer extends AbstractMoltaBlockRenderer<WasteHeatBoilerBlockEntity> {
+
+    public WasteHeatBoilerRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, "waste_heat_boiler", false, false, WasteHeatBoilerBlock.FACING);
+    }
+
+    @Override
+    protected void submitExtra(MoltaBlockRenderState state, PoseStack poseStack,
+            SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.level == null) {
+            return;
+        }
+        MachineSocketRenderer.submit(MachineClientSockets.socketStore(), DETECTOR, "waste_heat_boiler",
+                state.blockPos, state.facing, state.level, poseStack, collector, state.lightCoords);
+    }
+
+    @Override
+    protected void updateLoopSound(WasteHeatBoilerBlockEntity animatable) {
+        MachineLoopSounds.updateMachine(animatable,
+                MachineLoopSelection.of(animatable.isActive(), 0),
+                new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.18F), null);
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(WasteHeatBoilerBlockEntity be) {
+        BlockPos pos = be.getBlockPos();
+        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(0.5);
+    }
+}

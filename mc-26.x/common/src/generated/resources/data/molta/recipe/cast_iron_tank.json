@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": "molta:forged_glass",
+    "I": "molta:cast_iron_plate",
+    "L": "molta:lead_plate"
+  },
+  "pattern": [
+    "III",
+    "LGL",
+    "LLL"
+  ],
+  "result": {
+    "count": 2,
+    "id": "molta:cast_iron_tank"
+  }
+}

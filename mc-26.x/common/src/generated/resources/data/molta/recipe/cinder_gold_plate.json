@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:cinder_gold_ingot",
+    "molta:cinder_gold_ingot",
+    "molta:smithing_hammer"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:cinder_gold_plate"
+  }
+}

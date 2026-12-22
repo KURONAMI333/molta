@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "molta:cinder_gold_ingot"
+  },
+  "pattern": [
+    "III"
+  ],
+  "result": {
+    "count": 8,
+    "id": "molta:cinder_gold_fluid_pipe"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "molta:washing",
+  "bonus_byproduct_chance": 0.33,
+  "bonus_primary_chance": 0.33,
+  "input": "minecraft:blue_concrete_powder",
+  "primary_output": {
+    "count": 1,
+    "id": "minecraft:blue_concrete"
+  }
+}

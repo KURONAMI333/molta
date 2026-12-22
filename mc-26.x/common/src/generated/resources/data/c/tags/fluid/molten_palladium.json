@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_palladium",
+    {
+      "id": "molta:molten_palladium_flowing",
+      "required": false
+    }
+  ]
+}

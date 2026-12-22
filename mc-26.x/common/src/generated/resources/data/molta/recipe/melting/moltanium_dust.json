@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "molta:moltanium_dust",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_moltanium"
+  }
+}

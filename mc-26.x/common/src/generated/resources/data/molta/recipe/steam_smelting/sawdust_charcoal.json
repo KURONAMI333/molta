@@ -1,0 +1,8 @@
+{
+  "type": "molta:steam_smelting",
+  "primary_ingredient": "molta:sawdust_briquette",
+  "result": {
+    "count": 2,
+    "id": "minecraft:charcoal"
+  }
+}

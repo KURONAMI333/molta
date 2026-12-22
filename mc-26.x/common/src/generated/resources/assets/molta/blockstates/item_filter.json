@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "molta:block/item_filter",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "molta:block/item_filter",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "molta:block/item_filter"
+    },
+    "facing=west": {
+      "model": "molta:block/item_filter",
+      "y": 90
+    }
+  }
+}

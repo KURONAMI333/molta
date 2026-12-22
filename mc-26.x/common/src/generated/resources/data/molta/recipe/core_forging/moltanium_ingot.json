@@ -1,0 +1,15 @@
+{
+  "type": "molta:core_forging",
+  "duration_ticks": 200,
+  "ingredients": [
+    "molta:tantalum_ingot",
+    "molta:palladium_ingot",
+    "molta:cinder_gold_ingot"
+  ],
+  "min_temp_k": 1600,
+  "result": {
+    "count": 1,
+    "id": "molta:moltanium_ingot"
+  },
+  "steam_per_tick": 40
+}

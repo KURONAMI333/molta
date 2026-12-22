@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "molta:cinder_gold_plate",
+    "F": "molta:bronze_fluid_pipe",
+    "P": "molta:copper_plate",
+    "T": "molta:tantalum_plate"
+  },
+  "pattern": [
+    "PTP",
+    "CFC",
+    "PTP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:copper_pipe_nozzle"
+  }
+}

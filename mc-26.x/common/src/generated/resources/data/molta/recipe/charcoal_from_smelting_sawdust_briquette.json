@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.15,
+  "group": "sawdust_briquette",
+  "ingredient": "molta:sawdust_briquette",
+  "result": {
+    "count": 1,
+    "id": "minecraft:charcoal"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "molta:cast_iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "#C#",
+    " # ",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:smithing_hammer"
+  }
+}

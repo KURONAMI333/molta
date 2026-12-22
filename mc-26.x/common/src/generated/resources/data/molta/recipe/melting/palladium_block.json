@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "molta:palladium_block",
+  "output": {
+    "amount": 1296,
+    "id": "molta:molten_palladium"
+  }
+}

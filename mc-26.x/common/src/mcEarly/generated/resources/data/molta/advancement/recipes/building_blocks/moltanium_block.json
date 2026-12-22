@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_moltanium_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:moltanium_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:moltanium_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moltanium_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:moltanium_block"
+    ]
+  }
+}

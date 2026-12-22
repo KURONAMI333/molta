@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:deepslate_bricks",
+    "molta:copper_plate"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:copper_trimmed_deepslate_bricks"
+  }
+}

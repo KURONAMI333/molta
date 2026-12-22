@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "molta:cast_iron_plate",
+    "i": "molta:cast_iron_ingot"
+  },
+  "pattern": [
+    "P P",
+    " i ",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:cast_iron_gear"
+  }
+}

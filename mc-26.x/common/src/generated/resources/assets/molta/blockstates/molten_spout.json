@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,pouring=false": {
+      "model": "molta:block/molten_spout"
+    },
+    "facing=north,pouring=true": {
+      "model": "molta:block/molten_spout_pouring"
+    },
+    "facing=east,pouring=false": {
+      "model": "molta:block/molten_spout",
+      "y": 90
+    },
+    "facing=east,pouring=true": {
+      "model": "molta:block/molten_spout_pouring",
+      "y": 90
+    },
+    "facing=south,pouring=false": {
+      "model": "molta:block/molten_spout",
+      "y": 180
+    },
+    "facing=south,pouring=true": {
+      "model": "molta:block/molten_spout_pouring",
+      "y": 180
+    },
+    "facing=west,pouring=false": {
+      "model": "molta:block/molten_spout",
+      "y": 270
+    },
+    "facing=west,pouring=true": {
+      "model": "molta:block/molten_spout_pouring",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": "molta:cast_iron_gear",
+    "P": "molta:cast_iron_plate"
+  },
+  "pattern": [
+    "P P",
+    " G ",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:auto_eject_gear"
+  }
+}

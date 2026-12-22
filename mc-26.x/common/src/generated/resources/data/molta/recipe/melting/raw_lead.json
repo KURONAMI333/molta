@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "molta:raw_lead",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_lead"
+  }
+}

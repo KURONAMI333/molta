@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_osmium",
+    {
+      "id": "molta:molten_osmium_flowing",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_forged_glass": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:forged_glass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:dwarven_goggles_helmet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_forged_glass"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:dwarven_goggles_helmet"
+    ]
+  }
+}

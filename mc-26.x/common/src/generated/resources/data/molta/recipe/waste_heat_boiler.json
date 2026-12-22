@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "molta:bronze_casing",
+    "C": "molta:copper_plate",
+    "G": "molta:copper_gear"
+  },
+  "pattern": [
+    "BBB",
+    "CGC",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:waste_heat_boiler"
+  }
+}

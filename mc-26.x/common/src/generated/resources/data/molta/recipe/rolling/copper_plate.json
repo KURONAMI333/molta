@@ -1,0 +1,8 @@
+{
+  "type": "molta:rolling",
+  "input": "minecraft:copper_ingot",
+  "result": {
+    "count": 1,
+    "id": "molta:copper_plate"
+  }
+}

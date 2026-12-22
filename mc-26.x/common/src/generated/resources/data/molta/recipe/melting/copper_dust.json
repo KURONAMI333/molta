@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "molta:copper_dust",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_copper"
+  }
+}

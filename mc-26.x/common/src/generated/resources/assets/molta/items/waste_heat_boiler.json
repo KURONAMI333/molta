@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/waste_heat_boiler",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

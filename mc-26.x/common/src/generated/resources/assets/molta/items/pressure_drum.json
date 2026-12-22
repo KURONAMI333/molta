@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/pressure_drum",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

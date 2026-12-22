@@ -1,0 +1,37 @@
+{
+  "parent": "molta:molta/distillation_alembic",
+  "criteria": {
+    "has_tantalum": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:tantalum_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.tantalum.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "molta:tantalum_ingot"
+    },
+    "title": {
+      "translate": "advancements.molta.tantalum.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_tantalum"
+    ]
+  ],
+  "rewards": {
+    "experience": 150
+  },
+  "sends_telemetry_event": true
+}

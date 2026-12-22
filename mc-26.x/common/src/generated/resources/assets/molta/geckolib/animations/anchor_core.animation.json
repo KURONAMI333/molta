@@ -1,0 +1,346 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.anchor_core.deploy": {
+      "animation_length": 1.4,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.34": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.84": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "core_crystal": {
+          "position": {
+            "0.0": [
+              0,
+              -6,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gyro_outer": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.4": [
+              0,
+              180,
+              0
+            ]
+          }
+        },
+        "gyro_inner": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.4": [
+              0,
+              -180,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.anchor_core.idle": {
+      "loop": true,
+      "animation_length": 3.0,
+      "bones": {
+        "core_crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "3.0": [
+              0,
+              360,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.5": [
+              0,
+              1.2,
+              0
+            ],
+            "3.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gyro_outer": {
+          "rotation": {
+            "0.0": [
+              20,
+              0,
+              0
+            ],
+            "3.0": [
+              20,
+              360,
+              0
+            ]
+          }
+        },
+        "gyro_inner": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -25
+            ],
+            "3.0": [
+              0,
+              -360,
+              -25
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -20
+            ],
+            "1.5": [
+              0,
+              0,
+              -12
+            ],
+            "3.0": [
+              0,
+              0,
+              -20
+            ]
+          }
+        }
+      }
+    },
+    "animation.anchor_core.work": {
+      "loop": true,
+      "animation_length": 1.4,
+      "bones": {
+        "core_crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.4": [
+              0,
+              360,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              -0.8,
+              0
+            ],
+            "0.7": [
+              0,
+              1.4,
+              0
+            ],
+            "1.4": [
+              0,
+              -0.8,
+              0
+            ]
+          }
+        },
+        "gyro_outer": {
+          "rotation": {
+            "0.0": [
+              28,
+              0,
+              0
+            ],
+            "1.4": [
+              28,
+              360,
+              0
+            ]
+          }
+        },
+        "gyro_inner": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -38
+            ],
+            "1.4": [
+              0,
+              -360,
+              -38
+            ]
+          }
+        },
+        "beacon_cap": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.4": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              14
+            ],
+            "0.7": [
+              0,
+              0,
+              36
+            ],
+            "1.4": [
+              0,
+              0,
+              14
+            ]
+          }
+        }
+      }
+    },
+    "animation.anchor_core.overclock": {
+      "loop": true,
+      "animation_length": 0.85,
+      "bones": {
+        "core_crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              0,
+              360,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              -1.0,
+              0
+            ],
+            "0.425": [
+              0,
+              1.6,
+              0
+            ],
+            "0.85": [
+              0,
+              -1.0,
+              0
+            ]
+          }
+        },
+        "gyro_outer": {
+          "rotation": {
+            "0.0": [
+              32,
+              0,
+              0
+            ],
+            "0.85": [
+              32,
+              360,
+              0
+            ]
+          }
+        },
+        "gyro_inner": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -42
+            ],
+            "0.85": [
+              0,
+              -360,
+              -42
+            ]
+          }
+        },
+        "beacon_cap": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              26
+            ],
+            "0.425": [
+              0,
+              0,
+              44
+            ],
+            "0.85": [
+              0,
+              0,
+              26
+            ]
+          }
+        }
+      }
+    }
+  }
+}

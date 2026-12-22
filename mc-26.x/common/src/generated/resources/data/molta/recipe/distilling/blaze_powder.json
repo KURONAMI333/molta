@@ -1,0 +1,14 @@
+{
+  "type": "molta:distilling",
+  "input_a": "molta:gold_dust",
+  "input_b": "molta:coal_dust",
+  "input_b_count": 1,
+  "input_fluid": {
+    "amount": 250,
+    "id": "molta:catalyst_oil"
+  },
+  "result_item": {
+    "count": 2,
+    "id": "minecraft:blaze_powder"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/ore_washer",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

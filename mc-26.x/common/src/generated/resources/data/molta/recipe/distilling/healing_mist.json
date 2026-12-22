@@ -1,0 +1,12 @@
+{
+  "type": "molta:distilling",
+  "input_a": "#c:foods",
+  "input_fluid": {
+    "amount": 500,
+    "id": "minecraft:water"
+  },
+  "output_fluid": {
+    "amount": 1000,
+    "id": "molta:healing_mist"
+  }
+}

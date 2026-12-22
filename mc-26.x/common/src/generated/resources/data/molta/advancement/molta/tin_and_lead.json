@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/root",
+  "criteria": {
+    "has_tin_and_lead": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:raw_tin"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.tin_and_lead.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:raw_tin"
+    },
+    "title": {
+      "translate": "advancements.molta.tin_and_lead.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_tin_and_lead"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

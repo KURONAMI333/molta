@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "molta:iron_gear",
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_iron"
+  }
+}

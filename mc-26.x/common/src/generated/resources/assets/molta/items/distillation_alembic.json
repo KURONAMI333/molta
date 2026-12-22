@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/distillation_alembic",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

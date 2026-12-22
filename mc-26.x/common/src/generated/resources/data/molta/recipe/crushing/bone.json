@@ -1,0 +1,13 @@
+{
+  "type": "molta:crushing",
+  "input": "minecraft:bone",
+  "primary_output": {
+    "count": 5,
+    "id": "minecraft:bone_meal"
+  },
+  "secondary_chance": 0.5,
+  "secondary_output": {
+    "count": 1,
+    "id": "minecraft:bone_meal"
+  }
+}

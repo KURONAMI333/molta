@@ -1,0 +1,13 @@
+{
+  "type": "molta:quenching",
+  "input": "molta:tantalum_ingot",
+  "quench_fluid": {
+    "amount": 100,
+    "id": "molta:catalyst_oil"
+  },
+  "result": {
+    "count": 1,
+    "id": "molta:tantalum_plate"
+  },
+  "ticks": 120
+}

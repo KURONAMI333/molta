@@ -1,0 +1,8 @@
+{
+  "type": "molta:crushing",
+  "input": "minecraft:rose_bush",
+  "primary_output": {
+    "count": 4,
+    "id": "minecraft:red_dye"
+  }
+}

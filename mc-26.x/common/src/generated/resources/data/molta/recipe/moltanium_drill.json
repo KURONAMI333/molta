@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "molta:tantalum_quenched_drill",
+    "G": "molta:moltanium_gear",
+    "M": "molta:moltanium_ingot"
+  },
+  "pattern": [
+    " M ",
+    "MDM",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:moltanium_drill"
+  }
+}

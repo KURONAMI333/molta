@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_steam_saver_valve": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:steam_saver_valve"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "molta:portable_steam_boiler"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_steam_saver_valve"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:portable_steam_boiler"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:gears/aluminum"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:gears/aluminum"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": "#c:gears/aluminum",
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_aluminum"
+  }
+}

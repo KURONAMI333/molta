@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "molta:cast_iron_grate",
+    "M": "minecraft:magma_block"
+  },
+  "pattern": [
+    "GCG",
+    "GMG",
+    "GCG"
+  ],
+  "result": {
+    "count": 4,
+    "id": "molta:ember_grate"
+  }
+}

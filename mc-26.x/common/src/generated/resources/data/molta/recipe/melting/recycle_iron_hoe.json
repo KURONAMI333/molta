@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "minecraft:iron_hoe",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_iron"
+  }
+}

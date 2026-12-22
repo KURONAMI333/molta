@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/tantalum",
+  "criteria": {
+    "has_copper_pipe_nozzle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:copper_pipe_nozzle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.copper_pipe_nozzle.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:copper_pipe_nozzle"
+    },
+    "title": {
+      "translate": "advancements.molta.copper_pipe_nozzle.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_copper_pipe_nozzle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

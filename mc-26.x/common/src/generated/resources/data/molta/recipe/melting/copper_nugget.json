@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "molta:copper_nugget",
+  "output": {
+    "amount": 16,
+    "id": "molta:molten_copper"
+  }
+}

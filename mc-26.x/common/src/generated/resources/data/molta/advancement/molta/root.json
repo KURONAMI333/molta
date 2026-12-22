@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has_root": {
+      "conditions": {
+        "items": [
+          {
+            "items": "molta:smithing_hammer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "description": {
+      "translate": "advancements.molta.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "molta:smithing_hammer"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.molta.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_root"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

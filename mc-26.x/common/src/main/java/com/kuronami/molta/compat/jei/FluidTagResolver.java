@@ -1,0 +1,74 @@
+package com.kuronami.molta.compat.jei;
+
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.MoltaFluids;
+import com.kuronami.molta.registry.bridge.MoltaFluidDef;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+
+/** Resolves a fluid tag to one representative fluid per fluid type (source preferred). */
+final class FluidTagResolver {
+    private FluidTagResolver() {
+    }
+
+    static List<Fluid> resolve(TagKey<Fluid> tag) {
+        var minecraft = Minecraft.getInstance();
+        var level = minecraft == null ? null : minecraft.level;
+        if (level == null) {
+            return List.of();
+        }
+        var holderSet = level.registryAccess().lookupOrThrow(Registries.FLUID).getOrThrow(tag);
+        var byType = new LinkedHashMap<Identifier, Fluid>();
+        for (Holder<Fluid> holder : holderSet) {
+            Fluid fluid = holder.value();
+            byType.merge(groupKey(fluid), fluid,
+                    (existing, incoming) -> isSourceFluid(existing) ? existing : incoming);
+        }
+        return List.copyOf(byType.values());
+    }
+
+    private static Identifier groupKey(Fluid fluid) {
+        MoltaFluidDef def = moltaDef(fluid);
+        if (def != null) {
+            return def.source().id();
+        }
+        if (fluid instanceof FlowingFluid flowing) {
+            return BuiltInRegistries.FLUID.getKey(MoltaFluids.sourceOf(flowing));
+        }
+        return BuiltInRegistries.FLUID.getKey(fluid);
+    }
+
+    private static MoltaFluidDef moltaDef(Fluid fluid) {
+        for (MoltaFluidDef def : ModFluids.ALL_DEFS) {
+            if ((def.source().isBound() && def.source().get() == fluid)
+                    || (def.flowing().isBound() && def.flowing().get() == fluid)) {
+                return def;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isSourceFluid(Fluid fluid) {
+        for (MoltaFluidDef def : ModFluids.ALL_DEFS) {
+            if (def.source().isBound() && def.source().get() == fluid) {
+                return true;
+            }
+            if (def.flowing().isBound() && def.flowing().get() == fluid) {
+                return false;
+            }
+        }
+        if (fluid instanceof FlowingFluid flowing) {
+            return MoltaFluids.sourceOf(flowing) == fluid;
+        }
+        return true;
+    }
+}

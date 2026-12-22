@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "group": "lead",
+  "ingredient": "molta:lead_ore",
+  "result": {
+    "count": 1,
+    "id": "molta:lead_ingot"
+  }
+}

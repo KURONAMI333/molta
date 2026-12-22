@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/cooling_jacket",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

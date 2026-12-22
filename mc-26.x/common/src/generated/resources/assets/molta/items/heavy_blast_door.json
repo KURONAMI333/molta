@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/heavy_blast_door",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

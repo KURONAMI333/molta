@@ -1,0 +1,18 @@
+{
+  "type": "molta:washing",
+  "bonus_byproduct_chance": 0.5,
+  "bonus_byproduct_nugget": {
+    "count": 3,
+    "id": "molta:tin_nugget"
+  },
+  "bonus_primary_chance": 1.0,
+  "bonus_primary_nugget": {
+    "count": 5,
+    "id": "minecraft:iron_nugget"
+  },
+  "input": "#c:raw_materials/iron",
+  "primary_output": {
+    "count": 1,
+    "id": "molta:iron_dust"
+  }
+}

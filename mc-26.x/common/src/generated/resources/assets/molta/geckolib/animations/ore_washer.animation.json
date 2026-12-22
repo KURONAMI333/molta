@@ -1,0 +1,309 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ore_washer.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "trough": {
+          "scale": {
+            "0.0": [
+              1,
+              0.85,
+              1
+            ],
+            "0.14": [
+              1.03,
+              1.02,
+              1.03
+            ],
+            "0.28": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "paddle": {
+          "position": {
+            "0.0": [
+              0,
+              -5,
+              0
+            ],
+            "0.45": [
+              0,
+              -5,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.85": [
+              0,
+              0,
+              0
+            ],
+            "1.32": [
+              180,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.ore_washer.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.ore_washer.work": {
+      "loop": true,
+      "animation_length": 1.1,
+      "bones": {
+        "paddle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gear_hi": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gear_lo": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              -360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "water_pump": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.275": [
+              0,
+              -2.0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ],
+            "0.825": [
+              0,
+              -2.0,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -15
+            ],
+            "0.55": [
+              0,
+              0,
+              26
+            ],
+            "1.1": [
+              0,
+              0,
+              -15
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.55": {
+          "effect": "molta:steam_puff"
+        }
+      }
+    },
+    "animation.ore_washer.overclock": {
+      "loop": true,
+      "animation_length": 0.85,
+      "bones": {
+        "paddle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gear_hi": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gear_lo": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              -360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "water_pump": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.212": [
+              0,
+              -2.2,
+              0
+            ],
+            "0.425": [
+              0,
+              0,
+              0
+            ],
+            "0.637": [
+              0,
+              -2.2,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              14
+            ],
+            "0.425": [
+              0,
+              0,
+              38
+            ],
+            "0.85": [
+              0,
+              0,
+              14
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.425": {
+          "effect": "molta:steam_puff"
+        }
+      }
+    }
+  }
+}

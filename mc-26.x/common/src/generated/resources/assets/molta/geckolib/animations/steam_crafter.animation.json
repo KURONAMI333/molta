@@ -1,0 +1,308 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_crafter.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "gantry": {
+          "position": {
+            "0.0": [
+              0,
+              -2,
+              0
+            ],
+            "0.32": [
+              0,
+              -2,
+              0
+            ],
+            "0.82": [
+              0,
+              0.25,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "stamper": {
+          "position": {
+            "0.0": [
+              0,
+              2,
+              0
+            ],
+            "0.32": [
+              0,
+              2,
+              0
+            ],
+            "0.82": [
+              0,
+              -0.25,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_crafter.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "gantry": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "stamper": {
+          "position": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "gear_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.4": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_crafter.working": {
+      "loop": true,
+      "animation_length": 1.2,
+      "sound_effects": {
+        "0.3": {
+          "effect": "molta:stamper_clang"
+        },
+        "0.9": {
+          "effect": "molta:stamper_clang"
+        }
+      },
+      "bones": {
+        "gantry": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.22": [
+              0,
+              0,
+              -9.5
+            ],
+            "0.42": [
+              0,
+              0,
+              -9.5
+            ],
+            "0.72": [
+              0,
+              0,
+              -17.5
+            ],
+            "0.95": [
+              0,
+              0,
+              -17.5
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "stamper": {
+          "position": {
+            "0.0": [
+              0,
+              1.0,
+              0
+            ],
+            "0.22": [
+              -6,
+              1.0,
+              0
+            ],
+            "0.3": [
+              -6,
+              -0.8,
+              0
+            ],
+            "0.42": [
+              -6,
+              1.0,
+              0
+            ],
+            "0.72": [
+              6,
+              1.0,
+              0
+            ],
+            "0.9": [
+              6,
+              -0.8,
+              0
+            ],
+            "1.0": [
+              6,
+              1.0,
+              0
+            ],
+            "1.2": [
+              0,
+              1.0,
+              0
+            ]
+          }
+        },
+        "gear_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_crafter.overclock": {
+      "loop": true,
+      "animation_length": 0.8,
+      "sound_effects": {
+        "0.2": {
+          "effect": "molta:stamper_clang"
+        },
+        "0.6": {
+          "effect": "molta:stamper_clang"
+        }
+      },
+      "bones": {
+        "gantry": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.16": [
+              0,
+              0,
+              -9.5
+            ],
+            "0.3": [
+              0,
+              0,
+              -9.5
+            ],
+            "0.48": [
+              0,
+              0,
+              -17.5
+            ],
+            "0.64": [
+              0,
+              0,
+              -17.5
+            ],
+            "0.8": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "stamper": {
+          "position": {
+            "0.0": [
+              0,
+              1.0,
+              0
+            ],
+            "0.2": [
+              -6,
+              -0.8,
+              0
+            ],
+            "0.3": [
+              -6,
+              1.0,
+              0
+            ],
+            "0.48": [
+              6,
+              1.0,
+              0
+            ],
+            "0.6": [
+              6,
+              -0.8,
+              0
+            ],
+            "0.8": [
+              0,
+              1.0,
+              0
+            ]
+          }
+        },
+        "gear_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

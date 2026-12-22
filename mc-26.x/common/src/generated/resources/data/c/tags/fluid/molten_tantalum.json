@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_tantalum",
+    {
+      "id": "molta:molten_tantalum_flowing",
+      "required": false
+    }
+  ]
+}

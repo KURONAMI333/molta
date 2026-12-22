@@ -1,0 +1,65 @@
+{
+  "book": "molta",
+  "group": "molta",
+  "icon": {
+    "id": "molta:moltanium_ingot"
+  },
+  "order": 3,
+  "layout": "tree",
+  "autofocus": "moltanium",
+  "defaults": {
+    "shape": "rsquare",
+    "size": 1
+  },
+  "nodes": {
+    "moltanium": {
+      "x": 0,
+      "y": 0,
+      "shape": "octagon",
+      "size": 1.3,
+      "icon": { "id": "molta:moltanium_ingot" },
+      "tasks": [],
+      "rewards": []
+    },
+    "great_press": {
+      "x": 2.5,
+      "y": -2.5,
+      "icon": { "id": "molta:great_forge_press" },
+      "requires": { "nodes": ["moltanium"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "overpressure": {
+      "x": 3.0,
+      "y": -1.25,
+      "icon": { "id": "molta:overpressure_chestplate" },
+      "requires": { "nodes": ["moltanium"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "core_tools": {
+      "x": 3.2,
+      "y": 0,
+      "icon": { "id": "molta:moltanium_drill" },
+      "requires": { "nodes": ["moltanium"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "relay_anchor": {
+      "x": 3.0,
+      "y": 1.25,
+      "icon": { "id": "molta:anchor_core" },
+      "requires": { "nodes": ["moltanium"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "moltanium_building": {
+      "x": 2.5,
+      "y": 2.5,
+      "icon": { "id": "molta:moltanium_tiles" },
+      "requires": { "nodes": ["moltanium"] },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

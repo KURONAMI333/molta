@@ -1,0 +1,11 @@
+{
+  "type": "molta:steam_smelting",
+  "primary_count": 2,
+  "primary_ingredient": "minecraft:iron_ingot",
+  "result": {
+    "count": 2,
+    "id": "molta:cast_iron_ingot"
+  },
+  "secondary_count": 1,
+  "secondary_ingredient": "#minecraft:coals"
+}

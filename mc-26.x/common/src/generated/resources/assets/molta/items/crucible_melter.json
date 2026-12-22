@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/crucible_melter",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

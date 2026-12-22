@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:tin_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "molta:tin_ingot"
+  }
+}

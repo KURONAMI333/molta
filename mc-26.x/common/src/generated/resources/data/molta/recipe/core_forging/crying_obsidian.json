@@ -1,0 +1,14 @@
+{
+  "type": "molta:core_forging",
+  "duration_ticks": 160,
+  "ingredients": [
+    "minecraft:obsidian",
+    "minecraft:ghast_tear"
+  ],
+  "min_temp_k": 1600,
+  "result": {
+    "count": 1,
+    "id": "minecraft:crying_obsidian"
+  },
+  "steam_per_tick": 40
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "molta:bronze_casing",
+    "F": "molta:cast_iron_grate",
+    "P": "molta:cast_iron_plate"
+  },
+  "pattern": [
+    "BBB",
+    "BFB",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:high_pressure_boiler_vent"
+  }
+}

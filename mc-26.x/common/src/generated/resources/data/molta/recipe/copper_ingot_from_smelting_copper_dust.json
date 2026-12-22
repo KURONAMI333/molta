@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "group": "copper_dust",
+  "ingredient": "molta:copper_dust",
+  "result": {
+    "count": 1,
+    "id": "minecraft:copper_ingot"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/copper_bellows",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

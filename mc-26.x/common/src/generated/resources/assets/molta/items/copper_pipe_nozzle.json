@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/copper_pipe_nozzle",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_electrum",
+    {
+      "id": "molta:molten_electrum_flowing",
+      "required": false
+    }
+  ]
+}

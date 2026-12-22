@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "molta:bronze_plate",
+    "C": "molta:cinder_gold_ingot",
+    "G": "molta:bronze_gear"
+  },
+  "pattern": [
+    " B ",
+    "BCB",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:bronze_cinder_drill"
+  }
+}

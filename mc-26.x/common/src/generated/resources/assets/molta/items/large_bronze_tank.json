@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "molta:item/large_bronze_tank",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

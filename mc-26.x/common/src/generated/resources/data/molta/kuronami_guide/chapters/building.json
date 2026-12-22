@@ -1,0 +1,37 @@
+{
+  "book": "molta",
+  "group": "molta",
+  "icon": {
+    "id": "molta:forged_pillar"
+  },
+  "order": 4,
+  "layout": "tree",
+  "autofocus": "masonry",
+  "defaults": {
+    "shape": "rsquare",
+    "size": 1.15
+  },
+  "nodes": {
+    "masonry": {
+      "x": 0,
+      "y": 0,
+      "icon": { "id": "molta:forged_pillar" },
+      "tasks": [],
+      "rewards": []
+    },
+    "lighting_and_grate": {
+      "x": 2.5,
+      "y": 0,
+      "icon": { "id": "molta:ember_grate" },
+      "tasks": [],
+      "rewards": []
+    },
+    "gimmicks": {
+      "x": 5.0,
+      "y": 0,
+      "icon": { "id": "molta:heavy_blast_door" },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

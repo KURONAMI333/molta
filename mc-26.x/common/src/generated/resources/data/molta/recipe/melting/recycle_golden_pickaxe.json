@@ -1,0 +1,8 @@
+{
+  "type": "molta:melting",
+  "input": "minecraft:golden_pickaxe",
+  "output": {
+    "amount": 288,
+    "id": "molta:molten_gold"
+  }
+}

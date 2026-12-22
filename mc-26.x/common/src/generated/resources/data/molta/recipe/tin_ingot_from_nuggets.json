@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "molta:tin_nugget",
+    "molta:tin_nugget",
+    "molta:tin_nugget",
+    "molta:tin_nugget",
+    "molta:tin_nugget",
+    "molta:tin_nugget",
+    "molta:tin_nugget",
+    "molta:tin_nugget",
+    "molta:tin_nugget"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:tin_ingot"
+  }
+}

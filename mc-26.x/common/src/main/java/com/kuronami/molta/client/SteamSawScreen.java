@@ -1,0 +1,80 @@
+package com.kuronami.molta.client;
+
+import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
+import com.kuronami.molta.registry.menu.IntSplitContainerData;
+import com.kuronami.molta.registry.menu.SteamSawMenu;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
+
+public class SteamSawScreen extends AbstractSteamMachineScreen<SteamSawMenu> {
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(Molta.MODID, "textures/gui/steam_saw_gui.png");
+    private static final int ARROW_X = 68;
+    private static final int ARROW_Y = 35;
+    private static final int ARROW_U = 176;
+    private static final int ARROW_V = 52;
+    private static final int ARROW_W = 23;
+    private static final int ARROW_H = 17;
+
+    public SteamSawScreen(SteamSawMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
+    }
+
+    @Override
+    protected Identifier guiTexture() {
+        return TEXTURE;
+    }
+
+    @Override
+    protected int steamBarX() {
+        return 14;
+    }
+
+    @Override
+    protected int steamBarY() {
+        return 17;
+    }
+
+    @Override
+    protected int steamBarU() {
+        return 176;
+    }
+
+    @Override
+    protected IntSplitContainerData syncedData() {
+        return menu.data();
+    }
+
+    @Override
+    protected int barCapacity(int barIndex) {
+        return AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB;
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+        IntSplitContainerData data = menu.data();
+        if (data != null) {
+            renderSteamBar(guiGraphics, mouseX, mouseY, data.value(0),
+                    AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
+            drawArrow(guiGraphics, data.value(1), data.value(2));
+        }
+        renderPressureReadout(guiGraphics, menu.machine(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
+    }
+
+    private void drawArrow(GuiGraphicsExtractor guiGraphics, int progress, int effectiveTicks) {
+        if (progress <= 0 || effectiveTicks <= 0) {
+            return;
+        }
+        int width = Math.max(0, Math.min(ARROW_W,
+                Math.round(ARROW_W * (progress / (float) effectiveTicks))));
+        if (width <= 0) {
+            return;
+        }
+        guiGraphics.blit(MoltaGuiPipelines.guiTextured(), guiTexture(), leftPos + ARROW_X, topPos + ARROW_Y, ARROW_U, ARROW_V,
+                width, ARROW_H, 256, 256);
+    }
+}

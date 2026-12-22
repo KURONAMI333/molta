@@ -1,0 +1,15 @@
+{
+  "type": "molta:distilling",
+  "input_a": "minecraft:wheat",
+  "input_a_count": 2,
+  "input_b": "molta:sawdust",
+  "input_b_count": 2,
+  "input_fluid": {
+    "amount": 500,
+    "id": "minecraft:water"
+  },
+  "result_item": {
+    "count": 2,
+    "id": "minecraft:slime_ball"
+  }
+}

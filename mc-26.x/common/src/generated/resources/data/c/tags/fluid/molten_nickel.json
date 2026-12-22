@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:molten_nickel",
+    {
+      "id": "molta:molten_nickel_flowing",
+      "required": false
+    }
+  ]
+}
