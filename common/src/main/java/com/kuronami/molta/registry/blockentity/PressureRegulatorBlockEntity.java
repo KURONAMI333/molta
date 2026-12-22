@@ -373,10 +373,13 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         private MoltaFluidHandler txFillExit;
         @Nullable
         private MoltaFluidHandler txDrainSource;
+        private int txDepth;
 
         private record RegulatorSnapshot(int budget,
                 @Nullable MoltaFluidHandler fillExit, @Nullable Object fillSnap,
-                @Nullable MoltaFluidHandler drainSource, @Nullable Object drainSnap) {
+                @Nullable MoltaFluidHandler drainSource, @Nullable Object drainSnap,
+                @Nullable MoltaFluidHandler previousFillExit, @Nullable MoltaFluidHandler previousDrainSource,
+                int previousDepth) {
         }
 
         private RegulatorHandler(@Nullable Direction side) {
@@ -519,10 +522,14 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
             MoltaFluidHandler source = drainSource();
             Object exitSnap = exit != null ? exit.captureSnapshot() : null;
             Object sourceSnap = (source != null && source != exit) ? source.captureSnapshot() : null;
+            MoltaFluidHandler prevExit = txFillExit;
+            MoltaFluidHandler prevSource = txDrainSource;
             txFillExit = exit;
             txDrainSource = source != exit ? source : null;
-            return new RegulatorSnapshot(remainingTickBudget, exit, exitSnap,
-                    source != exit ? source : null, sourceSnap);
+            RegulatorSnapshot snap = new RegulatorSnapshot(remainingTickBudget, exit, exitSnap,
+                    source != exit ? source : null, sourceSnap, prevExit, prevSource, txDepth);
+            txDepth++;
+            return snap;
         }
 
         @Override
@@ -535,8 +542,14 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
                 if (snap.drainSource() != null && snap.drainSnap() != null) {
                     snap.drainSource().restoreSnapshot(snap.drainSnap());
                 }
-                txFillExit = null;
-                txDrainSource = null;
+                txDepth = Math.max(0, snap.previousDepth());
+                if (txDepth == 0) {
+                    txFillExit = null;
+                    txDrainSource = null;
+                } else {
+                    txFillExit = snap.previousFillExit();
+                    txDrainSource = snap.previousDrainSource();
+                }
             }
         }
 
@@ -544,6 +557,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         public void onFinalCommit() {
             MoltaFluidHandler exit = txFillExit;
             MoltaFluidHandler source = txDrainSource;
+            txDepth = 0;
             txFillExit = null;
             txDrainSource = null;
             if (exit != null) {

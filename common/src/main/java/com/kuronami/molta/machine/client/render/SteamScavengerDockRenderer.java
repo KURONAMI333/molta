@@ -64,6 +64,11 @@ public class SteamScavengerDockRenderer extends GeoBlockRenderer<SteamScavengerD
                 partialTick, packedLight, packedOverlay, colour);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(SteamScavengerDockBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamScavengerDockBlockEntity be) {
         BlockPos pos = be.getBlockPos();

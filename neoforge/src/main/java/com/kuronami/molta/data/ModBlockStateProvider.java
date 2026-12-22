@@ -119,10 +119,12 @@ public class ModBlockStateProvider extends BlockStateProvider {
         var lanternTexture = modBlockTex("steam_lantern");
         var lanternModel = models().withExistingParent("steam_lantern",
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/template_lantern"))
-                .texture("lantern", lanternTexture);
+                .texture("lantern", lanternTexture)
+                .renderType("cutout");
         var hangingLanternModel = models().withExistingParent("steam_lantern_hanging",
                         ResourceLocation.fromNamespaceAndPath("minecraft", "block/template_hanging_lantern"))
-                .texture("lantern", lanternTexture);
+                .texture("lantern", lanternTexture)
+                .renderType("cutout");
         getVariantBuilder(ModBlocks.STEAM_LANTERN.get())
                 .forAllStates(state -> ConfiguredModel.builder()
                         .modelFile(state.getValue(LanternBlock.HANGING) ? hangingLanternModel : lanternModel)

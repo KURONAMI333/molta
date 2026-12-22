@@ -28,10 +28,11 @@ public class CastingCategory extends AbstractRecipeCategory<RecipeHolder<Casting
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<CastingRecipe> recipeHolder,
             IFocusGroup focuses) {
         CastingRecipe recipe = recipeHolder.value();
+        long amount = MoltaJeiCard.toJeiFluidAmount(recipe.getAmount());
         var fluidSlot = card.tankFrame(builder.addInputSlot(14, 6))
                 .setFluidRenderer(MoltaJeiCard.tankCapacity(recipe.getAmount()), true, 16, 40);
         FluidTagResolver.resolve(recipe.getFluid()).forEach(
-                fluid -> fluidSlot.addFluidStack(fluid, recipe.getAmount()));
+                fluid -> fluidSlot.addFluidStack(fluid, amount));
         card.itemFrame(builder.addInputSlot(44, 17)).addIngredients(recipe.getCast());
         var outputSlot = card.itemFrame(builder.addOutputSlot(112, 17));
         var level = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;

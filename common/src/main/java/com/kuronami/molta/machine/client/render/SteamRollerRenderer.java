@@ -86,6 +86,12 @@ public class SteamRollerRenderer extends GeoBlockRenderer<SteamRollerBlockEntity
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(SteamRollerBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamRollerBlockEntity be) {
         BlockPos pos = be.getBlockPos();

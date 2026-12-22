@@ -179,8 +179,10 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
     private final class ProxyFluidHandler implements MoltaFluidHandler {
         @Nullable
         private MoltaFluidHandler txTarget;
+        private int txDepth;
 
-        private record ProxySnapshot(@Nullable MoltaFluidHandler target, @Nullable Object targetSnap) {
+        private record ProxySnapshot(@Nullable MoltaFluidHandler target, @Nullable Object targetSnap,
+                @Nullable MoltaFluidHandler previousTarget, int previousDepth) {
         }
 
         private MoltaFluidHandler target() {
@@ -198,22 +200,30 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
 
         @Override
         public Object captureSnapshot() {
+            MoltaFluidHandler previous = txTarget;
             MoltaFluidHandler t = target();
             txTarget = t;
-            return new ProxySnapshot(t, t.captureSnapshot());
+            Object targetSnap = t != null ? t.captureSnapshot() : null;
+            ProxySnapshot snap = new ProxySnapshot(t, targetSnap, previous, txDepth);
+            txDepth++;
+            return snap;
         }
 
         @Override
         public void restoreSnapshot(Object snapshot) {
-            if (snapshot instanceof ProxySnapshot snap && snap.target() != null && snap.targetSnap() != null) {
-                snap.target().restoreSnapshot(snap.targetSnap());
+            if (snapshot instanceof ProxySnapshot snap) {
+                if (snap.target() != null && snap.targetSnap() != null) {
+                    snap.target().restoreSnapshot(snap.targetSnap());
+                }
+                txDepth = Math.max(0, snap.previousDepth());
+                txTarget = txDepth == 0 ? null : snap.previousTarget();
             }
-            txTarget = null;
         }
 
         @Override
         public void onFinalCommit() {
             MoltaFluidHandler t = txTarget;
+            txDepth = 0;
             txTarget = null;
             if (t != null) {
                 t.onFinalCommit();
@@ -222,6 +232,14 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
     }
 
     private final class ProxyItemHandler implements MoltaItemHandler {
+        @Nullable
+        private MoltaItemHandler txTarget;
+        private int txDepth;
+
+        private record ProxyItemSnapshot(@Nullable MoltaItemHandler target, @Nullable Object targetSnap,
+                @Nullable MoltaItemHandler previousTarget, int previousDepth) {
+        }
+
         private MoltaItemHandler target() {
             MoltaItemHandler h = resolveItem(new HashSet<>());
             return h;
@@ -233,5 +251,37 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
         @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { MoltaItemHandler t = target(); return t != null ? t.extractItem(slot, amount, simulate) : ItemStack.EMPTY; }
         @Override public int getSlotLimit(int slot) { MoltaItemHandler t = target(); return t != null ? t.getSlotLimit(slot) : 0; }
         @Override public boolean isItemValid(int slot, ItemStack stack) { MoltaItemHandler t = target(); return t != null && t.isItemValid(slot, stack); }
+
+        @Override
+        public Object captureSnapshot() {
+            MoltaItemHandler previous = txTarget;
+            MoltaItemHandler t = target();
+            txTarget = t;
+            Object targetSnap = t != null ? t.captureSnapshot() : null;
+            ProxyItemSnapshot snap = new ProxyItemSnapshot(t, targetSnap, previous, txDepth);
+            txDepth++;
+            return snap;
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof ProxyItemSnapshot snap) {
+                if (snap.target() != null && snap.targetSnap() != null) {
+                    snap.target().restoreSnapshot(snap.targetSnap());
+                }
+                txDepth = Math.max(0, snap.previousDepth());
+                txTarget = txDepth == 0 ? null : snap.previousTarget();
+            }
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaItemHandler t = txTarget;
+            txDepth = 0;
+            txTarget = null;
+            if (t != null) {
+                t.onFinalCommit();
+            }
+        }
     }
 }

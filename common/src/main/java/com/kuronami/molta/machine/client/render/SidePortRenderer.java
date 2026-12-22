@@ -69,6 +69,11 @@ public class SidePortRenderer extends GeoBlockRenderer<SidePortBlockEntity> {
         poseStack.popPose();
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(SidePortBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SidePortBlockEntity be) {
         BlockPos pos = be.getBlockPos();

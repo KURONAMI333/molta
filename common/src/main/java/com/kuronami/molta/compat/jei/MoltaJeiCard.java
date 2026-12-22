@@ -3,6 +3,7 @@ package com.kuronami.molta.compat.jei;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.compat.RecipeCardLayout;
 import com.kuronami.molta.logic.SteamPressureLogic;
+import com.kuronami.molta.platform.MoltaClientPlatform;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
@@ -155,6 +156,17 @@ public final class MoltaJeiCard {
     }
 
     static long tankCapacity(long amount) {
-        return Math.max(1000L, amount);
+        long base = Math.max(1000L, amount);
+        long converted = toJeiFluidAmount(base);
+        return Math.max(1000L, converted);
+    }
+
+    /** Converts millibuckets to the JEI platform fluid unit (droplets on Fabric, mB on NeoForge). */
+    static long toJeiFluidAmount(long mb) {
+        try {
+            return MoltaClientPlatform.get().toJeiFluidAmount(mb);
+        } catch (RuntimeException | LinkageError e) {
+            return mb;
+        }
     }
 }

@@ -79,6 +79,12 @@ public class SteamFurnaceRenderer extends GeoBlockRenderer<SteamFurnaceBlockEnti
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(SteamFurnaceBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamFurnaceBlockEntity be) {
         BlockPos pos = be.getBlockPos();

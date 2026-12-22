@@ -46,6 +46,11 @@ public class PressureDrumRenderer extends GeoBlockRenderer<PressureDrumBlockEnti
         super(GEO_MODEL);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(PressureDrumBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(PressureDrumBlockEntity be) {
         BlockPos pos = be.getBlockPos();

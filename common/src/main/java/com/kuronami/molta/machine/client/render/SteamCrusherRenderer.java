@@ -77,6 +77,12 @@ public class SteamCrusherRenderer extends GeoBlockRenderer<SteamCrusherBlockEnti
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.CRUSHER_GRIND_LOOP.get(), 0.18F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(SteamCrusherBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamCrusherBlockEntity be) {
         BlockPos pos = be.getBlockPos();

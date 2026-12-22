@@ -23,8 +23,11 @@ import net.minecraft.world.item.ItemStack;
 public class MoltaItemInventory implements MoltaItemHandlerModifiable {
     protected NonNullList<ItemStack> stacks;
 
-    private boolean transactionOpen = false;
+    private int transactionDepth = 0;
     private final Set<Integer> pendingSlots = new LinkedHashSet<>();
+
+    private record InventorySnapshot(ItemStack[] stacks, int previousDepth, Set<Integer> previousPending) {
+    }
 
     public MoltaItemInventory() {
         this(1);
@@ -182,12 +185,12 @@ public class MoltaItemInventory implements MoltaItemHandlerModifiable {
             ItemStack stack = snapshot[i];
             this.stacks.set(i, stack == null ? ItemStack.EMPTY : stack.copy());
         }
+        this.transactionDepth = Math.max(0, this.transactionDepth - 1);
         this.pendingSlots.clear();
-        this.transactionOpen = false;
     }
 
     private void markContentsChanged(int slot) {
-        if (this.transactionOpen) {
+        if (this.transactionDepth > 0) {
             this.pendingSlots.add(slot);
         } else {
             this.onContentsChanged(slot);
@@ -196,30 +199,40 @@ public class MoltaItemInventory implements MoltaItemHandlerModifiable {
 
     @Override
     public Object captureSnapshot() {
-        this.transactionOpen = true;
         ItemStack[] copy = new ItemStack[this.stacks.size()];
         for (int i = 0; i < copy.length; i++) {
             copy[i] = this.stacks.get(i).copy();
         }
-        return copy;
+        InventorySnapshot snap = new InventorySnapshot(copy, this.transactionDepth,
+                new LinkedHashSet<>(this.pendingSlots));
+        this.transactionDepth++;
+        return snap;
     }
 
     @Override
     public void restoreSnapshot(Object snapshot) {
-        if (snapshot instanceof ItemStack[] stacks) {
-            this.restoreStacksWithoutNotification(stacks);
-        } else {
+        if (snapshot instanceof InventorySnapshot snap) {
+            this.stacks = NonNullList.withSize(snap.stacks().length, ItemStack.EMPTY);
+            for (int i = 0; i < snap.stacks().length; i++) {
+                ItemStack stack = snap.stacks()[i];
+                this.stacks.set(i, stack == null ? ItemStack.EMPTY : stack.copy());
+            }
+            this.transactionDepth = Math.max(0, snap.previousDepth());
             this.pendingSlots.clear();
-            this.transactionOpen = false;
+            if (snap.previousPending() != null) {
+                this.pendingSlots.addAll(snap.previousPending());
+            }
+        } else if (snapshot instanceof ItemStack[] stacks) {
+            this.restoreStacksWithoutNotification(stacks);
         }
     }
 
     @Override
     public void onFinalCommit() {
-        boolean notify = this.transactionOpen && !this.pendingSlots.isEmpty();
+        boolean notify = this.transactionDepth > 0 && !this.pendingSlots.isEmpty();
         Set<Integer> slots = new LinkedHashSet<>(this.pendingSlots);
         this.pendingSlots.clear();
-        this.transactionOpen = false;
+        this.transactionDepth = 0;
         if (notify) {
             for (int slot : slots) {
                 if (slot >= 0 && slot < this.stacks.size()) {

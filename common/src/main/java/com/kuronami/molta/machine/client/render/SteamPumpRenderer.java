@@ -72,6 +72,12 @@ public class SteamPumpRenderer extends GeoBlockRenderer<SteamPumpBlockEntity> {
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(SteamPumpBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamPumpBlockEntity be) {
         BlockPos pos = be.getBlockPos();

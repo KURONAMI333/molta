@@ -86,6 +86,12 @@ public class SteamSawRenderer extends GeoBlockRenderer<SteamSawBlockEntity> {
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.SAW_SPIN_LOOP.get(), 0.15F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(SteamSawBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamSawBlockEntity be) {
         BlockPos pos = be.getBlockPos();

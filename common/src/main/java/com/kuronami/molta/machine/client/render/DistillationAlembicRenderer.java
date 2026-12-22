@@ -80,6 +80,11 @@ public class DistillationAlembicRenderer extends GeoBlockRenderer<DistillationAl
                 new MachineLoopSounds.LoopSpec(ModSounds.ALEMBIC_BUBBLE_LOOP.get(), 0.16F), null);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(DistillationAlembicBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(DistillationAlembicBlockEntity be) {
         BlockPos pos = be.getBlockPos();

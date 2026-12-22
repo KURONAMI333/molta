@@ -40,6 +40,7 @@ import com.kuronami.molta.transfer.MoltaFluidHandler;
 import com.kuronami.molta.transfer.MoltaFluidTank;
 import com.kuronami.molta.transfer.MoltaItemHandler;
 import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaItemSnapshots;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -1148,6 +1149,21 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return isInputSlot(slot) && isInventoryItemValid(slot, stack);
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return MoltaItemSnapshots.capture(inventory);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            MoltaItemSnapshots.restore(snapshot, inventory);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaItemSnapshots.commit(inventory);
         }
     }
 }

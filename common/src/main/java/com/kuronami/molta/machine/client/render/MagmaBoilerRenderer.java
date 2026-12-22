@@ -83,6 +83,11 @@ public class MagmaBoilerRenderer extends GeoBlockRenderer<MagmaBoilerBlockEntity
                 new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.18F), null);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(MagmaBoilerBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(MagmaBoilerBlockEntity be) {
         BlockPos pos = be.getBlockPos();

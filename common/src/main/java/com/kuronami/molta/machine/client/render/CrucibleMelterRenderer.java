@@ -85,6 +85,12 @@ public class CrucibleMelterRenderer extends GeoBlockRenderer<CrucibleMelterBlock
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.ALLOY_CHURN_LOOP.get(), 0.17F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(CrucibleMelterBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(CrucibleMelterBlockEntity be) {
         BlockPos pos = be.getBlockPos();

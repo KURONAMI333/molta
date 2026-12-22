@@ -8,6 +8,7 @@ import net.minecraft.world.level.Level;
 import com.kuronami.molta.platform.MoltaPlatform;
 import com.kuronami.molta.transfer.MoltaItemHandler;
 import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaItemSnapshots;
 
 /**
  * Shared fuel handling for the four boilers (steam, magma, high-pressure
@@ -112,6 +113,21 @@ public final class BoilerFuelHelper {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return slot == 0 && inventory.isItemValid(0, stack);
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return MoltaItemSnapshots.capture(inventory, containerOutput);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            MoltaItemSnapshots.restore(snapshot, inventory, containerOutput);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaItemSnapshots.commit(inventory, containerOutput);
         }
     }
 }

@@ -28,9 +28,10 @@ public class MeltingCategory extends AbstractRecipeCategory<RecipeHolder<Melting
         MeltingRecipe recipe = recipeHolder.value();
         card.itemFrame(builder.addInputSlot(24, 17)).addIngredients(recipe.getInput());
         var output = recipe.getOutput();
+        long outputAmount = MoltaJeiCard.toJeiFluidAmount(output.getAmount());
         card.tankFrame(builder.addOutputSlot(98, 6))
                 .setFluidRenderer(MoltaJeiCard.tankCapacity(output.getAmount()), true, 16, 40)
-                .addFluidStack(output.getFluid(), output.getAmount());
+                .addFluidStack(output.getFluid(), outputAmount);
     }
 
     @Override

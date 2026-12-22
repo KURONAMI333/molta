@@ -26,18 +26,21 @@ public class AlloyingCategory extends AbstractRecipeCategory<RecipeHolder<Alloyi
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<AlloyingRecipe> recipeHolder,
             IFocusGroup focuses) {
         AlloyingRecipe recipe = recipeHolder.value();
+        long amountA = MoltaJeiCard.toJeiFluidAmount(recipe.getAmountA());
+        long amountB = MoltaJeiCard.toJeiFluidAmount(recipe.getAmountB());
         var inputA = card.tankFrame(builder.addInputSlot(12, 6))
                 .setFluidRenderer(MoltaJeiCard.tankCapacity(recipe.getAmountA()), true, 16, 40);
         FluidTagResolver.resolve(recipe.getInputA()).forEach(
-                fluid -> inputA.addFluidStack(fluid, recipe.getAmountA()));
+                fluid -> inputA.addFluidStack(fluid, amountA));
         var inputB = card.tankFrame(builder.addInputSlot(36, 6))
                 .setFluidRenderer(MoltaJeiCard.tankCapacity(recipe.getAmountB()), true, 16, 40);
         FluidTagResolver.resolve(recipe.getInputB()).forEach(
-                fluid -> inputB.addFluidStack(fluid, recipe.getAmountB()));
+                fluid -> inputB.addFluidStack(fluid, amountB));
         var output = recipe.getOutput();
+        long outputAmount = MoltaJeiCard.toJeiFluidAmount(output.getAmount());
         card.tankFrame(builder.addOutputSlot(98, 6))
                 .setFluidRenderer(MoltaJeiCard.tankCapacity(output.getAmount()), true, 16, 40)
-                .addFluidStack(output.getFluid(), output.getAmount());
+                .addFluidStack(output.getFluid(), outputAmount);
     }
 
     @Override

@@ -28,9 +28,10 @@ public class WashingCategory extends AbstractRecipeCategory<RecipeHolder<Washing
             IFocusGroup focuses) {
         WashingRecipe recipe = recipeHolder.value();
         if (recipe.getWaterMb() > 0) {
+            long waterAmount = MoltaJeiCard.toJeiFluidAmount(recipe.getWaterMb());
             card.tankFrame(builder.addInputSlot(8, 6))
                     .setFluidRenderer(MoltaJeiCard.tankCapacity(recipe.getWaterMb()), true, 16, 40)
-                    .addFluidStack(Fluids.WATER, recipe.getWaterMb());
+                    .addFluidStack(Fluids.WATER, waterAmount);
         }
         card.itemFrame(builder.addInputSlot(32, 17)).addIngredients(recipe.getInput());
         card.itemFrame(builder.addOutputSlot(86, 10)).addItemStack(recipe.getPrimaryOutput().copy());

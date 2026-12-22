@@ -80,6 +80,11 @@ public class SteamHarvesterDockRenderer extends GeoBlockRenderer<SteamHarvesterD
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.14F), null);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(SteamHarvesterDockBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamHarvesterDockBlockEntity be) {
         BlockPos pos = be.getBlockPos();

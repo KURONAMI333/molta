@@ -91,6 +91,11 @@ public class GreatForgePressRenderer extends GeoBlockRenderer<GreatForgePressBlo
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(GreatForgePressBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(GreatForgePressBlockEntity be) {
         BlockPos pos = be.getBlockPos();

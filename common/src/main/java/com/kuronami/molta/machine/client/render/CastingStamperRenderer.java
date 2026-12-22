@@ -86,6 +86,12 @@ public class CastingStamperRenderer extends GeoBlockRenderer<CastingStamperBlock
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(CastingStamperBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(CastingStamperBlockEntity be) {
         BlockPos pos = be.getBlockPos();

@@ -182,8 +182,10 @@ public class FluidFilterBlockEntity extends BlockEntity {
         private final Direction side;
         @Nullable
         private MoltaFluidHandler txExit;
+        private int txDepth;
 
-        private record FilterSnapshot(@Nullable MoltaFluidHandler exit, @Nullable Object exitSnap) {
+        private record FilterSnapshot(@Nullable MoltaFluidHandler exit, @Nullable Object exitSnap,
+                @Nullable MoltaFluidHandler previousExit, int previousDepth) {
         }
 
         private FilterHandler(@Nullable Direction side) {
@@ -266,22 +268,30 @@ public class FluidFilterBlockEntity extends BlockEntity {
 
         @Override
         public Object captureSnapshot() {
+            MoltaFluidHandler previous = txExit;
             MoltaFluidHandler exit = through();
             txExit = exit;
-            return new FilterSnapshot(exit, exit != null ? exit.captureSnapshot() : null);
+            Object exitSnap = exit != null ? exit.captureSnapshot() : null;
+            FilterSnapshot snap = new FilterSnapshot(exit, exitSnap, previous, txDepth);
+            txDepth++;
+            return snap;
         }
 
         @Override
         public void restoreSnapshot(Object snapshot) {
-            if (snapshot instanceof FilterSnapshot snap && snap.exit() != null && snap.exitSnap() != null) {
-                snap.exit().restoreSnapshot(snap.exitSnap());
+            if (snapshot instanceof FilterSnapshot snap) {
+                if (snap.exit() != null && snap.exitSnap() != null) {
+                    snap.exit().restoreSnapshot(snap.exitSnap());
+                }
+                txDepth = Math.max(0, snap.previousDepth());
+                txExit = txDepth == 0 ? null : snap.previousExit();
             }
-            txExit = null;
         }
 
         @Override
         public void onFinalCommit() {
             MoltaFluidHandler exit = txExit;
+            txDepth = 0;
             txExit = null;
             if (exit != null) {
                 exit.onFinalCommit();

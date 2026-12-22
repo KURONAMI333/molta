@@ -30,9 +30,10 @@ public class QuenchingCategory extends AbstractRecipeCategory<RecipeHolder<Quenc
                 recipe.getInput(), recipe.getInputCount());
         var quench = recipe.getQuenchFluid();
         if (!quench.isEmpty()) {
+            long quenchAmount = MoltaJeiCard.toJeiFluidAmount(quench.getAmount());
             card.tankFrame(builder.addInputSlot(38, 6))
                     .setFluidRenderer(MoltaJeiCard.tankCapacity(quench.getAmount()), true, 16, 40)
-                    .addFluidStack(quench.getFluid(), quench.getAmount());
+                    .addFluidStack(quench.getFluid(), quenchAmount);
         }
         card.itemFrame(builder.addOutputSlot(108, 17)).addItemStack(recipe.getResult().copy());
     }

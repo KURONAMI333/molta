@@ -76,6 +76,11 @@ public class WasteHeatBoilerRenderer extends GeoBlockRenderer<WasteHeatBoilerBlo
                 new MachineLoopSounds.LoopSpec(ModSounds.BOILER_BURN_LOOP.get(), 0.18F), null);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(WasteHeatBoilerBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(WasteHeatBoilerBlockEntity be) {
         BlockPos pos = be.getBlockPos();

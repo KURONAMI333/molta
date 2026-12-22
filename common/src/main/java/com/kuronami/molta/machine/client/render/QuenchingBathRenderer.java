@@ -93,6 +93,11 @@ public class QuenchingBathRenderer extends GeoBlockRenderer<QuenchingBathBlockEn
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(QuenchingBathBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(QuenchingBathBlockEntity be) {
         BlockPos pos = be.getBlockPos();

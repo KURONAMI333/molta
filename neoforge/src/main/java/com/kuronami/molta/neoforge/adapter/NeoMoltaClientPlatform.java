@@ -33,7 +33,7 @@ public final class NeoMoltaClientPlatform implements MoltaClientPlatform {
     }
 
     @Override
-    public long toEmiFluidAmount(int millibuckets) {
+    public long toEmiFluidAmount(long millibuckets) {
         return millibuckets;
     }
 

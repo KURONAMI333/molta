@@ -40,6 +40,7 @@ import com.kuronami.molta.transfer.MoltaFluidStack;
 import com.kuronami.molta.transfer.MoltaFluidHandler;
 import com.kuronami.molta.transfer.MoltaItemHandler;
 import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaItemSnapshots;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -960,6 +961,21 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return isInputSlot(slot) && matchesGhostPattern(stack) && delegate.isItemValid(slot, stack);
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return MoltaItemSnapshots.capture(delegate);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            MoltaItemSnapshots.restore(snapshot, delegate);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaItemSnapshots.commit(delegate);
         }
     }
 

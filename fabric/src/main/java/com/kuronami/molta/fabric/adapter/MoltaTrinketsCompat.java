@@ -1,6 +1,7 @@
 package com.kuronami.molta.fabric.adapter;
 
 import com.kuronami.molta.item.SteamBacktankItem;
+import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -46,9 +47,8 @@ public final class MoltaTrinketsCompat {
             if (equippedObj instanceof List<?> pairs && !pairs.isEmpty()) {
                 Object first = pairs.get(0);
                 // net.minecraft.util.Tuple<SlotReference, ItemStack> -> getB()
-                Method getB = first.getClass().getMethod("getB");
-                Object stackObj = getB.invoke(first);
-                if (stackObj instanceof ItemStack stack && !stack.isEmpty()) {
+                if (first instanceof Tuple<?, ?> tuple && tuple.getB() instanceof ItemStack stack
+                        && !stack.isEmpty()) {
                     return stack;
                 }
             }

@@ -62,6 +62,11 @@ public class SteamWhistleRenderer extends GeoBlockRenderer<SteamWhistleBlockEnti
         poseStack.popPose();
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(SteamWhistleBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamWhistleBlockEntity be) {
         BlockPos pos = be.getBlockPos();

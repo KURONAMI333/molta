@@ -29,7 +29,7 @@ public final class MoltaFabric implements ModInitializer {
         MoltaTransfer.init(FabricMoltaTransfer.INSTANCE);
         MoltaPlatform.init(FabricMoltaPlatform.INSTANCE);
 
-        NeoForgeConfigRegistry.INSTANCE.register(Molta.MODID, ModConfig.Type.COMMON, MoltaConfig.spec());
+        NeoForgeConfigRegistry.INSTANCE.register(Molta.MODID, ModConfig.Type.SERVER, MoltaConfig.spec());
 
         FabricRegistryBridge.bootstrap();
         FabricMoltaNetwork.registerCommon();

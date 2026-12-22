@@ -91,6 +91,12 @@ public class OreWasherRenderer extends GeoBlockRenderer<OreWasherBlockEntity> {
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.WASHER_SLOSH_LOOP.get(), 0.17F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(OreWasherBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(OreWasherBlockEntity be) {
         BlockPos pos = be.getBlockPos();

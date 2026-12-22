@@ -94,7 +94,7 @@ public final class FabricToMoltaFluidHandler implements MoltaFluidHandler {
                     try (Transaction exactTx = Transaction.openNested(Transaction.getCurrentUnsafe())) {
                         long exact = storage.insert(variant, FluidUnits.mbToDroplets(mb), exactTx);
                         int exactMb = FluidUnits.dropletsToMbFloor(exact);
-                        if (exactMb > 0) {
+                        if (exactMb > 0 && exact % FluidUnits.DROPLETS_PER_MB == 0L) {
                             exactTx.commit();
                         }
                         return exactMb;
@@ -125,7 +125,7 @@ public final class FabricToMoltaFluidHandler implements MoltaFluidHandler {
                     try (Transaction exactTx = Transaction.openNested(Transaction.getCurrentUnsafe())) {
                         long exact = storage.extract(variant, FluidUnits.mbToDroplets(mb), exactTx);
                         int exactMb = FluidUnits.dropletsToMbFloor(exact);
-                        if (exactMb > 0) {
+                        if (exactMb > 0 && exact % FluidUnits.DROPLETS_PER_MB == 0L) {
                             exactTx.commit();
                         }
                         return FabricFluidConverters.toMolta(variant, exactMb);

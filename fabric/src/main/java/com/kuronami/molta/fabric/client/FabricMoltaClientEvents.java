@@ -98,10 +98,11 @@ public final class FabricMoltaClientEvents {
      * {@code cutout_mipped}).
      */
     private static void registerBlockRenderLayers() {
-        // cutout (7 models: cast_iron_grate, cast_iron_tank x5, forged_glass)
+        // cutout (9 models: cast_iron_grate, cast_iron_tank x5, forged_glass, steam_lantern x2)
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.CAST_IRON_GRATE.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.CAST_IRON_TANK.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.FORGED_GLASS.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.STEAM_LANTERN.get(), RenderType.cutout());
 
         // cutout_mipped (15 models: 5 windowed pipes x 3 axes)
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.BRONZE_FLUID_PIPE.get(), RenderType.cutoutMipped());

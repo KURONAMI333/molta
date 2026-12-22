@@ -38,6 +38,7 @@ import com.kuronami.molta.transfer.MoltaFluidTank;
 import com.kuronami.molta.transfer.MoltaItemHandler;
 import com.kuronami.molta.transfer.MoltaTransfer;
 import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaItemSnapshots;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -483,6 +484,21 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return false;
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return MoltaItemSnapshots.capture(inventory);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            MoltaItemSnapshots.restore(snapshot, inventory);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaItemSnapshots.commit(inventory);
         }
     }
 }

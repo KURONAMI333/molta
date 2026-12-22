@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.kuronami.molta.transfer.MoltaItemHandler;
 import com.kuronami.molta.transfer.MoltaTransfer;
 import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaItemSnapshots;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
@@ -266,6 +267,21 @@ public class ItemFilterBlockEntity extends BlockEntity {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return slot == 0 && passes(stack);
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return MoltaItemSnapshots.capture(inventory);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            MoltaItemSnapshots.restore(snapshot, inventory);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaItemSnapshots.commit(inventory);
         }
     }
 }

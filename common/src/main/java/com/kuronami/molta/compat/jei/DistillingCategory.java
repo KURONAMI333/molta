@@ -34,15 +34,17 @@ public class DistillingCategory extends AbstractRecipeCategory<RecipeHolder<Dist
         }
         var inputFluid = recipe.getInputFluid();
         if (!inputFluid.isEmpty()) {
+            long inputAmount = MoltaJeiCard.toJeiFluidAmount(inputFluid.getAmount());
             card.tankFrame(builder.addInputSlot(34, 6))
                     .setFluidRenderer(MoltaJeiCard.tankCapacity(inputFluid.getAmount()), true, 16, 40)
-                    .addFluidStack(inputFluid.getFluid(), inputFluid.getAmount());
+                    .addFluidStack(inputFluid.getFluid(), inputAmount);
         }
         var output = recipe.getOutputFluid();
         if (!output.isEmpty()) {
+            long outputAmount = MoltaJeiCard.toJeiFluidAmount(output.getAmount());
             card.tankFrame(builder.addOutputSlot(98, 6))
                     .setFluidRenderer(MoltaJeiCard.tankCapacity(output.getAmount()), true, 16, 40)
-                    .addFluidStack(output.getFluid(), output.getAmount());
+                    .addFluidStack(output.getFluid(), outputAmount);
         }
         var result = recipe.getResult();
         if (!result.isEmpty()) {

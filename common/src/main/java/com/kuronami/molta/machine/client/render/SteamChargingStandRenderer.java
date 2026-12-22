@@ -104,6 +104,11 @@ public class SteamChargingStandRenderer extends GeoBlockRenderer<SteamChargingSt
         poseStack.popPose();
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(SteamChargingStandBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamChargingStandBlockEntity be) {
         BlockPos pos = be.getBlockPos();

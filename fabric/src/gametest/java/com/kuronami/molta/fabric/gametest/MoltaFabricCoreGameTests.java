@@ -23,6 +23,7 @@ import com.kuronami.molta.registry.block.SteamBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.MetalCrateBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
@@ -287,6 +288,81 @@ public final class MoltaFabricCoreGameTests implements FabricGameTest {
         }
         helper.assertTrue(bucketSlot.getResource().isOf(Items.BUCKET),
                 "drained steam bucket must turn into empty bucket");
+
+        helper.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 120)
+    public void transferApiItemWrapperAbortAndNestedAbort(GameTestHelper helper) {
+        // STEAM_CRUSHER: external item handler is the RestrictedItemHandler wrapper
+        // over the crusher inventory (input slot 0).
+        BlockPos crusherPos = new BlockPos(2, 1, 2);
+        helper.setBlock(crusherPos, ModBlocks.STEAM_CRUSHER.get().defaultBlockState());
+        BlockPos crusherAbs = helper.absolutePos(crusherPos);
+        Storage<ItemVariant> crusherStorage = ItemStorage.SIDED.find(helper.getLevel(), crusherAbs, Direction.UP);
+        helper.assertTrue(crusherStorage != null, "STEAM_CRUSHER must expose ItemStorage.SIDED");
+        SteamCrusherBlockEntity crusher = (SteamCrusherBlockEntity) helper.getBlockEntity(crusherPos);
+        // Abort: insert into input slot 0 inside a tx, close without commit.
+        try (Transaction tx = Transaction.openOuter()) {
+            long inserted = crusherStorage.insert(ItemVariant.of(Items.IRON_INGOT), 1, tx);
+            helper.assertTrue(inserted == 1,
+                    "crusher input slot must accept 1 iron ingot, got " + inserted);
+        }
+        helper.assertTrue(crusher.getInventory().getStackInSlot(0).isEmpty(),
+                "aborted crusher insert must roll back slot 0");
+        // Nested abort: outer insert survives, inner insert is rolled back by inner abort.
+        try (Transaction outerTx = Transaction.openOuter()) {
+            helper.assertTrue(crusherStorage.insert(ItemVariant.of(Items.IRON_INGOT), 1, outerTx) == 1,
+                    "outer tx must insert 1 iron ingot");
+            try (Transaction innerTx = Transaction.openNested(outerTx)) {
+                helper.assertTrue(crusherStorage.insert(ItemVariant.of(Items.IRON_INGOT), 1, innerTx) == 1,
+                        "inner tx must insert 1 iron ingot");
+                // innerTx is closed without commit -> nested abort
+            }
+            outerTx.commit();
+        }
+        helper.assertValueEqual(1, crusher.getInventory().getStackInSlot(0).getCount(),
+                "nested abort must keep only the outer insert");
+
+        // STEAM_BOILER: external item handler is the BoilerItemHandler wrapper
+        // (fuel slot 0).
+        BlockPos boilerPos = new BlockPos(4, 1, 2);
+        helper.setBlock(boilerPos, ModBlocks.STEAM_BOILER.get().defaultBlockState());
+        BlockPos boilerAbs = helper.absolutePos(boilerPos);
+        Storage<ItemVariant> boilerStorage = ItemStorage.SIDED.find(helper.getLevel(), boilerAbs, Direction.UP);
+        helper.assertTrue(boilerStorage != null, "STEAM_BOILER must expose ItemStorage.SIDED");
+        SteamBoilerBlockEntity boiler = (SteamBoilerBlockEntity) helper.getBlockEntity(boilerPos);
+        try (Transaction tx = Transaction.openOuter()) {
+            long inserted = boilerStorage.insert(ItemVariant.of(Items.COAL), 1, tx);
+            helper.assertTrue(inserted == 1,
+                    "boiler fuel slot must accept 1 coal, got " + inserted);
+        }
+        helper.assertTrue(boiler.getInventory().getStackInSlot(0).isEmpty(),
+                "aborted boiler insert must roll back slot 0");
+
+        // ITEM_FILTER: external item handler is the BufferHandler wrapper
+        // (buffer slot 9).
+        BlockPos itemFilterPos = new BlockPos(6, 1, 2);
+        helper.setBlock(itemFilterPos, ModBlocks.ITEM_FILTER.get().defaultBlockState());
+        BlockPos itemFilterAbs = helper.absolutePos(itemFilterPos);
+        Storage<ItemVariant> itemFilterStorage = ItemStorage.SIDED.find(helper.getLevel(), itemFilterAbs, Direction.UP);
+        helper.assertTrue(itemFilterStorage != null, "ITEM_FILTER must expose ItemStorage.SIDED");
+        ItemFilterBlockEntity itemFilter = (ItemFilterBlockEntity) helper.getBlockEntity(itemFilterPos);
+        try (Transaction tx = Transaction.openOuter()) {
+            long inserted = itemFilterStorage.insert(ItemVariant.of(Items.IRON_INGOT), 1, tx);
+            helper.assertTrue(inserted == 1,
+                    "item filter buffer slot must accept 1 iron ingot, got " + inserted);
+        }
+        helper.assertTrue(itemFilter.getInventory().getStackInSlot(ItemFilterBlockEntity.BUFFER_SLOT).isEmpty(),
+                "aborted item filter insert must roll back the buffer slot");
+
+        // SIDE_PORT: without a controller the proxy resolves no target, so the
+        // storage exists but insert is rejected; the abort contract still holds.
+        BlockPos sidePortPos = new BlockPos(8, 1, 2);
+        helper.setBlock(sidePortPos, ModBlocks.SIDE_PORT.get().defaultBlockState());
+        BlockPos sidePortAbs = helper.absolutePos(sidePortPos);
+        Storage<ItemVariant> sidePortStorage = ItemStorage.SIDED.find(helper.getLevel(), sidePortAbs, Direction.UP);
+        helper.assertTrue(sidePortStorage != null, "SIDE_PORT must expose ItemStorage.SIDED");
 
         helper.succeed();
     }

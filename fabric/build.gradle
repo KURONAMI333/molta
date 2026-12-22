@@ -16,6 +16,11 @@ sourceSets {
     }
 }
 
+// NeoForge-only data (biome modifiers, data maps) must not ship in the Fabric JAR.
+processResources {
+    exclude 'data/neoforge/**', 'data/*/neoforge/**'
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {

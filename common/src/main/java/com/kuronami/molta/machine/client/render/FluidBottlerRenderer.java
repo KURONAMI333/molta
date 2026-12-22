@@ -79,6 +79,11 @@ public class FluidBottlerRenderer extends GeoBlockRenderer<FluidBottlerBlockEnti
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(FluidBottlerBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(FluidBottlerBlockEntity be) {
         BlockPos pos = be.getBlockPos();

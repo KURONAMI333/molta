@@ -10,6 +10,8 @@ import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
+import com.kuronami.molta.registry.blockentity.BoilerFuelHelper;
+import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
 import com.kuronami.molta.registry.blockentity.AlloyMixerBlockEntity;
 import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
@@ -23,6 +25,7 @@ import com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
+import com.kuronami.molta.registry.blockentity.ItemFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
@@ -211,6 +214,73 @@ class MoltaHandlerRollbackContractTest {
         assertTrue(missing.isEmpty(),
                 "Custom MoltaFluidHandler classes missing captureSnapshot/restoreSnapshot override: " + missing);
         assertTrue(verifiedHandlers >= 36, "Expected at least 36 verified custom handlers, got " + verifiedHandlers);
+    }
+
+    // ------------------------------------------------------------------
+    // 1b. The 9 external MoltaItemHandler wrappers must override the
+    // snapshot contract (P0-1).
+    // ------------------------------------------------------------------
+
+    private static final List<Class<?>> ITEM_WRAPPER_OWNER_CLASSES = List.of(
+            AbstractSteamProcessingBlockEntity.class,
+            BoilerFuelHelper.class,
+            FluidBottlerBlockEntity.class,
+            ItemFilterBlockEntity.class,
+            SidePortBlockEntity.class,
+            SteamBreakerBlockEntity.class,
+            SteamCrafterBlockEntity.class,
+            SteamHarvesterDockBlockEntity.class,
+            SteamScavengerDockBlockEntity.class);
+
+    @Test
+    void allNineItemWrapperHandlersImplementSnapshotContract() throws Exception {
+        assertEquals(9, ITEM_WRAPPER_OWNER_CLASSES.size(), "expected 9 item wrapper owner classes");
+        for (Class<?> owner : ITEM_WRAPPER_OWNER_CLASSES) {
+            List<Class<?>> handlerClasses = new ArrayList<>();
+            for (Class<?> nested : owner.getDeclaredClasses()) {
+                if (MoltaItemHandler.class.isAssignableFrom(nested)) {
+                    handlerClasses.add(nested);
+                }
+            }
+            assertFalse(handlerClasses.isEmpty(),
+                    "No MoltaItemHandler nested class in " + owner.getSimpleName());
+            for (Class<?> handlerClass : handlerClasses) {
+                Method capture = handlerClass.getMethod("captureSnapshot");
+                Method restore = handlerClass.getMethod("restoreSnapshot", Object.class);
+                Method commit = handlerClass.getMethod("onFinalCommit");
+                assertFalse(capture.getDeclaringClass() == MoltaItemHandler.class,
+                        handlerClass.getName() + " must override captureSnapshot");
+                assertFalse(restore.getDeclaringClass() == MoltaItemHandler.class,
+                        handlerClass.getName() + " must override restoreSnapshot");
+                assertFalse(commit.getDeclaringClass() == MoltaItemHandler.class,
+                        handlerClass.getName() + " must override onFinalCommit");
+            }
+        }
+    }
+
+    @Test
+    void itemSnapshotsHelperRestoreAndNestedAbortRestoreInventories() {
+        MoltaItemInventory invA = new MoltaItemInventory(2);
+        MoltaItemInventory invB = new MoltaItemInventory(2);
+
+        // Abort: capture both, mutate both, restore.
+        Object snap = MoltaItemSnapshots.capture(invA, invB);
+        invA.setStackInSlot(0, new ItemStack(Items.STONE, 5));
+        invB.setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 3));
+        MoltaItemSnapshots.restore(snap, invA, invB);
+        assertTrue(invA.getStackInSlot(0).isEmpty(), "invA must roll back on abort");
+        assertTrue(invB.getStackInSlot(0).isEmpty(), "invB must roll back on abort");
+
+        // Nested: outer capture, mutate, inner capture, mutate, inner abort.
+        Object outer = MoltaItemSnapshots.capture(invA, invB);
+        invA.setStackInSlot(0, new ItemStack(Items.STONE, 5));
+        Object inner = MoltaItemSnapshots.capture(invA, invB);
+        invA.setStackInSlot(1, new ItemStack(Items.GOLD_INGOT, 2));
+        MoltaItemSnapshots.restore(inner, invA, invB);
+        assertEquals(5, invA.getStackInSlot(0).getCount(), "outer mutation must survive inner abort");
+        assertEquals(0, invA.getStackInSlot(1).getCount(), "inner-only mutation must roll back");
+        MoltaItemSnapshots.restore(outer, invA, invB);
+        assertTrue(invA.getStackInSlot(0).isEmpty(), "outer abort must roll back everything");
     }
 
     // ------------------------------------------------------------------

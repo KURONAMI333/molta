@@ -37,8 +37,8 @@ public interface MoltaItemHandler {
      * Restores a captured snapshot without firing change notifications.
      */
     default void restoreSnapshot(Object snapshot) {
-        if (this instanceof MoltaItemInventory inventory && snapshot instanceof ItemStack[] stacks) {
-            inventory.restoreStacksWithoutNotification(stacks);
+        if (this instanceof MoltaItemInventory inventory) {
+            inventory.restoreSnapshot(snapshot);
         }
     }
 

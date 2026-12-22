@@ -91,6 +91,11 @@ public class SteamCrafterRenderer extends GeoBlockRenderer<SteamCrafterBlockEnti
         }
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(SteamCrafterBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamCrafterBlockEntity be) {
         BlockPos pos = be.getBlockPos();

@@ -80,6 +80,11 @@ public class SubterraneanRelayRenderer extends GeoBlockRenderer<SubterraneanRela
                 new MachineLoopSounds.LoopSpec(ModSounds.STEAM_MACHINE_LOOP.get(), 0.18F), null);
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(SubterraneanRelayBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SubterraneanRelayBlockEntity be) {
         BlockPos pos = be.getBlockPos();

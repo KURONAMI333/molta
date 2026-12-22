@@ -84,6 +84,12 @@ public class AlloyMixerRenderer extends GeoBlockRenderer<AlloyMixerBlockEntity> 
                 MachineLoopSelection.of(animatable.isActive(), animatable.getBellowsCount()),
                 new MachineLoopSounds.LoopSpec(ModSounds.ALLOY_CHURN_LOOP.get(), 0.17F), null);
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(AlloyMixerBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(AlloyMixerBlockEntity be) {
         BlockPos pos = be.getBlockPos();

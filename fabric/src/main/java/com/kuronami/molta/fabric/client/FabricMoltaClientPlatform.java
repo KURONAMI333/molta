@@ -45,7 +45,7 @@ public final class FabricMoltaClientPlatform implements MoltaClientPlatform {
     }
 
     @Override
-    public long toEmiFluidAmount(int millibuckets) {
+    public long toEmiFluidAmount(long millibuckets) {
         return FluidUnits.mbToDroplets(millibuckets);
     }
 

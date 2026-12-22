@@ -34,6 +34,11 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
         return 48;
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(MoltenSpoutBlockEntity blockEntity) {
+        return true;
+    }
+
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(MoltenSpoutBlockEntity be) {
         var pos = be.getBlockPos();

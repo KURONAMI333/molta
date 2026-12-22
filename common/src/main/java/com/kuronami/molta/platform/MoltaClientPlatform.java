@@ -12,7 +12,15 @@ public interface MoltaClientPlatform {
 
     FluidVisual getFluidVisual(MoltaFluidStack stack);
 
-    long toEmiFluidAmount(int millibuckets);
+    long toEmiFluidAmount(long millibuckets);
+
+    /**
+     * Converts millibuckets to the JEI platform fluid unit: droplets on
+     * Fabric, millibuckets on NeoForge.
+     */
+    default long toJeiFluidAmount(long mb) {
+        return toEmiFluidAmount(mb);
+    }
 
     /** Hides the given fluids from JEI at runtime; no-op when JEI is absent. */
     void hideFluidsInJei(Object jeiRuntime, List<Fluid> fluids);
