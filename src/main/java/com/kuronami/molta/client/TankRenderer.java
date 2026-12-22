@@ -19,10 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import com.kuronami.molta.neoforge.adapter.NeoFluidConverters;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -55,11 +52,9 @@ public class TankRenderer implements BlockEntityRenderer<CastIronTankBlockEntity
         if (capacity <= 0) {
             return;
         }
-        Fluid fluid = stack.getFluid();
-        IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid);
-        var neoStack = NeoFluidConverters.toNeo(stack);
-        ResourceLocation texture = extensions.getStillTexture(neoStack);
-        int tint = extensions.getTintColor(neoStack);
+        var visual = MoltaFluidVisuals.resolve(stack);
+        ResourceLocation texture = visual.stillTexture();
+        int tint = visual.argbTint();
         int alpha = (tint >>> 24) & 0xFF;
         int red = (tint >>> 16) & 0xFF;
         int green = (tint >>> 8) & 0xFF;

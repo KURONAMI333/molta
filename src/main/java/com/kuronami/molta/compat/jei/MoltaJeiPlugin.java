@@ -2,6 +2,7 @@ package com.kuronami.molta.compat.jei;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.compat.CompatMetalVisibility;
+import com.kuronami.molta.platform.MoltaClientPlatform;
 import com.kuronami.molta.client.AlloyMixerScreen;
 import com.kuronami.molta.client.CastingStamperScreen;
 import com.kuronami.molta.client.CrucibleMelterScreen;
@@ -50,7 +51,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.level.material.Fluid;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -201,17 +202,13 @@ public class MoltaJeiPlugin implements IModPlugin {
         List<ItemStack> hiddenItems = CompatMetalVisibility.hiddenBucketItems(provider).stream()
                 .map(ItemStack::new)
                 .toList();
-        List<FluidStack> hiddenFluids = CompatMetalVisibility.hiddenFluids(provider).stream()
-                .map(fluid -> new FluidStack(fluid, 1000))
-                .toList();
+        List<Fluid> hiddenFluids = CompatMetalVisibility.hiddenFluids(provider);
         if (!hiddenItems.isEmpty()) {
             jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(
                     VanillaTypes.ITEM_STACK, hiddenItems);
         }
         if (!hiddenFluids.isEmpty()) {
-            jeiRuntime.getIngredientManager().getIngredientTypeChecked(hiddenFluids.get(0))
-                    .ifPresent(type -> jeiRuntime.getIngredientManager()
-                            .removeIngredientsAtRuntime(type, hiddenFluids));
+            MoltaClientPlatform.get().hideFluidsInJei(jeiRuntime, hiddenFluids);
         }
     }
 

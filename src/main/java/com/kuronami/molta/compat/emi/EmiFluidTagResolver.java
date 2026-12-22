@@ -1,12 +1,15 @@
 package com.kuronami.molta.compat.emi;
 
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.bridge.MoltaFluidDef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,19 +20,58 @@ public final class EmiFluidTagResolver {
     }
 
     public static List<Fluid> resolve(TagKey<Fluid> tag) {
-        var level = Minecraft.getInstance().level;
+        var minecraft = Minecraft.getInstance();
+        var level = minecraft == null ? null : minecraft.level;
         if (level == null) {
             return List.of();
         }
         try {
             var holderSet = level.registryAccess().lookupOrThrow(Registries.FLUID).getOrThrow(tag);
-            var byType = new LinkedHashMap<FluidType, Fluid>();
-            holderSet.stream().map(Holder::value).forEach(fluid -> byType.merge(
-                    fluid.getFluidType(), fluid,
-                    (a, b) -> a instanceof BaseFlowingFluid.Source ? a : b));
+            var byType = new LinkedHashMap<ResourceLocation, Fluid>();
+            for (Holder<Fluid> holder : holderSet) {
+                Fluid fluid = holder.value();
+                byType.merge(groupKey(fluid), fluid,
+                        (existing, incoming) -> isSourceFluid(existing) ? existing : incoming);
+            }
             return List.copyOf(byType.values());
         } catch (RuntimeException e) {
             return List.of();
         }
+    }
+
+    private static ResourceLocation groupKey(Fluid fluid) {
+        MoltaFluidDef def = moltaDef(fluid);
+        if (def != null) {
+            return def.source().id();
+        }
+        if (fluid instanceof FlowingFluid flowing) {
+            return BuiltInRegistries.FLUID.getKey(flowing.getSource());
+        }
+        return BuiltInRegistries.FLUID.getKey(fluid);
+    }
+
+    private static MoltaFluidDef moltaDef(Fluid fluid) {
+        for (MoltaFluidDef def : ModFluids.ALL_DEFS) {
+            if ((def.source().isBound() && def.source().get() == fluid)
+                    || (def.flowing().isBound() && def.flowing().get() == fluid)) {
+                return def;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isSourceFluid(Fluid fluid) {
+        for (MoltaFluidDef def : ModFluids.ALL_DEFS) {
+            if (def.source().isBound() && def.source().get() == fluid) {
+                return true;
+            }
+            if (def.flowing().isBound() && def.flowing().get() == fluid) {
+                return false;
+            }
+        }
+        if (fluid instanceof FlowingFluid flowing) {
+            return flowing.getSource() == fluid;
+        }
+        return true;
     }
 }

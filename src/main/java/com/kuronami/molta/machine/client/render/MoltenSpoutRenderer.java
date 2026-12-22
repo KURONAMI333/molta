@@ -12,8 +12,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import com.kuronami.molta.neoforge.adapter.NeoFluidConverters;
+import com.kuronami.molta.client.MoltaFluidVisuals;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -61,12 +60,11 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
         float z0 = 6.0F / 16.0F;
         float z1 = 10.0F / 16.0F;
 
-        var extensions = IClientFluidTypeExtensions.of(fluid.getFluid());
-        var neoFluid = NeoFluidConverters.toNeo(fluid);
-        var flowTex = extensions.getFlowingTexture(neoFluid);
+        var visual = MoltaFluidVisuals.resolve(fluid);
+        var flowTex = visual.flowTexture();
         var sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(flowTex != null ? flowTex : extensions.getStillTexture(neoFluid));
-        int tint = extensions.getTintColor(neoFluid);
+                .apply(flowTex != null ? flowTex : visual.stillTexture());
+        int tint = visual.argbTint();
         int alpha = (tint >>> 24) & 0xFF;
         if (alpha == 0) {
             alpha = 255;

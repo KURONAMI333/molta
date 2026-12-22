@@ -15,7 +15,7 @@ public class WashingEmiRecipe extends MoltaEmiRecipe {
         this.recipe = holder.value();
         inputs.add(ing(recipe.getInput()));
         if (recipe.getWaterMb() > 0) {
-            inputs.add(EmiStack.of(Fluids.WATER, recipe.getWaterMb()));
+            inputs.add(EmiStack.of(Fluids.WATER, emiAmount(recipe.getWaterMb())));
         }
         outputs.add(stack(recipe.getPrimaryOutput()));
         if (!recipe.getBonusPrimaryNugget().isEmpty()) {
@@ -30,7 +30,7 @@ public class WashingEmiRecipe extends MoltaEmiRecipe {
     public void addWidgets(WidgetHolder widgets) {
         cardBackground(widgets);
         if (recipe.getWaterMb() > 0) {
-            tank(widgets, EmiStack.of(Fluids.WATER, recipe.getWaterMb()), 8, 6, recipe.getWaterMb());
+            tank(widgets, EmiStack.of(Fluids.WATER, emiAmount(recipe.getWaterMb())), 8, 6, recipe.getWaterMb());
         }
         slot(widgets, ing(recipe.getInput()), 32, 17);
         slot(widgets, stack(recipe.getPrimaryOutput()), 86, 10);

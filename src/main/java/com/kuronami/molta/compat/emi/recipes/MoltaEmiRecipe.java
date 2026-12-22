@@ -4,6 +4,7 @@ import com.kuronami.molta.Molta;
 import com.kuronami.molta.compat.RecipeCardLayout;
 import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.compat.emi.EmiFluidTagResolver;
+import com.kuronami.molta.platform.MoltaClientPlatform;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -62,20 +63,31 @@ public abstract class MoltaEmiRecipe extends BasicEmiRecipe {
     }
 
     protected static EmiStack fluid(MoltaFluidStack fluidStack) {
-        return EmiStack.of(fluidStack.getFluid(), fluidStack.getAmount());
+        return EmiStack.of(fluidStack.getFluid(), emiAmount(fluidStack.getAmount()));
     }
 
     /** Fluid tag input resolved to concrete fluids (one per fluid type). */
     protected static EmiIngredient fluidTag(TagKey<Fluid> tag, long amount) {
+        long converted = emiAmount(amount);
         List<Fluid> fluids = EmiFluidTagResolver.resolve(tag);
         if (fluids.isEmpty()) {
-            return EmiIngredient.of(tag, amount);
+            return EmiIngredient.of(tag, converted);
         }
         List<EmiIngredient> stacks = new ArrayList<>(fluids.size());
         for (Fluid fluid : fluids) {
-            stacks.add(EmiStack.of(fluid, amount));
+            stacks.add(EmiStack.of(fluid, converted));
         }
-        return stacks.size() == 1 ? stacks.get(0) : EmiIngredient.of(stacks, amount);
+        return stacks.size() == 1 ? stacks.get(0) : EmiIngredient.of(stacks, converted);
+    }
+
+    /** Converts millibuckets to EMI fluid units (NeoForge mB, Fabric droplets). */
+    protected static long emiAmount(long millibuckets) {
+        try {
+            long clamped = Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, millibuckets));
+            return MoltaClientPlatform.get().toEmiFluidAmount((int) clamped);
+        } catch (RuntimeException | LinkageError e) {
+            return millibuckets;
+        }
     }
 
     /** Draws the 152x68 card background. Call first so widgets stack above it. */
@@ -142,6 +154,7 @@ public abstract class MoltaEmiRecipe extends BasicEmiRecipe {
     }
 
     protected static int capacity(int amount) {
-        return Math.max(1000, amount);
+        long converted = emiAmount(Math.max(1000, amount));
+        return (int) Math.max(1000L, Math.min(Integer.MAX_VALUE, converted));
     }
 }

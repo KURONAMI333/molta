@@ -16,8 +16,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import com.kuronami.molta.neoforge.adapter.NeoFluidConverters;
+import com.kuronami.molta.client.MoltaFluidVisuals;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -102,12 +101,11 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
         if (surfaceY <= INNER_BOTTOM + 1.0E-4F) {
             return;
         }
-        IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(stack.getFluid());
-        var neoStack = NeoFluidConverters.toNeo(stack);
-        ResourceLocation still = extensions.getStillTexture(neoStack);
+        var visual = MoltaFluidVisuals.resolve(stack);
+        ResourceLocation still = visual.stillTexture();
         TextureAtlasSprite sprite = Minecraft.getInstance()
                 .getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(still);
-        int tint = extensions.getTintColor(neoStack);
+        int tint = visual.argbTint();
         int alpha = (tint >>> 24) & 0xFF;
         int red = (tint >>> 16) & 0xFF;
         int green = (tint >>> 8) & 0xFF;
