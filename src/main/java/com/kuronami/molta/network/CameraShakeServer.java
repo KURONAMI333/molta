@@ -1,9 +1,9 @@
 package com.kuronami.molta.network;
 
+import com.kuronami.molta.platform.MoltaPlatform;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Server helper to broadcast distance-attenuated camera shake pulses to nearby
@@ -36,7 +36,7 @@ public final class CameraShakeServer {
             float falloff = (float) Math.max(0.0D, 1.0D - dist / radius);
             float attenuated = baseStrength * falloff;
             if (attenuated > 0.01F) {
-                PacketDistributor.sendToPlayer(player,
+                MoltaPlatform.get().network().sendToPlayer(player,
                         new CameraShakePayload(attenuated, clampedTicks));
             }
         }

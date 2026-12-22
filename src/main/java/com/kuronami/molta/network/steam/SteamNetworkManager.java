@@ -14,11 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 
 import javax.annotation.Nullable;
@@ -47,7 +42,6 @@ import java.util.Set;
  * the remaining pressure can never jump. Unloaded chunks are never
  * touched: every neighbour probe checks {@code level.isLoaded} first.</p>
  */
-@EventBusSubscriber(modid = Molta.MODID)
 public class SteamNetworkManager {
 
     private static final Map<ResourceKey<Level>, SteamNetworkManager> INSTANCES = new HashMap<>();
@@ -68,8 +62,7 @@ public class SteamNetworkManager {
         return manager;
     }
 
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
+    public static void onServerStopped() {
         INSTANCES.clear();
     }
 
@@ -77,11 +70,7 @@ public class SteamNetworkManager {
      * Dirty segments additionally flush their members every 5 ticks so a
      * pool-only change (a machine filled the pool elsewhere) still marks
      * every loaded member changed and the chunk is never skipped on save. */
-    @SubscribeEvent
-    public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
-            return;
-        }
+    public static void onLevelTick(ServerLevel serverLevel) {
         SteamNetworkManager manager = INSTANCES.get(serverLevel.dimension());
         if (manager == null) {
             return;
@@ -109,11 +98,8 @@ public class SteamNetworkManager {
         }
     }
 
-    @SubscribeEvent
-    public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel serverLevel) {
-            INSTANCES.remove(serverLevel.dimension());
-        }
+    public static void onLevelUnload(ServerLevel serverLevel) {
+        INSTANCES.remove(serverLevel.dimension());
     }
 
     @Nullable

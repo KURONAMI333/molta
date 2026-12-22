@@ -2,6 +2,9 @@ package com.kuronami.molta.registry;
 
 import com.google.common.base.Suppliers;
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.bridge.MoltaReg;
+import com.kuronami.molta.registry.bridge.MoltaRegistrar;
+import com.kuronami.molta.registry.bridge.MoltaRegistry;
 import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -9,11 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -28,10 +27,10 @@ import java.util.function.Supplier;
  * and {@code <name>_layer_2.png}.
  */
 public final class ModArmorMaterials {
-    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
-            DeferredRegister.create(Registries.ARMOR_MATERIAL, Molta.MODID);
+    public static final MoltaRegistry<ArmorMaterial> ARMOR_MATERIALS =
+            MoltaRegistry.create(Molta.MODID);
 
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> DWARVEN =
+    public static final MoltaReg<ArmorMaterial> DWARVEN =
             ARMOR_MATERIALS.register("dwarven", () -> new ArmorMaterial(
                     Util.make(new EnumMap<>(ArmorItem.Type.class), defense -> {
                         defense.put(ArmorItem.Type.BOOTS, 2);
@@ -48,7 +47,7 @@ public final class ModArmorMaterials {
                     1.0F,
                     0.15F));
 
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> OVERPRESSURE =
+    public static final MoltaReg<ArmorMaterial> OVERPRESSURE =
             ARMOR_MATERIALS.register("overpressure", () -> new ArmorMaterial(
                     Util.make(new EnumMap<>(ArmorItem.Type.class), defense -> {
                         defense.put(ArmorItem.Type.BOOTS, 3);
@@ -77,7 +76,7 @@ public final class ModArmorMaterials {
     private ModArmorMaterials() {
     }
 
-    public static void register(IEventBus modEventBus) {
-        ARMOR_MATERIALS.register(modEventBus);
+    public static void registerAll(MoltaRegistrar<ArmorMaterial> registrar) {
+        ARMOR_MATERIALS.registerAll(registrar);
     }
 }

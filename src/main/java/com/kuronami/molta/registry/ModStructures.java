@@ -1,26 +1,25 @@
 package com.kuronami.molta.registry;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.registry.bridge.MoltaReg;
+import com.kuronami.molta.registry.bridge.MoltaRegistrar;
+import com.kuronami.molta.registry.bridge.MoltaRegistry;
 import com.kuronami.molta.worldgen.DwarvenSteamOutpostPiece;
 import com.kuronami.molta.worldgen.DwarvenSteamOutpostStructure;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModStructures {
-    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES =
-            DeferredRegister.create(Registries.STRUCTURE_TYPE, Molta.MODID);
-    public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES =
-            DeferredRegister.create(Registries.STRUCTURE_PIECE, Molta.MODID);
+    public static final MoltaRegistry<StructureType<?>> STRUCTURE_TYPES =
+            MoltaRegistry.create(Molta.MODID);
+    public static final MoltaRegistry<StructurePieceType> STRUCTURE_PIECES =
+            MoltaRegistry.create(Molta.MODID);
 
-    public static final DeferredHolder<StructureType<?>, StructureType<DwarvenSteamOutpostStructure>>
-            DWARVEN_STEAM_OUTPOST = STRUCTURE_TYPES.register("dwarven_steam_outpost",
+    public static final MoltaReg<StructureType<DwarvenSteamOutpostStructure>> DWARVEN_STEAM_OUTPOST =
+            STRUCTURE_TYPES.register("dwarven_steam_outpost",
                     () -> (StructureType<DwarvenSteamOutpostStructure>) () -> DwarvenSteamOutpostStructure.CODEC);
 
-    public static final DeferredHolder<StructurePieceType, StructurePieceType> DWARVEN_STEAM_OUTPOST_PIECE =
+    public static final MoltaReg<StructurePieceType> DWARVEN_STEAM_OUTPOST_PIECE =
             STRUCTURE_PIECES.register("dwarven_steam_outpost_piece",
                     () -> (StructurePieceType) (context, tag) ->
                             new DwarvenSteamOutpostPiece(context.structureTemplateManager(), tag));
@@ -28,8 +27,11 @@ public final class ModStructures {
     private ModStructures() {
     }
 
-    public static void register(IEventBus modEventBus) {
-        STRUCTURE_TYPES.register(modEventBus);
-        STRUCTURE_PIECES.register(modEventBus);
+    public static void registerAllTypes(MoltaRegistrar<StructureType<?>> registrar) {
+        STRUCTURE_TYPES.registerAll(registrar);
+    }
+
+    public static void registerAllPieces(MoltaRegistrar<StructurePieceType> registrar) {
+        STRUCTURE_PIECES.registerAll(registrar);
     }
 }

@@ -56,13 +56,13 @@ class TranslationCoverageTest {
             "(?:plain|stacksOne)\\(\\s*\"([a-z0-9_]+)\"\\s*\\)");
 
     private static final Pattern FLUID_TYPE_ID = Pattern.compile(
-            "FLUID_TYPES\\.register\\(\\s*\"([a-z0-9_]+)\"\\s*,", Pattern.DOTALL);
+            "(?:FLUID_TYPES\\.register|define)\\(\\s*\"([a-z0-9_]+)\"\\s*,", Pattern.DOTALL);
 
     private static final Pattern DISTILLED_FLUID_TYPE_ID = Pattern.compile(
-            "registerDistilledType\\(\\s*\"([a-z0-9_]+)\"\\s*,");
+            "(?:registerDistilledType|defineDistilled)\\(\\s*\"([a-z0-9_]+)\"\\s*,");
 
     private static final Pattern METAL_FLUID_TYPE_ID = Pattern.compile(
-            "registerMetalType\\(\\s*\"([a-z0-9_]+)\"\\s*,");
+            "(?:registerMetalType|defineMolten)\\(\\s*\"([a-z0-9_]+)\"\\s*,");
 
     private static final Pattern ENTITY_ID = Pattern.compile(
             "ENTITY_TYPES\\.register\\(\\s*\"([a-z0-9_]+)\"\\s*,", Pattern.DOTALL);

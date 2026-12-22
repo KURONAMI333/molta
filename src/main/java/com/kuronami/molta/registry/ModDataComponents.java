@@ -1,60 +1,42 @@
 package com.kuronami.molta.registry;
 
-import com.kuronami.molta.Molta;
-import com.mojang.serialization.Codec;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.neoforged.bus.api.IEventBus;
+import com.kuronami.molta.registry.bridge.MoltaComponents;
+import com.kuronami.molta.registry.bridge.MoltaReg;
+import com.kuronami.molta.registry.bridge.MoltaRegistrar;
 import com.kuronami.molta.transfer.MoltaSimpleFluidContent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.component.DataComponentType;
 
+/**
+ * Compatibility facade delegating to {@link MoltaComponents}.
+ * New code should access item components through {@link com.kuronami.molta.registry.bridge.MoltaItemData}.
+ */
 public final class ModDataComponents {
-    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
-            DeferredRegister.createDataComponents(Molta.MODID);
 
-    /** Fluid saved on a dropped tank block's item (the broken block's share). */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MoltaSimpleFluidContent>> TANK_FLUID =
-            DATA_COMPONENTS.registerComponentType("tank_fluid",
-                    builder -> builder.persistent(MoltaSimpleFluidContent.CODEC)
-                            .networkSynchronized(MoltaSimpleFluidContent.STREAM_CODEC));
+    public static final MoltaReg<DataComponentType<MoltaSimpleFluidContent>> TANK_FLUID =
+            MoltaComponents.TANK_FLUID;
 
-    /** Steam charge (mB) held by a steam backtank. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STEAM_MB =
-            DATA_COMPONENTS.registerComponentType("steam_mb",
-                    builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final MoltaReg<DataComponentType<Integer>> STEAM_MB =
+            MoltaComponents.STEAM_MB;
 
-    /** Supercharged state carried by a picked-up steam buggy item. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> BUGGY_SUPERCHARGED =
-            DATA_COMPONENTS.registerComponentType("buggy_supercharged",
-                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final MoltaReg<DataComponentType<Boolean>> BUGGY_SUPERCHARGED =
+            MoltaComponents.BUGGY_SUPERCHARGED;
 
-    /** Night-vision toggle state stored on the dwarven goggles. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GOGGLES_NIGHT_VISION =
-            DATA_COMPONENTS.registerComponentType("goggles_night_vision",
-                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final MoltaReg<DataComponentType<Boolean>> GOGGLES_NIGHT_VISION =
+            MoltaComponents.GOGGLES_NIGHT_VISION;
 
-    /** Subterranean relay link memorised on the smithing hammer ("dimension@x,y,z"). */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> RELAY_STORED =
-            DATA_COMPONENTS.registerComponentType("relay_stored",
-                    builder -> builder.persistent(Codec.STRING)
-                            .networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final MoltaReg<DataComponentType<String>> RELAY_STORED =
+            MoltaComponents.RELAY_STORED;
 
-    /** Fluid charge held by the handheld nozzle's built-in tank (type + amount). */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MoltaSimpleFluidContent>> NOZZLE_FLUID =
-            DATA_COMPONENTS.registerComponentType("nozzle_fluid",
-                    builder -> builder.persistent(MoltaSimpleFluidContent.CODEC)
-                            .networkSynchronized(MoltaSimpleFluidContent.STREAM_CODEC));
+    public static final MoltaReg<DataComponentType<MoltaSimpleFluidContent>> NOZZLE_FLUID =
+            MoltaComponents.NOZZLE_FLUID;
 
-    /** Permanent dwarven forge-tempered flag carried by a quenched tool, weapon or armour piece. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FORGE_TEMPERED =
-            DATA_COMPONENTS.registerComponentType("forge_tempered",
-                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final MoltaReg<DataComponentType<Boolean>> FORGE_TEMPERED =
+            MoltaComponents.FORGE_TEMPERED;
 
     private ModDataComponents() {
     }
 
-    public static void register(IEventBus modEventBus) {
-        DATA_COMPONENTS.register(modEventBus);
+    public static void registerAll(MoltaRegistrar<DataComponentType<?>> registrar) {
+        MoltaComponents.registerAll(registrar);
     }
 }
