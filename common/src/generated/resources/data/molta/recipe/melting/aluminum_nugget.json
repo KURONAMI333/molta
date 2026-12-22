@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:nuggets/aluminum"
+      ]
+    }
+  ],
   "type": "molta:melting",
   "input": {
     "tag": "c:nuggets/aluminum"

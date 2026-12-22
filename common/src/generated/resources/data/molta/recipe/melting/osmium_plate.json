@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:plates/osmium"
+      ]
+    }
+  ],
   "type": "molta:melting",
   "input": {
     "tag": "c:plates/osmium"

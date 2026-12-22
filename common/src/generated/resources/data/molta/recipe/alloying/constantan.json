@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:ingots/constantan"
+      ]
+    }
+  ],
   "type": "molta:alloying",
   "amount_a": 72,
   "amount_b": 72,

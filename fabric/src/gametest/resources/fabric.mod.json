@@ -1,0 +1,20 @@
+{
+    "schemaVersion": 1,
+    "id": "molta_gametest",
+    "version": "0.0.0",
+    "name": "Molta Fabric GameTests (dev only)",
+    "description": "Development-only Fabric GameTest suite for Molta; never shipped.",
+    "environment": "*",
+    "entrypoints": {
+        "fabric-gametest": [
+            "com.kuronami.molta.fabric.gametest.MoltaFabricCoreGameTests"
+        ]
+    },
+    "depends": {
+        "fabricloader": ">=0.16",
+        "fabric-api": "*",
+        "minecraft": "~1.21.1",
+        "java": ">=21",
+        "molta": "*"
+    }
+}

@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:storage_blocks/aluminum"
+      ]
+    }
+  ],
   "type": "molta:melting",
   "input": {
     "tag": "c:storage_blocks/aluminum"

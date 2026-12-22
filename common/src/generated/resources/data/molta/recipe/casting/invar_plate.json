@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:plates/invar"
+      ]
+    }
+  ],
   "type": "molta:casting",
   "amount": 144,
   "cast": {

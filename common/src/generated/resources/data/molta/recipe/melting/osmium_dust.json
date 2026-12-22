@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:dusts/osmium"
+      ]
+    }
+  ],
   "type": "molta:melting",
   "input": {
     "tag": "c:dusts/osmium"

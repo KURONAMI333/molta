@@ -3,9 +3,17 @@ plugins {
     id 'fabric-loom'
 }
 
-def kgFabricJar = rootProject.file('../release-jars/kuronami_guide-2.2.0+fabric-1.21.1.jar')
+def kgFabricJar = rootProject.file(System.getenv('KG_JAR_FABRIC') ?: '../release-jars/kuronami_guide-2.2.0+fabric-1.21.1.jar')
 if (!kgFabricJar.exists()) {
     throw new GradleException("Kuronami's Guide Fabric jar not found: ${kgFabricJar.absolutePath}")
+}
+
+sourceSets {
+    // Development-only Fabric GameTests. The jar task only takes main, so they never ship.
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
 }
 
 dependencies {
@@ -21,6 +29,8 @@ dependencies {
     modImplementation "maven.modrinth:forge-config-api-port:${fcap_modrinth_version}"
     implementation 'com.electronwill.night-config:core:3.8.0'
     implementation 'com.electronwill.night-config:toml:3.8.0'
+    runtimeOnly 'com.electronwill.night-config:core:3.8.0'
+    runtimeOnly 'com.electronwill.night-config:toml:3.8.0'
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 
     modCompileOnly files(kgFabricJar)
@@ -51,6 +61,15 @@ loom {
             setConfigName('Fabric Server')
             ideConfigGenerated(true)
             runDir('runs/server')
+        }
+        gametest {
+            server()
+            setConfigName('Fabric Game Test')
+            ideConfigGenerated(true)
+            runDir('build/gametest')
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest=1'
+            vmArg "-Dfabric-api.gametest.report-file=${project.buildDir}/gametest-report.xml"
         }
     }
 }

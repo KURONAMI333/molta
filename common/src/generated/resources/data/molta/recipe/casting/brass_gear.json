@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:gears/brass"
+      ]
+    }
+  ],
   "type": "molta:casting",
   "amount": 576,
   "cast": {

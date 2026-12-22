@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:ingots/brass"
+      ]
+    }
+  ],
   "type": "molta:melting",
   "input": {
     "tag": "c:ingots/brass"
