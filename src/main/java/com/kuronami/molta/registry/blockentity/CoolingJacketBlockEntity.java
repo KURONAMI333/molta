@@ -225,5 +225,20 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return coolantTank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            coolantTank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            coolantTank.onFinalCommit();
+        }
     }
 }

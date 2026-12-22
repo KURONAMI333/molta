@@ -8,10 +8,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class EmberMoteParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
     private double spiralAngle;
@@ -55,7 +52,6 @@ public class EmberMoteParticle extends TextureSheetParticle {
         this.alpha = 1.0F - 0.6F * f;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 

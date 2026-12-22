@@ -1,5 +1,6 @@
 package com.kuronami.molta.neoforge.adapter;
 
+import com.kuronami.molta.Molta;
 import com.kuronami.molta.compat.curios.MoltaCuriosCompat;
 import com.kuronami.molta.network.MoltaNetwork;
 import com.kuronami.molta.platform.MoltaPlatform;
@@ -8,6 +9,7 @@ import com.kuronami.molta.transfer.MoltaTransfer;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -26,6 +28,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,6 +40,14 @@ import java.util.function.BiFunction;
 public final class NeoMoltaPlatform implements MoltaPlatform {
 
     public static final NeoMoltaPlatform INSTANCE = new NeoMoltaPlatform();
+
+    public static final TicketController ANCHOR_CORE_TICKETS = new TicketController(
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "anchor_core"),
+            (level, helper) -> helper.getBlockTickets().forEach((pos, chunks) -> {
+                if (!(level.getBlockEntity(pos) instanceof AnchorCoreBlockEntity)) {
+                    helper.removeAllTickets(pos);
+                }
+            }));
 
     private NeoMoltaPlatform() {
     }
@@ -103,7 +114,7 @@ public final class NeoMoltaPlatform implements MoltaPlatform {
 
     @Override
     public void forceChunk(ServerLevel level, BlockPos ownerPos, int chunkX, int chunkZ, boolean add) {
-        AnchorCoreBlockEntity.TICKET_CONTROLLER.forceChunk(level, ownerPos, chunkX, chunkZ, add, true);
+        ANCHOR_CORE_TICKETS.forceChunk(level, ownerPos, chunkX, chunkZ, add, true);
     }
 
     @Override

@@ -382,7 +382,7 @@ public class MoltaGameplayOverhaulGameTests {
         helper.assertTrue(Math.abs((threeToughness - baseToughness) - 3.0D) < 1e-6D,
                 "removing 1 tempered armor piece must keep +3.0 toughness, got +" + (threeToughness - baseToughness));
 
-        // BreakSpeed: sword & helmet must NOT accelerate mining; pickaxe must gain x1.15.
+        // BreakSpeed via Attributes.BLOCK_BREAK_SPEED: sword & helmet must NOT accelerate mining; pickaxe must gain x1.15.
         ItemStack sword = new ItemStack(Items.IRON_SWORD);
         ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
         ItemStack axe = new ItemStack(Items.IRON_AXE);
@@ -393,25 +393,22 @@ public class MoltaGameplayOverhaulGameTests {
         helper.assertTrue(bath.tryTemperInWorld(helper.getLevel(), player, pileHammer), "pile hammer temper failed");
 
         player.setItemInHand(InteractionHand.MAIN_HAND, sword);
-        PlayerEvent.BreakSpeed swordBreak = new PlayerEvent.BreakSpeed(player, Blocks.STONE.defaultBlockState(),
-                10.0F, absBath);
-        NeoForge.EVENT_BUS.post(swordBreak);
-        helper.assertTrue(Math.abs(swordBreak.getNewSpeed() - 10.0F) < 1e-5F,
-                "tempered sword must not boost mining speed, got " + swordBreak.getNewSpeed());
+        player.tick();
+        double swordBreakFactor = player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
+        helper.assertTrue(Math.abs(swordBreakFactor - 1.0D) < 1e-5D,
+                "tempered sword must not boost mining speed, got " + swordBreakFactor);
 
         player.setItemInHand(InteractionHand.MAIN_HAND, helmet);
-        PlayerEvent.BreakSpeed helmetBreak = new PlayerEvent.BreakSpeed(player, Blocks.STONE.defaultBlockState(),
-                10.0F, absBath);
-        NeoForge.EVENT_BUS.post(helmetBreak);
-        helper.assertTrue(Math.abs(helmetBreak.getNewSpeed() - 10.0F) < 1e-5F,
-                "tempered helmet in hand must not boost mining speed, got " + helmetBreak.getNewSpeed());
+        player.tick();
+        double helmetBreakFactor = player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
+        helper.assertTrue(Math.abs(helmetBreakFactor - 1.0D) < 1e-5D,
+                "tempered helmet in hand must not boost mining speed, got " + helmetBreakFactor);
 
         player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
-        PlayerEvent.BreakSpeed pickBreak = new PlayerEvent.BreakSpeed(player, Blocks.STONE.defaultBlockState(),
-                10.0F, absBath);
-        NeoForge.EVENT_BUS.post(pickBreak);
-        helper.assertTrue(Math.abs(pickBreak.getNewSpeed() - 11.5F) < 1e-4F,
-                "tempered pickaxe must boost mining speed by 1.15x, got " + pickBreak.getNewSpeed());
+        player.tick();
+        double pickBreakFactor = player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
+        helper.assertTrue(Math.abs(pickBreakFactor - 1.15D) < 1e-4D,
+                "tempered pickaxe must boost mining speed by 1.15x, got " + pickBreakFactor);
 
         // Tooltip category keys must separate weapon / tool / weapon_tool / armor.
         helper.assertValueEqual("tooltip.molta.forge_tempered.weapon", ForgeTemperEvents.tooltipKeyFor(sword),

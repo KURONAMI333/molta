@@ -534,9 +534,24 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     /** Capability view from one face; delegates to the segment pool, capped per call. */
     private final class PipeHandler implements MoltaFluidHandler {
         private final Direction side;
+        private int txDepth;
+        private boolean pendingChanged;
+
+        private record PipeSnapshot(@Nullable SteamSegment segment, @Nullable SteamSegment.Snapshot segmentSnap,
+                Object tankSnap, MoltaFluidStack visualFluid, int visualTicks,
+                int previousDepth, boolean previousPending) {
+        }
 
         private PipeHandler(@Nullable Direction side) {
             this.side = side;
+        }
+
+        private void notifyChanged() {
+            if (txDepth > 0) {
+                pendingChanged = true;
+            } else {
+                setChanged();
+            }
         }
 
         private boolean faceAllowsFill() {
@@ -593,7 +608,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 int filled = segment.fill(resource, action, maxFlowMbPerTick);
                 if (action.execute() && filled > 0) {
                     recordVisualFlow(resource.copyWithAmount(filled));
-                    setChanged();
+                    notifyChanged();
                 }
                 return filled;
             }
@@ -616,7 +631,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 MoltaFluidStack drained = segment.drain(resource, action, maxFlowMbPerTick);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
-                    setChanged();
+                    notifyChanged();
                 }
                 return drained;
             }
@@ -635,11 +650,47 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 MoltaFluidStack drained = segment.drain(maxDrain, action, maxFlowMbPerTick);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
-                    setChanged();
+                    notifyChanged();
                 }
                 return drained;
             }
             return tank.drain(Math.min(maxFlowMbPerTick, maxDrain), action);
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            SteamSegment segment = ensurePoolSegment();
+            SteamSegment.Snapshot segSnap = segment != null ? segment.captureSnapshot() : null;
+            Object tankSnap = tank.captureSnapshot();
+            PipeSnapshot snap = new PipeSnapshot(segment, segSnap, tankSnap,
+                    visualFlowFluid.copy(), visualFlowTicks, txDepth, pendingChanged);
+            txDepth++;
+            return snap;
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof PipeSnapshot snap) {
+                if (snap.segment() != null && snap.segmentSnap() != null) {
+                    snap.segment().restoreSnapshot(snap.segmentSnap());
+                }
+                tank.restoreSnapshot(snap.tankSnap());
+                visualFlowFluid = snap.visualFluid().isEmpty() ? MoltaFluidStack.EMPTY : snap.visualFluid().copy();
+                visualFlowTicks = snap.visualTicks();
+                txDepth = Math.max(0, snap.previousDepth());
+                pendingChanged = snap.previousPending();
+            }
+        }
+
+        @Override
+        public void onFinalCommit() {
+            boolean notify = txDepth > 0 && pendingChanged;
+            txDepth = 0;
+            pendingChanged = false;
+            tank.onFinalCommit();
+            if (notify) {
+                setChanged();
+            }
         }
     }
 }

@@ -1,12 +1,14 @@
-package com.kuronami.molta.registry;
+package com.kuronami.molta.neoforge.adapter;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.item.SteamBucketHandler;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
-import com.kuronami.molta.neoforge.adapter.NeoFluidHandlerAdapter;
-import com.kuronami.molta.neoforge.adapter.NeoFluidHandlerItemAdapter;
-import com.kuronami.molta.neoforge.adapter.NeoItemHandlerAdapter;
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModBlocks;
+import com.kuronami.molta.registry.ModEntities;
+import com.kuronami.molta.registry.ModFluids;
+import com.kuronami.molta.registry.ModItems;
 import com.kuronami.molta.transfer.MoltaFluidHandler;
 import com.kuronami.molta.transfer.MoltaFluidHandlerItem;
 import com.kuronami.molta.transfer.MoltaItemHandler;
@@ -23,9 +25,9 @@ import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 @EventBusSubscriber(modid = Molta.MODID, bus = EventBusSubscriber.Bus.MOD)
-public final class ModCapabilities {
+public final class NeoModCapabilities {
 
-    private ModCapabilities() {
+    private NeoModCapabilities() {
     }
 
     @Nullable

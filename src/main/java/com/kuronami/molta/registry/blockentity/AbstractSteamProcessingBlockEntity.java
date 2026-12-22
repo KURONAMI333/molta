@@ -1096,6 +1096,21 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return steamTank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            steamTank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            steamTank.onFinalCommit();
+        }
     }
 
     /** External item view: insert into input slots only, extract from output slots only. */

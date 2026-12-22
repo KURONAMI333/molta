@@ -863,5 +863,23 @@ public class MagmaCoreBlockEntity extends BlockEntity implements IMoltaMachine, 
             }
             return null;
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(
+                    waterTank, fuelTank, coolantTank, outputSteamTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot,
+                    waterTank, fuelTank, coolantTank, outputSteamTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(
+                    waterTank, fuelTank, coolantTank, outputSteamTank);
+        }
     }
 }

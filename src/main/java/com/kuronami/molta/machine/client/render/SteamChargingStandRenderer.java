@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.registry.block.SteamChargingStandBlock;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -100,7 +99,7 @@ public class SteamChargingStandRenderer extends GeoBlockRenderer<SteamChargingSt
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(SteamChargingStandBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "steam_charging_stand",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "steam_charging_stand",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

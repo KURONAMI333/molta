@@ -91,4 +91,20 @@ public final class SteamBucketHandler implements MoltaFluidHandlerItem {
         }
         return fullStack();
     }
+
+    private record BucketSnapshot(ItemStack container, boolean drained) {
+    }
+
+    @Override
+    public Object captureSnapshot() {
+        return new BucketSnapshot(container.copy(), drained);
+    }
+
+    @Override
+    public void restoreSnapshot(Object snapshot) {
+        if (snapshot instanceof BucketSnapshot snap) {
+            this.container = snap.container().copy();
+            this.drained = snap.drained();
+        }
+    }
 }

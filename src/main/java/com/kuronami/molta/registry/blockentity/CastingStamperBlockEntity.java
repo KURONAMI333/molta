@@ -373,5 +373,20 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(steamTank, moltenTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot, steamTank, moltenTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(steamTank, moltenTank);
+        }
     }
 }

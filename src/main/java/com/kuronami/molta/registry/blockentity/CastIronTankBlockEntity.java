@@ -592,6 +592,21 @@ public class CastIronTankBlockEntity extends BlockEntity {
     // ------------------------------------------------------------------
 
     private final class TankHandler implements MoltaFluidHandler {
+        private int txDepth;
+        private boolean pendingDirty;
+
+        private record TankSnapshot(MoltaFluidStack fluid, MoltaFluidStack overflow,
+                int previousDepth, boolean previousDirty) {
+        }
+
+        private void notifyDirty() {
+            if (txDepth > 0) {
+                pendingDirty = true;
+            } else {
+                markDirtyInternal(true);
+            }
+        }
+
         @Override
         public int getTanks() {
             return 1;
@@ -629,7 +644,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
             if (action == FluidAction.EXECUTE && accepted > 0) {
                 fluid = fluid.isEmpty() ? resource.copyWithAmount(accepted)
                         : fluid.copyWithAmount(fluid.getAmount() + accepted);
-                markDirtyInternal(true);
+                notifyDirty();
             }
             return accepted;
         }
@@ -667,8 +682,35 @@ public class CastIronTankBlockEntity extends BlockEntity {
                 int left = fluid.getAmount() - fromMain;
                 fluid = left <= 0 ? MoltaFluidStack.EMPTY : fluid.copyWithAmount(left);
             }
-            markDirtyInternal(true);
+            notifyDirty();
             return drained;
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            TankSnapshot snap = new TankSnapshot(fluid.copy(), overflow.copy(), txDepth, pendingDirty);
+            txDepth++;
+            return snap;
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof TankSnapshot snap) {
+                fluid = snap.fluid().isEmpty() ? MoltaFluidStack.EMPTY : snap.fluid().copy();
+                overflow = snap.overflow().isEmpty() ? MoltaFluidStack.EMPTY : snap.overflow().copy();
+                txDepth = Math.max(0, snap.previousDepth());
+                pendingDirty = snap.previousDirty();
+            }
+        }
+
+        @Override
+        public void onFinalCommit() {
+            boolean notify = txDepth > 0 && pendingDirty;
+            txDepth = 0;
+            pendingDirty = false;
+            if (notify) {
+                markDirtyInternal(true);
+            }
         }
     }
 

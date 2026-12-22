@@ -534,6 +534,21 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return tank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            tank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            tank.onFinalCommit();
+        }
     }
 
     /** Extract-only external view: pipes and hoppers pull output, never insert. */

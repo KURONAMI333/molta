@@ -12,11 +12,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
@@ -27,7 +22,6 @@ import java.util.Deque;
  * brass and cast-iron 3D chain with decaying sag plus a golden anchor hook at
  * the target point.
  */
-@EventBusSubscriber(modid = Molta.MODID, value = Dist.CLIENT)
 public final class GrappleChainClientRenderer {
 
     private static final int MAX_ACTIVE_LINES = 32;
@@ -72,17 +66,12 @@ public final class GrappleChainClientRenderer {
         LINES.clear();
     }
 
-    @SubscribeEvent
-    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onLoggingOut() {
         clear();
         lastLevel = null;
     }
 
-    @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            return;
-        }
+    public static void onRenderAfterEntities(PoseStack poseStack, Vec3 cameraPos, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null) {
@@ -99,9 +88,6 @@ public final class GrappleChainClientRenderer {
         }
 
         long nowTick = level.getGameTime();
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Vec3 cameraPos = event.getCamera().getPosition();
-        PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         RenderType lineType = RenderType.lines();
         VertexConsumer lines = buffers.getBuffer(lineType);

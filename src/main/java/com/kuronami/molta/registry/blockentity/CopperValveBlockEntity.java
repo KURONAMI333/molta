@@ -212,9 +212,26 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
 
     private final class ValveHandler implements MoltaFluidHandler {
         private final Direction side;
+        private int txDepth;
+        private boolean pendingChanged;
+        @Nullable
+        private MoltaFluidHandler txExit;
+
+        private record ValveSnapshot(@Nullable SteamSegment segment, @Nullable SteamSegment.Snapshot segmentSnap,
+                @Nullable MoltaFluidHandler exit, @Nullable Object exitSnap,
+                int previousDepth, boolean previousPending) {
+        }
 
         private ValveHandler(@Nullable Direction side) {
             this.side = side;
+        }
+
+        private void notifyChanged() {
+            if (txDepth > 0) {
+                pendingChanged = true;
+            } else {
+                setChanged();
+            }
         }
 
         /** Pool delegation while open; legacy pass-through fallback off-server. */
@@ -279,7 +296,7 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
             if (segment != null) {
                 int filled = segment.fill(resource, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && filled > 0) {
-                    setChanged();
+                    notifyChanged();
                 }
                 return filled;
             }
@@ -298,7 +315,7 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
             if (segment != null) {
                 MoltaFluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
-                    setChanged();
+                    notifyChanged();
                 }
                 return drained;
             }
@@ -317,7 +334,7 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
             if (segment != null) {
                 MoltaFluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
-                    setChanged();
+                    notifyChanged();
                 }
                 return drained;
             }
@@ -326,6 +343,50 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
                 return MoltaFluidStack.EMPTY;
             }
             return exit.drain(Math.min(MAX_FLOW_MB_PER_TICK, maxDrain), action);
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            SteamSegment segment = pool();
+            SteamSegment.Snapshot segSnap = segment != null ? segment.captureSnapshot() : null;
+            MoltaFluidHandler exit = segment == null ? through() : null;
+            Object exitSnap = exit != null ? exit.captureSnapshot() : null;
+            txExit = exit;
+            ValveSnapshot snap = new ValveSnapshot(segment, segSnap, exit, exitSnap, txDepth, pendingChanged);
+            txDepth++;
+            return snap;
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof ValveSnapshot snap) {
+                if (snap.segment() != null && snap.segmentSnap() != null) {
+                    snap.segment().restoreSnapshot(snap.segmentSnap());
+                }
+                if (snap.exit() != null && snap.exitSnap() != null) {
+                    snap.exit().restoreSnapshot(snap.exitSnap());
+                }
+                txDepth = Math.max(0, snap.previousDepth());
+                pendingChanged = snap.previousPending();
+                if (txDepth == 0) {
+                    txExit = null;
+                }
+            }
+        }
+
+        @Override
+        public void onFinalCommit() {
+            boolean notify = txDepth > 0 && pendingChanged;
+            MoltaFluidHandler exit = txExit;
+            txDepth = 0;
+            pendingChanged = false;
+            txExit = null;
+            if (exit != null) {
+                exit.onFinalCommit();
+            }
+            if (notify) {
+                setChanged();
+            }
         }
     }
 }

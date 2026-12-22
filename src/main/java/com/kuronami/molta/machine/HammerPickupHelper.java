@@ -70,8 +70,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import com.kuronami.molta.platform.MoltaPlatform;
 import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import javax.annotation.Nullable;
@@ -143,13 +142,11 @@ public final class HammerPickupHelper {
         if (level.isClientSide()) {
             return InteractionResult.sidedSuccess(true);
         }
-        if (!(level instanceof ServerLevel)) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.PASS;
         }
 
-        BlockEvent.BreakEvent breakEvent = new BlockEvent.BreakEvent(level, masterPos, masterState, player);
-        NeoForge.EVENT_BUS.post(breakEvent);
-        if (breakEvent.isCanceled()) {
+        if (!MoltaPlatform.get().canBreakBlock(serverLevel, player, masterPos, masterState)) {
             return InteractionResult.PASS;
         }
 

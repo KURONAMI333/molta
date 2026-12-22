@@ -110,6 +110,69 @@ public class SteamSegment {
         dirty = false;
     }
 
+    /** Transaction snapshot covering fluid contents, pressure state, flow counters and dirty flag. */
+    public record Snapshot(
+            MoltaFluidStack fluidTemplate,
+            long amountMb,
+            boolean compressibleSteam,
+            boolean superheated,
+            boolean overpressured,
+            int supplyRatedMbar,
+            int tickMaxSupplyRatedMbar,
+            int ticksSinceSupply,
+            long tickSupplyMb,
+            long tickDemandMb,
+            long lastTickSupplyMb,
+            long lastTickDemandMb,
+            int reliefCapMbar,
+            int tickReliefCapMbar,
+            boolean dirty) {
+    }
+
+    /** Captures all pool fields mutated by fluid transfers and flow accounting. */
+    public Snapshot captureSnapshot() {
+        return new Snapshot(
+                fluidTemplate.isEmpty() ? MoltaFluidStack.EMPTY : fluidTemplate.copy(),
+                amountMb,
+                compressibleSteam,
+                superheated,
+                overpressured,
+                supplyRatedMbar,
+                tickMaxSupplyRatedMbar,
+                ticksSinceSupply,
+                tickSupplyMb,
+                tickDemandMb,
+                lastTickSupplyMb,
+                lastTickDemandMb,
+                reliefCapMbar,
+                tickReliefCapMbar,
+                dirty);
+    }
+
+    /** Restores a previously captured snapshot without firing notifications. */
+    public void restoreSnapshot(Snapshot snapshot) {
+        if (snapshot == null) {
+            return;
+        }
+        this.fluidTemplate = snapshot.fluidTemplate().isEmpty()
+                ? MoltaFluidStack.EMPTY : snapshot.fluidTemplate().copy();
+        this.amountMb = snapshot.amountMb();
+        this.compressibleSteam = snapshot.compressibleSteam();
+        this.superheated = snapshot.superheated();
+        this.overpressured = snapshot.overpressured();
+        this.supplyRatedMbar = snapshot.supplyRatedMbar();
+        this.tickMaxSupplyRatedMbar = snapshot.tickMaxSupplyRatedMbar();
+        this.ticksSinceSupply = snapshot.ticksSinceSupply();
+        this.tickSupplyMb = snapshot.tickSupplyMb();
+        this.tickDemandMb = snapshot.tickDemandMb();
+        this.lastTickSupplyMb = snapshot.lastTickSupplyMb();
+        this.lastTickDemandMb = snapshot.lastTickDemandMb();
+        this.reliefCapMbar = snapshot.reliefCapMbar();
+        this.tickReliefCapMbar = snapshot.tickReliefCapMbar();
+        this.dirty = snapshot.dirty();
+        bumpShares();
+    }
+
     private void markDirtyAndInvalidateReliefCache() {
         dirty = true;
         reliefValveCacheValid = false;

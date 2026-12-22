@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
 import com.kuronami.molta.registry.blockentity.HeavyBlastDoorBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -60,7 +59,7 @@ public class HeavyBlastDoorRenderer extends GeoBlockRenderer<HeavyBlastDoorBlock
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(HeavyBlastDoorBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "heavy_blast_door",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "heavy_blast_door",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.registry.block.SteamWhistleBlock;
 import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -58,7 +57,7 @@ public class SteamWhistleRenderer extends GeoBlockRenderer<SteamWhistleBlockEnti
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(SteamWhistleBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "steam_whistle",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "steam_whistle",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

@@ -1,4 +1,4 @@
-package com.kuronami.molta.client;
+package com.kuronami.molta.neoforge.adapter;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.ForgedGlassConnectionLogic;
@@ -25,11 +25,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Baked-model wrapper for forged glass: keeps the framed all-edges model for
+ * NeoForge baked-model wrapper for forged glass: keeps the framed all-edges model for
  * items and replaces world faces with a transparent center plus only the
  * 1px iron frame edges whose neighbour is not forged glass.
  */
-public class ForgedGlassBakedModel extends BakedModelWrapper<BakedModel> {
+public class NeoForgedGlassBakedModel extends BakedModelWrapper<BakedModel> {
     public static final ModelProperty<int[]> EDGE_MASKS = new ModelProperty<>();
 
     private static final ResourceLocation CENTER_TEXTURE =
@@ -37,7 +37,7 @@ public class ForgedGlassBakedModel extends BakedModelWrapper<BakedModel> {
     private static final ResourceLocation EDGE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "block/forged_glass_edge");
 
-    public ForgedGlassBakedModel(BakedModel original) {
+    public NeoForgedGlassBakedModel(BakedModel original) {
         super(original);
     }
 
@@ -123,11 +123,6 @@ public class ForgedGlassBakedModel extends BakedModelWrapper<BakedModel> {
         return quads;
     }
 
-    /**
-     * Emits one face-local rectangle {@code [s0..s1] x [t0..t1]} and maps the
-     * given sprite UV rectangle onto it (t=0 is the bottom of the face, which
-     * is the bottom of the sprite).
-     */
     private static BakedQuad quad(Direction side, TextureAtlasSprite sprite,
             float ox, float oy, float oz, int[] u, int[] v,
             float s0, float t0, float s1, float t1,

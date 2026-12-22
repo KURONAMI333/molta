@@ -1412,6 +1412,21 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             }
             return cargoFluidTank.drain(maxDrain, action);
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(steamTank, cargoFluidTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot, steamTank, cargoFluidTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(steamTank, cargoFluidTank);
+        }
     }
 
     /** Player bucket view: steam fill-only, cargo fill and drain in either mode. */
@@ -1469,6 +1484,21 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         @Override
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return cargoFluidTank.drain(maxDrain, action);
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(steamTank, cargoFluidTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot, steamTank, cargoFluidTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(steamTank, cargoFluidTank);
         }
     }
 }

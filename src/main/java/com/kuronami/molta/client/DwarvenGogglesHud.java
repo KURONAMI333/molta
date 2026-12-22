@@ -33,16 +33,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.common.NeoForge;
+import com.kuronami.molta.platform.MoltaPlatform;
 import com.kuronami.molta.transfer.MoltaFluidHandler;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.Locale;
@@ -53,12 +45,11 @@ import com.kuronami.molta.transfer.MoltaTransfer;
  * goggles worn, a brass-framed card beside the crosshair shows the block
  * name, its pressure in BAR, the steam amount and a pressure bar.
  */
-@EventBusSubscriber(modid = Molta.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class DwarvenGogglesHud {
 
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
             Molta.MODID, "textures/gui/goggles_hud.png");
-    private static final ResourceLocation LAYER_ID = ResourceLocation.fromNamespaceAndPath(
+    public static final ResourceLocation LAYER_ID = ResourceLocation.fromNamespaceAndPath(
             Molta.MODID, "goggles_hud");
     private static final int TEXT_COLOR = 0xFFE8DFC8;
     private static final int BAND_V_LOW = 58;
@@ -75,18 +66,6 @@ public final class DwarvenGogglesHud {
     /** Controller resolutions for magma-core ports (the server-side scan is far too big per frame). */
 
     private DwarvenGogglesHud() {
-    }
-
-    @SubscribeEvent
-    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, LAYER_ID,
-                (graphics, delta) -> render(graphics));
-    }
-
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> NeoForge.EVENT_BUS.addListener(
-                ClientTickEvent.Post.class, e -> tickRequest()));
     }
 
     /** Stores a fresh telemetry snapshot (called from the network handler, main thread). */
@@ -106,7 +85,7 @@ public final class DwarvenGogglesHud {
         }
     }
 
-    private static void tickRequest() {
+    public static void tickRequest() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) {
             return;
@@ -136,7 +115,7 @@ public final class DwarvenGogglesHud {
             return;
         }
         lastRequestedCanonical = canonical;
-        PacketDistributor.sendToServer(new ModNetworking.RequestGogglesTelemetryPayload(raw));
+        MoltaPlatform.get().network().sendToServer(new ModNetworking.RequestGogglesTelemetryPayload(raw));
     }
 
     private static boolean wearingGoggles(Minecraft minecraft) {
@@ -268,7 +247,7 @@ public final class DwarvenGogglesHud {
                 || be instanceof com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
     }
 
-    private static void render(GuiGraphics graphics) {
+    public static void render(GuiGraphics graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) {
             return;

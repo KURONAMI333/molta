@@ -20,12 +20,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -38,7 +32,6 @@ import java.lang.ref.WeakReference;
  * ticks. At most {@link TubePathLogic#MAX_CAPSULES} capsules are kept;
  * arrival pops a small steam jet and a cooldown-guarded whoosh.
  */
-@EventBusSubscriber(modid = Molta.MODID, value = Dist.CLIENT)
 public final class PneumaticTubeClientTracker {
 
     private static final float ITEM_SCALE = 0.34F;
@@ -84,21 +77,15 @@ public final class PneumaticTubeClientTracker {
         CAPSULES.clear();
     }
 
-    @SubscribeEvent
-    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onLoggingOut() {
         clear();
     }
 
-    @SubscribeEvent
-    public static void onDimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
+    public static void onDimensionChanged() {
         clear();
     }
 
-    @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            return;
-        }
+    public static void onRenderAfterEntities(PoseStack poseStack, Vec3 cameraPos, float tickProgress) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null) {
@@ -116,9 +103,6 @@ public final class PneumaticTubeClientTracker {
             return;
         }
         long nowTick = level.getGameTime();
-        float tickProgress = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Vec3 cameraPos = event.getCamera().getPosition();
-        PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
 
         var iterator = CAPSULES.iterator();

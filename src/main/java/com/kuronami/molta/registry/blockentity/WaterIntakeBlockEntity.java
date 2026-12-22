@@ -169,5 +169,20 @@ public class WaterIntakeBlockEntity extends BlockEntity {
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return WaterIntakeBlockEntity.this.tank.drain(maxDrain, action);
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return tank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            tank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            tank.onFinalCommit();
+        }
     }
 }

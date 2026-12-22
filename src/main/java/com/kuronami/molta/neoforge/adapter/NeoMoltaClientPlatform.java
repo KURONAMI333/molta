@@ -71,7 +71,7 @@ public final class NeoMoltaClientPlatform implements MoltaClientPlatform {
 
     @Override
     public void openGuideBook(String bookId) {
-        if (MoltaPlatform.get().isModLoaded("kuronamiguide")) {
+        if (MoltaPlatform.get().isModLoaded("kuronami_guide")) {
             com.kuronami.guide.api.client.GuideClientApi.openBook(bookId);
         }
     }

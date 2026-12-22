@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -65,7 +64,7 @@ public class SidePortRenderer extends GeoBlockRenderer<SidePortBlockEntity> {
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(SidePortBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "side_port",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "side_port",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

@@ -1,20 +1,17 @@
 package com.kuronami.molta.registry.blockentity;
 
-import com.kuronami.molta.Molta;
 import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
+import com.kuronami.molta.platform.MoltaPlatform;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
-import net.neoforged.neoforge.common.world.chunk.TicketController;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import com.kuronami.molta.transfer.MoltaFluidHandler;
 import com.kuronami.molta.transfer.MoltaFluidTank;
@@ -35,18 +32,6 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
     public static final int STEAM_CAPACITY_MB = 8000;
     public static final int STEAM_PER_TICK = 60;
     public static final int GRACE_TICKS = 200;
-
-    public static final TicketController TICKET_CONTROLLER = new TicketController(
-            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "anchor_core"),
-            (level, helper) -> helper.getBlockTickets().forEach((pos, chunks) -> {
-                if (!(level.getBlockEntity(pos) instanceof AnchorCoreBlockEntity)) {
-                    helper.removeAllTickets(pos);
-                }
-            }));
-
-    public static void registerTicketController(RegisterTicketControllersEvent event) {
-        event.register(TICKET_CONTROLLER);
-    }
 
     private final MachineAnimation<AnchorCoreBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isForcingChunks, () -> 0);
@@ -149,14 +134,14 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
                 int knownRadius = Math.max(appliedRadius, 3);
                 for (int dx = -knownRadius; dx <= knownRadius; dx++) {
                     for (int dz = -knownRadius; dz <= knownRadius; dz++) {
-                        TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, centerX + dx, centerZ + dz, false, true);
+                        MoltaPlatform.get().forceChunk(serverLevel, worldPosition, centerX + dx, centerZ + dz, false);
                     }
                 }
             } else {
                 for (long packed : forcedChunks) {
                     int cx = (int) (packed >> 32);
                     int cz = (int) packed;
-                    TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, cx, cz, false, true);
+                    MoltaPlatform.get().forceChunk(serverLevel, worldPosition, cx, cz, false);
                 }
             }
             forcedChunks.clear();
@@ -167,14 +152,14 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
             int staleRadius = Math.max(appliedRadius, 3);
             for (int dx = -staleRadius; dx <= staleRadius; dx++) {
                 for (int dz = -staleRadius; dz <= staleRadius; dz++) {
-                    TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, centerX + dx, centerZ + dz, false, true);
+                    MoltaPlatform.get().forceChunk(serverLevel, worldPosition, centerX + dx, centerZ + dz, false);
                 }
             }
         } else {
             for (long packed : forcedChunks) {
                 int cx = (int) (packed >> 32);
                 int cz = (int) packed;
-                TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, cx, cz, false, true);
+                MoltaPlatform.get().forceChunk(serverLevel, worldPosition, cx, cz, false);
             }
             forcedChunks.clear();
         }
@@ -183,7 +168,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
             for (int dz = -radius; dz <= radius; dz++) {
                 int cx = centerX + dx;
                 int cz = centerZ + dz;
-                TICKET_CONTROLLER.forceChunk(serverLevel, worldPosition, cx, cz, true, true);
+                MoltaPlatform.get().forceChunk(serverLevel, worldPosition, cx, cz, true);
                 forcedChunks.add(((long) cx << 32) | (cz & 0xFFFF_FFFFL));
             }
         }
@@ -288,6 +273,21 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
         @Override
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return steamTank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            steamTank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            steamTank.onFinalCommit();
         }
     }
 }

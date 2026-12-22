@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -63,7 +62,7 @@ public class SubterraneanBoreRenderer extends GeoBlockRenderer<SubterraneanBoreB
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(SubterraneanBoreBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "subterranean_bore",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "subterranean_bore",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

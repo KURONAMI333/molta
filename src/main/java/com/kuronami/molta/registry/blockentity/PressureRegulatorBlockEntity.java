@@ -369,6 +369,15 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
 
     private final class RegulatorHandler implements MoltaFluidHandler {
         private final Direction side;
+        @Nullable
+        private MoltaFluidHandler txFillExit;
+        @Nullable
+        private MoltaFluidHandler txDrainSource;
+
+        private record RegulatorSnapshot(int budget,
+                @Nullable MoltaFluidHandler fillExit, @Nullable Object fillSnap,
+                @Nullable MoltaFluidHandler drainSource, @Nullable Object drainSnap) {
+        }
 
         private RegulatorHandler(@Nullable Direction side) {
             this.side = side;
@@ -502,6 +511,47 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
                 remainingTickBudget -= drained.getAmount();
             }
             return drained;
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            MoltaFluidHandler exit = fillExit();
+            MoltaFluidHandler source = drainSource();
+            Object exitSnap = exit != null ? exit.captureSnapshot() : null;
+            Object sourceSnap = (source != null && source != exit) ? source.captureSnapshot() : null;
+            txFillExit = exit;
+            txDrainSource = source != exit ? source : null;
+            return new RegulatorSnapshot(remainingTickBudget, exit, exitSnap,
+                    source != exit ? source : null, sourceSnap);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof RegulatorSnapshot snap) {
+                remainingTickBudget = snap.budget();
+                if (snap.fillExit() != null && snap.fillSnap() != null) {
+                    snap.fillExit().restoreSnapshot(snap.fillSnap());
+                }
+                if (snap.drainSource() != null && snap.drainSnap() != null) {
+                    snap.drainSource().restoreSnapshot(snap.drainSnap());
+                }
+                txFillExit = null;
+                txDrainSource = null;
+            }
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaFluidHandler exit = txFillExit;
+            MoltaFluidHandler source = txDrainSource;
+            txFillExit = null;
+            txDrainSource = null;
+            if (exit != null) {
+                exit.onFinalCommit();
+            }
+            if (source != null) {
+                source.onFinalCommit();
+            }
         }
     }
 }

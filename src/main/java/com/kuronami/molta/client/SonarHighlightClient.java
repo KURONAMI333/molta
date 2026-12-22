@@ -1,6 +1,5 @@
 package com.kuronami.molta.client;
 
-import com.kuronami.molta.Molta;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -9,15 +8,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.util.List;
 
 /** Client-side ore outlines from a sonar ping: gold boxes through blocks for a few seconds. */
-@EventBusSubscriber(modid = Molta.MODID, value = Dist.CLIENT)
 public final class SonarHighlightClient {
 
     private static List<BlockPos> positions = List.of();
@@ -34,19 +28,13 @@ public final class SonarHighlightClient {
         expiryTick = now + Math.max(0, durationTicks);
     }
 
-    @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
-            return;
-        }
+    public static void onRenderAfterTranslucent(PoseStack poseStack, Vec3 camera) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || positions.isEmpty()
                 || minecraft.level.getGameTime() > expiryTick) {
             positions = List.of();
             return;
         }
-        Vec3 camera = event.getCamera().getPosition();
-        PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         RenderType lineType = RenderType.lines();
         VertexConsumer lines = buffers.getBuffer(lineType);

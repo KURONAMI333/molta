@@ -19,12 +19,6 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.Map;
 import java.util.UUID;
@@ -35,7 +29,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * greaves dash and boots lava protection. Costs are paid from the worn
  * backtank (creative play is free).
  */
-@EventBusSubscriber(modid = Molta.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class SteamGearServer {
 
     /** Latest hover/boost input per player, mirrored from the client payload. */
@@ -128,28 +121,29 @@ public final class SteamGearServer {
      * Landing: overpressure boots ignore all fall damage and, from 5 blocks,
      * spend 200 mB on a shockwave that only hurts {@link Enemy} mobs; the base
      * dwarven boots cut fall damage by 35% for 80 mB (never to zero).
+     *
+     * @return multiplier to apply to incoming fall damage ({@code 1.0F} unchanged,
+     *         {@code 0.65F} for damped dwarven boots, {@code 0.0F} for overpressure boots)
      */
-    @SubscribeEvent
-    public static void onLivingFall(LivingFallEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
-            return;
+    public static float onLivingFall(LivingEntity entity, float distance) {
+        if (!(entity instanceof Player player) || player.level().isClientSide()) {
+            return 1.0F;
         }
         ItemStack feet = player.getItemBySlot(EquipmentSlot.FEET);
         if (feet != null && feet.getItem() instanceof OverpressureBootsItem) {
-            overpressureLanding(event, player);
-            return;
+            overpressureLanding(distance, player);
+            return 0.0F;
         }
-        if (event.getDistance() < 4.0F) {
-            return;
+        if (distance < 4.0F) {
+            return 1.0F;
         }
         if (feet == null || !(feet.getItem() instanceof DwarvenBootsItem)) {
-            return;
+            return 1.0F;
         }
         boolean creative = player.getAbilities().instabuild;
         if (!creative && !SteamBacktankItem.consumeFromPlayer(player, 80)) {
-            return;
+            return 1.0F;
         }
-        event.setDamageMultiplier(event.getDamageMultiplier() * 0.65F);
         if (player.level() instanceof ServerLevel serverLevel) {
             MoltaSoundCues.playSteamPuff(serverLevel, player.blockPosition(), SoundSource.PLAYERS, 0.5F, 1.2F);
             Vec3 pos = player.position();
@@ -162,11 +156,10 @@ public final class SteamGearServer {
             serverLevel.sendParticles(ModParticles.STEAM_WISP.get(),
                     pos.x, pos.y + 0.1D, pos.z, 6, 0.3D, 0.05D, 0.3D, 0.02D);
         }
+        return 0.65F;
     }
 
-    private static void overpressureLanding(LivingFallEvent event, Player player) {
-        float fallDistance = event.getDistance();
-        event.setDamageMultiplier(0.0F);
+    private static void overpressureLanding(float fallDistance, Player player) {
         if (fallDistance < EndgameGearLogic.SHOCKWAVE_MIN_FALL_HEIGHT) {
             return;
         }
@@ -205,9 +198,7 @@ public final class SteamGearServer {
         }
     }
 
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
+    public static void onPlayerTick(Player player) {
         if (player == null || player.level().isClientSide()) {
             return;
         }
@@ -308,20 +299,23 @@ public final class SteamGearServer {
         }
     }
 
-    @SubscribeEvent
-    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        HighPressureGrappleItem.forgetAirRecasts(event.getEntity().getUUID());
-        clearHoverInput(event.getEntity().getUUID());
-        JUMP_HOLDS.remove(event.getEntity().getUUID());
+    public static void onPlayerLoggedOut(Player player) {
+        if (player == null) {
+            return;
+        }
+        HighPressureGrappleItem.forgetAirRecasts(player.getUUID());
+        clearHoverInput(player.getUUID());
+        JUMP_HOLDS.remove(player.getUUID());
     }
 
-    @SubscribeEvent
-    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        HighPressureGrappleItem.forgetAirRecasts(event.getEntity().getUUID());
+    public static void onPlayerChangedDimension(Player player) {
+        if (player == null) {
+            return;
+        }
+        HighPressureGrappleItem.forgetAirRecasts(player.getUUID());
     }
 
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
+    public static void onServerStopped() {
         HighPressureGrappleItem.clearAirRecasts();
         JUMP_HOLDS.clear();
     }

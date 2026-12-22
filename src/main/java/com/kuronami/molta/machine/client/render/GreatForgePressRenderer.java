@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -81,7 +80,7 @@ public class GreatForgePressRenderer extends GeoBlockRenderer<GreatForgePressBlo
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(GreatForgePressBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "great_forge_press",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "great_forge_press",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

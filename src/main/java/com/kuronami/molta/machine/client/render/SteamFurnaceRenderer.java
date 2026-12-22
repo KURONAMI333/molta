@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -70,7 +69,7 @@ public class SteamFurnaceRenderer extends GeoBlockRenderer<SteamFurnaceBlockEnti
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(SteamFurnaceBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "steam_furnace",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "steam_furnace",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

@@ -425,5 +425,20 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(steamTank, waterTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot, steamTank, waterTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(steamTank, waterTank);
+        }
     }
 }

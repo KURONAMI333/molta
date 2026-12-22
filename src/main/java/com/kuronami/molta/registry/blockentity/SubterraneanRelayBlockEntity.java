@@ -398,5 +398,20 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return fluidBuffer.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            fluidBuffer.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            fluidBuffer.onFinalCommit();
+        }
     }
 }

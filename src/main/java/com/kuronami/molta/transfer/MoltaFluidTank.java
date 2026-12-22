@@ -15,8 +15,11 @@ public class MoltaFluidTank implements MoltaFluidHandler {
     protected MoltaFluidStack fluid = MoltaFluidStack.EMPTY;
     protected int capacity;
 
-    private boolean transactionOpen = false;
+    private int transactionDepth = 0;
     private boolean pendingChange = false;
+
+    private record TankSnapshot(MoltaFluidStack fluid, int previousDepth, boolean previousPending) {
+    }
 
     public MoltaFluidTank(int capacity) {
         this(capacity, stack -> true);
@@ -161,7 +164,7 @@ public class MoltaFluidTank implements MoltaFluidHandler {
     }
 
     private void markContentsChanged() {
-        if (this.transactionOpen) {
+        if (this.transactionDepth > 0) {
             this.pendingChange = true;
         } else {
             this.onContentsChanged();
@@ -170,24 +173,29 @@ public class MoltaFluidTank implements MoltaFluidHandler {
 
     @Override
     public Object captureSnapshot() {
-        this.transactionOpen = true;
-        return new MoltaFluidStack[] {this.fluid.copy()};
+        TankSnapshot snap = new TankSnapshot(this.fluid.copy(), this.transactionDepth, this.pendingChange);
+        this.transactionDepth++;
+        return snap;
     }
 
     @Override
     public void restoreSnapshot(Object snapshot) {
-        if (snapshot instanceof MoltaFluidStack[] tanks && tanks.length > 0) {
+        if (snapshot instanceof TankSnapshot snap) {
+            this.fluid = snap.fluid() == null ? MoltaFluidStack.EMPTY : snap.fluid().copy();
+            this.transactionDepth = Math.max(0, snap.previousDepth());
+            this.pendingChange = snap.previousPending();
+        } else if (snapshot instanceof MoltaFluidStack[] tanks && tanks.length > 0) {
             this.fluid = tanks[0] == null ? MoltaFluidStack.EMPTY : tanks[0].copy();
+            this.transactionDepth = Math.max(0, this.transactionDepth - 1);
+            this.pendingChange = false;
         }
-        this.pendingChange = false;
-        this.transactionOpen = false;
     }
 
     @Override
     public void onFinalCommit() {
-        boolean notify = this.transactionOpen && this.pendingChange;
+        boolean notify = this.transactionDepth > 0 && this.pendingChange;
         this.pendingChange = false;
-        this.transactionOpen = false;
+        this.transactionDepth = 0;
         if (notify) {
             this.onContentsChanged();
         }

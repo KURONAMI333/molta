@@ -48,7 +48,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
+import com.kuronami.molta.platform.MoltaPlatform;
 import com.kuronami.molta.transfer.MoltaFluidHandler;
 import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -678,11 +678,8 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
             if (!serverLevel.mayInteract(driver, pos)) {
                 continue;
             }
-            // On a live server the driver is always a ServerPlayer; the guard
-            // only keeps mock/test players out of the break event.
             if (driver instanceof ServerPlayer serverPlayer
-                    && CommonHooks.fireBlockBreak(serverLevel, serverPlayer.gameMode.getGameModeForPlayer(),
-                            serverPlayer, pos, state).isCanceled()) {
+                    && !MoltaPlatform.get().canBreakBlock(serverLevel, serverPlayer, pos, state)) {
                 continue;
             }
             List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, blockEntity, driver, virtualPick);

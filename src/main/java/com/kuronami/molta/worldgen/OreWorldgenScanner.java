@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.InteractionHand;
@@ -33,11 +34,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import com.kuronami.molta.platform.MoltaPlatform;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,16 +66,16 @@ public final class OreWorldgenScanner {
         return current.isEmpty() ? SubterraneanBoreLogic.FALLBACK_OUTPUT_TABLE : current;
     }
 
-    public static void onServerStarted(ServerStartedEvent event) {
+    public static void onServerStarted(MinecraftServer server) {
         try {
-            scanned = scan(event.getServer());
+            scanned = scan(server);
         } catch (RuntimeException | LinkageError error) {
             Molta.LOGGER.warn("Ore worldgen scan failed; the bore falls back to the standard table", error);
             scanned = List.of();
         }
     }
 
-    public static void onServerStopped(ServerStoppedEvent event) {
+    public static void onServerStopped() {
         scanned = List.of();
     }
 
@@ -158,7 +155,7 @@ public final class OreWorldgenScanner {
 
     /** Ore blocks only: the common ore tag. A loot table alone does not make a block an ore. */
     public static boolean isOreBlock(BlockState state) {
-        return state.is(Tags.Blocks.ORES);
+        return state.is(MoltaPlatform.get().commonOresBlockTag());
     }
 
     private static List<ItemStack> evaluateLoot(ServerLevel level, BlockState state) {
@@ -170,7 +167,7 @@ public final class OreWorldgenScanner {
         if (table == LootTable.EMPTY) {
             return List.of();
         }
-        FakePlayer virtualMiner = FakePlayerFactory.getMinecraft(level);
+        ServerPlayer virtualMiner = MoltaPlatform.get().getFakePlayer(level, null);
         ItemStack virtualTool = new ItemStack(Items.NETHERITE_PICKAXE);
         virtualMiner.setItemInHand(InteractionHand.MAIN_HAND, virtualTool);
         LootParams params = new LootParams.Builder(level)

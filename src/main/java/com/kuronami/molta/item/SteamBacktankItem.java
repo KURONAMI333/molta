@@ -1,8 +1,8 @@
 package com.kuronami.molta.item;
 
-import com.kuronami.molta.compat.curios.MoltaCuriosCompat;
 import com.kuronami.molta.logic.EndgameGearLogic;
 import com.kuronami.molta.logic.SteamGearLogic;
+import com.kuronami.molta.platform.MoltaPlatform;
 import com.kuronami.molta.registry.ModArmorMaterials;
 import com.kuronami.molta.registry.ModDataComponents;
 import net.minecraft.core.Holder;
@@ -13,7 +13,6 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.fml.ModList;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -121,11 +120,9 @@ public class SteamBacktankItem extends ArmorItem implements software.bernie.geck
         if (chest != null && chest.getItem() instanceof OverpressureChestplateItem) {
             return chest;
         }
-        if (ModList.get().isLoaded("curios")) {
-            ItemStack curio = MoltaCuriosCompat.findBacktank(player);
-            if (curio != null && !curio.isEmpty()) {
-                return curio;
-            }
+        ItemStack accessory = MoltaPlatform.get().findAccessoryBacktank(player);
+        if (accessory != null && !accessory.isEmpty()) {
+            return accessory;
         }
         if (chest != null && chest.getItem() instanceof SteamBacktankItem) {
             return chest;

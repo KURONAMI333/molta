@@ -249,6 +249,20 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
 
     /** Capability view delegating to the segment pool, capped per call. */
     private final class DrumHandler implements MoltaFluidHandler {
+        private int txDepth;
+        private boolean pendingChanged;
+
+        private record DrumSnapshot(@Nullable SteamSegment segment, @Nullable SteamSegment.Snapshot segmentSnap,
+                Object tankSnap, int previousDepth, boolean previousPending) {
+        }
+
+        private void notifyChanged() {
+            if (txDepth > 0) {
+                pendingChanged = true;
+            } else {
+                setChanged();
+            }
+        }
 
         @Override
         public int getTanks() {
@@ -295,7 +309,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
             if (segment != null) {
                 int filled = segment.fill(resource, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && filled > 0) {
-                    setChanged();
+                    notifyChanged();
                 }
                 return filled;
             }
@@ -303,7 +317,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             int filled = tank.fill(capped, action);
             if (action.execute() && filled > 0) {
-                setChanged();
+                notifyChanged();
             }
             return filled;
         }
@@ -315,7 +329,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
                 MoltaFluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
-                    setChanged();
+                    notifyChanged();
                 }
                 return drained;
             }
@@ -323,7 +337,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             MoltaFluidStack drained = tank.drain(capped, action);
             if (action.execute() && !drained.isEmpty()) {
-                setChanged();
+                notifyChanged();
             }
             return drained;
         }
@@ -335,15 +349,48 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
                 MoltaFluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
-                    setChanged();
+                    notifyChanged();
                 }
                 return drained;
             }
             MoltaFluidStack drained = tank.drain(Math.min(MAX_FLOW_MB_PER_TICK, maxDrain), action);
             if (action.execute() && !drained.isEmpty()) {
-                setChanged();
+                notifyChanged();
             }
             return drained;
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            SteamSegment segment = ensurePoolSegment();
+            SteamSegment.Snapshot segSnap = segment != null ? segment.captureSnapshot() : null;
+            Object tankSnap = tank.captureSnapshot();
+            DrumSnapshot snap = new DrumSnapshot(segment, segSnap, tankSnap, txDepth, pendingChanged);
+            txDepth++;
+            return snap;
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof DrumSnapshot snap) {
+                if (snap.segment() != null && snap.segmentSnap() != null) {
+                    snap.segment().restoreSnapshot(snap.segmentSnap());
+                }
+                tank.restoreSnapshot(snap.tankSnap());
+                txDepth = Math.max(0, snap.previousDepth());
+                pendingChanged = snap.previousPending();
+            }
+        }
+
+        @Override
+        public void onFinalCommit() {
+            boolean notify = txDepth > 0 && pendingChanged;
+            txDepth = 0;
+            pendingChanged = false;
+            tank.onFinalCommit();
+            if (notify) {
+                setChanged();
+            }
         }
     }
 

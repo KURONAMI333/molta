@@ -452,6 +452,21 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return tank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            tank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            tank.onFinalCommit();
+        }
     }
 
     @Override

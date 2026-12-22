@@ -177,6 +177,12 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
     }
 
     private final class ProxyFluidHandler implements MoltaFluidHandler {
+        @Nullable
+        private MoltaFluidHandler txTarget;
+
+        private record ProxySnapshot(@Nullable MoltaFluidHandler target, @Nullable Object targetSnap) {
+        }
+
         private MoltaFluidHandler target() {
             MoltaFluidHandler h = resolveFluid(new HashSet<>());
             return h != null ? h : EmptyFluid.INSTANCE;
@@ -189,6 +195,30 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
         @Override public int fill(MoltaFluidStack resource, FluidAction action) { return target().fill(resource, action); }
         @Override public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) { return target().drain(resource, action); }
         @Override public MoltaFluidStack drain(int maxDrain, FluidAction action) { return target().drain(maxDrain, action); }
+
+        @Override
+        public Object captureSnapshot() {
+            MoltaFluidHandler t = target();
+            txTarget = t;
+            return new ProxySnapshot(t, t.captureSnapshot());
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof ProxySnapshot snap && snap.target() != null && snap.targetSnap() != null) {
+                snap.target().restoreSnapshot(snap.targetSnap());
+            }
+            txTarget = null;
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaFluidHandler t = txTarget;
+            txTarget = null;
+            if (t != null) {
+                t.onFinalCommit();
+            }
+        }
     }
 
     private final class ProxyItemHandler implements MoltaItemHandler {

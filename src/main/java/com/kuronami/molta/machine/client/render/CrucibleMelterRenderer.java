@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -76,7 +75,7 @@ public class CrucibleMelterRenderer extends GeoBlockRenderer<CrucibleMelterBlock
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(CrucibleMelterBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "crucible_melter",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "crucible_melter",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

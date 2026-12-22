@@ -41,8 +41,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import com.kuronami.molta.platform.MoltaPlatform;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import com.kuronami.molta.transfer.MoltaFluidHandler;
 import com.kuronami.molta.transfer.MoltaFluidTank;
@@ -225,13 +224,12 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
     private boolean isProtectedFromBreak(ServerLevel serverLevel, BlockPos pos, BlockState state) {
         Player fake = fakePlayer(serverLevel);
         fake.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
-        return CommonHooks.fireBlockBreak(serverLevel, GameType.SURVIVAL, (ServerPlayer) fake, pos, state)
-                .isCanceled();
+        return !MoltaPlatform.get().canBreakBlock(serverLevel, fake, pos, state);
     }
 
     private Player fakePlayer(ServerLevel serverLevel) {
         if (fakePlayer == null || fakePlayer.level() != serverLevel) {
-            fakePlayer = FakePlayerFactory.get(serverLevel, FAKE_PROFILE);
+            fakePlayer = MoltaPlatform.get().getFakePlayer(serverLevel, FAKE_PROFILE);
         }
         return fakePlayer;
     }
@@ -646,6 +644,21 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
         @Override
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return tank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            tank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            tank.onFinalCommit();
         }
     }
 

@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -77,7 +76,7 @@ public class CastingStamperRenderer extends GeoBlockRenderer<CastingStamperBlock
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(CastingStamperBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "casting_stamper",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "casting_stamper",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

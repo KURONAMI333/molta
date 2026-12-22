@@ -1,7 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -62,7 +61,7 @@ public class CoolingJacketRenderer extends GeoBlockRenderer<CoolingJacketBlockEn
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(CoolingJacketBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "cooling_jacket",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "cooling_jacket",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

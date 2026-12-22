@@ -329,5 +329,20 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return steamTank.drain(maxDrain, action);
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return steamTank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            steamTank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            steamTank.onFinalCommit();
+        }
     }
 }

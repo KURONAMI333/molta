@@ -180,6 +180,11 @@ public class FluidFilterBlockEntity extends BlockEntity {
 
     private final class FilterHandler implements MoltaFluidHandler {
         private final Direction side;
+        @Nullable
+        private MoltaFluidHandler txExit;
+
+        private record FilterSnapshot(@Nullable MoltaFluidHandler exit, @Nullable Object exitSnap) {
+        }
 
         private FilterHandler(@Nullable Direction side) {
             this.side = side;
@@ -257,6 +262,30 @@ public class FluidFilterBlockEntity extends BlockEntity {
             MoltaFluidStack capped = drained.copy();
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             return exit.drain(capped, action);
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            MoltaFluidHandler exit = through();
+            txExit = exit;
+            return new FilterSnapshot(exit, exit != null ? exit.captureSnapshot() : null);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof FilterSnapshot snap && snap.exit() != null && snap.exitSnap() != null) {
+                snap.exit().restoreSnapshot(snap.exitSnap());
+            }
+            txExit = null;
+        }
+
+        @Override
+        public void onFinalCommit() {
+            MoltaFluidHandler exit = txExit;
+            txExit = null;
+            if (exit != null) {
+                exit.onFinalCommit();
+            }
         }
     }
 }

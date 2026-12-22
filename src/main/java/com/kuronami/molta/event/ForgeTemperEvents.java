@@ -5,6 +5,7 @@ import com.kuronami.molta.item.SteamPileHammerItem;
 import com.kuronami.molta.logic.ForgeTemperLogic;
 import com.kuronami.molta.registry.ModDataComponents;
 import com.kuronami.molta.registry.ModParticles;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -13,6 +14,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -25,22 +27,26 @@ import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+
+import java.util.List;
 
 /**
  * Runtime bonuses, tooltip and hit sparks for items stamped with
  * {@link ModDataComponents#FORGE_TEMPERED}.
+ *
+ * <p>Tempering attribute bonuses (attack damage, block break speed and armor
+ * toughness) are written directly into {@link DataComponents#ATTRIBUTE_MODIFIERS}
+ * at temper time and lazily migrated on player tick for pre-existing worlds,
+ * keeping behavior identical across all loaders without custom attribute events
+ * or break-speed hooks.
  */
-@EventBusSubscriber(modid = Molta.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class ForgeTemperEvents {
 
-    private static final ResourceLocation TEMPERED_DAMAGE_ID =
+    public static final ResourceLocation TEMPERED_DAMAGE_ID =
             ResourceLocation.fromNamespaceAndPath(Molta.MODID, "forge_tempered_damage");
+    public static final ResourceLocation TEMPERED_MINING_SPEED_ID =
+            ResourceLocation.fromNamespaceAndPath(Molta.MODID, "forge_tempered_mining_speed");
     private static final int TOOLTIP_COLOR = 0xF5B942;
 
     private ForgeTemperEvents() {
@@ -111,58 +117,120 @@ public final class ForgeTemperEvents {
         return "tooltip.molta.forge_tempered";
     }
 
-    @SubscribeEvent
-    public static void onItemAttributeModifiers(ItemAttributeModifierEvent event) {
-        ItemStack stack = event.getItemStack();
+    /**
+     * Ensures {@code stack}'s {@link DataComponents#ATTRIBUTE_MODIFIERS} carries
+     * all forge-tempering bonuses while preserving the item's default attributes.
+     *
+     * @return {@code true} if the stack's attribute modifiers component was updated
+     */
+    @SuppressWarnings("deprecation")
+    public static boolean applyTemperingModifiers(ItemStack stack) {
         if (!isTempered(stack)) {
+            return false;
+        }
+        boolean needsWeapon = isWeapon(stack) && ForgeTemperLogic.weaponDamageBonus(true, true) > 0.0D;
+        boolean needsTool = isMiningTool(stack) && ForgeTemperLogic.TOOL_SPEED_BONUS > 1.0F;
+        ArmorItem armor = stack.getItem() instanceof ArmorItem a
+                && ForgeTemperLogic.armorToughnessBonus(true, true) > 0.0D ? a : null;
+        if (!needsWeapon && !needsTool && armor == null) {
+            return false;
+        }
+
+        ItemAttributeModifiers existing = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        boolean hasWeapon = !needsWeapon || hasModifier(existing, Attributes.ATTACK_DAMAGE, TEMPERED_DAMAGE_ID);
+        boolean hasTool = !needsTool || hasModifier(existing, Attributes.BLOCK_BREAK_SPEED, TEMPERED_MINING_SPEED_ID);
+        boolean hasArmor = armor == null
+                || hasModifier(existing, Attributes.ARMOR_TOUGHNESS, toughnessModifierId(armor.getEquipmentSlot()));
+        if (hasWeapon && hasTool && hasArmor) {
+            return false;
+        }
+
+        ItemAttributeModifiers base = existing != null && !existing.modifiers().isEmpty()
+                ? existing
+                : stack.getItem().getDefaultAttributeModifiers();
+        ItemAttributeModifiers updated = base;
+        if (needsWeapon) {
+            double bonus = ForgeTemperLogic.weaponDamageBonus(true, true);
+            updated = updated.withModifierAdded(
+                    Attributes.ATTACK_DAMAGE,
+                    new AttributeModifier(TEMPERED_DAMAGE_ID, bonus, AttributeModifier.Operation.ADD_VALUE),
+                    EquipmentSlotGroup.MAINHAND);
+        }
+        if (needsTool) {
+            double speedDelta = (double) ForgeTemperLogic.TOOL_SPEED_BONUS - 1.0D;
+            updated = updated.withModifierAdded(
+                    Attributes.BLOCK_BREAK_SPEED,
+                    new AttributeModifier(TEMPERED_MINING_SPEED_ID, speedDelta,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                    EquipmentSlotGroup.MAINHAND);
+        }
+        if (armor != null) {
+            EquipmentSlot slot = armor.getEquipmentSlot();
+            double bonus = ForgeTemperLogic.armorToughnessBonus(true, true);
+            updated = updated.withModifierAdded(
+                    Attributes.ARMOR_TOUGHNESS,
+                    new AttributeModifier(toughnessModifierId(slot), bonus, AttributeModifier.Operation.ADD_VALUE),
+                    EquipmentSlotGroup.bySlot(slot));
+        }
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, updated);
+        return true;
+    }
+
+    private static boolean hasModifier(ItemAttributeModifiers modifiers, Holder<Attribute> attribute,
+            ResourceLocation id) {
+        if (modifiers == null || modifiers.modifiers().isEmpty()) {
+            return false;
+        }
+        for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+            if (entry.matches(attribute, id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Lazily migrates pre-existing tempered items in a player's equipment and
+     * inventory so worlds saved before component-based modifiers retain their
+     * bonuses automatically.
+     */
+    public static void migrateTemperedInventory(Player player) {
+        if (player == null || player.level().isClientSide()) {
             return;
         }
-        if (isWeapon(stack)) {
-            double bonus = ForgeTemperLogic.weaponDamageBonus(true, true);
-            if (bonus > 0.0D) {
-                event.addModifier(Attributes.ATTACK_DAMAGE,
-                        new AttributeModifier(TEMPERED_DAMAGE_ID, bonus, AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.MAINHAND);
+        applyTemperingModifiers(player.getMainHandItem());
+        applyTemperingModifiers(player.getOffhandItem());
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.isArmor()) {
+                applyTemperingModifiers(player.getItemBySlot(slot));
             }
         }
-        if (stack.getItem() instanceof ArmorItem armor) {
-            double bonus = ForgeTemperLogic.armorToughnessBonus(true, true);
-            if (bonus > 0.0D) {
-                EquipmentSlot slot = armor.getEquipmentSlot();
-                event.addModifier(Attributes.ARMOR_TOUGHNESS,
-                        new AttributeModifier(toughnessModifierId(slot), bonus, AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.bySlot(slot));
+        if (player.tickCount % 20 == 0) {
+            var inv = player.getInventory();
+            int size = inv.getContainerSize();
+            for (int i = 0; i < size; i++) {
+                ItemStack stack = inv.getItem(i);
+                if (!stack.isEmpty()) {
+                    applyTemperingModifiers(stack);
+                }
             }
         }
     }
 
-    @SubscribeEvent
-    public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
-        ItemStack held = event.getEntity().getMainHandItem();
-        if (isTempered(held) && isMiningTool(held) && event.getNewSpeed() > 0.0F) {
-            event.setNewSpeed(ForgeTemperLogic.miningSpeed(true, true, event.getNewSpeed()));
-        }
-    }
-
-    @SubscribeEvent
-    public static void onItemTooltip(ItemTooltipEvent event) {
-        ItemStack stack = event.getItemStack();
+    public static void onTooltip(ItemStack stack, List<Component> tooltip) {
         if (isTempered(stack)) {
-            event.getToolTip().add(Component.translatable(tooltipKeyFor(stack))
+            tooltip.add(Component.translatable(tooltipKeyFor(stack))
                     .withStyle(style -> style.withColor(TOOLTIP_COLOR)));
         }
     }
 
-    @SubscribeEvent
-    public static void onAttackEntity(AttackEntityEvent event) {
-        Player player = event.getEntity();
-        if (!(player.level() instanceof ServerLevel serverLevel)) {
+    public static void onAttackEntity(Player player, Entity target) {
+        if (player == null || target == null || !(player.level() instanceof ServerLevel serverLevel)) {
             return;
         }
         if (!isTempered(player.getMainHandItem())) {
             return;
         }
-        Entity target = event.getTarget();
         serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
                 target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
                 ForgeTemperLogic.TEMPER_SPARK_COUNT, 0.25D, 0.25D, 0.25D, 0.06D);

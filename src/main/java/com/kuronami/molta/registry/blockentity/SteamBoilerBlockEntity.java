@@ -487,5 +487,20 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return steamTank.drain(maxDrain, action);
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(waterTank, steamTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot, waterTank, steamTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(waterTank, steamTank);
+        }
     }
 }

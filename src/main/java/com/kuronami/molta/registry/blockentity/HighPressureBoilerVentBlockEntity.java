@@ -213,5 +213,41 @@ public class HighPressureBoilerVentBlockEntity extends BlockEntity {
             return level.getBlockEntity(controllerPos) instanceof HighPressureBoilerBlockEntity boiler
                     ? boiler : null;
         }
+
+        @Nullable
+        private HighPressureBoilerBlockEntity txController;
+
+        private record VentSnapshot(@Nullable HighPressureBoilerBlockEntity controller, @Nullable Object tanksSnap) {
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            HighPressureBoilerBlockEntity boiler = currentController();
+            txController = boiler;
+            if (boiler == null) {
+                return new VentSnapshot(null, null);
+            }
+            return new VentSnapshot(boiler, com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(
+                    boiler.getWaterTank(), boiler.getSteamTank()));
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            if (snapshot instanceof VentSnapshot snap && snap.controller() != null && snap.tanksSnap() != null) {
+                com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snap.tanksSnap(),
+                        snap.controller().getWaterTank(), snap.controller().getSteamTank());
+            }
+            txController = null;
+        }
+
+        @Override
+        public void onFinalCommit() {
+            HighPressureBoilerBlockEntity boiler = txController;
+            txController = null;
+            if (boiler != null) {
+                com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(
+                        boiler.getWaterTank(), boiler.getSteamTank());
+            }
+        }
     }
 }

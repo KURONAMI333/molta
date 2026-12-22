@@ -2,7 +2,6 @@ package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.client.MachineFluidRenderer;
-import com.kuronami.molta.machine.client.neoforge.MachineClientNeoForge;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -69,7 +68,7 @@ public class FluidBottlerRenderer extends GeoBlockRenderer<FluidBottlerBlockEnti
             MultiBufferSource bufferSource) {
         Direction facing = animatable.getBlockState().getValue(FluidBottlerBlock.FACING);
         poseStack.pushPose();
-        MachineSocketRenderer.render(MachineClientNeoForge.socketStore(), DETECTOR, "fluid_bottler",
+        MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "fluid_bottler",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
     }

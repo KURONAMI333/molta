@@ -31,8 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import com.kuronami.molta.platform.MoltaPlatform;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import com.kuronami.molta.transfer.MoltaFluidHandler;
 import com.kuronami.molta.transfer.MoltaFluidTank;
@@ -196,9 +195,7 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
         BlockState state = serverLevel.getBlockState(targetPos);
         Player fake = fakePlayer(serverLevel);
         fake.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
-        var breakEvent = CommonHooks.fireBlockBreak(serverLevel, GameType.SURVIVAL,
-                (ServerPlayer) fake, targetPos, state);
-        if (breakEvent.isCanceled()) {
+        if (!MoltaPlatform.get().canBreakBlock(serverLevel, fake, targetPos, state)) {
             miningPos = null;
             miningTicks = 0;
             cooldownTicks = PROTECTION_COOLDOWN_TICKS;
@@ -272,7 +269,7 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
 
     private Player fakePlayer(ServerLevel serverLevel) {
         if (fakePlayer == null || fakePlayer.level() != serverLevel) {
-            fakePlayer = FakePlayerFactory.get(serverLevel, FAKE_PROFILE);
+            fakePlayer = MoltaPlatform.get().getFakePlayer(serverLevel, FAKE_PROFILE);
             fakePlayer.setItemSlot(EquipmentSlot.MAINHAND, miningTool());
         }
         return fakePlayer;
@@ -439,6 +436,21 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
         @Override
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return tank.captureSnapshot();
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            tank.restoreSnapshot(snapshot);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            tank.onFinalCommit();
         }
     }
 

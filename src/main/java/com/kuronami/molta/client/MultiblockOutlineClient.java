@@ -14,6 +14,7 @@ import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,14 +28,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 
 import java.util.Set;
 
-@EventBusSubscriber(modid = Molta.MODID, value = Dist.CLIENT)
 public final class MultiblockOutlineClient {
 
     private static final Set<String> GEO_MACHINES = Set.of(
@@ -48,14 +44,18 @@ public final class MultiblockOutlineClient {
     private MultiblockOutlineClient() {
     }
 
-    @SubscribeEvent
-    public static void onRenderHighlight(RenderHighlightEvent.Block event) {
+    /**
+     * Draws a full multiblock outline when aiming at an eligible Molta machine.
+     *
+     * @return {@code true} if the custom outline was rendered and vanilla's single-block outline should be skipped
+     */
+    public static boolean onRenderBlockHighlight(BlockPos target, Vec3 camera,
+            PoseStack poseStack, MultiBufferSource buffers) {
         Minecraft minecraft = Minecraft.getInstance();
         Level level = minecraft.level;
-        if (level == null) {
-            return;
+        if (level == null || target == null) {
+            return false;
         }
-        BlockPos target = event.getTarget().getBlockPos();
         BlockState targetState = level.getBlockState(target);
         BlockPos anchor = null;
         VoxelShape shape = Shapes.empty();
@@ -106,12 +106,9 @@ public final class MultiblockOutlineClient {
         }
 
         if (anchor == null || shape.isEmpty()) {
-            return;
+            return false;
         }
-        event.setCanceled(true);
-        Vec3 camera = event.getCamera().getPosition();
-        PoseStack poseStack = event.getPoseStack();
-        VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
+        VertexConsumer lines = buffers.getBuffer(RenderType.lines());
         double ax = anchor.getX() - camera.x;
         double ay = anchor.getY() - camera.y;
         double az = anchor.getZ() - camera.z;
@@ -122,6 +119,7 @@ public final class MultiblockOutlineClient {
             lines.addVertex(pose, (float) (ax + x2), (float) (ay + y2), (float) (az + z2))
                     .setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(pose, 1.0F, 0.0F, 0.0F);
         });
+        return true;
     }
 
     private static String pathOf(BlockState state) {

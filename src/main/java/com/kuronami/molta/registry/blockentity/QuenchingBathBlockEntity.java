@@ -318,6 +318,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
 
     private static void applyTemperAndHeal(ItemStack stack) {
         stack.set(ModDataComponents.FORGE_TEMPERED.get(), Boolean.TRUE);
+        ForgeTemperEvents.applyTemperingModifiers(stack);
         int heal = ForgeTemperLogic.temperedDurabilityHeal(stack.getMaxDamage());
         if (heal > 0 && stack.getDamageValue() > 0) {
             stack.setDamageValue(Math.max(0, stack.getDamageValue() - heal));
@@ -535,6 +536,21 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         @Override
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return MoltaFluidStack.EMPTY;
+        }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(steamTank, quenchFluidTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot, steamTank, quenchFluidTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(steamTank, quenchFluidTank);
         }
     }
 }

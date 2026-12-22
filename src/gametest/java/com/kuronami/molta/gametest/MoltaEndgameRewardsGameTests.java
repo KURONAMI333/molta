@@ -144,10 +144,9 @@ public class MoltaEndgameRewardsGameTests {
         helper.getLevel().addFreshEntity(automaton);
         float automatonFullHealth = automaton.getHealth();
 
-        LivingFallEvent event = new LivingFallEvent(player, 8.0F, 1.0F);
-        SteamGearServer.onLivingFall(event);
+        float multiplier = SteamGearServer.onLivingFall(player, 8.0F);
 
-        helper.assertValueEqual(event.getDamageMultiplier(), 0.0F,
+        helper.assertValueEqual(multiplier, 0.0F,
                 "overpressure boots did not fully cancel fall damage");
         helper.assertTrue(zombie.getHealth() < zombie.getMaxHealth(),
                 "zombie took no shockwave damage: " + zombie.getHealth());
@@ -235,7 +234,7 @@ public class MoltaEndgameRewardsGameTests {
 
         // Landing alone (the server tick, not a new shot) refills the recasts.
         player.setOnGround(true);
-        SteamGearServer.onPlayerTick(new PlayerTickEvent.Post(player));
+        SteamGearServer.onPlayerTick(player);
         helper.assertValueEqual(HighPressureGrappleItem.airRecastsUsed(player), 0,
                 "landing tick did not reset the air recast counter");
 

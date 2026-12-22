@@ -452,6 +452,21 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return fluidTank.drain(maxDrain, action);
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(steamTank, fluidTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot, steamTank, fluidTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(steamTank, fluidTank);
+        }
     }
 
     /** External item view that only accepts bottles, potions and fluid containers into the input slot. */

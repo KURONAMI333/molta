@@ -447,5 +447,20 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return outputTank.drain(maxDrain, action);
         }
+
+        @Override
+        public Object captureSnapshot() {
+            return com.kuronami.molta.transfer.MoltaFluidSnapshots.capture(steamTank, inputA, inputB, outputTank);
+        }
+
+        @Override
+        public void restoreSnapshot(Object snapshot) {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.restore(snapshot, steamTank, inputA, inputB, outputTank);
+        }
+
+        @Override
+        public void onFinalCommit() {
+            com.kuronami.molta.transfer.MoltaFluidSnapshots.commit(steamTank, inputA, inputB, outputTank);
+        }
     }
 }

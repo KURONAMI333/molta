@@ -187,11 +187,10 @@ public class MoltaGearGameTests {
         ItemStack tank = wornTank(player, 1000);
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.DWARVEN_BOOTS.get()));
 
-        LivingFallEvent event = new LivingFallEvent(player, 8.0F, 1.0F);
-        SteamGearServer.onLivingFall(event);
+        float multiplier = SteamGearServer.onLivingFall(player, 8.0F);
 
-        helper.assertTrue(Math.abs(event.getDamageMultiplier() - 0.65F) < 1.0E-6,
-                "fall damage multiplier is not 0.65: " + event.getDamageMultiplier());
+        helper.assertTrue(Math.abs(multiplier - 0.65F) < 1.0E-6,
+                "fall damage multiplier is not 0.65: " + multiplier);
         helper.assertValueEqual(SteamBacktankItem.getSteam(tank), 920,
                 "backtank steam after landing damper (expected 1000 - 80 = 920 mB)");
         helper.succeed();

@@ -5,7 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 public final class ManualStarterEvents {
     private static final String GIVEN_KEY = "molta_manual_given";
@@ -13,8 +12,8 @@ public final class ManualStarterEvents {
     private ManualStarterEvents() {
     }
 
-    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+    public static void onPlayerJoin(ServerPlayer player) {
+        if (player == null) {
             return;
         }
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
