@@ -33,8 +33,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -55,7 +55,7 @@ public class MoltaPowerAndLogisticsGameTests {
                     MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
         }
         MagmaBoilerBlockEntity boiler = helper.getBlockEntity(pos);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.COAL, 1));
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(boiler.getSteamAmount() >= 1000,
@@ -66,9 +66,9 @@ public class MoltaPowerAndLogisticsGameTests {
             // The coal keeps burning for ~523 more ticks; keep water topped up and steam
             // drained so the boiler is never stalled, then wait for the lava ignition.
             helper.succeedWhen(() -> {
-                boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 1000),
-                        IFluidHandler.FluidAction.EXECUTE);
-                boiler.getSteamTank().drain(1000, IFluidHandler.FluidAction.EXECUTE);
+                boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 1000),
+                        MoltaFluidHandler.FluidAction.EXECUTE);
+                boiler.getSteamTank().drain(1000, MoltaFluidHandler.FluidAction.EXECUTE);
                 helper.assertTrue(boiler.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),
                         "lava bucket should return an empty bucket to the container output, got "
                                 + boiler.getContainerOutput().getStackInSlot(0));
@@ -90,11 +90,11 @@ public class MoltaPowerAndLogisticsGameTests {
                 .setValue(WasteHeatBoilerBlock.FACING, Direction.WEST));
 
         SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
-        crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crusher.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         crusher.getInventory().setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 4));
         WasteHeatBoilerBlockEntity wasteHeat = helper.getBlockEntity(wasteHeatPos);
-        wasteHeat.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        wasteHeat.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 4000), MoltaFluidHandler.FluidAction.EXECUTE);
 
         helper.succeedWhen(() -> {
             helper.assertTrue(crusher.isActive(), "crusher never became active steam="
@@ -119,8 +119,8 @@ public class MoltaPowerAndLogisticsGameTests {
                 .setValue(SidePortBlock.FACING, Direction.EAST));
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
         SidePortBlockEntity port = helper.getBlockEntity(portPos);
-        IFluidHandler proxied = port.fluidHandler(Direction.WEST);
-        int filled = proxied.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidHandler proxied = port.fluidHandler(Direction.WEST);
+        int filled = proxied.fill(new MoltaFluidStack(Fluids.WATER, 1000), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(filled, 1000, "side port should fill the boiler water tank");
         helper.assertValueEqual(boiler.getWaterAmount(), 1000, "boiler water after side port fill");
         helper.assertValueEqual(SidePortBlockEntity.countAttachedTo(helper.getLevel(),
@@ -171,11 +171,11 @@ public class MoltaPowerAndLogisticsGameTests {
         helper.setBlock(destTankPos, ModBlocks.CAST_IRON_TANK.get());
         FluidFilterBlockEntity filter = helper.getBlockEntity(filterPos);
         filter.getInventory().setStackInSlot(0, new ItemStack(Items.WATER_BUCKET, 1));
-        IFluidHandler handler = filter.handler(Direction.WEST);
-        int waterPassed = handler.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidHandler handler = filter.handler(Direction.WEST);
+        int waterPassed = handler.fill(new MoltaFluidStack(Fluids.WATER, 1000), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(waterPassed > 0, "fluid filter blocked whitelisted water");
         filter.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
-        int waterBlocked = handler.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
+        int waterBlocked = handler.fill(new MoltaFluidStack(Fluids.WATER, 1000), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(waterBlocked, 0,
                 "fluid filter passed water after its template changed to lava");
         helper.succeed();

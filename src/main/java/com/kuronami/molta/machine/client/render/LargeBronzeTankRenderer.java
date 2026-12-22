@@ -17,7 +17,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.neoforge.adapter.NeoFluidConverters;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -79,7 +80,7 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
     @Override
     public void render(LargeBronzeTankBlockEntity be, float partialTick, PoseStack pose,
             MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        FluidStack fluid = be.getFluid();
+        MoltaFluidStack fluid = be.getFluid();
         if (!fluid.isEmpty() && fluid.getAmount() > 0) {
             renderFluidInside(be, fluid, pose, buffer, packedLight);
         }
@@ -90,7 +91,7 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
     // Fluid interior
     // ------------------------------------------------------------------
 
-    private void renderFluidInside(LargeBronzeTankBlockEntity be, FluidStack stack, PoseStack pose,
+    private void renderFluidInside(LargeBronzeTankBlockEntity be, MoltaFluidStack stack, PoseStack pose,
             MultiBufferSource buffer, int packedLight) {
         int capacity = LargeBronzeTankBlockEntity.CAPACITY_MB;
         if (capacity <= 0) {
@@ -102,10 +103,11 @@ public class LargeBronzeTankRenderer extends GeoBlockRenderer<LargeBronzeTankBlo
             return;
         }
         IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(stack.getFluid());
-        ResourceLocation still = extensions.getStillTexture(stack);
+        var neoStack = NeoFluidConverters.toNeo(stack);
+        ResourceLocation still = extensions.getStillTexture(neoStack);
         TextureAtlasSprite sprite = Minecraft.getInstance()
                 .getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(still);
-        int tint = extensions.getTintColor(stack);
+        int tint = extensions.getTintColor(neoStack);
         int alpha = (tint >>> 24) & 0xFF;
         int red = (tint >>> 16) & 0xFF;
         int green = (tint >>> 8) & 0xFF;

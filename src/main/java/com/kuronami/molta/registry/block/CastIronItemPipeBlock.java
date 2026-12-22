@@ -12,10 +12,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 public class CastIronItemPipeBlock extends AbstractPipeBlock implements EntityBlock {
     public static final MapCodec<CastIronItemPipeBlock> CODEC = simpleCodec(CastIronItemPipeBlock::new);
 
@@ -37,7 +37,7 @@ public class CastIronItemPipeBlock extends AbstractPipeBlock implements EntityBl
 
     @Override
     protected boolean isConnectionTarget(Level level, BlockPos neighborPos, Direction towardNeighbor) {
-        return level.getCapability(Capabilities.ItemHandler.BLOCK, neighborPos,
+        return MoltaTransfer.get().findBlockItem(level, neighborPos,
                 towardNeighbor.getOpposite()) != null;
     }
 

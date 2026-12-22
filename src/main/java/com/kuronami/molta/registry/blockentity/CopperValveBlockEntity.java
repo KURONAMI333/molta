@@ -15,15 +15,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Valve body and pool member. While OPEN it joins the segment pool on
  * both faces of its FACING axis (1,000 mB rated volume) and its handler
@@ -35,10 +35,10 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
     public static final int MAX_FLOW_MB_PER_TICK = 200;
     public static final int POOL_VOLUME_MB = 1000;
 
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+    private final Map<Direction, BlockFluidCache> caches =
             new EnumMap<>(Direction.class);
     private boolean powered;
-    private FluidStack savedPoolShare = FluidStack.EMPTY;
+    private MoltaFluidStack savedPoolShare = MoltaFluidStack.EMPTY;
 
     public CopperValveBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.COPPER_VALVE.get(), pos, state);
@@ -83,17 +83,17 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
     }
 
     @Override
-    public FluidStack getSavedPoolShare() {
-        return savedPoolShare == null ? FluidStack.EMPTY : savedPoolShare.copy();
+    public MoltaFluidStack getSavedPoolShare() {
+        return savedPoolShare == null ? MoltaFluidStack.EMPTY : savedPoolShare.copy();
     }
 
     @Override
-    public void setSavedPoolShare(FluidStack stack) {
-        savedPoolShare = stack == null || stack.isEmpty() ? FluidStack.EMPTY : stack.copy();
+    public void setSavedPoolShare(MoltaFluidStack stack) {
+        savedPoolShare = stack == null || stack.isEmpty() ? MoltaFluidStack.EMPTY : stack.copy();
     }
 
     @Override
-    public void onPoolVisualSync(FluidStack displayFluid, int shareAmountMb) {
+    public void onPoolVisualSync(MoltaFluidStack displayFluid, int shareAmountMb) {
         // Valves render no fluid column; the pool share itself is the sync.
     }
 
@@ -140,11 +140,11 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
                 : null;
     }
 
-    private FluidStack currentPoolShare() {
+    private MoltaFluidStack currentPoolShare() {
         SteamSegment segment = poolSegment();
         if (segment != null) {
-            FluidStack share = segment.shareFor(worldPosition);
-            savedPoolShare = share.isEmpty() ? FluidStack.EMPTY : share.copy();
+            MoltaFluidStack share = segment.shareFor(worldPosition);
+            savedPoolShare = share.isEmpty() ? MoltaFluidStack.EMPTY : share.copy();
             return share;
         }
         return savedPoolShare;
@@ -156,14 +156,14 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
         if (segment == null) {
             return;
         }
-        FluidStack share = segment.shareFor(worldPosition);
-        if (!FluidStack.isSameFluidSameComponents(share, savedPoolShare)) {
-            savedPoolShare = share.isEmpty() ? FluidStack.EMPTY : share.copy();
+        MoltaFluidStack share = segment.shareFor(worldPosition);
+        if (!MoltaFluidStack.isSameFluidSameComponents(share, savedPoolShare)) {
+            savedPoolShare = share.isEmpty() ? MoltaFluidStack.EMPTY : share.copy();
             setChanged();
         }
     }
 
-    public IFluidHandler handler(@Nullable Direction side) {
+    public MoltaFluidHandler handler(@Nullable Direction side) {
         return new ValveHandler(side);
     }
 
@@ -175,12 +175,12 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
         return side == facing || side == facing.getOpposite();
     }
 
-    private IFluidHandler exitHandler(Direction entrySide) {
+    private MoltaFluidHandler exitHandler(Direction entrySide) {
         if (level == null || !(level instanceof ServerLevel serverLevel) || !onAxis(entrySide)) {
             return null;
         }
-        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(entrySide,
-                side -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+        BlockFluidCache cache = caches.computeIfAbsent(entrySide,
+                side -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(side.getOpposite()), side));
         return cache.getCapability();
     }
@@ -189,7 +189,7 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.putBoolean("Powered", powered);
-        FluidStack share = currentPoolShare();
+        MoltaFluidStack share = currentPoolShare();
         if (!share.isEmpty()) {
             tag.put("PoolFluid", share.saveOptional(provider));
             tag.putInt("PoolAmount", share.getAmount());
@@ -201,16 +201,16 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
         super.loadAdditional(tag, provider);
         powered = tag.getBoolean("Powered");
         if (tag.contains("PoolFluid")) {
-            FluidStack parsed = FluidStack.parseOptional(provider, tag.getCompound("PoolFluid"));
+            MoltaFluidStack parsed = MoltaFluidStack.parseOptional(provider, tag.getCompound("PoolFluid"));
             int amount = tag.contains("PoolAmount") ? tag.getInt("PoolAmount") : parsed.getAmount();
             savedPoolShare = parsed.isEmpty() || amount <= 0
-                    ? FluidStack.EMPTY : parsed.copyWithAmount(amount);
+                    ? MoltaFluidStack.EMPTY : parsed.copyWithAmount(amount);
         } else {
-            savedPoolShare = FluidStack.EMPTY;
+            savedPoolShare = MoltaFluidStack.EMPTY;
         }
     }
 
-    private final class ValveHandler implements IFluidHandler {
+    private final class ValveHandler implements MoltaFluidHandler {
         private final Direction side;
 
         private ValveHandler(@Nullable Direction side) {
@@ -225,7 +225,7 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
             return ensurePoolSegment();
         }
 
-        private IFluidHandler through() {
+        private MoltaFluidHandler through() {
             if (!isOpen() || !onAxis(side)) {
                 return null;
             }
@@ -240,13 +240,13 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             SteamSegment segment = pool();
             if (segment != null) {
                 return segment.getFluid();
             }
-            IFluidHandler exit = through();
-            return exit != null ? exit.getFluidInTank(tank) : FluidStack.EMPTY;
+            MoltaFluidHandler exit = through();
+            return exit != null ? exit.getFluidInTank(tank) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -255,26 +255,26 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
             if (segment != null) {
                 return (int) Math.min(segment.maxAmountMb(), Integer.MAX_VALUE);
             }
-            IFluidHandler exit = through();
+            MoltaFluidHandler exit = through();
             return exit != null ? exit.getTankCapacity(tank) : 0;
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             SteamSegment segment = pool();
             if (segment != null) {
                 if (stack.isEmpty()) {
                     return false;
                 }
-                FluidStack template = segment.getFluidTemplate();
+                MoltaFluidStack template = segment.getFluidTemplate();
                 return template.isEmpty() || template.isFluidEqual(stack);
             }
-            IFluidHandler exit = through();
+            MoltaFluidHandler exit = through();
             return exit != null && exit.isFluidValid(tank, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             SteamSegment segment = pool();
             if (segment != null) {
                 int filled = segment.fill(resource, action, MAX_FLOW_MB_PER_TICK);
@@ -283,47 +283,47 @@ public class CopperValveBlockEntity extends BlockEntity implements ISteamPoolMem
                 }
                 return filled;
             }
-            IFluidHandler exit = through();
+            MoltaFluidHandler exit = through();
             if (exit == null) {
                 return 0;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             return exit.fill(capped, action);
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             SteamSegment segment = pool();
             if (segment != null) {
-                FluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
+                MoltaFluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
                     setChanged();
                 }
                 return drained;
             }
-            IFluidHandler exit = through();
+            MoltaFluidHandler exit = through();
             if (exit == null) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             return exit.drain(capped, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             SteamSegment segment = pool();
             if (segment != null) {
-                FluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
+                MoltaFluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
                     setChanged();
                 }
                 return drained;
             }
-            IFluidHandler exit = through();
+            MoltaFluidHandler exit = through();
             if (exit == null) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return exit.drain(Math.min(MAX_FLOW_MB_PER_TICK, maxDrain), action);
         }

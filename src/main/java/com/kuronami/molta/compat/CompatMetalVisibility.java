@@ -8,7 +8,7 @@ import com.kuronami.molta.registry.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +58,7 @@ public final class CompatMetalVisibility {
         return false;
     }
 
-    public static boolean isHiddenOutput(HolderLookup.Provider provider, FluidStack stack) {
+    public static boolean isHiddenOutput(HolderLookup.Provider provider, MoltaFluidStack stack) {
         return stack != null && !stack.isEmpty() && isHiddenFluid(provider, stack.getFluid());
     }
 

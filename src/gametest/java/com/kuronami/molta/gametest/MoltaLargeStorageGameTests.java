@@ -18,17 +18,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaSimpleFluidContent;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
 
 import java.util.UUID;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Large Bronze Tank and Large Bronze Vault monuments: one placement unfolds
  * the 3x3x3, the controller cell exposes the storage at every perimeter
@@ -76,20 +76,19 @@ public class MoltaLargeStorageGameTests {
         helper.assertTrue(countParts(helper) == 26, "expected 26 proxy cells, found " + countParts(helper));
         LargeBronzeTankBlockEntity tank = helper.getBlockEntity(CORE);
         int filled = tank.externalFluidHandler().fill(
-                new FluidStack(Fluids.WATER, LargeBronzeTankBlockEntity.CAPACITY_MB),
-                IFluidHandler.FluidAction.EXECUTE);
+                new MoltaFluidStack(Fluids.WATER, LargeBronzeTankBlockEntity.CAPACITY_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(LargeBronzeTankBlockEntity.CAPACITY_MB, filled,
                 "tank did not accept its full capacity");
         helper.assertValueEqual(0,
-                tank.externalFluidHandler().fill(new FluidStack(Fluids.WATER, 1000),
-                        IFluidHandler.FluidAction.EXECUTE),
+                tank.externalFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 1000),
+                        MoltaFluidHandler.FluidAction.EXECUTE),
                 "tank accepted fluid beyond its capacity");
 
         BlockPos perimeter = CORE.offset(1, 1, 0);
-        IFluidHandler partHandler = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,
-                helper.absolutePos(perimeter), null);
+        MoltaFluidHandler partHandler = MoltaTransfer.get().findBlockFluid(helper.getLevel(), helper.absolutePos(perimeter), null);
         helper.assertTrue(partHandler != null, "perimeter cell exposes no fluid handler");
-        FluidStack drained = partHandler.drain(4000, IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = partHandler.drain(4000, MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(4000, drained.getAmount(), "perimeter drain did not reach the tank");
         helper.assertValueEqual(LargeBronzeTankBlockEntity.CAPACITY_MB - 4000, tank.getFluidAmount(),
                 "tank amount after perimeter drain is wrong");
@@ -104,21 +103,21 @@ public class MoltaLargeStorageGameTests {
     public static void largeBronzeTankAcceptsHotFluidsLikeLavaAndMoltenIron(GameTestHelper helper) {
         placeTank(helper);
         LargeBronzeTankBlockEntity tank = helper.getBlockEntity(CORE);
-        IFluidHandler handler = tank.externalFluidHandler();
+        MoltaFluidHandler handler = tank.externalFluidHandler();
         helper.assertValueEqual(1000,
-                handler.fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE),
+                handler.fill(new MoltaFluidStack(Fluids.LAVA, 1000), MoltaFluidHandler.FluidAction.EXECUTE),
                 "tank rejected lava");
-        handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        handler.drain(1000, MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(1000,
-                handler.fill(new FluidStack(ModFluids.MOLTEN_IRON.get(), 1000), IFluidHandler.FluidAction.EXECUTE),
+                handler.fill(new MoltaFluidStack(ModFluids.MOLTEN_IRON.get(), 1000), MoltaFluidHandler.FluidAction.EXECUTE),
                 "tank rejected molten iron");
-        handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        handler.drain(1000, MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(1000,
-                handler.fill(new FluidStack(ModFluids.STEAM.get(), 1000), IFluidHandler.FluidAction.EXECUTE),
+                handler.fill(new MoltaFluidStack(ModFluids.STEAM.get(), 1000), MoltaFluidHandler.FluidAction.EXECUTE),
                 "tank rejected steam");
-        handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        handler.drain(1000, MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(1000,
-                handler.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE),
+                handler.fill(new MoltaFluidStack(Fluids.WATER, 1000), MoltaFluidHandler.FluidAction.EXECUTE),
                 "tank rejected water");
         helper.succeed();
     }
@@ -143,7 +142,7 @@ public class MoltaLargeStorageGameTests {
         placeTank(helper);
         LargeBronzeTankBlockEntity tank = helper.getBlockEntity(CORE);
         int stored = 64_000;
-        tank.externalFluidHandler().fill(new FluidStack(Fluids.WATER, stored), IFluidHandler.FluidAction.EXECUTE);
+        tank.externalFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, stored), MoltaFluidHandler.FluidAction.EXECUTE);
         BlockPos abs = helper.absolutePos(CORE);
         helper.destroyBlock(CORE);
         ItemStack dropped = ItemStack.EMPTY;
@@ -155,7 +154,7 @@ public class MoltaLargeStorageGameTests {
             }
         }
         helper.assertTrue(!dropped.isEmpty(), "tank controller item was not dropped");
-        SimpleFluidContent saved = dropped.get(ModDataComponents.TANK_FLUID.get());
+        MoltaSimpleFluidContent saved = dropped.get(ModDataComponents.TANK_FLUID.get());
         helper.assertTrue(saved != null && saved.copy().getAmount() == stored,
                 "the tank's fluid was not saved on the dropped item");
         helper.setBlock(CORE, ModBlocks.LARGE_BRONZE_TANK.get());
@@ -176,8 +175,7 @@ public class MoltaLargeStorageGameTests {
                 "vault slot count is wrong");
 
         BlockPos perimeter = CORE.offset(0, 2, 1);
-        IItemHandler partHandler = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
-                helper.absolutePos(perimeter), null);
+        MoltaItemHandler partHandler = MoltaTransfer.get().findBlockItem(helper.getLevel(), helper.absolutePos(perimeter), null);
         helper.assertTrue(partHandler != null, "perimeter cell exposes no item handler");
         ItemStack remainder = partHandler.insertItem(0, new ItemStack(Items.IRON_INGOT, 16), false);
         helper.assertTrue(remainder.isEmpty(), "perimeter insert left remainder: " + remainder);

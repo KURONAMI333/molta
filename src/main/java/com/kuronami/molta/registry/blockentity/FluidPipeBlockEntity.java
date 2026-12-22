@@ -23,16 +23,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * One fluid pipe segment: 1,000 mB of rated volume in the connected
  * {@link SteamSegment} pool — the pool, not this block entity, is the
@@ -48,14 +48,14 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     public static final int MAX_FLOW_MB_PER_TICK = 200;
 
     protected final int maxFlowMbPerTick;
-    private final FluidTank tank;
-    private FluidStack savedPoolShare = FluidStack.EMPTY;
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+    private final MoltaFluidTank tank;
+    private MoltaFluidStack savedPoolShare = MoltaFluidStack.EMPTY;
+    private final Map<Direction, BlockFluidCache> caches =
             new EnumMap<>(Direction.class);
     private Fluid lastSyncedFluid;
     private int lastSyncedAmount = -1;
     private long lastSyncTick = -100L;
-    private FluidStack visualFlowFluid = FluidStack.EMPTY;
+    private MoltaFluidStack visualFlowFluid = MoltaFluidStack.EMPTY;
     private int visualFlowTicks = 0;
 
     public FluidPipeBlockEntity(BlockPos pos, BlockState state) {
@@ -65,8 +65,8 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     protected FluidPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int maxFlowMbPerTick) {
         super(type, pos, state);
         this.maxFlowMbPerTick = maxFlowMbPerTick;
-        this.tank = new FluidTank(CAPACITY_MB, stack -> {
-            FluidStack current = currentFluid();
+        this.tank = new MoltaFluidTank(CAPACITY_MB, stack -> {
+            MoltaFluidStack current = currentFluid();
             return (current.isEmpty() || current.isFluidEqual(stack)) && canCarry(stack);
         });
     }
@@ -80,22 +80,22 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     }
 
     /** True for molten metal, lava and anything else at trough heat. */
-    public static boolean isHotFluid(FluidStack stack) {
+    public static boolean isHotFluid(MoltaFluidStack stack) {
         return stack != null && !stack.isEmpty()
-                && stack.getFluidType().getTemperature(stack) >= MoltenTroughLogic.MIN_HOT_TEMPERATURE;
+                && MoltaTransfer.get().getFluidTemperature(stack) >= MoltenTroughLogic.MIN_HOT_TEMPERATURE;
     }
 
     /** Whether this pipe may carry {@code stack}: same-fluid rule plus the heat rating. */
-    public boolean canCarry(FluidStack stack) {
+    public boolean canCarry(MoltaFluidStack stack) {
         return acceptsHotFluids() || !isHotFluid(stack);
     }
 
-    private FluidStack currentFluid() {
-        return tank == null ? FluidStack.EMPTY : tank.getFluid();
+    private MoltaFluidStack currentFluid() {
+        return tank == null ? MoltaFluidStack.EMPTY : tank.getFluid();
     }
 
     /** Legacy mirror of this pipe pool share (synced from the segment on the server). */
-    public FluidTank getTank() {
+    public MoltaFluidTank getTank() {
         syncMirrorFromPool();
         return tank;
     }
@@ -114,19 +114,19 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
      * line is never claimed by the wrong fluid (exhaust into steam, water
      * into exhaust).
      */
-    public FluidStack getPoolFluid() {
+    public MoltaFluidStack getPoolFluid() {
         SteamSegment segment = poolSegment();
         if (segment != null) {
             return segment.getFluidTemplate();
         }
-        return savedPoolShare == null ? FluidStack.EMPTY : savedPoolShare.copy();
+        return savedPoolShare == null ? MoltaFluidStack.EMPTY : savedPoolShare.copy();
     }
 
     /** Fluid shown inside the transparent glass pipe (pool share or actively streaming). */
-    public FluidStack getRenderFluid() {
+    public MoltaFluidStack getRenderFluid() {
         SteamSegment segment = poolSegment();
         if (segment != null) {
-            FluidStack share = segment.shareFor(worldPosition);
+            MoltaFluidStack share = segment.shareFor(worldPosition);
             if (!share.isEmpty()) {
                 return share;
             }
@@ -136,7 +136,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         return visualFlowFluid;
     }
 
-    private void recordVisualFlow(FluidStack stack) {
+    private void recordVisualFlow(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return;
         }
@@ -179,19 +179,19 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     }
 
     @Override
-    public FluidStack getSavedPoolShare() {
-        return savedPoolShare == null ? FluidStack.EMPTY : savedPoolShare.copy();
+    public MoltaFluidStack getSavedPoolShare() {
+        return savedPoolShare == null ? MoltaFluidStack.EMPTY : savedPoolShare.copy();
     }
 
     @Override
-    public void setSavedPoolShare(FluidStack stack) {
-        savedPoolShare = stack == null || stack.isEmpty() ? FluidStack.EMPTY : stack.copy();
+    public void setSavedPoolShare(MoltaFluidStack stack) {
+        savedPoolShare = stack == null || stack.isEmpty() ? MoltaFluidStack.EMPTY : stack.copy();
     }
 
     @Override
-    public void onPoolVisualSync(FluidStack displayFluid, int shareAmountMb) {
+    public void onPoolVisualSync(MoltaFluidStack displayFluid, int shareAmountMb) {
         if (displayFluid == null || displayFluid.isEmpty() || shareAmountMb <= 0) {
-            tank.setFluid(FluidStack.EMPTY);
+            tank.setFluid(MoltaFluidStack.EMPTY);
             return;
         }
         tank.setFluid(displayFluid.copyWithAmount(shareAmountMb));
@@ -222,8 +222,8 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         if (segment == null) {
             return;
         }
-        FluidStack share = segment.shareFor(worldPosition);
-        if (!FluidStack.isSameFluidSameComponents(share, tank.getFluid())
+        MoltaFluidStack share = segment.shareFor(worldPosition);
+        if (!MoltaFluidStack.isSameFluidSameComponents(share, tank.getFluid())
                 || share.getAmount() != tank.getFluidAmount()) {
             tank.setFluid(share);
             setChanged();
@@ -231,11 +231,11 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     }
 
     /** This pipe share right now; on the server always recomputed from the pool. */
-    private FluidStack currentPoolShare() {
+    private MoltaFluidStack currentPoolShare() {
         SteamSegment segment = poolSegment();
         if (segment != null) {
-            FluidStack share = segment.shareFor(worldPosition);
-            savedPoolShare = share.isEmpty() ? FluidStack.EMPTY : share.copy();
+            MoltaFluidStack share = segment.shareFor(worldPosition);
+            savedPoolShare = share.isEmpty() ? MoltaFluidStack.EMPTY : share.copy();
             return share;
         }
         return savedPoolShare;
@@ -280,7 +280,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     // ------------------------------------------------------------------
 
     /** External handler as seen from {@code side} (null = no specific face). */
-    public IFluidHandler handler(@Nullable Direction side) {
+    public MoltaFluidHandler handler(@Nullable Direction side) {
         return new PipeHandler(side);
     }
 
@@ -293,13 +293,13 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             return;
         }
         syncMirrorFromPool();
-        FluidStack share = segment.shareFor(worldPosition);
+        MoltaFluidStack share = segment.shareFor(worldPosition);
         if (!share.isEmpty()) {
             recordVisualFlow(share);
         } else if (visualFlowTicks > 0) {
             visualFlowTicks--;
             if (visualFlowTicks == 0) {
-                visualFlowFluid = FluidStack.EMPTY;
+                visualFlowFluid = MoltaFluidStack.EMPTY;
             }
         }
         int budget = maxFlowMbPerTick;
@@ -314,23 +314,23 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             if (!serverLevel.isLoaded(neighborPos) || sameSegmentMember(serverLevel, neighborPos, segment)) {
                 continue;
             }
-            IFluidHandler source = handler(dir, serverLevel);
+            MoltaFluidHandler source = handler(dir, serverLevel);
             if (source == null) {
                 continue;
             }
-            FluidStack simulated = source.drain(budget, IFluidHandler.FluidAction.SIMULATE);
+            MoltaFluidStack simulated = source.drain(budget, MoltaFluidHandler.FluidAction.SIMULATE);
             if (simulated.isEmpty() || !canCarry(simulated)) {
                 continue;
             }
-            int simAccepted = segment.fill(simulated, IFluidHandler.FluidAction.SIMULATE, budget);
+            int simAccepted = segment.fill(simulated, MoltaFluidHandler.FluidAction.SIMULATE, budget);
             if (simAccepted <= 0) {
                 continue;
             }
-            FluidStack drained = source.drain(simAccepted, IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack drained = source.drain(simAccepted, MoltaFluidHandler.FluidAction.EXECUTE);
             if (drained.isEmpty()) {
                 continue;
             }
-            int accepted = segment.fill(drained, IFluidHandler.FluidAction.EXECUTE, budget);
+            int accepted = segment.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE, budget);
             budget -= accepted;
             if (accepted > 0) {
                 if (SteamSegment.isSteamFluid(drained.getFluid())) {
@@ -375,25 +375,25 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                     || sameSegmentMember(serverLevel, neighborPos, segment)) {
                 continue;
             }
-            IFluidHandler dest = handler(dir, serverLevel);
+            MoltaFluidHandler dest = handler(dir, serverLevel);
             if (dest == null) {
                 continue;
             }
             int sharePush = Math.max(1, remaining / exits);
-            FluidStack offer = segment.getFluid();
+            MoltaFluidStack offer = segment.getFluid();
             if (offer.isEmpty()) {
                 break;
             }
             offer.setAmount((int) Math.min(sharePush, segment.amountMb()));
-            int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+            int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
             if (accepted <= 0) {
                 continue;
             }
-            FluidStack toMove = offer.copy();
+            MoltaFluidStack toMove = offer.copy();
             toMove.setAmount(accepted);
-            int moved = dest.fill(toMove, IFluidHandler.FluidAction.EXECUTE);
+            int moved = dest.fill(toMove, MoltaFluidHandler.FluidAction.EXECUTE);
             if (moved > 0) {
-                segment.drain(moved, IFluidHandler.FluidAction.EXECUTE, maxFlowMbPerTick);
+                segment.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE, maxFlowMbPerTick);
                 segment.recordDemandFlow(moved);
                 recordVisualFlow(toMove.copyWithAmount(moved));
                 remaining -= moved;
@@ -443,7 +443,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
 
     /** Sends the rendered fluid to clients when it changes enough, at most every 4 ticks. */
     private void maybeSyncClient(ServerLevel serverLevel) {
-        FluidStack fluid = getRenderFluid();
+        MoltaFluidStack fluid = getRenderFluid();
         Fluid current = fluid.isEmpty() ? null : fluid.getFluid();
         int amount = fluid.getAmount();
         boolean typeChanged = current != lastSyncedFluid;
@@ -478,9 +478,9 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private IFluidHandler handler(Direction dir, ServerLevel serverLevel) {
-        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
-                d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+    private MoltaFluidHandler handler(Direction dir, ServerLevel serverLevel) {
+        BlockFluidCache cache = caches.computeIfAbsent(dir,
+                d -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(d), d.getOpposite()));
         return cache.getCapability();
     }
@@ -489,7 +489,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.putInt("BlockedMask", blockedMask);
-        FluidStack share = currentPoolShare();
+        MoltaFluidStack share = currentPoolShare();
         syncMirrorFromPool();
         tag.put("Tank", tank.writeToNBT(provider, new CompoundTag()));
         if (!share.isEmpty()) {
@@ -505,34 +505,34 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         if (tag.contains("Tank")) {
             tank.readFromNBT(provider, tag.getCompound("Tank"));
         } else {
-            tank.setFluid(FluidStack.EMPTY);
+            tank.setFluid(MoltaFluidStack.EMPTY);
         }
         if (tag.contains("PoolFluid")) {
-            FluidStack parsed = FluidStack.parseOptional(provider, tag.getCompound("PoolFluid"));
+            MoltaFluidStack parsed = MoltaFluidStack.parseOptional(provider, tag.getCompound("PoolFluid"));
             int amount = tag.contains("PoolAmount") ? tag.getInt("PoolAmount") : parsed.getAmount();
             savedPoolShare = parsed.isEmpty() || amount <= 0
-                    ? FluidStack.EMPTY : parsed.copyWithAmount(amount);
+                    ? MoltaFluidStack.EMPTY : parsed.copyWithAmount(amount);
         } else if (!tank.isEmpty()) {
             // Pre-pool worlds: the legacy per-pipe tank becomes the saved share.
             savedPoolShare = tank.getFluid().copy();
         } else {
-            savedPoolShare = FluidStack.EMPTY;
+            savedPoolShare = MoltaFluidStack.EMPTY;
         }
         if (tag.contains("VisualFluid")) {
-            visualFlowFluid = FluidStack.parseOptional(provider, tag.getCompound("VisualFluid"));
+            visualFlowFluid = MoltaFluidStack.parseOptional(provider, tag.getCompound("VisualFluid"));
             visualFlowTicks = visualFlowFluid.isEmpty() ? 0 : 12;
         } else {
-            visualFlowFluid = FluidStack.EMPTY;
+            visualFlowFluid = MoltaFluidStack.EMPTY;
             visualFlowTicks = 0;
         }
-        FluidStack rendered = getRenderFluid();
+        MoltaFluidStack rendered = getRenderFluid();
         lastSyncedFluid = rendered.isEmpty() ? null : rendered.getFluid();
         lastSyncedAmount = rendered.getAmount();
         lastSyncTick = -100L;
     }
 
     /** Capability view from one face; delegates to the segment pool, capped per call. */
-    private final class PipeHandler implements IFluidHandler {
+    private final class PipeHandler implements MoltaFluidHandler {
         private final Direction side;
 
         private PipeHandler(@Nullable Direction side) {
@@ -553,7 +553,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         }
 
         @Override
-        public FluidStack getFluidInTank(int tankIndex) {
+        public MoltaFluidStack getFluidInTank(int tankIndex) {
             SteamSegment segment = ensurePoolSegment();
             return segment != null ? segment.getFluid() : tank.getFluidInTank(tankIndex);
         }
@@ -568,7 +568,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         }
 
         @Override
-        public boolean isFluidValid(int tankIndex, FluidStack stack) {
+        public boolean isFluidValid(int tankIndex, MoltaFluidStack stack) {
             if (!canCarry(stack)) {
                 return false;
             }
@@ -577,14 +577,14 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 if (stack.isEmpty()) {
                     return false;
                 }
-                FluidStack template = segment.getFluidTemplate();
+                MoltaFluidStack template = segment.getFluidTemplate();
                 return template.isEmpty() || template.isFluidEqual(stack);
             }
             return tank.isFluidValid(tankIndex, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (!faceAllowsFill() || !canCarry(resource)) {
                 return 0;
             }
@@ -597,7 +597,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 }
                 return filled;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(maxFlowMbPerTick, capped.getAmount()));
             int filled = tank.fill(capped, action);
             if (action.execute() && filled > 0) {
@@ -607,32 +607,32 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (!faceAllowsDrain()) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             SteamSegment segment = ensurePoolSegment();
             if (segment != null) {
-                FluidStack drained = segment.drain(resource, action, maxFlowMbPerTick);
+                MoltaFluidStack drained = segment.drain(resource, action, maxFlowMbPerTick);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
                     setChanged();
                 }
                 return drained;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(maxFlowMbPerTick, capped.getAmount()));
             return tank.drain(capped, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             if (!faceAllowsDrain()) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             SteamSegment segment = ensurePoolSegment();
             if (segment != null) {
-                FluidStack drained = segment.drain(maxDrain, action, maxFlowMbPerTick);
+                MoltaFluidStack drained = segment.drain(maxDrain, action, maxFlowMbPerTick);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
                     setChanged();

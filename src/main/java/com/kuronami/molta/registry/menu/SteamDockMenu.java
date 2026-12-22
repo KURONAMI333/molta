@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 /**
  * Steam scavenger dock menu. Slots match {@code steam_dock_gui.png}: a 5x3
@@ -46,7 +46,7 @@ public class SteamDockMenu extends AbstractContainerMenu {
     public SteamDockMenu(int windowId, Inventory playerInventory, SteamScavengerDockBlockEntity dock) {
         super(ModMenus.STEAM_DOCK.get(), windowId);
         this.dock = dock;
-        ItemStackHandler inventory = dock != null ? dock.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
+        MoltaItemInventory inventory = dock != null ? dock.getInventory() : new MoltaItemInventory(MACHINE_SLOTS);
         for (int i = 0; i < MACHINE_SLOTS; i++) {
             int col = i % GRID_COLS;
             int row = i / GRID_COLS;

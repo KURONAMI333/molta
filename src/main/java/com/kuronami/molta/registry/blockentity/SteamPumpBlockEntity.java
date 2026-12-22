@@ -25,11 +25,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -41,6 +39,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
     public static final int BASE_STEAM_PER_TICK = 8;
     public static final int BASE_INTERVAL_TICKS = 20;
@@ -56,10 +56,10 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
     private final MachineAnimation<SteamPumpBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
-    private final FluidTank outputTank = new FluidTank(OUTPUT_CAPACITY_MB,
+    private final MoltaFluidTank outputTank = new MoltaFluidTank(OUTPUT_CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.WATER || stack.getFluid() == Fluids.LAVA);
-    private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
-    private final Map<String, BlockCapabilityCache<IFluidHandler, Direction>> pushCaches = new HashMap<>();
+    private final MoltaFluidHandler combinedFluidHandler = new CombinedFluidHandler();
+    private final Map<String, BlockFluidCache> pushCaches = new HashMap<>();
 
     private int pumpTimer;
 
@@ -67,7 +67,7 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
         super(ModBlockEntities.STEAM_PUMP.get(), pos, state, 3);
     }
 
-    public FluidTank getOutputTank() {
+    public MoltaFluidTank getOutputTank() {
         return outputTank;
     }
 
@@ -139,7 +139,7 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return combinedFluidHandler;
     }
 
@@ -147,7 +147,7 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
         if (outputTank.getSpace() < PUMP_MB) {
             return false;
         }
-        FluidStack current = outputTank.getFluidInTank(0);
+        MoltaFluidStack current = outputTank.getFluidInTank(0);
         return current.isEmpty() || current.getFluid() == fluid;
     }
 
@@ -192,8 +192,8 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
                 if (!canHold(Fluids.WATER)) {
                     return false;
                 }
-                int filled = outputTank.fill(new FluidStack(Fluids.WATER, PUMP_MB),
-                        IFluidHandler.FluidAction.EXECUTE);
+                int filled = outputTank.fill(new MoltaFluidStack(Fluids.WATER, PUMP_MB),
+                        MoltaFluidHandler.FluidAction.EXECUTE);
                 if (filled < PUMP_MB) {
                     return false;
                 }
@@ -270,7 +270,7 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
         if (found == null) {
             return false;
         }
-        int filled = outputTank.fill(new FluidStack(Fluids.LAVA, PUMP_MB), IFluidHandler.FluidAction.EXECUTE);
+        int filled = outputTank.fill(new MoltaFluidStack(Fluids.LAVA, PUMP_MB), MoltaFluidHandler.FluidAction.EXECUTE);
         if (filled < PUMP_MB) {
             return false;
         }
@@ -300,24 +300,24 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
                     continue;
                 }
                 String key = neighbourPos.toString() + "|" + dir.getOpposite().getSerializedName();
-                BlockCapabilityCache<IFluidHandler, Direction> cache = pushCaches.computeIfAbsent(key,
-                        k -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+                BlockFluidCache cache = pushCaches.computeIfAbsent(key,
+                        k -> MoltaTransfer.get().createFluidCache( serverLevel,
                                 neighbourPos, dir.getOpposite()));
-                IFluidHandler dest = cache.getCapability();
+                MoltaFluidHandler dest = cache.getCapability();
                 if (dest == null || dest == combinedFluidHandler) {
                     continue;
                 }
-                FluidStack offer = outputTank.getFluid().copy();
+                MoltaFluidStack offer = outputTank.getFluid().copy();
                 offer.setAmount(Math.min(remaining, offer.getAmount()));
-                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
                 if (accepted <= 0) {
                     continue;
                 }
-                FluidStack toMove = offer.copy();
+                MoltaFluidStack toMove = offer.copy();
                 toMove.setAmount(accepted);
-                int moved = dest.fill(toMove, IFluidHandler.FluidAction.EXECUTE);
+                int moved = dest.fill(toMove, MoltaFluidHandler.FluidAction.EXECUTE);
                 if (moved > 0) {
-                    outputTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    outputTank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
                     remaining -= moved;
                     setChanged();
                 }
@@ -380,18 +380,18 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
     }
 
     /** Tank 0: steam (fill-only). Tank 1: pumped fluid (drain-only from outside). */
-    private final class CombinedFluidHandler implements IFluidHandler {
+    private final class CombinedFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             if (tank == 0) {
                 return steamTank.getFluidInTank(0);
             }
-            return tank == 1 ? outputTank.getFluidInTank(0) : FluidStack.EMPTY;
+            return tank == 1 ? outputTank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -400,12 +400,12 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 && isSteam(stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || !isSteam(resource)) {
                 return 0;
             }
@@ -413,15 +413,15 @@ public class SteamPumpBlockEntity extends AbstractSteamProcessingBlockEntity imp
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || isSteam(resource)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return outputTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return outputTank.drain(maxDrain, action);
         }
     }

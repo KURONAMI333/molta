@@ -16,7 +16,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 /**
  * Quenching bath recipe: one item input plus a quench fluid produce one
@@ -25,14 +25,14 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public class QuenchingRecipe implements Recipe<QuenchingRecipeInput> {
     private final Ingredient input;
     private final int inputCount;
-    private final FluidStack quenchFluid;
+    private final MoltaFluidStack quenchFluid;
     private final ItemStack result;
     private final int ticks;
 
-    public QuenchingRecipe(Ingredient input, int inputCount, FluidStack quenchFluid, ItemStack result, int ticks) {
+    public QuenchingRecipe(Ingredient input, int inputCount, MoltaFluidStack quenchFluid, ItemStack result, int ticks) {
         this.input = input == null ? Ingredient.EMPTY : input;
         this.inputCount = Math.max(1, inputCount);
-        this.quenchFluid = quenchFluid == null ? FluidStack.EMPTY : quenchFluid.copy();
+        this.quenchFluid = quenchFluid == null ? MoltaFluidStack.EMPTY : quenchFluid.copy();
         this.result = result == null ? ItemStack.EMPTY : result;
         this.ticks = Math.max(1, ticks);
     }
@@ -43,7 +43,7 @@ public class QuenchingRecipe implements Recipe<QuenchingRecipeInput> {
         if (item.isEmpty() || item.getCount() < inputCount || !this.input.test(item)) {
             return false;
         }
-        FluidStack fluid = input.fluid();
+        MoltaFluidStack fluid = input.fluid();
         return !fluid.isEmpty() && fluid.isFluidEqual(quenchFluid)
                 && fluid.getAmount() >= quenchFluid.getAmount();
     }
@@ -88,7 +88,7 @@ public class QuenchingRecipe implements Recipe<QuenchingRecipeInput> {
         return inputCount;
     }
 
-    public FluidStack getQuenchFluid() {
+    public MoltaFluidStack getQuenchFluid() {
         return quenchFluid.copy();
     }
 
@@ -104,7 +104,7 @@ public class QuenchingRecipe implements Recipe<QuenchingRecipeInput> {
         private final MapCodec<QuenchingRecipe> codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(r -> r.input),
                 Codec.INT.optionalFieldOf("input_count", 1).forGetter(r -> r.inputCount),
-                FluidStack.CODEC.fieldOf("quench_fluid").forGetter(r -> r.quenchFluid),
+                MoltaFluidStack.CODEC.fieldOf("quench_fluid").forGetter(r -> r.quenchFluid),
                 ItemStack.CODEC.fieldOf("result").forGetter(r -> r.result),
                 Codec.INT.optionalFieldOf("ticks", 60).forGetter(r -> r.ticks)
         ).apply(instance, QuenchingRecipe::new));
@@ -112,7 +112,7 @@ public class QuenchingRecipe implements Recipe<QuenchingRecipeInput> {
         private final StreamCodec<RegistryFriendlyByteBuf, QuenchingRecipe> streamCodec = StreamCodec.composite(
                 Ingredient.CONTENTS_STREAM_CODEC, r -> r.input,
                 ByteBufCodecs.VAR_INT, r -> r.inputCount,
-                FluidStack.STREAM_CODEC, r -> r.quenchFluid,
+                MoltaFluidStack.STREAM_CODEC, r -> r.quenchFluid,
                 ItemStack.STREAM_CODEC, r -> r.result,
                 ByteBufCodecs.VAR_INT, r -> r.ticks,
                 QuenchingRecipe::new);

@@ -24,8 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -70,13 +70,13 @@ public class MoltaSteamPoolNetworkGameTests {
     /** Fills through the pipe handler in rate-sized chunks; returns mB accepted. */
     private static int fillViaPipe(GameTestHelper helper, BlockPos pos, int targetMb) {
         FluidPipeBlockEntity pipe = helper.getBlockEntity(pos);
-        IFluidHandler handler = pipe.handler(null);
+        MoltaFluidHandler handler = pipe.handler(null);
         int total = 0;
         int guard = 0;
         while (total < targetMb && guard++ < 1000) {
             int want = Math.min(FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK, targetMb - total);
-            int accepted = handler.fill(new FluidStack(ModFluids.STEAM.get(), want),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int accepted = handler.fill(new MoltaFluidStack(ModFluids.STEAM.get(), want),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             if (accepted <= 0) {
                 break;
             }
@@ -110,7 +110,7 @@ public class MoltaSteamPoolNetworkGameTests {
             helper.assertTrue(Math.abs(after.pressureBar() - 9.0) < 1.0E-6,
                     "compressed pressure is " + after.pressureBar() + " BAR, expected 9.0");
             int rejected = eastPipe.handler(null).fill(
-                    new FluidStack(ModFluids.STEAM.get(), 200), IFluidHandler.FluidAction.EXECUTE);
+                    new MoltaFluidStack(ModFluids.STEAM.get(), 200), MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertValueEqual(rejected, 0, "fill past 1.5x must be rejected");
             helper.succeed();
         });
@@ -263,8 +263,8 @@ public class MoltaSteamPoolNetworkGameTests {
             helper.runAfterDelay(10, () -> {
                 var chunk = helper.getLevel().getChunkAt(helper.absolutePos(linePos(1)));
                 chunk.setUnsaved(false);
-                int accepted = restored.fill(new FluidStack(ModFluids.STEAM.get(), 100),
-                        IFluidHandler.FluidAction.EXECUTE, 100);
+                int accepted = restored.fill(new MoltaFluidStack(ModFluids.STEAM.get(), 100),
+                        MoltaFluidHandler.FluidAction.EXECUTE, 100);
                 helper.assertValueEqual(accepted, 100, "pool-only fill accepted");
                 helper.assertTrue(restored.isDirty(), "pool-only fill must dirty the segment");
                 helper.succeedWhen(() -> {

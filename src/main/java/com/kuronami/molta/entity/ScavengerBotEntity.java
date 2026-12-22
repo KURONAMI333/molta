@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaTransfer;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -86,7 +86,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final BotMoveControl botMoveControl = new BotMoveControl(this);
     private final Map<UUID, Long> unreachableItems = new HashMap<>();
-    private ItemStackHandler cargo = new ItemStackHandler(CARGO_SLOTS);
+    private MoltaItemInventory cargo = new MoltaItemInventory(CARGO_SLOTS);
     @Nullable
     private BlockPos dockPos;
     @Nullable
@@ -145,7 +145,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
         this.dockPos = pos == null ? null : pos.immutable();
     }
 
-    public ItemStackHandler getCargo() {
+    public MoltaItemInventory getCargo() {
         return cargo;
     }
 
@@ -314,7 +314,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
         if (stack.isEmpty()) {
             return false;
         }
-        ItemStack remainder = ItemHandlerHelper.insertItemStacked(cargo, stack.copy(), true);
+        ItemStack remainder = MoltaTransfer.insertItemStacked(cargo, stack.copy(), true);
         return remainder.getCount() < stack.getCount();
     }
 
@@ -790,7 +790,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             return false;
         }
         ItemStack stack = item.getItem();
-        ItemStack simulated = ItemHandlerHelper.insertItemStacked(cargo, stack.copy(), true);
+        ItemStack simulated = MoltaTransfer.insertItemStacked(cargo, stack.copy(), true);
         int canTake = stack.getCount() - simulated.getCount();
         if (canTake <= 0) {
             return false;
@@ -802,7 +802,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             return false;
         }
         ItemStack offer = stack.copyWithCount(canTake);
-        ItemStack remainder = ItemHandlerHelper.insertItemStacked(cargo, offer, false);
+        ItemStack remainder = MoltaTransfer.insertItemStacked(cargo, offer, false);
         int inserted = canTake - remainder.getCount();
         if (inserted <= 0) {
             return false;
@@ -903,7 +903,7 @@ public class ScavengerBotEntity extends PathfinderMob implements GeoEntity {
             cargo.deserializeNBT(level().registryAccess(), tag.getCompound("Cargo"));
             if (cargo.getSlots() != CARGO_SLOTS) {
                 // Migrate legacy saves that stored the old 4-slot cargo layout.
-                ItemStackHandler resized = new ItemStackHandler(CARGO_SLOTS);
+                MoltaItemInventory resized = new MoltaItemInventory(CARGO_SLOTS);
                 int oldSlots = cargo.getSlots();
                 for (int slot = 0; slot < Math.min(oldSlots, CARGO_SLOTS); slot++) {
                     resized.setStackInSlot(slot, cargo.getStackInSlot(slot).copy());

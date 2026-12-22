@@ -9,8 +9,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * Magma Core menu. Slots match {@code magma_core_gui.png}: forge inputs
@@ -50,11 +50,11 @@ public class MagmaCoreMenu extends AbstractContainerMenu {
     public MagmaCoreMenu(int windowId, Inventory playerInventory, MagmaCoreBlockEntity core) {
         super(ModMenus.MAGMA_CORE.get(), windowId);
         this.core = core;
-        ItemStackHandler inventory = core != null ? core.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
+        MoltaItemInventory inventory = core != null ? core.getInventory() : new MoltaItemInventory(MACHINE_SLOTS);
         for (int i = 0; i < INPUT_SLOTS.length; i++) {
-            addSlot(new SlotItemHandler(inventory, i, INPUT_SLOTS[i][0], INPUT_SLOTS[i][1]));
+            addSlot(new MoltaSlot(inventory, i, INPUT_SLOTS[i][0], INPUT_SLOTS[i][1]));
         }
-        addSlot(new SlotItemHandler(inventory, 3, OUTPUT_SLOT_X, OUTPUT_SLOT_Y));
+        addSlot(new MoltaSlot(inventory, 3, OUTPUT_SLOT_X, OUTPUT_SLOT_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, 115 + row * 18));

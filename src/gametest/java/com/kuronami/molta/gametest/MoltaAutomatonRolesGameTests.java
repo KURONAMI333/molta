@@ -24,7 +24,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 @GameTestHolder(Molta.MODID)
 @PrefixGameTestTemplate(false)
@@ -376,7 +376,7 @@ public class MoltaAutomatonRolesGameTests {
         helper.assertTrue(loadout.getStackInSlot(SteamAutomatonEntity.SLOT_SATCHEL_START + 17).isEmpty(),
                 "shift-click filled an unexpected satchel slot");
 
-        ItemStackHandler legacy = new ItemStackHandler(12);
+        MoltaItemInventory legacy = new MoltaItemInventory(12);
         legacy.setStackInSlot(0, new ItemStack(Items.IRON_SWORD));
         legacy.setStackInSlot(1, new ItemStack(Items.SHIELD));
         legacy.setStackInSlot(2, new ItemStack(Items.COAL, 8));

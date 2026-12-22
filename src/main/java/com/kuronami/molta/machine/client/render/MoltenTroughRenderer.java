@@ -15,7 +15,8 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.neoforge.adapter.NeoFluidConverters;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -39,7 +40,7 @@ public class MoltenTroughRenderer implements BlockEntityRenderer<MoltenTroughBlo
     @Override
     public void render(MoltenTroughBlockEntity be, float partialTick, PoseStack pose,
             MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        FluidStack fluid = be.getRenderFluid();
+        MoltaFluidStack fluid = be.getRenderFluid();
         if (fluid == null || fluid.isEmpty() || fluid.getAmount() <= 0) {
             return;
         }
@@ -51,9 +52,10 @@ public class MoltenTroughRenderer implements BlockEntityRenderer<MoltenTroughBlo
         }
 
         var extensions = IClientFluidTypeExtensions.of(fluid.getFluid());
+        var neoFluid = NeoFluidConverters.toNeo(fluid);
         var sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(extensions.getStillTexture(fluid));
-        int tint = extensions.getTintColor(fluid);
+                .apply(extensions.getStillTexture(neoFluid));
+        int tint = extensions.getTintColor(neoFluid);
         int alpha = (tint >>> 24) & 0xFF;
         if (alpha == 0) {
             alpha = 255;

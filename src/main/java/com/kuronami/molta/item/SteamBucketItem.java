@@ -12,12 +12,12 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 
 import java.util.function.Supplier;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * A bucket of steam. Right-clicking a block that exposes a fluid handler
  * pours the whole 1,000 mB into it and returns an empty bucket (survival).
@@ -36,18 +36,17 @@ public class SteamBucketItem extends BucketItem {
         Level level = ctx.getLevel();
         Player player = ctx.getPlayer();
         BlockPos clickedPos = ctx.getClickedPos();
-        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK,
-                clickedPos, ctx.getClickedFace());
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, clickedPos, ctx.getClickedFace());
         if (handler == null) {
             return InteractionResult.PASS;
         }
-        FluidStack stack = new FluidStack(fluidSupplier.get(), 1000);
-        int accepted = handler.fill(stack, IFluidHandler.FluidAction.SIMULATE);
+        MoltaFluidStack stack = new MoltaFluidStack(fluidSupplier.get(), 1000);
+        int accepted = handler.fill(stack, MoltaFluidHandler.FluidAction.SIMULATE);
         if (accepted < 1000) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
-            handler.fill(stack, IFluidHandler.FluidAction.EXECUTE);
+            handler.fill(stack, MoltaFluidHandler.FluidAction.EXECUTE);
             if (player != null && !player.isCreative()) {
                 ItemStack held = ctx.getItemInHand();
                 held.shrink(1);

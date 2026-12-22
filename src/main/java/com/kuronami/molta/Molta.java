@@ -17,6 +17,7 @@ import com.kuronami.molta.data.ModLootTableProvider;
 import com.kuronami.molta.data.ModRecipeProvider;
 import com.kuronami.molta.data.MoltaBootstrap;
 import com.kuronami.molta.item.ManualStarterEvents;
+import com.kuronami.molta.neoforge.adapter.NeoMoltaTransfer;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.AnchorCoreBlockEntity;
 import com.kuronami.molta.registry.ModBlocks;
@@ -33,6 +34,7 @@ import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.ModStructures;
 import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.sound.SoundKit;
+import com.kuronami.molta.transfer.MoltaTransfer;
 import com.kuronami.molta.registry.menu.ModMenus;
 import com.kuronami.molta.worldgen.ModWorldgen;
 import com.kuronami.molta.worldgen.OreWorldgenScanner;
@@ -62,7 +64,12 @@ public final class Molta {
     public static final String MODID = "molta";
     public static final Logger LOGGER = LogUtils.getLogger();
 
+    static {
+        MoltaTransfer.init(NeoMoltaTransfer.INSTANCE);
+    }
+
     public Molta(IEventBus modEventBus, ModContainer modContainer) {
+        MoltaTransfer.init(NeoMoltaTransfer.INSTANCE);
         modContainer.registerConfig(ModConfig.Type.SERVER, MoltaConfig.spec());
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);

@@ -21,9 +21,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimationController;
@@ -36,6 +35,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Steam whistle block entity: watches the machine behind it (back side, or
  * below when the back cell is air) and blasts {@code whistle_blast} with
@@ -196,7 +196,7 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
             return 0;
         }
         Direction facing = getBlockState().getValue(SteamWhistleBlock.FACING);
-        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, targetPos, facing);
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, targetPos, facing);
         if (handler != null && handler.getTanks() > 0) {
             float max = 0.0F;
             for (int i = 0; i < handler.getTanks(); i++) {
@@ -238,7 +238,7 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
             return 0.0;
         }
         Direction facing = getBlockState().getValue(SteamWhistleBlock.FACING);
-        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, targetPos, facing);
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, targetPos, facing);
         if (handler == null) {
             return 0.0;
         }
@@ -248,7 +248,7 @@ public class SteamWhistleBlockEntity extends BlockEntity implements GeoBlockEnti
             if (capacity <= 0) {
                 continue;
             }
-            FluidStack fluid = handler.getFluidInTank(i);
+            MoltaFluidStack fluid = handler.getFluidInTank(i);
             boolean superheated = !fluid.isEmpty()
                     && fluid.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
             best = Math.max(best, SteamPressureLogic.computeBar(fluid.getAmount(), capacity,

@@ -39,9 +39,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -51,6 +50,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Gear payloads: the sonar highlight (server to client) and the goggles
  * toggle / greaves dash requests (client to server).
@@ -666,7 +666,7 @@ public final class ModNetworking {
                         (int) Math.min(segment.ratedVolumeMb(), Integer.MAX_VALUE),
                         superheated, 0, false);
             }
-            FluidStack saved = drum.getSavedPoolShare();
+            MoltaFluidStack saved = drum.getSavedPoolShare();
             boolean superheated = !saved.isEmpty()
                     && saved.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
             return simple(pos, requestedPos, saved.getAmount(),
@@ -676,9 +676,9 @@ public final class ModNetworking {
                     superheated);
         }
         // Generic fluid blocks (e.g. water intake): report tank 0; only steam gets a BAR value.
-        IFluidHandler handler = fluidHandlerAt(level, pos);
+        MoltaFluidHandler handler = fluidHandlerAt(level, pos);
         if (handler != null && handler.getTanks() > 0) {
-            FluidStack fluid = handler.getFluidInTank(0);
+            MoltaFluidStack fluid = handler.getFluidInTank(0);
             int capacity = handler.getTankCapacity(0);
             if (capacity > 0) {
                 boolean steam = PressureRegulatorBlockEntity.isSteamFluid(fluid);
@@ -696,9 +696,9 @@ public final class ModNetworking {
     }
 
     @Nullable
-    private static IFluidHandler fluidHandlerAt(ServerLevel level, BlockPos pos) {
+    private static MoltaFluidHandler fluidHandlerAt(ServerLevel level, BlockPos pos) {
         try {
-            IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+            MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, pos, null);
             if (handler != null) {
                 return handler;
             }
@@ -707,7 +707,7 @@ public final class ModNetworking {
         }
         for (Direction dir : Direction.values()) {
             try {
-                IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, dir);
+                MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, pos, dir);
                 if (handler != null) {
                     return handler;
                 }

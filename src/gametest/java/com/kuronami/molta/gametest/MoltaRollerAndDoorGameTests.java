@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -68,7 +68,7 @@ public class MoltaRollerAndDoorGameTests {
                     MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
         }
         SteamRollerBlockEntity roller = helper.getBlockEntity(rollerPos);
-        roller.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        roller.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         roller.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 1));
         helper.succeedWhen(() -> helper.assertBlockEntityData(rollerPos,
                 (SteamRollerBlockEntity be) -> be.getInventory().getStackInSlot(1).is(ModItems.IRON_PLATE.get())

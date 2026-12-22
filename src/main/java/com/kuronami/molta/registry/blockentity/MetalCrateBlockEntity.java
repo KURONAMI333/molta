@@ -24,8 +24,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
@@ -42,7 +42,7 @@ public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
     public static final int SLOTS_PER_PAGE = 54;
 
     private final MetalCrateBlock.Tier tier;
-    private final ItemStackHandler inventory;
+    private final MoltaItemInventory inventory;
     private ItemStack displayItem = ItemStack.EMPTY;
     private boolean dropHandledByPlayerDestroy;
 
@@ -50,7 +50,7 @@ public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
         super(ModBlockEntities.METAL_CRATE.get(), pos, state);
         this.tier = state.getBlock() instanceof MetalCrateBlock crate
                 ? crate.tier() : MetalCrateBlock.Tier.CAST_IRON;
-        this.inventory = new ItemStackHandler(tier.totalSlots()) {
+        this.inventory = new MoltaItemInventory(tier.totalSlots()) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
                 if (stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
@@ -85,11 +85,11 @@ public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
         return tier.pageCount();
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return inventory;
     }
 
@@ -102,7 +102,7 @@ public class MetalCrateBlockEntity extends BlockEntity implements MenuProvider {
         return displayItem;
     }
 
-    public static ItemStack computeMostAbundantDisplay(ItemStackHandler handler) {
+    public static ItemStack computeMostAbundantDisplay(MoltaItemInventory handler) {
         Map<Item, Long> totals = new LinkedHashMap<>();
         Map<Item, ItemStack> samples = new LinkedHashMap<>();
         for (int slot = 0; slot < handler.getSlots(); slot++) {

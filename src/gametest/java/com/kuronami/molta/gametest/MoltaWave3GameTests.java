@@ -20,8 +20,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -92,8 +92,8 @@ public class MoltaWave3GameTests {
         bore.getInventory().setStackInSlot(SubterraneanBoreBlockEntity.DRILL_SLOT,
                 new ItemStack(ModItems.MOLTANIUM_DRILL.get()));
         helper.succeedWhen(() -> {
-            bore.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            bore.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(hasRareMetal(bore), "no tantalum or palladium yet (cycle " + bore.getCycle() + ")");
         });
     }
@@ -108,8 +108,8 @@ public class MoltaWave3GameTests {
         bore.getInventory().setStackInSlot(SubterraneanBoreBlockEntity.DRILL_SLOT,
                 new ItemStack(ModItems.MOLTANIUM_DRILL.get()));
         helper.succeedWhen(() -> {
-            bore.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            bore.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             if (bore.getCycle() < 4) {
                 helper.assertTrue(false, "waiting for cycles (have " + bore.getCycle() + ")");
             }
@@ -132,13 +132,13 @@ public class MoltaWave3GameTests {
         DistillationAlembicBlockEntity alembic = helper.getBlockEntity(pos);
         alembic.getInventory().setStackInSlot(0, new ItemStack(ModItems.RAW_TANTALUM.get()));
         alembic.getInventory().setStackInSlot(1, new ItemStack(ModItems.COAL_DUST.get()));
-        alembic.getInputFluidTank().fill(new FluidStack(ModFluids.CATALYST_OIL.get(), 250),
-                IFluidHandler.FluidAction.EXECUTE);
+        alembic.getInputFluidTank().fill(new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 250),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         AtomicBoolean tantalumDone = new AtomicBoolean(false);
         helper.succeedWhen(() -> {
-            alembic.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            alembic.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             ItemStack out = alembic.getInventory().getStackInSlot(DistillationAlembicBlockEntity.OUTPUT_SLOT);
             if (!tantalumDone.get()) {
                 helper.assertTrue(out.is(ModItems.TANTALUM_INGOT.get()) && out.getCount() == 2,
@@ -146,8 +146,8 @@ public class MoltaWave3GameTests {
                 alembic.getInventory().setStackInSlot(DistillationAlembicBlockEntity.OUTPUT_SLOT, ItemStack.EMPTY);
                 alembic.getInventory().setStackInSlot(0, new ItemStack(ModItems.RAW_PALLADIUM.get()));
                 alembic.getInventory().setStackInSlot(1, new ItemStack(ModItems.COAL_DUST.get()));
-                alembic.getInputFluidTank().fill(new FluidStack(ModFluids.CATALYST_OIL.get(), 250),
-                        IFluidHandler.FluidAction.EXECUTE);
+                alembic.getInputFluidTank().fill(new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 250),
+                        MoltaFluidHandler.FluidAction.EXECUTE);
                 tantalumDone.set(true);
                 helper.assertTrue(false, "tantalum refined; waiting palladium");
             }
@@ -165,11 +165,11 @@ public class MoltaWave3GameTests {
         int before = worn.getMaxDamage() - 10;
         worn.setDamageValue(before);
         bath.getInventory().setStackInSlot(0, worn);
-        bath.getQuenchFluidTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        bath.getQuenchFluidTank().fill(new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(), 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.succeedWhen(() -> {
-            bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            bath.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             ItemStack out = bath.getInventory().getStackInSlot(1);
             helper.assertTrue(out.is(net.minecraft.world.item.Items.IRON_PICKAXE)
                             && out.getDamageValue() < before,
@@ -185,11 +185,11 @@ public class MoltaWave3GameTests {
         placeQuench(helper, pos);
         QuenchingBathBlockEntity bath = helper.getBlockEntity(pos);
         bath.getInventory().setStackInSlot(0, new ItemStack(ModItems.PALLADIUM_INGOT.get()));
-        bath.getQuenchFluidTank().fill(new FluidStack(Fluids.WATER, 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        bath.getQuenchFluidTank().fill(new MoltaFluidStack(Fluids.WATER, 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.succeedWhen(() -> {
-            bath.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            bath.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(bath.getInventory().getStackInSlot(1).is(ModItems.PALLADIUM_PLATE.get()),
                     "quenching bath did not quench the palladium plate: " + bath.getInventory().getStackInSlot(1));
         });

@@ -23,7 +23,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +63,7 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
 
     @Override
     public boolean matches(CastingRecipeInput input, Level level) {
-        FluidStack stack = input.fluid();
+        MoltaFluidStack stack = input.fluid();
         if (stack.isEmpty() || !stack.getFluid().is(fluid) || stack.getAmount() < amount) {
             return false;
         }

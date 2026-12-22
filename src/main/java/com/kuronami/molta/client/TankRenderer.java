@@ -22,7 +22,8 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.neoforge.adapter.NeoFluidConverters;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -46,7 +47,7 @@ public class TankRenderer implements BlockEntityRenderer<CastIronTankBlockEntity
             return;
         }
         renderPipeFlanges(be, pose, buffer, packedLight);
-        FluidStack stack = be.getCombinedFluid();
+        MoltaFluidStack stack = be.getCombinedFluid();
         if (stack.isEmpty() || stack.getAmount() <= 0) {
             return;
         }
@@ -56,8 +57,9 @@ public class TankRenderer implements BlockEntityRenderer<CastIronTankBlockEntity
         }
         Fluid fluid = stack.getFluid();
         IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid);
-        ResourceLocation texture = extensions.getStillTexture(stack);
-        int tint = extensions.getTintColor(stack);
+        var neoStack = NeoFluidConverters.toNeo(stack);
+        ResourceLocation texture = extensions.getStillTexture(neoStack);
+        int tint = extensions.getTintColor(neoStack);
         int alpha = (tint >>> 24) & 0xFF;
         int red = (tint >>> 16) & 0xFF;
         int green = (tint >>> 8) & 0xFF;

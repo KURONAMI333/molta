@@ -37,8 +37,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -75,7 +75,7 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
     }
 
     @Override
-    protected boolean isSteamTankFluid(FluidStack stack) {
+    protected boolean isSteamTankFluid(MoltaFluidStack stack) {
         return !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
     }
 
@@ -334,12 +334,12 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             return true;
         }
         SteamSegment segment = adjacentPoolSegment();
-        FluidStack template = segment != null ? segment.getFluidTemplate() : FluidStack.EMPTY;
+        MoltaFluidStack template = segment != null ? segment.getFluidTemplate() : MoltaFluidStack.EMPTY;
         boolean segmentUsable = segment != null && !template.isEmpty() && isSteamTankFluid(template);
         int segmentAvailable = 0;
         if (segmentUsable) {
             segmentAvailable = segment.drain(template.copyWithAmount(draw),
-                    IFluidHandler.FluidAction.SIMULATE, draw).getAmount();
+                    MoltaFluidHandler.FluidAction.SIMULATE, draw).getAmount();
         }
         return PressStrikeLogic.canPayImpact(segmentAvailable + steamTank.getFluidAmount(), draw);
     }
@@ -353,22 +353,22 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             return false;
         }
         SteamSegment segment = adjacentPoolSegment();
-        FluidStack template = segment != null ? segment.getFluidTemplate() : FluidStack.EMPTY;
+        MoltaFluidStack template = segment != null ? segment.getFluidTemplate() : MoltaFluidStack.EMPTY;
         boolean segmentUsable = segment != null && !template.isEmpty() && isSteamTankFluid(template);
         int segmentAvailable = 0;
         if (segmentUsable) {
             segmentAvailable = segment.drain(template.copyWithAmount(draw),
-                    IFluidHandler.FluidAction.SIMULATE, draw).getAmount();
+                    MoltaFluidHandler.FluidAction.SIMULATE, draw).getAmount();
         }
         int remaining = draw;
         if (segmentUsable && segmentAvailable > 0) {
             int fromSegment = Math.min(remaining, segmentAvailable);
             segment.drain(template.copyWithAmount(fromSegment),
-                    IFluidHandler.FluidAction.EXECUTE, draw);
+                    MoltaFluidHandler.FluidAction.EXECUTE, draw);
             remaining -= fromSegment;
         }
         if (remaining > 0) {
-            steamTank.drain(remaining, IFluidHandler.FluidAction.EXECUTE);
+            steamTank.drain(remaining, MoltaFluidHandler.FluidAction.EXECUTE);
         }
         setChanged();
         return true;

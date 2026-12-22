@@ -2,15 +2,15 @@ package com.kuronami.molta.recipe;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
-public record AlloyingRecipeInput(FluidStack fluidA, FluidStack fluidB) implements RecipeInput {
+public record AlloyingRecipeInput(MoltaFluidStack fluidA, MoltaFluidStack fluidB) implements RecipeInput {
     public AlloyingRecipeInput {
         if (fluidA == null) {
-            fluidA = FluidStack.EMPTY;
+            fluidA = MoltaFluidStack.EMPTY;
         }
         if (fluidB == null) {
-            fluidB = FluidStack.EMPTY;
+            fluidB = MoltaFluidStack.EMPTY;
         }
     }
 

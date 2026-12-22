@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * Great forge press menu. Slots match {@code great_forge_press_gui.png}:
@@ -51,9 +51,9 @@ public class GreatForgePressMenu extends AbstractContainerMenu {
         this.press = press;
         if (press != null) {
             for (int i = 0; i < INPUT_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(press.getInventory(), i, INPUT_SLOTS[i][0], INPUT_SLOTS[i][1]));
+                addSlot(new MoltaSlot(press.getInventory(), i, INPUT_SLOTS[i][0], INPUT_SLOTS[i][1]));
             }
-            addSlot(new SlotItemHandler(press.getInventory(), GreatForgePressBlockEntity.OUTPUT_SLOT,
+            addSlot(new MoltaSlot(press.getInventory(), GreatForgePressBlockEntity.OUTPUT_SLOT,
                     OUTPUT_X, OUTPUT_Y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
@@ -61,17 +61,17 @@ public class GreatForgePressMenu extends AbstractContainerMenu {
                 }
             });
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(press.getInventory(), GreatForgePressBlockEntity.MODULE_START + i,
+                addSlot(new MoltaSlot(press.getInventory(), GreatForgePressBlockEntity.MODULE_START + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
         } else {
-            ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
+            MoltaItemInventory dummy = new MoltaItemInventory(MACHINE_SLOTS);
             for (int i = 0; i < INPUT_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, i, INPUT_SLOTS[i][0], INPUT_SLOTS[i][1]));
+                addSlot(new MoltaSlot(dummy, i, INPUT_SLOTS[i][0], INPUT_SLOTS[i][1]));
             }
-            addSlot(new SlotItemHandler(dummy, GreatForgePressBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y));
+            addSlot(new MoltaSlot(dummy, GreatForgePressBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y));
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, GreatForgePressBlockEntity.MODULE_START + i,
+                addSlot(new MoltaSlot(dummy, GreatForgePressBlockEntity.MODULE_START + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
         }

@@ -45,6 +45,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 public class CrucibleMelterBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<CrucibleMelterBlock> CODEC = simpleCodec(CrucibleMelterBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -192,7 +193,7 @@ public class CrucibleMelterBlock extends Block implements EntityBlock, IWrenchab
         }
         if (!player.isShiftKeyDown() && !stack.isEmpty()
                 && !(stack.getItem() instanceof com.kuronami.molta.item.SmithingHammerItem)
-                && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack.copyWithCount(1)).isEmpty()
+                && !MoltaTransfer.get().hasFluidHandler(stack.copyWithCount(1))
                 && level.getBlockEntity(pos) instanceof CrucibleMelterBlockEntity machine
                 && level.getRecipeManager()
                         .getRecipeFor(com.kuronami.molta.registry.ModRecipeTypes.MELTING.get(),

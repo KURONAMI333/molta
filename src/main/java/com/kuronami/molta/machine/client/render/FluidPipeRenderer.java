@@ -14,7 +14,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.neoforge.adapter.NeoFluidConverters;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaTransfer;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -48,7 +50,7 @@ public class FluidPipeRenderer<T extends FluidPipeBlockEntity> implements BlockE
         if (!state.getValue(AbstractPipeBlock.WINDOWED)) {
             return;
         }
-        FluidStack fluid = be.getRenderFluid();
+        MoltaFluidStack fluid = be.getRenderFluid();
         if (fluid == null || fluid.isEmpty() || fluid.getAmount() <= 0) {
             return;
         }
@@ -90,9 +92,10 @@ public class FluidPipeRenderer<T extends FluidPipeBlockEntity> implements BlockE
         }
 
         var extensions = IClientFluidTypeExtensions.of(fluid.getFluid());
+        var neoFluid = NeoFluidConverters.toNeo(fluid);
         var sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(extensions.getStillTexture(fluid));
-        int tint = extensions.getTintColor(fluid);
+                .apply(extensions.getStillTexture(neoFluid));
+        int tint = extensions.getTintColor(neoFluid);
         int alpha = (tint >>> 24) & 0xFF;
         if (alpha == 0) {
             alpha = 255;
@@ -101,7 +104,7 @@ public class FluidPipeRenderer<T extends FluidPipeBlockEntity> implements BlockE
         int green = (tint >>> 8) & 0xFF;
         int blue = tint & 0xFF;
 
-        boolean hot = fluid.getFluid().getFluidType().getTemperature(fluid) >= 800;
+        boolean hot = MoltaTransfer.get().getFluidTemperature(fluid) >= 800;
         int light = hot ? FULL_BRIGHT : packedLight;
 
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));

@@ -18,8 +18,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -43,23 +43,23 @@ public class CastIronTankBlockEntity extends BlockEntity {
     private Vec3i controllerOffset = Vec3i.ZERO;
     private int width = 1;
     private int height = 1;
-    private FluidStack fluid = FluidStack.EMPTY;
-    private FluidStack overflow = FluidStack.EMPTY;
+    private MoltaFluidStack fluid = MoltaFluidStack.EMPTY;
+    private MoltaFluidStack overflow = MoltaFluidStack.EMPTY;
     private boolean dirty;
     private boolean visualSynced;
     private int syncTicks;
-    private final IFluidHandler handler = new TankHandler();
+    private final MoltaFluidHandler handler = new TankHandler();
 
     /** Zero-capacity handler returned while the controller chunk is unloaded. */
-    private static final IFluidHandler ZERO_CAPACITY = new IFluidHandler() {
+    private static final MoltaFluidHandler ZERO_CAPACITY = new MoltaFluidHandler() {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack getFluidInTank(int tank) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -68,23 +68,23 @@ public class CastIronTankBlockEntity extends BlockEntity {
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return false;
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             return 0;
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     };
 
@@ -130,10 +130,10 @@ public class CastIronTankBlockEntity extends BlockEntity {
     }
 
     /** Combined fluid (main + overflow) of the structure. */
-    public FluidStack getCombinedFluid() {
+    public MoltaFluidStack getCombinedFluid() {
         CastIronTankBlockEntity controller = isController() ? this : resolveController();
         if (controller == null) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         return controller.combinedFluidInternal();
     }
@@ -143,9 +143,9 @@ public class CastIronTankBlockEntity extends BlockEntity {
     }
 
     /** Sets the contained fluid on the controller (world-generation display fill). */
-    public void setContainedFluid(FluidStack stack) {
+    public void setContainedFluid(MoltaFluidStack stack) {
         if (isController()) {
-            setFluidTotal(stack == null ? FluidStack.EMPTY : stack);
+            setFluidTotal(stack == null ? MoltaFluidStack.EMPTY : stack);
         }
     }
 
@@ -154,7 +154,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
      * to their controller; when the controller position is not loaded a
      * zero-capacity handler is returned without forcing a chunk load.
      */
-    public IFluidHandler getFluidHandler() {
+    public MoltaFluidHandler getFluidHandler() {
         if (isController()) {
             if (level != null && !level.isLoaded(worldPosition)) {
                 return ZERO_CAPACITY;
@@ -182,22 +182,22 @@ public class CastIronTankBlockEntity extends BlockEntity {
         return TankMultiblockLogic.capacityMb(width * width * height);
     }
 
-    private FluidStack combinedFluidInternal() {
+    private MoltaFluidStack combinedFluidInternal() {
         if (overflow.isEmpty()) {
             return fluid.copy();
         }
         if (fluid.isEmpty()) {
             return overflow.copy();
         }
-        FluidStack combined = fluid.copy();
+        MoltaFluidStack combined = fluid.copy();
         combined.setAmount(fluid.getAmount() + overflow.getAmount());
         return combined;
     }
 
     /** Sets the total fluid, overflowing anything past the capacity. */
-    private void setFluidTotal(FluidStack stack) {
-        fluid = FluidStack.EMPTY;
-        overflow = FluidStack.EMPTY;
+    private void setFluidTotal(MoltaFluidStack stack) {
+        fluid = MoltaFluidStack.EMPTY;
+        overflow = MoltaFluidStack.EMPTY;
         if (stack.isEmpty()) {
             markDirtyInternal(false);
             return;
@@ -222,13 +222,13 @@ public class CastIronTankBlockEntity extends BlockEntity {
         fluid = fluid.isEmpty() ? overflow.copyWithAmount(move)
                 : fluid.copyWithAmount(fluid.getAmount() + move);
         int left = overflow.getAmount() - move;
-        overflow = left <= 0 ? FluidStack.EMPTY : overflow.copyWithAmount(left);
+        overflow = left <= 0 ? MoltaFluidStack.EMPTY : overflow.copyWithAmount(left);
     }
 
     private void clearFluidInternal() {
         boolean had = !fluid.isEmpty() || !overflow.isEmpty();
-        fluid = FluidStack.EMPTY;
-        overflow = FluidStack.EMPTY;
+        fluid = MoltaFluidStack.EMPTY;
+        overflow = MoltaFluidStack.EMPTY;
         markDirtyInternal(had);
     }
 
@@ -316,7 +316,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
 
         // Partition the component by the structure each block belongs to.
         Map<BlockPos, Set<Pos3i>> blocksByController = new LinkedHashMap<>();
-        Map<BlockPos, FluidStack> fluidByController = new LinkedHashMap<>();
+        Map<BlockPos, MoltaFluidStack> fluidByController = new LinkedHashMap<>();
         for (BlockPos blockPos : component) {
             CastIronTankBlockEntity blockBe = tankAt(level, blockPos);
             if (blockBe == null) {
@@ -334,14 +334,14 @@ public class CastIronTankBlockEntity extends BlockEntity {
             }
         }
 
-        FluidStack placedFluid = placed.combinedFluidInternal();
+        MoltaFluidStack placedFluid = placed.combinedFluidInternal();
         List<StructureInput> neighbours = new ArrayList<>();
-        FluidStack sourceFluid = placedFluid;
+        MoltaFluidStack sourceFluid = placedFluid;
         for (Map.Entry<BlockPos, Set<Pos3i>> entry : blocksByController.entrySet()) {
             if (entry.getKey().equals(pos)) {
                 continue;
             }
-            FluidStack stack = fluidByController.get(entry.getKey());
+            MoltaFluidStack stack = fluidByController.get(entry.getKey());
             neighbours.add(new StructureInput(entry.getValue(), fluidIdOf(stack), stack.getAmount()));
             if (sourceFluid.isEmpty() && !stack.isEmpty()) {
                 sourceFluid = stack;
@@ -368,8 +368,8 @@ public class CastIronTankBlockEntity extends BlockEntity {
             }
         }
 
-        FluidStack total = plan.get().totalAmountMb() <= 0 || sourceFluid.isEmpty()
-                ? FluidStack.EMPTY
+        MoltaFluidStack total = plan.get().totalAmountMb() <= 0 || sourceFluid.isEmpty()
+                ? MoltaFluidStack.EMPTY
                 : sourceFluid.copyWithAmount(plan.get().totalAmountMb());
         for (Pos3i logicPos : prism.blocks()) {
             BlockPos blockPos = toBlockPos(logicPos);
@@ -381,8 +381,8 @@ public class CastIronTankBlockEntity extends BlockEntity {
                     logicPos.x() - prism.min().x(),
                     logicPos.y() - prism.min().y(),
                     logicPos.z() - prism.min().z());
-            blockBe.fluid = FluidStack.EMPTY;
-            blockBe.overflow = FluidStack.EMPTY;
+            blockBe.fluid = MoltaFluidStack.EMPTY;
+            blockBe.overflow = MoltaFluidStack.EMPTY;
             if (blockPos.equals(newControllerPos)) {
                 blockBe.width = prism.width();
                 blockBe.height = prism.height();
@@ -405,27 +405,27 @@ public class CastIronTankBlockEntity extends BlockEntity {
      *
      * @return the broken block's share, to be saved on its dropped item
      */
-    public static FluidStack dissolveOnBreak(Level level, BlockPos brokenPos) {
+    public static MoltaFluidStack dissolveOnBreak(Level level, BlockPos brokenPos) {
         if (level.isClientSide()) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         // During onRemove the broken position's state may already be air, but
         // its block entity is still present until the level removes it.
         if (!level.isLoaded(brokenPos)) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         CastIronTankBlockEntity brokenBe = level.getBlockEntity(brokenPos) instanceof CastIronTankBlockEntity tank
                 ? tank : null;
         if (brokenBe == null) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         BlockPos controllerPos = brokenBe.getControllerPos();
         CastIronTankBlockEntity controller = controllerPos.equals(brokenPos) ? brokenBe
                 : tankAt(level, controllerPos);
         if (controller == null || !controller.isController()) {
-            return brokenBe.isController() ? brokenBe.combinedFluidInternal() : FluidStack.EMPTY;
+            return brokenBe.isController() ? brokenBe.combinedFluidInternal() : MoltaFluidStack.EMPTY;
         }
-        FluidStack total = controller.combinedFluidInternal();
+        MoltaFluidStack total = controller.combinedFluidInternal();
         Prism oldPrism = new Prism(toLogic(controllerPos), controller.width, controller.height);
         Set<BlockPos> remaining = new LinkedHashSet<>();
         for (Pos3i logicPos : oldPrism.blocks()) {
@@ -488,13 +488,13 @@ public class CastIronTankBlockEntity extends BlockEntity {
                         blockPos.getX() - targetController.getX(),
                         blockPos.getY() - targetController.getY(),
                         blockPos.getZ() - targetController.getZ());
-                blockBe.fluid = FluidStack.EMPTY;
-                blockBe.overflow = FluidStack.EMPTY;
+                blockBe.fluid = MoltaFluidStack.EMPTY;
+                blockBe.overflow = MoltaFluidStack.EMPTY;
                 if (blockPos.equals(targetController)) {
                     blockBe.width = targetPrism.width();
                     blockBe.height = targetPrism.height();
                     blockBe.setFluidTotal(amount <= 0 || total.isEmpty()
-                            ? FluidStack.EMPTY : total.copyWithAmount(amount));
+                            ? MoltaFluidStack.EMPTY : total.copyWithAmount(amount));
                 } else {
                     blockBe.width = 1;
                     blockBe.height = 1;
@@ -505,7 +505,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
             syncPrismVisualStates(level, targetPrism);
         }
         return plan.brokenShareMb() <= 0 || total.isEmpty()
-                ? FluidStack.EMPTY : total.copyWithAmount(plan.brokenShareMb());
+                ? MoltaFluidStack.EMPTY : total.copyWithAmount(plan.brokenShareMb());
     }
 
     private static Set<BlockPos> connectedComponent(Level level, BlockPos start) {
@@ -567,7 +567,7 @@ public class CastIronTankBlockEntity extends BlockEntity {
         return new BlockPos(pos.x(), pos.y(), pos.z());
     }
 
-    private static String fluidIdOf(FluidStack stack) {
+    private static String fluidIdOf(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return null;
         }
@@ -591,15 +591,15 @@ public class CastIronTankBlockEntity extends BlockEntity {
     // Fluid handler (controller view: main tank + overflow drain-first)
     // ------------------------------------------------------------------
 
-    private final class TankHandler implements IFluidHandler {
+    private final class TankHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return tank == 0 ? combinedFluidInternal() : FluidStack.EMPTY;
+        public MoltaFluidStack getFluidInTank(int tank) {
+            return tank == 0 ? combinedFluidInternal() : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -608,16 +608,16 @@ public class CastIronTankBlockEntity extends BlockEntity {
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             if (tank != 0 || stack.isEmpty() || FluidPipeBlockEntity.isHotFluid(stack)) {
                 return false;
             }
-            FluidStack current = combinedFluidInternal();
+            MoltaFluidStack current = combinedFluidInternal();
             return current.isEmpty() || current.isFluidEqual(stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || !isFluidValid(0, resource)) {
                 return 0;
             }
@@ -635,37 +635,37 @@ public class CastIronTankBlockEntity extends BlockEntity {
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            FluidStack current = combinedFluidInternal();
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            MoltaFluidStack current = combinedFluidInternal();
             if (current.isEmpty() || resource.isEmpty() || !current.isFluidEqual(resource)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return drainInternal(Math.min(resource.getAmount(), current.getAmount()), action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            FluidStack current = combinedFluidInternal();
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            MoltaFluidStack current = combinedFluidInternal();
             if (current.isEmpty() || maxDrain <= 0) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return drainInternal(Math.min(maxDrain, current.getAmount()), action);
         }
 
-        private FluidStack drainInternal(int want, FluidAction action) {
-            FluidStack drained = combinedFluidInternal().copyWithAmount(want);
+        private MoltaFluidStack drainInternal(int want, FluidAction action) {
+            MoltaFluidStack drained = combinedFluidInternal().copyWithAmount(want);
             if (action != FluidAction.EXECUTE || want <= 0) {
                 return drained;
             }
             int fromOverflow = Math.min(overflow.getAmount(), want);
             if (fromOverflow > 0) {
                 int left = overflow.getAmount() - fromOverflow;
-                overflow = left <= 0 ? FluidStack.EMPTY : overflow.copyWithAmount(left);
+                overflow = left <= 0 ? MoltaFluidStack.EMPTY : overflow.copyWithAmount(left);
             }
             int fromMain = want - fromOverflow;
             if (fromMain > 0) {
                 int left = fluid.getAmount() - fromMain;
-                fluid = left <= 0 ? FluidStack.EMPTY : fluid.copyWithAmount(left);
+                fluid = left <= 0 ? MoltaFluidStack.EMPTY : fluid.copyWithAmount(left);
             }
             markDirtyInternal(true);
             return drained;
@@ -703,16 +703,16 @@ public class CastIronTankBlockEntity extends BlockEntity {
             height = 1;
         }
         fluid = tag.contains("Fluid")
-                ? FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY)
-                : FluidStack.EMPTY;
+                ? MoltaFluidStack.parse(provider, tag.get("Fluid")).orElse(MoltaFluidStack.EMPTY)
+                : MoltaFluidStack.EMPTY;
         overflow = tag.contains("Overflow")
-                ? FluidStack.parse(provider, tag.get("Overflow")).orElse(FluidStack.EMPTY)
-                : FluidStack.EMPTY;
+                ? MoltaFluidStack.parse(provider, tag.get("Overflow")).orElse(MoltaFluidStack.EMPTY)
+                : MoltaFluidStack.EMPTY;
         // Loaded over-capacity fluid is held safely in the overflow stack.
         int capacity = controllerCapacityMb();
         if (fluid.getAmount() > capacity) {
             int excess = fluid.getAmount() - capacity;
-            FluidStack excessStack = fluid.copyWithAmount(excess);
+            MoltaFluidStack excessStack = fluid.copyWithAmount(excess);
             fluid = fluid.copyWithAmount(capacity);
             if (overflow.isEmpty()) {
                 overflow = excessStack;

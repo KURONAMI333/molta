@@ -17,8 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler.FluidAction;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -87,7 +87,7 @@ public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBloc
             if (!segment.isCompressibleSteam() || segment.amountMb() <= 0) {
                 continue;
             }
-            FluidStack template = segment.getFluidTemplate();
+            MoltaFluidStack template = segment.getFluidTemplate();
             if (template.isEmpty()) {
                 continue;
             }
@@ -104,7 +104,7 @@ public class SafetyReliefValveBlockEntity extends BlockEntity implements GeoBloc
             if (bleed <= 0) {
                 continue;
             }
-            FluidStack drained = segment.drain(template.copyWithAmount(bleed), FluidAction.EXECUTE, bleed);
+            MoltaFluidStack drained = segment.drain(template.copyWithAmount(bleed), FluidAction.EXECUTE, bleed);
             if (drained.isEmpty()) {
                 continue;
             }

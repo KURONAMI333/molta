@@ -34,8 +34,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidUtil;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -43,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Batch pouring spout. FACING is the pour direction; the back face
  * (facing opposite) draws fluid from a trough or machine behind it.
@@ -182,7 +181,7 @@ public class MoltenSpoutBlock extends Block implements EntityBlock, IWrenchable 
             if (level.getBlockState(neighborPos).getBlock() instanceof MoltenSpoutBlock) {
                 continue;
             }
-            if (level.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos, dir.getOpposite()) != null) {
+            if (MoltaTransfer.get().findBlockFluid(level, neighborPos, dir.getOpposite()) != null) {
                 return dir.getOpposite();
             }
         }
@@ -244,7 +243,7 @@ public class MoltenSpoutBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {
+        if (MoltaTransfer.get().interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
@@ -253,7 +252,7 @@ public class MoltenSpoutBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
-        if (FluidUtil.interactWithFluidHandler(player, InteractionHand.MAIN_HAND, level, pos,
+        if (MoltaTransfer.get().interactWithFluidHandler(player, InteractionHand.MAIN_HAND, level, pos,
                 hitResult.getDirection())) {
             return InteractionResult.SUCCESS;
         }

@@ -38,12 +38,13 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaSimpleFluidContent;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * One block of the variable cuboid tank. Placing it restores any fluid saved
  * on the item and tries to merge with connected neighbours; removing it
@@ -133,13 +134,13 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                     || !level.isUnobstructed(this.defaultBlockState(), cursor, CollisionContext.of(player))) {
                 return ItemInteractionResult.FAIL;
             }
-            FluidStack carried = FluidStack.EMPTY;
-            SimpleFluidContent savedFluid = stack.get(ModDataComponents.TANK_FLUID.get());
+            MoltaFluidStack carried = MoltaFluidStack.EMPTY;
+            MoltaSimpleFluidContent savedFluid = stack.get(ModDataComponents.TANK_FLUID.get());
             if (savedFluid != null && !savedFluid.isEmpty()) {
                 carried = savedFluid.copy();
             }
             if (stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
-                FluidStack fromData = fluidFromBlockEntityData(stack, level.registryAccess());
+                MoltaFluidStack fromData = fluidFromBlockEntityData(stack, level.registryAccess());
                 if (fromData == null) {
                     return ItemInteractionResult.FAIL;
                 }
@@ -158,7 +159,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                     && level.getBlockEntity(pos) instanceof CastIronTankBlockEntity existing) {
                 var controllerPos = existing.getControllerPos();
                 if (level.getBlockEntity(controllerPos) instanceof CastIronTankBlockEntity controller) {
-                    FluidStack current = controller.getCombinedFluid();
+                    MoltaFluidStack current = controller.getCombinedFluid();
                     if (!current.isEmpty() && !current.isFluidEqual(carried)) {
                         return ItemInteractionResult.FAIL;
                     }
@@ -176,17 +177,17 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                     && level.getBlockEntity(cursor) instanceof CastIronTankBlockEntity tank) {
                 var controllerPos = tank.getControllerPos();
                 if (level.getBlockEntity(controllerPos) instanceof CastIronTankBlockEntity controller) {
-                    FluidStack current = controller.getCombinedFluid();
-                    FluidStack add = carried.copy();
+                    MoltaFluidStack current = controller.getCombinedFluid();
+                    MoltaFluidStack add = carried.copy();
                     if (current.isEmpty()) {
                         controller.getFluidHandler().fill(add,
-                                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                                MoltaFluidHandler.FluidAction.EXECUTE);
                     } else if (current.isFluidEqual(add)) {
                         add.setAmount(Math.min(add.getAmount(),
                                 controller.getCapacityMb() - current.getAmount()));
                         if (add.getAmount() > 0) {
                             controller.getFluidHandler().fill(add,
-                                    net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                                    MoltaFluidHandler.FluidAction.EXECUTE);
                         }
                     }
                 }
@@ -200,7 +201,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
                     SoundSource.BLOCKS, 0.5F, 1.0F);
             return ItemInteractionResult.CONSUME;
         }
-        if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {
+        if (MoltaTransfer.get().interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {
             return ItemInteractionResult.SUCCESS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
@@ -209,7 +210,7 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
-        if (FluidUtil.interactWithFluidHandler(player, InteractionHand.MAIN_HAND, level, pos,
+        if (MoltaTransfer.get().interactWithFluidHandler(player, InteractionHand.MAIN_HAND, level, pos,
                 hitResult.getDirection())) {
             return InteractionResult.SUCCESS;
         }
@@ -222,19 +223,19 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
      * {@code null} when the tag exists but its fluid cannot be read safely.
      */
     @Nullable
-    private static FluidStack fluidFromBlockEntityData(ItemStack stack, HolderLookup.Provider provider) {
+    private static MoltaFluidStack fluidFromBlockEntityData(ItemStack stack, HolderLookup.Provider provider) {
         var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (data == null) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         CompoundTag tag = data.copyTag();
-        FluidStack main = parseFluidTag(tag, "Fluid", provider);
-        FluidStack overflow = parseFluidTag(tag, "Overflow", provider);
+        MoltaFluidStack main = parseFluidTag(tag, "Fluid", provider);
+        MoltaFluidStack overflow = parseFluidTag(tag, "Overflow", provider);
         if (main == null || overflow == null) {
             return null;
         }
         if (main.isEmpty()) {
-            return overflow.isEmpty() ? FluidStack.EMPTY : overflow;
+            return overflow.isEmpty() ? MoltaFluidStack.EMPTY : overflow;
         }
         if (overflow.isEmpty()) {
             return main;
@@ -246,11 +247,11 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
     }
 
     @Nullable
-    private static FluidStack parseFluidTag(CompoundTag tag, String key, HolderLookup.Provider provider) {
+    private static MoltaFluidStack parseFluidTag(CompoundTag tag, String key, HolderLookup.Provider provider) {
         if (!tag.contains(key)) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
-        var parsed = FluidStack.parse(provider, tag.get(key));
+        var parsed = MoltaFluidStack.parse(provider, tag.get(key));
         return parsed.isPresent() ? parsed.get() : null;
     }
 
@@ -261,21 +262,21 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
         if (level.isClientSide()) {
             return;
         }
-        SimpleFluidContent saved = stack.get(ModDataComponents.TANK_FLUID.get());
+        MoltaSimpleFluidContent saved = stack.get(ModDataComponents.TANK_FLUID.get());
         if (saved != null && !saved.isEmpty() && level.getBlockEntity(pos) instanceof CastIronTankBlockEntity tank) {
             // onPlace may already have merged this block; then the fluid
             // belongs to the resolved controller.
             var controllerPos = tank.getControllerPos();
             if (level.getBlockEntity(controllerPos) instanceof CastIronTankBlockEntity controller) {
-                FluidStack current = controller.getCombinedFluid();
-                FluidStack add = saved.copy();
+                MoltaFluidStack current = controller.getCombinedFluid();
+                MoltaFluidStack add = saved.copy();
                 if (current.isEmpty()) {
-                    controller.getFluidHandler().fill(add, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                    controller.getFluidHandler().fill(add, MoltaFluidHandler.FluidAction.EXECUTE);
                 } else if (current.isFluidEqual(add)) {
                     add.setAmount(Math.min(add.getAmount(),
                             controller.getCapacityMb() - current.getAmount()));
                     if (add.getAmount() > 0) {
-                        controller.getFluidHandler().fill(add, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                        controller.getFluidHandler().fill(add, MoltaFluidHandler.FluidAction.EXECUTE);
                     }
                 }
             }
@@ -313,14 +314,14 @@ public class CastIronTankBlock extends Block implements EntityBlock, IWrenchable
             boolean pickupSuppressed = HammerPickupHelper.isSuppressingDrop(pos);
             boolean suppressed = false;
             try {
-                FluidStack brokenShare = pickupSuppressed
-                        ? FluidStack.EMPTY
+                MoltaFluidStack brokenShare = pickupSuppressed
+                        ? MoltaFluidStack.EMPTY
                         : CastIronTankBlockEntity.dissolveOnBreak(level, pos);
                 suppressed = pickupSuppressed || Boolean.TRUE.equals(SUPPRESS_NEXT_DROP.get());
                 if (!suppressed) {
                     ItemStack drop = new ItemStack(ModItems.CAST_IRON_TANK.get());
                     if (!brokenShare.isEmpty()) {
-                        drop.set(ModDataComponents.TANK_FLUID.get(), SimpleFluidContent.copyOf(brokenShare));
+                        drop.set(ModDataComponents.TANK_FLUID.get(), MoltaSimpleFluidContent.copyOf(brokenShare));
                     }
                     Block.popResource(level, pos, drop);
                 }

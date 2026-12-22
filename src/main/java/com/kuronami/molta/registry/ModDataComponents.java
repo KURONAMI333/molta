@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import com.kuronami.molta.transfer.MoltaSimpleFluidContent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -14,10 +14,10 @@ public final class ModDataComponents {
             DeferredRegister.createDataComponents(Molta.MODID);
 
     /** Fluid saved on a dropped tank block's item (the broken block's share). */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> TANK_FLUID =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MoltaSimpleFluidContent>> TANK_FLUID =
             DATA_COMPONENTS.registerComponentType("tank_fluid",
-                    builder -> builder.persistent(SimpleFluidContent.CODEC)
-                            .networkSynchronized(SimpleFluidContent.STREAM_CODEC));
+                    builder -> builder.persistent(MoltaSimpleFluidContent.CODEC)
+                            .networkSynchronized(MoltaSimpleFluidContent.STREAM_CODEC));
 
     /** Steam charge (mB) held by a steam backtank. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STEAM_MB =
@@ -41,10 +41,10 @@ public final class ModDataComponents {
                             .networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
     /** Fluid charge held by the handheld nozzle's built-in tank (type + amount). */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> NOZZLE_FLUID =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MoltaSimpleFluidContent>> NOZZLE_FLUID =
             DATA_COMPONENTS.registerComponentType("nozzle_fluid",
-                    builder -> builder.persistent(SimpleFluidContent.CODEC)
-                            .networkSynchronized(SimpleFluidContent.STREAM_CODEC));
+                    builder -> builder.persistent(MoltaSimpleFluidContent.CODEC)
+                            .networkSynchronized(MoltaSimpleFluidContent.STREAM_CODEC));
 
     /** Permanent dwarven forge-tempered flag carried by a quenched tool, weapon or armour piece. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FORGE_TEMPERED =

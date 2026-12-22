@@ -42,9 +42,9 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaSimpleFluidContent;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 
 import javax.annotation.Nullable;
 
@@ -125,10 +125,10 @@ public class LargeBronzeTankBlock extends HorizontalDirectionalBlock implements 
             MachinePlacementSupport.notifyBlocked(level, placer instanceof Player player ? player : null);
             return;
         }
-        SimpleFluidContent saved = stack.get(ModDataComponents.TANK_FLUID.get());
+        MoltaSimpleFluidContent saved = stack.get(ModDataComponents.TANK_FLUID.get());
         if (saved != null && !saved.isEmpty()
                 && level.getBlockEntity(pos) instanceof LargeBronzeTankBlockEntity tank) {
-            tank.getTank().fill(saved.copy(), IFluidHandler.FluidAction.EXECUTE);
+            tank.getTank().fill(saved.copy(), MoltaFluidHandler.FluidAction.EXECUTE);
         }
     }
 
@@ -175,7 +175,7 @@ public class LargeBronzeTankBlock extends HorizontalDirectionalBlock implements 
             boolean pickupSuppressed = HammerPickupHelper.isSuppressingDrop(pos);
             boolean suppressed = false;
             try {
-                FluidStack stored = FluidStack.EMPTY;
+                MoltaFluidStack stored = MoltaFluidStack.EMPTY;
                 if (level.getBlockEntity(pos) instanceof LargeBronzeTankBlockEntity tank) {
                     stored = tank.getFluid().copy();
                     if (!pickupSuppressed) {
@@ -186,7 +186,7 @@ public class LargeBronzeTankBlock extends HorizontalDirectionalBlock implements 
                 if (!suppressed && !level.isClientSide()) {
                     ItemStack drop = new ItemStack(ModItems.LARGE_BRONZE_TANK.get());
                     if (!stored.isEmpty()) {
-                        drop.set(ModDataComponents.TANK_FLUID.get(), SimpleFluidContent.copyOf(stored));
+                        drop.set(ModDataComponents.TANK_FLUID.get(), MoltaSimpleFluidContent.copyOf(stored));
                     }
                     Block.popResource(level, pos, drop);
                 }

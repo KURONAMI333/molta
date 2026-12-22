@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 public class OreWasherMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 7;
@@ -39,36 +39,36 @@ public class OreWasherMenu extends AbstractContainerMenu {
         super(ModMenus.ORE_WASHER.get(), windowId);
         this.machine = machine;
         if (machine != null) {
-            addSlot(new SlotItemHandler(machine.getInventory(), 0, 51, 36));
-            addSlot(new SlotItemHandler(machine.getInventory(), 1, 102, 26) {
+            addSlot(new MoltaSlot(machine.getInventory(), 0, 51, 36));
+            addSlot(new MoltaSlot(machine.getInventory(), 1, 102, 26) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
             });
-            addSlot(new SlotItemHandler(machine.getInventory(), 2, 102, 46) {
+            addSlot(new MoltaSlot(machine.getInventory(), 2, 102, 46) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
             });
-            addSlot(new SlotItemHandler(machine.getInventory(), 3, 122, 46) {
+            addSlot(new MoltaSlot(machine.getInventory(), 3, 122, 46) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
             });
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(machine.getInventory(), 4 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+                addSlot(new MoltaSlot(machine.getInventory(), 4 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
         } else {
-            ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
-            addSlot(new SlotItemHandler(dummy, 0, 51, 36));
-            addSlot(new SlotItemHandler(dummy, 1, 102, 26));
-            addSlot(new SlotItemHandler(dummy, 2, 102, 46));
-            addSlot(new SlotItemHandler(dummy, 3, 122, 46));
+            MoltaItemInventory dummy = new MoltaItemInventory(MACHINE_SLOTS);
+            addSlot(new MoltaSlot(dummy, 0, 51, 36));
+            addSlot(new MoltaSlot(dummy, 1, 102, 26));
+            addSlot(new MoltaSlot(dummy, 2, 102, 46));
+            addSlot(new MoltaSlot(dummy, 3, 122, 46));
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, 4 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+                addSlot(new MoltaSlot(dummy, 4 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
         }
         for (int row = 0; row < 3; row++) {

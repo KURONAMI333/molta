@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -309,7 +309,7 @@ public abstract class AbstractSteamMachineScreen<T extends AbstractContainerMenu
      * One fluid-bar hover line: the fluid's display name when the stack is
      * known, else the bar's role name, then {@code current / max mB}.
      */
-    protected static Component fluidTooltip(@Nullable FluidStack fluid, String roleKey,
+    protected static Component fluidTooltip(@Nullable MoltaFluidStack fluid, String roleKey,
             int amount, int capacity) {
         Component name = fluid != null && !fluid.isEmpty()
                 ? fluid.getHoverName()

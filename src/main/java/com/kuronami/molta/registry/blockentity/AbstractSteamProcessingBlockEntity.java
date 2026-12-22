@@ -35,18 +35,18 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.kuronami.molta.transfer.BlockItemCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Shared base for single-controller steam processing machines (crusher and
  * furnace): one steam tank (fill-only from outside), an inventory whose
@@ -58,14 +58,14 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     protected static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID,
             ResourceLocation.fromNamespaceAndPath("c", "steam"));
 
-    protected final ItemStackHandler inventory;
-    protected final FluidTank steamTank;
+    protected final MoltaItemInventory inventory;
+    protected final MoltaFluidTank steamTank;
     /** Internal steam tank capacity; {@link #STEAM_CAPACITY_MB} unless a machine overrides it. */
     protected final int steamCapacityMb;
-    private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
-    private final IItemHandler externalItemHandler = new RestrictedItemHandler();
+    private final MoltaFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
+    private final MoltaItemHandler externalItemHandler = new RestrictedItemHandler();
     private final MachineAnimation.DeploySyncGate deploySyncGate = new MachineAnimation.DeploySyncGate();
-    private final Map<String, BlockCapabilityCache<IItemHandler, Direction>> ejectCaches = new HashMap<>();
+    private final Map<String, BlockItemCache> ejectCaches = new HashMap<>();
 
     protected int bellowsCount;
     protected boolean active;
@@ -91,8 +91,8 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
             int inventorySlots, int steamCapacityMb) {
         super(type, pos, state);
         this.steamCapacityMb = steamCapacityMb;
-        this.steamTank = new FluidTank(steamCapacityMb, stack -> isSteamTankFluid(stack));
-        this.inventory = new ItemStackHandler(inventorySlots) {
+        this.steamTank = new MoltaFluidTank(steamCapacityMb, stack -> isSteamTankFluid(stack));
+        this.inventory = new MoltaItemInventory(inventorySlots) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
                 return AbstractSteamProcessingBlockEntity.this.isInventoryItemValid(slot, stack);
@@ -170,8 +170,8 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     }
 
     /** A copy of {@code stack} scaled to {@code batch} repetitions (amount multiplied). */
-    protected static FluidStack scaledFluid(FluidStack stack, int batch) {
-        FluidStack copy = stack.copy();
+    protected static MoltaFluidStack scaledFluid(MoltaFluidStack stack, int batch) {
+        MoltaFluidStack copy = stack.copy();
         if (!copy.isEmpty() && batch > 1) {
             copy.setAmount(copy.getAmount() * batch);
         }
@@ -272,7 +272,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         if (!steamTank.getFluid().isEmpty()) {
             return steamTank.getFluid().getFluid() == ModFluids.SUPERHEATED_STEAM.get();
         }
-        return !isSteamTankFluid(new FluidStack(ModFluids.STEAM.get(), 1));
+        return !isSteamTankFluid(new MoltaFluidStack(ModFluids.STEAM.get(), 1));
     }
 
     /**
@@ -441,7 +441,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         if (vented <= 0) {
             return;
         }
-        steamTank.drain(vented, IFluidHandler.FluidAction.EXECUTE);
+        steamTank.drain(vented, MoltaFluidHandler.FluidAction.EXECUTE);
         MoltaSoundCues.playSteamPuff(serverLevel, worldPosition, SoundSource.BLOCKS, 0.18F, 1.0F);
         serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
                 worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
@@ -488,11 +488,11 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         return snapshot.toString();
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return steamTank;
     }
 
@@ -524,12 +524,12 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalFluidHandler;
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return externalItemHandler;
     }
 
@@ -605,20 +605,20 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
         SteamSegment segment = adjacentPoolSegment();
         if (segment != null) {
-            FluidStack template = segment.getFluidTemplate();
+            MoltaFluidStack template = segment.getFluidTemplate();
             if (!template.isEmpty() && isSteamTankFluid(template)) {
                 int draw = SteamPressureNetworkLogic.computeConsumerDrawMb(
                         amount, segment.pressureMbar(), segment.isSuperheated());
                 if (draw <= 0) {
                     return false;
                 }
-                FluidStack simulated = segment.drain(template.copyWithAmount(draw),
-                        IFluidHandler.FluidAction.SIMULATE, draw);
+                MoltaFluidStack simulated = segment.drain(template.copyWithAmount(draw),
+                        MoltaFluidHandler.FluidAction.SIMULATE, draw);
                 if (simulated.getAmount() < draw) {
                     return false;
                 }
-                FluidStack drained = segment.drain(template.copyWithAmount(draw),
-                        IFluidHandler.FluidAction.EXECUTE, draw);
+                MoltaFluidStack drained = segment.drain(template.copyWithAmount(draw),
+                        MoltaFluidHandler.FluidAction.EXECUTE, draw);
                 if (drained.getAmount() < draw) {
                     return false;
                 }
@@ -630,7 +630,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         if (steamTank.getFluidAmount() < amount) {
             return false;
         }
-        steamTank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+        steamTank.drain(amount, MoltaFluidHandler.FluidAction.EXECUTE);
         setChanged();
         return true;
     }
@@ -647,10 +647,10 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         int remaining = pulseMb;
         SteamSegment segment = adjacentPoolSegment();
         if (segment != null) {
-            FluidStack template = segment.getFluidTemplate();
+            MoltaFluidStack template = segment.getFluidTemplate();
             if (!template.isEmpty() && isSteamTankFluid(template)) {
-                FluidStack drained = segment.drain(template.copyWithAmount(remaining),
-                        IFluidHandler.FluidAction.EXECUTE, remaining);
+                MoltaFluidStack drained = segment.drain(template.copyWithAmount(remaining),
+                        MoltaFluidHandler.FluidAction.EXECUTE, remaining);
                 remaining -= drained.getAmount();
                 if (drained.getAmount() > 0) {
                     segment.recordDemandFlow(drained.getAmount());
@@ -660,7 +660,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
         if (remaining > 0 && steamTank.getFluidAmount() > 0) {
             int fromTank = Math.min(remaining, steamTank.getFluidAmount());
-            steamTank.drain(fromTank, IFluidHandler.FluidAction.EXECUTE);
+            steamTank.drain(fromTank, MoltaFluidHandler.FluidAction.EXECUTE);
             setChanged();
         }
     }
@@ -793,10 +793,10 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
                         continue;
                     }
                     String key = neighborPos.toString() + "|" + dir.getOpposite().getSerializedName();
-                    BlockCapabilityCache<IItemHandler, Direction> cache = ejectCaches.computeIfAbsent(key,
-                            k -> BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel,
+                    BlockItemCache cache = ejectCaches.computeIfAbsent(key,
+                            k -> MoltaTransfer.get().createItemCache( serverLevel,
                                     neighborPos, dir.getOpposite()));
-                    IItemHandler dest = cache.getCapability();
+                    MoltaItemHandler dest = cache.getCapability();
                     if (dest == null || dest == externalItemHandler) {
                         continue;
                     }
@@ -830,11 +830,11 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
      * fluid pipes whose face toward this machine is NORMAL. The pipe's rating
      * and fluid match are respected; non-pipe neighbours are left untouched.
      */
-    protected void pushFluidToAdjacentPipes(ServerLevel serverLevel, FluidTank tank, int maxMb) {
+    protected void pushFluidToAdjacentPipes(ServerLevel serverLevel, MoltaFluidTank tank, int maxMb) {
         if (maxMb <= 0 || tank.getFluidAmount() <= 0) {
             return;
         }
-        FluidStack fluid = tank.getFluidInTank(0);
+        MoltaFluidStack fluid = tank.getFluidInTank(0);
         if (fluid.isEmpty()) {
             return;
         }
@@ -858,23 +858,23 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
                 if (pipe.connection(pipeSide) != PipeConnection.NORMAL) {
                     continue;
                 }
-                FluidStack poolFluid = pipe.getPoolFluid();
+                MoltaFluidStack poolFluid = pipe.getPoolFluid();
                 if (!poolFluid.isEmpty() && !poolFluid.isFluidEqual(fluid)) {
                     continue;
                 }
-                FluidStack offer = fluid.copyWithAmount(remaining);
+                MoltaFluidStack offer = fluid.copyWithAmount(remaining);
                 if (!pipe.canCarry(offer)) {
                     continue;
                 }
-                IFluidHandler dest = pipe.handler(pipeSide);
-                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                MoltaFluidHandler dest = pipe.handler(pipeSide);
+                int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
                 if (accepted <= 0) {
                     continue;
                 }
                 offer.setAmount(accepted);
-                int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                int moved = dest.fill(offer, MoltaFluidHandler.FluidAction.EXECUTE);
                 if (moved > 0) {
-                    tank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    tank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
                     remaining -= moved;
                     setChanged();
                 }
@@ -942,7 +942,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
     }
 
-    protected static boolean isSteam(FluidStack stack) {
+    protected static boolean isSteam(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -955,7 +955,7 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
      * high-tier machines override this to accept only superheated steam.
      * Only invoked after construction completes.
      */
-    protected boolean isSteamTankFluid(FluidStack stack) {
+    protected boolean isSteamTankFluid(MoltaFluidStack stack) {
         return isSteam(stack);
     }
 
@@ -1054,15 +1054,15 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     }
 
     /** External fluid view: one fill-only live-steam input tank. */
-    private final class FillOnlyFluidHandler implements IFluidHandler {
+    private final class FillOnlyFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return tank == 0 ? steamTank.getFluidInTank(0) : FluidStack.EMPTY;
+        public MoltaFluidStack getFluidInTank(int tank) {
+            return tank == 0 ? steamTank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -1071,35 +1071,35 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 && isSteamTankFluid(stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (tankNotValid(resource)) {
                 return 0;
             }
             return steamTank.fill(resource, action);
         }
 
-        private boolean tankNotValid(FluidStack resource) {
+        private boolean tankNotValid(MoltaFluidStack resource) {
             return resource.isEmpty() || !isSteamTankFluid(resource);
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 
     /** External item view: insert into input slots only, extract from output slots only. */
-    private final class RestrictedItemHandler implements IItemHandler {
+    private final class RestrictedItemHandler implements MoltaItemHandler {
         @Override
         public int getSlots() {
             return inventory.getSlots();

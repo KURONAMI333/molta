@@ -13,7 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.neoforge.adapter.NeoFluidConverters;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -29,7 +30,7 @@ public final class MachineFluidRenderer {
     private MachineFluidRenderer() {
     }
 
-    public static void renderFluidBox(PoseStack pose, MultiBufferSource buffer, FluidStack stack,
+    public static void renderFluidBox(PoseStack pose, MultiBufferSource buffer, MoltaFluidStack stack,
             int capacity, float x0, float y0, float yMax, float z0, float x1, float z1,
             int packedLight) {
         if (stack == null || stack.isEmpty() || stack.getAmount() <= 0 || capacity <= 0) {
@@ -42,8 +43,9 @@ public final class MachineFluidRenderer {
         }
         var fluid = stack.getFluid();
         IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid);
-        ResourceLocation texture = extensions.getStillTexture(stack);
-        int tint = extensions.getTintColor(stack);
+        var neoStack = NeoFluidConverters.toNeo(stack);
+        ResourceLocation texture = extensions.getStillTexture(neoStack);
+        int tint = extensions.getTintColor(neoStack);
         int alpha = (tint >>> 24) & 0xFF;
         int red = (tint >>> 16) & 0xFF;
         int green = (tint >>> 8) & 0xFF;
@@ -80,7 +82,7 @@ public final class MachineFluidRenderer {
      * around the controller block centre, matching
      * {@code GeoVoxelShapeLoader.rotateCW}.
      */
-    public static void renderFluidBoxRotated(PoseStack pose, MultiBufferSource buffer, FluidStack stack,
+    public static void renderFluidBoxRotated(PoseStack pose, MultiBufferSource buffer, MoltaFluidStack stack,
             int capacity, float x0, float y0, float yMax, float z0, float x1, float z1,
             int packedLight, Direction facing) {
         float rx0 = x0;

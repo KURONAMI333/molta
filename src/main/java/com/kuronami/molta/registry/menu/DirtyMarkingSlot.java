@@ -2,8 +2,8 @@ package com.kuronami.molta.registry.menu;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 import javax.annotation.Nullable;
 
@@ -13,11 +13,11 @@ import javax.annotation.Nullable;
  * forwards {@link #setChanged()} to an empty dummy container, so partial stack
  * merges during shift-clicking would never persist the handler otherwise.
  */
-public class DirtyMarkingSlot extends SlotItemHandler {
+public class DirtyMarkingSlot extends MoltaSlot {
     @Nullable
     private final BlockEntity owner;
 
-    public DirtyMarkingSlot(@Nullable BlockEntity owner, IItemHandler handler, int slot, int x, int y) {
+    public DirtyMarkingSlot(@Nullable BlockEntity owner, MoltaItemHandler handler, int slot, int x, int y) {
         super(handler, slot, x, y);
         this.owner = owner;
     }

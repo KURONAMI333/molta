@@ -13,7 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -37,9 +37,11 @@ public class MoltaModdedAlloysGameTests {
             Fluid source = ModFluids.sourceFor(metal).get();
             Fluid flowing = ModFluids.flowingFor(metal).get();
             helper.assertTrue(source != null && flowing != null, "molten " + metal + " not registered");
-            helper.assertTrue(!source.getFluidType().canConvertToSource(new FluidStack(source, 1)),
+            helper.assertTrue(!source.getFluidType().canConvertToSource(
+                            com.kuronami.molta.neoforge.adapter.NeoFluidConverters.toNeo(new MoltaFluidStack(source, 1))),
                     "molten " + metal + " can convert to source");
-            helper.assertTrue(source.getFluidType().getTemperature(new FluidStack(source, 1)) > 1000,
+            helper.assertTrue(com.kuronami.molta.transfer.MoltaTransfer.get()
+                            .getFluidTemperature(new MoltaFluidStack(source, 1)) > 1000,
                     "molten " + metal + " temperature too low");
             boolean inTrough = troughHolders.get().stream().anyMatch(h -> h.value() == source);
             helper.assertTrue(inTrough, "molten " + metal + " missing from molta:trough_fluids");

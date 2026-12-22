@@ -8,8 +8,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
 import javax.annotation.Nullable;
 
 /**
@@ -38,13 +38,13 @@ public interface IMoltaMachine {
 
     /** External fluid capability, or {@code null} when this machine exposes none. */
     @Nullable
-    default IFluidHandler externalFluidHandler() {
+    default MoltaFluidHandler externalFluidHandler() {
         return null;
     }
 
     /** External item capability, or {@code null} when this machine exposes none. */
     @Nullable
-    default IItemHandler externalItemHandler() {
+    default MoltaItemHandler externalItemHandler() {
         return null;
     }
 

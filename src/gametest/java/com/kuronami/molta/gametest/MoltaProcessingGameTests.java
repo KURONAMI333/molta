@@ -28,8 +28,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -96,7 +96,7 @@ public class MoltaProcessingGameTests {
         BlockPos crusherPos = new BlockPos(2, 2, 2);
         placeCrusher(helper, crusherPos);
         SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
-        crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        crusher.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         crusher.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
         helper.succeedWhen(() -> helper.assertBlockEntityData(crusherPos,
                 (SteamCrusherBlockEntity be) -> outputHas(be, ModItems.IRON_DUST.get()),
@@ -110,7 +110,7 @@ public class MoltaProcessingGameTests {
         placeFurnace(helper, furnacePos);
         helper.setBlock(chestPos, Blocks.CHEST);
         SteamFurnaceBlockEntity furnace = helper.getBlockEntity(furnacePos);
-        furnace.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        furnace.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         furnace.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 2));
         furnace.getInventory().setStackInSlot(1, new ItemStack(Items.COAL, 1));
         furnace.getInventory().setStackInSlot(3, new ItemStack(ModItems.AUTO_EJECT_GEAR.get(), 1));
@@ -138,7 +138,7 @@ public class MoltaProcessingGameTests {
                         .setValue(AbstractPipeBlock.WEST, PipeConnection.NORMAL)));
         helper.setBlock(chestPos, Blocks.CHEST);
         SteamFurnaceBlockEntity furnace = helper.getBlockEntity(furnacePos);
-        furnace.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        furnace.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         furnace.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 2));
         furnace.getInventory().setStackInSlot(1, new ItemStack(Items.COAL, 1));
         helper.succeedWhen(() -> helper.assertBlockEntityData(chestPos,
@@ -166,10 +166,10 @@ public class MoltaProcessingGameTests {
         SteamCrusherBlockEntity plain = helper.getBlockEntity(plainPos);
         SteamCrusherBlockEntity cooled = helper.getBlockEntity(cooledPos);
         CoolingJacketBlockEntity jacket = helper.getBlockEntity(jacketPos);
-        jacket.getCoolantTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
-        plain.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
-        cooled.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        jacket.getCoolantTank().fill(new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        plain.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
+        cooled.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         plain.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
         cooled.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
 
@@ -199,8 +199,8 @@ public class MoltaProcessingGameTests {
 
         SteamCrusherBlockEntity plain = helper.getBlockEntity(plainPos);
         SteamCrusherBlockEntity saver = helper.getBlockEntity(saverPos);
-        plain.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
-        saver.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        plain.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
+        saver.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         plain.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
         saver.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
         saver.getInventory().setStackInSlot(3, new ItemStack(ModItems.STEAM_SAVER_VALVE.get(), 1));
@@ -234,8 +234,8 @@ public class MoltaProcessingGameTests {
                 Direction.WEST, PipeConnection.NORMAL,
                 Direction.EAST, PipeConnection.NORMAL)));
         SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
-        crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crusher.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         crusher.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
 
         helper.succeedWhen(() -> helper.assertBlockEntityData(chestPos,
@@ -253,8 +253,8 @@ public class MoltaProcessingGameTests {
         helper.setBlock(pipePos, itemPipeState(ModBlocks.CAST_IRON_ITEM_PIPE.get(), Map.of(
                 Direction.EAST, PipeConnection.NORMAL)));
         SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
-        crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crusher.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         crusher.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
 
         helper.runAfterDelay(200, () -> {
@@ -283,8 +283,8 @@ public class MoltaProcessingGameTests {
                 Direction.WEST, PipeConnection.NORMAL,
                 Direction.EAST, PipeConnection.NORMAL)));
         SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
-        crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crusher.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         crusher.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
 
         helper.runAfterDelay(200, () -> {

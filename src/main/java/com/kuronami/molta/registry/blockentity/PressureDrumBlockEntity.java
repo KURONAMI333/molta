@@ -22,9 +22,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -47,8 +47,8 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
     private static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID,
             ResourceLocation.fromNamespaceAndPath("c", "steam"));
 
-    private final FluidTank tank = new FluidTank(RATED_VOLUME_MB, PressureDrumBlockEntity::isSteamFluid);
-    private FluidStack savedPoolShare = FluidStack.EMPTY;
+    private final MoltaFluidTank tank = new MoltaFluidTank(RATED_VOLUME_MB, PressureDrumBlockEntity::isSteamFluid);
+    private MoltaFluidStack savedPoolShare = MoltaFluidStack.EMPTY;
     /** Last quantized (1,000 mB step) share pushed to clients, -1 = none yet. */
     private int lastSyncedVisualStep = -1;
     private final MachineAnimation<PressureDrumBlockEntity> animation =
@@ -59,7 +59,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
     }
 
     /** The drum stores steam only: water, lava and molten metal are refused. */
-    public static boolean isSteamFluid(FluidStack stack) {
+    public static boolean isSteamFluid(MoltaFluidStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
@@ -83,19 +83,19 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
     }
 
     @Override
-    public FluidStack getSavedPoolShare() {
-        return savedPoolShare == null ? FluidStack.EMPTY : savedPoolShare.copy();
+    public MoltaFluidStack getSavedPoolShare() {
+        return savedPoolShare == null ? MoltaFluidStack.EMPTY : savedPoolShare.copy();
     }
 
     @Override
-    public void setSavedPoolShare(FluidStack stack) {
-        savedPoolShare = stack == null || stack.isEmpty() ? FluidStack.EMPTY : stack.copy();
+    public void setSavedPoolShare(MoltaFluidStack stack) {
+        savedPoolShare = stack == null || stack.isEmpty() ? MoltaFluidStack.EMPTY : stack.copy();
     }
 
     @Override
-    public void onPoolVisualSync(FluidStack displayFluid, int shareAmountMb) {
+    public void onPoolVisualSync(MoltaFluidStack displayFluid, int shareAmountMb) {
         if (displayFluid == null || displayFluid.isEmpty() || shareAmountMb <= 0) {
-            tank.setFluid(FluidStack.EMPTY);
+            tank.setFluid(MoltaFluidStack.EMPTY);
             return;
         }
         tank.setFluid(displayFluid.copyWithAmount(shareAmountMb));
@@ -124,8 +124,8 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
         if (segment == null) {
             return;
         }
-        FluidStack share = segment.shareFor(worldPosition);
-        if (!FluidStack.isSameFluidSameComponents(share, tank.getFluid())
+        MoltaFluidStack share = segment.shareFor(worldPosition);
+        if (!MoltaFluidStack.isSameFluidSameComponents(share, tank.getFluid())
                 || share.getAmount() != tank.getFluidAmount()) {
             tank.setFluid(share);
             setChanged();
@@ -143,11 +143,11 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
     }
 
     /** This drum share right now; on the server always recomputed from the pool. */
-    private FluidStack currentPoolShare() {
+    private MoltaFluidStack currentPoolShare() {
         SteamSegment segment = poolSegment();
         if (segment != null) {
-            FluidStack share = segment.shareFor(worldPosition);
-            savedPoolShare = share.isEmpty() ? FluidStack.EMPTY : share.copy();
+            MoltaFluidStack share = segment.shareFor(worldPosition);
+            savedPoolShare = share.isEmpty() ? MoltaFluidStack.EMPTY : share.copy();
             return share;
         }
         return savedPoolShare;
@@ -237,18 +237,18 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
     // ------------------------------------------------------------------
 
     /** External handler as seen from {@code side} (all faces allowed). */
-    public IFluidHandler handler(@Nullable Direction side) {
+    public MoltaFluidHandler handler(@Nullable Direction side) {
         return new DrumHandler();
     }
 
     @Override
     @Nullable
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return new DrumHandler();
     }
 
     /** Capability view delegating to the segment pool, capped per call. */
-    private final class DrumHandler implements IFluidHandler {
+    private final class DrumHandler implements MoltaFluidHandler {
 
         @Override
         public int getTanks() {
@@ -256,7 +256,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
         }
 
         @Override
-        public FluidStack getFluidInTank(int tankIndex) {
+        public MoltaFluidStack getFluidInTank(int tankIndex) {
             SteamSegment segment = ensurePoolSegment();
             return segment != null ? segment.getFluid() : tank.getFluidInTank(tankIndex);
         }
@@ -271,7 +271,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
         }
 
         @Override
-        public boolean isFluidValid(int tankIndex, FluidStack stack) {
+        public boolean isFluidValid(int tankIndex, MoltaFluidStack stack) {
             if (!isSteamFluid(stack)) {
                 return false;
             }
@@ -280,14 +280,14 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
                 if (stack.isEmpty()) {
                     return false;
                 }
-                FluidStack template = segment.getFluidTemplate();
+                MoltaFluidStack template = segment.getFluidTemplate();
                 return template.isEmpty() || template.isFluidEqual(stack);
             }
             return tank.isFluidValid(tankIndex, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (!isSteamFluid(resource)) {
                 return 0;
             }
@@ -299,7 +299,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
                 }
                 return filled;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             int filled = tank.fill(capped, action);
             if (action.execute() && filled > 0) {
@@ -309,19 +309,19 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             SteamSegment segment = ensurePoolSegment();
             if (segment != null) {
-                FluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
+                MoltaFluidStack drained = segment.drain(resource, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
                     setChanged();
                 }
                 return drained;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
-            FluidStack drained = tank.drain(capped, action);
+            MoltaFluidStack drained = tank.drain(capped, action);
             if (action.execute() && !drained.isEmpty()) {
                 setChanged();
             }
@@ -329,17 +329,17 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             SteamSegment segment = ensurePoolSegment();
             if (segment != null) {
-                FluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
+                MoltaFluidStack drained = segment.drain(maxDrain, action, MAX_FLOW_MB_PER_TICK);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
                     setChanged();
                 }
                 return drained;
             }
-            FluidStack drained = tank.drain(Math.min(MAX_FLOW_MB_PER_TICK, maxDrain), action);
+            MoltaFluidStack drained = tank.drain(Math.min(MAX_FLOW_MB_PER_TICK, maxDrain), action);
             if (action.execute() && !drained.isEmpty()) {
                 setChanged();
             }
@@ -354,7 +354,7 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
-        FluidStack share = currentPoolShare();
+        MoltaFluidStack share = currentPoolShare();
         tag.put("Tank", tank.writeToNBT(provider, new CompoundTag()));
         if (!share.isEmpty()) {
             tag.put("PoolFluid", share.saveOptional(provider));
@@ -369,17 +369,17 @@ public class PressureDrumBlockEntity extends BlockEntity implements IMoltaMachin
         if (tag.contains("Tank")) {
             tank.readFromNBT(provider, tag.getCompound("Tank"));
         } else {
-            tank.setFluid(FluidStack.EMPTY);
+            tank.setFluid(MoltaFluidStack.EMPTY);
         }
         if (tag.contains("PoolFluid")) {
-            FluidStack parsed = FluidStack.parseOptional(provider, tag.getCompound("PoolFluid"));
+            MoltaFluidStack parsed = MoltaFluidStack.parseOptional(provider, tag.getCompound("PoolFluid"));
             int amount = tag.contains("PoolAmount") ? tag.getInt("PoolAmount") : parsed.getAmount();
             savedPoolShare = parsed.isEmpty() || amount <= 0
-                    ? FluidStack.EMPTY : parsed.copyWithAmount(amount);
+                    ? MoltaFluidStack.EMPTY : parsed.copyWithAmount(amount);
         } else if (!tank.isEmpty()) {
             savedPoolShare = tank.getFluid().copy();
         } else {
-            savedPoolShare = FluidStack.EMPTY;
+            savedPoolShare = MoltaFluidStack.EMPTY;
         }
         animation.loadDeployTag(tag);
     }

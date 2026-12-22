@@ -48,11 +48,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -66,6 +64,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Dwarven steam buggy: a two-seat vehicle with a built-in steam boiler, a
  * coal reserve that feeds it, and a 27-slot cargo hold. Only players may
@@ -102,7 +101,7 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final NonNullList<ItemStack> items = NonNullList.withSize(CARGO_SLOTS, ItemStack.EMPTY);
-    private final FluidTank tank = new FluidTank(BuggyModuleLogic.TANK_MODULE_CAPACITY_MB);
+    private final MoltaFluidTank tank = new MoltaFluidTank(BuggyModuleLogic.TANK_MODULE_CAPACITY_MB);
 
     private int steamMb;
     private int reserveMb;
@@ -211,13 +210,13 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
     }
 
     /** The 64,000 mB fluid tank carried by the tank module. */
-    public FluidTank getTank() {
+    public MoltaFluidTank getTank() {
         return tank;
     }
 
     /** Tank fluid capability, exposed only while the tank module is attached. */
     @Nullable
-    public IFluidHandler getTankFluidHandler() {
+    public MoltaFluidHandler getTankFluidHandler() {
         return hasTank() ? tank : null;
     }
 
@@ -884,12 +883,12 @@ public class SteamBuggyEntity extends VehicleEntity implements ContainerEntity, 
         }
 
         if (hasTank() && !held.isEmpty()) {
-            if (FluidUtil.interactWithFluidHandler(player, hand, tank)) {
+            if (MoltaTransfer.get().interactWithFluidHandler(player, hand, tank)) {
                 return InteractionResult.sidedSuccess(client);
             }
             // Client prediction: a held fluid container must not fall through
             // into a local-only ride; the server owns the tank interaction.
-            if (client && (held.getCapability(Capabilities.FluidHandler.ITEM) != null
+            if (client && (MoltaTransfer.get().findItemFluid(held) != null
                     || held.is(Items.BUCKET))) {
                 return InteractionResult.SUCCESS;
             }

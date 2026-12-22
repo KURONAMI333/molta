@@ -16,16 +16,16 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 public class MeltingRecipe implements Recipe<MeltingRecipeInput> {
     private final Ingredient input;
-    private final FluidStack output;
+    private final MoltaFluidStack output;
     private final int ticks;
 
-    public MeltingRecipe(Ingredient input, FluidStack output, int ticks) {
+    public MeltingRecipe(Ingredient input, MoltaFluidStack output, int ticks) {
         this.input = input == null ? Ingredient.EMPTY : input;
-        this.output = output == null ? FluidStack.EMPTY : output.copy();
+        this.output = output == null ? MoltaFluidStack.EMPTY : output.copy();
         this.ticks = Math.max(1, ticks);
     }
 
@@ -71,7 +71,7 @@ public class MeltingRecipe implements Recipe<MeltingRecipeInput> {
         return input;
     }
 
-    public FluidStack getOutput() {
+    public MoltaFluidStack getOutput() {
         return output.copy();
     }
 
@@ -82,13 +82,13 @@ public class MeltingRecipe implements Recipe<MeltingRecipeInput> {
     public static class Serializer implements RecipeSerializer<MeltingRecipe> {
         private final MapCodec<MeltingRecipe> codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(r -> r.input),
-                FluidStack.CODEC.fieldOf("output").forGetter(r -> r.output),
+                MoltaFluidStack.CODEC.fieldOf("output").forGetter(r -> r.output),
                 Codec.INT.optionalFieldOf("ticks", 80).forGetter(r -> r.ticks)
         ).apply(instance, MeltingRecipe::new));
 
         private final StreamCodec<RegistryFriendlyByteBuf, MeltingRecipe> streamCodec = StreamCodec.composite(
                 Ingredient.CONTENTS_STREAM_CODEC, r -> r.input,
-                FluidStack.STREAM_CODEC, r -> r.output,
+                MoltaFluidStack.STREAM_CODEC, r -> r.output,
                 ByteBufCodecs.VAR_INT, r -> r.ticks,
                 MeltingRecipe::new);
 

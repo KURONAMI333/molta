@@ -9,8 +9,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemHandlerModifiable;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 /**
  * Large Bronze Vault menu: a 9x6 page of the 540-slot monument backed by
@@ -56,8 +56,8 @@ public class LargeBronzeVaultMenu extends AbstractContainerMenu {
     public LargeBronzeVaultMenu(int windowId, Inventory playerInventory, LargeBronzeVaultBlockEntity vault) {
         super(ModMenus.LARGE_BRONZE_VAULT.get(), windowId);
         this.vault = vault;
-        ItemStackHandler handler = vault != null ? vault.getInventory()
-                : new ItemStackHandler(LargeBronzeVaultBlockEntity.TOTAL_SLOTS);
+        MoltaItemInventory handler = vault != null ? vault.getInventory()
+                : new MoltaItemInventory(LargeBronzeVaultBlockEntity.TOTAL_SLOTS);
         addDataSlots(data);
         PagedHandler paged = new PagedHandler(handler);
         for (int row = 0; row < 6; row++) {
@@ -138,10 +138,10 @@ public class LargeBronzeVaultMenu extends AbstractContainerMenu {
     }
 
     /** 54-slot modifiable window onto one page of the 540-slot handler. */
-    private final class PagedHandler implements IItemHandlerModifiable {
-        private final IItemHandlerModifiable delegate;
+    private final class PagedHandler implements MoltaItemHandlerModifiable {
+        private final MoltaItemHandlerModifiable delegate;
 
-        private PagedHandler(IItemHandlerModifiable delegate) {
+        private PagedHandler(MoltaItemHandlerModifiable delegate) {
             this.delegate = delegate;
         }
 

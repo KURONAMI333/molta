@@ -52,8 +52,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -75,12 +75,12 @@ public class MoltaGameplayOverhaulGameTests {
     private static final BlockPos MONUMENT_CORE = new BlockPos(4, 1, 4);
 
     private static void fillCore(MagmaCoreBlockEntity core) {
-        core.getWaterTank().fill(new FluidStack(Fluids.WATER, MagmaCoreBlockEntity.WATER_CAPACITY_MB),
-                IFluidHandler.FluidAction.EXECUTE);
-        core.getFuelTank().fill(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(),
-                MagmaCoreBlockEntity.FUEL_CAPACITY_MB), IFluidHandler.FluidAction.EXECUTE);
-        core.getCoolantTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(),
-                MagmaCoreBlockEntity.COOLANT_CAPACITY_MB), IFluidHandler.FluidAction.EXECUTE);
+        core.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, MagmaCoreBlockEntity.WATER_CAPACITY_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        core.getFuelTank().fill(new MoltaFluidStack(ModFluids.GEOTHERMAL_FUEL.get(),
+                MagmaCoreBlockEntity.FUEL_CAPACITY_MB), MoltaFluidHandler.FluidAction.EXECUTE);
+        core.getCoolantTank().fill(new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(),
+                MagmaCoreBlockEntity.COOLANT_CAPACITY_MB), MoltaFluidHandler.FluidAction.EXECUTE);
     }
 
     private static void keepSupplied(GameTestHelper helper, BlockPos first, BlockPos second, int refills) {
@@ -321,8 +321,8 @@ public class MoltaGameplayOverhaulGameTests {
         helper.assertBlockPresent(ModBlocks.MACHINE_PART.get(), proxyPos);
 
         QuenchingBathBlockEntity bath = helper.getBlockEntity(bathPos);
-        bath.getQuenchFluidTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        bath.getQuenchFluidTank().fill(new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         // Non-benefiting damageable items must be rejected.
         for (ItemStack ineligible : List.of(
@@ -580,8 +580,8 @@ public class MoltaGameplayOverhaulGameTests {
         BlockPos stamperSpoutPos = stamperPos.above(3);
         helper.setBlock(stamperSpoutPos, ModBlocks.MOLTEN_SPOUT.get());
         MoltenSpoutBlockEntity stamperSpout = helper.getBlockEntity(stamperSpoutPos);
-        stamperSpout.getTank().fill(new FluidStack(ModFluids.MOLTEN_IRON.get(), 288),
-                IFluidHandler.FluidAction.EXECUTE);
+        stamperSpout.getTank().fill(new MoltaFluidStack(ModFluids.MOLTEN_IRON.get(), 288),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         BlockPos mixerPos = new BlockPos(5, 1, 5);
         BlockState mixerState = ModBlocks.ALLOY_MIXER.get().defaultBlockState()
@@ -591,8 +591,8 @@ public class MoltaGameplayOverhaulGameTests {
         BlockPos mixerSpoutPos = mixerPos.offset(1, 3, 0);
         helper.setBlock(mixerSpoutPos, ModBlocks.MOLTEN_SPOUT.get());
         MoltenSpoutBlockEntity mixerSpout = helper.getBlockEntity(mixerSpoutPos);
-        mixerSpout.getTank().fill(new FluidStack(ModFluids.MOLTEN_COPPER.get(), 288),
-                IFluidHandler.FluidAction.EXECUTE);
+        mixerSpout.getTank().fill(new MoltaFluidStack(ModFluids.MOLTEN_COPPER.get(), 288),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         helper.runAfterDelay(25, () -> {
             SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);

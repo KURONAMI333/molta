@@ -20,8 +20,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -61,8 +61,8 @@ public class MoltaInteractionGameTests {
         BlockPos melterPos = new BlockPos(3, 2, 2);
         helper.setBlock(melterPos, ModBlocks.CRUCIBLE_MELTER.get().defaultBlockState());
         CrucibleMelterBlockEntity melter = helper.getBlockEntity(melterPos);
-        melter.getOutputTank().fill(new FluidStack(ModFluids.MOLTEN_GOLD.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        melter.getOutputTank().fill(new MoltaFluidStack(ModFluids.MOLTEN_GOLD.get(), 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.BUCKET));
 

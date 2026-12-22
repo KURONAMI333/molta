@@ -36,10 +36,10 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -97,7 +97,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     private boolean hasClientTelemetry;
 
     /** Real 3x3 crafting grid used when {@link #patternLocked} is false. */
-    private final ItemStackHandler craftingGrid = new ItemStackHandler(GHOST_SLOTS) {
+    private final MoltaItemInventory craftingGrid = new MoltaItemInventory(GHOST_SLOTS) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return isValidContainerContent(stack);
@@ -114,7 +114,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     };
 
     /** Nine-slot ghost pattern container used when {@link #patternLocked} is true. */
-    private final ItemStackHandler ghostPattern = new ItemStackHandler(GHOST_SLOTS) {
+    private final MoltaItemInventory ghostPattern = new MoltaItemInventory(GHOST_SLOTS) {
         @Override
         public int getSlotLimit(int slot) {
             return 1;
@@ -137,7 +137,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
     };
 
-    private final IItemHandler externalItemHandler;
+    private final MoltaItemHandler externalItemHandler;
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
@@ -148,12 +148,12 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     /** Real 3x3 crafting grid (used when unlocked). */
-    public ItemStackHandler getCraftingGrid() {
+    public MoltaItemInventory getCraftingGrid() {
         return craftingGrid;
     }
 
     /** The nine-slot ghost pattern container; each slot holds at most one sample item. */
-    public ItemStackHandler getGhostPattern() {
+    public MoltaItemInventory getGhostPattern() {
         return ghostPattern;
     }
 
@@ -254,7 +254,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
     }
 
-    private static void clearHandler(ItemStackHandler handler) {
+    private static void clearHandler(MoltaItemInventory handler) {
         for (int i = 0; i < handler.getSlots(); i++) {
             if (!handler.getStackInSlot(i).isEmpty()) {
                 handler.setStackInSlot(i, ItemStack.EMPTY);
@@ -262,7 +262,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
     }
 
-    private static boolean hasAnyItem(ItemStackHandler handler) {
+    private static boolean hasAnyItem(MoltaItemInventory handler) {
         for (int i = 0; i < handler.getSlots(); i++) {
             if (!handler.getStackInSlot(i).isEmpty()) {
                 return true;
@@ -287,7 +287,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     /** Computes the live output preview for any 3x3 item source without consuming items or requiring steam. */
-    public static ItemStack computePreviewResult(@Nullable Level level, @Nullable IItemHandler grid) {
+    public static ItemStack computePreviewResult(@Nullable Level level, @Nullable MoltaItemHandler grid) {
         if (level == null || grid == null || grid.getSlots() < GHOST_SLOTS) {
             return ItemStack.EMPTY;
         }
@@ -344,7 +344,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         if (segment == null) {
             return null;
         }
-        FluidStack template = segment.getFluidTemplate();
+        MoltaFluidStack template = segment.getFluidTemplate();
         if (!template.isEmpty() && !isSteamTankFluid(template)) {
             return null;
         }
@@ -412,7 +412,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
             return true;
         }
         if (amount > 0 && steamTank.getFluidAmount() >= amount) {
-            steamTank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+            steamTank.drain(amount, MoltaFluidHandler.FluidAction.EXECUTE);
             setChanged();
             return true;
         }
@@ -431,7 +431,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return externalItemHandler;
     }
 
@@ -582,7 +582,7 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
         if (level == null) {
             return List.of();
         }
-        ItemStackHandler source = patternLocked ? ghostPattern : craftingGrid;
+        MoltaItemInventory source = patternLocked ? ghostPattern : craftingGrid;
         List<ItemStack> pattern = new ArrayList<>(GHOST_SLOTS);
         boolean hasPatternItem = false;
         for (int i = 0; i < GHOST_SLOTS; i++) {
@@ -922,10 +922,10 @@ public class SteamCrafterBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     /** External item view that only accepts pattern-matched items into input slots while locked. */
-    private final class PatternRestrictedItemHandler implements IItemHandler {
-        private final IItemHandler delegate;
+    private final class PatternRestrictedItemHandler implements MoltaItemHandler {
+        private final MoltaItemHandler delegate;
 
-        private PatternRestrictedItemHandler(IItemHandler delegate) {
+        private PatternRestrictedItemHandler(MoltaItemHandler delegate) {
             this.delegate = delegate;
         }
 

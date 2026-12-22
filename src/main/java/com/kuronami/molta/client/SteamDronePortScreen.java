@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 /**
  * Steam drone port screen: steam bar (12,26), cargo fluid bar (28,26),
@@ -83,7 +83,7 @@ public class SteamDronePortScreen extends AbstractSteamMachineScreen<SteamDroneP
         }
         if (mouseX >= leftPos + x && mouseX < leftPos + x + BAR_W
                 && mouseY >= topPos + BAR_Y && mouseY < topPos + BAR_Y + BAR_H) {
-            FluidStack stack = null;
+            MoltaFluidStack stack = null;
             SteamDronePortBlockEntity port = menu.port();
             if (port != null) {
                 stack = steamBar ? port.getSteamTank().getFluidInTank(0) : port.getCargoFluidTank().getFluidInTank(0);

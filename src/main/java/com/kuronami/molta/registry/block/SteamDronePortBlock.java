@@ -39,10 +39,10 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidUtil;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Steam drone port (2x1x2): stores steam and cargo for the steam drone.
  * The controller cell owns the block entity and the other footprint cells
@@ -180,8 +180,8 @@ public class SteamDronePortBlock extends Block implements EntityBlock, IWrenchab
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.getBlockEntity(pos) instanceof SteamDronePortBlockEntity port) {
-            if (FluidUtil.getFluidHandler(stack.copyWithCount(1)).isPresent()) {
-                boolean handled = FluidUtil.interactWithFluidHandler(player, hand, port.bucketFluidHandler());
+            if (MoltaTransfer.get().hasFluidHandler(stack.copyWithCount(1))) {
+                boolean handled = MoltaTransfer.get().interactWithFluidHandler(player, hand, port.bucketFluidHandler());
                 if (handled) {
                     port.setChanged();
                     if (!level.isClientSide) {

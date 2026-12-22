@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 public class FluidFilterMenu extends AbstractContainerMenu {
     public static final int BUTTON_TOGGLE_MODE = 0;
@@ -37,9 +37,9 @@ public class FluidFilterMenu extends AbstractContainerMenu {
     public FluidFilterMenu(int windowId, Inventory playerInventory, FluidFilterBlockEntity filter) {
         super(ModMenus.FLUID_FILTER.get(), windowId);
         this.filter = filter;
-        ItemStackHandler inv = filter != null ? filter.getInventory() : new ItemStackHandler(5);
+        MoltaItemInventory inv = filter != null ? filter.getInventory() : new MoltaItemInventory(5);
         for (int i = 0; i < 5; i++) {
-            addSlot(new SlotItemHandler(inv, i, 44 + i * 18, 36));
+            addSlot(new MoltaSlot(inv, i, 44 + i * 18, 36));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

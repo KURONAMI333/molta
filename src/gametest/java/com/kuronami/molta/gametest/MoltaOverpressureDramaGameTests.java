@@ -28,8 +28,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -69,13 +69,13 @@ public class MoltaOverpressureDramaGameTests {
     /** Fills through the pipe handler in rate-sized chunks; returns mB accepted. */
     private static int fillViaPipe(GameTestHelper helper, BlockPos pos, int targetMb) {
         FluidPipeBlockEntity pipe = helper.getBlockEntity(pos);
-        IFluidHandler handler = pipe.handler(null);
+        MoltaFluidHandler handler = pipe.handler(null);
         int total = 0;
         int guard = 0;
         while (total < targetMb && guard++ < 1000) {
             int want = Math.min(FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK, targetMb - total);
-            int accepted = handler.fill(new FluidStack(ModFluids.STEAM.get(), want),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int accepted = handler.fill(new MoltaFluidStack(ModFluids.STEAM.get(), want),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             if (accepted <= 0) {
                 break;
             }
@@ -102,7 +102,7 @@ public class MoltaOverpressureDramaGameTests {
 
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
         boiler.setOverdriveBypass(false);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 8000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
 
         helper.runAfterDelay(80, () -> {

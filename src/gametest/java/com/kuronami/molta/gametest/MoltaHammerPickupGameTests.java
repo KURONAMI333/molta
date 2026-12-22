@@ -47,9 +47,9 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -162,8 +162,8 @@ public class MoltaHammerPickupGameTests {
         ModBlocks.LARGE_BRONZE_TANK.get().setPlacedBy(helper.getLevel(), absCore,
                 helper.getBlockState(core), null, ItemStack.EMPTY);
         LargeBronzeTankBlockEntity tank = helper.getBlockEntity(core);
-        int filled = tank.externalFluidHandler().fill(new FluidStack(Fluids.WATER, 10_000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int filled = tank.externalFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 10_000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(10_000, filled, "tank did not accept 10000 mB water");
 
         BlockPos proxy = core.offset(1, 1, 0);
@@ -251,10 +251,10 @@ public class MoltaHammerPickupGameTests {
         ((PressureDrumBlock) ModBlocks.PRESSURE_DRUM.get()).setPlacedBy(helper.getLevel(),
                 helper.absolutePos(drumPos), drumState, null, ItemStack.EMPTY);
         PressureDrumBlockEntity drum = helper.getBlockEntity(drumPos);
-        int first = drum.externalFluidHandler().fill(new FluidStack(ModFluids.STEAM.get(), 2400),
-                IFluidHandler.FluidAction.EXECUTE);
-        int second = drum.externalFluidHandler().fill(new FluidStack(ModFluids.STEAM.get(), 2400),
-                IFluidHandler.FluidAction.EXECUTE);
+        int first = drum.externalFluidHandler().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 2400),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        int second = drum.externalFluidHandler().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 2400),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(2400, first, "first pressure drum steam fill");
         helper.assertValueEqual(2400, second, "second pressure drum steam fill");
         helper.assertValueEqual(4800, drum.externalFluidHandler().getFluidInTank(0).getAmount(),
@@ -281,13 +281,13 @@ public class MoltaHammerPickupGameTests {
         replacePickedBlock(helper, player, drumPos, drumState, picked);
         PressureDrumBlockEntity restored = helper.getBlockEntity(drumPos);
         helper.assertTrue(restored != null, "re-placed pressure drum has no block entity");
-        FluidStack savedShare = restored.getSavedPoolShare();
+        MoltaFluidStack savedShare = restored.getSavedPoolShare();
         helper.assertTrue(savedShare.getFluid() == ModFluids.STEAM.get() && savedShare.getAmount() == 4800,
                 "pressure drum saved steam share not restored: " + savedShare);
         helper.runAfterDelay(10, () -> {
             PressureDrumBlockEntity live = helper.getBlockEntity(drumPos);
             helper.assertTrue(live != null, "re-placed pressure drum block entity vanished");
-            FluidStack held = live.externalFluidHandler().getFluidInTank(0);
+            MoltaFluidStack held = live.externalFluidHandler().getFluidInTank(0);
             helper.assertTrue(held.getFluid() == ModFluids.STEAM.get() && held.getAmount() == 4800,
                     "pressure drum steam not restored into its pool: " + held);
             helper.succeed();
@@ -299,8 +299,8 @@ public class MoltaHammerPickupGameTests {
         BlockPos tankPos = new BlockPos(2, 1, 2);
         helper.setBlock(tankPos, ModBlocks.CAST_IRON_TANK.get());
         CastIronTankBlockEntity tank = helper.getBlockEntity(tankPos);
-        int filled = tank.getFluidHandler().fill(new FluidStack(Fluids.WATER, 5000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int filled = tank.getFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 5000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(5000, filled, "standalone tank did not accept water");
         helper.assertValueEqual(5000, tank.getFluidAmountMb(), "standalone tank fluid before pickup");
 
@@ -328,8 +328,8 @@ public class MoltaHammerPickupGameTests {
         BlockPos oilSourcePos = new BlockPos(4, 1, 2);
         helper.setBlock(oilSourcePos, ModBlocks.CAST_IRON_TANK.get());
         CastIronTankBlockEntity oilSource = helper.getBlockEntity(oilSourcePos);
-        int oilFilled = oilSource.getFluidHandler().fill(new FluidStack(ModFluids.CATALYST_OIL.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int oilFilled = oilSource.getFluidHandler().fill(new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(1000, oilFilled, "oil source tank did not accept catalyst oil");
         Player oilPlayer = sneakingPlayerWithHammer(helper);
         InteractionResult oilPickup = hammerUseOn(helper, oilPlayer, oilSourcePos);
@@ -354,8 +354,8 @@ public class MoltaHammerPickupGameTests {
         BlockPos waterSourcePos = new BlockPos(2, 1, 4);
         helper.setBlock(waterSourcePos, ModBlocks.CAST_IRON_TANK.get());
         CastIronTankBlockEntity waterSource = helper.getBlockEntity(waterSourcePos);
-        int waterFilled = waterSource.getFluidHandler().fill(new FluidStack(Fluids.WATER, 2000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int waterFilled = waterSource.getFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 2000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(2000, waterFilled, "water source tank did not accept water");
         Player waterPlayer = sneakingPlayerWithHammer(helper);
         InteractionResult waterPickup = hammerUseOn(helper, waterPlayer, waterSourcePos);
@@ -439,8 +439,8 @@ public class MoltaHammerPickupGameTests {
         crafter.getGhostPattern().setStackInSlot(0, new ItemStack(Items.OAK_PLANKS));
         crafter.getGhostPattern().setStackInSlot(4, new ItemStack(Items.STICK));
         crafter.getInventory().setStackInSlot(0, new ItemStack(Items.OAK_PLANKS, 3));
-        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 3200),
-                IFluidHandler.FluidAction.EXECUTE);
+        crafter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 3200),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         ItemStack pickedCrafter = pickUpWithSneakHammer(helper, crafterPos, ModBlocks.STEAM_CRAFTER.get(),
                 ModItems.STEAM_CRAFTER.get(), 3.0);
         helper.assertTrue(crafter.getInventory().getStackInSlot(0).isEmpty(),
@@ -470,8 +470,8 @@ public class MoltaHammerPickupGameTests {
         helper.setBlock(breakerPos, breakerState);
         SteamBreakerBlockEntity breaker = helper.getBlockEntity(breakerPos);
         breaker.getInventory().setStackInSlot(2, new ItemStack(Items.COBBLESTONE, 12));
-        breaker.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 3500),
-                IFluidHandler.FluidAction.EXECUTE);
+        breaker.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 3500),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         ItemStack pickedBreaker = pickUpWithSneakHammer(helper, breakerPos, ModBlocks.STEAM_BREAKER.get(),
                 ModItems.STEAM_BREAKER.get(), 3.0);
         helper.assertTrue(breaker.getInventory().getStackInSlot(2).isEmpty(),
@@ -492,9 +492,9 @@ public class MoltaHammerPickupGameTests {
         helper.setBlock(bottlerPos, bottlerState);
         FluidBottlerBlockEntity bottler = helper.getBlockEntity(bottlerPos);
         bottler.toggleDrainMode();
-        bottler.getFluidTank().fill(new FluidStack(Fluids.WATER, 1500), IFluidHandler.FluidAction.EXECUTE);
-        bottler.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2600),
-                IFluidHandler.FluidAction.EXECUTE);
+        bottler.getFluidTank().fill(new MoltaFluidStack(Fluids.WATER, 1500), MoltaFluidHandler.FluidAction.EXECUTE);
+        bottler.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 2600),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         bottler.getInventory().setStackInSlot(0, new ItemStack(Items.GLASS_BOTTLE, 2));
         helper.assertTrue(bottler.isDrainMode(), "fluid bottler did not enter drain mode");
         ItemStack pickedBottler = pickUpWithSneakHammer(helper, bottlerPos, ModBlocks.FLUID_BOTTLER.get(),
@@ -547,7 +547,7 @@ public class MoltaHammerPickupGameTests {
         helper.assertTrue(!picked.isEmpty(), "picked scavenger dock item missing from inventory");
         var blockEntityData = picked.get(DataComponents.BLOCK_ENTITY_DATA);
         helper.assertTrue(blockEntityData != null, "picked scavenger dock has no block entity data");
-        ItemStackHandler saved = new ItemStackHandler(SteamScavengerDockBlockEntity.BUFFER_SLOTS);
+        MoltaItemInventory saved = new MoltaItemInventory(SteamScavengerDockBlockEntity.BUFFER_SLOTS);
         saved.deserializeNBT(helper.getLevel().registryAccess(),
                 blockEntityData.copyTag().getCompound("Inventory"));
         int savedDiamonds = 0;

@@ -20,8 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -81,13 +81,13 @@ public class MoltaMagmaCoreMonumentGameTests {
 
     private static void fillCore(GameTestHelper helper, boolean coolant) {
         MagmaCoreBlockEntity core = core(helper);
-        core.getWaterTank().fill(new FluidStack(Fluids.WATER, MagmaCoreBlockEntity.WATER_CAPACITY_MB),
-                IFluidHandler.FluidAction.EXECUTE);
-        core.getFuelTank().fill(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(),
-                MagmaCoreBlockEntity.FUEL_CAPACITY_MB), IFluidHandler.FluidAction.EXECUTE);
+        core.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, MagmaCoreBlockEntity.WATER_CAPACITY_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        core.getFuelTank().fill(new MoltaFluidStack(ModFluids.GEOTHERMAL_FUEL.get(),
+                MagmaCoreBlockEntity.FUEL_CAPACITY_MB), MoltaFluidHandler.FluidAction.EXECUTE);
         if (coolant) {
-            core.getCoolantTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(),
-                    MagmaCoreBlockEntity.COOLANT_CAPACITY_MB), IFluidHandler.FluidAction.EXECUTE);
+            core.getCoolantTank().fill(new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(),
+                    MagmaCoreBlockEntity.COOLANT_CAPACITY_MB), MoltaFluidHandler.FluidAction.EXECUTE);
         }
     }
 
@@ -157,10 +157,10 @@ public class MoltaMagmaCoreMonumentGameTests {
     public static void magmaCoreMakesNoSteamWithoutWater(GameTestHelper helper) {
         helper.setBlock(CORE, ModBlocks.MAGMA_CORE_CONTROLLER.get());
         MagmaCoreBlockEntity core = core(helper);
-        core.getFuelTank().fill(new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(),
-                MagmaCoreBlockEntity.FUEL_CAPACITY_MB), IFluidHandler.FluidAction.EXECUTE);
-        core.getCoolantTank().fill(new FluidStack(ModFluids.COOLANT_FLUID.get(),
-                MagmaCoreBlockEntity.COOLANT_CAPACITY_MB), IFluidHandler.FluidAction.EXECUTE);
+        core.getFuelTank().fill(new MoltaFluidStack(ModFluids.GEOTHERMAL_FUEL.get(),
+                MagmaCoreBlockEntity.FUEL_CAPACITY_MB), MoltaFluidHandler.FluidAction.EXECUTE);
+        core.getCoolantTank().fill(new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(),
+                MagmaCoreBlockEntity.COOLANT_CAPACITY_MB), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.runAfterDelay(200, () -> {
             MagmaCoreBlockEntity finished = core(helper);
             helper.assertValueEqual(0, finished.getOutputAmount(),
@@ -178,8 +178,8 @@ public class MoltaMagmaCoreMonumentGameTests {
         BlockPos topPipe = CORE.offset(0, 3, 0);
         helper.setBlock(sidePipe, pipeFacing(Direction.WEST));
         helper.setBlock(topPipe, pipeFacing(Direction.DOWN));
-        core(helper).getOutputTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(),
-                MagmaCoreBlockEntity.OUTPUT_CAPACITY_MB), IFluidHandler.FluidAction.EXECUTE);
+        core(helper).getOutputTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(),
+                MagmaCoreBlockEntity.OUTPUT_CAPACITY_MB), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.runAfterDelay(100, () -> {
             FluidPipeBlockEntity side = helper.getBlockEntity(sidePipe);
             FluidPipeBlockEntity top = helper.getBlockEntity(topPipe);

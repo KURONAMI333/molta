@@ -18,9 +18,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -36,9 +36,9 @@ import java.util.List;
 public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
     public static final int STEAM_CAPACITY_MB = 4000;
 
-    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+    private final MoltaFluidTank steamTank = new MoltaFluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get());
-    private final IFluidHandler externalHandler = new ChargingStandHandler();
+    private final MoltaFluidHandler externalHandler = new ChargingStandHandler();
 
     private final MachineAnimation<SteamChargingStandBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0);
@@ -56,7 +56,7 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
         super(ModBlockEntities.STEAM_CHARGING_STAND.get(), pos, state);
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return steamTank;
     }
 
@@ -92,7 +92,7 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalHandler;
     }
 
@@ -133,7 +133,7 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
             int moved = Math.min(space,
                     Math.min(SteamGearLogic.CHARGE_RATE_MB_PER_TICK, steamTank.getFluidAmount()));
             if (moved > 0) {
-                FluidStack drained = steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                MoltaFluidStack drained = steamTank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
                 if (!drained.isEmpty()) {
                     buggy.setSteamMb(buggy.getSteamMb() + drained.getAmount());
                     charging = true;
@@ -153,7 +153,7 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
         if (moved <= 0) {
             return false;
         }
-        FluidStack drained = steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = steamTank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
         if (drained.isEmpty()) {
             return false;
         }
@@ -210,7 +210,7 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
             return 0;
         }
         int before = steamTank.getFluidAmount();
-        FluidStack drained = steamTank.drain(maxMb, IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = steamTank.drain(maxMb, MoltaFluidHandler.FluidAction.EXECUTE);
         if (drained.isEmpty() || drained.getAmount() <= 0) {
             return 0;
         }
@@ -291,14 +291,14 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
         return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private final class ChargingStandHandler implements IFluidHandler {
+    private final class ChargingStandHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return steamTank.getFluidInTank(0);
         }
 
@@ -308,25 +308,25 @@ public class SteamChargingStandBlockEntity extends BlockEntity implements GeoBlo
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return steamTank.isFluidValid(0, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             return steamTank.fill(resource, action);
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || resource.getFluid() != ModFluids.STEAM.get()) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return steamTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return steamTank.drain(maxDrain, action);
         }
     }

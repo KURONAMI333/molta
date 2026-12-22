@@ -32,9 +32,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -57,10 +57,10 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
     private final MachineAnimation<CrucibleMelterBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
-    private final FluidTank outputTank = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
+    private final MoltaFluidTank outputTank = new MoltaFluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
     private Fluid lastSyncedFluid;
     private int lastSyncedAmount = -1;
-    private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
+    private final MoltaFluidHandler combinedFluidHandler = new CombinedFluidHandler();
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
@@ -127,7 +127,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         return effectiveTicks;
     }
 
-    public FluidTank getOutputTank() {
+    public MoltaFluidTank getOutputTank() {
         return outputTank;
     }
 
@@ -146,15 +146,15 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return combinedFluidHandler;
     }
 
-    private boolean canHoldOutput(FluidStack out) {
+    private boolean canHoldOutput(MoltaFluidStack out) {
         if (out.isEmpty()) {
             return true;
         }
-        FluidStack current = outputTank.getFluidInTank(0);
+        MoltaFluidStack current = outputTank.getFluidInTank(0);
         if (current.isEmpty()) {
             return out.getAmount() <= TANK_CAPACITY_MB;
         }
@@ -198,7 +198,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         currentRecipe = recipe;
         effectiveTicks = effectiveTicksFor(recipe.getTicks());
         int batch = availableBatches(0, 1);
-        FluidStack batchOutput = scaledFluid(recipe.getOutput(), batch);
+        MoltaFluidStack batchOutput = scaledFluid(recipe.getOutput(), batch);
         if (batch <= 0 || !canHoldOutput(batchOutput)) {
             setActive(false);
             return;
@@ -210,7 +210,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            int filled = outputTank.fill(batchOutput, IFluidHandler.FluidAction.EXECUTE);
+            int filled = outputTank.fill(batchOutput, MoltaFluidHandler.FluidAction.EXECUTE);
             if (filled < batchOutput.getAmount()) {
                 progress = effectiveTicks;
                 setActive(false);
@@ -316,7 +316,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
 
     @Override
     protected void syncMachineFluids(ServerLevel serverLevel) {
-        FluidStack current = outputTank.getFluidInTank(0);
+        MoltaFluidStack current = outputTank.getFluidInTank(0);
         Fluid fluid = current.isEmpty() ? null : current.getFluid();
         int amount = current.getAmount();
         boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
@@ -344,7 +344,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         if (tag.contains("OutputTank")) {
             outputTank.readFromNBT(provider, tag.getCompound("OutputTank"));
         }
-        FluidStack loaded = outputTank.getFluidInTank(0);
+        MoltaFluidStack loaded = outputTank.getFluidInTank(0);
         lastSyncedFluid = loaded.isEmpty() ? null : loaded.getFluid();
         lastSyncedAmount = loaded.getAmount();
         if (tag.contains("Deployed")) {
@@ -353,18 +353,18 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
     }
 
     /** Tank 0: steam (fill-only). Tank 1: molten output (drain-only). */
-    private final class CombinedFluidHandler implements IFluidHandler {
+    private final class CombinedFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             if (tank == 0) {
                 return steamTank.getFluidInTank(0);
             }
-            return tank == 1 ? outputTank.getFluidInTank(0) : FluidStack.EMPTY;
+            return tank == 1 ? outputTank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -373,7 +373,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             if (tank == 0) {
                 return isSteam(stack);
             }
@@ -381,7 +381,7 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || !isSteam(resource)) {
                 return 0;
             }
@@ -389,15 +389,15 @@ public class CrucibleMelterBlockEntity extends AbstractSteamProcessingBlockEntit
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || isSteam(resource)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return outputTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return outputTank.drain(maxDrain, action);
         }
     }

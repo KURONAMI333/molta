@@ -31,15 +31,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaTransfer;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -70,20 +69,20 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
     private static final GameProfile FAKE_PROFILE = new GameProfile(
             UUID.nameUUIDFromBytes("molta-steam-breaker".getBytes(StandardCharsets.UTF_8)), "Molta");
 
-    private final FluidTank tank = new FluidTank(CAPACITY_MB, SteamBreakerBlockEntity::isSteamFluid) {
+    private final MoltaFluidTank tank = new MoltaFluidTank(CAPACITY_MB, SteamBreakerBlockEntity::isSteamFluid) {
         @Override
         protected void onContentsChanged() {
             setChanged();
         }
     };
-    private final ItemStackHandler inventory = new ItemStackHandler(BUFFER_SLOTS) {
+    private final MoltaItemInventory inventory = new MoltaItemInventory(BUFFER_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
-    private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
-    private final IItemHandler externalItemHandler = new ExtractOnlyItemHandler();
+    private final MoltaFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
+    private final MoltaItemHandler externalItemHandler = new ExtractOnlyItemHandler();
 
     private final MachineAnimation<SteamBreakerBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0);
@@ -103,7 +102,7 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
         super(ModBlockEntities.STEAM_BREAKER.get(), pos, state);
     }
 
-    public static boolean isSteamFluid(FluidStack stack) {
+    public static boolean isSteamFluid(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -111,19 +110,19 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
         return fluid == ModFluids.STEAM.get() || fluid.is(STEAM_TAG);
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return tank;
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalFluidHandler;
     }
 
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return externalItemHandler;
     }
 
@@ -170,7 +169,7 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
                 setChanged();
             }
             if (miningTicks + 1 < MINING_TICKS) {
-                tank.drain(STEAM_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
+                tank.drain(STEAM_PER_TICK, MoltaFluidHandler.FluidAction.EXECUTE);
                 miningTicks++;
                 active = true;
                 setChanged();
@@ -213,7 +212,7 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
             blockedCooldown = OUTPUT_BLOCKED_COOLDOWN_TICKS;
             return;
         }
-        tank.drain(STEAM_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
+        tank.drain(STEAM_PER_TICK, MoltaFluidHandler.FluidAction.EXECUTE);
         active = true;
         serverLevel.removeBlock(targetPos, false);
         serverLevel.levelEvent(2001, targetPos, Block.getId(state));
@@ -221,7 +220,7 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
             if (drop.isEmpty()) {
                 continue;
             }
-            ItemStack leftover = ItemHandlerHelper.insertItemStacked(inventory, drop.copy(), false);
+            ItemStack leftover = MoltaTransfer.insertItemStacked(inventory, drop.copy(), false);
             if (!leftover.isEmpty()) {
                 Block.popResource(serverLevel, targetPos, leftover);
             }
@@ -255,7 +254,7 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
         if (drops.isEmpty()) {
             return true;
         }
-        ItemStackHandler preview = new ItemStackHandler(BUFFER_SLOTS);
+        MoltaItemInventory preview = new MoltaItemInventory(BUFFER_SLOTS);
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             preview.setStackInSlot(slot, inventory.getStackInSlot(slot).copy());
         }
@@ -263,7 +262,7 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
             if (drop.isEmpty()) {
                 continue;
             }
-            ItemStack remainder = ItemHandlerHelper.insertItemStacked(preview, drop.copy(), false);
+            ItemStack remainder = MoltaTransfer.insertItemStacked(preview, drop.copy(), false);
             if (!remainder.isEmpty()) {
                 return false;
             }
@@ -322,10 +321,9 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
             if (!remaining.isEmpty()) {
                 BlockPos backPos = worldPosition.relative(facing.getOpposite());
                 if (serverLevel.isLoaded(backPos)) {
-                    IItemHandler back = serverLevel.getCapability(Capabilities.ItemHandler.BLOCK,
-                            backPos, facing);
+                    MoltaItemHandler back = MoltaTransfer.get().findBlockItem(serverLevel, backPos, facing);
                     if (back != null) {
-                        ItemStack left = ItemHandlerHelper.insertItem(back, remaining.copy(), false);
+                        ItemStack left = MoltaTransfer.insertItem(back, remaining.copy(), false);
                         int moved = remaining.getCount() - left.getCount();
                         if (moved > 0) {
                             remaining.shrink(moved);
@@ -404,15 +402,15 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
     }
 
     /** Fill-only external view: pipes push steam in, never pull it out. */
-    private final class FillOnlyFluidHandler implements IFluidHandler {
+    private final class FillOnlyFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return tank == 0 ? SteamBreakerBlockEntity.this.tank.getFluidInTank(0) : FluidStack.EMPTY;
+        public MoltaFluidStack getFluidInTank(int tank) {
+            return tank == 0 ? SteamBreakerBlockEntity.this.tank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -421,12 +419,12 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 && isSteamFluid(stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || !isSteamFluid(resource)) {
                 return 0;
             }
@@ -434,18 +432,18 @@ public class SteamBreakerBlockEntity extends BlockEntity implements GeoBlockEnti
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 
     /** Extract-only external view: pipes and hoppers pull drops, never insert. */
-    private final class ExtractOnlyItemHandler implements IItemHandler {
+    private final class ExtractOnlyItemHandler implements MoltaItemHandler {
         @Override
         public int getSlots() {
             return inventory.getSlots();

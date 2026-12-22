@@ -66,7 +66,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -215,7 +215,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
     private int nozzleCooldown;
     private final java.util.List<BlockPos> cachedChargingStandPositions = new java.util.ArrayList<>();
 
-    private final ItemStackHandler loadout = new ItemStackHandler(TOTAL_SLOTS) {
+    private final MoltaItemInventory loadout = new MoltaItemInventory(TOTAL_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
             super.onContentsChanged(slot);
@@ -269,7 +269,7 @@ public class SteamAutomatonEntity extends PathfinderMob implements GeoEntity, Me
     // -- loadout API -----------------------------------------------------------
 
     /** Mutable 24-slot loadout backing the automaton menu. */
-    public ItemStackHandler getLoadout() {
+    public MoltaItemInventory getLoadout() {
         return loadout;
     }
 

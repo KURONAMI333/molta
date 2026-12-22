@@ -36,7 +36,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 import net.neoforged.neoforge.common.extensions.IRecipeOutputExtension;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -1573,13 +1573,13 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private static void distilling(RecipeOutput output, String name, Ingredient inputA, int inputACount,
-            Ingredient inputB, int inputBCount, FluidStack inputFluid, FluidStack outputFluid, int ticks) {
+            Ingredient inputB, int inputBCount, MoltaFluidStack inputFluid, MoltaFluidStack outputFluid, int ticks) {
         distilling(output, name, inputA, inputACount, inputB, inputBCount, inputFluid, outputFluid,
                 ItemStack.EMPTY, ticks);
     }
 
     private static void distilling(RecipeOutput output, String name, Ingredient inputA, int inputACount,
-            Ingredient inputB, int inputBCount, FluidStack inputFluid, FluidStack outputFluid,
+            Ingredient inputB, int inputBCount, MoltaFluidStack inputFluid, MoltaFluidStack outputFluid,
             ItemStack result, int ticks) {
         DistillingRecipe recipe = new DistillingRecipe(inputA, inputACount, inputB, inputBCount,
                 inputFluid, outputFluid, result, ticks);
@@ -1587,81 +1587,81 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private static void buildDistillingRecipes(RecipeOutput output) {
-        FluidStack water500 = new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500);
-        FluidStack catalyst250 = new FluidStack(ModFluids.CATALYST_OIL.get(), 250);
-        FluidStack lava1000 = new FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000);
+        MoltaFluidStack water500 = new MoltaFluidStack(net.minecraft.world.level.material.Fluids.WATER, 500);
+        MoltaFluidStack catalyst250 = new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 250);
+        MoltaFluidStack lava1000 = new MoltaFluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000);
         distilling(output, "catalyst_oil", Ingredient.of(ItemTags.COALS), 2,
                 Ingredient.of(itemTag("seeds")), 4, water500,
-                new FluidStack(ModFluids.CATALYST_OIL.get(), 500), 120);
+                new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 500), 120);
         // Industrial coolant: lapis mineral salt + lead dust thermal additive in water.
         distilling(output, "coolant_fluid", Ingredient.of(Items.LAPIS_LAZULI), 1,
                 Ingredient.of(ModItems.LEAD_DUST.get()), 1, water500,
-                new FluidStack(ModFluids.COOLANT_FLUID.get(), 1000), 120);
+                new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(), 1000), 120);
         // Geothermal fuel, 100% overworld: lava + coal dust + a cinder-gold catalyst.
         distilling(output, "geothermal_fuel", Ingredient.of(ModItems.COAL_DUST.get()), 2,
                 Ingredient.of(ModItems.CINDER_GOLD_DUST.get()), 1, lava1000,
-                new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
+                new MoltaFluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
         // Alternative: catalyst oil + coal dust over a magma block (no lava plumbing).
         distilling(output, "geothermal_fuel_catalyst", Ingredient.of(ModItems.COAL_DUST.get()), 2,
                 Ingredient.of(Items.MAGMA_BLOCK), 1, catalyst250,
-                new FluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
+                new MoltaFluidStack(ModFluids.GEOTHERMAL_FUEL.get(), 500), 120);
         // Rare-metal refining: raw ore + coal dust + catalyst oil in the alembic
         // yields two refined ingots. The dust keeps the same 1:1 reversible
         // route every other metal dust has (crush an ingot, smelt it back).
         distilling(output, "tantalum_refining", Ingredient.of(ModItems.RAW_TANTALUM.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
-                FluidStack.EMPTY, new ItemStack(ModItems.TANTALUM_INGOT.get(), 2), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(ModItems.TANTALUM_INGOT.get(), 2), 120);
         distilling(output, "palladium_refining", Ingredient.of(ModItems.RAW_PALLADIUM.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
-                FluidStack.EMPTY, new ItemStack(ModItems.PALLADIUM_INGOT.get(), 2), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(ModItems.PALLADIUM_INGOT.get(), 2), 120);
         // Growth mist: any plant matter works, so modded and vanilla plants alike feed it.
         TagKey<Item> growthMistPlants = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "growth_mist_plants"));
         distilling(output, "growth_mist", Ingredient.of(growthMistPlants), 2,
                 Ingredient.EMPTY, 0, water500,
-                new FluidStack(ModFluids.GROWTH_MIST.get(), 1000), 120);
+                new MoltaFluidStack(ModFluids.GROWTH_MIST.get(), 1000), 120);
         // Healing mist: any food item works, including foods from other mods.
         distilling(output, "healing_mist", Ingredient.of(itemTag("foods")), 1,
                 Ingredient.EMPTY, 0, water500,
-                new FluidStack(ModFluids.HEALING_MIST.get(), 1000), 120);
+                new MoltaFluidStack(ModFluids.HEALING_MIST.get(), 1000), 120);
         // Industrial vanilla reagents. Every output is a dead end for these
         // inputs, so no recipe loop can close.
         distilling(output, "slime_ball", Ingredient.of(Items.WHEAT), 2,
                 Ingredient.of(ModItems.SAWDUST.get()), 2, water500,
-                FluidStack.EMPTY, new ItemStack(Items.SLIME_BALL, 2), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.SLIME_BALL, 2), 120);
         distilling(output, "gunpowder", Ingredient.of(ModItems.COAL_DUST.get()), 2,
                 Ingredient.of(Items.SAND), 1, catalyst250,
-                FluidStack.EMPTY, new ItemStack(Items.GUNPOWDER, 3), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.GUNPOWDER, 3), 120);
         distilling(output, "blaze_powder", Ingredient.of(ModItems.GOLD_DUST.get()), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
-                FluidStack.EMPTY, new ItemStack(Items.BLAZE_POWDER, 2), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.BLAZE_POWDER, 2), 120);
         distilling(output, "bone_meal", Ingredient.of(Items.BONE), 1,
                 Ingredient.of(ModItems.SAWDUST.get()), 1, water500,
-                FluidStack.EMPTY, new ItemStack(Items.BONE_MEAL, 4), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.BONE_MEAL, 4), 120);
         // Vanilla item synthesis helpers.
         distilling(output, "leather", Ingredient.of(Items.ROTTEN_FLESH), 2,
                 Ingredient.of(ModItems.SAWDUST.get()), 2, water500,
-                FluidStack.EMPTY, new ItemStack(Items.LEATHER), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.LEATHER), 120);
         distilling(output, "prismarine_shard", Ingredient.of(Items.LAPIS_LAZULI), 1,
                 Ingredient.of(Items.SAND), 2, water500,
-                FluidStack.EMPTY, new ItemStack(Items.PRISMARINE_SHARD, 2), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.PRISMARINE_SHARD, 2), 120);
         distilling(output, "quartz", Ingredient.of(Items.SAND), 2,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, catalyst250,
-                FluidStack.EMPTY, new ItemStack(Items.QUARTZ, 2), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.QUARTZ, 2), 120);
         // Lava is never amplified: magma melts down to 250 mB, and obsidian
         // returns exactly the 1000 mB it costs to make.
         distilling(output, "magma_block", Ingredient.of(Items.COBBLESTONE), 1,
                 Ingredient.of(ModItems.COAL_DUST.get()), 1, lava1000,
-                FluidStack.EMPTY, new ItemStack(Items.MAGMA_BLOCK), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.MAGMA_BLOCK), 120);
         distilling(output, "obsidian", Ingredient.of(Items.COBBLESTONE), 1,
                 Ingredient.EMPTY, 0, lava1000,
-                FluidStack.EMPTY, new ItemStack(Items.OBSIDIAN), 120);
+                MoltaFluidStack.EMPTY, new ItemStack(Items.OBSIDIAN), 120);
         distilling(output, "ender_pearl", Ingredient.of(Items.LAPIS_LAZULI), 2,
-                Ingredient.of(Items.QUARTZ), 2, new FluidStack(ModFluids.CATALYST_OIL.get(), 500),
-                FluidStack.EMPTY, new ItemStack(Items.ENDER_PEARL), 120);
+                Ingredient.of(Items.QUARTZ), 2, new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 500),
+                MoltaFluidStack.EMPTY, new ItemStack(Items.ENDER_PEARL), 120);
     }
 
-    private static void quenching(RecipeOutput output, String name, Ingredient input, FluidStack quenchFluid,
+    private static void quenching(RecipeOutput output, String name, Ingredient input, MoltaFluidStack quenchFluid,
             ItemStack result, int ticks) {
         QuenchingRecipe recipe = new QuenchingRecipe(input, 1, quenchFluid, result, ticks);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching/" + name), recipe, null);
@@ -1671,11 +1671,11 @@ public class ModRecipeProvider extends RecipeProvider {
         // Quenching bath direct plate forging from rare-metal ingots.
         quenching(output, "tantalum_plate",
                 Ingredient.of(ModItems.TANTALUM_INGOT.get()),
-                new FluidStack(ModFluids.CATALYST_OIL.get(), 100),
+                new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 100),
                 new ItemStack(ModItems.TANTALUM_PLATE.get(), 1), 120);
         quenching(output, "palladium_plate",
                 Ingredient.of(ModItems.PALLADIUM_INGOT.get()),
-                new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
+                new MoltaFluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
                 new ItemStack(ModItems.PALLADIUM_PLATE.get(), 1), 90);
     }
 
@@ -1988,18 +1988,18 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private static void melting(RecipeOutput output, String name, Ingredient input, String metal, int amount) {
-        var recipe = new MeltingRecipe(input, new FluidStack(ModFluids.sourceFor(metal).get(), amount), 80);
+        var recipe = new MeltingRecipe(input, new MoltaFluidStack(ModFluids.sourceFor(metal).get(), amount), 80);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "melting/" + name), recipe, null);
     }
 
     private static void meltingFluid(RecipeOutput output, String name, Ingredient input, Fluid fluid, int amount) {
-        var recipe = new MeltingRecipe(input, new FluidStack(fluid, amount), 80);
+        var recipe = new MeltingRecipe(input, new MoltaFluidStack(fluid, amount), 80);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "melting/" + name), recipe, null);
     }
 
     private static void meltingCompat(RecipeOutput output, String name, Ingredient input, String metal,
             int amount, String guardPath) {
-        var recipe = new MeltingRecipe(input, new FluidStack(ModFluids.sourceFor(metal).get(), amount), 80);
+        var recipe = new MeltingRecipe(input, new MoltaFluidStack(ModFluids.sourceFor(metal).get(), amount), 80);
         var guard = new NotCondition(new TagEmptyCondition(
                 ResourceLocation.fromNamespaceAndPath("c", guardPath)));
         ((IRecipeOutputExtension) output).accept(
@@ -2028,14 +2028,14 @@ public class ModRecipeProvider extends RecipeProvider {
     private static void alloying(RecipeOutput output, String name, TagKey<Fluid> inputA, int amountA,
             TagKey<Fluid> inputB, int amountB, Fluid result, int resultAmount) {
         var recipe = new AlloyingRecipe(inputA, amountA, inputB, amountB,
-                new FluidStack(result, resultAmount), 60);
+                new MoltaFluidStack(result, resultAmount), 60);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "alloying/" + name), recipe, null);
     }
 
     private static void alloyingCompat(RecipeOutput output, String name, TagKey<Fluid> inputA, int amountA,
             TagKey<Fluid> inputB, int amountB, Fluid result, int resultAmount, String guardPath) {
         var recipe = new AlloyingRecipe(inputA, amountA, inputB, amountB,
-                new FluidStack(result, resultAmount), 60);
+                new MoltaFluidStack(result, resultAmount), 60);
         var guard = new NotCondition(new TagEmptyCondition(
                 ResourceLocation.fromNamespaceAndPath("c", guardPath)));
         ((IRecipeOutputExtension) output).accept(

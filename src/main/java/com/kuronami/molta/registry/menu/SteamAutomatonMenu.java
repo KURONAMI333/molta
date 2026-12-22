@@ -7,8 +7,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 import javax.annotation.Nullable;
 
@@ -59,8 +59,8 @@ public class SteamAutomatonMenu extends AbstractContainerMenu {
     public SteamAutomatonMenu(int containerId, Inventory playerInv, @Nullable SteamAutomatonEntity automaton) {
         super(ModMenus.STEAM_AUTOMATON.get(), containerId);
         this.automaton = automaton;
-        ItemStackHandler loadout = automaton != null
-                ? automaton.getLoadout() : new ItemStackHandler(MACHINE_SLOTS);
+        MoltaItemInventory loadout = automaton != null
+                ? automaton.getLoadout() : new MoltaItemInventory(MACHINE_SLOTS);
 
         addSlot(new AutomatonSlot(loadout, SteamAutomatonEntity.SLOT_WEAPON, WEAPON_X, WEAPON_Y));
         addSlot(new AutomatonSlot(loadout, SteamAutomatonEntity.SLOT_SHIELD, SHIELD_X, SHIELD_Y));
@@ -182,10 +182,10 @@ public class SteamAutomatonMenu extends AbstractContainerMenu {
     }
 
     /** Loadout slot gated by the automaton's own item filter. */
-    private class AutomatonSlot extends SlotItemHandler {
+    private class AutomatonSlot extends MoltaSlot {
         private final int index;
 
-        AutomatonSlot(ItemStackHandler handler, int index, int x, int y) {
+        AutomatonSlot(MoltaItemInventory handler, int index, int x, int y) {
             super(handler, index, x, y);
             this.index = index;
         }

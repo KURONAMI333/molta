@@ -28,7 +28,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -73,7 +73,7 @@ public class SubterraneanBoreBlockEntity extends AbstractSteamProcessingBlockEnt
     }
 
     @Override
-    protected boolean isSteamTankFluid(FluidStack stack) {
+    protected boolean isSteamTankFluid(MoltaFluidStack stack) {
         return !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
     }
 

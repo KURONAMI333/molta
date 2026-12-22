@@ -1,7 +1,7 @@
 package com.kuronami.molta.network.steam;
 
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 /**
  * A block entity whose rated volume joins one {@link SteamSegment} pool.
@@ -18,13 +18,13 @@ public interface ISteamPoolMember {
     boolean canConnectPool(Direction side);
 
     /** Share saved to NBT while unloaded or outside the segment. */
-    FluidStack getSavedPoolShare();
+    MoltaFluidStack getSavedPoolShare();
 
     /** Restores the share saved while unloaded or outside the segment. */
-    void setSavedPoolShare(FluidStack stack);
+    void setSavedPoolShare(MoltaFluidStack stack);
 
     /** Client visual sync hook: display fluid and this member share amount. */
-    void onPoolVisualSync(FluidStack displayFluid, int shareAmountMb);
+    void onPoolVisualSync(MoltaFluidStack displayFluid, int shareAmountMb);
 
     /**
      * Pulls this member share from its segment pool onto the member.

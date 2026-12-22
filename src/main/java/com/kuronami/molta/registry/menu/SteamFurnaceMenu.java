@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * Steam furnace menu. Slots match {@code steam_furnace_gui.png}: primary
@@ -44,25 +44,25 @@ public class SteamFurnaceMenu extends AbstractContainerMenu {
         super(ModMenus.STEAM_FURNACE.get(), windowId);
         this.furnace = furnace;
         if (furnace != null) {
-            addSlot(new SlotItemHandler(furnace.getInventory(), 0, 47, 25));
-            addSlot(new SlotItemHandler(furnace.getInventory(), 1, 47, 47));
-            addSlot(new SlotItemHandler(furnace.getInventory(), 2, 109, 35) {
+            addSlot(new MoltaSlot(furnace.getInventory(), 0, 47, 25));
+            addSlot(new MoltaSlot(furnace.getInventory(), 1, 47, 47));
+            addSlot(new MoltaSlot(furnace.getInventory(), 2, 109, 35) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
             });
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(furnace.getInventory(), 3 + i,
+                addSlot(new MoltaSlot(furnace.getInventory(), 3 + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
         } else {
-            ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
-            addSlot(new SlotItemHandler(dummy, 0, 47, 25));
-            addSlot(new SlotItemHandler(dummy, 1, 47, 47));
-            addSlot(new SlotItemHandler(dummy, 2, 109, 35));
+            MoltaItemInventory dummy = new MoltaItemInventory(MACHINE_SLOTS);
+            addSlot(new MoltaSlot(dummy, 0, 47, 25));
+            addSlot(new MoltaSlot(dummy, 1, 47, 47));
+            addSlot(new MoltaSlot(dummy, 2, 109, 35));
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, 3 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+                addSlot(new MoltaSlot(dummy, 3 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
         }
         for (int row = 0; row < 3; row++) {

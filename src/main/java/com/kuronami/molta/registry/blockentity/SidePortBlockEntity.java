@@ -11,9 +11,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -71,7 +71,7 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
     }
 
     @Nullable
-    private IFluidHandler resolveFluid(Set<BlockPos> visited) {
+    private MoltaFluidHandler resolveFluid(Set<BlockPos> visited) {
         if (level == null || visited.contains(worldPosition.immutable())) {
             return null;
         }
@@ -95,7 +95,7 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
     }
 
     @Nullable
-    private IItemHandler resolveItem(Set<BlockPos> visited) {
+    private MoltaItemHandler resolveItem(Set<BlockPos> visited) {
         if (level == null || visited.contains(worldPosition.immutable())) {
             return null;
         }
@@ -118,21 +118,21 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
         return null;
     }
 
-    public IFluidHandler fluidHandler(@Nullable Direction side) {
+    public MoltaFluidHandler fluidHandler(@Nullable Direction side) {
         return new ProxyFluidHandler();
     }
 
-    public IItemHandler itemHandler(@Nullable Direction side) {
+    public MoltaItemHandler itemHandler(@Nullable Direction side) {
         return new ProxyItemHandler();
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return fluidHandler(null);
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return itemHandler(null);
     }
 
@@ -164,44 +164,44 @@ public class SidePortBlockEntity extends BlockEntity implements GeoBlockEntity, 
         }
     }
 
-    private static final class EmptyFluid implements IFluidHandler {
+    private static final class EmptyFluid implements MoltaFluidHandler {
         static final EmptyFluid INSTANCE = new EmptyFluid();
 
         @Override public int getTanks() { return 0; }
-        @Override public FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
+        @Override public MoltaFluidStack getFluidInTank(int tank) { return MoltaFluidStack.EMPTY; }
         @Override public int getTankCapacity(int tank) { return 0; }
-        @Override public boolean isFluidValid(int tank, FluidStack stack) { return false; }
-        @Override public int fill(FluidStack resource, FluidAction action) { return 0; }
-        @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
-        @Override public FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
+        @Override public boolean isFluidValid(int tank, MoltaFluidStack stack) { return false; }
+        @Override public int fill(MoltaFluidStack resource, FluidAction action) { return 0; }
+        @Override public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) { return MoltaFluidStack.EMPTY; }
+        @Override public MoltaFluidStack drain(int maxDrain, FluidAction action) { return MoltaFluidStack.EMPTY; }
     }
 
-    private final class ProxyFluidHandler implements IFluidHandler {
-        private IFluidHandler target() {
-            IFluidHandler h = resolveFluid(new HashSet<>());
+    private final class ProxyFluidHandler implements MoltaFluidHandler {
+        private MoltaFluidHandler target() {
+            MoltaFluidHandler h = resolveFluid(new HashSet<>());
             return h != null ? h : EmptyFluid.INSTANCE;
         }
 
         @Override public int getTanks() { return target().getTanks(); }
-        @Override public FluidStack getFluidInTank(int tank) { return target().getFluidInTank(tank); }
+        @Override public MoltaFluidStack getFluidInTank(int tank) { return target().getFluidInTank(tank); }
         @Override public int getTankCapacity(int tank) { return target().getTankCapacity(tank); }
-        @Override public boolean isFluidValid(int tank, FluidStack stack) { return target().isFluidValid(tank, stack); }
-        @Override public int fill(FluidStack resource, FluidAction action) { return target().fill(resource, action); }
-        @Override public FluidStack drain(FluidStack resource, FluidAction action) { return target().drain(resource, action); }
-        @Override public FluidStack drain(int maxDrain, FluidAction action) { return target().drain(maxDrain, action); }
+        @Override public boolean isFluidValid(int tank, MoltaFluidStack stack) { return target().isFluidValid(tank, stack); }
+        @Override public int fill(MoltaFluidStack resource, FluidAction action) { return target().fill(resource, action); }
+        @Override public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) { return target().drain(resource, action); }
+        @Override public MoltaFluidStack drain(int maxDrain, FluidAction action) { return target().drain(maxDrain, action); }
     }
 
-    private final class ProxyItemHandler implements IItemHandler {
-        private IItemHandler target() {
-            IItemHandler h = resolveItem(new HashSet<>());
+    private final class ProxyItemHandler implements MoltaItemHandler {
+        private MoltaItemHandler target() {
+            MoltaItemHandler h = resolveItem(new HashSet<>());
             return h;
         }
 
-        @Override public int getSlots() { IItemHandler t = target(); return t != null ? t.getSlots() : 0; }
-        @Override public ItemStack getStackInSlot(int slot) { IItemHandler t = target(); return t != null ? t.getStackInSlot(slot) : ItemStack.EMPTY; }
-        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { IItemHandler t = target(); return t != null ? t.insertItem(slot, stack, simulate) : stack; }
-        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { IItemHandler t = target(); return t != null ? t.extractItem(slot, amount, simulate) : ItemStack.EMPTY; }
-        @Override public int getSlotLimit(int slot) { IItemHandler t = target(); return t != null ? t.getSlotLimit(slot) : 0; }
-        @Override public boolean isItemValid(int slot, ItemStack stack) { IItemHandler t = target(); return t != null && t.isItemValid(slot, stack); }
+        @Override public int getSlots() { MoltaItemHandler t = target(); return t != null ? t.getSlots() : 0; }
+        @Override public ItemStack getStackInSlot(int slot) { MoltaItemHandler t = target(); return t != null ? t.getStackInSlot(slot) : ItemStack.EMPTY; }
+        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { MoltaItemHandler t = target(); return t != null ? t.insertItem(slot, stack, simulate) : stack; }
+        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { MoltaItemHandler t = target(); return t != null ? t.extractItem(slot, amount, simulate) : ItemStack.EMPTY; }
+        @Override public int getSlotLimit(int slot) { MoltaItemHandler t = target(); return t != null ? t.getSlotLimit(slot) : 0; }
+        @Override public boolean isItemValid(int slot, ItemStack stack) { MoltaItemHandler t = target(); return t != null && t.isItemValid(slot, stack); }
     }
 }

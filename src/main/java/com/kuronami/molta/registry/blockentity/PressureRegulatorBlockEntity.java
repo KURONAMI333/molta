@@ -18,15 +18,15 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Pressure regulator body: steam enters the back face and leaves the front
  * face, at most 800 mB/t. A detent cap in BAR holds the downstream pressure
@@ -42,9 +42,9 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
 
     // Separate caches: exit lookups and neighbour lookups key directions
     // differently, sharing one map (or one key space) routes fills back upstream.
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> exitCaches =
+    private final Map<Direction, BlockFluidCache> exitCaches =
             new EnumMap<>(Direction.class);
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> neighbourCaches =
+    private final Map<Direction, BlockFluidCache> neighbourCaches =
             new EnumMap<>(Direction.class);
     /** Shared per-tick transfer budget reset at the head of {@link #serverTick()}. */
     private int remainingTickBudget = MAX_FLOW_MB_PER_TICK;
@@ -88,7 +88,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         return getBlockState().getValue(PressureRegulatorBlock.FACING);
     }
 
-    public IFluidHandler handler(@Nullable Direction side) {
+    public MoltaFluidHandler handler(@Nullable Direction side) {
         return new RegulatorHandler(side);
     }
 
@@ -101,42 +101,42 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
     }
 
     /** Handler of the block in front of the regulator (the exit side). */
-    private IFluidHandler downstreamHandler() {
+    private MoltaFluidHandler downstreamHandler() {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return null;
         }
         Direction facing = facing();
-        BlockCapabilityCache<IFluidHandler, Direction> cache = exitCaches.computeIfAbsent(facing,
-                side -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+        BlockFluidCache cache = exitCaches.computeIfAbsent(facing,
+                side -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(side), side.getOpposite()));
         return cache.getCapability();
     }
 
     /** Handler of the block behind the regulator (the entry side). */
-    private IFluidHandler upstreamHandler() {
+    private MoltaFluidHandler upstreamHandler() {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return null;
         }
         Direction facing = facing();
-        BlockCapabilityCache<IFluidHandler, Direction> cache = exitCaches.computeIfAbsent(
+        BlockFluidCache cache = exitCaches.computeIfAbsent(
                 facing.getOpposite(),
-                side -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+                side -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(side), side.getOpposite()));
         return cache.getCapability();
     }
 
-    private IFluidHandler neighbourHandler(BlockPos pos, Direction side) {
+    private MoltaFluidHandler neighbourHandler(BlockPos pos, Direction side) {
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return null;
         }
         Direction toward = Direction.getNearest(pos.getX() - worldPosition.getX(),
                 pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ());
-        BlockCapabilityCache<IFluidHandler, Direction> cache = neighbourCaches.computeIfAbsent(toward,
-                ignored -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel, pos, side));
+        BlockFluidCache cache = neighbourCaches.computeIfAbsent(toward,
+                ignored -> MoltaTransfer.get().createFluidCache( serverLevel, pos, side));
         return cache.getCapability();
     }
 
-    public static boolean isSteamFluid(FluidStack stack) {
+    public static boolean isSteamFluid(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -145,11 +145,11 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
                 || fluid.is(STEAM_TAG);
     }
 
-    static boolean isSuperheatedFluid(FluidStack stack) {
+    static boolean isSuperheatedFluid(MoltaFluidStack stack) {
         return !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
     }
 
-    static double barOf(IFluidHandler handler) {
+    static double barOf(MoltaFluidHandler handler) {
         if (handler == null) {
             return 0.0;
         }
@@ -159,7 +159,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
             if (capacity <= 0) {
                 continue;
             }
-            FluidStack fluid = handler.getFluidInTank(i);
+            MoltaFluidStack fluid = handler.getFluidInTank(i);
             if (!isSteamFluid(fluid)) {
                 continue;
             }
@@ -170,7 +170,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
     }
 
     /** Remaining mB the exit tank can take before its pressure would pass {@code cap}. */
-    private int roomToCapMb(IFluidHandler exit, FluidStack resource, double cap) {
+    private int roomToCapMb(MoltaFluidHandler exit, MoltaFluidStack resource, double cap) {
         int capacity = 0;
         boolean superheated = isSuperheatedFluid(resource);
         double best = 0.0;
@@ -179,7 +179,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
             if (tankCapacity <= 0) {
                 continue;
             }
-            FluidStack fluid = exit.getFluidInTank(i);
+            MoltaFluidStack fluid = exit.getFluidInTank(i);
             if (!fluid.isEmpty() && !isSteamFluid(fluid)) {
                 continue;
             }
@@ -210,12 +210,12 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         if (downstreamSegment != null) {
             return downstreamSegment.pressureBar();
         }
-        IFluidHandler downstream = neighbourHandler(worldPosition.relative(facing), facing.getOpposite());
+        MoltaFluidHandler downstream = neighbourHandler(worldPosition.relative(facing), facing.getOpposite());
         double bar = barOf(downstream);
         if (bar > 0.0) {
             return bar;
         }
-        IFluidHandler upstream = neighbourHandler(worldPosition.relative(facing.getOpposite()), facing);
+        MoltaFluidHandler upstream = neighbourHandler(worldPosition.relative(facing.getOpposite()), facing);
         return barOf(upstream);
     }
 
@@ -253,12 +253,12 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
             }
             return true;
         }
-        FluidStack template = upstream.getFluidTemplate();
+        MoltaFluidStack template = upstream.getFluidTemplate();
         if (template.isEmpty()) {
             return true;
         }
-        FluidStack offer = template.copyWithAmount(amount);
-        int accepted = downstream.fill(offer, IFluidHandler.FluidAction.SIMULATE, amount);
+        MoltaFluidStack offer = template.copyWithAmount(amount);
+        int accepted = downstream.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE, amount);
         if (accepted <= 0) {
             if (upstreamRated > 0 && downstream.isCompressibleSteam()
                     && downstream.fluidId().equals(upstream.fluidId())) {
@@ -267,15 +267,15 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
             return true;
         }
         offer.setAmount(accepted);
-        FluidStack drained = upstream.drain(offer, IFluidHandler.FluidAction.EXECUTE, accepted);
+        MoltaFluidStack drained = upstream.drain(offer, MoltaFluidHandler.FluidAction.EXECUTE, accepted);
         if (drained.isEmpty()) {
             return true;
         }
-        int moved = downstream.fill(drained, IFluidHandler.FluidAction.EXECUTE, drained.getAmount());
+        int moved = downstream.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE, drained.getAmount());
         if (moved < drained.getAmount()) {
-            FluidStack leftover = drained.copy();
+            MoltaFluidStack leftover = drained.copy();
             leftover.setAmount(drained.getAmount() - moved);
-            upstream.fill(leftover, IFluidHandler.FluidAction.EXECUTE, leftover.getAmount());
+            upstream.fill(leftover, MoltaFluidHandler.FluidAction.EXECUTE, leftover.getAmount());
         }
         if (moved > 0) {
             remainingTickBudget -= moved;
@@ -298,8 +298,8 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         if (tickPoolTransfer(serverLevel, facing)) {
             return;
         }
-        IFluidHandler upstream = neighbourHandler(worldPosition.relative(facing.getOpposite()), facing);
-        IFluidHandler downstream = neighbourHandler(worldPosition.relative(facing),
+        MoltaFluidHandler upstream = neighbourHandler(worldPosition.relative(facing.getOpposite()), facing);
+        MoltaFluidHandler downstream = neighbourHandler(worldPosition.relative(facing),
                 facing.getOpposite());
         if (upstream == null || downstream == null || remainingTickBudget <= 0) {
             return;
@@ -308,7 +308,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         if (cap > 0.0 && barOf(downstream) >= cap) {
             return;
         }
-        FluidStack available = upstream.drain(remainingTickBudget, IFluidHandler.FluidAction.SIMULATE);
+        MoltaFluidStack available = upstream.drain(remainingTickBudget, MoltaFluidHandler.FluidAction.SIMULATE);
         if (available.isEmpty() || !isSteamFluid(available)) {
             return;
         }
@@ -319,21 +319,21 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         if (allowed <= 0) {
             return;
         }
-        FluidStack offer = available.copy();
+        MoltaFluidStack offer = available.copy();
         offer.setAmount(allowed);
-        int accepted = downstream.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+        int accepted = downstream.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
         if (accepted <= 0) {
             return;
         }
-        FluidStack drained = upstream.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = upstream.drain(accepted, MoltaFluidHandler.FluidAction.EXECUTE);
         if (drained.isEmpty()) {
             return;
         }
-        int moved = downstream.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+        int moved = downstream.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE);
         if (moved < drained.getAmount()) {
-            FluidStack leftover = drained.copy();
+            MoltaFluidStack leftover = drained.copy();
             leftover.setAmount(drained.getAmount() - moved);
-            upstream.fill(leftover, IFluidHandler.FluidAction.EXECUTE);
+            upstream.fill(leftover, MoltaFluidHandler.FluidAction.EXECUTE);
         }
         if (moved > 0) {
             remainingTickBudget -= moved;
@@ -367,7 +367,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private final class RegulatorHandler implements IFluidHandler {
+    private final class RegulatorHandler implements MoltaFluidHandler {
         private final Direction side;
 
         private RegulatorHandler(@Nullable Direction side) {
@@ -375,7 +375,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         }
 
         /** Downstream handler for fills: only the back face (or unsided access) may push in. */
-        private IFluidHandler fillExit() {
+        private MoltaFluidHandler fillExit() {
             if (side != null && side != facing().getOpposite()) {
                 return null;
             }
@@ -383,7 +383,7 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         }
 
         /** Upstream handler for drains: only the front face (or unsided access) may pull. */
-        private IFluidHandler drainSource() {
+        private MoltaFluidHandler drainSource() {
             if (side != null && side != facing()) {
                 return null;
             }
@@ -391,19 +391,19 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         }
 
         /** Tank view for reads: back-side readers see downstream, everyone else upstream. */
-        private IFluidHandler viewSource() {
+        private MoltaFluidHandler viewSource() {
             if (!onAxis(side)) {
                 return null;
             }
             return side == facing().getOpposite() ? downstreamHandler() : upstreamHandler();
         }
 
-        private int cappedFill(IFluidHandler exit, FluidStack resource, FluidAction action) {
+        private int cappedFill(MoltaFluidHandler exit, MoltaFluidStack resource, FluidAction action) {
             int limit = Math.min(MAX_FLOW_MB_PER_TICK, remainingTickBudget);
             if (limit <= 0) {
                 return 0;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(limit, capped.getAmount()));
             double cap = getTargetBar();
             if (cap > 0.0) {
@@ -440,31 +440,31 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
 
         @Override
         public int getTanks() {
-            IFluidHandler exit = viewSource();
+            MoltaFluidHandler exit = viewSource();
             return exit != null ? exit.getTanks() : 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            IFluidHandler exit = viewSource();
-            return exit != null ? exit.getFluidInTank(tank) : FluidStack.EMPTY;
+        public MoltaFluidStack getFluidInTank(int tank) {
+            MoltaFluidHandler exit = viewSource();
+            return exit != null ? exit.getFluidInTank(tank) : MoltaFluidStack.EMPTY;
         }
 
         @Override
         public int getTankCapacity(int tank) {
-            IFluidHandler exit = viewSource();
+            MoltaFluidHandler exit = viewSource();
             return exit != null ? exit.getTankCapacity(tank) : 0;
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
-            IFluidHandler exit = viewSource();
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
+            MoltaFluidHandler exit = viewSource();
             return exit != null && exit.isFluidValid(tank, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            IFluidHandler exit = fillExit();
+        public int fill(MoltaFluidStack resource, FluidAction action) {
+            MoltaFluidHandler exit = fillExit();
             if (exit == null || resource.isEmpty() || !isSteamFluid(resource)) {
                 return 0;
             }
@@ -472,15 +472,15 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            IFluidHandler source = drainSource();
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            MoltaFluidHandler source = drainSource();
             if (source == null || remainingTickBudget <= 0) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(Math.min(MAX_FLOW_MB_PER_TICK, remainingTickBudget),
                     capped.getAmount()));
-            FluidStack drained = source.drain(capped, action);
+            MoltaFluidStack drained = source.drain(capped, action);
             if (!drained.isEmpty() && action == FluidAction.EXECUTE) {
                 remainingTickBudget -= drained.getAmount();
             }
@@ -488,16 +488,16 @@ public class PressureRegulatorBlockEntity extends BlockEntity {
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            IFluidHandler source = drainSource();
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            MoltaFluidHandler source = drainSource();
             if (source == null || remainingTickBudget <= 0) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             int limit = Math.min(Math.min(MAX_FLOW_MB_PER_TICK, remainingTickBudget), maxDrain);
             if (limit <= 0) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
-            FluidStack drained = source.drain(limit, action);
+            MoltaFluidStack drained = source.drain(limit, action);
             if (!drained.isEmpty() && action == FluidAction.EXECUTE) {
                 remainingTickBudget -= drained.getAmount();
             }

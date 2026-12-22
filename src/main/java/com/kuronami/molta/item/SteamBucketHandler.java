@@ -4,15 +4,15 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandlerItem;
 
 /**
  * Item capability for the steam bucket: one full 1,000 mB steam tank.
  * Draining the whole bucket (EXECUTE) consumes it: the container becomes an
  * empty bucket and no further fluid can be drawn from this stack.
  */
-public final class SteamBucketHandler implements IFluidHandlerItem {
+public final class SteamBucketHandler implements MoltaFluidHandlerItem {
     private ItemStack container;
     private boolean drained;
     private final java.util.function.Supplier<? extends net.minecraft.world.level.material.Fluid> fluidSupplier;
@@ -39,8 +39,8 @@ public final class SteamBucketHandler implements IFluidHandlerItem {
         return !drained && container.is(expectedItem);
     }
 
-    private FluidStack fullStack() {
-        return new FluidStack(fluidSupplier.get(), 1000);
+    private MoltaFluidStack fullStack() {
+        return new MoltaFluidStack(fluidSupplier.get(), 1000);
     }
 
     @Override
@@ -49,8 +49,8 @@ public final class SteamBucketHandler implements IFluidHandlerItem {
     }
 
     @Override
-    public FluidStack getFluidInTank(int tank) {
-        return tank == 0 && isFull() ? fullStack() : FluidStack.EMPTY;
+    public MoltaFluidStack getFluidInTank(int tank) {
+        return tank == 0 && isFull() ? fullStack() : MoltaFluidStack.EMPTY;
     }
 
     @Override
@@ -59,19 +59,19 @@ public final class SteamBucketHandler implements IFluidHandlerItem {
     }
 
     @Override
-    public boolean isFluidValid(int tank, FluidStack stack) {
+    public boolean isFluidValid(int tank, MoltaFluidStack stack) {
         return tank == 0 && isFull() && stack.getFluid() == fluidSupplier.get();
     }
 
     @Override
-    public int fill(FluidStack resource, FluidAction action) {
+    public int fill(MoltaFluidStack resource, FluidAction action) {
         return 0;
     }
 
     @Override
-    public FluidStack drain(FluidStack resource, FluidAction action) {
+    public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
         if (!isFull() || resource.getFluid() != fluidSupplier.get() || resource.getAmount() < 1000) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         if (action == FluidAction.EXECUTE) {
             drained = true;
@@ -81,9 +81,9 @@ public final class SteamBucketHandler implements IFluidHandlerItem {
     }
 
     @Override
-    public FluidStack drain(int maxDrain, FluidAction action) {
+    public MoltaFluidStack drain(int maxDrain, FluidAction action) {
         if (!isFull() || maxDrain < 1000) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         if (action == FluidAction.EXECUTE) {
             drained = true;

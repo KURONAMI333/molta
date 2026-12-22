@@ -39,15 +39,15 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.Locale;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Dwarven goggles instrument card: while aiming at a steam machine with the
  * goggles worn, a brass-framed card beside the crosshair shows the block
@@ -229,7 +229,7 @@ public final class DwarvenGogglesHud {
 
     private static boolean hasFluidHandler(Level level, BlockPos pos) {
         try {
-            IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+            MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, pos, null);
             if (handler != null && handler.getTanks() > 0) {
                 return true;
             }
@@ -238,7 +238,7 @@ public final class DwarvenGogglesHud {
         }
         for (Direction dir : Direction.values()) {
             try {
-                IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, dir);
+                MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, pos, dir);
                 if (handler != null && handler.getTanks() > 0) {
                     return true;
                 }

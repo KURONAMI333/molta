@@ -31,13 +31,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -46,6 +44,8 @@ import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * T1 steam boiler: burns solid fuel to turn water (8 mB/t) into steam
  * (40 mB/t, boosted +40% per facing copper bellows). Water tank is
@@ -56,7 +56,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
     public static final int STEAM_CAPACITY_MB = 8000;
     public static final int PUSH_MB_PER_TICK = 200;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(4) {
+    private final MoltaItemInventory inventory = new MoltaItemInventory(4) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot == 0) {
@@ -71,22 +71,22 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
     };
 
-    private final ItemStackHandler containerOutput = new ItemStackHandler(1) {
+    private final MoltaItemInventory containerOutput = new MoltaItemInventory(1) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
 
-    private final IItemHandler boilerItemHandler =
+    private final MoltaItemHandler boilerItemHandler =
             BoilerFuelHelper.createExternalHandler(inventory, containerOutput);
 
-    private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
+    private final MoltaFluidTank waterTank = new MoltaFluidTank(WATER_CAPACITY_MB,
             stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
-    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+    private final MoltaFluidTank steamTank = new MoltaFluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get());
-    private final IFluidHandler externalHandler = new BoilerHandler();
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+    private final MoltaFluidHandler externalHandler = new BoilerHandler();
+    private final Map<Direction, BlockFluidCache> caches =
             new EnumMap<>(Direction.class);
 
     private int bellowsCount;
@@ -106,19 +106,19 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         super(ModBlockEntities.STEAM_BOILER.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
-    public ItemStackHandler getContainerOutput() {
+    public MoltaItemInventory getContainerOutput() {
         return containerOutput;
     }
 
-    public FluidTank getWaterTank() {
+    public MoltaFluidTank getWaterTank() {
         return waterTank;
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return steamTank;
     }
 
@@ -159,7 +159,7 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         setOverdriveBypass(!overdriveBypass);
     }
 
-    public IFluidHandler externalHandler() {
+    public MoltaFluidHandler externalHandler() {
         return externalHandler;
     }
 
@@ -176,12 +176,12 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     @Override
-    public net.neoforged.neoforge.fluids.capability.IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalHandler;
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return boilerItemHandler;
     }
 
@@ -258,10 +258,10 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
             burnDebt -= fuelUse;
             burnTime -= fuelUse;
             if (waterUse > 0) {
-                waterTank.drain(waterUse, IFluidHandler.FluidAction.EXECUTE);
+                waterTank.drain(waterUse, MoltaFluidHandler.FluidAction.EXECUTE);
             }
             waterDebt = waterDebt + waterNeed - waterUse;
-            steamTank.fill(new FluidStack(ModFluids.STEAM.get(), steamOut), IFluidHandler.FluidAction.EXECUTE);
+            steamTank.fill(new MoltaFluidStack(ModFluids.STEAM.get(), steamOut), MoltaFluidHandler.FluidAction.EXECUTE);
             setChanged();
         }
 
@@ -322,21 +322,21 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
                 if (neighbor.equals(worldPosition) || neighbor.equals(worldPosition.above())) {
                     continue;
                 }
-                IFluidHandler dest = cell.equals(worldPosition)
+                MoltaFluidHandler dest = cell.equals(worldPosition)
                         ? neighborHandler(dir, serverLevel)
-                        : serverLevel.getCapability(Capabilities.FluidHandler.BLOCK, neighbor, dir.getOpposite());
+                        : MoltaTransfer.get().findBlockFluid(serverLevel, neighbor, dir.getOpposite());
                 if (dest == null || dest == externalHandler) {
                     continue;
                 }
-                FluidStack offer = new FluidStack(ModFluids.STEAM.get(), remaining);
-                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                MoltaFluidStack offer = new MoltaFluidStack(ModFluids.STEAM.get(), remaining);
+                int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
                 if (accepted <= 0) {
                     continue;
                 }
                 offer.setAmount(accepted);
-                int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                int moved = dest.fill(offer, MoltaFluidHandler.FluidAction.EXECUTE);
                 if (moved > 0) {
-                    steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    steamTank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
                     remaining -= moved;
                     setChanged();
                 }
@@ -358,9 +358,9 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
     }
 
-    private IFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
-        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
-                d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+    private MoltaFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
+        BlockFluidCache cache = caches.computeIfAbsent(dir,
+                d -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(d), d.getOpposite()));
         return cache.getCapability();
     }
@@ -446,14 +446,14 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
      * External two-tank view: tank 0 is the water input (fill-only from
      * outside, never drained), tank 1 is the steam output (drain-only).
      */
-    private final class BoilerHandler implements IFluidHandler {
+    private final class BoilerHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return tank == 0 ? waterTank.getFluidInTank(0) : steamTank.getFluidInTank(0);
         }
 
@@ -463,12 +463,12 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 ? waterTank.isFluidValid(0, stack) : steamTank.isFluidValid(0, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (com.kuronami.molta.machine.BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
@@ -476,15 +476,15 @@ public class SteamBoilerBlockEntity extends BlockEntity implements GeoBlockEntit
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || resource.getFluid() != ModFluids.STEAM.get()) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return steamTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return steamTank.drain(maxDrain, action);
         }
     }

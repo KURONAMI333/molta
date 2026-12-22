@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * Casting stamper menu. Slots match {@code casting_stamper_gui.png}: cast
@@ -43,17 +43,17 @@ public class CastingStamperMenu extends AbstractContainerMenu {
     public CastingStamperMenu(int windowId, Inventory playerInventory, CastingStamperBlockEntity stamper) {
         super(ModMenus.CASTING_STAMPER.get(), windowId);
         this.stamper = stamper;
-        ItemStackHandler backing = stamper != null ? stamper.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
-        addSlot(new SlotItemHandler(backing, 0, 61, 35));
+        MoltaItemInventory backing = stamper != null ? stamper.getInventory() : new MoltaItemInventory(MACHINE_SLOTS);
+        addSlot(new MoltaSlot(backing, 0, 61, 35));
         // Output: players may take finished items but never place into it.
-        addSlot(new SlotItemHandler(backing, 1, 115, 35) {
+        addSlot(new MoltaSlot(backing, 1, 115, 35) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
         });
         for (int i = 0; i < MODULE_SLOTS.length; i++) {
-            addSlot(new SlotItemHandler(backing, 2 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            addSlot(new MoltaSlot(backing, 2 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

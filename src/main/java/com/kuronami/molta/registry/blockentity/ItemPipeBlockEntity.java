@@ -18,10 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaTransfer;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -35,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.kuronami.molta.transfer.BlockItemCache;
 /**
  * Routes items from EXTRACT faces through the connected item-pipe network
  * (BFS, at most {@link #MAX_NETWORK_NODES} pipes) into NORMAL-connected
@@ -48,7 +47,7 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
     public static final int INTERVAL_TICKS = 10;
 
     protected final int maxItemsPerRun;
-    private final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> caches =
+    private final Map<Direction, BlockItemCache> caches =
             new EnumMap<>(Direction.class);
 
     public ItemPipeBlockEntity(BlockPos pos, BlockState state) {
@@ -103,7 +102,7 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
             if (budget <= 0 || connection(dir) != PipeConnection.EXTRACT) {
                 continue;
             }
-            IItemHandler source = handler(dir, serverLevel);
+            MoltaItemHandler source = handler(dir, serverLevel);
             if (source == null) {
                 continue;
             }
@@ -115,10 +114,10 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
      * One reachable destination inventory: its handler, the arrival pipe
      * feeding it, and the direction steps from this pipe to that arrival pipe.
      */
-    public record Destination(IItemHandler handler, BlockPos pipePos, byte[] dirSteps) {
+    public record Destination(MoltaItemHandler handler, BlockPos pipePos, byte[] dirSteps) {
     }
 
-    private int extractAndRoute(ServerLevel serverLevel, IItemHandler source, int budget) {
+    private int extractAndRoute(ServerLevel serverLevel, MoltaItemHandler source, int budget) {
         int moved = 0;
         List<Destination> destinations = collectDestinationsWithPaths(serverLevel);
         if (destinations.isEmpty()) {
@@ -132,7 +131,7 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
             }
             ItemStack remainder = simulated.copy();
             for (Destination dest : destinations) {
-                remainder = ItemHandlerHelper.insertItem(dest.handler(), remainder, true);
+                remainder = MoltaTransfer.insertItem(dest.handler(), remainder, true);
                 if (remainder.isEmpty()) {
                     break;
                 }
@@ -148,7 +147,7 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
             ItemStack left = extracted;
             for (Destination dest : destinations) {
                 int before = left.getCount();
-                left = ItemHandlerHelper.insertItem(dest.handler(), left, false);
+                left = MoltaTransfer.insertItem(dest.handler(), left, false);
                 if (left.getCount() < before && notified.add(dest.pipePos())) {
                     notifyTubeTransit(serverLevel, dest, extracted);
                 }
@@ -198,7 +197,7 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
         ItemStack remainder = stack;
         for (Destination dest : destinations) {
             int before = remainder.getCount();
-            remainder = ItemHandlerHelper.insertItem(dest.handler(), remainder, simulate);
+            remainder = MoltaTransfer.insertItem(dest.handler(), remainder, simulate);
             if (!simulate && remainder.getCount() < before) {
                 notifyTubeTransit(serverLevel, dest, stack);
             }
@@ -250,8 +249,7 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
                         queue.add(neighborPos);
                     }
                 } else if (!neighborPos.equals(excludedPos)) {
-                    IItemHandler handler = serverLevel.getCapability(
-                            Capabilities.ItemHandler.BLOCK, neighborPos, dir.getOpposite());
+                    MoltaItemHandler handler = MoltaTransfer.get().findBlockItem(serverLevel, neighborPos, dir.getOpposite());
                     if (handler != null) {
                         destinations.add(new Destination(handler, pipePos.immutable(),
                                 reconstructPath(parent, start, pipePos)));
@@ -274,9 +272,9 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
         return TubePathLogic.reconstruct(pureParent, toPure(start), toPure(end));
     }
 
-    private IItemHandler handler(Direction dir, ServerLevel serverLevel) {
-        BlockCapabilityCache<IItemHandler, Direction> cache = caches.computeIfAbsent(dir,
-                d -> BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel,
+    private MoltaItemHandler handler(Direction dir, ServerLevel serverLevel) {
+        BlockItemCache cache = caches.computeIfAbsent(dir,
+                d -> MoltaTransfer.get().createItemCache( serverLevel,
                         worldPosition.relative(d), d.getOpposite()));
         return cache.getCapability();
     }

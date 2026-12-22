@@ -21,13 +21,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Batch spout: pulls hot fluid from the block behind it (36 mB/t) into a
  * 288 mB buffer, then pours a 144 mB batch at 12 mB/t into the first
@@ -38,7 +38,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
 
     private static final int PULL_PER_TICK_MB = 36;
 
-    private final FluidTank tank = new FluidTank(MoltenTroughLogic.SPOUT_CAPACITY_MB,
+    private final MoltaFluidTank tank = new MoltaFluidTank(MoltenTroughLogic.SPOUT_CAPACITY_MB,
             stack -> MoltenTroughBlockEntity.isHotFluid(stack)) {
         @Override
         protected void onContentsChanged() {
@@ -47,7 +47,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
         }
     };
 
-    private FluidStack renderFluid = FluidStack.EMPTY;
+    private MoltaFluidStack renderFluid = MoltaFluidStack.EMPTY;
     private boolean pouring;
     private int remainingBatch;
     private int ticksSinceInflow = 100000;
@@ -59,7 +59,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
         super(ModBlockEntities.MOLTEN_SPOUT.get(), pos, state);
     }
 
-    public FluidTank getTank() {
+    public MoltaFluidTank getTank() {
         return tank;
     }
 
@@ -71,7 +71,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
         return pouring;
     }
 
-    public FluidStack getRenderFluid() {
+    public MoltaFluidStack getRenderFluid() {
         return renderFluid;
     }
 
@@ -85,7 +85,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
     }
 
     public MoltenTroughLogic.TankState snapshot() {
-        FluidStack fluid = tank.getFluidInTank(0);
+        MoltaFluidStack fluid = tank.getFluidInTank(0);
         String id = "";
         if (!fluid.isEmpty()) {
             var key = BuiltInRegistries.FLUID.getKey(fluid.getFluid());
@@ -148,7 +148,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
 
     private ScanResult scanTarget() {
         Level lvl = level;
-        FluidStack buffered = tank.getFluidInTank(0);
+        MoltaFluidStack buffered = tank.getFluidInTank(0);
         if (buffered.isEmpty()) {
             return new ScanResult(null, 0);
         }
@@ -157,11 +157,11 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
             if (!lvl.isLoaded(candidate)) {
                 return new ScanResult(null, 0);
             }
-            IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK, candidate, Direction.UP);
+            MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(lvl, candidate, Direction.UP);
             if (handler != null) {
-                FluidStack probe = buffered.copyWithAmount(Math.min(
+                MoltaFluidStack probe = buffered.copyWithAmount(Math.min(
                         MoltenTroughLogic.SPOUT_POUR_RATE_MB_PER_TICK, buffered.getAmount()));
-                if (handler.fill(probe, IFluidHandler.FluidAction.SIMULATE) > 0) {
+                if (handler.fill(probe, MoltaFluidHandler.FluidAction.SIMULATE) > 0) {
                     return new ScanResult(candidate, d);
                 }
             }
@@ -175,7 +175,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
 
     private void pourTick(BlockPos target) {
         Level lvl = level;
-        IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK, target, Direction.UP);
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(lvl, target, Direction.UP);
         if (handler == null) {
             cancelBatch();
             return;
@@ -186,18 +186,18 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
             finishBatch();
             return;
         }
-        FluidStack probe = tank.getFluidInTank(0).copyWithAmount(want);
-        int accepted = handler.fill(probe, IFluidHandler.FluidAction.SIMULATE);
+        MoltaFluidStack probe = tank.getFluidInTank(0).copyWithAmount(want);
+        int accepted = handler.fill(probe, MoltaFluidHandler.FluidAction.SIMULATE);
         if (accepted <= 0) {
             cancelBatch();
             return;
         }
-        FluidStack drained = tank.drain(Math.min(want, accepted), IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = tank.drain(Math.min(want, accepted), MoltaFluidHandler.FluidAction.EXECUTE);
         if (drained.isEmpty()) {
             finishBatch();
             return;
         }
-        int filled = handler.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+        int filled = handler.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE);
         remainingBatch -= filled;
         if (filled > 0) {
             notifyFoundrySurgeReceiver(lvl, target);
@@ -274,23 +274,23 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
                 && trough.isGateClosed(facing)) {
             return false;
         }
-        IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK, backPos, facing);
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(lvl, backPos, facing);
         if (handler == null) {
             return false;
         }
-        FluidStack sim = handler.drain(PULL_PER_TICK_MB, IFluidHandler.FluidAction.SIMULATE);
+        MoltaFluidStack sim = handler.drain(PULL_PER_TICK_MB, MoltaFluidHandler.FluidAction.SIMULATE);
         if (sim.isEmpty() || !MoltenTroughBlockEntity.isHotFluid(sim)) {
             return false;
         }
-        int accepted = tank.fill(sim, IFluidHandler.FluidAction.SIMULATE);
+        int accepted = tank.fill(sim, MoltaFluidHandler.FluidAction.SIMULATE);
         if (accepted <= 0) {
             return false;
         }
-        FluidStack drained = handler.drain(sim.copyWithAmount(accepted), IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = handler.drain(sim.copyWithAmount(accepted), MoltaFluidHandler.FluidAction.EXECUTE);
         if (drained.isEmpty()) {
             return false;
         }
-        int filled = tank.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+        int filled = tank.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE);
         if (filled > 0 && lvl.getBlockEntity(backPos) instanceof MoltenTroughBlockEntity trough) {
             trough.markFlow();
             return true;
@@ -313,19 +313,19 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
     }
 
     /** External view: the bottom nozzle face never accepts fluid from below. */
-    public IFluidHandler externalHandler(@Nullable Direction side) {
+    public MoltaFluidHandler externalHandler(@Nullable Direction side) {
         if (side == Direction.DOWN) {
             return null;
         }
-        return new IFluidHandler() {
+        return new MoltaFluidHandler() {
             @Override
             public int getTanks() {
                 return 1;
             }
 
             @Override
-            public FluidStack getFluidInTank(int t) {
-                return t == 0 ? tank.getFluidInTank(0) : FluidStack.EMPTY;
+            public MoltaFluidStack getFluidInTank(int t) {
+                return t == 0 ? tank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
             }
 
             @Override
@@ -334,12 +334,12 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
             }
 
             @Override
-            public boolean isFluidValid(int t, FluidStack stack) {
+            public boolean isFluidValid(int t, MoltaFluidStack stack) {
                 return t == 0 && MoltenTroughBlockEntity.isHotFluid(stack) && tank.isFluidValid(t, stack);
             }
 
             @Override
-            public int fill(FluidStack resource, FluidAction action) {
+            public int fill(MoltaFluidStack resource, FluidAction action) {
                 if (!isFluidValid(0, resource)) {
                     return 0;
                 }
@@ -347,12 +347,12 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
             }
 
             @Override
-            public FluidStack drain(FluidStack resource, FluidAction action) {
+            public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
                 return tank.drain(resource, action);
             }
 
             @Override
-            public FluidStack drain(int maxDrain, FluidAction action) {
+            public MoltaFluidStack drain(int maxDrain, FluidAction action) {
                 return tank.drain(maxDrain, action);
             }
         };
@@ -376,9 +376,9 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         if (tag.contains("Fluid")) {
-            tank.setFluid(FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY));
+            tank.setFluid(MoltaFluidStack.parse(provider, tag.get("Fluid")).orElse(MoltaFluidStack.EMPTY));
         } else {
-            tank.setFluid(FluidStack.EMPTY);
+            tank.setFluid(MoltaFluidStack.EMPTY);
         }
         remainingBatch = Math.max(0, tag.getInt("RemainingBatch"));
         ticksSinceInflow = tag.contains("TicksSinceInflow") ? tag.getInt("TicksSinceInflow") : 100000;
@@ -391,7 +391,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
             pourDistance = 0;
             pouring = false;
         }
-        renderFluid = tank.isEmpty() ? FluidStack.EMPTY : tank.getFluid().copy();
+        renderFluid = tank.isEmpty() ? MoltaFluidStack.EMPTY : tank.getFluid().copy();
     }
 
     @Override

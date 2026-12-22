@@ -35,9 +35,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -65,11 +65,11 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
     private final MachineAnimation<QuenchingBathBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
-    private final FluidTank quenchFluidTank = new FluidTank(TANK_CAPACITY_MB,
+    private final MoltaFluidTank quenchFluidTank = new MoltaFluidTank(TANK_CAPACITY_MB,
             stack -> !stack.isEmpty() && !isSteam(stack) && stack.getFluid() != ModFluids.SUPERHEATED_STEAM.get());
     private Fluid lastSyncedFluid;
     private int lastSyncedAmount = -1;
-    private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
+    private final MoltaFluidHandler combinedFluidHandler = new CombinedFluidHandler();
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
@@ -79,7 +79,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
     }
 
     @Override
-    protected boolean isSteamTankFluid(FluidStack stack) {
+    protected boolean isSteamTankFluid(MoltaFluidStack stack) {
         return !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get();
     }
 
@@ -139,7 +139,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         return effectiveTicks;
     }
 
-    public FluidTank getQuenchFluidTank() {
+    public MoltaFluidTank getQuenchFluidTank() {
         return quenchFluidTank;
     }
 
@@ -158,7 +158,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return combinedFluidHandler;
     }
 
@@ -269,7 +269,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         }
         drainTank(quenchFluidTank, ForgeTemperLogic.TEMPER_FLUID_MB);
         emitTemperEffects(serverLevel);
-        FluidStack remaining = quenchFluidTank.getFluidInTank(0);
+        MoltaFluidStack remaining = quenchFluidTank.getFluidInTank(0);
         lastSyncedFluid = remaining.isEmpty() ? null : remaining.getFluid();
         lastSyncedAmount = remaining.getAmount();
         setChanged();
@@ -334,7 +334,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
     }
 
     private boolean hasTemperFluid() {
-        FluidStack fluid = quenchFluidTank.getFluidInTank(0);
+        MoltaFluidStack fluid = quenchFluidTank.getFluidInTank(0);
         if (fluid.isEmpty()) {
             return false;
         }
@@ -388,14 +388,14 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
     }
 
     private boolean hasRepairCoolant() {
-        FluidStack fluid = quenchFluidTank.getFluidInTank(0);
+        MoltaFluidStack fluid = quenchFluidTank.getFluidInTank(0);
         return !fluid.isEmpty() && fluid.getFluid() == ModFluids.COOLANT_FLUID.get()
                 && fluid.getAmount() >= REPAIR_COOLANT_MB;
     }
 
-    private void drainTank(FluidTank tank, int amount) {
+    private void drainTank(MoltaFluidTank tank, int amount) {
         if (amount > 0) {
-            tank.drain(new FluidStack(tank.getFluidInTank(0).getFluid(), amount), IFluidHandler.FluidAction.EXECUTE);
+            tank.drain(new MoltaFluidStack(tank.getFluidInTank(0).getFluid(), amount), MoltaFluidHandler.FluidAction.EXECUTE);
         }
     }
 
@@ -444,7 +444,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
 
     @Override
     protected void syncMachineFluids(ServerLevel serverLevel) {
-        FluidStack current = quenchFluidTank.getFluidInTank(0);
+        MoltaFluidStack current = quenchFluidTank.getFluidInTank(0);
         Fluid fluid = current.isEmpty() ? null : current.getFluid();
         int amount = current.getAmount();
         boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
@@ -474,7 +474,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         if (tag.contains("QuenchFluidTank")) {
             quenchFluidTank.readFromNBT(provider, tag.getCompound("QuenchFluidTank"));
         }
-        FluidStack loaded = quenchFluidTank.getFluidInTank(0);
+        MoltaFluidStack loaded = quenchFluidTank.getFluidInTank(0);
         lastSyncedFluid = loaded.isEmpty() ? null : loaded.getFluid();
         lastSyncedAmount = loaded.getAmount();
         if (tag.contains("Deployed")) {
@@ -483,18 +483,18 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
     }
 
     /** Tank 0: superheated steam (fill-only). Tank 1: quench fluid (fill-only). Nothing drains out. */
-    private final class CombinedFluidHandler implements IFluidHandler {
+    private final class CombinedFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return switch (tank) {
                 case 0 -> steamTank.getFluidInTank(0);
                 case 1 -> quenchFluidTank.getFluidInTank(0);
-                default -> FluidStack.EMPTY;
+                default -> MoltaFluidStack.EMPTY;
             };
         }
 
@@ -504,7 +504,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return switch (tank) {
                 case 0 -> isSteamTankFluid(stack);
                 case 1 -> !stack.isEmpty() && !isSteamTankFluid(stack) && stack.getFluid() != ModFluids.SUPERHEATED_STEAM.get()
@@ -514,7 +514,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty()) {
                 return 0;
             }
@@ -528,13 +528,13 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 }

@@ -36,11 +36,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import java.util.List;
 import java.util.Map;
@@ -124,10 +124,10 @@ public class MoltaDronePortGameTests {
     }
 
     private static void loadCargo(SteamDronePortBlockEntity port) {
-        port.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
-                IFluidHandler.FluidAction.EXECUTE);
-        port.getCargoFluidTank().fill(new FluidStack(Fluids.WATER, CARGO_WATER_MB),
-                IFluidHandler.FluidAction.EXECUTE);
+        port.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        port.getCargoFluidTank().fill(new MoltaFluidStack(Fluids.WATER, CARGO_WATER_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         port.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, CARGO_IRON_COUNT));
     }
 
@@ -257,7 +257,7 @@ public class MoltaDronePortGameTests {
 
         helper.succeedWhen(() -> {
             int iron = countItem(sender, Items.IRON_INGOT);
-            FluidStack fluid = sender.getCargoFluidTank().getFluid();
+            MoltaFluidStack fluid = sender.getCargoFluidTank().getFluid();
             boolean returned = sender.getFlightState() == SteamDronePortBlockEntity.DroneFlightState.PARKED
                     && iron == CARGO_IRON_COUNT
                     && fluid.getFluid() == Fluids.WATER
@@ -344,7 +344,7 @@ public class MoltaDronePortGameTests {
 
         SteamDronePortBlockEntity port = helper.getBlockEntity(portPos);
         port.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 4));
-        port.getCargoFluidTank().fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE);
+        port.getCargoFluidTank().fill(new MoltaFluidStack(Fluids.WATER, 500), MoltaFluidHandler.FluidAction.EXECUTE);
 
         helper.succeedWhen(() -> {
             helper.assertBlockEntityData(chestPos,
@@ -410,8 +410,8 @@ public class MoltaDronePortGameTests {
             for (int slot = 0; slot < SteamDronePortBlockEntity.INVENTORY_SLOTS; slot++) {
                 receiver.getInventory().setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, 64));
             }
-            receiver.getCargoFluidTank().fill(new FluidStack(Fluids.WATER, SteamDronePortBlockEntity.CARGO_CAPACITY_MB),
-                    IFluidHandler.FluidAction.EXECUTE);
+            receiver.getCargoFluidTank().fill(new MoltaFluidStack(Fluids.WATER, SteamDronePortBlockEntity.CARGO_CAPACITY_MB),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
         });
 
         helper.runAfterDelay(260, () -> {
@@ -434,7 +434,7 @@ public class MoltaDronePortGameTests {
                 receiver.getInventory().setStackInSlot(slot, ItemStack.EMPTY);
             }
             receiver.getCargoFluidTank().drain(SteamDronePortBlockEntity.CARGO_CAPACITY_MB,
-                    IFluidHandler.FluidAction.EXECUTE);
+                    MoltaFluidHandler.FluidAction.EXECUTE);
         });
 
         helper.succeedWhen(() -> {
@@ -442,7 +442,7 @@ public class MoltaDronePortGameTests {
                     "held transfer was not consumed after space opened");
             helper.assertTrue(countItem(receiver, Items.IRON_INGOT) == CARGO_IRON_COUNT,
                     "held iron was not delivered: " + countItem(receiver, Items.IRON_INGOT));
-            FluidStack fluid = receiver.getCargoFluidTank().getFluid();
+            MoltaFluidStack fluid = receiver.getCargoFluidTank().getFluid();
             helper.assertTrue(fluid.getFluid() == Fluids.WATER && fluid.getAmount() == CARGO_WATER_MB,
                     "held fluid was not delivered: " + fluid.getAmount() + "/" + fluid.getFluid());
             helper.assertTrue(level.getEntitiesOfClass(SteamDroneEntity.class,
@@ -507,8 +507,8 @@ public class MoltaDronePortGameTests {
         receiver.getInventory().setStackInSlot(SteamDronePortBlockEntity.INVENTORY_SLOTS - 1,
                 new ItemStack(Items.COBBLESTONE, 63));
 
-        sender.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
-                IFluidHandler.FluidAction.EXECUTE);
+        sender.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         sender.getInventory().setStackInSlot(0, new ItemStack(Items.DIAMOND, 1));
         sender.setTargetPos(receiverPos);
 
@@ -700,8 +700,8 @@ public class MoltaDronePortGameTests {
             return;
         }
         sender.setTargetPos(receiverPos);
-        sender.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
-                IFluidHandler.FluidAction.EXECUTE);
+        sender.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         helper.runAfterDelay(2, () ->
                 sender.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 1)));
@@ -764,8 +764,8 @@ public class MoltaDronePortGameTests {
             return;
         }
         sender.setTargetPos(receiverPos);
-        sender.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
-                IFluidHandler.FluidAction.EXECUTE);
+        sender.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.runAfterDelay(2, () -> {
             for (int slot = 0; slot < SteamDronePortBlockEntity.BATCH_MIN_SLOTS; slot++) {
                 sender.getInventory().setStackInSlot(slot, new ItemStack(Items.IRON_INGOT, 64));
@@ -803,8 +803,8 @@ public class MoltaDronePortGameTests {
             return;
         }
         sender.setTargetPos(receiverPos);
-        sender.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
-                IFluidHandler.FluidAction.EXECUTE);
+        sender.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), SENDER_STEAM_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         // One ingot every 10 ticks keeps resetting the quiet window so only max-wait can launch.
         int deliveries = 12;
         for (int i = 0; i < deliveries; i++) {
@@ -855,7 +855,7 @@ public class MoltaDronePortGameTests {
         helper.setBlock(pos, ModBlocks.STEAM_DRONE_PORT.get().defaultBlockState());
         SteamDronePortBlockEntity port = helper.getBlockEntity(pos);
         ServerLevel level = helper.getLevel();
-        ItemStackHandler legacy = new ItemStackHandler(9);
+        MoltaItemInventory legacy = new MoltaItemInventory(9);
         legacy.setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 10));
         legacy.setStackInSlot(8, new ItemStack(Items.GOLD_INGOT, 3));
         CompoundTag tag = new CompoundTag();

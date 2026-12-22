@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * Alloy mixer menu. Slots match {@code alloy_mixer_gui.png}: modules only
@@ -43,9 +43,9 @@ public class AlloyMixerMenu extends AbstractContainerMenu {
     public AlloyMixerMenu(int windowId, Inventory playerInventory, AlloyMixerBlockEntity mixer) {
         super(ModMenus.ALLOY_MIXER.get(), windowId);
         this.mixer = mixer;
-        ItemStackHandler backing = mixer != null ? mixer.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
+        MoltaItemInventory backing = mixer != null ? mixer.getInventory() : new MoltaItemInventory(MACHINE_SLOTS);
         for (int i = 0; i < MODULE_SLOTS.length; i++) {
-            addSlot(new SlotItemHandler(backing, i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            addSlot(new MoltaSlot(backing, i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

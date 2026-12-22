@@ -26,9 +26,9 @@ import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaTransfer;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -89,7 +89,7 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final BotMoveControl botMoveControl = new BotMoveControl(this);
-    private final ItemStackHandler cargo = new ItemStackHandler(CARGO_SLOTS);
+    private final MoltaItemInventory cargo = new MoltaItemInventory(CARGO_SLOTS);
     private final Map<BlockPos, Long> blockedCrops = new HashMap<>();
 
     @Nullable
@@ -317,13 +317,13 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
     }
 
     /** Moves as much of the cargo as fits into {@code target}; keeps the remainder. */
-    public void insertCargoInto(IItemHandler target) {
+    public void insertCargoInto(MoltaItemHandler target) {
         for (int slot = 0; slot < cargo.getSlots(); slot++) {
             ItemStack stack = cargo.getStackInSlot(slot);
             if (stack.isEmpty()) {
                 continue;
             }
-            ItemStack remainder = ItemHandlerHelper.insertItem(target, stack, false);
+            ItemStack remainder = MoltaTransfer.insertItem(target, stack, false);
             cargo.setStackInSlot(slot, remainder);
         }
     }
@@ -469,7 +469,7 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
             if (drop.isEmpty()) {
                 continue;
             }
-            ItemStack remainder = ItemHandlerHelper.insertItem(cargo, drop.copy(), false);
+            ItemStack remainder = MoltaTransfer.insertItem(cargo, drop.copy(), false);
             if (!remainder.isEmpty()) {
                 ItemEntity entity = new ItemEntity(serverLevel, cropCenter.x, cropCenter.y, cropCenter.z, remainder);
                 entity.setDefaultPickUpDelay();

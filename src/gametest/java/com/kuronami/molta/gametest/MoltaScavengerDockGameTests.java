@@ -23,11 +23,11 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import java.util.List;
 import java.util.Map;
@@ -103,7 +103,7 @@ public class MoltaScavengerDockGameTests {
                 Direction.WEST, PipeConnection.NORMAL,
                 Direction.EAST, PipeConnection.NORMAL)));
         SteamScavengerDockBlockEntity dock = helper.getBlockEntity(dockPos);
-        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+        dock.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 1000), MoltaFluidHandler.FluidAction.EXECUTE);
 
         BlockPos dockAbs = helper.absolutePos(dockPos);
         ItemEntity loot = new ItemEntity(helper.getLevel(), dockAbs.getX() + 0.5D, dockAbs.getY() + 1.1D,
@@ -151,7 +151,7 @@ public class MoltaScavengerDockGameTests {
         BlockPos dockPos = new BlockPos(3, 2, 2);
         placeDock(helper, dockPos);
         SteamScavengerDockBlockEntity dock = helper.getBlockEntity(dockPos);
-        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+        dock.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 1000), MoltaFluidHandler.FluidAction.EXECUTE);
         dock.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 2));
         BlockPos dockAbs = helper.absolutePos(dockPos);
 
@@ -189,7 +189,7 @@ public class MoltaScavengerDockGameTests {
         BlockPos dockPos = new BlockPos(2, 2, 2);
         placeDock(helper, dockPos);
         SteamScavengerDockBlockEntity dock = helper.getBlockEntity(dockPos);
-        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+        dock.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 2000), MoltaFluidHandler.FluidAction.EXECUTE);
         BlockPos dockAbs = helper.absolutePos(dockPos);
 
         ItemEntity cobble = new ItemEntity(helper.getLevel(), dockAbs.getX() + 1.5D, dockAbs.getY() + 0.5D,
@@ -249,7 +249,7 @@ public class MoltaScavengerDockGameTests {
     public static void scavengerBotMigratesLegacyFourSlotCargoNbtToNineSlots(GameTestHelper helper) {
         ScavengerBotEntity bot = ModEntities.SCAVENGER_BOT.get().create(helper.getLevel());
         helper.assertTrue(bot != null, "failed to create scavenger bot");
-        ItemStackHandler legacy = new ItemStackHandler(4);
+        MoltaItemInventory legacy = new MoltaItemInventory(4);
         legacy.setStackInSlot(0, new ItemStack(Items.COBBLESTONE, 12));
         legacy.setStackInSlot(1, new ItemStack(Items.IRON_INGOT, 5));
         legacy.setStackInSlot(2, new ItemStack(Items.COAL, 8));
@@ -278,7 +278,7 @@ public class MoltaScavengerDockGameTests {
         BlockPos dockPos = new BlockPos(2, 2, 2);
         placeDock(helper, dockPos);
         SteamScavengerDockBlockEntity dock = helper.getBlockEntity(dockPos);
-        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+        dock.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 2000), MoltaFluidHandler.FluidAction.EXECUTE);
 
         // Sealed 3x3x3 stone chamber (shell at x 3..5, z 3..5, y 2..4; interior (4, 2..3, 4)).
         // It sits closer to the dock than the reachable item, so nearestItem targets the gold
@@ -327,7 +327,7 @@ public class MoltaScavengerDockGameTests {
         BlockPos dockPos = new BlockPos(2, 2, 2);
         placeDock(helper, dockPos);
         SteamScavengerDockBlockEntity dock = helper.getBlockEntity(dockPos);
-        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+        dock.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 1000), MoltaFluidHandler.FluidAction.EXECUTE);
         BlockPos dockAbs = helper.absolutePos(dockPos);
         Vec3 parking = dock.getParkingPos();
 

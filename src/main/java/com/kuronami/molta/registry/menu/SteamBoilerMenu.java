@@ -7,8 +7,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * Steam boiler menu. Slots match the frames drawn in {@code steam_boiler_gui.png}:
@@ -51,11 +51,11 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
     public SteamBoilerMenu(int windowId, Inventory playerInventory, SteamBoilerBlockEntity boiler) {
         super(ModMenus.STEAM_BOILER.get(), windowId);
         this.boiler = boiler;
-        ItemStackHandler inv = boiler != null ? boiler.getInventory() : new ItemStackHandler(4);
-        ItemStackHandler out = boiler != null ? boiler.getContainerOutput() : new ItemStackHandler(1);
-        addSlot(new SlotItemHandler(inv, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
+        MoltaItemInventory inv = boiler != null ? boiler.getInventory() : new MoltaItemInventory(4);
+        MoltaItemInventory out = boiler != null ? boiler.getContainerOutput() : new MoltaItemInventory(1);
+        addSlot(new MoltaSlot(inv, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
         for (int i = 0; i < MODULE_SLOTS.length; i++) {
-            addSlot(new SlotItemHandler(inv, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            addSlot(new MoltaSlot(inv, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
         }
         addSlot(outputSlot(out, SLOT_OUTPUT_X, SLOT_OUTPUT_Y));
         // Player inventory: hotbar row y=142, main rows y=84/102/120, x=8 + 18*i.
@@ -72,8 +72,8 @@ public class SteamBoilerMenu extends AbstractContainerMenu {
     }
 
     /** Container-output slot: display/extraction only, never accepts placement. */
-    static Slot outputSlot(ItemStackHandler handler, int x, int y) {
-        return new SlotItemHandler(handler, 0, x, y) {
+    static Slot outputSlot(MoltaItemInventory handler, int x, int y) {
+        return new MoltaSlot(handler, 0, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;

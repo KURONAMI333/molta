@@ -16,7 +16,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +61,7 @@ public abstract class MoltaEmiRecipe extends BasicEmiRecipe {
         return chance > 0.0F ? stack.setChance(chance) : stack;
     }
 
-    protected static EmiStack fluid(FluidStack fluidStack) {
+    protected static EmiStack fluid(MoltaFluidStack fluidStack) {
         return EmiStack.of(fluidStack.getFluid(), fluidStack.getAmount());
     }
 

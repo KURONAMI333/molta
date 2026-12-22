@@ -28,13 +28,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Open trough segment: holds one hot fluid, equalizes with neighbouring
  * troughs, drains into a backing spout first, and pulls from upstream
@@ -45,7 +45,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
     public static final TagKey<Fluid> TROUGH_FLUIDS = TagKey.create(Registries.FLUID,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("molta", "trough_fluids"));
 
-    private final FluidTank tank = new FluidTank(MoltenTroughLogic.TROUGH_CAPACITY_MB,
+    private final MoltaFluidTank tank = new MoltaFluidTank(MoltenTroughLogic.TROUGH_CAPACITY_MB,
             stack -> isHotFluid(stack)) {
         @Override
         protected void onContentsChanged() {
@@ -54,7 +54,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         }
     };
 
-    private FluidStack renderFluid = FluidStack.EMPTY;
+    private MoltaFluidStack renderFluid = MoltaFluidStack.EMPTY;
     private int flowHold = -1;
     private int ticksSinceHot = Integer.MAX_VALUE / 2;
     private long tickCounter;
@@ -63,15 +63,15 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         super(ModBlockEntities.MOLTEN_TROUGH.get(), pos, state);
     }
 
-    public static boolean isHotFluid(FluidStack stack) {
+    public static boolean isHotFluid(MoltaFluidStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
         return stack.is(TROUGH_FLUIDS)
-                || stack.getFluidType().getTemperature(stack) >= MoltenTroughLogic.MIN_HOT_TEMPERATURE;
+                || MoltaTransfer.get().getFluidTemperature(stack) >= MoltenTroughLogic.MIN_HOT_TEMPERATURE;
     }
 
-    public FluidTank getTank() {
+    public MoltaFluidTank getTank() {
         return tank;
     }
 
@@ -79,7 +79,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         return tank.getFluidAmount();
     }
 
-    public FluidStack getRenderFluid() {
+    public MoltaFluidStack getRenderFluid() {
         return renderFluid;
     }
 
@@ -96,7 +96,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
     }
 
     public MoltenTroughLogic.TankState snapshot() {
-        FluidStack fluid = tank.getFluidInTank(0);
+        MoltaFluidStack fluid = tank.getFluidInTank(0);
         String id = "";
         if (!fluid.isEmpty()) {
             var key = BuiltInRegistries.FLUID.getKey(fluid.getFluid());
@@ -127,7 +127,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         if (neighborState.getBlock() instanceof MoltenSpoutBlock) {
             return neighborState.getValue(MoltenSpoutBlock.FACING) == dir;
         }
-        return lvl.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos, dir.getOpposite()) != null;
+        return MoltaTransfer.get().findBlockFluid(lvl, neighborPos, dir.getOpposite()) != null;
     }
 
     /**
@@ -215,8 +215,8 @@ public class MoltenTroughBlockEntity extends BlockEntity {
                 }
                 var result = MoltenTroughLogic.stepEqualize(other.snapshot(), snapshot());
                 if (result.moved() > 0) {
-                    FluidStack drained = other.tank.drain(result.moved(), IFluidHandler.FluidAction.EXECUTE);
-                    int filled = tank.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+                    MoltaFluidStack drained = other.tank.drain(result.moved(), MoltaFluidHandler.FluidAction.EXECUTE);
+                    int filled = tank.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE);
                     if (filled > 0) {
                         other.markFlow();
                         flowed = true;
@@ -224,29 +224,28 @@ public class MoltenTroughBlockEntity extends BlockEntity {
                 }
                 continue;
             }
-            IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK,
-                    neighborPos, dir.getOpposite());
+            MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(lvl, neighborPos, dir.getOpposite());
             if (handler == null) {
                 continue;
             }
             // A neighbour with room for our fluid is a downstream target: the
             // push pass owns it, and pulling from it too would just loop.
             if (!tank.isEmpty() && handler.fill(tank.getFluid().copy(),
-                    IFluidHandler.FluidAction.SIMULATE) > 0) {
+                    MoltaFluidHandler.FluidAction.SIMULATE) > 0) {
                 continue;
             }
-            FluidStack sim = handler.drain(MoltenTroughLogic.TRANSFER_PER_STEP_MB,
-                    IFluidHandler.FluidAction.SIMULATE);
+            MoltaFluidStack sim = handler.drain(MoltenTroughLogic.TRANSFER_PER_STEP_MB,
+                    MoltaFluidHandler.FluidAction.SIMULATE);
             if (sim.isEmpty() || !isHotFluid(sim)) {
                 continue;
             }
-            int accepted = tank.fill(sim, IFluidHandler.FluidAction.SIMULATE);
+            int accepted = tank.fill(sim, MoltaFluidHandler.FluidAction.SIMULATE);
             if (accepted <= 0) {
                 continue;
             }
-            FluidStack drained = handler.drain(sim.copyWithAmount(accepted),
-                    IFluidHandler.FluidAction.EXECUTE);
-            if (!drained.isEmpty() && tank.fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
+            MoltaFluidStack drained = handler.drain(sim.copyWithAmount(accepted),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
+            if (!drained.isEmpty() && tank.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE) > 0) {
                 flowed = true;
             }
         }
@@ -278,23 +277,22 @@ public class MoltenTroughBlockEntity extends BlockEntity {
                     || neighborState.getBlock() instanceof MoltenSpoutBlock) {
                 continue; // Handled by the trough and spout passes.
             }
-            IFluidHandler handler = lvl.getCapability(Capabilities.FluidHandler.BLOCK,
-                    neighborPos, dir.getOpposite());
+            MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(lvl, neighborPos, dir.getOpposite());
             if (handler == null) {
                 continue;
             }
-            FluidStack available = tank.getFluidInTank(0);
+            MoltaFluidStack available = tank.getFluidInTank(0);
             if (available.isEmpty()) {
                 continue;
             }
-            FluidStack offer = available.copyWithAmount(
+            MoltaFluidStack offer = available.copyWithAmount(
                     Math.min(MoltenTroughLogic.TRANSFER_PER_STEP_MB, available.getAmount()));
-            int accepted = handler.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+            int accepted = handler.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
             if (accepted <= 0) {
                 continue;
             }
-            FluidStack drained = tank.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
-            if (!drained.isEmpty() && handler.fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
+            MoltaFluidStack drained = tank.drain(accepted, MoltaFluidHandler.FluidAction.EXECUTE);
+            if (!drained.isEmpty() && handler.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE) > 0) {
                 flowed = true;
             }
         }
@@ -324,8 +322,8 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             }
             var result = MoltenTroughLogic.stepToSpout(snapshot(), spout.snapshot());
             if (result.moved() > 0) {
-                FluidStack drained = tank.drain(result.moved(), IFluidHandler.FluidAction.EXECUTE);
-                if (!drained.isEmpty() && spout.getTank().fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
+                MoltaFluidStack drained = tank.drain(result.moved(), MoltaFluidHandler.FluidAction.EXECUTE);
+                if (!drained.isEmpty() && spout.getTank().fill(drained, MoltaFluidHandler.FluidAction.EXECUTE) > 0) {
                     spout.onExternalInflow();
                     flowed = true;
                 }
@@ -357,8 +355,8 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             }
             var result = MoltenTroughLogic.stepEqualize(snapshot(), other.snapshot());
             if (result.moved() > 0) {
-                FluidStack drained = tank.drain(result.moved(), IFluidHandler.FluidAction.EXECUTE);
-                if (!drained.isEmpty() && other.tank.fill(drained, IFluidHandler.FluidAction.EXECUTE) > 0) {
+                MoltaFluidStack drained = tank.drain(result.moved(), MoltaFluidHandler.FluidAction.EXECUTE);
+                if (!drained.isEmpty() && other.tank.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE) > 0) {
                     other.markFlow();
                     flowed = true;
                 }
@@ -372,7 +370,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         if (lvl == null) {
             return;
         }
-        FluidStack fluid = tank.getFluidInTank(0);
+        MoltaFluidStack fluid = tank.getFluidInTank(0);
         if (!fluid.isEmpty()) {
             renderFluid = fluid.copy();
         }
@@ -419,7 +417,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
                     if (neighborState.getValue(MoltenSpoutBlock.FACING) == dir) {
                         desired = MoltenTroughBlock.TroughSide.OPEN;
                     }
-                } else if (lvl.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos,
+                } else if (MoltaTransfer.get().findBlockFluid(lvl, neighborPos,
                         dir.getOpposite()) != null) {
                     desired = MoltenTroughBlock.TroughSide.OPEN;
                 }
@@ -477,7 +475,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         markFlow();
         setChanged();
         if (!lvl.isClientSide) {
-            FluidStack fluid = tank.getFluidInTank(0);
+            MoltaFluidStack fluid = tank.getFluidInTank(0);
             if (!fluid.isEmpty()) {
                 renderFluid = fluid.copy();
             }
@@ -486,19 +484,19 @@ public class MoltenTroughBlockEntity extends BlockEntity {
     }
 
     /** External view: gated horizontal faces are closed, every other face delegates to the tank. */
-    public IFluidHandler externalHandler(@Nullable Direction side) {
+    public MoltaFluidHandler externalHandler(@Nullable Direction side) {
         if (side != null && side.getAxis().isHorizontal() && isGateClosed(side)) {
             return null;
         }
-        return new IFluidHandler() {
+        return new MoltaFluidHandler() {
             @Override
             public int getTanks() {
                 return 1;
             }
 
             @Override
-            public FluidStack getFluidInTank(int t) {
-                return t == 0 ? tank.getFluidInTank(0) : FluidStack.EMPTY;
+            public MoltaFluidStack getFluidInTank(int t) {
+                return t == 0 ? tank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
             }
 
             @Override
@@ -507,12 +505,12 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             }
 
             @Override
-            public boolean isFluidValid(int t, FluidStack stack) {
+            public boolean isFluidValid(int t, MoltaFluidStack stack) {
                 return t == 0 && isHotFluid(stack) && tank.isFluidValid(t, stack);
             }
 
             @Override
-            public int fill(FluidStack resource, FluidAction action) {
+            public int fill(MoltaFluidStack resource, FluidAction action) {
                 if (!isFluidValid(0, resource)) {
                     return 0;
                 }
@@ -520,12 +518,12 @@ public class MoltenTroughBlockEntity extends BlockEntity {
             }
 
             @Override
-            public FluidStack drain(FluidStack resource, FluidAction action) {
+            public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
                 return tank.drain(resource, action);
             }
 
             @Override
-            public FluidStack drain(int maxDrain, FluidAction action) {
+            public MoltaFluidStack drain(int maxDrain, FluidAction action) {
                 return tank.drain(maxDrain, action);
             }
         };
@@ -545,16 +543,16 @@ public class MoltenTroughBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         if (tag.contains("Fluid")) {
-            tank.setFluid(FluidStack.parse(provider, tag.get("Fluid")).orElse(FluidStack.EMPTY));
+            tank.setFluid(MoltaFluidStack.parse(provider, tag.get("Fluid")).orElse(MoltaFluidStack.EMPTY));
         } else {
-            tank.setFluid(FluidStack.EMPTY);
+            tank.setFluid(MoltaFluidStack.EMPTY);
         }
         flowHold = tag.getInt("FlowHold");
         ticksSinceHot = tag.contains("TicksSinceHot") ? tag.getInt("TicksSinceHot") : Integer.MAX_VALUE / 2;
         if (!tank.isEmpty()) {
             renderFluid = tank.getFluid().copy();
         } else if (flowHold <= 0) {
-            renderFluid = FluidStack.EMPTY;
+            renderFluid = MoltaFluidStack.EMPTY;
         }
     }
 

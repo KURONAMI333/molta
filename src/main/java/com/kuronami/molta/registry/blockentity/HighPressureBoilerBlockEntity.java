@@ -34,13 +34,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -56,6 +54,8 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * High-pressure boiler controller: burns solid fuel inside the hollow
  * 3xh x3 multiblock shell to make ordinary steam (240 mB/t at h=3) or
@@ -67,7 +67,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
     public static final int STEAM_CAPACITY_MB = 16000;
     public static final int PUSH_MB_PER_TICK = 200;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(4) {
+    private final MoltaItemInventory inventory = new MoltaItemInventory(4) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot == 0) {
@@ -82,23 +82,23 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         }
     };
 
-    private final ItemStackHandler containerOutput = new ItemStackHandler(1) {
+    private final MoltaItemInventory containerOutput = new MoltaItemInventory(1) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
 
-    private final IItemHandler boilerItemHandler =
+    private final MoltaItemHandler boilerItemHandler =
             BoilerFuelHelper.createExternalHandler(inventory, containerOutput);
 
-    private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
+    private final MoltaFluidTank waterTank = new MoltaFluidTank(WATER_CAPACITY_MB,
             stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
-    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+    private final MoltaFluidTank steamTank = new MoltaFluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get()
                     || stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get());
-    private final IFluidHandler externalHandler = new BoilerHandler();
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+    private final MoltaFluidHandler externalHandler = new BoilerHandler();
+    private final Map<Direction, BlockFluidCache> caches =
             new EnumMap<>(Direction.class);
 
     private boolean superheated;
@@ -120,19 +120,19 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         super(ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
-    public ItemStackHandler getContainerOutput() {
+    public MoltaItemInventory getContainerOutput() {
         return containerOutput;
     }
 
-    public FluidTank getWaterTank() {
+    public MoltaFluidTank getWaterTank() {
         return waterTank;
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return steamTank;
     }
 
@@ -241,12 +241,12 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalHandler;
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return boilerItemHandler;
     }
 
@@ -341,7 +341,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             int steamOut = MoltaConfig.scaleBoilerOutput(HighPressureBoilerLogic.steamPerTick(structureHeight, superheated));
             int waterNeed = MoltaConfig.scaleBoilerOutput(HighPressureBoilerLogic.waterPerTick(structureHeight));
             Fluid modeFluid = superheated ? ModFluids.SUPERHEATED_STEAM.get() : ModFluids.STEAM.get();
-            FluidStack currentSteam = steamTank.getFluidInTank(0);
+            MoltaFluidStack currentSteam = steamTank.getFluidInTank(0);
             boolean tankFluidOk = currentSteam.isEmpty() || currentSteam.getFluid() == modeFluid;
             if (burnMb <= 0 && tankFluidOk && waterTank.getFluidAmount() > 0
                     && steamTank.getSpace() >= steamOut) {
@@ -352,8 +352,8 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
                     && waterTank.getFluidAmount() >= waterNeed
                     && steamTank.getSpace() >= steamOut) {
                 burnMb = Math.max(0.0, burnMb - burnCost);
-                waterTank.drain(waterNeed, IFluidHandler.FluidAction.EXECUTE);
-                steamTank.fill(new FluidStack(modeFluid, steamOut), IFluidHandler.FluidAction.EXECUTE);
+                waterTank.drain(waterNeed, MoltaFluidHandler.FluidAction.EXECUTE);
+                steamTank.fill(new MoltaFluidStack(modeFluid, steamOut), MoltaFluidHandler.FluidAction.EXECUTE);
                 produced = true;
                 setChanged();
             }
@@ -561,7 +561,7 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
             }
             return;
         }
-        FluidStack stored = steamTank.getFluidInTank(0);
+        MoltaFluidStack stored = steamTank.getFluidInTank(0);
         long segmentBefore = segment != null ? segment.amountMb() : 0;
         for (Direction dir : Direction.values()) {
             if (remaining <= 0) {
@@ -571,20 +571,20 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
                 recordBoilerSupply(segment, segmentBefore);
                 return;
             }
-            IFluidHandler dest = neighborHandler(dir, serverLevel);
+            MoltaFluidHandler dest = neighborHandler(dir, serverLevel);
             if (dest == null || dest == externalHandler) {
                 continue;
             }
-            FluidStack offer = stored.copy();
+            MoltaFluidStack offer = stored.copy();
             offer.setAmount(remaining);
-            int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+            int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
             if (accepted <= 0) {
                 continue;
             }
             offer.setAmount(accepted);
-            int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+            int moved = dest.fill(offer, MoltaFluidHandler.FluidAction.EXECUTE);
             if (moved > 0) {
-                steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                steamTank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
                 remaining -= moved;
                 setChanged();
             }
@@ -605,9 +605,9 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         }
     }
 
-    private IFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
-        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
-                d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+    private MoltaFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
+        BlockFluidCache cache = caches.computeIfAbsent(dir,
+                d -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(d), d.getOpposite()));
         return cache.getCapability();
     }
@@ -707,14 +707,14 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
      * External two-tank view: tank 0 is the water input (fill-only, never
      * drained), tank 1 is the steam output (drain-only).
      */
-    private final class BoilerHandler implements IFluidHandler {
+    private final class BoilerHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return tank == 0 ? waterTank.getFluidInTank(0) : steamTank.getFluidInTank(0);
         }
 
@@ -724,12 +724,12 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 ? waterTank.isFluidValid(0, stack) : steamTank.isFluidValid(0, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (com.kuronami.molta.machine.BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
@@ -737,19 +737,19 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty()) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             Fluid fluid = resource.getFluid();
             if (fluid != ModFluids.STEAM.get() && fluid != ModFluids.SUPERHEATED_STEAM.get()) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return steamTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return steamTank.drain(maxDrain, action);
         }
     }

@@ -8,16 +8,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * High-pressure boiler vent: proxies the nearest controller's water input
  * (fill-only, never drained) and steam output (drain-only, never filled),
@@ -26,8 +26,8 @@ import java.util.Map;
 public class HighPressureBoilerVentBlockEntity extends BlockEntity {
     public static final int PUSH_MB_PER_TICK = 200;
 
-    private final IFluidHandler ventHandler = new VentHandler();
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+    private final MoltaFluidHandler ventHandler = new VentHandler();
+    private final Map<Direction, BlockFluidCache> caches =
             new EnumMap<>(Direction.class);
 
     @Nullable
@@ -38,7 +38,7 @@ public class HighPressureBoilerVentBlockEntity extends BlockEntity {
         super(ModBlockEntities.HIGH_PRESSURE_BOILER_VENT.get(), pos, state);
     }
 
-    public IFluidHandler ventHandler() {
+    public MoltaFluidHandler ventHandler() {
         return ventHandler;
     }
 
@@ -103,12 +103,12 @@ public class HighPressureBoilerVentBlockEntity extends BlockEntity {
     }
 
     private void pushSteam(ServerLevel serverLevel, HighPressureBoilerBlockEntity boiler) {
-        FluidTank steamTank = boiler.getSteamTank();
+        MoltaFluidTank steamTank = boiler.getSteamTank();
         int remaining = Math.min(PUSH_MB_PER_TICK, steamTank.getFluidAmount());
         if (remaining <= 0) {
             return;
         }
-        FluidStack stored = steamTank.getFluidInTank(0);
+        MoltaFluidStack stored = steamTank.getFluidInTank(0);
         for (Direction dir : Direction.values()) {
             if (remaining <= 0) {
                 return;
@@ -117,45 +117,45 @@ public class HighPressureBoilerVentBlockEntity extends BlockEntity {
             if (neighbor.equals(boiler.getBlockPos())) {
                 continue;
             }
-            IFluidHandler dest = neighborHandler(dir, serverLevel);
+            MoltaFluidHandler dest = neighborHandler(dir, serverLevel);
             if (dest == null || dest == ventHandler) {
                 continue;
             }
-            FluidStack offer = stored.copy();
+            MoltaFluidStack offer = stored.copy();
             offer.setAmount(remaining);
-            int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+            int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
             if (accepted <= 0) {
                 continue;
             }
             offer.setAmount(accepted);
-            int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+            int moved = dest.fill(offer, MoltaFluidHandler.FluidAction.EXECUTE);
             if (moved > 0) {
-                steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                steamTank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
                 boiler.setChanged();
                 remaining -= moved;
             }
         }
     }
 
-    private IFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
-        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
-                d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+    private MoltaFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
+        BlockFluidCache cache = caches.computeIfAbsent(dir,
+                d -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(d), d.getOpposite()));
         return cache.getCapability();
     }
 
     /** Tank 0: controller water (fill-only). Tank 1: controller steam (drain-only). */
-    private final class VentHandler implements IFluidHandler {
+    private final class VentHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             HighPressureBoilerBlockEntity boiler = currentController();
             if (boiler == null) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return tank == 0 ? boiler.getWaterTank().getFluidInTank(0) : boiler.getSteamTank().getFluidInTank(0);
         }
@@ -167,7 +167,7 @@ public class HighPressureBoilerVentBlockEntity extends BlockEntity {
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             if (tank == 0) {
                 return stack.getFluid() == Fluids.WATER;
             }
@@ -176,7 +176,7 @@ public class HighPressureBoilerVentBlockEntity extends BlockEntity {
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             // Water input only; steam can never be pushed into a vent.
             if (resource.getFluid() != Fluids.WATER) {
                 return 0;
@@ -186,21 +186,21 @@ public class HighPressureBoilerVentBlockEntity extends BlockEntity {
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             // Steam output only; water can never be drained from a vent.
             if (resource.isEmpty()
                     || (resource.getFluid() != ModFluids.STEAM.get()
                     && resource.getFluid() != ModFluids.SUPERHEATED_STEAM.get())) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             HighPressureBoilerBlockEntity boiler = currentController();
-            return boiler != null ? boiler.getSteamTank().drain(resource, action) : FluidStack.EMPTY;
+            return boiler != null ? boiler.getSteamTank().drain(resource, action) : MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             HighPressureBoilerBlockEntity boiler = currentController();
-            return boiler != null ? boiler.getSteamTank().drain(maxDrain, action) : FluidStack.EMPTY;
+            return boiler != null ? boiler.getSteamTank().drain(maxDrain, action) : MoltaFluidStack.EMPTY;
         }
 
         private HighPressureBoilerBlockEntity currentController() {

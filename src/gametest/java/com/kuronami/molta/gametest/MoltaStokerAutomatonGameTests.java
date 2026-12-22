@@ -33,8 +33,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -93,7 +93,7 @@ public class MoltaStokerAutomatonGameTests {
                 "charging stand block entity missing: " + standBe);
         SteamChargingStandBlockEntity stand = (SteamChargingStandBlockEntity) standBe;
         int filled = stand.getSteamTank().fill(
-                new FluidStack(ModFluids.STEAM.get(), 4_000), IFluidHandler.FluidAction.EXECUTE);
+                new MoltaFluidStack(ModFluids.STEAM.get(), 4_000), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(filled == 4_000, "stand fill failed: " + filled);
 
         SteamAutomatonEntity first = spawnAutomaton(helper, new BlockPos(1, 1, 3));

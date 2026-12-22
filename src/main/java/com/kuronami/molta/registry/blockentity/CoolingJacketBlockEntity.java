@@ -14,9 +14,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -37,9 +37,9 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this),
                     this::isWorking, () -> 0);
 
-    private final FluidTank coolantTank = new FluidTank(TANK_CAPACITY_MB,
+    private final MoltaFluidTank coolantTank = new MoltaFluidTank(TANK_CAPACITY_MB,
             stack -> !stack.isEmpty() && stack.getFluid() == ModFluids.COOLANT_FLUID.get());
-    private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
+    private final MoltaFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
     private boolean working;
 
     public CoolingJacketBlockEntity(BlockPos pos, BlockState state) {
@@ -50,7 +50,7 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
         return working;
     }
 
-    public FluidTank getCoolantTank() {
+    public MoltaFluidTank getCoolantTank() {
         return coolantTank;
     }
 
@@ -58,7 +58,7 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
         return coolantTank.getFluidAmount();
     }
 
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalFluidHandler;
     }
 
@@ -109,8 +109,8 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
                 || !machine.isActive()) {
             return false;
         }
-        FluidStack drained = coolantTank.drain(new FluidStack(ModFluids.COOLANT_FLUID.get(), COOLANT_PER_TICK),
-                IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = coolantTank.drain(new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(), COOLANT_PER_TICK),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         if (!drained.isEmpty()) {
             setChanged();
         }
@@ -187,15 +187,15 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
     }
 
     /** Fill-only coolant view: pipes can push coolant in, never pull it out. */
-    private final class FillOnlyFluidHandler implements IFluidHandler {
+    private final class FillOnlyFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return tank == 0 ? coolantTank.getFluidInTank(0) : FluidStack.EMPTY;
+        public MoltaFluidStack getFluidInTank(int tank) {
+            return tank == 0 ? coolantTank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -204,12 +204,12 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 && !stack.isEmpty() && stack.getFluid() == ModFluids.COOLANT_FLUID.get();
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || resource.getFluid() != ModFluids.COOLANT_FLUID.get()) {
                 return 0;
             }
@@ -217,13 +217,13 @@ public class CoolingJacketBlockEntity extends BlockEntity implements GeoBlockEnt
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 }

@@ -35,8 +35,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -63,13 +63,13 @@ public class MoltaPressureDevicesGameTests {
     }
 
     /** Fills {@code targetMb} more mB through a handler in rate-sized chunks. */
-    private static int fillViaHandler(IFluidHandler handler, int targetMb, int chunkMb) {
+    private static int fillViaHandler(MoltaFluidHandler handler, int targetMb, int chunkMb) {
         int total = 0;
         int guard = 0;
         while (total < targetMb && guard++ < 2000) {
             int want = Math.min(chunkMb, targetMb - total);
-            int accepted = handler.fill(new FluidStack(ModFluids.STEAM.get(), want),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int accepted = handler.fill(new MoltaFluidStack(ModFluids.STEAM.get(), want),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             if (accepted <= 0) {
                 break;
             }
@@ -79,12 +79,12 @@ public class MoltaPressureDevicesGameTests {
     }
 
     /** Drains {@code targetMb} through a handler in rate-sized chunks. */
-    private static int drainViaHandler(IFluidHandler handler, int targetMb, int chunkMb) {
+    private static int drainViaHandler(MoltaFluidHandler handler, int targetMb, int chunkMb) {
         int total = 0;
         int guard = 0;
         while (total < targetMb && guard++ < 2000) {
             int want = Math.min(chunkMb, targetMb - total);
-            FluidStack drained = handler.drain(want, IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack drained = handler.drain(want, MoltaFluidHandler.FluidAction.EXECUTE);
             if (drained.isEmpty()) {
                 break;
             }
@@ -148,7 +148,7 @@ public class MoltaPressureDevicesGameTests {
             helper.assertValueEqual(before.memberVolume(helper.absolutePos(drumPos)), 96000,
                     "drum controller must carry the whole rated volume");
 
-            IFluidHandler drumHandler = drum.handler(null);
+            MoltaFluidHandler drumHandler = drum.handler(null);
             int filled = fillViaHandler(drumHandler, 96000, PressureDrumBlockEntity.MAX_FLOW_MB_PER_TICK);
             helper.assertValueEqual(filled, 96000, "drum handler fill");
             before.reportSupplyPressure(6000);
@@ -290,15 +290,15 @@ public class MoltaPressureDevicesGameTests {
                 helper.getLevel(), helper.absolutePos(drumPos), drumState, null, ItemStack.EMPTY);
         helper.runAfterDelay(5, () -> {
             PressureDrumBlockEntity drum = helper.getBlockEntity(drumPos);
-            IFluidHandler handler = drum.handler(null);
-            int water = handler.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidHandler handler = drum.handler(null);
+            int water = handler.fill(new MoltaFluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertValueEqual(0, water, "the pressure drum accepted water");
-            int lava = handler.fill(new FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int lava = handler.fill(new MoltaFluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertValueEqual(0, lava, "the pressure drum accepted lava");
-            int steam = handler.fill(new FluidStack(ModFluids.STEAM.get(), 1000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int steam = handler.fill(new MoltaFluidStack(ModFluids.STEAM.get(), 1000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(steam > 0, "the pressure drum refused steam: " + steam);
             helper.succeed();
         });
@@ -325,7 +325,7 @@ public class MoltaPressureDevicesGameTests {
 
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
         boiler.setOverdriveBypass(false);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 8000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
 
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
@@ -390,7 +390,7 @@ public class MoltaPressureDevicesGameTests {
         for (BlockPos pos : new BlockPos[] {boilerA, boilerB}) {
             SteamBoilerBlockEntity boiler = helper.getBlockEntity(pos);
             boiler.setOverdriveBypass(false);
-            boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+            boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 8000), MoltaFluidHandler.FluidAction.EXECUTE);
             boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
         }
 
@@ -430,7 +430,7 @@ public class MoltaPressureDevicesGameTests {
 
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
         boiler.setOverdriveBypass(false);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 8000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
 
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
@@ -474,7 +474,7 @@ public class MoltaPressureDevicesGameTests {
 
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
         boiler.setOverdriveBypass(true);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 8000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
 
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
@@ -522,7 +522,7 @@ public class MoltaPressureDevicesGameTests {
         placeParts(helper, crusherPos, SteamCrusherBlock.FOOTPRINT, Direction.NORTH);
 
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 8000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
 
         SteamCrusherBlockEntity crusher = helper.getBlockEntity(crusherPos);
@@ -586,7 +586,7 @@ public class MoltaPressureDevicesGameTests {
 
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(boilerPos);
         boiler.setOverdriveBypass(true); // 9.0 BAR supply
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 8000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
 
         helper.runAfterDelay(80, () -> {

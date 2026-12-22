@@ -20,25 +20,24 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 public class FluidFilterBlockEntity extends BlockEntity {
     public static final int MAX_FLOW_MB_PER_TICK = 200;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(FluidFilterBlock.TEMPLATE_SLOTS) {
+    private final MoltaItemInventory inventory = new MoltaItemInventory(FluidFilterBlock.TEMPLATE_SLOTS) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return FluidUtil.getFluidContained(stack).isPresent();
+            return !MoltaTransfer.get().getFluidContained(stack).isEmpty();
         }
 
         @Override
@@ -46,7 +45,7 @@ public class FluidFilterBlockEntity extends BlockEntity {
             setChanged();
         }
     };
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+    private final Map<Direction, BlockFluidCache> caches =
             new EnumMap<>(Direction.class);
     private boolean whitelist = true;
 
@@ -54,7 +53,7 @@ public class FluidFilterBlockEntity extends BlockEntity {
         super(ModBlockEntities.FLUID_FILTER.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
@@ -70,7 +69,7 @@ public class FluidFilterBlockEntity extends BlockEntity {
         }
     }
 
-    public boolean passes(FluidStack stack) {
+    public boolean passes(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -79,10 +78,10 @@ public class FluidFilterBlockEntity extends BlockEntity {
         for (int i = 0; i < FluidFilterBlock.TEMPLATE_SLOTS; i++) {
             ItemStack t = inventory.getStackInSlot(i);
             if (!t.isEmpty()) {
-                Optional<FluidStack> contained = FluidUtil.getFluidContained(t);
-                if (contained.isPresent()) {
+                MoltaFluidStack contained = MoltaTransfer.get().getFluidContained(t);
+                if (!contained.isEmpty()) {
                     hasTemplate = true;
-                    if (contained.get().isFluidEqual(stack)) {
+                    if (contained.isFluidEqual(stack)) {
                         matches = true;
                     }
                 }
@@ -94,7 +93,7 @@ public class FluidFilterBlockEntity extends BlockEntity {
         return whitelist ? matches : !matches;
     }
 
-    public IFluidHandler handler(@Nullable Direction side) {
+    public MoltaFluidHandler handler(@Nullable Direction side) {
         return new FilterHandler(side);
     }
 
@@ -139,13 +138,13 @@ public class FluidFilterBlockEntity extends BlockEntity {
         return side == facing || side == facing.getOpposite();
     }
 
-    private IFluidHandler exitHandler(Direction entrySide) {
+    private MoltaFluidHandler exitHandler(Direction entrySide) {
         if (level == null || !(level instanceof ServerLevel serverLevel) || !onAxis(entrySide)) {
             return null;
         }
         Direction facing = getBlockState().getValue(FluidFilterBlock.FACING);
-        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(entrySide,
-                side -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+        BlockFluidCache cache = caches.computeIfAbsent(entrySide,
+                side -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(facing), facing.getOpposite()));
         return cache.getCapability();
     }
@@ -179,14 +178,14 @@ public class FluidFilterBlockEntity extends BlockEntity {
         return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private final class FilterHandler implements IFluidHandler {
+    private final class FilterHandler implements MoltaFluidHandler {
         private final Direction side;
 
         private FilterHandler(@Nullable Direction side) {
             this.side = side;
         }
 
-        private IFluidHandler through() {
+        private MoltaFluidHandler through() {
             if (!onAxis(side)) {
                 return null;
             }
@@ -197,65 +196,65 @@ public class FluidFilterBlockEntity extends BlockEntity {
 
         @Override
         public int getTanks() {
-            IFluidHandler exit = through();
+            MoltaFluidHandler exit = through();
             return exit != null ? exit.getTanks() : 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            IFluidHandler exit = through();
+        public MoltaFluidStack getFluidInTank(int tank) {
+            MoltaFluidHandler exit = through();
             if (exit == null) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
-            FluidStack fluid = exit.getFluidInTank(tank);
-            return passes(fluid) ? fluid : FluidStack.EMPTY;
+            MoltaFluidStack fluid = exit.getFluidInTank(tank);
+            return passes(fluid) ? fluid : MoltaFluidStack.EMPTY;
         }
 
         @Override
         public int getTankCapacity(int tank) {
-            IFluidHandler exit = through();
+            MoltaFluidHandler exit = through();
             return exit != null ? exit.getTankCapacity(tank) : 0;
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
-            IFluidHandler exit = through();
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
+            MoltaFluidHandler exit = through();
             return exit != null && passes(stack) && exit.isFluidValid(tank, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            IFluidHandler exit = through();
+        public int fill(MoltaFluidStack resource, FluidAction action) {
+            MoltaFluidHandler exit = through();
             if (exit == null || !passes(resource)) {
                 return 0;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             return exit.fill(capped, action);
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            IFluidHandler exit = through();
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            MoltaFluidHandler exit = through();
             if (exit == null || !passes(resource)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
-            FluidStack capped = resource.copy();
+            MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             return exit.drain(capped, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            IFluidHandler exit = through();
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            MoltaFluidHandler exit = through();
             if (exit == null) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
-            FluidStack drained = exit.drain(maxDrain, FluidAction.SIMULATE);
+            MoltaFluidStack drained = exit.drain(maxDrain, FluidAction.SIMULATE);
             if (!passes(drained)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
-            FluidStack capped = drained.copy();
+            MoltaFluidStack capped = drained.copy();
             capped.setAmount(Math.min(MAX_FLOW_MB_PER_TICK, capped.getAmount()));
             return exit.drain(capped, action);
         }

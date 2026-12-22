@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 /**
  * Steam harvester dock menu. The 5x3 harvest buffer is drawn at (34,18)
@@ -51,7 +51,7 @@ public class SteamHarvesterDockMenu extends AbstractContainerMenu {
             SteamHarvesterDockBlockEntity dock) {
         super(ModMenus.STEAM_HARVESTER_DOCK.get(), windowId);
         this.dock = dock;
-        ItemStackHandler buffer = dock != null ? dock.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
+        MoltaItemInventory buffer = dock != null ? dock.getInventory() : new MoltaItemInventory(MACHINE_SLOTS);
         for (int row = 0; row < GRID_ROWS; row++) {
             for (int col = 0; col < GRID_COLS; col++) {
                 // Harvest buffer: output only, the player takes the crop out of it.

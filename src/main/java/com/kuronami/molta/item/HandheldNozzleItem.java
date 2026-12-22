@@ -31,11 +31,10 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaSimpleFluidContent;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidHandlerItem;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -45,6 +44,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Handheld nozzle with a built-in 1,000 mB fuel tank stored as a data
  * component. Each shot spends 25 mB (forty shots per full charge) instead
@@ -72,25 +72,25 @@ public class HandheldNozzleItem extends Item {
     // Built-in tank
     // ------------------------------------------------------------------
 
-    public static FluidStack getStoredFluid(ItemStack stack) {
-        SimpleFluidContent content = stack.get(ModDataComponents.NOZZLE_FLUID.get());
-        return content == null || content.isEmpty() ? FluidStack.EMPTY : content.copy();
+    public static MoltaFluidStack getStoredFluid(ItemStack stack) {
+        MoltaSimpleFluidContent content = stack.get(ModDataComponents.NOZZLE_FLUID.get());
+        return content == null || content.isEmpty() ? MoltaFluidStack.EMPTY : content.copy();
     }
 
     public static int getStoredAmount(ItemStack stack) {
         return getStoredFluid(stack).getAmount();
     }
 
-    private static void setStoredFluid(ItemStack stack, FluidStack fluid) {
+    private static void setStoredFluid(ItemStack stack, MoltaFluidStack fluid) {
         if (fluid.isEmpty() || fluid.getAmount() <= 0) {
             stack.remove(ModDataComponents.NOZZLE_FLUID.get());
         } else {
-            stack.set(ModDataComponents.NOZZLE_FLUID.get(), SimpleFluidContent.copyOf(fluid));
+            stack.set(ModDataComponents.NOZZLE_FLUID.get(), MoltaSimpleFluidContent.copyOf(fluid));
         }
     }
 
     /** The nozzle burns steam (normal or superheated) and blaze fuel. */
-    public static boolean isAcceptedFuel(FluidStack stack) {
+    public static boolean isAcceptedFuel(MoltaFluidStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
@@ -99,16 +99,16 @@ public class HandheldNozzleItem extends Item {
                 || fluid == ModFluids.GEOTHERMAL_FUEL.get() || fluid.is(STEAM_TAG);
     }
 
-    private static boolean isBlazeFuel(FluidStack stack) {
+    private static boolean isBlazeFuel(MoltaFluidStack stack) {
         return !stack.isEmpty() && stack.getFluid() == ModFluids.GEOTHERMAL_FUEL.get();
     }
 
     /** Fills the nozzle tank; returns the accepted amount. */
-    private static int fillInternal(ItemStack stack, FluidStack resource, boolean simulate) {
+    private static int fillInternal(ItemStack stack, MoltaFluidStack resource, boolean simulate) {
         if (!isAcceptedFuel(resource)) {
             return 0;
         }
-        FluidStack stored = getStoredFluid(stack);
+        MoltaFluidStack stored = getStoredFluid(stack);
         if (!stored.isEmpty() && !stored.isFluidEqual(resource)) {
             return 0;
         }
@@ -117,7 +117,7 @@ public class HandheldNozzleItem extends Item {
             return 0;
         }
         if (!simulate) {
-            FluidStack next = stored.isEmpty()
+            MoltaFluidStack next = stored.isEmpty()
                     ? resource.copyWithAmount(accepted)
                     : stored.copyWithAmount(stored.getAmount() + accepted);
             setStoredFluid(stack, next);
@@ -142,12 +142,12 @@ public class HandheldNozzleItem extends Item {
                 continue;
             }
             ItemStack working = candidate.copy();
-            IFluidHandlerItem handler = working.getCapability(Capabilities.FluidHandler.ITEM);
+            MoltaFluidHandlerItem handler = MoltaTransfer.get().findItemFluid(working);
             if (handler == null) {
                 continue;
             }
             int wanted = TANK_CAPACITY_MB - stored - total;
-            FluidStack available = handler.drain(wanted, IFluidHandler.FluidAction.SIMULATE);
+            MoltaFluidStack available = handler.drain(wanted, MoltaFluidHandler.FluidAction.SIMULATE);
             if (!isAcceptedFuel(available)) {
                 continue;
             }
@@ -155,8 +155,8 @@ public class HandheldNozzleItem extends Item {
             if (accepted <= 0) {
                 continue;
             }
-            FluidStack drained = handler.drain(available.copyWithAmount(accepted),
-                    IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack drained = handler.drain(available.copyWithAmount(accepted),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             if (drained.isEmpty()) {
                 continue;
             }
@@ -184,18 +184,18 @@ public class HandheldNozzleItem extends Item {
         }
         BlockPos pos = context.getClickedPos();
         Direction side = context.getClickedFace();
-        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, pos, side);
         if (handler == null) {
             return InteractionResult.PASS;
         }
-        FluidStack available = handler.drain(TANK_CAPACITY_MB, IFluidHandler.FluidAction.SIMULATE);
+        MoltaFluidStack available = handler.drain(TANK_CAPACITY_MB, MoltaFluidHandler.FluidAction.SIMULATE);
         int accepted = fillInternal(nozzle, available, true);
         if (accepted <= 0) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
-            FluidStack drained = handler.drain(available.copyWithAmount(accepted),
-                    IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack drained = handler.drain(available.copyWithAmount(accepted),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             fillInternal(nozzle, drained, false);
             MoltaSoundCues.playSteamPuff(level, pos, SoundSource.PLAYERS, 0.4F, 1.2F);
         }
@@ -219,7 +219,7 @@ public class HandheldNozzleItem extends Item {
             MoltaSoundCues.playSteamPuff(level, player.blockPosition(), SoundSource.PLAYERS, 0.35F, 0.6F);
             return InteractionResultHolder.fail(stack);
         }
-        FluidStack fuel = getStoredFluid(stack);
+        MoltaFluidStack fuel = getStoredFluid(stack);
         boolean blazeMode = isBlazeFuel(fuel);
         if (!creative) {
             setStoredFluid(stack, fuel.copyWithAmount(fuel.getAmount() - MB_PER_SHOT));
@@ -316,7 +316,7 @@ public class HandheldNozzleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip,
             TooltipFlag flag) {
-        FluidStack stored = getStoredFluid(stack);
+        MoltaFluidStack stored = getStoredFluid(stack);
         int shots = stored.getAmount() / MB_PER_SHOT;
         Component fluidName = stored.isEmpty()
                 ? Component.translatable("tooltip.molta.nozzle.empty")

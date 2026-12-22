@@ -25,8 +25,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.material.Fluid;
@@ -350,6 +352,18 @@ public final class MoltaFluidStack implements DataComponentHolder {
 
     public boolean isFluidStackIdentical(MoltaFluidStack other) {
         return matches(this, other);
+    }
+
+    public Component getHoverName() {
+        if (this.isEmpty()) {
+            return Component.empty();
+        }
+        MoltaTransfer transfer = MoltaTransfer.get();
+        if (transfer != null) {
+            return transfer.getFluidDisplayName(this);
+        }
+        ResourceLocation key = BuiltInRegistries.FLUID.getKey(this.getFluid());
+        return Component.translatable("fluid_type." + key.getNamespace() + "." + key.getPath());
     }
 
     @Override

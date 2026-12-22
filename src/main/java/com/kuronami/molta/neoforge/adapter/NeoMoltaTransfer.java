@@ -7,8 +7,10 @@ import com.kuronami.molta.transfer.MoltaFluidHandlerItem;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import com.kuronami.molta.transfer.MoltaItemHandler;
 import com.kuronami.molta.transfer.MoltaTransfer;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidActionResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
@@ -160,5 +163,52 @@ public final class NeoMoltaTransfer implements MoltaTransfer {
     @Override
     public boolean interactWithFluidHandler(Player player, InteractionHand hand, MoltaFluidHandler target) {
         return FluidUtil.interactWithFluidHandler(player, hand, new NeoFluidHandlerAdapter(target));
+    }
+
+    @Override
+    public Optional<ItemStack> tryFillContainer(ItemStack container, MoltaFluidHandler source,
+            int maxAmount, @Nullable Player player, boolean doFill) {
+        if (container == null || container.isEmpty() || source == null) {
+            return Optional.empty();
+        }
+        FluidActionResult result = FluidUtil.tryFillContainer(container, new NeoFluidHandlerAdapter(source),
+                maxAmount, player, doFill);
+        return result.isSuccess() ? Optional.of(result.getResult()) : Optional.empty();
+    }
+
+    @Override
+    public Optional<ItemStack> tryEmptyContainer(ItemStack container, MoltaFluidHandler destination,
+            int maxAmount, @Nullable Player player, boolean doDrain) {
+        if (container == null || container.isEmpty() || destination == null) {
+            return Optional.empty();
+        }
+        FluidActionResult result = FluidUtil.tryEmptyContainer(container, new NeoFluidHandlerAdapter(destination),
+                maxAmount, player, doDrain);
+        return result.isSuccess() ? Optional.of(result.getResult()) : Optional.empty();
+    }
+
+    @Override
+    public ItemStack getFilledBucket(MoltaFluidStack fluidStack) {
+        if (fluidStack == null || fluidStack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        return FluidUtil.getFilledBucket(NeoFluidConverters.toNeo(fluidStack));
+    }
+
+    @Override
+    public Component getFluidDisplayName(MoltaFluidStack fluidStack) {
+        if (fluidStack == null || fluidStack.isEmpty()) {
+            return Component.empty();
+        }
+        return NeoFluidConverters.toNeo(fluidStack).getHoverName();
+    }
+
+    @Override
+    public int getFluidTemperature(MoltaFluidStack fluidStack) {
+        if (fluidStack == null || fluidStack.isEmpty()) {
+            return 300;
+        }
+        var neo = NeoFluidConverters.toNeo(fluidStack);
+        return neo.getFluidType().getTemperature(neo);
     }
 }

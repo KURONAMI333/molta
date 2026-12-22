@@ -29,8 +29,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -50,7 +50,7 @@ public class MoltaGearGameTests {
         BlockPos standPos = new BlockPos(2, 2, 2);
         helper.setBlock(standPos, ModBlocks.STEAM_CHARGING_STAND.get());
         SteamChargingStandBlockEntity stand = helper.getBlockEntity(standPos);
-        stand.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        stand.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         ItemStack docked = new ItemStack(ModItems.STEAM_BACKTANK.get());
         stand.setDocked(docked);
         helper.runAfterDelay(10, () -> {
@@ -111,7 +111,7 @@ public class MoltaGearGameTests {
         BlockPos standPos = new BlockPos(2, 1, 2);
         helper.setBlock(standPos, ModBlocks.STEAM_CHARGING_STAND.get());
         SteamChargingStandBlockEntity stand = helper.getBlockEntity(standPos);
-        stand.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        stand.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
 
         SteamBuggyEntity buggy = ModEntities.STEAM_BUGGY.get().create(helper.getLevel());
         BlockPos abs = helper.absolutePos(new BlockPos(3, 1, 2));

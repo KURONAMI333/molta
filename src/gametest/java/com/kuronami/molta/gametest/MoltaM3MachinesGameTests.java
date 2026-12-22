@@ -17,8 +17,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -47,8 +47,8 @@ public class MoltaM3MachinesGameTests {
         bore.getInventory().setStackInSlot(SubterraneanBoreBlockEntity.DRILL_SLOT,
                 new ItemStack(ModItems.BRONZE_CINDER_DRILL.get()));
         helper.succeedWhen(() -> {
-            bore.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            bore.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertBlockEntityData(pos,
                     (SubterraneanBoreBlockEntity be) -> {
                         for (int slot = 0; slot < 9; slot++) {
@@ -74,8 +74,8 @@ public class MoltaM3MachinesGameTests {
         SubterraneanBoreBlockEntity bore = helper.getBlockEntity(pos);
         bore.getInventory().setStackInSlot(SubterraneanBoreBlockEntity.DRILL_SLOT,
                 new ItemStack(ModItems.BRONZE_CINDER_DRILL.get()));
-        int accepted = bore.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int accepted = bore.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(0, accepted, "the bore accepted ordinary steam");
         helper.runAfterDelay(100, () -> {
             helper.assertValueEqual(0, bore.getProgress(), "the bore progressed on ordinary steam");
@@ -124,8 +124,8 @@ public class MoltaM3MachinesGameTests {
         tag.putLong("Seed", seed);
         tag.putLong("Cycle", cycle);
         bore.loadWithComponents(tag, helper.getLevel().registryAccess());
-        bore.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        bore.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         int drops = expectedDrops;
         long found = cycle;

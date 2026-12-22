@@ -5,8 +5,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 /**
  * Shared fuel handling for the four boilers (steam, magma, high-pressure
@@ -31,8 +31,8 @@ public final class BoilerFuelHelper {
      * above the block. Returns a copy of the consumed fuel stack, or
      * {@link ItemStack#EMPTY} when slot 0 held none.
      */
-    public static ItemStack consumeOneFuel(Level level, BlockPos pos, ItemStackHandler inventory,
-            ItemStackHandler containerOutput) {
+    public static ItemStack consumeOneFuel(Level level, BlockPos pos, MoltaItemInventory inventory,
+            MoltaItemInventory containerOutput) {
         ItemStack fuel = inventory.getStackInSlot(0);
         if (fuel.isEmpty() || !isFuel(fuel)) {
             return ItemStack.EMPTY;
@@ -47,7 +47,7 @@ public final class BoilerFuelHelper {
     }
 
     /** Inserts the remainder into the container-output slot; overflow drops as an item entity. */
-    public static void routeRemainder(Level level, BlockPos pos, ItemStackHandler containerOutput,
+    public static void routeRemainder(Level level, BlockPos pos, MoltaItemInventory containerOutput,
             ItemStack remainder) {
         ItemStack left = containerOutput.insertItem(0, remainder.copy(), false);
         if (!left.isEmpty() && level != null) {
@@ -62,16 +62,16 @@ public final class BoilerFuelHelper {
      * Two-slot external view: slot 0 accepts fuel only and never yields its
      * contents; slot 1 is the container output (extract-only).
      */
-    public static IItemHandler createExternalHandler(ItemStackHandler inventory,
-            ItemStackHandler containerOutput) {
+    public static MoltaItemHandler createExternalHandler(MoltaItemInventory inventory,
+            MoltaItemInventory containerOutput) {
         return new BoilerItemHandler(inventory, containerOutput);
     }
 
-    private static final class BoilerItemHandler implements IItemHandler {
-        private final ItemStackHandler inventory;
-        private final ItemStackHandler containerOutput;
+    private static final class BoilerItemHandler implements MoltaItemHandler {
+        private final MoltaItemInventory inventory;
+        private final MoltaItemInventory containerOutput;
 
-        private BoilerItemHandler(ItemStackHandler inventory, ItemStackHandler containerOutput) {
+        private BoilerItemHandler(MoltaItemInventory inventory, MoltaItemInventory containerOutput) {
             this.inventory = inventory;
             this.containerOutput = containerOutput;
         }

@@ -27,15 +27,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Map;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 @GameTestHolder(Molta.MODID)
 @PrefixGameTestTemplate(false)
 public class MoltaBoilerGameTests {
@@ -85,13 +85,13 @@ public class MoltaBoilerGameTests {
     public static void boilerInputWaterCannotBeDrainedOut(GameTestHelper helper) {
         placeBoiler(helper);
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(BOILER);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.runAfterDelay(10, () -> {
             int before = boiler.getWaterAmount();
             helper.assertValueEqual(before, 4000, "boiler water tank was not filled");
-            FluidStack drainedAmount = boiler.externalHandler().drain(1000, IFluidHandler.FluidAction.EXECUTE);
-            FluidStack drainedWater = boiler.externalHandler().drain(
-                    new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack drainedAmount = boiler.externalHandler().drain(1000, MoltaFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack drainedWater = boiler.externalHandler().drain(
+                    new MoltaFluidStack(Fluids.WATER, 1000), MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(drainedAmount.isEmpty() || drainedAmount.getFluid() == ModFluids.STEAM.get(),
                     "external drain pulled non-steam from the boiler");
             helper.assertTrue(drainedWater.isEmpty(),
@@ -113,7 +113,7 @@ public class MoltaBoilerGameTests {
         helper.setBlock(gaugePos, ModBlocks.PRESSURE_GAUGE.get().defaultBlockState()
                 .setValue(PressureGaugeBlock.FACING, Direction.SOUTH));
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(BOILER);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.COAL, 1));
         helper.runAfterDelay(10, () -> {
             int steamStart = boiler.getSteamAmount();
@@ -134,7 +134,7 @@ public class MoltaBoilerGameTests {
     public static void lavaBucketBurnsFor3000TicksAndReturnsBucket(GameTestHelper helper) {
         placeBoiler(helper);
         SteamBoilerBlockEntity boiler = helper.getBlockEntity(BOILER);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
         helper.runAfterDelay(5, () -> {
             helper.assertValueEqual(boiler.getBurnDuration(), 3000,
@@ -157,22 +157,22 @@ public class MoltaBoilerGameTests {
         SteamBucketHandler handler = new SteamBucketHandler(new ItemStack(ModItems.STEAM_BUCKET.get()));
         helper.assertValueEqual(handler.getFluidInTank(0).getAmount(), 1000,
                 "fresh steam bucket should report 1000 mB");
-        FluidStack drained = handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = handler.drain(1000, MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(drained.getAmount(), 1000, "first drain should yield the whole bucket");
         helper.assertTrue(handler.getContainer().is(Items.BUCKET),
                 "container should become an empty bucket after draining, got " + handler.getContainer());
-        helper.assertTrue(handler.drain(1000, IFluidHandler.FluidAction.EXECUTE).isEmpty(),
+        helper.assertTrue(handler.drain(1000, MoltaFluidHandler.FluidAction.EXECUTE).isEmpty(),
                 "second drain from a consumed steam bucket must be empty");
         helper.assertTrue(handler.getFluidInTank(0).isEmpty(),
                 "consumed steam bucket must report no fluid");
         helper.succeed();
     }
 
-    private static IItemHandler itemHandlerAt(GameTestHelper helper, BlockPos pos) {
-        return helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), Direction.UP);
+    private static MoltaItemHandler itemHandlerAt(GameTestHelper helper, BlockPos pos) {
+        return MoltaTransfer.get().findBlockItem(helper.getLevel(), helper.absolutePos(pos), Direction.UP);
     }
 
-    private static void assertBoilerItemHandlerRules(GameTestHelper helper, IItemHandler handler, String label) {
+    private static void assertBoilerItemHandlerRules(GameTestHelper helper, MoltaItemHandler handler, String label) {
         helper.assertTrue(handler != null, label + ": no external item handler");
         helper.assertValueEqual(handler.getSlots(), 2, label + ": external handler should have 2 slots");
         ItemStack leftover = handler.insertItem(0, new ItemStack(Items.COAL, 4), false);
@@ -203,7 +203,7 @@ public class MoltaBoilerGameTests {
     public static void steamBoilerItemHandlerAcceptsFuelOnly(GameTestHelper helper) {
         placeBoiler(helper);
         assertBoilerItemHandlerRules(helper, itemHandlerAt(helper, BOILER), "steam boiler");
-        IItemHandler partHandler = itemHandlerAt(helper, BOILER_PART);
+        MoltaItemHandler partHandler = itemHandlerAt(helper, BOILER_PART);
         helper.assertTrue(partHandler != null, "steam boiler part: no item handler above the controller");
         helper.assertTrue(partHandler.getStackInSlot(0).is(Items.COAL),
                 "fuel inserted at the controller should be visible through the upper part cell");
@@ -231,7 +231,7 @@ public class MoltaBoilerGameTests {
         BlockPos pos = new BlockPos(2, 2, 2);
         placeMagmaBoiler(helper, pos);
         MagmaBoilerBlockEntity boiler = helper.getBlockEntity(pos);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
         helper.succeedWhen(() -> {
             helper.assertTrue(boiler.getInventory().getStackInSlot(0).isEmpty(),
@@ -240,7 +240,7 @@ public class MoltaBoilerGameTests {
             helper.assertTrue(boiler.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),
                     "magma boiler empty bucket should be in the container output, got "
                             + boiler.getContainerOutput().getStackInSlot(0));
-            IItemHandler handler = itemHandlerAt(helper, pos);
+            MoltaItemHandler handler = itemHandlerAt(helper, pos);
             helper.assertTrue(handler != null && handler.extractItem(1, 1, false).is(Items.BUCKET),
                     "magma boiler container output should be extractable via the item handler");
         });
@@ -270,7 +270,7 @@ public class MoltaBoilerGameTests {
         helper.setBlock(controllerPos, ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get().defaultBlockState());
         helper.setBlock(ventPos, ModBlocks.HIGH_PRESSURE_BOILER_VENT.get().defaultBlockState());
         HighPressureBoilerBlockEntity boiler = helper.getBlockEntity(controllerPos);
-        boiler.getWaterTank().fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+        boiler.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 8000), MoltaFluidHandler.FluidAction.EXECUTE);
         boiler.getInventory().setStackInSlot(0, new ItemStack(Items.LAVA_BUCKET, 1));
         helper.succeedWhen(() -> {
             helper.assertTrue(boiler.getContainerOutput().getStackInSlot(0).is(Items.BUCKET),

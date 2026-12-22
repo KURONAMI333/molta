@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -60,8 +60,8 @@ public class MoltaBreakerVacuumGameTests {
                 Direction.DOWN, PipeConnection.NORMAL)));
         helper.setBlock(chestPos, Blocks.CHEST);
         SteamBreakerBlockEntity breaker = helper.getBlockEntity(breakerPos);
-        int accepted = breaker.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int accepted = breaker.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(accepted > 0, "steam breaker refused steam");
 
         // Downward-facing breaker must leave bedrock untouched.
@@ -71,8 +71,8 @@ public class MoltaBreakerVacuumGameTests {
                 .setValue(SteamBreakerBlock.FACING, Direction.DOWN));
         helper.setBlock(bedrockPos, Blocks.BEDROCK);
         SteamBreakerBlockEntity downBreaker = helper.getBlockEntity(downBreakerPos);
-        downBreaker.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        downBreaker.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         helper.succeedWhen(() -> {
             helper.assertBlockEntityData(chestPos,
@@ -91,8 +91,8 @@ public class MoltaBreakerVacuumGameTests {
                 .setValue(SteamBreakerBlock.FACING, Direction.EAST));
         helper.setBlock(targetPos, ModBlocks.MACHINE_PART.get());
         SteamBreakerBlockEntity breaker = helper.getBlockEntity(breakerPos);
-        int accepted = breaker.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int accepted = breaker.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 2000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(accepted > 0, "steam breaker refused steam");
 
         helper.runAfterDelay(80, () -> {
@@ -115,8 +115,8 @@ public class MoltaBreakerVacuumGameTests {
         for (int slot = 0; slot < breaker.getInventory().getSlots(); slot++) {
             breaker.getInventory().setStackInSlot(slot, new ItemStack(Items.STONE, 64));
         }
-        breaker.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 2000),
-                IFluidHandler.FluidAction.EXECUTE);
+        breaker.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 2000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         helper.runAfterDelay(100, () -> {
             helper.assertTrue(helper.getBlockState(targetPos).is(Blocks.COBBLESTONE),

@@ -72,7 +72,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
@@ -248,7 +248,7 @@ public final class HammerPickupHelper {
         }
     }
 
-    private static void clearInventory(ItemStackHandler inventory) {
+    private static void clearInventory(MoltaItemInventory inventory) {
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             inventory.setStackInSlot(slot, ItemStack.EMPTY);
         }

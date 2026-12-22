@@ -29,9 +29,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimationController;
@@ -95,14 +95,14 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
     }
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final FluidTank tank = new FluidTank(CAPACITY_MB,
+    private final MoltaFluidTank tank = new MoltaFluidTank(CAPACITY_MB,
             stack -> modeOf(stack.getFluid()) != null) {
         @Override
         protected void onContentsChanged() {
             setChanged();
         }
     };
-    private final IFluidHandler externalFluidHandler = new NozzleFluidHandler();
+    private final MoltaFluidHandler externalFluidHandler = new NozzleFluidHandler();
 
     private Mode mode;
     private boolean active;
@@ -113,11 +113,11 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
         super(ModBlockEntities.COPPER_PIPE_NOZZLE.get(), pos, state);
     }
 
-    public FluidTank getTank() {
+    public MoltaFluidTank getTank() {
         return tank;
     }
 
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalFluidHandler;
     }
 
@@ -162,7 +162,7 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
         Mode prevMode = mode;
         boolean prevActive = active;
 
-        FluidStack fluid = tank.getFluidInTank(0);
+        MoltaFluidStack fluid = tank.getFluidInTank(0);
         Mode detected = fluid.isEmpty() ? null : modeOf(fluid.getFluid());
         Direction facing = getBlockState().getValue(CopperPipeNozzleBlock.FACING);
         mode = detected;
@@ -171,7 +171,7 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
             active = false;
         } else {
             active = true;
-            tank.drain(detected.costPerTick(), IFluidHandler.FluidAction.EXECUTE);
+            tank.drain(detected.costPerTick(), MoltaFluidHandler.FluidAction.EXECUTE);
             applyMode(server, facing, detected);
         }
         if (mode != prevMode || active != prevActive || deployCrossed) {
@@ -414,15 +414,15 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
     }
 
     /** Fill-only external view: pipes push fluid in, never pull it out. */
-    private final class NozzleFluidHandler implements IFluidHandler {
+    private final class NozzleFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return tank == 0 ? CopperPipeNozzleBlockEntity.this.tank.getFluidInTank(0) : FluidStack.EMPTY;
+        public MoltaFluidStack getFluidInTank(int tank) {
+            return tank == 0 ? CopperPipeNozzleBlockEntity.this.tank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -431,12 +431,12 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 && modeOf(stack.getFluid()) != null;
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || modeOf(resource.getFluid()) == null) {
                 return 0;
             }
@@ -444,13 +444,13 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 

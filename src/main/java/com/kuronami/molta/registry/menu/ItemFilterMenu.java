@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 public class ItemFilterMenu extends AbstractContainerMenu {
     public static final int BUTTON_TOGGLE_MODE = 0;
@@ -37,11 +37,11 @@ public class ItemFilterMenu extends AbstractContainerMenu {
     public ItemFilterMenu(int windowId, Inventory playerInventory, ItemFilterBlockEntity filter) {
         super(ModMenus.ITEM_FILTER.get(), windowId);
         this.filter = filter;
-        ItemStackHandler inv = filter != null ? filter.getInventory() : new ItemStackHandler(10);
+        MoltaItemInventory inv = filter != null ? filter.getInventory() : new MoltaItemInventory(10);
         for (int i = 0; i < 9; i++) {
-            addSlot(new SlotItemHandler(inv, i, 8 + i * 18, 23));
+            addSlot(new MoltaSlot(inv, i, 8 + i * 18, 23));
         }
-        addSlot(new SlotItemHandler(inv, 9, 80, 47));
+        addSlot(new MoltaSlot(inv, 9, 80, 47));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));

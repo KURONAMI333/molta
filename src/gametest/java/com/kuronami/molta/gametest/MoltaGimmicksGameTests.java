@@ -9,8 +9,8 @@ import com.kuronami.molta.registry.blockentity.SteamWhistleBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -23,8 +23,8 @@ public class MoltaGimmicksGameTests {
     public static void steamWhistleTriggersOnFullWith40TickCooldown(GameTestHelper helper) {
         helper.setBlock(new BlockPos(2, 2, 3), ModBlocks.STEAM_CHARGING_STAND.get());
         SteamChargingStandBlockEntity stand = helper.getBlockEntity(new BlockPos(2, 2, 3));
-        stand.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(),
-                SteamChargingStandBlockEntity.STEAM_CAPACITY_MB), IFluidHandler.FluidAction.EXECUTE);
+        stand.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(),
+                SteamChargingStandBlockEntity.STEAM_CAPACITY_MB), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.setBlock(new BlockPos(2, 2, 2), ModBlocks.STEAM_WHISTLE.get());
         SteamWhistleBlockEntity whistle = helper.getBlockEntity(new BlockPos(2, 2, 2));
         whistle.setMode(WhistleLogic.Mode.FULL);

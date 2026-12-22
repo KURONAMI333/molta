@@ -30,8 +30,8 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -220,7 +220,7 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
         if (placeIfAir(level, box, FALLS_TANK_LOCAL, ModBlocks.CAST_IRON_TANK.get().defaultBlockState())) {
             BlockPos tankPos = toWorldPos(FALLS_TANK_LOCAL);
             if (level.getBlockEntity(tankPos) instanceof CastIronTankBlockEntity tank) {
-                tank.setContainedFluid(new FluidStack(Fluids.LAVA, 4_000));
+                tank.setContainedFluid(new MoltaFluidStack(Fluids.LAVA, 4_000));
             }
         }
 
@@ -232,7 +232,7 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
         if (placeIfAir(level, box, FALLS_UPPER_TROUGH_LOCAL, upperTrough)) {
             BlockPos troughPos = toWorldPos(FALLS_UPPER_TROUGH_LOCAL);
             if (level.getBlockEntity(troughPos) instanceof MoltenTroughBlockEntity trough) {
-                trough.getTank().fill(new FluidStack(Fluids.LAVA, 288), IFluidHandler.FluidAction.EXECUTE);
+                trough.getTank().fill(new MoltaFluidStack(Fluids.LAVA, 288), MoltaFluidHandler.FluidAction.EXECUTE);
             }
         }
 
@@ -241,7 +241,7 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
         if (placeIfAir(level, box, FALLS_SPOUT_LOCAL, spout)) {
             BlockPos spoutPos = toWorldPos(FALLS_SPOUT_LOCAL);
             if (level.getBlockEntity(spoutPos) instanceof MoltenSpoutBlockEntity spoutEntity) {
-                spoutEntity.getTank().fill(new FluidStack(Fluids.LAVA, 144), IFluidHandler.FluidAction.EXECUTE);
+                spoutEntity.getTank().fill(new MoltaFluidStack(Fluids.LAVA, 144), MoltaFluidHandler.FluidAction.EXECUTE);
             }
         }
 
@@ -253,7 +253,7 @@ public class DwarvenSteamOutpostPiece extends TemplateStructurePiece {
         if (placeIfAir(level, box, FALLS_LOWER_TROUGH_LOCAL, lowerTrough)) {
             BlockPos troughPos = toWorldPos(FALLS_LOWER_TROUGH_LOCAL);
             if (level.getBlockEntity(troughPos) instanceof MoltenTroughBlockEntity trough) {
-                trough.getTank().fill(new FluidStack(Fluids.LAVA, 200), IFluidHandler.FluidAction.EXECUTE);
+                trough.getTank().fill(new MoltaFluidStack(Fluids.LAVA, 200), MoltaFluidHandler.FluidAction.EXECUTE);
             }
         }
 

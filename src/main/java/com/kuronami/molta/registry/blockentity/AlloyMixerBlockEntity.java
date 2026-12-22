@@ -26,9 +26,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -52,10 +52,10 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
     private final MachineAnimation<AlloyMixerBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
-    private final FluidTank inputA = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
-    private final FluidTank inputB = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
-    private final FluidTank outputTank = new FluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
-    private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
+    private final MoltaFluidTank inputA = new MoltaFluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
+    private final MoltaFluidTank inputB = new MoltaFluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
+    private final MoltaFluidTank outputTank = new MoltaFluidTank(TANK_CAPACITY_MB, stack -> !isSteam(stack));
+    private final MoltaFluidHandler combinedFluidHandler = new CombinedFluidHandler();
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
@@ -121,15 +121,15 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         return effectiveTicks;
     }
 
-    public FluidTank getInputA() {
+    public MoltaFluidTank getInputA() {
         return inputA;
     }
 
-    public FluidTank getInputB() {
+    public MoltaFluidTank getInputB() {
         return inputB;
     }
 
-    public FluidTank getOutputTank() {
+    public MoltaFluidTank getOutputTank() {
         return outputTank;
     }
 
@@ -165,15 +165,15 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return combinedFluidHandler;
     }
 
-    private boolean canHoldOutput(FluidStack out) {
+    private boolean canHoldOutput(MoltaFluidStack out) {
         if (out.isEmpty()) {
             return true;
         }
-        FluidStack current = outputTank.getFluidInTank(0);
+        MoltaFluidStack current = outputTank.getFluidInTank(0);
         if (current.isEmpty()) {
             return out.getAmount() <= TANK_CAPACITY_MB;
         }
@@ -238,7 +238,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         if (currentDrains[1] > 0) {
             batch = Math.min(batch, inputB.getFluidAmount() / currentDrains[1]);
         }
-        FluidStack batchOutput = scaledFluid(recipe.getOutput(), batch);
+        MoltaFluidStack batchOutput = scaledFluid(recipe.getOutput(), batch);
         if (batch <= 0 || !canHoldOutput(batchOutput)) {
             setActive(false);
             return;
@@ -250,7 +250,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         progress++;
         setActive(true);
         if (progress >= effectiveTicks) {
-            int filled = outputTank.fill(batchOutput, IFluidHandler.FluidAction.EXECUTE);
+            int filled = outputTank.fill(batchOutput, MoltaFluidHandler.FluidAction.EXECUTE);
             if (filled < batchOutput.getAmount()) {
                 progress = effectiveTicks;
                 setActive(false);
@@ -263,9 +263,9 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         }
     }
 
-    private void drainTank(FluidTank tank, int amount) {
+    private void drainTank(MoltaFluidTank tank, int amount) {
         if (amount > 0) {
-            tank.drain(new FluidStack(tank.getFluidInTank(0).getFluid(), amount), IFluidHandler.FluidAction.EXECUTE);
+            tank.drain(new MoltaFluidStack(tank.getFluidInTank(0).getFluid(), amount), MoltaFluidHandler.FluidAction.EXECUTE);
         }
     }
 
@@ -321,12 +321,12 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
     }
 
     /** Fluid shown inside the mixer: output first, then the two inputs. */
-    public FluidStack displayFluid() {
-        FluidStack out = outputTank.getFluidInTank(0);
+    public MoltaFluidStack displayFluid() {
+        MoltaFluidStack out = outputTank.getFluidInTank(0);
         if (!out.isEmpty()) {
             return out;
         }
-        FluidStack inA = inputA.getFluidInTank(0);
+        MoltaFluidStack inA = inputA.getFluidInTank(0);
         if (!inA.isEmpty()) {
             return inA;
         }
@@ -336,7 +336,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
     @Override
     protected void syncMachineFluids(ServerLevel serverLevel) {
         int tankIdx = displayFluidTankIndex();
-        FluidStack current = displayFluid();
+        MoltaFluidStack current = displayFluid();
         Fluid fluid = current.isEmpty() ? null : current.getFluid();
         int amount = current.getAmount();
         boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
@@ -375,7 +375,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         if (tag.contains("OutputTank")) {
             outputTank.readFromNBT(provider, tag.getCompound("OutputTank"));
         }
-        FluidStack loadedFluid = displayFluid();
+        MoltaFluidStack loadedFluid = displayFluid();
         lastSyncedTankIdx = displayFluidTankIndex();
         lastSyncedFluid = loadedFluid.isEmpty() ? null : loadedFluid.getFluid();
         lastSyncedAmount = loadedFluid.getAmount();
@@ -386,20 +386,20 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
     }
 
     /** Tank 0: steam (fill-only). Tanks 1-2: molten inputs (fill-only). Tank 3: output (drain-only). */
-    private final class CombinedFluidHandler implements IFluidHandler {
+    private final class CombinedFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 4;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return switch (tank) {
                 case 0 -> steamTank.getFluidInTank(0);
                 case 1 -> inputA.getFluidInTank(0);
                 case 2 -> inputB.getFluidInTank(0);
                 case 3 -> outputTank.getFluidInTank(0);
-                default -> FluidStack.EMPTY;
+                default -> MoltaFluidStack.EMPTY;
             };
         }
 
@@ -409,7 +409,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             if (tank == 0) {
                 return isSteam(stack);
             }
@@ -417,7 +417,7 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty()) {
                 return 0;
             }
@@ -436,15 +436,15 @@ public class AlloyMixerBlockEntity extends AbstractSteamProcessingBlockEntity im
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || isSteam(resource)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return outputTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return outputTank.drain(maxDrain, action);
         }
     }

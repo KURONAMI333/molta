@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * Distillation alembic menu. Slots match {@code distillation_alembic_gui.png}:
@@ -47,13 +47,13 @@ public class DistillationAlembicMenu extends AbstractContainerMenu {
         super(ModMenus.DISTILLATION_ALEMBIC.get(), windowId);
         this.alembic = alembic;
         if (alembic != null) {
-            addSlot(new SlotItemHandler(alembic.getInventory(), 0, INPUT_SLOTS[0][0], INPUT_SLOTS[0][1]));
-            addSlot(new SlotItemHandler(alembic.getInventory(), 1, INPUT_SLOTS[1][0], INPUT_SLOTS[1][1]));
+            addSlot(new MoltaSlot(alembic.getInventory(), 0, INPUT_SLOTS[0][0], INPUT_SLOTS[0][1]));
+            addSlot(new MoltaSlot(alembic.getInventory(), 1, INPUT_SLOTS[1][0], INPUT_SLOTS[1][1]));
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(alembic.getInventory(), 2 + i,
+                addSlot(new MoltaSlot(alembic.getInventory(), 2 + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
-            addSlot(new SlotItemHandler(alembic.getInventory(),
+            addSlot(new MoltaSlot(alembic.getInventory(),
                     DistillationAlembicBlockEntity.OUTPUT_SLOT,
                     OUTPUT_ITEM_SLOT[0][0], OUTPUT_ITEM_SLOT[0][1]) {
                 @Override
@@ -62,13 +62,13 @@ public class DistillationAlembicMenu extends AbstractContainerMenu {
                 }
             });
         } else {
-            ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
-            addSlot(new SlotItemHandler(dummy, 0, INPUT_SLOTS[0][0], INPUT_SLOTS[0][1]));
-            addSlot(new SlotItemHandler(dummy, 1, INPUT_SLOTS[1][0], INPUT_SLOTS[1][1]));
+            MoltaItemInventory dummy = new MoltaItemInventory(MACHINE_SLOTS);
+            addSlot(new MoltaSlot(dummy, 0, INPUT_SLOTS[0][0], INPUT_SLOTS[0][1]));
+            addSlot(new MoltaSlot(dummy, 1, INPUT_SLOTS[1][0], INPUT_SLOTS[1][1]));
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, 2 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+                addSlot(new MoltaSlot(dummy, 2 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
-            addSlot(new SlotItemHandler(dummy, DistillationAlembicBlockEntity.OUTPUT_SLOT,
+            addSlot(new MoltaSlot(dummy, DistillationAlembicBlockEntity.OUTPUT_SLOT,
                     OUTPUT_ITEM_SLOT[0][0], OUTPUT_ITEM_SLOT[0][1]));
         }
         for (int row = 0; row < 3; row++) {

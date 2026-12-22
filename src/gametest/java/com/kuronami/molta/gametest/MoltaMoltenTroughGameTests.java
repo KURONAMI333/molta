@@ -31,8 +31,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -81,7 +81,7 @@ public class MoltaMoltenTroughGameTests {
         helper.succeedWhen(() -> {
             if (!filled.get()) {
                 int accepted = source.getTank().fill(
-                        new FluidStack(Fluids.LAVA, 3000), IFluidHandler.FluidAction.EXECUTE);
+                        new MoltaFluidStack(Fluids.LAVA, 3000), MoltaFluidHandler.FluidAction.EXECUTE);
                 helper.assertTrue(accepted > 0, "trough refused lava");
                 filled.set(true);
             }
@@ -106,7 +106,7 @@ public class MoltaMoltenTroughGameTests {
         helper.succeedWhen(() -> {
             if (!filled.get()) {
                 int accepted = spout.getTank().fill(
-                        new FluidStack(Fluids.LAVA, 200), IFluidHandler.FluidAction.EXECUTE);
+                        new MoltaFluidStack(Fluids.LAVA, 200), MoltaFluidHandler.FluidAction.EXECUTE);
                 helper.assertTrue(accepted == 200, "spout buffer refused lava");
                 filled.set(true);
                 return;
@@ -131,13 +131,13 @@ public class MoltaMoltenTroughGameTests {
 
         CrucibleMelterBlockEntity melter = helper.getBlockEntity(melterPos);
         CastingStamperBlockEntity stamper = helper.getBlockEntity(stamperPos);
-        melter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        melter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         melter.getOutputTank().fill(
-                new FluidStack(ModFluids.sourceFor("copper").get(), 1200),
-                IFluidHandler.FluidAction.EXECUTE);
-        stamper.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+                new MoltaFluidStack(ModFluids.sourceFor("copper").get(), 1200),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        stamper.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         stamper.getInventory().setStackInSlot(0, new ItemStack(ModItems.INGOT_CAST.get()));
 
         helper.succeedWhen(() -> helper.assertTrue(
@@ -157,11 +157,11 @@ public class MoltaMoltenTroughGameTests {
         MoltenTroughBlockEntity trough = helper.getBlockEntity(troughPos);
         CastingStamperBlockEntity stamper = helper.getBlockEntity(stamperPos);
         int filled = trough.getTank().fill(
-                new FluidStack(ModFluids.sourceFor("tantalum").get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+                new MoltaFluidStack(ModFluids.sourceFor("tantalum").get(), 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(filled == 1000, "trough refused molten tantalum: " + filled);
-        stamper.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        stamper.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         stamper.getInventory().setStackInSlot(0, new ItemStack(ModItems.INGOT_CAST.get()));
 
         helper.succeedWhen(() -> helper.assertTrue(
@@ -184,19 +184,19 @@ public class MoltaMoltenTroughGameTests {
             switch (stage.get()) {
                 case 0 -> {
                     int accepted = a.externalHandler(null).fill(
-                            new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.SIMULATE);
+                            new MoltaFluidStack(Fluids.WATER, 1000), MoltaFluidHandler.FluidAction.SIMULATE);
                     helper.assertTrue(accepted == 0, "trough accepted cold water");
-                    int filled = a.getTank().fill(new FluidStack(
-                            ModFluids.sourceFor("copper").get(), 200), IFluidHandler.FluidAction.EXECUTE);
+                    int filled = a.getTank().fill(new MoltaFluidStack(
+                            ModFluids.sourceFor("copper").get(), 200), MoltaFluidHandler.FluidAction.EXECUTE);
                     helper.assertTrue(filled == 200, "trough refused molten copper");
-                    int refused = a.getTank().fill(new FluidStack(Fluids.LAVA, 100),
-                            IFluidHandler.FluidAction.SIMULATE);
+                    int refused = a.getTank().fill(new MoltaFluidStack(Fluids.LAVA, 100),
+                            MoltaFluidHandler.FluidAction.SIMULATE);
                     helper.assertTrue(refused == 0, "trough mixed a second hot fluid");
                     stage.set(1);
                 }
                 case 1 -> {
                     if (b.getAmount() > 0) {
-                        b.getTank().drain(1000, IFluidHandler.FluidAction.EXECUTE);
+                        b.getTank().drain(1000, MoltaFluidHandler.FluidAction.EXECUTE);
                         helper.assertTrue(a.toggleGate(Direction.EAST), "single click did not close paired gate");
                         polls.set(0);
                         stage.set(2);
@@ -241,7 +241,7 @@ public class MoltaMoltenTroughGameTests {
         helper.succeedWhen(() -> {
             if (!initialized.get()) {
                 int filled = a.externalHandler(Direction.UP).fill(
-                        new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
+                        new MoltaFluidStack(Fluids.LAVA, 1000), MoltaFluidHandler.FluidAction.EXECUTE);
                 helper.assertTrue(filled == 1000, "trough must accept a full 1000 mB lava bucket, got " + filled);
                 helper.assertTrue(!a.toggleGate(Direction.NORTH), "unconnected air wall must not toggle");
                 helper.assertTrue(helper.getLevel().getBlockState(helper.absolutePos(troughA))
@@ -272,8 +272,8 @@ public class MoltaMoltenTroughGameTests {
         MoltenTroughBlockEntity trough = helper.getBlockEntity(troughPos);
         MoltenTroughBlockEntity acceptor = helper.getBlockEntity(acceptorPos);
         int filled = trough.getTank().fill(
-                new FluidStack(ModFluids.sourceFor("copper").get(), 500),
-                IFluidHandler.FluidAction.EXECUTE);
+                new MoltaFluidStack(ModFluids.sourceFor("copper").get(), 500),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(filled == 500, "trough refused molten copper: " + filled);
         helper.succeedWhen(() -> helper.assertTrue(acceptor.getAmount() > 0,
                 "trough never pushed molten metal into the adjacent trough: " + acceptor.getAmount()));
@@ -288,15 +288,15 @@ public class MoltaMoltenTroughGameTests {
         helper.setBlock(bronzePos, ModBlocks.BRONZE_FLUID_PIPE.get());
         helper.setBlock(cinderPos, ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         helper.runAfterDelay(5, () -> {
-            FluidStack molten = new FluidStack(ModFluids.sourceFor("copper").get(), 200);
+            MoltaFluidStack molten = new MoltaFluidStack(ModFluids.sourceFor("copper").get(), 200);
             int iron = helper.<FluidPipeBlockEntity>getBlockEntity(ironPos)
-                    .handler(null).fill(molten, IFluidHandler.FluidAction.EXECUTE);
+                    .handler(null).fill(molten, MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertValueEqual(0, iron, "cast iron pipe accepted molten metal");
             int bronze = helper.<FluidPipeBlockEntity>getBlockEntity(bronzePos)
-                    .handler(null).fill(molten, IFluidHandler.FluidAction.EXECUTE);
+                    .handler(null).fill(molten, MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertValueEqual(0, bronze, "bronze pipe accepted molten metal");
             int cinder = helper.<FluidPipeBlockEntity>getBlockEntity(cinderPos)
-                    .handler(null).fill(molten, IFluidHandler.FluidAction.EXECUTE);
+                    .handler(null).fill(molten, MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(cinder > 0, "cinder gold pipe refused molten metal: " + cinder);
             helper.succeed();
         });
@@ -342,11 +342,11 @@ public class MoltaMoltenTroughGameTests {
         MoltenTroughBlockEntity trough = helper.getBlockEntity(troughPos);
         CastingStamperBlockEntity stamper = helper.getBlockEntity(stamperPos);
         int filled = trough.getTank().fill(
-                new FluidStack(ModFluids.sourceFor("copper").get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+                new MoltaFluidStack(ModFluids.sourceFor("copper").get(), 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(filled == 1000, "trough refused molten copper: " + filled);
-        stamper.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        stamper.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         stamper.getInventory().setStackInSlot(0, new ItemStack(ModItems.INGOT_CAST.get()));
 
         helper.succeedWhen(() -> helper.assertTrue(

@@ -23,8 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -46,7 +46,7 @@ public class LargeBronzeVaultBlockEntity extends BlockEntity implements IMoltaMa
     /** Ticks the work animation keeps playing after the last slot change. */
     private static final int ACTIVITY_PULSE_TICKS = 40;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(TOTAL_SLOTS) {
+    private final MoltaItemInventory inventory = new MoltaItemInventory(TOTAL_SLOTS) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return !stack.has(DataComponents.BLOCK_ENTITY_DATA)
@@ -69,7 +69,7 @@ public class LargeBronzeVaultBlockEntity extends BlockEntity implements IMoltaMa
         super(ModBlockEntities.LARGE_BRONZE_VAULT.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
@@ -106,7 +106,7 @@ public class LargeBronzeVaultBlockEntity extends BlockEntity implements IMoltaMa
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return inventory;
     }
 

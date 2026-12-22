@@ -30,15 +30,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
 
 import java.util.List;
 import java.util.UUID;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Metal crates: single-block storage that exposes its inventory on every face,
  * signals its fill level, drops one contents-carrying item on break and
@@ -62,13 +62,13 @@ public class MoltaMetalCrateGameTests {
 
         BlockPos abs = helper.absolutePos(CORE);
         for (Direction direction : Direction.values()) {
-            IItemHandler handler = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, abs, direction);
+            MoltaItemHandler handler = MoltaTransfer.get().findBlockItem(helper.getLevel(), abs, direction);
             helper.assertTrue(handler != null, "cast iron crate exposes no item handler on " + direction);
             helper.assertValueEqual(54, handler.getSlots(),
                     "cast iron crate item handler on " + direction + " has wrong slot count");
         }
 
-        IItemHandler handler = crate.externalItemHandler();
+        MoltaItemHandler handler = crate.externalItemHandler();
         helper.assertTrue(handler.insertItem(0, new ItemStack(Items.IRON_INGOT, 16), false).isEmpty(),
                 "cast iron crate rejected iron ingots in slot 0");
         helper.assertTrue(handler.insertItem(53, new ItemStack(Items.GOLD_INGOT, 8), false).isEmpty(),
@@ -140,7 +140,7 @@ public class MoltaMetalCrateGameTests {
                 "previous-page button was rejected");
         helper.assertValueEqual(0, menu.page(), "previous-page button did not return to page 0");
 
-        IItemHandler handler = crate.externalItemHandler();
+        MoltaItemHandler handler = crate.externalItemHandler();
         for (ItemStack nested : List.of(new ItemStack(ModItems.CAST_IRON_CRATE.get()),
                 new ItemStack(ModItems.BRONZE_CRATE.get()))) {
             ItemStack remainder = handler.insertItem(0, nested.copy(), false);
@@ -242,7 +242,7 @@ public class MoltaMetalCrateGameTests {
     public static void crateRejectsNestedShulkerAndBlockEntityItems(GameTestHelper helper) {
         helper.setBlock(CORE, ModBlocks.CAST_IRON_CRATE.get());
         MetalCrateBlockEntity crate = helper.getBlockEntity(CORE);
-        IItemHandler handler = crate.externalItemHandler();
+        MoltaItemHandler handler = crate.externalItemHandler();
 
         ItemStack filledShulker = new ItemStack(Items.SHULKER_BOX);
         filledShulker.set(DataComponents.CONTAINER,

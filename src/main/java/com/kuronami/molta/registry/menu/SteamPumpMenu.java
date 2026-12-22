@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 public class SteamPumpMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 3;
@@ -40,12 +40,12 @@ public class SteamPumpMenu extends AbstractContainerMenu {
         this.machine = machine;
         if (machine != null) {
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(machine.getInventory(), i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+                addSlot(new MoltaSlot(machine.getInventory(), i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
         } else {
-            ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
+            MoltaItemInventory dummy = new MoltaItemInventory(MACHINE_SLOTS);
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+                addSlot(new MoltaSlot(dummy, i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
         }
         for (int row = 0; row < 3; row++) {

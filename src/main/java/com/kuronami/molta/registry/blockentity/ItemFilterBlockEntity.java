@@ -20,36 +20,35 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaTransfer;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.kuronami.molta.transfer.BlockItemCache;
 public class ItemFilterBlockEntity extends BlockEntity {
     public static final int BUFFER_SLOT = 9;
     private static final int INTERVAL_TICKS = 10;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(10) {
+    private final MoltaItemInventory inventory = new MoltaItemInventory(10) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
-    private final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> caches =
+    private final Map<Direction, BlockItemCache> caches =
             new EnumMap<>(Direction.class);
     private boolean whitelist = true;
-    private final IItemHandler bufferHandler = new BufferHandler();
+    private final MoltaItemHandler bufferHandler = new BufferHandler();
 
     public ItemFilterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ITEM_FILTER.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
@@ -86,7 +85,7 @@ public class ItemFilterBlockEntity extends BlockEntity {
         return whitelist ? matches : !matches;
     }
 
-    public IItemHandler handler(@Nullable Direction side) {
+    public MoltaItemHandler handler(@Nullable Direction side) {
         return bufferHandler;
     }
 
@@ -149,15 +148,15 @@ public class ItemFilterBlockEntity extends BlockEntity {
                 setChanged();
             }
         }
-        IItemHandler output = neighborHandler(facing, serverLevel);
+        MoltaItemHandler output = neighborHandler(facing, serverLevel);
         if (output != null) {
             ItemStack buffered = inventory.getStackInSlot(BUFFER_SLOT);
             if (!buffered.isEmpty()) {
-                ItemStack remainder = ItemHandlerHelper.insertItem(output, buffered, true);
+                ItemStack remainder = MoltaTransfer.insertItem(output, buffered, true);
                 int insertable = buffered.getCount() - remainder.getCount();
                 if (insertable > 0) {
                     ItemStack extracted = inventory.extractItem(BUFFER_SLOT, insertable, false);
-                    ItemStack left = ItemHandlerHelper.insertItem(output, extracted, false);
+                    ItemStack left = MoltaTransfer.insertItem(output, extracted, false);
                     if (!left.isEmpty()) {
                         inventory.setStackInSlot(BUFFER_SLOT, left);
                     }
@@ -169,7 +168,7 @@ public class ItemFilterBlockEntity extends BlockEntity {
                 && inventory.getStackInSlot(BUFFER_SLOT).getCount() >= inventory.getSlotLimit(BUFFER_SLOT)) {
             return;
         }
-        IItemHandler input = neighborHandler(inputSide, serverLevel);
+        MoltaItemHandler input = neighborHandler(inputSide, serverLevel);
         if (input == null || input == bufferHandler) {
             return;
         }
@@ -199,9 +198,9 @@ public class ItemFilterBlockEntity extends BlockEntity {
         }
     }
 
-    private IItemHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
-        BlockCapabilityCache<IItemHandler, Direction> cache = caches.computeIfAbsent(dir,
-                d -> BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel,
+    private MoltaItemHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
+        BlockItemCache cache = caches.computeIfAbsent(dir,
+                d -> MoltaTransfer.get().createItemCache( serverLevel,
                         worldPosition.relative(d), d.getOpposite()));
         return cache.getCapability();
     }
@@ -235,7 +234,7 @@ public class ItemFilterBlockEntity extends BlockEntity {
         return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private final class BufferHandler implements IItemHandler {
+    private final class BufferHandler implements MoltaItemHandler {
         @Override
         public int getSlots() {
             return 1;

@@ -1,7 +1,9 @@
 package com.kuronami.molta.transfer;
 
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -38,6 +40,40 @@ public interface MoltaTransfer {
     boolean interactWithFluidHandler(Player player, InteractionHand hand, Level level, BlockPos pos, @Nullable Direction face);
 
     boolean interactWithFluidHandler(Player player, InteractionHand hand, MoltaFluidHandler target);
+
+    /**
+     * Attempts to fill an item container from {@code source}. Returns the
+     * resulting item stack on success, or {@link Optional#empty()} if no fluid
+     * could be transferred.
+     */
+    Optional<ItemStack> tryFillContainer(ItemStack container, MoltaFluidHandler source,
+            int maxAmount, @Nullable Player player, boolean doFill);
+
+    /**
+     * Attempts to empty an item container into {@code destination}. Returns the
+     * resulting item stack on success, or {@link Optional#empty()} if no fluid
+     * could be transferred.
+     */
+    Optional<ItemStack> tryEmptyContainer(ItemStack container, MoltaFluidHandler destination,
+            int maxAmount, @Nullable Player player, boolean doDrain);
+
+    /**
+     * Returns a filled bucket stack representing {@code fluidStack}, or
+     * {@link ItemStack#EMPTY} if no bucket form exists.
+     */
+    ItemStack getFilledBucket(MoltaFluidStack fluidStack);
+
+    /**
+     * Returns the display name for {@code fluidStack} using the loader's fluid
+     * attributes (or a vanilla translation fallback).
+     */
+    Component getFluidDisplayName(MoltaFluidStack fluidStack);
+
+    /**
+     * Returns the temperature of {@code fluidStack} in Kelvin (room temperature
+     * is 300 K, lava is 1300 K).
+     */
+    int getFluidTemperature(MoltaFluidStack fluidStack);
 
     /**
      * Inserts a stack into an item handler, filling existing matching stacks

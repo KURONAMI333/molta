@@ -15,12 +15,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -29,6 +28,7 @@ import javax.annotation.Nullable;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Subterranean relay: one half of a hammer-paired underground link. While fed
  * superheated steam and linked to a loaded partner relay, it forwards its
@@ -44,16 +44,16 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
     private final MachineAnimation<SubterraneanRelayBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0);
 
-    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+    private final MoltaFluidTank steamTank = new MoltaFluidTank(STEAM_CAPACITY_MB,
             stack -> !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get());
-    private final FluidTank fluidBuffer = new FluidTank(BUFFER_CAPACITY_MB);
-    private final ItemStackHandler itemBuffer = new ItemStackHandler(BUFFER_SLOTS) {
+    private final MoltaFluidTank fluidBuffer = new MoltaFluidTank(BUFFER_CAPACITY_MB);
+    private final MoltaItemInventory itemBuffer = new MoltaItemInventory(BUFFER_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
-    private final IFluidHandler externalFluidHandler = new FillOnlyBufferHandler();
+    private final MoltaFluidHandler externalFluidHandler = new FillOnlyBufferHandler();
 
     @Nullable
     private BlockPos linkedPos;
@@ -64,7 +64,7 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         super(ModBlockEntities.SUBTERRANEAN_RELAY.get(), pos, state);
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return steamTank;
     }
 
@@ -72,15 +72,15 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         return steamTank.getFluidAmount();
     }
 
-    public FluidTank getFluidBuffer() {
+    public MoltaFluidTank getFluidBuffer() {
         return fluidBuffer;
     }
 
-    public ItemStackHandler getItemBuffer() {
+    public MoltaItemInventory getItemBuffer() {
         return itemBuffer;
     }
 
-    public IItemHandler getExternalItemHandler() {
+    public MoltaItemHandler getExternalItemHandler() {
         return itemBuffer;
     }
 
@@ -129,12 +129,12 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalFluidHandler;
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return itemBuffer;
     }
 
@@ -167,7 +167,7 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
             syncActive(false);
             return;
         }
-        if (steamTank.drain(STEAM_PER_TICK, IFluidHandler.FluidAction.EXECUTE).getAmount() < STEAM_PER_TICK) {
+        if (steamTank.drain(STEAM_PER_TICK, MoltaFluidHandler.FluidAction.EXECUTE).getAmount() < STEAM_PER_TICK) {
             syncActive(false);
             return;
         }
@@ -211,12 +211,12 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
     }
 
     private void transferTo(SubterraneanRelayBlockEntity partner) {
-        FluidStack available = fluidBuffer.getFluid();
+        MoltaFluidStack available = fluidBuffer.getFluid();
         if (!available.isEmpty()) {
-            int accepted = partner.fluidBuffer.fill(available, IFluidHandler.FluidAction.SIMULATE);
+            int accepted = partner.fluidBuffer.fill(available, MoltaFluidHandler.FluidAction.SIMULATE);
             if (accepted > 0) {
-                FluidStack moved = fluidBuffer.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
-                partner.fluidBuffer.fill(moved, IFluidHandler.FluidAction.EXECUTE);
+                MoltaFluidStack moved = fluidBuffer.drain(accepted, MoltaFluidHandler.FluidAction.EXECUTE);
+                partner.fluidBuffer.fill(moved, MoltaFluidHandler.FluidAction.EXECUTE);
             }
         }
         for (int slot = 0; slot < itemBuffer.getSlots(); slot++) {
@@ -260,18 +260,18 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         if (level == null || !level.isLoaded(neighborPos)) {
             return;
         }
-        FluidStack available = fluidBuffer.getFluid();
+        MoltaFluidStack available = fluidBuffer.getFluid();
         if (available.isEmpty()) {
             return;
         }
-        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos, side);
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, neighborPos, side);
         if (handler == null) {
             return;
         }
-        int accepted = handler.fill(available, IFluidHandler.FluidAction.SIMULATE);
+        int accepted = handler.fill(available, MoltaFluidHandler.FluidAction.SIMULATE);
         if (accepted > 0) {
-            FluidStack moved = fluidBuffer.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
-            handler.fill(moved, IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack moved = fluidBuffer.drain(accepted, MoltaFluidHandler.FluidAction.EXECUTE);
+            handler.fill(moved, MoltaFluidHandler.FluidAction.EXECUTE);
         }
     }
 
@@ -279,7 +279,7 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         if (level == null || !level.isLoaded(neighborPos)) {
             return;
         }
-        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, neighborPos, side);
+        MoltaItemHandler handler = MoltaTransfer.get().findBlockItem(level, neighborPos, side);
         if (handler == null) {
             return;
         }
@@ -363,14 +363,14 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
     }
 
     /** Fill-only view of the transfer fluid buffer for pipes. */
-    private class FillOnlyBufferHandler implements IFluidHandler {
+    private class FillOnlyBufferHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return fluidBuffer.getFluidInTank(tank);
         }
 
@@ -380,23 +380,23 @@ public class SubterraneanRelayBlockEntity extends BlockEntity implements IMoltaM
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return fluidBuffer.isFluidValid(tank, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             return fluidBuffer.fill(resource, action);
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 }

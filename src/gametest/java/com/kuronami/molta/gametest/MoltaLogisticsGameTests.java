@@ -20,8 +20,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -235,8 +235,8 @@ public class MoltaLogisticsGameTests {
         helper.assertTrue(helper.getBlockState(pipeBPos).getValue(AbstractPipeBlock.EAST) == PipeConnection.EXTRACT,
                 "hammer did not return tank face to EXTRACT");
         CastIronTankBlockEntity srcTank = helper.getBlockEntity(srcTankPos);
-        int filled = srcTank.getFluidHandler().fill(new FluidStack(Fluids.WATER, 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int filled = srcTank.getFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(filled > 0, "source tank accepted no water in test setup");
 
         helper.succeedWhen(() -> helper.assertBlockEntityData(destTankPos,
@@ -321,8 +321,8 @@ public class MoltaLogisticsGameTests {
         helper.assertTrue(helper.getBlockState(pipePos).getValue(AbstractPipeBlock.WEST) == PipeConnection.NORMAL,
                 "pipe beside tank should auto-connect NORMAL toward tank");
         CastIronTankBlockEntity tank = helper.getBlockEntity(tankPos);
-        int filled = tank.getFluidHandler().fill(new FluidStack(Fluids.WATER, 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int filled = tank.getFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(filled > 0, "tank accepted no water in test setup");
 
         helper.runAfterDelay(30, () -> {

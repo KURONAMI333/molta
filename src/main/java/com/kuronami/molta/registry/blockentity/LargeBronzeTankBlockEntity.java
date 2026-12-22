@@ -12,9 +12,9 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -36,7 +36,7 @@ public class LargeBronzeTankBlockEntity extends BlockEntity implements IMoltaMac
 
     private static final int SYNC_INTERVAL_TICKS = 10;
 
-    private final FluidTank tank = new FluidTank(CAPACITY_MB) {
+    private final MoltaFluidTank tank = new MoltaFluidTank(CAPACITY_MB) {
         @Override
         protected void onContentsChanged() {
             pulse();
@@ -49,7 +49,7 @@ public class LargeBronzeTankBlockEntity extends BlockEntity implements IMoltaMac
 
     private int pulseTicks;
     private int lastSyncedAmount = -1;
-    private FluidStack lastSyncedFluid = FluidStack.EMPTY;
+    private MoltaFluidStack lastSyncedFluid = MoltaFluidStack.EMPTY;
 
     public LargeBronzeTankBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.LARGE_BRONZE_TANK.get(), pos, state);
@@ -59,11 +59,11 @@ public class LargeBronzeTankBlockEntity extends BlockEntity implements IMoltaMac
         pulseTicks = ACTIVITY_PULSE_TICKS;
     }
 
-    public FluidTank getTank() {
+    public MoltaFluidTank getTank() {
         return tank;
     }
 
-    public FluidStack getFluid() {
+    public MoltaFluidStack getFluid() {
         return tank.getFluid();
     }
 
@@ -94,13 +94,13 @@ public class LargeBronzeTankBlockEntity extends BlockEntity implements IMoltaMac
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return tank;
     }
 
     @Override
     public void dropMachineContents(net.minecraft.world.level.Level level, BlockPos pos) {
-        tank.setFluid(FluidStack.EMPTY);
+        tank.setFluid(MoltaFluidStack.EMPTY);
         setChanged();
     }
 
@@ -121,9 +121,9 @@ public class LargeBronzeTankBlockEntity extends BlockEntity implements IMoltaMac
         if (pulseTicks > 0) {
             pulseTicks--;
         }
-        FluidStack fluid = tank.getFluid();
+        MoltaFluidStack fluid = tank.getFluid();
         boolean changed = tank.getFluidAmount() != lastSyncedAmount
-                || !FluidStack.isSameFluidSameComponents(fluid, lastSyncedFluid);
+                || !MoltaFluidStack.isSameFluidSameComponents(fluid, lastSyncedFluid);
         if (changed || serverLevel.getGameTime() % SYNC_INTERVAL_TICKS == 0L) {
             lastSyncedAmount = tank.getFluidAmount();
             lastSyncedFluid = fluid.copy();
@@ -149,7 +149,7 @@ public class LargeBronzeTankBlockEntity extends BlockEntity implements IMoltaMac
         if (tag.contains("Tank")) {
             tank.readFromNBT(provider, tag.getCompound("Tank"));
         } else {
-            tank.setFluid(FluidStack.EMPTY);
+            tank.setFluid(MoltaFluidStack.EMPTY);
         }
         pulseTicks = tag.getInt("Pulse");
         animation.loadDeployTag(tag);

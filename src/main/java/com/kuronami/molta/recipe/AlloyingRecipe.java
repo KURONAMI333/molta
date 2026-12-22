@@ -19,7 +19,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 import javax.annotation.Nullable;
 
@@ -28,24 +28,24 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput> {
     private final int amountA;
     private final TagKey<Fluid> inputB;
     private final int amountB;
-    private final FluidStack output;
+    private final MoltaFluidStack output;
     private final int ticks;
 
     public AlloyingRecipe(TagKey<Fluid> inputA, int amountA, TagKey<Fluid> inputB, int amountB,
-            FluidStack output, int ticks) {
+            MoltaFluidStack output, int ticks) {
         this.inputA = inputA;
         this.amountA = Math.max(1, amountA);
         this.inputB = inputB;
         this.amountB = Math.max(1, amountB);
-        this.output = output == null ? FluidStack.EMPTY : output.copy();
+        this.output = output == null ? MoltaFluidStack.EMPTY : output.copy();
         this.ticks = Math.max(1, ticks);
     }
 
     /** Returns {amount drained from tank A, amount drained from tank B}, or null when no match. */
     @Nullable
     public int[] matchAmounts(AlloyingRecipeInput input) {
-        FluidStack a = input.fluidA();
-        FluidStack b = input.fluidB();
+        MoltaFluidStack a = input.fluidA();
+        MoltaFluidStack b = input.fluidB();
         if (a.isEmpty() || b.isEmpty()) {
             return null;
         }
@@ -112,7 +112,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput> {
         return amountB;
     }
 
-    public FluidStack getOutput() {
+    public MoltaFluidStack getOutput() {
         return output.copy();
     }
 
@@ -132,7 +132,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput> {
                 Codec.INT.fieldOf("amount_a").forGetter(r -> r.amountA),
                 TagKey.codec(Registries.FLUID).fieldOf("input_b").forGetter(r -> r.inputB),
                 Codec.INT.fieldOf("amount_b").forGetter(r -> r.amountB),
-                FluidStack.CODEC.fieldOf("output").forGetter(r -> r.output),
+                MoltaFluidStack.CODEC.fieldOf("output").forGetter(r -> r.output),
                 Codec.INT.optionalFieldOf("ticks", 60).forGetter(r -> r.ticks)
         ).apply(instance, AlloyingRecipe::new));
 
@@ -141,7 +141,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput> {
                 ByteBufCodecs.VAR_INT, r -> r.amountA,
                 fluidTagStream(), r -> r.inputB,
                 ByteBufCodecs.VAR_INT, r -> r.amountB,
-                FluidStack.STREAM_CODEC, r -> r.output,
+                MoltaFluidStack.STREAM_CODEC, r -> r.output,
                 ByteBufCodecs.VAR_INT, r -> r.ticks,
                 AlloyingRecipe::new);
 

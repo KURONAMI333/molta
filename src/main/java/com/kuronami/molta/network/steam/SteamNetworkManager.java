@@ -19,7 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -143,7 +143,7 @@ public class SteamNetworkManager {
         }
         // Beyond the component cap or not yet linked: a singleton pool
         // still beats a private per-pipe tank.
-        FluidStack saved = member.getSavedPoolShare();
+        MoltaFluidStack saved = member.getSavedPoolShare();
         SteamSegment singleton = new SteamSegment(saved,
                 SteamSegment.isSteamFluid(saved == null ? null : saved.getFluid()),
                 SteamSegment.isSuperheatedFluid(saved == null ? null : saved.getFluid()),
@@ -176,9 +176,9 @@ public class SteamNetworkManager {
         // The saved share is exactly the share saveAdditional would write
         // (segment.shareFor), so unload and save can never disagree by a
         // rounding millibucket; the remaining pool keeps the same ratio.
-        FluidStack share = segment.shareFor(pos);
-        FluidStack template = segment.getFluidTemplate();
-        member.setSavedPoolShare(share.isEmpty() ? FluidStack.EMPTY : share.copy());
+        MoltaFluidStack share = segment.shareFor(pos);
+        MoltaFluidStack template = segment.getFluidTemplate();
+        member.setSavedPoolShare(share.isEmpty() ? MoltaFluidStack.EMPTY : share.copy());
         PoolState remaining = new PoolState(segment.fluidId(), segment.isCompressibleSteam(),
                 segment.isSuperheated(),
                 Math.max(0, segment.ratedVolumeMb() - member.getPoolRatedVolumeMb()),
@@ -205,7 +205,7 @@ public class SteamNetworkManager {
         SteamSegment oldSegment = getSegment(level, pos);
         long totalAmount = segment.amountMb();
         long destroyedShare = segment.shareFor(pos).getAmount();
-        FluidStack template = segment.getFluidTemplate();
+        MoltaFluidStack template = segment.getFluidTemplate();
         boolean compressible = segment.isCompressibleSteam();
         boolean superheated = segment.isSuperheated();
         Map<BlockPos, Integer> volumes = segment.memberVolumes();
@@ -243,7 +243,7 @@ public class SteamNetworkManager {
                 remainingAmount, partitionVolumes, compressible);
         for (int i = 0; i < components.size(); i++) {
             SteamSegment part = new SteamSegment(
-                    shares[i] > 0 ? template : FluidStack.EMPTY,
+                    shares[i] > 0 ? template : MoltaFluidStack.EMPTY,
                     compressible, superheated, partitionVolumes[i], shares[i]);
             for (BlockPos memberPos : components.get(i)) {
                 part.addMember(memberPos, memberVolumeAt(level, memberPos));
@@ -316,7 +316,7 @@ public class SteamNetworkManager {
         boolean anyExited = false;
         for (SteamSegment segment : touched) {
             PoolState pool = segment.toPoolState();
-            FluidStack template = segment.getFluidTemplate();
+            MoltaFluidStack template = segment.getFluidTemplate();
             Set<BlockPos> remainingMembers = new LinkedHashSet<>();
             for (BlockPos memberPos : segment.members()) {
                 if (isEligibleLoaded(level, memberPos)) {
@@ -331,7 +331,7 @@ public class SteamNetworkManager {
                     if (exited != null && canonicalPositionOf(level, memberPos).equals(memberPos.immutable())) {
                         exited.setSavedPoolShare(result.savedShareMb() > 0 && !template.isEmpty()
                                 ? template.copyWithAmount(result.savedShareMb())
-                                : FluidStack.EMPTY);
+                                : MoltaFluidStack.EMPTY);
                     }
                     anyExited = true;
                 }
@@ -366,7 +366,7 @@ public class SteamNetworkManager {
             for (BlockPos memberPos : component) {
                 if (claimed.add(memberPos)) {
                     ISteamPoolMember member = memberAt(level, memberPos);
-                    FluidStack saved = member == null ? FluidStack.EMPTY : member.getSavedPoolShare();
+                    MoltaFluidStack saved = member == null ? MoltaFluidStack.EMPTY : member.getSavedPoolShare();
                     int volume = memberVolumeAt(level, memberPos);
                     if (volume <= 0) {
                         continue;
@@ -375,7 +375,7 @@ public class SteamNetworkManager {
                             SteamSegment.isSteamFluid(saved == null ? null : saved.getFluid()),
                             SteamSegment.isSuperheatedFluid(saved == null ? null : saved.getFluid()),
                             volume, saved == null ? 0 : saved.getAmount());
-                    sources.add(new SourcePool(pool, saved == null ? FluidStack.EMPTY : saved.copy(),
+                    sources.add(new SourcePool(pool, saved == null ? MoltaFluidStack.EMPTY : saved.copy(),
                             Set.of(memberPos), null));
                 }
             }
@@ -388,7 +388,7 @@ public class SteamNetworkManager {
             for (BlockPos memberPos : components.get(0)) {
                 ISteamPoolMember member = memberAt(level, memberPos);
                 if (member != null && canonicalPositionOf(level, memberPos).equals(memberPos.immutable())) {
-                    member.setSavedPoolShare(FluidStack.EMPTY);
+                    member.setSavedPoolShare(MoltaFluidStack.EMPTY);
                 }
             }
             return;
@@ -459,9 +459,9 @@ public class SteamNetworkManager {
         }
 
         for (int c = 0; c < components.size(); c++) {
-            FluidStack template = componentAmounts[c] > 0 && dominant != null
+            MoltaFluidStack template = componentAmounts[c] > 0 && dominant != null
                     ? dominant.template
-                    : FluidStack.EMPTY;
+                    : MoltaFluidStack.EMPTY;
             SteamSegment segment = new SteamSegment(template,
                     dominant != null && componentAmounts[c] > 0 && dominant.pool.compressibleSteam(),
                     dominant != null && componentAmounts[c] > 0 && dominant.pool.superheated(),
@@ -493,7 +493,7 @@ public class SteamNetworkManager {
             if (member != null) {
                 member.setSavedPoolShare(shares[i] > 0 && !source.template.isEmpty()
                         ? source.template.copyWithAmount((int) shares[i])
-                        : FluidStack.EMPTY);
+                        : MoltaFluidStack.EMPTY);
             }
         }
     }
@@ -641,7 +641,7 @@ public class SteamNetworkManager {
             for (BlockPos pos : segment.members()) {
                 ISteamPoolMember member = memberAt(level, pos);
                 if (member != null && canonicalPositionOf(level, pos).equals(pos.immutable())) {
-                    member.setSavedPoolShare(FluidStack.EMPTY);
+                    member.setSavedPoolShare(MoltaFluidStack.EMPTY);
                 }
             }
         }
@@ -741,15 +741,15 @@ public class SteamNetworkManager {
     /** One merge/split source: a touched segment pool or a saved share. */
     private static final class SourcePool {
         private final PoolState pool;
-        private final FluidStack template;
+        private final MoltaFluidStack template;
         private final Set<BlockPos> members;
         @Nullable
         private final SteamSegment sourceSegment;
 
-        private SourcePool(PoolState pool, FluidStack template, Set<BlockPos> members,
+        private SourcePool(PoolState pool, MoltaFluidStack template, Set<BlockPos> members,
                            @Nullable SteamSegment sourceSegment) {
             this.pool = pool;
-            this.template = template == null ? FluidStack.EMPTY : template;
+            this.template = template == null ? MoltaFluidStack.EMPTY : template;
             this.members = members;
             this.sourceSegment = sourceSegment;
         }

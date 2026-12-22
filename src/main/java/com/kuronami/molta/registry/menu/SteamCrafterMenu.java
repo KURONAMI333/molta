@@ -24,8 +24,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -102,7 +102,7 @@ public class SteamCrafterMenu extends RecipeBookMenu<CraftingInput, CraftingReci
         this.clientSide = menuPlayer != null && menuPlayer.level() != null && menuPlayer.level().isClientSide();
         this.craftSlots = new CrafterCraftingContainer();
         if (this.clientSide && machine != null) {
-            ItemStackHandler initialSource = machine.isPatternLocked() ? machine.getGhostPattern() : machine.getCraftingGrid();
+            MoltaItemInventory initialSource = machine.isPatternLocked() ? machine.getGhostPattern() : machine.getCraftingGrid();
             for (int i = 0; i < GHOST_SLOTS; i++) {
                 this.craftSlots.setLocalItem(i, initialSource.getStackInSlot(i).copy());
             }
@@ -126,7 +126,7 @@ public class SteamCrafterMenu extends RecipeBookMenu<CraftingInput, CraftingReci
         if (machine != null) {
             addMachineSlots(machine.getInventory());
         } else {
-            addMachineSlots(new ItemStackHandler(MACHINE_SLOTS));
+            addMachineSlots(new MoltaItemInventory(MACHINE_SLOTS));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -189,18 +189,18 @@ public class SteamCrafterMenu extends RecipeBookMenu<CraftingInput, CraftingReci
         }
     }
 
-    private void addMachineSlots(ItemStackHandler inventory) {
+    private void addMachineSlots(MoltaItemInventory inventory) {
         for (int i = 0; i < SteamCrafterBlockEntity.INPUT_SLOTS; i++) {
-            addSlot(new SlotItemHandler(inventory, i, 8 + i * 18, 80));
+            addSlot(new MoltaSlot(inventory, i, 8 + i * 18, 80));
         }
-        addSlot(new SlotItemHandler(inventory, SteamCrafterBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
+        addSlot(new MoltaSlot(inventory, SteamCrafterBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
         });
         for (int i = 0; i < MODULE_SLOTS.length; i++) {
-            addSlot(new SlotItemHandler(inventory, 10 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            addSlot(new MoltaSlot(inventory, 10 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
         }
     }
 
@@ -552,9 +552,9 @@ public class SteamCrafterMenu extends RecipeBookMenu<CraftingInput, CraftingReci
      */
     private final class CrafterCraftingContainer implements CraftingContainer {
         private final NonNullList<ItemStack> clientItems = NonNullList.withSize(GHOST_SLOTS, ItemStack.EMPTY);
-        private final ItemStackHandler fallbackItems = new ItemStackHandler(GHOST_SLOTS);
+        private final MoltaItemInventory fallbackItems = new MoltaItemInventory(GHOST_SLOTS);
 
-        private ItemStackHandler serverHandler() {
+        private MoltaItemInventory serverHandler() {
             if (machine != null) {
                 return isPatternLocked() ? machine.getGhostPattern() : machine.getCraftingGrid();
             }
@@ -623,7 +623,7 @@ public class SteamCrafterMenu extends RecipeBookMenu<CraftingInput, CraftingReci
             if (clientSide) {
                 return ContainerHelper.takeItem(clientItems, slot);
             }
-            ItemStackHandler handler = serverHandler();
+            MoltaItemInventory handler = serverHandler();
             ItemStack existing = handler.getStackInSlot(slot);
             if (!existing.isEmpty()) {
                 handler.setStackInSlot(slot, ItemStack.EMPTY);
@@ -665,7 +665,7 @@ public class SteamCrafterMenu extends RecipeBookMenu<CraftingInput, CraftingReci
                     }
                 }
             } else {
-                ItemStackHandler handler = serverHandler();
+                MoltaItemInventory handler = serverHandler();
                 for (int i = 0; i < GHOST_SLOTS; i++) {
                     if (!handler.getStackInSlot(i).isEmpty()) {
                         handler.setStackInSlot(i, ItemStack.EMPTY);

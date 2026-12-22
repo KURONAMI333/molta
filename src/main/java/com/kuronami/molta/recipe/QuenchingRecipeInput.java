@@ -2,15 +2,15 @@ package com.kuronami.molta.recipe;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
-public record QuenchingRecipeInput(ItemStack item, FluidStack fluid) implements RecipeInput {
+public record QuenchingRecipeInput(ItemStack item, MoltaFluidStack fluid) implements RecipeInput {
     public QuenchingRecipeInput {
         if (item == null) {
             item = ItemStack.EMPTY;
         }
         if (fluid == null) {
-            fluid = FluidStack.EMPTY;
+            fluid = MoltaFluidStack.EMPTY;
         }
     }
 

@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * High-pressure boiler menu. Slots match {@code high_pressure_boiler_gui.png}:
@@ -50,11 +50,11 @@ public class HighPressureBoilerMenu extends AbstractContainerMenu {
     public HighPressureBoilerMenu(int windowId, Inventory playerInventory, HighPressureBoilerBlockEntity boiler) {
         super(ModMenus.HIGH_PRESSURE_BOILER.get(), windowId);
         this.boiler = boiler;
-        ItemStackHandler inv = boiler != null ? boiler.getInventory() : new ItemStackHandler(MACHINE_SLOTS);
-        ItemStackHandler out = boiler != null ? boiler.getContainerOutput() : new ItemStackHandler(1);
-        addSlot(new SlotItemHandler(inv, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
+        MoltaItemInventory inv = boiler != null ? boiler.getInventory() : new MoltaItemInventory(MACHINE_SLOTS);
+        MoltaItemInventory out = boiler != null ? boiler.getContainerOutput() : new MoltaItemInventory(1);
+        addSlot(new MoltaSlot(inv, 0, SLOT_FUEL_X, SLOT_FUEL_Y));
         for (int i = 0; i < MODULE_SLOTS.length; i++) {
-            addSlot(new SlotItemHandler(inv, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+            addSlot(new MoltaSlot(inv, 1 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
         }
         addSlot(SteamBoilerMenu.outputSlot(out, SLOT_OUTPUT_X, SLOT_OUTPUT_Y));
         for (int row = 0; row < 3; row++) {

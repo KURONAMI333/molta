@@ -16,7 +16,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 /**
  * Distillation alembic recipe: two item inputs (the second may be absent)
@@ -28,19 +28,19 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
     private final int inputACount;
     private final Ingredient inputB;
     private final int inputBCount;
-    private final FluidStack inputFluid;
-    private final FluidStack outputFluid;
+    private final MoltaFluidStack inputFluid;
+    private final MoltaFluidStack outputFluid;
     private final ItemStack result;
     private final int ticks;
 
     public DistillingRecipe(Ingredient inputA, int inputACount, Ingredient inputB, int inputBCount,
-            FluidStack inputFluid, FluidStack outputFluid, ItemStack result, int ticks) {
+            MoltaFluidStack inputFluid, MoltaFluidStack outputFluid, ItemStack result, int ticks) {
         this.inputA = inputA == null ? Ingredient.EMPTY : inputA;
         this.inputACount = Math.max(0, inputACount);
         this.inputB = inputB == null ? Ingredient.EMPTY : inputB;
         this.inputBCount = Math.max(0, inputBCount);
-        this.inputFluid = inputFluid == null ? FluidStack.EMPTY : inputFluid.copy();
-        this.outputFluid = outputFluid == null ? FluidStack.EMPTY : outputFluid.copy();
+        this.inputFluid = inputFluid == null ? MoltaFluidStack.EMPTY : inputFluid.copy();
+        this.outputFluid = outputFluid == null ? MoltaFluidStack.EMPTY : outputFluid.copy();
         this.result = result == null ? ItemStack.EMPTY : result.copy();
         this.ticks = Math.max(1, ticks);
     }
@@ -57,7 +57,7 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                 return false;
             }
         }
-        FluidStack fluid = input.fluid();
+        MoltaFluidStack fluid = input.fluid();
         if (fluid.isEmpty() || !fluid.is(inputFluid.getFluid())
                 || fluid.getAmount() < inputFluid.getAmount()) {
             return false;
@@ -114,11 +114,11 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
         return inputBCount;
     }
 
-    public FluidStack getInputFluid() {
+    public MoltaFluidStack getInputFluid() {
         return inputFluid.copy();
     }
 
-    public FluidStack getOutputFluid() {
+    public MoltaFluidStack getOutputFluid() {
         return outputFluid.copy();
     }
 
@@ -136,8 +136,8 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                 Codec.INT.optionalFieldOf("input_a_count", 1).forGetter(r -> r.inputACount),
                 Ingredient.CODEC.optionalFieldOf("input_b", Ingredient.EMPTY).forGetter(r -> r.inputB),
                 Codec.INT.optionalFieldOf("input_b_count", 0).forGetter(r -> r.inputBCount),
-                FluidStack.CODEC.fieldOf("input_fluid").forGetter(r -> r.inputFluid),
-                FluidStack.CODEC.optionalFieldOf("output_fluid", FluidStack.EMPTY).forGetter(r -> r.outputFluid),
+                MoltaFluidStack.CODEC.fieldOf("input_fluid").forGetter(r -> r.inputFluid),
+                MoltaFluidStack.CODEC.optionalFieldOf("output_fluid", MoltaFluidStack.EMPTY).forGetter(r -> r.outputFluid),
                 ItemStack.CODEC.optionalFieldOf("result_item", ItemStack.EMPTY).forGetter(r -> r.result),
                 Codec.INT.optionalFieldOf("ticks", 120).forGetter(r -> r.ticks)
         ).apply(instance, DistillingRecipe::new));
@@ -148,8 +148,8 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                     ByteBufCodecs.VAR_INT.encode(buf, r.inputACount);
                     Ingredient.CONTENTS_STREAM_CODEC.encode(buf, r.inputB);
                     ByteBufCodecs.VAR_INT.encode(buf, r.inputBCount);
-                    FluidStack.STREAM_CODEC.encode(buf, r.inputFluid);
-                    FluidStack.OPTIONAL_STREAM_CODEC.encode(buf, r.outputFluid);
+                    MoltaFluidStack.STREAM_CODEC.encode(buf, r.inputFluid);
+                    MoltaFluidStack.OPTIONAL_STREAM_CODEC.encode(buf, r.outputFluid);
                     ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, r.result);
                     ByteBufCodecs.VAR_INT.encode(buf, r.ticks);
                 },
@@ -158,8 +158,8 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                         ByteBufCodecs.VAR_INT.decode(buf),
                         Ingredient.CONTENTS_STREAM_CODEC.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
-                        FluidStack.STREAM_CODEC.decode(buf),
-                        FluidStack.OPTIONAL_STREAM_CODEC.decode(buf),
+                        MoltaFluidStack.STREAM_CODEC.decode(buf),
+                        MoltaFluidStack.OPTIONAL_STREAM_CODEC.decode(buf),
                         ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf)));
 

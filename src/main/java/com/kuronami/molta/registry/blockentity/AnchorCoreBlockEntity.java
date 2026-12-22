@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -51,9 +51,9 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
     private final MachineAnimation<AnchorCoreBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isForcingChunks, () -> 0);
 
-    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+    private final MoltaFluidTank steamTank = new MoltaFluidTank(STEAM_CAPACITY_MB,
             stack -> !stack.isEmpty() && stack.getFluid() == ModFluids.SUPERHEATED_STEAM.get());
-    private final IFluidHandler externalFluidHandler = new FillOnlySteamHandler();
+    private final MoltaFluidHandler externalFluidHandler = new FillOnlySteamHandler();
 
     private boolean forcingChunks;
     private int graceTicks;
@@ -64,7 +64,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
         super(ModBlockEntities.ANCHOR_CORE.get(), pos, state);
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return steamTank;
     }
 
@@ -95,7 +95,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalFluidHandler;
     }
 
@@ -114,7 +114,7 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
             return;
         }
         if (steamTank.getFluidAmount() >= STEAM_PER_TICK
-                && steamTank.drain(STEAM_PER_TICK, IFluidHandler.FluidAction.EXECUTE).getAmount() >= STEAM_PER_TICK) {
+                && steamTank.drain(STEAM_PER_TICK, MoltaFluidHandler.FluidAction.EXECUTE).getAmount() >= STEAM_PER_TICK) {
             graceTicks = GRACE_TICKS;
             if (!forcingChunks) {
                 forcingChunks = true;
@@ -254,14 +254,14 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
     }
 
     /** Fill-only view of the superheated steam tank for pipes. */
-    private class FillOnlySteamHandler implements IFluidHandler {
+    private class FillOnlySteamHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return steamTank.getFluidInTank(tank);
         }
 
@@ -271,23 +271,23 @@ public class AnchorCoreBlockEntity extends BlockEntity implements IMoltaMachine,
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return steamTank.isFluidValid(tank, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             return steamTank.fill(resource, action);
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 }

@@ -33,11 +33,11 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import java.util.List;
 import java.util.Map;
@@ -81,8 +81,8 @@ public class MoltaSteamCrafterGameTests {
                 Direction.EAST, PipeConnection.NORMAL)));
 
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
-        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crafter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         for (int index : new int[] {0, 1, 3, 4}) {
             crafter.getGhostPattern().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 1));
         }
@@ -110,8 +110,8 @@ public class MoltaSteamCrafterGameTests {
         helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
                 .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
-        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crafter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         // 1) Firework rocket pattern with EMPTY inputs: must never craft for free via FireworkRocketRecipe.
         crafter.getGhostPattern().setStackInSlot(0, new ItemStack(Items.PAPER));
@@ -169,8 +169,8 @@ public class MoltaSteamCrafterGameTests {
         helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
                 .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
-        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crafter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         Item[] cakePattern = {
                 Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET,
                 Items.SUGAR, Items.EGG, Items.SUGAR,
@@ -268,7 +268,7 @@ public class MoltaSteamCrafterGameTests {
         var registries = helper.getLevel().registryAccess();
         CompoundTag tag = crafter.getUpdateTag(registries);
         helper.assertTrue(tag.contains("GhostPattern"), "ghost pattern missing from update tag");
-        ItemStackHandler synced = new ItemStackHandler(SteamCrafterBlockEntity.GHOST_SLOTS);
+        MoltaItemInventory synced = new MoltaItemInventory(SteamCrafterBlockEntity.GHOST_SLOTS);
         synced.deserializeNBT(registries, tag.getCompound("GhostPattern"));
         helper.assertTrue(synced.getStackInSlot(4).is(Items.OAK_PLANKS),
                 "update tag did not carry the changed ghost pattern slot: " + synced.getStackInSlot(4));
@@ -299,8 +299,8 @@ public class MoltaSteamCrafterGameTests {
                 "menu result slot must resolve crafting table");
 
         // Supply steam -> crafts directly from craftingGrid.
-        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crafter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.succeedWhen(() -> {
             ItemStack out = crafter.getInventory().getStackInSlot(SteamCrafterBlockEntity.OUTPUT_SLOT);
             helper.assertTrue(out.is(Items.CRAFTING_TABLE) && out.getCount() >= 2,
@@ -413,8 +413,8 @@ public class MoltaSteamCrafterGameTests {
         helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
                 .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
-        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crafter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         Item[] cakePattern = {
                 Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET,
                 Items.SUGAR, Items.EGG, Items.SUGAR,
@@ -455,8 +455,8 @@ public class MoltaSteamCrafterGameTests {
         SteamSegment segment = SteamNetworkManager.get(serverLevel)
                 .getOrCreateSegment(serverLevel, helper.absolutePos(pipePos));
         helper.assertTrue(segment != null, "steam pipe segment missing");
-        int filled = segment.fill(new FluidStack(ModFluids.STEAM.get(), 2400),
-                IFluidHandler.FluidAction.EXECUTE, 4000);
+        int filled = segment.fill(new MoltaFluidStack(ModFluids.STEAM.get(), 2400),
+                MoltaFluidHandler.FluidAction.EXECUTE, 4000);
         segment.reportSupplyPressure(4000);
         segment.recordSupplyFlow(filled);
         helper.assertTrue(filled > 0 && pipe != null, "failed to fill steam pipe segment");
@@ -521,8 +521,8 @@ public class MoltaSteamCrafterGameTests {
         helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
                 .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
-        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crafter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
 
         ServerPlayer fakePlayer = FakePlayerFactory.getMinecraft(helper.getLevel());
         SteamCrafterMenu menu = new SteamCrafterMenu(1, fakePlayer.getInventory(), crafter);
@@ -616,8 +616,8 @@ public class MoltaSteamCrafterGameTests {
         helper.setBlock(crafterPos, ModBlocks.STEAM_CRAFTER.get().defaultBlockState()
                 .setValue(SteamCrafterBlock.FACING, Direction.NORTH));
         SteamCrafterBlockEntity crafter = helper.getBlockEntity(crafterPos);
-        crafter.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        crafter.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         for (int index : new int[] {0, 1, 3, 4}) {
             crafter.getCraftingGrid().setStackInSlot(index, new ItemStack(Items.OAK_PLANKS, 1));
         }

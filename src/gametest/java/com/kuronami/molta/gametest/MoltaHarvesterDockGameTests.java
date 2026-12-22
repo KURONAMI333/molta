@@ -25,11 +25,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 import java.util.List;
 import java.util.Map;
@@ -65,8 +65,8 @@ public class MoltaHarvesterDockGameTests {
     }
 
     private static void fillSteam(SteamHarvesterDockBlockEntity dock) {
-        dock.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        dock.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
     }
 
     private static boolean bufferIsEmpty(SteamHarvesterDockBlockEntity dock) {
@@ -379,7 +379,7 @@ public class MoltaHarvesterDockGameTests {
         HarvesterBotEntity bot = ModEntities.HARVESTER_BOT.get().create(helper.getLevel());
         helper.assertTrue(bot != null, "failed to create harvester bot");
         bot.setPos(dockAbs.getX() + 3.5D, dockAbs.getY(), dockAbs.getZ() + 0.5D);
-        ItemStackHandler cargo = new ItemStackHandler(HarvesterBotEntity.CARGO_SLOTS);
+        MoltaItemInventory cargo = new MoltaItemInventory(HarvesterBotEntity.CARGO_SLOTS);
         for (int slot = 0; slot < cargo.getSlots(); slot++) {
             cargo.setStackInSlot(slot, new ItemStack(Items.WHEAT, 64));
         }

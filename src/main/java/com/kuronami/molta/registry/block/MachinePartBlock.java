@@ -6,7 +6,6 @@ import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -33,6 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Shared proxy block for multi-cell machines. Carries the world offset from
  * its controller in the {@link MachineFootprint} offset properties, forwards
@@ -190,8 +190,8 @@ public class MachinePartBlock extends Block {
                 return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
             }
             if (level.getBlockEntity(masterPos) instanceof SteamDronePortBlockEntity port) {
-                if (FluidUtil.getFluidHandler(stack.copyWithCount(1)).isPresent()) {
-                    boolean handled = FluidUtil.interactWithFluidHandler(player, hand, port.bucketFluidHandler());
+                if (MoltaTransfer.get().hasFluidHandler(stack.copyWithCount(1))) {
+                    boolean handled = MoltaTransfer.get().interactWithFluidHandler(player, hand, port.bucketFluidHandler());
                     if (handled) {
                         port.setChanged();
                         if (!level.isClientSide) {

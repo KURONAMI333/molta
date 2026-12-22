@@ -15,8 +15,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -34,9 +34,9 @@ public class MoltaFluidBottlerGameTests {
         BlockPos bottlerPos = new BlockPos(2, 2, 2);
         placeBottler(helper, bottlerPos);
         FluidBottlerBlockEntity bottler = helper.getBlockEntity(bottlerPos);
-        bottler.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
-        bottler.getFluidTank().fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
+        bottler.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        bottler.getFluidTank().fill(new MoltaFluidStack(Fluids.WATER, 1000), MoltaFluidHandler.FluidAction.EXECUTE);
         bottler.getInventory().setStackInSlot(0, new ItemStack(Items.BUCKET, 1));
 
         helper.succeedWhen(() -> helper.assertBlockEntityData(bottlerPos,
@@ -56,8 +56,8 @@ public class MoltaFluidBottlerGameTests {
                         .setValue(AbstractPipeBlock.EAST, PipeConnection.NORMAL)));
         FluidBottlerBlockEntity bottler = helper.getBlockEntity(bottlerPos);
         bottler.toggleDrainMode();
-        bottler.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        bottler.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         bottler.getInventory().setStackInSlot(0, new ItemStack(Items.WATER_BUCKET, 1));
 
         helper.succeedWhen(() -> {
@@ -67,7 +67,7 @@ public class MoltaFluidBottlerGameTests {
                     () -> "fluid bottler did not empty a water bucket in drain mode");
             helper.assertBlockEntityData(pipePos,
                     (FluidPipeBlockEntity pipe) -> {
-                        FluidStack rendered = pipe.getRenderFluid();
+                        MoltaFluidStack rendered = pipe.getRenderFluid();
                         boolean exported = !rendered.isEmpty() && rendered.getFluid() == Fluids.WATER;
                         int totalWater = bottler.getFluidTank().getFluidAmount() + pipe.getFluidAmount();
                         return exported && totalWater == 1000;
@@ -85,14 +85,14 @@ public class MoltaFluidBottlerGameTests {
         FluidBottlerBlockEntity bottler = helper.getBlockEntity(bottlerPos);
         bottler.toggleDrainMode();
 
-        IFluidHandler fluids = bottler.externalFluidHandler();
-        int waterAccepted = fluids.fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidHandler fluids = bottler.externalFluidHandler();
+        int waterAccepted = fluids.fill(new MoltaFluidStack(Fluids.WATER, 500), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(waterAccepted == 0,
                 "drain-mode bottler accepted external water fill: " + waterAccepted);
         helper.assertTrue(bottler.getFluidTank().getFluidAmount() == 0,
                 "drain-mode bottler stored external water");
-        int steamAccepted = fluids.fill(new FluidStack(ModFluids.STEAM.get(), 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        int steamAccepted = fluids.fill(new MoltaFluidStack(ModFluids.STEAM.get(), 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(steamAccepted > 0, "bottler rejected steam fill in drain mode");
         helper.assertTrue(bottler.getSteamAmount() == steamAccepted,
                 "bottler steam tank amount mismatch after fill");

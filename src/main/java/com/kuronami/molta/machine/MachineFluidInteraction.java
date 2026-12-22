@@ -22,13 +22,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Shared right-click fluid handling for Molta machines: a held fluid
  * container (bucket, tank, ...) transfers with the clicked machine the
@@ -50,7 +49,7 @@ public final class MachineFluidInteraction {
         if (stack == null || stack.isEmpty() || level == null || pos == null || player == null || hand == null) {
             return false;
         }
-        if (FluidUtil.getFluidHandler(stack.copyWithCount(1)).isEmpty()) {
+        if (!MoltaTransfer.get().hasFluidHandler(stack.copyWithCount(1))) {
             return false;
         }
         BlockPos targetPos = resolveMaster(level, pos);
@@ -61,21 +60,21 @@ public final class MachineFluidInteraction {
             return false;
         }
 
-        FluidStack heldFluid = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
+        MoltaFluidStack heldFluid = MoltaTransfer.get().getFluidContained(stack);
         BlockEntity be = level.getBlockEntity(targetPos);
-        IFluidHandler machineHandler = be instanceof IMoltaMachine machine
+        MoltaFluidHandler machineHandler = be instanceof IMoltaMachine machine
                 ? machine.externalFluidHandler() : null;
-        FluidStack beforeFluid = firstFluid(level, targetPos, face, machineHandler);
+        MoltaFluidStack beforeFluid = firstFluid(level, targetPos, face, machineHandler);
 
-        boolean success = FluidUtil.interactWithFluidHandler(player, hand, level, targetPos, face);
+        boolean success = MoltaTransfer.get().interactWithFluidHandler(player, hand, level, targetPos, face);
         if (!success && machineHandler != null) {
-            success = FluidUtil.interactWithFluidHandler(player, hand, machineHandler);
+            success = MoltaTransfer.get().interactWithFluidHandler(player, hand, machineHandler);
         }
         if (!success) {
             return false;
         }
 
-        FluidStack movedFluid = !heldFluid.isEmpty() ? heldFluid : beforeFluid;
+        MoltaFluidStack movedFluid = !heldFluid.isEmpty() ? heldFluid : beforeFluid;
         if (be != null) {
             be.setChanged();
             if (be instanceof CastingStamperBlockEntity || be instanceof CrucibleMelterBlockEntity
@@ -102,32 +101,32 @@ public final class MachineFluidInteraction {
     }
 
     private static boolean hasTargetHandler(Level level, BlockPos targetPos, @Nullable Direction face) {
-        if (level.getCapability(Capabilities.FluidHandler.BLOCK, targetPos, face) != null) {
+        if (MoltaTransfer.get().findBlockFluid(level, targetPos, face) != null) {
             return true;
         }
         BlockEntity be = level.getBlockEntity(targetPos);
         return be instanceof IMoltaMachine machine && machine.externalFluidHandler() != null;
     }
 
-    private static FluidStack firstFluid(Level level, BlockPos targetPos, @Nullable Direction face,
-            @Nullable IFluidHandler machineHandler) {
-        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, targetPos, face);
+    private static MoltaFluidStack firstFluid(Level level, BlockPos targetPos, @Nullable Direction face,
+            @Nullable MoltaFluidHandler machineHandler) {
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(level, targetPos, face);
         if (handler == null) {
             handler = machineHandler;
         }
         if (handler == null) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         for (int tank = 0; tank < handler.getTanks(); tank++) {
-            FluidStack fluid = handler.getFluidInTank(tank);
+            MoltaFluidStack fluid = handler.getFluidInTank(tank);
             if (!fluid.isEmpty()) {
                 return fluid.copy();
             }
         }
-        return FluidStack.EMPTY;
+        return MoltaFluidStack.EMPTY;
     }
 
-    private static void spawnFeedback(ServerLevel level, BlockPos pos, @Nullable FluidStack moved) {
+    private static void spawnFeedback(ServerLevel level, BlockPos pos, @Nullable MoltaFluidStack moved) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.85;
         double z = pos.getZ() + 0.5;

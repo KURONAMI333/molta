@@ -19,9 +19,9 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaSimpleFluidContent;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -45,16 +45,16 @@ public class MoltaTankGameTests {
                     "merged tank is not 1x4");
             CastIronTankBlockEntity topPart = tank(helper, new BlockPos(1, 4, 1));
             helper.assertTrue(!topPart.isController(), "top part is unexpectedly a controller");
-            IFluidHandler handler = topPart.getFluidHandler();
+            MoltaFluidHandler handler = topPart.getFluidHandler();
             helper.assertTrue(handler.getTankCapacity(0) == 32000,
                     "merged capacity is not 32000: " + handler.getTankCapacity(0));
-            int filled = handler.fill(new FluidStack(Fluids.WATER, 20000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int filled = handler.fill(new MoltaFluidStack(Fluids.WATER, 20000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(filled == 20000, "fill through top part accepted " + filled);
             helper.assertTrue(controller.getFluidAmountMb() == 20000,
                     "controller amount is " + controller.getFluidAmountMb());
-            FluidStack drained = tank(helper, new BlockPos(1, 3, 1)).getFluidHandler()
-                    .drain(1000, IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack drained = tank(helper, new BlockPos(1, 3, 1)).getFluidHandler()
+                    .drain(1000, MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(drained.getAmount() == 1000, "drain through part took " + drained.getAmount());
             helper.assertTrue(controller.getFluidAmountMb() == 19000,
                     "controller amount after drain is " + controller.getFluidAmountMb());
@@ -76,12 +76,12 @@ public class MoltaTankGameTests {
                     "left column did not stay independent 1x2");
             helper.assertTrue(right.isController() && right.getWidth() == 1 && right.getHeight() == 1,
                     "right block did not stay an independent 1x1");
-            left.getFluidHandler().fill(new FluidStack(Fluids.WATER, 10000), IFluidHandler.FluidAction.EXECUTE);
-            right.getFluidHandler().fill(new FluidStack(ModFluids.CATALYST_OIL.get(), 6000), IFluidHandler.FluidAction.EXECUTE);
+            left.getFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 10000), MoltaFluidHandler.FluidAction.EXECUTE);
+            right.getFluidHandler().fill(new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 6000), MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(left.getFluidAmountMb() == 10000 && right.getFluidAmountMb() == 6000,
                     "side-by-side tanks did not keep independent fluids");
-            int refusedLava = right.getFluidHandler().fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
-            int refusedMolten = right.getFluidHandler().fill(new FluidStack(ModFluids.MOLTEN_IRON.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+            int refusedLava = right.getFluidHandler().fill(new MoltaFluidStack(Fluids.LAVA, 1000), MoltaFluidHandler.FluidAction.EXECUTE);
+            int refusedMolten = right.getFluidHandler().fill(new MoltaFluidStack(ModFluids.MOLTEN_IRON.get(), 1000), MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(refusedLava == 0 && refusedMolten == 0,
                     "cast iron tank must reject hot fluids (>=1000K), accepted lava=" + refusedLava + " molten=" + refusedMolten);
             helper.succeed();
@@ -102,8 +102,8 @@ public class MoltaTankGameTests {
             helper.assertTrue(controller.getCapacityMb() == 64000,
                     "1x8 capacity is " + controller.getCapacityMb());
             CastIronTankBlockEntity top = tank(helper, base.above(7));
-            int filled = top.getFluidHandler().fill(new FluidStack(Fluids.WATER, 64000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int filled = top.getFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 64000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(filled == 64000, "1x8 fill accepted " + filled);
             helper.destroyBlock(base.above(7));
             // Every block of a merged tank reports the controller total.
@@ -113,7 +113,7 @@ public class MoltaTankGameTests {
             for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
                     new AABB(abs).inflate(1.5))) {
                 if (entity.getItem().is(ModItems.CAST_IRON_TANK.get())) {
-                    SimpleFluidContent saved = entity.getItem().get(ModDataComponents.TANK_FLUID.get());
+                    MoltaSimpleFluidContent saved = entity.getItem().get(ModDataComponents.TANK_FLUID.get());
                     if (saved != null && !saved.isEmpty()) {
                         dropped += saved.copy().getAmount();
                     }
@@ -144,8 +144,8 @@ public class MoltaTankGameTests {
             helper.assertTrue(controller.getHeight() == 3, "1x3 column did not merge");
             helper.assertTrue(controller.getCapacityMb() == 24000,
                     "1x3 capacity is not 24000: " + controller.getCapacityMb());
-            int filled = controller.getFluidHandler().fill(new FluidStack(Fluids.WATER, 20000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int filled = controller.getFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 20000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(filled == 20000, "fill accepted " + filled);
             helper.destroyBlock(new BlockPos(2, 3, 2));
             CastIronTankBlockEntity lower = tank(helper, new BlockPos(2, 1, 2));
@@ -162,9 +162,9 @@ public class MoltaTankGameTests {
                 }
             }
             helper.assertTrue(dropped != null, "no tank item dropped");
-            SimpleFluidContent saved = dropped.get(ModDataComponents.TANK_FLUID.get());
+            MoltaSimpleFluidContent saved = dropped.get(ModDataComponents.TANK_FLUID.get());
             helper.assertTrue(saved != null && !saved.isEmpty(), "dropped item has no saved fluid");
-            FluidStack savedFluid = saved.copy();
+            MoltaFluidStack savedFluid = saved.copy();
             helper.assertTrue(savedFluid.getFluid() == Fluids.WATER,
                     "saved fluid is not water");
             helper.assertTrue(savedFluid.getAmount() == 4000,
@@ -244,14 +244,14 @@ public class MoltaTankGameTests {
             CastIronTankBlockEntity controller = tank(helper, new BlockPos(2, 1, 2));
             helper.assertTrue(controller.isController() && controller.getHeight() == 2,
                     "1x2 column did not merge");
-            int filled = controller.getFluidHandler().fill(new FluidStack(Fluids.WATER, 4000),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int filled = controller.getFluidHandler().fill(new MoltaFluidStack(Fluids.WATER, 4000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(filled == 4000, "fill accepted " + filled);
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             player.setShiftKeyDown(false);
             ItemStack stack = new ItemStack(ModItems.CAST_IRON_TANK.get(), 1);
             stack.set(ModDataComponents.TANK_FLUID.get(),
-                    SimpleFluidContent.copyOf(new FluidStack(ModFluids.CATALYST_OIL.get(), 1000)));
+                    MoltaSimpleFluidContent.copyOf(new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 1000)));
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
             BlockPos clicked = helper.absolutePos(new BlockPos(2, 1, 2));
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false);

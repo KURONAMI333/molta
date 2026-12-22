@@ -33,6 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 public class CopperValveBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<CopperValveBlock> CODEC = simpleCodec(CopperValveBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -121,8 +122,7 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
                 || block instanceof PressureGaugeBlock) {
             return true;
         }
-        return level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
-                neighbourPos, faceTowardValve) != null;
+        return MoltaTransfer.get().findBlockFluid(level, neighbourPos, faceTowardValve) != null;
     }
 
     private void toggle(Level level, BlockPos pos, BlockState state) {

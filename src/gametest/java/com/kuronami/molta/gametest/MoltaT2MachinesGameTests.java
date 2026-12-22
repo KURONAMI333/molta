@@ -24,8 +24,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -47,9 +47,9 @@ public class MoltaT2MachinesGameTests {
                     MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
         }
         OreWasherBlockEntity washer = helper.getBlockEntity(pos);
-        washer.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
-        washer.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000),
-                IFluidHandler.FluidAction.EXECUTE);
+        washer.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
+        washer.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 4000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         washer.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
 
         AtomicLong stageStart = new AtomicLong(0);
@@ -90,7 +90,7 @@ public class MoltaT2MachinesGameTests {
                     MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
         }
         SteamSawBlockEntity saw = helper.getBlockEntity(pos);
-        saw.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        saw.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         saw.getInventory().setStackInSlot(0, new ItemStack(Items.OAK_LOG, 1));
         helper.succeedWhen(() -> helper.assertBlockEntityData(pos,
                 (SteamSawBlockEntity be) -> be.getInventory().getStackInSlot(1).is(Items.OAK_PLANKS)
@@ -126,9 +126,9 @@ public class MoltaT2MachinesGameTests {
         helper.setBlock(lavaSource, Blocks.LAVA);
 
         SteamPumpBlockEntity waterPump = helper.getBlockEntity(waterPumpPos);
-        waterPump.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        waterPump.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         SteamPumpBlockEntity lavaPump = helper.getBlockEntity(lavaPumpPos);
-        lavaPump.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+        lavaPump.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
 
         helper.succeedWhen(() -> {
             helper.assertTrue(waterPump.getOutputAmount() >= 1000,
@@ -153,8 +153,8 @@ public class MoltaT2MachinesGameTests {
                     MachineFootprint.withOffset(ModBlocks.MACHINE_PART.get(), offset));
         }
         OreWasherBlockEntity washer = helper.getBlockEntity(pos);
-        washer.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
-        washer.getWaterTank().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        washer.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
+        washer.getWaterTank().fill(new MoltaFluidStack(Fluids.WATER, 4000), MoltaFluidHandler.FluidAction.EXECUTE);
         washer.getInventory().setStackInSlot(0, new ItemStack(Items.RAW_IRON, 1));
         // Primary slot has room for 1 iron dust, but slots 2 and 3 are full so bonus nuggets cannot fit.
         washer.getInventory().setStackInSlot(1, new ItemStack(ModItems.IRON_DUST.get(), 63));

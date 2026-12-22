@@ -16,12 +16,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Game tests for the modular heavy buggy: front 3x3 tunnel drill safety and
  * cargo handling, the 64,000 mB tank module and the steam jump.
@@ -157,14 +157,14 @@ public class MoltaBuggyModulesGameTests {
         attach(buggy, player, ModItems.BUGGY_TANK_MODULE.get());
         helper.assertTrue(buggy.hasTank(), "tank module was not attached");
 
-        IFluidHandler handler = Capabilities.FluidHandler.ENTITY.getCapability(buggy, null);
+        MoltaFluidHandler handler = MoltaTransfer.get().findEntityFluid(buggy, null);
         helper.assertTrue(handler != null, "tank module did not expose the entity fluid capability");
-        int accepted = handler.fill(new FluidStack(Fluids.WATER, 64_000), IFluidHandler.FluidAction.EXECUTE);
+        int accepted = handler.fill(new MoltaFluidStack(Fluids.WATER, 64_000), MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(64_000, accepted, "accepted fluid in mB");
         helper.assertValueEqual(64_000, buggy.getTank().getFluidAmount(), "stored fluid in mB");
-        helper.assertValueEqual(0, handler.fill(new FluidStack(Fluids.WATER, 1), IFluidHandler.FluidAction.SIMULATE),
+        helper.assertValueEqual(0, handler.fill(new MoltaFluidStack(Fluids.WATER, 1), MoltaFluidHandler.FluidAction.SIMULATE),
                 "fluid accepted past capacity");
-        FluidStack drained = handler.drain(1_000, IFluidHandler.FluidAction.EXECUTE);
+        MoltaFluidStack drained = handler.drain(1_000, MoltaFluidHandler.FluidAction.EXECUTE);
         helper.assertValueEqual(1_000, drained.getAmount(), "drained fluid in mB");
 
         player.setShiftKeyDown(true);

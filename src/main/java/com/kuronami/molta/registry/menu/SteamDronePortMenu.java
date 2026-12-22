@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 /**
  * Steam drone port menu. Slots match {@code steam_drone_port_gui.png}:
@@ -53,7 +53,7 @@ public class SteamDronePortMenu extends AbstractContainerMenu {
         if (port != null) {
             addCargoSlots(port.getInventory());
         } else {
-            addCargoSlots(new ItemStackHandler(MACHINE_SLOTS) {
+            addCargoSlots(new MoltaItemInventory(MACHINE_SLOTS) {
                 @Override
                 public boolean isItemValid(int slot, ItemStack stack) {
                     if (stack.has(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA)) {
@@ -75,7 +75,7 @@ public class SteamDronePortMenu extends AbstractContainerMenu {
         refreshFromPort();
     }
 
-    private void addCargoSlots(ItemStackHandler handler) {
+    private void addCargoSlots(MoltaItemInventory handler) {
         for (int row = 0; row < CARGO_ROWS; row++) {
             for (int col = 0; col < CARGO_COLS; col++) {
                 int slot = row * CARGO_COLS + col;

@@ -10,8 +10,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaItemHandlerModifiable;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 
 /**
  * Metal crate menu: a 9x6 page of the crate inventory (cast iron has one
@@ -59,8 +59,8 @@ public class MetalCrateMenu extends AbstractContainerMenu {
         super(ModMenus.METAL_CRATE.get(), windowId);
         this.crate = crate;
         int pageCount = crate != null ? crate.pageCount() : 1;
-        ItemStackHandler handler = crate != null ? crate.getInventory()
-                : new ItemStackHandler(SLOTS_PER_PAGE * MetalCrateBlock.Tier.BRONZE.pageCount());
+        MoltaItemInventory handler = crate != null ? crate.getInventory()
+                : new MoltaItemInventory(SLOTS_PER_PAGE * MetalCrateBlock.Tier.BRONZE.pageCount());
         data.set(DATA_PAGE, 0);
         data.set(DATA_PAGE_COUNT, pageCount);
         addDataSlots(data);
@@ -167,11 +167,11 @@ public class MetalCrateMenu extends AbstractContainerMenu {
     }
 
     /** 54-slot modifiable window onto one page of the crate handler. */
-    private final class PagedHandler implements IItemHandlerModifiable {
-        private final IItemHandlerModifiable delegate;
+    private final class PagedHandler implements MoltaItemHandlerModifiable {
+        private final MoltaItemHandlerModifiable delegate;
         private int pageOverride = -1;
 
-        private PagedHandler(IItemHandlerModifiable delegate) {
+        private PagedHandler(MoltaItemHandlerModifiable delegate) {
             this.delegate = delegate;
         }
 

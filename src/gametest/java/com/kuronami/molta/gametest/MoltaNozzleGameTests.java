@@ -13,8 +13,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -27,8 +27,8 @@ public class MoltaNozzleGameTests {
         helper.setBlock(pos, ModBlocks.COPPER_PIPE_NOZZLE.get().defaultBlockState()
                 .setValue(CopperPipeNozzleBlock.FACING, facing));
         CopperPipeNozzleBlockEntity nozzle = helper.getBlockEntity(pos);
-        nozzle.getTank().fill(new FluidStack(fluid, CopperPipeNozzleBlockEntity.CAPACITY_MB),
-                IFluidHandler.FluidAction.EXECUTE);
+        nozzle.getTank().fill(new MoltaFluidStack(fluid, CopperPipeNozzleBlockEntity.CAPACITY_MB),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         return nozzle;
     }
 

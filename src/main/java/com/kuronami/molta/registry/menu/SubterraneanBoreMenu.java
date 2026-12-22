@@ -8,8 +8,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.kuronami.molta.transfer.MoltaItemInventory;
+import com.kuronami.molta.transfer.MoltaSlot;
 
 /**
  * Subterranean bore menu. Slots match {@code subterranean_bore_gui.png}:
@@ -54,7 +54,7 @@ public class SubterraneanBoreMenu extends AbstractContainerMenu {
         this.bore = bore;
         if (bore != null) {
             for (int i = 0; i < OUTPUT_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(bore.getInventory(), OUTPUT_SLOT_INDICES[i],
+                addSlot(new MoltaSlot(bore.getInventory(), OUTPUT_SLOT_INDICES[i],
                         OUTPUT_SLOTS[i][0], OUTPUT_SLOTS[i][1]) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
@@ -63,21 +63,21 @@ public class SubterraneanBoreMenu extends AbstractContainerMenu {
                 });
             }
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(bore.getInventory(), 9 + i,
+                addSlot(new MoltaSlot(bore.getInventory(), 9 + i,
                         MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
-            addSlot(new SlotItemHandler(bore.getInventory(), DRILL_SLOT_INDEX,
+            addSlot(new MoltaSlot(bore.getInventory(), DRILL_SLOT_INDEX,
                     DRILL_SLOT[0][0], DRILL_SLOT[0][1]));
         } else {
-            ItemStackHandler dummy = new ItemStackHandler(MACHINE_SLOTS);
+            MoltaItemInventory dummy = new MoltaItemInventory(MACHINE_SLOTS);
             for (int i = 0; i < OUTPUT_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, OUTPUT_SLOT_INDICES[i],
+                addSlot(new MoltaSlot(dummy, OUTPUT_SLOT_INDICES[i],
                         OUTPUT_SLOTS[i][0], OUTPUT_SLOTS[i][1]));
             }
             for (int i = 0; i < MODULE_SLOTS.length; i++) {
-                addSlot(new SlotItemHandler(dummy, 9 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
+                addSlot(new MoltaSlot(dummy, 9 + i, MODULE_SLOTS[i][0], MODULE_SLOTS[i][1]));
             }
-            addSlot(new SlotItemHandler(dummy, DRILL_SLOT_INDEX, DRILL_SLOT[0][0], DRILL_SLOT[0][1]));
+            addSlot(new MoltaSlot(dummy, DRILL_SLOT_INDEX, DRILL_SLOT[0][0], DRILL_SLOT[0][1]));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

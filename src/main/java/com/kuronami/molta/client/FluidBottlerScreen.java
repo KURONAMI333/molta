@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
 /**
  * Fluid bottler screen: steam bar (12,18), fluid bar (28,18), progress arrow
@@ -89,7 +89,7 @@ public class FluidBottlerScreen extends AbstractSteamMachineScreen<FluidBottlerM
     private String fluidRoleKey(String fallback) {
         FluidBottlerBlockEntity bottler = menu.bottler();
         if (bottler != null) {
-            FluidStack stack = bottler.getFluidTank().getFluidInTank(0);
+            MoltaFluidStack stack = bottler.getFluidTank().getFluidInTank(0);
             if (!stack.isEmpty() && stack.getFluid() == Fluids.WATER) {
                 return "water";
             }

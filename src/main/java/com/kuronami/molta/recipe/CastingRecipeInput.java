@@ -2,12 +2,12 @@ package com.kuronami.molta.recipe;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 
-public record CastingRecipeInput(FluidStack fluid, ItemStack cast) implements RecipeInput {
+public record CastingRecipeInput(MoltaFluidStack fluid, ItemStack cast) implements RecipeInput {
     public CastingRecipeInput {
         if (fluid == null) {
-            fluid = FluidStack.EMPTY;
+            fluid = MoltaFluidStack.EMPTY;
         }
         if (cast == null) {
             cast = ItemStack.EMPTY;

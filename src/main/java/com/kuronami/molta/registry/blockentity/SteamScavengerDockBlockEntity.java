@@ -39,12 +39,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaTransfer;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -69,13 +69,13 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
     private static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID,
             ResourceLocation.fromNamespaceAndPath("c", "steam"));
 
-    private final FluidTank tank = new FluidTank(CAPACITY_MB, SteamScavengerDockBlockEntity::isSteamFluid) {
+    private final MoltaFluidTank tank = new MoltaFluidTank(CAPACITY_MB, SteamScavengerDockBlockEntity::isSteamFluid) {
         @Override
         protected void onContentsChanged() {
             setChanged();
         }
     };
-    private final ItemStackHandler inventory = new ItemStackHandler(BUFFER_SLOTS) {
+    private final MoltaItemInventory inventory = new MoltaItemInventory(BUFFER_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
@@ -89,8 +89,8 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
             return stack.canFitInsideContainerItems() && super.isItemValid(slot, stack);
         }
     };
-    private final IFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
-    private final IItemHandler externalItemHandler = new ExtractOnlyItemHandler();
+    private final MoltaFluidHandler externalFluidHandler = new FillOnlyFluidHandler();
+    private final MoltaItemHandler externalItemHandler = new ExtractOnlyItemHandler();
 
     private final MachineAnimation<SteamScavengerDockBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0) {
@@ -112,7 +112,7 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
         super(ModBlockEntities.STEAM_SCAVENGER_DOCK.get(), pos, state);
     }
 
-    public static boolean isSteamFluid(FluidStack stack) {
+    public static boolean isSteamFluid(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -120,7 +120,7 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
         return fluid == ModFluids.STEAM.get() || fluid == ModFluids.SUPERHEATED_STEAM.get() || fluid.is(STEAM_TAG);
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return tank;
     }
 
@@ -128,17 +128,17 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
         return tank.getFluidAmount();
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalFluidHandler;
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return externalItemHandler;
     }
 
@@ -178,7 +178,7 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
         if (stack.isEmpty()) {
             return false;
         }
-        ItemStack remainder = ItemHandlerHelper.insertItemStacked(inventory, stack.copy(), true);
+        ItemStack remainder = MoltaTransfer.insertItemStacked(inventory, stack.copy(), true);
         return remainder.getCount() < stack.getCount();
     }
 
@@ -187,20 +187,20 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
         if (amount <= 0 || tank.getFluidAmount() < amount) {
             return false;
         }
-        tank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+        tank.drain(amount, MoltaFluidHandler.FluidAction.EXECUTE);
         setChanged();
         return true;
     }
 
     /** Moves as much of {@code cargo} as fits into the buffer; leftovers stay in {@code cargo}. */
-    public void depositCargoFrom(ItemStackHandler cargo) {
+    public void depositCargoFrom(MoltaItemInventory cargo) {
         boolean changed = false;
         for (int slot = 0; slot < cargo.getSlots(); slot++) {
             ItemStack stack = cargo.getStackInSlot(slot);
             if (stack.isEmpty()) {
                 continue;
             }
-            ItemStack remainder = ItemHandlerHelper.insertItemStacked(inventory, stack.copy(), false);
+            ItemStack remainder = MoltaTransfer.insertItemStacked(inventory, stack.copy(), false);
             if (remainder.getCount() != stack.getCount()) {
                 changed = true;
             }
@@ -496,15 +496,15 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
     }
 
     /** Fill-only external view: pipes push steam in, never pull it out. */
-    private final class FillOnlyFluidHandler implements IFluidHandler {
+    private final class FillOnlyFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 1;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return tank == 0 ? SteamScavengerDockBlockEntity.this.tank.getFluidInTank(0) : FluidStack.EMPTY;
+        public MoltaFluidStack getFluidInTank(int tank) {
+            return tank == 0 ? SteamScavengerDockBlockEntity.this.tank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -513,12 +513,12 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 && isSteamFluid(stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || !isSteamFluid(resource)) {
                 return 0;
             }
@@ -526,18 +526,18 @@ public class SteamScavengerDockBlockEntity extends BlockEntity implements GeoBlo
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 
     /** Extract-only external view: pipes and hoppers pull output, never insert. */
-    private final class ExtractOnlyItemHandler implements IItemHandler {
+    private final class ExtractOnlyItemHandler implements MoltaItemHandler {
         @Override
         public int getSlots() {
             return inventory.getSlots();

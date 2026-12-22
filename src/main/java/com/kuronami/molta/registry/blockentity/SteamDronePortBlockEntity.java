@@ -38,13 +38,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
+import com.kuronami.molta.transfer.MoltaItemHandler;
+import com.kuronami.molta.transfer.MoltaTransfer;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -98,13 +97,13 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         private final BlockPos senderPos;
         private final boolean shortRange;
         private List<ItemStack> items;
-        private FluidStack fluid;
+        private MoltaFluidStack fluid;
 
-        public IncomingTransfer(List<ItemStack> items, FluidStack fluid, long arrivesAt, BlockPos senderPos) {
+        public IncomingTransfer(List<ItemStack> items, MoltaFluidStack fluid, long arrivesAt, BlockPos senderPos) {
             this(items, fluid, arrivesAt, senderPos, false);
         }
 
-        public IncomingTransfer(List<ItemStack> items, FluidStack fluid, long arrivesAt, BlockPos senderPos,
+        public IncomingTransfer(List<ItemStack> items, MoltaFluidStack fluid, long arrivesAt, BlockPos senderPos,
                 boolean shortRange) {
             this.arrivesAt = arrivesAt;
             this.senderPos = senderPos.immutable();
@@ -117,7 +116,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                     }
                 }
             }
-            this.fluid = fluid == null || fluid.isEmpty() ? FluidStack.EMPTY : fluid.copy();
+            this.fluid = fluid == null || fluid.isEmpty() ? MoltaFluidStack.EMPTY : fluid.copy();
         }
 
         public long getArrivesAt() {
@@ -137,7 +136,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             return items;
         }
 
-        public FluidStack getFluid() {
+        public MoltaFluidStack getFluid() {
             return fluid;
         }
 
@@ -154,19 +153,19 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
     }
 
-    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB, ModFluids::isAnySteam) {
+    private final MoltaFluidTank steamTank = new MoltaFluidTank(STEAM_CAPACITY_MB, ModFluids::isAnySteam) {
         @Override
         protected void onContentsChanged() {
             setChanged();
         }
     };
-    private final FluidTank cargoFluidTank = new FluidTank(CARGO_CAPACITY_MB, SteamDronePortBlockEntity::isCargoFluid) {
+    private final MoltaFluidTank cargoFluidTank = new MoltaFluidTank(CARGO_CAPACITY_MB, SteamDronePortBlockEntity::isCargoFluid) {
         @Override
         protected void onContentsChanged() {
             setChanged();
         }
     };
-    private final ItemStackHandler inventory = new ItemStackHandler(INVENTORY_SLOTS) {
+    private final MoltaItemInventory inventory = new MoltaItemInventory(INVENTORY_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
@@ -180,8 +179,8 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             return stack.canFitInsideContainerItems() && super.isItemValid(slot, stack);
         }
     };
-    private final IFluidHandler externalFluidHandler = new CombinedFluidHandler();
-    private final IFluidHandler bucketFluidHandler = new BucketFluidHandler();
+    private final MoltaFluidHandler externalFluidHandler = new CombinedFluidHandler();
+    private final MoltaFluidHandler bucketFluidHandler = new BucketFluidHandler();
 
     private final MachineAnimation<SteamDronePortBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, () -> 0) {
@@ -257,7 +256,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     }
 
     /** Cargo tank accepts every fluid except steam and superheated steam. */
-    public static boolean isCargoFluid(FluidStack stack) {
+    public static boolean isCargoFluid(MoltaFluidStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
@@ -308,15 +307,15 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                 worldPosition.getZ() + 0.5 + 0.5 * right.getStepZ() + 0.5 * back.getStepZ());
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return steamTank;
     }
 
-    public FluidTank getCargoFluidTank() {
+    public MoltaFluidTank getCargoFluidTank() {
         return cargoFluidTank;
     }
 
-    public ItemStackHandler getInventory() {
+    public MoltaItemInventory getInventory() {
         return inventory;
     }
 
@@ -332,16 +331,16 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         return cargoFluidTank.getFluidAmount();
     }
 
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return inventory;
     }
 
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalFluidHandler;
     }
 
     /** Direct player bucket handler: steam fill-only, cargo fill and drain regardless of mode. */
-    public IFluidHandler bucketFluidHandler() {
+    public MoltaFluidHandler bucketFluidHandler() {
         return bucketFluidHandler;
     }
 
@@ -491,7 +490,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             if (stack == null || stack.isEmpty()) {
                 continue;
             }
-            ItemStack remainder = ItemHandlerHelper.insertItemStacked(inventory, stack.copy(), false);
+            ItemStack remainder = MoltaTransfer.insertItemStacked(inventory, stack.copy(), false);
             if (remainder.getCount() != stack.getCount()) {
                 moved = true;
             }
@@ -507,7 +506,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
      *
      * @return the fluid that did not fit (empty when all was accepted)
      */
-    public FluidStack receiveFluid(FluidStack incoming) {
+    public MoltaFluidStack receiveFluid(MoltaFluidStack incoming) {
         ReceiveFluidResult result = receiveFluidInternal(incoming);
         if (result.moved) {
             setChanged();
@@ -516,21 +515,21 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         return result.leftover;
     }
 
-    private record ReceiveFluidResult(FluidStack leftover, boolean moved) {
+    private record ReceiveFluidResult(MoltaFluidStack leftover, boolean moved) {
     }
 
-    private ReceiveFluidResult receiveFluidInternal(FluidStack incoming) {
+    private ReceiveFluidResult receiveFluidInternal(MoltaFluidStack incoming) {
         if (incoming == null || incoming.isEmpty()) {
-            return new ReceiveFluidResult(FluidStack.EMPTY, false);
+            return new ReceiveFluidResult(MoltaFluidStack.EMPTY, false);
         }
-        int filled = cargoFluidTank.fill(incoming, IFluidHandler.FluidAction.EXECUTE);
+        int filled = cargoFluidTank.fill(incoming, MoltaFluidHandler.FluidAction.EXECUTE);
         if (filled <= 0) {
             return new ReceiveFluidResult(incoming.copy(), false);
         }
         if (filled >= incoming.getAmount()) {
-            return new ReceiveFluidResult(FluidStack.EMPTY, true);
+            return new ReceiveFluidResult(MoltaFluidStack.EMPTY, true);
         }
-        FluidStack rest = incoming.copy();
+        MoltaFluidStack rest = incoming.copy();
         rest.setAmount(incoming.getAmount() - filled);
         return new ReceiveFluidResult(rest, true);
     }
@@ -539,12 +538,12 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
      * True when the port can accept the entire incoming cargo (all items and fluid)
      * alongside any already queued {@link #incomingTransfers}.
      */
-    public boolean canAcceptCargo(List<ItemStack> incomingItems, FluidStack fluid) {
+    public boolean canAcceptCargo(List<ItemStack> incomingItems, MoltaFluidStack fluid) {
         if (incomingTransfers.size() >= MAX_PENDING_INCOMING_TRANSFERS) {
             return false;
         }
         if (incomingItems != null && !incomingItems.isEmpty()) {
-            ItemStackHandler simulated = new ItemStackHandler(INVENTORY_SLOTS);
+            MoltaItemInventory simulated = new MoltaItemInventory(INVENTORY_SLOTS);
             for (int slot = 0; slot < INVENTORY_SLOTS; slot++) {
                 simulated.setStackInSlot(slot, inventory.getStackInSlot(slot).copy());
             }
@@ -553,7 +552,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                     if (pendingStack == null || pendingStack.isEmpty()) {
                         continue;
                     }
-                    if (!ItemHandlerHelper.insertItemStacked(simulated, pendingStack.copy(), false).isEmpty()) {
+                    if (!MoltaTransfer.insertItemStacked(simulated, pendingStack.copy(), false).isEmpty()) {
                         return false;
                     }
                 }
@@ -565,7 +564,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                 if (!inventory.isItemValid(0, stack)) {
                     return false;
                 }
-                if (!ItemHandlerHelper.insertItemStacked(simulated, stack.copy(), false).isEmpty()) {
+                if (!MoltaTransfer.insertItemStacked(simulated, stack.copy(), false).isEmpty()) {
                     return false;
                 }
             }
@@ -587,8 +586,8 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
             if (totalNeeded > Integer.MAX_VALUE) {
                 return false;
             }
-            FluidStack simOffer = fluid.copyWithAmount((int) totalNeeded);
-            if (cargoFluidTank.fill(simOffer, IFluidHandler.FluidAction.SIMULATE) < simOffer.getAmount()) {
+            MoltaFluidStack simOffer = fluid.copyWithAmount((int) totalNeeded);
+            if (cargoFluidTank.fill(simOffer, MoltaFluidHandler.FluidAction.SIMULATE) < simOffer.getAmount()) {
                 return false;
             }
         }
@@ -616,7 +615,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                 cargoItems.add(stack.copy());
             }
         }
-        FluidStack cargoFluid = cargoFluidTank.getFluid().copy();
+        MoltaFluidStack cargoFluid = cargoFluidTank.getFluid().copy();
         if (cargoFluid.getAmount() > MAX_CARGO_FLUID_MB) {
             cargoFluid.setAmount(MAX_CARGO_FLUID_MB);
         }
@@ -642,12 +641,12 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         int legTicks = shortRange ? computeShortRangeLegTicks(distance) : 0;
         long departureTick = serverLevel.getGameTime();
         long arrivalTick = departureTick + (shortRange ? legTicks : FLIGHT_TICKS);
-        steamTank.drain(cost, IFluidHandler.FluidAction.EXECUTE);
+        steamTank.drain(cost, MoltaFluidHandler.FluidAction.EXECUTE);
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             inventory.setStackInSlot(slot, ItemStack.EMPTY);
         }
         if (!cargoFluid.isEmpty()) {
-            cargoFluidTank.drain(cargoFluid.getAmount(), IFluidHandler.FluidAction.EXECUTE);
+            cargoFluidTank.drain(cargoFluid.getAmount(), MoltaFluidHandler.FluidAction.EXECUTE);
         }
         shortRangeFlight = shortRange;
         shortRangeLegTicks = legTicks;
@@ -1002,7 +1001,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     }
 
     private void pushFluidToAdjacentPipes(ServerLevel serverLevel) {
-        FluidStack fluid = cargoFluidTank.getFluidInTank(0);
+        MoltaFluidStack fluid = cargoFluidTank.getFluidInTank(0);
         if (fluid.isEmpty()) {
             return;
         }
@@ -1030,23 +1029,23 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                     continue;
                 }
                 visitedPipes.add(neighborPos);
-                FluidStack poolFluid = pipe.getPoolFluid();
+                MoltaFluidStack poolFluid = pipe.getPoolFluid();
                 if (!poolFluid.isEmpty() && !poolFluid.isFluidEqual(fluid)) {
                     continue;
                 }
-                FluidStack offer = fluid.copyWithAmount(remaining);
+                MoltaFluidStack offer = fluid.copyWithAmount(remaining);
                 if (!pipe.canCarry(offer)) {
                     continue;
                 }
-                IFluidHandler dest = pipe.handler(pipeSide);
-                int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                MoltaFluidHandler dest = pipe.handler(pipeSide);
+                int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
                 if (accepted <= 0) {
                     continue;
                 }
                 offer.setAmount(accepted);
-                int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                int moved = dest.fill(offer, MoltaFluidHandler.FluidAction.EXECUTE);
                 if (moved > 0) {
-                    cargoFluidTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                    cargoFluidTank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
                     remaining -= moved;
                     setChanged();
                 }
@@ -1086,7 +1085,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                 for (ItemStack leftover : leftoverItems) {
                     spawnItemDrop(level, pos, leftover);
                 }
-                FluidStack leftoverFluid = sender.receiveFluid(transfer.fluid);
+                MoltaFluidStack leftoverFluid = sender.receiveFluid(transfer.fluid);
                 dropOrPushFluid(level, pos, leftoverFluid);
             } else {
                 dropTransfer(level, pos, transfer);
@@ -1094,9 +1093,9 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
         incomingTransfers.clear();
         shortRangeReceiving = false;
-        FluidStack cargoFluid = cargoFluidTank.getFluid().copy();
+        MoltaFluidStack cargoFluid = cargoFluidTank.getFluid().copy();
         if (!cargoFluid.isEmpty()) {
-            cargoFluidTank.drain(cargoFluid.getAmount(), IFluidHandler.FluidAction.EXECUTE);
+            cargoFluidTank.drain(cargoFluid.getAmount(), MoltaFluidHandler.FluidAction.EXECUTE);
             dropOrPushFluid(level, pos, cargoFluid);
         }
     }
@@ -1110,11 +1109,11 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         dropOrPushFluid(level, pos, transfer.fluid);
     }
 
-    private void dropOrPushFluid(Level level, BlockPos pos, FluidStack fluid) {
+    private void dropOrPushFluid(Level level, BlockPos pos, MoltaFluidStack fluid) {
         if (fluid == null || fluid.isEmpty()) {
             return;
         }
-        FluidStack remaining = fluid.copy();
+        MoltaFluidStack remaining = fluid.copy();
         if (level instanceof ServerLevel serverLevel) {
             List<BlockPos> cells = occupiedCells();
             Set<BlockPos> ownCells = new HashSet<>(cells);
@@ -1127,13 +1126,11 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                     if (ownCells.contains(neighbor) || !serverLevel.isLoaded(neighbor)) {
                         continue;
                     }
-                    IFluidHandler dest = serverLevel.getCapability(
-                            net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
-                            neighbor, dir.getOpposite());
+                    MoltaFluidHandler dest = MoltaTransfer.get().findBlockFluid(serverLevel, neighbor, dir.getOpposite());
                     if (dest == null || dest == externalFluidHandler) {
                         continue;
                     }
-                    int filled = dest.fill(remaining.copy(), IFluidHandler.FluidAction.EXECUTE);
+                    int filled = dest.fill(remaining.copy(), MoltaFluidHandler.FluidAction.EXECUTE);
                     if (filled > 0) {
                         remaining.shrink(filled);
                     }
@@ -1158,14 +1155,14 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
      * into adjacent fluid handlers are discarded on break; sneak-hammer pickup
      * preserves the full tank.
      */
-    private static void dropFluidAsBuckets(Level level, BlockPos pos, FluidStack fluid) {
+    private static void dropFluidAsBuckets(Level level, BlockPos pos, MoltaFluidStack fluid) {
         if (fluid == null || fluid.isEmpty()) {
             return;
         }
         int remaining = fluid.getAmount();
         while (remaining >= 1000) {
-            FluidStack portion = fluid.copyWithAmount(1000);
-            ItemStack bucket = FluidUtil.getFilledBucket(portion);
+            MoltaFluidStack portion = fluid.copyWithAmount(1000);
+            ItemStack bucket = MoltaTransfer.get().getFilledBucket(portion);
             if (bucket.isEmpty()) {
                 return;
             }
@@ -1261,9 +1258,9 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
                     items.add(stack);
                 }
             }
-            FluidStack fluid = entry.contains("Fluid")
-                    ? FluidStack.parseOptional(provider, entry.getCompound("Fluid"))
-                    : FluidStack.EMPTY;
+            MoltaFluidStack fluid = entry.contains("Fluid")
+                    ? MoltaFluidStack.parseOptional(provider, entry.getCompound("Fluid"))
+                    : MoltaFluidStack.EMPTY;
             IncomingTransfer transfer = new IncomingTransfer(items, fluid, entry.getLong("ArrivesAt"),
                     BlockPos.of(entry.getLong("SenderPos")), entry.getBoolean("ShortRange"));
             if (!transfer.isEmpty()) {
@@ -1356,18 +1353,18 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
     }
 
     /** Pipe-facing view: tank 0 steam fill-only, tank 1 cargo mode-restricted. */
-    private final class CombinedFluidHandler implements IFluidHandler {
+    private final class CombinedFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return switch (tank) {
                 case 0 -> steamTank.getFluidInTank(0);
                 case 1 -> cargoFluidTank.getFluidInTank(0);
-                default -> FluidStack.EMPTY;
+                default -> MoltaFluidStack.EMPTY;
             };
         }
 
@@ -1377,7 +1374,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return switch (tank) {
                 case 0 -> ModFluids.isAnySteam(stack);
                 case 1 -> isCargoFluid(stack);
@@ -1386,7 +1383,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource == null || resource.isEmpty()) {
                 return 0;
             }
@@ -1400,36 +1397,36 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource == null || resource.isEmpty() || !isCargoFluid(resource)
                     || !canDrainCargoMode(SteamDronePortBlockEntity.this)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return cargoFluidTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             if (!canDrainCargoMode(SteamDronePortBlockEntity.this)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return cargoFluidTank.drain(maxDrain, action);
         }
     }
 
     /** Player bucket view: steam fill-only, cargo fill and drain in either mode. */
-    private final class BucketFluidHandler implements IFluidHandler {
+    private final class BucketFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return switch (tank) {
                 case 0 -> steamTank.getFluidInTank(0);
                 case 1 -> cargoFluidTank.getFluidInTank(0);
-                default -> FluidStack.EMPTY;
+                default -> MoltaFluidStack.EMPTY;
             };
         }
 
@@ -1439,7 +1436,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return switch (tank) {
                 case 0 -> ModFluids.isAnySteam(stack);
                 case 1 -> isCargoFluid(stack);
@@ -1448,7 +1445,7 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource == null || resource.isEmpty()) {
                 return 0;
             }
@@ -1462,15 +1459,15 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource == null || resource.isEmpty() || !isCargoFluid(resource)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return cargoFluidTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return cargoFluidTank.drain(maxDrain, action);
         }
     }

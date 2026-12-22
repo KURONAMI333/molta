@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -76,7 +76,7 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
     private BlockPos originPos = BlockPos.ZERO;
     private BlockPos targetPos = BlockPos.ZERO;
     private List<ItemStack> cargoItems = new ArrayList<>();
-    private FluidStack cargoFluid = FluidStack.EMPTY;
+    private MoltaFluidStack cargoFluid = MoltaFluidStack.EMPTY;
     private FlightPhase phase = FlightPhase.TAKEOFF;
     private int flightAgeTicks;
     private boolean returnLanded;
@@ -90,7 +90,7 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
 
     @Nullable
     public static SteamDroneEntity spawnForFlight(ServerLevel serverLevel, BlockPos originPos, BlockPos targetPos,
-            List<ItemStack> cargoItems, FluidStack cargoFluid) {
+            List<ItemStack> cargoItems, MoltaFluidStack cargoFluid) {
         if (originPos == null || targetPos == null) {
             return null;
         }
@@ -112,8 +112,8 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
                 drone.cargoItems.add(stack.copy());
             }
         }
-        FluidStack fluidCopy = cargoFluid == null || cargoFluid.isEmpty()
-                ? FluidStack.EMPTY : cargoFluid.copy();
+        MoltaFluidStack fluidCopy = cargoFluid == null || cargoFluid.isEmpty()
+                ? MoltaFluidStack.EMPTY : cargoFluid.copy();
         if (!fluidCopy.isEmpty() && fluidCopy.getAmount() > MAX_CARGO_FLUID_MB) {
             fluidCopy.setAmount(MAX_CARGO_FLUID_MB);
         }
@@ -198,7 +198,7 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
         return cargoItems;
     }
 
-    public FluidStack getCargoFluid() {
+    public MoltaFluidStack getCargoFluid() {
         return cargoFluid;
     }
 
@@ -291,8 +291,8 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
         if (serverLevel.getBlockEntity(targetPos) instanceof SteamDronePortBlockEntity target) {
             List<ItemStack> leftoverItems = target.receiveItems(cargoItems);
             cargoItems = leftoverItems == null ? new ArrayList<>() : new ArrayList<>(leftoverItems);
-            FluidStack leftoverFluid = target.receiveFluid(cargoFluid);
-            cargoFluid = leftoverFluid == null ? FluidStack.EMPTY : leftoverFluid;
+            MoltaFluidStack leftoverFluid = target.receiveFluid(cargoFluid);
+            cargoFluid = leftoverFluid == null ? MoltaFluidStack.EMPTY : leftoverFluid;
         }
         phase = FlightPhase.RETURN_TAKEOFF;
     }
@@ -324,7 +324,7 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
         if (!(serverLevel.getBlockEntity(originPos) instanceof SteamDronePortBlockEntity origin)) {
             // The origin port is gone: nothing can receive the cargo, so drop it.
             dropRemainingCargo();
-            cargoFluid = FluidStack.EMPTY;
+            cargoFluid = MoltaFluidStack.EMPTY;
             discard();
             return;
         }
@@ -333,8 +333,8 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
         if (attempt) {
             List<ItemStack> leftoverItems = origin.receiveItems(cargoItems);
             cargoItems = leftoverItems == null ? new ArrayList<>() : new ArrayList<>(leftoverItems);
-            FluidStack leftoverFluid = origin.receiveFluid(cargoFluid);
-            cargoFluid = leftoverFluid == null ? FluidStack.EMPTY : leftoverFluid;
+            MoltaFluidStack leftoverFluid = origin.receiveFluid(cargoFluid);
+            cargoFluid = leftoverFluid == null ? MoltaFluidStack.EMPTY : leftoverFluid;
         }
         if (cargoItems.isEmpty() && cargoFluid.isEmpty()) {
             origin.clearActiveDrone(getUUID());
@@ -416,8 +416,8 @@ public class SteamDroneEntity extends Entity implements GeoEntity {
             }
         }
         cargoFluid = tag.contains("CargoFluid")
-                ? FluidStack.parseOptional(registryAccess(), tag.getCompound("CargoFluid"))
-                : FluidStack.EMPTY;
+                ? MoltaFluidStack.parseOptional(registryAccess(), tag.getCompound("CargoFluid"))
+                : MoltaFluidStack.EMPTY;
         if (!cargoFluid.isEmpty() && cargoFluid.getAmount() > MAX_CARGO_FLUID_MB) {
             cargoFluid.setAmount(MAX_CARGO_FLUID_MB);
         }

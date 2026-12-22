@@ -18,11 +18,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -36,17 +34,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.kuronami.molta.transfer.BlockFluidCache;
+import com.kuronami.molta.transfer.MoltaTransfer;
 public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockEntity, IMoltaMachine {
     public static final int WATER_CAPACITY_MB = 4000;
     public static final int STEAM_CAPACITY_MB = 4000;
     public static final int PUSH_MB_PER_TICK = 200;
 
-    private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
+    private final MoltaFluidTank waterTank = new MoltaFluidTank(WATER_CAPACITY_MB,
             stack -> com.kuronami.molta.machine.BoilerWater.isBoilerWater(stack));
-    private final FluidTank steamTank = new FluidTank(STEAM_CAPACITY_MB,
+    private final MoltaFluidTank steamTank = new MoltaFluidTank(STEAM_CAPACITY_MB,
             stack -> stack.getFluid() == ModFluids.STEAM.get());
-    private final IFluidHandler externalHandler = new WasteHeatHandler();
-    private final Map<Direction, BlockCapabilityCache<IFluidHandler, Direction>> caches =
+    private final MoltaFluidHandler externalHandler = new WasteHeatHandler();
+    private final Map<Direction, BlockFluidCache> caches =
             new EnumMap<>(Direction.class);
 
     private final MachineAnimation<WasteHeatBoilerBlockEntity> animation =
@@ -61,11 +61,11 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
         super(ModBlockEntities.WASTE_HEAT_BOILER.get(), pos, state);
     }
 
-    public FluidTank getWaterTank() {
+    public MoltaFluidTank getWaterTank() {
         return waterTank;
     }
 
-    public FluidTank getSteamTank() {
+    public MoltaFluidTank getSteamTank() {
         return steamTank;
     }
 
@@ -94,7 +94,7 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return externalHandler;
     }
 
@@ -116,10 +116,10 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
                 producing = false;
             } else {
                 if (waterUse > 0) {
-                    waterTank.drain(waterUse, IFluidHandler.FluidAction.EXECUTE);
+                    waterTank.drain(waterUse, MoltaFluidHandler.FluidAction.EXECUTE);
                 }
                 waterDebt = waterDebt + waterNeed - waterUse;
-                steamTank.fill(new FluidStack(ModFluids.STEAM.get(), recovered), IFluidHandler.FluidAction.EXECUTE);
+                steamTank.fill(new MoltaFluidStack(ModFluids.STEAM.get(), recovered), MoltaFluidHandler.FluidAction.EXECUTE);
             }
         }
         active = producing;
@@ -201,19 +201,19 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
                 return;
             }
             BlockPos neighbor = worldPosition.relative(dir);
-            IFluidHandler dest = neighborHandler(dir, serverLevel);
+            MoltaFluidHandler dest = neighborHandler(dir, serverLevel);
             if (dest == null || dest == externalHandler) {
                 continue;
             }
-            FluidStack offer = new FluidStack(ModFluids.STEAM.get(), remaining);
-            int accepted = dest.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+            MoltaFluidStack offer = new MoltaFluidStack(ModFluids.STEAM.get(), remaining);
+            int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
             if (accepted <= 0) {
                 continue;
             }
             offer.setAmount(accepted);
-            int moved = dest.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+            int moved = dest.fill(offer, MoltaFluidHandler.FluidAction.EXECUTE);
             if (moved > 0) {
-                steamTank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+                steamTank.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE);
                 remaining -= moved;
                 setChanged();
             }
@@ -234,9 +234,9 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
         }
     }
 
-    private IFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
-        BlockCapabilityCache<IFluidHandler, Direction> cache = caches.computeIfAbsent(dir,
-                d -> BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, serverLevel,
+    private MoltaFluidHandler neighborHandler(Direction dir, ServerLevel serverLevel) {
+        BlockFluidCache cache = caches.computeIfAbsent(dir,
+                d -> MoltaTransfer.get().createFluidCache( serverLevel,
                         worldPosition.relative(d), d.getOpposite()));
         return cache.getCapability();
     }
@@ -300,14 +300,14 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
         return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private final class WasteHeatHandler implements IFluidHandler {
+    private final class WasteHeatHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return tank == 0 ? waterTank.getFluidInTank(0) : steamTank.getFluidInTank(0);
         }
 
@@ -317,12 +317,12 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return tank == 0 ? waterTank.isFluidValid(0, stack) : steamTank.isFluidValid(0, stack);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (com.kuronami.molta.machine.BoilerWater.isBoilerWater(resource)) {
                 return waterTank.fill(resource, action);
             }
@@ -330,15 +330,15 @@ public class WasteHeatBoilerBlockEntity extends BlockEntity implements GeoBlockE
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || resource.getFluid() != ModFluids.STEAM.get()) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return steamTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return steamTank.drain(maxDrain, action);
         }
     }

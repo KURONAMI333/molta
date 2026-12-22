@@ -28,17 +28,15 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidActionResult;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
+import com.kuronami.molta.transfer.MoltaItemHandler;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Fluid bottler: transfers fluid between its internal tank and a container.
  * Fill mode fills an input container from the tank; drain mode empties an
@@ -61,14 +59,14 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
     private final MachineAnimation<FluidBottlerBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
-    private final FluidTank fluidTank = new FluidTank(TANK_CAPACITY_MB, stack -> isProcessFluid(stack)) {
+    private final MoltaFluidTank fluidTank = new MoltaFluidTank(TANK_CAPACITY_MB, stack -> isProcessFluid(stack)) {
         @Override
         protected void onContentsChanged() {
             setChanged();
         }
     };
-    private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
-    private final IItemHandler externalItemHandler;
+    private final MoltaFluidHandler combinedFluidHandler = new CombinedFluidHandler();
+    private final MoltaItemHandler externalItemHandler;
     private Fluid lastSyncedFluid;
     private int lastSyncedAmount = -1;
 
@@ -82,7 +80,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     /** Non-steam fluids accepted by the process tank. */
-    private static boolean isProcessFluid(FluidStack stack) {
+    private static boolean isProcessFluid(MoltaFluidStack stack) {
         return !stack.isEmpty() && !isSteam(stack) && stack.getFluid() != ModFluids.SUPERHEATED_STEAM.get();
     }
 
@@ -101,7 +99,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     @Override
-    public IItemHandler externalItemHandler() {
+    public MoltaItemHandler externalItemHandler() {
         return externalItemHandler;
     }
 
@@ -111,7 +109,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
         return stack.is(Items.GLASS_BOTTLE)
                 || stack.is(Items.POTION)
-                || stack.getCapability(Capabilities.FluidHandler.ITEM) != null;
+                || MoltaTransfer.get().findItemFluid(stack) != null;
     }
 
     @Override
@@ -154,7 +152,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
         return getBlockState().getValue(FluidBottlerBlock.FACING);
     }
 
-    public FluidTank getFluidTank() {
+    public MoltaFluidTank getFluidTank() {
         return fluidTank;
     }
 
@@ -197,7 +195,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return combinedFluidHandler;
     }
 
@@ -267,7 +265,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
     }
 
     private boolean hasWaterForBottle() {
-        FluidStack fluid = fluidTank.getFluidInTank(0);
+        MoltaFluidStack fluid = fluidTank.getFluidInTank(0);
         return !fluid.isEmpty() && fluid.getFluid() == Fluids.WATER && fluidTank.getFluidAmount() >= WATER_BOTTLE_MB;
     }
 
@@ -278,37 +276,37 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
                 return hasWaterForBottle()
                         ? PotionContents.createItemStack(Items.POTION, Potions.WATER) : ItemStack.EMPTY;
             }
-            FluidActionResult result = FluidUtil.tryFillContainer(singleCopy, fluidTank, Integer.MAX_VALUE, null, false);
-            return result.isSuccess() ? result.getResult() : ItemStack.EMPTY;
+            return MoltaTransfer.get().tryFillContainer(singleCopy, fluidTank, Integer.MAX_VALUE, null, false)
+                    .orElse(ItemStack.EMPTY);
         }
         if (isWaterBottle(singleCopy)) {
-            FluidStack water = new FluidStack(Fluids.WATER, WATER_BOTTLE_MB);
-            return fluidTank.fill(water, IFluidHandler.FluidAction.SIMULATE) >= WATER_BOTTLE_MB
+            MoltaFluidStack water = new MoltaFluidStack(Fluids.WATER, WATER_BOTTLE_MB);
+            return fluidTank.fill(water, MoltaFluidHandler.FluidAction.SIMULATE) >= WATER_BOTTLE_MB
                     ? new ItemStack(Items.GLASS_BOTTLE) : ItemStack.EMPTY;
         }
-        FluidActionResult result = FluidUtil.tryEmptyContainer(singleCopy, fluidTank, Integer.MAX_VALUE, null, false);
-        return result.isSuccess() ? result.getResult() : ItemStack.EMPTY;
+        return MoltaTransfer.get().tryEmptyContainer(singleCopy, fluidTank, Integer.MAX_VALUE, null, false)
+                .orElse(ItemStack.EMPTY);
     }
 
     /** Performs the transfer and returns the resulting output stack, or empty on failure. */
     private ItemStack executeTransfer(ItemStack singleCopy) {
         if (!drainMode) {
             if (singleCopy.is(Items.GLASS_BOTTLE)) {
-                FluidStack drained = fluidTank.drain(new FluidStack(Fluids.WATER, WATER_BOTTLE_MB),
-                        IFluidHandler.FluidAction.EXECUTE);
+                MoltaFluidStack drained = fluidTank.drain(new MoltaFluidStack(Fluids.WATER, WATER_BOTTLE_MB),
+                        MoltaFluidHandler.FluidAction.EXECUTE);
                 return drained.getAmount() >= WATER_BOTTLE_MB && drained.getFluid() == Fluids.WATER
                         ? PotionContents.createItemStack(Items.POTION, Potions.WATER) : ItemStack.EMPTY;
             }
-            FluidActionResult result = FluidUtil.tryFillContainer(singleCopy, fluidTank, Integer.MAX_VALUE, null, true);
-            return result.isSuccess() ? result.getResult() : ItemStack.EMPTY;
+            return MoltaTransfer.get().tryFillContainer(singleCopy, fluidTank, Integer.MAX_VALUE, null, true)
+                    .orElse(ItemStack.EMPTY);
         }
         if (isWaterBottle(singleCopy)) {
-            FluidStack water = new FluidStack(Fluids.WATER, WATER_BOTTLE_MB);
-            int filled = fluidTank.fill(water, IFluidHandler.FluidAction.EXECUTE);
+            MoltaFluidStack water = new MoltaFluidStack(Fluids.WATER, WATER_BOTTLE_MB);
+            int filled = fluidTank.fill(water, MoltaFluidHandler.FluidAction.EXECUTE);
             return filled >= WATER_BOTTLE_MB ? new ItemStack(Items.GLASS_BOTTLE) : ItemStack.EMPTY;
         }
-        FluidActionResult result = FluidUtil.tryEmptyContainer(singleCopy, fluidTank, Integer.MAX_VALUE, null, true);
-        return result.isSuccess() ? result.getResult() : ItemStack.EMPTY;
+        return MoltaTransfer.get().tryEmptyContainer(singleCopy, fluidTank, Integer.MAX_VALUE, null, true)
+                .orElse(ItemStack.EMPTY);
     }
 
     @Override
@@ -354,7 +352,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
 
     @Override
     protected void syncMachineFluids(ServerLevel serverLevel) {
-        FluidStack current = fluidTank.getFluidInTank(0);
+        MoltaFluidStack current = fluidTank.getFluidInTank(0);
         Fluid fluid = current.isEmpty() ? null : current.getFluid();
         int amount = current.getAmount();
         boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
@@ -384,7 +382,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
         if (tag.contains("FluidTank")) {
             fluidTank.readFromNBT(provider, tag.getCompound("FluidTank"));
         }
-        FluidStack loaded = fluidTank.getFluidInTank(0);
+        MoltaFluidStack loaded = fluidTank.getFluidInTank(0);
         lastSyncedFluid = loaded.isEmpty() ? null : loaded.getFluid();
         lastSyncedAmount = loaded.getAmount();
         if (tag.contains("Deployed")) {
@@ -396,18 +394,18 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
      * Tank 0: base steam tank (fill-only). Tank 1: process fluid tank
      * (fill and drain for any non-steam, non-superheated fluid).
      */
-    private final class CombinedFluidHandler implements IFluidHandler {
+    private final class CombinedFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             return switch (tank) {
                 case 0 -> steamTank.getFluidInTank(0);
                 case 1 -> fluidTank.getFluidInTank(0);
-                default -> FluidStack.EMPTY;
+                default -> MoltaFluidStack.EMPTY;
             };
         }
 
@@ -417,7 +415,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             return switch (tank) {
                 case 0 -> isSteamTankFluid(stack);
                 case 1 -> isProcessFluid(stack);
@@ -426,7 +424,7 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty()) {
                 return 0;
             }
@@ -443,24 +441,24 @@ public class FluidBottlerBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty() || !isProcessFluid(resource)) {
-                return FluidStack.EMPTY;
+                return MoltaFluidStack.EMPTY;
             }
             return fluidTank.drain(resource, action);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
             return fluidTank.drain(maxDrain, action);
         }
     }
 
     /** External item view that only accepts bottles, potions and fluid containers into the input slot. */
-    private final class ContainerRestrictedItemHandler implements IItemHandler {
-        private final IItemHandler delegate;
+    private final class ContainerRestrictedItemHandler implements MoltaItemHandler {
+        private final MoltaItemHandler delegate;
 
-        private ContainerRestrictedItemHandler(IItemHandler delegate) {
+        private ContainerRestrictedItemHandler(MoltaItemHandler delegate) {
             this.delegate = delegate;
         }
 

@@ -5,7 +5,6 @@ import com.kuronami.molta.machine.MachineFluidInteraction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
 import com.kuronami.molta.machine.IMoltaMachine;
@@ -45,6 +44,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Quenching bath controller (2x1x1): the block at local (0,0,0) owns the block
  * entity; the cell to its right (1,0,0) is a {@link MachinePartBlock} proxy.
@@ -179,7 +179,7 @@ public class QuenchingBathBlock extends Block implements EntityBlock, IWrenchabl
         if (!player.isShiftKeyDown()
                 && !stack.isEmpty()
                 && !(stack.getItem() instanceof SmithingHammerItem)
-                && FluidUtil.getFluidHandler(stack.copyWithCount(1)).isEmpty()
+                && !MoltaTransfer.get().hasFluidHandler(stack.copyWithCount(1))
                 && level.getBlockEntity(masterPos) instanceof QuenchingBathBlockEntity bath
                 && bath.canTemperInWorld(stack)) {
             if (level instanceof ServerLevel serverLevel) {

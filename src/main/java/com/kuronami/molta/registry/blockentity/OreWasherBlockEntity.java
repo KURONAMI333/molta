@@ -27,9 +27,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidTank;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -50,9 +50,9 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
     private final MachineAnimation<OreWasherBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
 
-    private final FluidTank waterTank = new FluidTank(WATER_CAPACITY_MB,
+    private final MoltaFluidTank waterTank = new MoltaFluidTank(WATER_CAPACITY_MB,
             stack -> stack.getFluid() == Fluids.WATER);
-    private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
+    private final MoltaFluidHandler combinedFluidHandler = new CombinedFluidHandler();
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
@@ -64,7 +64,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         super(ModBlockEntities.ORE_WASHER.get(), pos, state, 7);
     }
 
-    public FluidTank getWaterTank() {
+    public MoltaFluidTank getWaterTank() {
         return waterTank;
     }
 
@@ -139,7 +139,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
     }
 
     @Override
-    public IFluidHandler externalFluidHandler() {
+    public MoltaFluidHandler externalFluidHandler() {
         return combinedFluidHandler;
     }
 
@@ -189,7 +189,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
             return;
         }
         if (waterDelta > 0) {
-            waterTank.drain(waterDelta, IFluidHandler.FluidAction.EXECUTE);
+            waterTank.drain(waterDelta, MoltaFluidHandler.FluidAction.EXECUTE);
             waterConsumed += waterDelta;
             setChanged();
         }
@@ -335,7 +335,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
 
     @Override
     protected void syncMachineFluids(ServerLevel serverLevel) {
-        FluidStack current = waterTank.getFluidInTank(0);
+        MoltaFluidStack current = waterTank.getFluidInTank(0);
         Fluid fluid = current.isEmpty() ? null : current.getFluid();
         int amount = current.getAmount();
         boolean emptyFlipped = (amount == 0) != (lastSyncedAmount == 0);
@@ -365,7 +365,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         if (tag.contains("WaterTank")) {
             waterTank.readFromNBT(provider, tag.getCompound("WaterTank"));
         }
-        FluidStack loadedWater = waterTank.getFluidInTank(0);
+        MoltaFluidStack loadedWater = waterTank.getFluidInTank(0);
         lastSyncedFluid = loadedWater.isEmpty() ? null : loadedWater.getFluid();
         lastSyncedAmount = loadedWater.getAmount();
         initSyncedDisplay(inventory.getSlots() > 0 ? inventory.getStackInSlot(0) : ItemStack.EMPTY);
@@ -375,18 +375,18 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
     }
 
     /** Tank 0: steam (fill-only). Tank 1: water (fill-only). */
-    private final class CombinedFluidHandler implements IFluidHandler {
+    private final class CombinedFluidHandler implements MoltaFluidHandler {
         @Override
         public int getTanks() {
             return 2;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
+        public MoltaFluidStack getFluidInTank(int tank) {
             if (tank == 0) {
                 return steamTank.getFluidInTank(0);
             }
-            return tank == 1 ? waterTank.getFluidInTank(0) : FluidStack.EMPTY;
+            return tank == 1 ? waterTank.getFluidInTank(0) : MoltaFluidStack.EMPTY;
         }
 
         @Override
@@ -395,7 +395,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isFluidValid(int tank, MoltaFluidStack stack) {
             if (tank == 0) {
                 return isSteam(stack);
             }
@@ -403,7 +403,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int fill(MoltaFluidStack resource, FluidAction action) {
             if (resource.isEmpty()) {
                 return 0;
             }
@@ -417,13 +417,13 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return FluidStack.EMPTY;
+        public MoltaFluidStack drain(int maxDrain, FluidAction action) {
+            return MoltaFluidStack.EMPTY;
         }
     }
 }

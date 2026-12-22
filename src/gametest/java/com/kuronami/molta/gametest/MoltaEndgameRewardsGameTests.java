@@ -37,8 +37,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -114,8 +114,8 @@ public class MoltaEndgameRewardsGameTests {
         BlockPos standPos = new BlockPos(4, 2, 4);
         helper.setBlock(standPos, ModBlocks.STEAM_CHARGING_STAND.get());
         SteamChargingStandBlockEntity stand = helper.getBlockEntity(standPos);
-        stand.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4_000),
-                IFluidHandler.FluidAction.EXECUTE);
+        stand.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4_000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         ItemStack docked = new ItemStack(ModItems.OVERPRESSURE_CHESTPLATE.get());
         stand.setDocked(docked);
         helper.runAfterDelay(10, () -> {

@@ -17,8 +17,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -49,7 +49,7 @@ public class SteamSegment {
             .thenComparingInt(pos -> pos.getY())
             .thenComparingInt(pos -> pos.getZ());
 
-    private FluidStack fluidTemplate = FluidStack.EMPTY;
+    private MoltaFluidStack fluidTemplate = MoltaFluidStack.EMPTY;
     private long ratedVolumeMb;
     private long amountMb;
     private boolean compressibleSteam;
@@ -71,7 +71,7 @@ public class SteamSegment {
 
     private long shareVersion;
     private long cachedShareVersion = -1;
-    private Map<BlockPos, FluidStack> cachedShares = Map.of();
+    private Map<BlockPos, MoltaFluidStack> cachedShares = Map.of();
 
     /** Set whenever the pool amount or topology changes; cleared by the
      * manager after every loaded member was marked changed for saving. */
@@ -85,7 +85,7 @@ public class SteamSegment {
     public SteamSegment() {
     }
 
-    public SteamSegment(@Nullable FluidStack template, boolean compressibleSteam, boolean superheated,
+    public SteamSegment(@Nullable MoltaFluidStack template, boolean compressibleSteam, boolean superheated,
                         long ratedVolumeMb, long amountMb) {
         this.ratedVolumeMb = Math.max(0, ratedVolumeMb);
         this.amountMb = Math.max(0, amountMb);
@@ -95,7 +95,7 @@ public class SteamSegment {
             this.superheated = superheated;
         } else {
             this.amountMb = 0;
-            this.fluidTemplate = FluidStack.EMPTY;
+            this.fluidTemplate = MoltaFluidStack.EMPTY;
             this.compressibleSteam = false;
             this.superheated = false;
         }
@@ -127,7 +127,7 @@ public class SteamSegment {
     }
 
     /** Registry id of a fluid stack, empty string when empty or unregistered. */
-    public static String fluidIdOf(@Nullable FluidStack stack) {
+    public static String fluidIdOf(@Nullable MoltaFluidStack stack) {
         if (stack == null || stack.isEmpty()) {
             return "";
         }
@@ -238,10 +238,10 @@ public class SteamSegment {
         }
         overpressureTickCount++;
 
-        FluidStack template = getFluidTemplate();
+        MoltaFluidStack template = getFluidTemplate();
         if (!template.isEmpty()) {
             drain(template.copyWithAmount(SteamPressureNetworkLogic.VENT_BLEED_MB_PER_TICK),
-                    IFluidHandler.FluidAction.EXECUTE,
+                    MoltaFluidHandler.FluidAction.EXECUTE,
                     SteamPressureNetworkLogic.VENT_BLEED_MB_PER_TICK);
         }
 
@@ -333,14 +333,14 @@ public class SteamSegment {
         }
     }
 
-    public FluidStack getFluidTemplate() {
-        return fluidTemplate.isEmpty() ? FluidStack.EMPTY : fluidTemplate.copy();
+    public MoltaFluidStack getFluidTemplate() {
+        return fluidTemplate.isEmpty() ? MoltaFluidStack.EMPTY : fluidTemplate.copy();
     }
 
     /** Pool contents as one stack (amount capped at int range for display). */
-    public FluidStack getFluid() {
+    public MoltaFluidStack getFluid() {
         if (amountMb <= 0 || fluidTemplate.isEmpty()) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         return fluidTemplate.copyWithAmount((int) Math.min(amountMb, Integer.MAX_VALUE));
     }
@@ -525,7 +525,7 @@ public class SteamSegment {
     }
 
     private void clearFluidLock() {
-        fluidTemplate = FluidStack.EMPTY;
+        fluidTemplate = MoltaFluidStack.EMPTY;
         compressibleSteam = false;
         superheated = false;
         overpressured = false;
@@ -550,7 +550,7 @@ public class SteamSegment {
      * locks to the first fluid; steam compresses to 1.5x rated volume,
      * everything else to 1.0x.
      */
-    public int fill(FluidStack resource, IFluidHandler.FluidAction action, int maxRateMb) {
+    public int fill(MoltaFluidStack resource, MoltaFluidHandler.FluidAction action, int maxRateMb) {
         if (resource == null || resource.isEmpty() || maxRateMb <= 0 || ratedVolumeMb <= 0) {
             return 0;
         }
@@ -581,28 +581,28 @@ public class SteamSegment {
         return (int) accepted;
     }
 
-    public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action, int maxRateMb) {
+    public MoltaFluidStack drain(int maxDrain, MoltaFluidHandler.FluidAction action, int maxRateMb) {
         if (amountMb <= 0 || fluidTemplate.isEmpty() || maxDrain <= 0 || maxRateMb <= 0) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         long amount = Math.min(Math.min((long) maxDrain, maxRateMb), amountMb);
         return drainAmount(amount, action);
     }
 
-    public FluidStack drain(FluidStack resource, IFluidHandler.FluidAction action, int maxRateMb) {
+    public MoltaFluidStack drain(MoltaFluidStack resource, MoltaFluidHandler.FluidAction action, int maxRateMb) {
         if (resource == null || resource.isEmpty() || amountMb <= 0 || fluidTemplate.isEmpty()
                 || maxRateMb <= 0 || !fluidTemplate.isFluidEqual(resource)) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         long amount = Math.min(Math.min((long) resource.getAmount(), maxRateMb), amountMb);
         return drainAmount(amount, action);
     }
 
-    private FluidStack drainAmount(long amount, IFluidHandler.FluidAction action) {
+    private MoltaFluidStack drainAmount(long amount, MoltaFluidHandler.FluidAction action) {
         if (amount <= 0) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
-        FluidStack drained = fluidTemplate.copyWithAmount((int) Math.min(amount, Integer.MAX_VALUE));
+        MoltaFluidStack drained = fluidTemplate.copyWithAmount((int) Math.min(amount, Integer.MAX_VALUE));
         if (action.execute()) {
             amountMb -= amount;
             if (amountMb <= 0) {
@@ -621,13 +621,13 @@ public class SteamSegment {
      * coordinate order so the shares always add back up to the pool
      * amount exactly. Empty for non-members and empty pools.
      */
-    public FluidStack shareFor(BlockPos pos) {
+    public MoltaFluidStack shareFor(BlockPos pos) {
         if (!memberVolumes.containsKey(pos)) {
-            return FluidStack.EMPTY;
+            return MoltaFluidStack.EMPTY;
         }
         ensureShares();
-        FluidStack share = cachedShares.get(pos);
-        return share == null ? FluidStack.EMPTY : share.copy();
+        MoltaFluidStack share = cachedShares.get(pos);
+        return share == null ? MoltaFluidStack.EMPTY : share.copy();
     }
 
     private void bumpShares() {

@@ -54,7 +54,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.kuronami.molta.transfer.MoltaFluidStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
 
@@ -284,7 +284,7 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         }
     }
 
-    private static void putFluid(CompoundTag tag, FluidStack fluid, int capacity) {
+    private static void putFluid(CompoundTag tag, MoltaFluidStack fluid, int capacity) {
         tag.putString("fluid_id", fluid.isEmpty() ? ""
                 : BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString());
         tag.putInt("fluid", fluid.getAmount());

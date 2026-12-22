@@ -10,6 +10,7 @@ import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.kuronami.molta.transfer.MoltaFluidStack;
 public final class ModFluids {
     public static final DeferredRegister<FluidType> FLUID_TYPES =
             DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES, Molta.MODID);
@@ -274,7 +275,7 @@ public final class ModFluids {
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "steam"));
 
     /** True when the stack holds steam in any form (normal or superheated, source or flowing). */
-    public static boolean isAnySteam(net.neoforged.neoforge.fluids.FluidStack stack) {
+    public static boolean isAnySteam(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return false;
         }

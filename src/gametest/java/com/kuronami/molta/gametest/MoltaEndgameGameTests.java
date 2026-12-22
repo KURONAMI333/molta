@@ -34,8 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.Map;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -89,13 +89,13 @@ public class MoltaEndgameGameTests {
         if (pipe == null) {
             return;
         }
-        IFluidHandler handler = pipe.handler(null);
+        MoltaFluidHandler handler = pipe.handler(null);
         int total = 0;
         int guard = 0;
         while (total < wantMb && guard++ < 200) {
             int want = Math.min(FluidPipeBlockEntity.MAX_FLOW_MB_PER_TICK, wantMb - total);
-            int accepted = handler.fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), want),
-                    IFluidHandler.FluidAction.EXECUTE);
+            int accepted = handler.fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), want),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             if (accepted <= 0) {
                 break;
             }
@@ -128,13 +128,13 @@ public class MoltaEndgameGameTests {
         BlockPos pos = new BlockPos(2, 2, 2);
         placeAnchor(helper, pos);
         AnchorCoreBlockEntity anchor = helper.getBlockEntity(pos);
-        anchor.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
-                IFluidHandler.FluidAction.EXECUTE);
+        anchor.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         helper.runAfterDelay(30, () -> {
             helper.assertTrue(anchor.isForcingChunks(), "anchor core is not forcing chunks");
             helper.assertTrue(anchor.getForcedChunkCount() == 9,
                     "expected 9 forced chunks, got " + anchor.getForcedChunkCount());
-            anchor.getSteamTank().drain(8000, IFluidHandler.FluidAction.EXECUTE);
+            anchor.getSteamTank().drain(8000, MoltaFluidHandler.FluidAction.EXECUTE);
             helper.runAfterDelay(60, () -> {
                 helper.assertTrue(anchor.isForcingChunks(),
                         "anchor core released chunks before the grace period expired");
@@ -164,12 +164,12 @@ public class MoltaEndgameGameTests {
         // A chest under the receiving relay proves the eject covers DOWN.
         BlockPos chestPos = new BlockPos(5, 1, 2);
         helper.setBlock(chestPos, net.minecraft.world.level.block.Blocks.CHEST);
-        relayA.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
-                IFluidHandler.FluidAction.EXECUTE);
-        relayB.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
-                IFluidHandler.FluidAction.EXECUTE);
-        relayA.getFluidBuffer().fill(new FluidStack(Fluids.WATER, 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        relayA.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        relayB.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 8000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
+        relayA.getFluidBuffer().fill(new MoltaFluidStack(Fluids.WATER, 1000),
+                MoltaFluidHandler.FluidAction.EXECUTE);
         relayA.getItemBuffer().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 5));
         helper.succeedWhen(() -> {
             helper.assertTrue(relayB.getFluidBuffer().getFluidAmount() > 0,
@@ -247,12 +247,12 @@ public class MoltaEndgameGameTests {
                 topUpFeedSegment(helper, feedPipePos, 7500);
             }
             if (press.getSteamAmount() < 2000) {
-                press.getSteamTank().fill(new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                        IFluidHandler.FluidAction.EXECUTE);
+                press.getSteamTank().fill(new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                        MoltaFluidHandler.FluidAction.EXECUTE);
             }
             if (crusher.getSteamAmount() < 2000) {
-                crusher.getSteamTank().fill(new FluidStack(ModFluids.STEAM.get(), 4000),
-                        IFluidHandler.FluidAction.EXECUTE);
+                crusher.getSteamTank().fill(new MoltaFluidStack(ModFluids.STEAM.get(), 4000),
+                        MoltaFluidHandler.FluidAction.EXECUTE);
             }
             int plates = countItem(press, GreatForgePressBlockEntity.OUTPUT_SLOT,
                     GreatForgePressBlockEntity.OUTPUT_SLOT, ModItems.IRON_PLATE.get());

@@ -13,8 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -34,7 +34,7 @@ public class MoltaSteamPressureGameTests {
             CastingStamperBlockEntity machine = helper.getBlockEntity(machinePos);
             regulator.setDetentIndex(1);
             int filled = machine.getSteamTank().fill(
-                    new FluidStack(ModFluids.STEAM.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
+                    new MoltaFluidStack(ModFluids.STEAM.get(), 4000), MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(filled == 4000, "casting stamper fill accepted " + filled);
             double bar = machine.currentPressureBar();
             helper.assertTrue(Math.abs(bar - 3.5) < 1.0E-6, "capped pressure is " + bar);
@@ -65,8 +65,8 @@ public class MoltaSteamPressureGameTests {
         helper.runAfterDelay(5, () -> {
             DistillationAlembicBlockEntity alembic = helper.getBlockEntity(alembicPos);
             int filled = alembic.getSteamTank().fill(
-                    new FluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
-                    IFluidHandler.FluidAction.EXECUTE);
+                    new MoltaFluidStack(ModFluids.SUPERHEATED_STEAM.get(), 4000),
+                    MoltaFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(filled == 4000, "alembic fill accepted " + filled);
             // A full superheated tank reads 10.0 BAR: the red overpressure
             // band, so the safety vent releases a little steam every 30 ticks

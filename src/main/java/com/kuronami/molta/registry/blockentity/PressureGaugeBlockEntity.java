@@ -19,10 +19,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.kuronami.molta.transfer.MoltaFluidStack;
+import com.kuronami.molta.transfer.MoltaFluidHandler;
 
+import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Reads the fullest neighbouring fluid handler each tick and exposes it as
  * a comparator signal (0..15) via the block's analog output.
@@ -35,7 +35,7 @@ public class PressureGaugeBlockEntity extends BlockEntity {
     private double pressureBar;
     private float fillRatio;
 
-    private static boolean isSteamFluid(FluidStack stack) {
+    private static boolean isSteamFluid(MoltaFluidStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -107,8 +107,7 @@ public class PressureGaugeBlockEntity extends BlockEntity {
                 best = Math.max(best, regulator.getCurrentBar());
                 continue;
             }
-            IFluidHandler handler = serverLevel.getCapability(Capabilities.FluidHandler.BLOCK,
-                    neighborPos, dir.getOpposite());
+            MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(serverLevel, neighborPos, dir.getOpposite());
             if (handler == null) {
                 continue;
             }
@@ -117,7 +116,7 @@ public class PressureGaugeBlockEntity extends BlockEntity {
                 if (capacity <= 0) {
                     continue;
                 }
-                FluidStack fluid = handler.getFluidInTank(i);
+                MoltaFluidStack fluid = handler.getFluidInTank(i);
                 if (!isSteamFluid(fluid)) {
                     continue;
                 }
@@ -146,7 +145,7 @@ public class PressureGaugeBlockEntity extends BlockEntity {
         if (behind instanceof IMoltaMachine machine) {
             return clamp01(machine.fillRatio());
         }
-        IFluidHandler handler = serverLevel.getCapability(Capabilities.FluidHandler.BLOCK, behindPos, facing);
+        MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(serverLevel, behindPos, facing);
         if (handler != null && handler.getTanks() > 0) {
             float max = 0.0F;
             for (int i = 0; i < handler.getTanks(); i++) {
@@ -177,8 +176,7 @@ public class PressureGaugeBlockEntity extends BlockEntity {
         }
         double maxRatio = 0.0;
         for (Direction dir : Direction.values()) {
-            IFluidHandler handler = serverLevel.getCapability(Capabilities.FluidHandler.BLOCK,
-                    worldPosition.relative(dir), dir.getOpposite());
+            MoltaFluidHandler handler = MoltaTransfer.get().findBlockFluid(serverLevel, worldPosition.relative(dir), dir.getOpposite());
             if (handler == null) {
                 continue;
             }
@@ -187,7 +185,7 @@ public class PressureGaugeBlockEntity extends BlockEntity {
                 if (capacity <= 0) {
                     continue;
                 }
-                FluidStack fluid = handler.getFluidInTank(i);
+                MoltaFluidStack fluid = handler.getFluidInTank(i);
                 double ratio = (double) fluid.getAmount() / (double) capacity;
                 if (ratio > maxRatio) {
                     maxRatio = ratio;
