@@ -1,0 +1,32 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${version}",
+    "name": "${mod_name}",
+    "description": "${description}",
+    "authors": [
+        "${mod_author}"
+    ],
+    "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/molta",
+        "issues": "https://www.curseforge.com/minecraft/mc-mods/molta/comments"
+    },
+    "license": "${license}",
+    "icon": "logo.png",
+    "environment": "*",
+    "accessWidener": "${mod_id}.accesswidener",
+    "entrypoints": {
+        "main": [
+            "com.kuronami.molta.fabric.MoltaFabric"
+        ]
+    },
+    "depends": {
+        "fabricloader": ">=${fabric_loader_min_version}",
+        "fabric-api": "*",
+        "forgeconfigapiport": ">=${fcap_version}",
+        "geckolib": ">=4.8.0",
+        "kuronami_guide": ">=2.2.0 <3.0.0",
+        "minecraft": "${minecraft_version}",
+        "java": ">=${java_version}"
+    }
+}

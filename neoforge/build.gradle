@@ -1,0 +1,135 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    version = neoforge_version
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    addModdingDependenciesTo sourceSets.gametest
+    addModdingDependenciesTo sourceSets.test
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+        "${mod_id}_gametest" {
+            sourceSet(sourceSets.gametest)
+        }
+    }
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})"
+            logLevel = org.slf4j.event.Level.INFO
+            loadedMods = [project.neoForge.mods.getByName(mod_id)]
+        }
+
+        client {
+            client()
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', rootProject.file('common/src/generated/resources').getAbsolutePath(),
+                    '--existing', rootProject.file('common/src/main/resources').getAbsolutePath()
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            loadedMods = [
+                    project.neoForge.mods.getByName(mod_id),
+                    project.neoForge.mods.getByName("${mod_id}_gametest")
+            ]
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+def kgJarRelease220 = rootProject.file('../release-jars/kuronami_guide-2.2.0+neoforge-1.21.1.jar')
+def kgJar = file(System.getenv('KG_JAR') ?: kgJarRelease220.absolutePath)
+if (!kgJar.exists()) {
+    throw new GradleException("Kuronami's Guide jar not found: ${kgJar.absolutePath} (set KG_JAR to override)")
+}
+
+dependencies {
+    compileOnly files(kgJar)
+    localRuntime files(kgJar)
+    gametestCompileOnly files(kgJar)
+    gametestRuntimeOnly files(kgJar)
+
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    gametestRuntimeOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
+    localRuntime "maven.modrinth:jade:${jade_neoforge_version}"
+
+    // Optional integrations: compile-time only, never required at runtime.
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junit_platform_version}"
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_min_version        : neo_min_version,
+            neoforge_version       : neoforge_version,
+            neoforge_min_version   : neoforge_min_version,
+            loader_version_range   : loader_version_range,
+            neoforge_loader_version_range: neoforge_loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            license                : license,
+            mod_version            : mod_version,
+            version                : version,
+            mod_description        : mod_description,
+            description            : mod_description,
+            mod_authors            : mod_authors,
+            mod_author             : mod_author,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata

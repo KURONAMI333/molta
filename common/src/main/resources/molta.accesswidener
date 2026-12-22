@@ -1,0 +1,7 @@
+accessWidener v2 named
+
+# Expose flight-kick counters so steam nozzle updrafts do not kick players on allow-flight=false servers.
+accessible field net/minecraft/server/network/ServerGamePacketListenerImpl aboveGroundTickCount I
+accessible field net/minecraft/server/network/ServerGamePacketListenerImpl clientIsFloating Z
+# Expose VehicleEntity#getDropItem so SteamBuggyEntity can override it outside net.minecraft.world.entity.vehicle.
+extendable method net/minecraft/world/entity/vehicle/VehicleEntity getDropItem ()Lnet/minecraft/world/item/Item;

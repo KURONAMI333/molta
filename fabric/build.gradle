@@ -1,0 +1,56 @@
+plugins {
+    id 'multiloader-loader'
+    id 'fabric-loom'
+}
+
+def kgFabricJar = rootProject.file('../release-jars/kuronami_guide-2.2.0+fabric-1.21.1.jar')
+if (!kgFabricJar.exists()) {
+    throw new GradleException("Kuronami's Guide Fabric jar not found: ${kgFabricJar.absolutePath}")
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+    }
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
+    modImplementation "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
+    modImplementation "maven.modrinth:forge-config-api-port:${fcap_modrinth_version}"
+    implementation 'com.electronwill.night-config:core:3.8.0'
+    implementation 'com.electronwill.night-config:toml:3.8.0'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+
+    modCompileOnly files(kgFabricJar)
+    modLocalRuntime files(kgFabricJar)
+
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
+    modCompileOnly "maven.modrinth:jade:${jade_fabric_version}"
+}
+
+loom {
+    def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
+    mixin {
+        useLegacyMixinAp = false
+    }
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('runs/client')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('runs/server')
+        }
+    }
+}

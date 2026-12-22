@@ -60,3 +60,6 @@ logs/
 _handoff/
 GAP_LOG.md
 DESIGN_COMPILE.md
+
+fabric/runs/
+neoforge/runs/
