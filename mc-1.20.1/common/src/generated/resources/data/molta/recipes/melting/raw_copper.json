@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:raw_copper"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_copper"
+  }
+}

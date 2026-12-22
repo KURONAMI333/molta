@@ -1,0 +1,77 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+legacyForge {
+    mcpVersion = minecraft_version
+    if (file("src/main/resources/META-INF/accesstransformer.cfg").exists()) {
+        accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+def kgJarPath = rootProject.file(System.getenv('KG_JAR_FORGE') ?: '../../release-jars/kuronami_guide-2.2.0+forge-1.20.1.jar')
+if (!kgJarPath.exists()) {
+    throw new GradleException("Kuronami's Guide Forge jar not found: ${kgJarPath.absolutePath} (set KG_JAR_FORGE to override)")
+}
+def kgJar = kgJarPath
+
+dependencies {
+    // Kuronami's Guide 2.2.0 (Forge 1.20.1 release jar).
+    compileOnly files(kgJar)
+
+    // Forge Config API Port v8 (1.20.1): supplies ForgeConfigSpec to vanilla common.
+    compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common:${fcap_version}"
+    compileOnly "com.electronwill.night-config:core:${night_config_version}"
+    compileOnly "com.electronwill.night-config:toml:${night_config_version}"
+
+    // GeckoLib 4 has no separate common artifact for 1.20.1 (SRG Forge jar -> modCompileOnly).
+    modCompileOnly "software.bernie.geckolib:geckolib-forge-1.20.1:${geckolib_version}"
+    testCompileOnly "software.bernie.geckolib:geckolib-forge-1.20.1:${geckolib_version}"
+    testRuntimeOnly "software.bernie.geckolib:geckolib-forge-1.20.1:${geckolib_version}"
+
+    // Optional mod integrations: SRG Forge jars remapped via modCompileOnly.
+    modCompileOnly "mezz.jei:jei-1.20.1-forge:${jei_version}"
+    modCompileOnly "maven.modrinth:emi:${emi_version}+forge"
+    modCompileOnly "maven.modrinth:jade:${jade_forge_version}"
+    modCompileOnly "top.theillusivec4.curios:curios-forge:${curios_version}:api"
+
+    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+    annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junit_platform_version}"
+    testRuntimeOnly "com.electronwill.night-config:core:${night_config_version}"
+    testRuntimeOnly "com.electronwill.night-config:toml:${night_config_version}"
+}
+
+sourceSets {
+    test {
+        resources {
+            srcDir 'src/generated/resources'
+        }
+    }
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}

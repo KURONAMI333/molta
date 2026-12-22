@@ -1,0 +1,10 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "molta:palladium_ingot"
+  },
+  "result": {
+    "count": 1,
+    "id": "molta:palladium_plate"
+  }
+}

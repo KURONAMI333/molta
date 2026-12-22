@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:ingots/constantan"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "forge:ingots/constantan"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_constantan"
+  }
+}

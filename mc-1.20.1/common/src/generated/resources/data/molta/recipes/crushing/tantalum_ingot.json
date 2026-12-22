@@ -1,0 +1,10 @@
+{
+  "type": "molta:crushing",
+  "input": {
+    "item": "molta:tantalum_ingot"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "molta:tantalum_dust"
+  }
+}

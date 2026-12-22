@@ -1,0 +1,221 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "molta:block/molten_trough_base"
+      }
+    },
+    {
+      "when": {
+        "north": "wall"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_wall"
+      }
+    },
+    {
+      "when": {
+        "north": "gate"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_gate"
+      }
+    },
+    {
+      "when": {
+        "east": "wall"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "gate"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_gate",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "wall"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "gate"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_gate",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "wall"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "gate"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_gate",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "fluid_visual": "lava"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_lava_center"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "fluid_visual": "lava"
+          },
+          {
+            "north": "open"
+          }
+        ]
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_lava_arm"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "fluid_visual": "lava"
+          },
+          {
+            "east": "open"
+          }
+        ]
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_lava_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "fluid_visual": "lava"
+          },
+          {
+            "south": "open"
+          }
+        ]
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_lava_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "fluid_visual": "lava"
+          },
+          {
+            "west": "open"
+          }
+        ]
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_lava_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "fluid_visual": "molten"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_molten_center"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "fluid_visual": "molten"
+          },
+          {
+            "north": "open"
+          }
+        ]
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_molten_arm"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "fluid_visual": "molten"
+          },
+          {
+            "east": "open"
+          }
+        ]
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_molten_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "fluid_visual": "molten"
+          },
+          {
+            "south": "open"
+          }
+        ]
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_molten_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "fluid_visual": "molten"
+          },
+          {
+            "west": "open"
+          }
+        ]
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_molten_arm",
+        "y": 270
+      }
+    }
+  ]
+}

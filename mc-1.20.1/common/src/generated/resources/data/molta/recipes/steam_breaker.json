@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:cast_iron_casing"
+    },
+    "G": {
+      "item": "molta:precision_gearwork"
+    },
+    "P": {
+      "item": "minecraft:iron_pickaxe"
+    }
+  },
+  "pattern": [
+    "#P#",
+    "#G#",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:steam_breaker"
+  }
+}

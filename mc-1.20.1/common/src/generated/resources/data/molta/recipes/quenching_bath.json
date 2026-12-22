@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "G": {
+      "item": "molta:cinder_gold_gear"
+    },
+    "P": {
+      "item": "molta:palladium_ingot"
+    },
+    "T": {
+      "item": "molta:tantalum_plate"
+    }
+  },
+  "pattern": [
+    "BTB",
+    "TGT",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:quenching_bath"
+  }
+}

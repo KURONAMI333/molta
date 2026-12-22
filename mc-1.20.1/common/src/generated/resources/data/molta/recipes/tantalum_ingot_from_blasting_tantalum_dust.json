@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "group": "tantalum_dust",
+  "ingredient": {
+    "item": "molta:tantalum_dust"
+  },
+  "result": "molta:tantalum_ingot"
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "molta:cast_iron_nugget"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    }
+  },
+  "pattern": [
+    " # ",
+    "#G#",
+    " # "
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:steam_lantern"
+  }
+}

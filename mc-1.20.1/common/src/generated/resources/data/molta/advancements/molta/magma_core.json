@@ -1,0 +1,37 @@
+{
+  "parent": "molta:molta/copper_pipe_nozzle",
+  "criteria": {
+    "has_magma_core": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:magma_core_controller"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.magma_core.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "item": "molta:magma_core_controller"
+    },
+    "title": {
+      "translate": "advancements.molta.magma_core.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_magma_core"
+    ]
+  ],
+  "rewards": {
+    "experience": 180
+  }
+}

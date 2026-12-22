@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/bronze_alloy",
+  "criteria": {
+    "has_steam_backtank": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:steam_backtank"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.steam_backtank.description"
+    },
+    "icon": {
+      "item": "molta:steam_backtank"
+    },
+    "title": {
+      "translate": "advancements.molta.steam_backtank.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_steam_backtank"
+    ]
+  ]
+}

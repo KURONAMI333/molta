@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "molta:moltanium_plate"
+    },
+    "C": {
+      "item": "molta:cinder_gold_ingot"
+    }
+  },
+  "pattern": [
+    "#",
+    "C",
+    "#"
+  ],
+  "result": {
+    "count": 2,
+    "item": "molta:moltanium_core_pillar"
+  }
+}

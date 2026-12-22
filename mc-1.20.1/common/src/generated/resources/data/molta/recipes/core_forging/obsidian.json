@@ -1,0 +1,18 @@
+{
+  "type": "molta:core_forging",
+  "duration_ticks": 160,
+  "ingredients": [
+    {
+      "item": "minecraft:deepslate"
+    },
+    {
+      "item": "minecraft:magma_block"
+    }
+  ],
+  "min_temp_k": 1600,
+  "result": {
+    "count": 1,
+    "id": "minecraft:obsidian"
+  },
+  "steam_per_tick": 40
+}

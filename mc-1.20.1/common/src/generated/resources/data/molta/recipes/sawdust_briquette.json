@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "molta:sawdust"
+    },
+    {
+      "item": "molta:sawdust"
+    },
+    {
+      "item": "molta:sawdust"
+    },
+    {
+      "item": "molta:sawdust"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:sawdust_briquette"
+  }
+}

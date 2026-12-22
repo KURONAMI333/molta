@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#barrel"
+        },
+        "east": {
+          "texture": "#barrel",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            3.0
+          ]
+        },
+        "north": {
+          "texture": "#barrel",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#barrel",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#barrel",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            3.0
+          ]
+        }
+      },
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        3,
+        12
+      ]
+    }
+  ],
+  "textures": {
+    "barrel": "molta:block/cast_iron_item_pipe",
+    "particle": "molta:block/cast_iron_item_pipe"
+  }
+}

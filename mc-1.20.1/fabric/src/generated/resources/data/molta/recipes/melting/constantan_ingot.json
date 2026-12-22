@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:ingots/constantan"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:ingots/constantan"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_constantan"
+  }
+}

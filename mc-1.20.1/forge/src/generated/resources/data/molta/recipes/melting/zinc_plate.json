@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:plates/zinc"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "forge:plates/zinc"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_zinc"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "molta:lead_ingot"
+  },
+  "result": {
+    "count": 1,
+    "id": "molta:lead_plate"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "molta:molta/moltanium",
+  "criteria": {
+    "has_overpressure_knight": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:overpressure_chestplate"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.overpressure_knight.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "item": "molta:overpressure_chestplate"
+    },
+    "title": {
+      "translate": "advancements.molta.overpressure_knight.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_overpressure_knight"
+    ]
+  ],
+  "rewards": {
+    "experience": 400
+  }
+}

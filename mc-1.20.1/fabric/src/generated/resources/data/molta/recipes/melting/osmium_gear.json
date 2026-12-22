@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:gears/osmium"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:gears/osmium"
+  },
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_osmium"
+  }
+}

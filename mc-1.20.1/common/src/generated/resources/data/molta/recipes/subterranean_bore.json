@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:bronze_casing"
+    },
+    "C": {
+      "item": "molta:cinder_gold_plate"
+    },
+    "P": {
+      "item": "molta:bronze_plate"
+    },
+    "R": {
+      "item": "molta:bronze_gear"
+    }
+  },
+  "pattern": [
+    "###",
+    "CRC",
+    "PRP"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:subterranean_bore"
+  }
+}

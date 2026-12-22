@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "molta:block/moltanium_core_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "molta:block/moltanium_core_pillar"
+    },
+    "axis=z": {
+      "model": "molta:block/moltanium_core_pillar_horizontal",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 576,
+  "cast": {
+    "item": "molta:gear_cast"
+  },
+  "fluid": "c:molten_cinder_gold",
+  "result": {
+    "count": 1,
+    "id": "molta:cinder_gold_gear"
+  }
+}

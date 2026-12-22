@@ -1,0 +1,85 @@
+{
+  "book": "molta",
+  "group": "molta",
+  "icon": {
+    "id": "molta:cast_iron_ingot"
+  },
+  "order": 0,
+  "layout": "tree",
+  "autofocus": "ores_and_metals",
+  "defaults": {
+    "shape": "rsquare",
+    "size": 1
+  },
+  "nodes": {
+    "ores_and_metals": {
+      "x": 0,
+      "y": 0,
+      "shape": "octagon",
+      "size": 1.2,
+      "icon": { "id": "molta:tin_ore" },
+      "tasks": [],
+      "rewards": []
+    },
+    "hammer": {
+      "x": 2,
+      "y": 0,
+      "icon": { "id": "molta:smithing_hammer" },
+      "requires": { "nodes": ["ores_and_metals"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "first_steam": {
+      "x": 4,
+      "y": 0,
+      "shape": "octagon",
+      "size": 1.2,
+      "icon": { "id": "molta:steam_boiler" },
+      "requires": { "nodes": ["hammer"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "pressure_control": {
+      "x": 4,
+      "y": 2,
+      "icon": { "id": "molta:safety_relief_valve" },
+      "requires": { "nodes": ["first_steam"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "pipes_and_valves": {
+      "x": 6,
+      "y": 0,
+      "icon": { "id": "molta:cast_iron_fluid_pipe" },
+      "requires": { "nodes": ["first_steam"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "tank": {
+      "x": 6,
+      "y": -2,
+      "icon": { "id": "molta:cast_iron_tank" },
+      "requires": { "nodes": ["pipes_and_valves"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "steam_machines": {
+      "x": 8,
+      "y": 0,
+      "shape": "octagon",
+      "size": 1.2,
+      "icon": { "id": "molta:steam_crusher" },
+      "requires": { "nodes": ["pipes_and_valves"] },
+      "tasks": [],
+      "rewards": []
+    },
+    "bellows_and_upgrades": {
+      "x": 8,
+      "y": 2,
+      "icon": { "id": "molta:copper_bellows" },
+      "requires": { "nodes": ["steam_machines"] },
+      "tasks": [],
+      "rewards": []
+    }
+  }
+}

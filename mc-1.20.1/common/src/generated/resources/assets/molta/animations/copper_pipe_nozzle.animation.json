@@ -1,0 +1,90 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.copper_pipe_nozzle.deploy": {
+      "animation_length": 0.9,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.35": {
+          "effect": "molta:deploy_lock"
+        },
+        "0.75": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "body": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              0.2
+            ],
+            "0.4": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.copper_pipe_nozzle.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.copper_pipe_nozzle.work": {
+      "loop": true,
+      "animation_length": 0.3,
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              0,
+              0,
+              0.4
+            ],
+            "0.3": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.copper_pipe_nozzle.overclock": {
+      "loop": true,
+      "animation_length": 0.3,
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              0,
+              0,
+              0.4
+            ],
+            "0.3": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

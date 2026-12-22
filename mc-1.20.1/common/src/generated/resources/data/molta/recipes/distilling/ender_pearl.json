@@ -1,0 +1,19 @@
+{
+  "type": "molta:distilling",
+  "input_a": {
+    "item": "minecraft:lapis_lazuli"
+  },
+  "input_a_count": 2,
+  "input_b": {
+    "item": "minecraft:quartz"
+  },
+  "input_b_count": 2,
+  "input_fluid": {
+    "amount": 500,
+    "id": "molta:catalyst_oil"
+  },
+  "result_item": {
+    "count": 1,
+    "id": "minecraft:ender_pearl"
+  }
+}

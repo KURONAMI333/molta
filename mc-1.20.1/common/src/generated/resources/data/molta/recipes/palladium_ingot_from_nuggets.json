@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "molta:palladium_nugget"
+    },
+    {
+      "item": "molta:palladium_nugget"
+    },
+    {
+      "item": "molta:palladium_nugget"
+    },
+    {
+      "item": "molta:palladium_nugget"
+    },
+    {
+      "item": "molta:palladium_nugget"
+    },
+    {
+      "item": "molta:palladium_nugget"
+    },
+    {
+      "item": "molta:palladium_nugget"
+    },
+    {
+      "item": "molta:palladium_nugget"
+    },
+    {
+      "item": "molta:palladium_nugget"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:palladium_ingot"
+  }
+}

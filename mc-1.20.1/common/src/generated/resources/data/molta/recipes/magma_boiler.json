@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "G": {
+      "item": "molta:cinder_gold_gear"
+    },
+    "L": {
+      "item": "molta:lead_plate"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "LGL",
+    "LLL"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:magma_boiler"
+  }
+}

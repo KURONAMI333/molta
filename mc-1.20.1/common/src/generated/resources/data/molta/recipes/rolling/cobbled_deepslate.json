@@ -1,0 +1,11 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "minecraft:cobblestone"
+  },
+  "input_count": 2,
+  "result": {
+    "count": 1,
+    "id": "minecraft:cobbled_deepslate"
+  }
+}

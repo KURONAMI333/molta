@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/first_boiler",
+  "criteria": {
+    "has_crucible_melter": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:crucible_melter"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.crucible_melter.description"
+    },
+    "icon": {
+      "item": "molta:crucible_melter"
+    },
+    "title": {
+      "translate": "advancements.molta.crucible_melter.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_crucible_melter"
+    ]
+  ]
+}

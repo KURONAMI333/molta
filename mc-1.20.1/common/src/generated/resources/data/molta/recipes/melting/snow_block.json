@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:snow_block"
+  },
+  "output": {
+    "amount": 500,
+    "id": "minecraft:water"
+  }
+}

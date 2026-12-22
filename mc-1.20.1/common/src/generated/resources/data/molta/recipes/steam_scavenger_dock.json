@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "molta:cast_iron_casing"
+    },
+    "G": {
+      "item": "molta:bronze_gear"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "P": {
+      "item": "molta:precision_gearwork"
+    },
+    "Q": {
+      "item": "minecraft:chest"
+    }
+  },
+  "pattern": [
+    "CHC",
+    "GPG",
+    "CQC"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:steam_scavenger_dock"
+  }
+}

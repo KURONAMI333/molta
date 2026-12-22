@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "molta:cast_iron_casing"
+    },
+    "L": {
+      "item": "molta:lead_plate"
+    },
+    "R": {
+      "item": "molta:cast_iron_gear"
+    }
+  },
+  "pattern": [
+    "LCL",
+    "LRL",
+    "LCL"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:heavy_blast_door"
+  }
+}

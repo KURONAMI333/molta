@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "molta:palladium_plate"
+    },
+    "i": {
+      "item": "molta:palladium_ingot"
+    }
+  },
+  "pattern": [
+    "P P",
+    " i ",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:palladium_gear"
+  }
+}

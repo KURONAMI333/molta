@@ -1,0 +1,351 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_pump.deploy": {
+      "animation_length": 1.3,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.34": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.84": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "walking_beam": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -18
+            ],
+            "0.7": [
+              0,
+              0,
+              18
+            ],
+            "1.3": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.3": [
+              0,
+              0,
+              180
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_pump.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "walking_beam": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -4
+            ],
+            "1.2": [
+              0,
+              0,
+              4
+            ],
+            "2.4": [
+              0,
+              0,
+              -4
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -24
+            ],
+            "1.2": [
+              0,
+              0,
+              -18
+            ],
+            "2.4": [
+              0,
+              0,
+              -24
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_pump.working": {
+      "loop": true,
+      "animation_length": 1.1,
+      "bones": {
+        "walking_beam": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -16
+            ],
+            "0.55": [
+              0,
+              0,
+              16
+            ],
+            "1.1": [
+              0,
+              0,
+              -16
+            ]
+          }
+        },
+        "steam_piston": {
+          "position": {
+            "0.0": [
+              0,
+              -1.6,
+              0
+            ],
+            "0.55": [
+              0,
+              1.6,
+              0
+            ],
+            "1.1": [
+              0,
+              -1.6,
+              0
+            ]
+          }
+        },
+        "pump_rod": {
+          "position": {
+            "0.0": [
+              0,
+              1.6,
+              0
+            ],
+            "0.55": [
+              0,
+              -1.6,
+              0
+            ],
+            "1.1": [
+              0,
+              1.6,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              360
+            ]
+          }
+        },
+        "exhaust_cap": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.198": [
+              -28,
+              0,
+              0
+            ],
+            "0.44": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              12
+            ],
+            "0.55": [
+              0,
+              0,
+              32
+            ],
+            "1.1": [
+              0,
+              0,
+              12
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.495": {
+          "effect": "molta:steam_puff"
+        }
+      }
+    },
+    "animation.steam_pump.overclock": {
+      "loop": true,
+      "animation_length": 0.85,
+      "bones": {
+        "walking_beam": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -20
+            ],
+            "0.425": [
+              0,
+              0,
+              20
+            ],
+            "0.85": [
+              0,
+              0,
+              -20
+            ]
+          }
+        },
+        "steam_piston": {
+          "position": {
+            "0.0": [
+              0,
+              -2.0,
+              0
+            ],
+            "0.425": [
+              0,
+              2.0,
+              0
+            ],
+            "0.85": [
+              0,
+              -2.0,
+              0
+            ]
+          }
+        },
+        "pump_rod": {
+          "position": {
+            "0.0": [
+              0,
+              2.0,
+              0
+            ],
+            "0.425": [
+              0,
+              -2.0,
+              0
+            ],
+            "0.85": [
+              0,
+              2.0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              360
+            ]
+          }
+        },
+        "exhaust_cap": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.17": [
+              -34,
+              0,
+              0
+            ],
+            "0.408": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              22
+            ],
+            "0.425": [
+              0,
+              0,
+              42
+            ],
+            "0.85": [
+              0,
+              0,
+              22
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.391": {
+          "effect": "molta:steam_puff"
+        }
+      }
+    }
+  }
+}

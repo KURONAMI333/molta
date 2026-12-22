@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "molta:tantalum_plate"
+    },
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "D": {
+      "item": "molta:palladium_ingot"
+    },
+    "G": {
+      "item": "molta:cinder_gold_gear"
+    },
+    "L": {
+      "item": "molta:forged_glass"
+    }
+  },
+  "pattern": [
+    " G ",
+    "ALD",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:buggy_sonar_tower"
+  }
+}

@@ -1,0 +1,294 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+dependencies {
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+base {
+    archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+    withSourcesJar()
+}
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Sponge'
+                url = 'https://repo.spongepowered.org/repository/maven-public'
+            }
+        }
+        filter { includeGroupAndSubgroups('org.spongepowered') }
+    }
+    exclusiveContent {
+        forRepositories(
+                maven {
+                    name = 'ParchmentMC'
+                    url = 'https://maven.parchmentmc.org/'
+                },
+                maven {
+                    name = 'NeoForge'
+                    url = 'https://maven.neoforged.net/releases'
+                }
+        )
+        filter { includeGroup('org.parchmentmc.data') }
+    }
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+        content {
+            includeGroupByRegex('net\\.fabricmc.*')
+            includeGroup('fabric-loom')
+        }
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroupByRegex('software\\.bernie\\..*')
+            includeGroup('com.eliotlash.mclib')
+        }
+    }
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content {
+            includeGroup('mezz.jei')
+            includeGroup('net.mezzdev.config')
+        }
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup('maven.modrinth')
+        }
+    }
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+        content {
+            includeGroup('top.theillusivec4.curios')
+        }
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases'
+        content {
+            includeGroup('dev.emi')
+        }
+    }
+    maven {
+        name = 'Fuzs'
+        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
+        content {
+            includeGroup('fuzs.forgeconfigapiport')
+        }
+    }
+}
+
+// Declare capabilities on the outgoing configurations so a loader project can
+// depend on ':common' without dragging in the other loaders' variants.
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations."$variant".outgoing {
+        capability("$group:${project.name}:$version")
+        capability("$group:${base.archivesName.get()}:$version")
+        capability("$group:$mod_id-${project.name}-${minecraft_version}:$version")
+        capability("$group:$mod_id:$version")
+    }
+    publishing.publications.configureEach {
+        suppressPomMetadataWarningsFor(variant)
+    }
+}
+
+// The single LICENSE lives at the repo root (mod-183-molta/LICENSE), one level
+// above this cell's Gradle root. Declaring it as a task input makes a missing
+// LICENSE fail the build instead of silently shipping a jar without it.
+def licenseFile = rootProject.file('../LICENSE')
+if (!licenseFile.exists()) {
+    throw new GradleException("LICENSE not found: ${licenseFile.absolutePath}")
+}
+
+sourcesJar {
+    inputs.file(licenseFile)
+    from(licenseFile) {
+        rename { "${it}_${mod_name}" }
+    }
+}
+
+jar {
+    inputs.file(licenseFile)
+    from(licenseFile) {
+        rename { "${it}_${mod_name}" }
+    }
+
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_name,
+                'Specification-Vendor'  : mod_author,
+                'Specification-Version' : project.jar.archiveVersion,
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : mod_author,
+                'Built-On-Minecraft'    : minecraft_version
+        ])
+    }
+}
+
+// Ship-jar hygiene gate: fails if a produced jar contains GameTest scaffolding
+// (classes, framework references or test structures).
+tasks.register('verifyNoTestScaffoldingInJar') {
+    group = 'verification'
+    description = 'Fails if a shipped jar contains GameTest scaffolding (classes, framework references or test structures).'
+
+    def archiveTasks = tasks.matching { it.name == 'jar' || it.name == 'remapJar' }
+    dependsOn(archiveTasks)
+    inputs.files(project.provider { archiveTasks.collect { it.archiveFile.get().asFile } })
+    def stamp = layout.buildDirectory.file("reports/no-test-scaffolding/${project.name}.txt")
+    outputs.file(stamp)
+
+    doLast {
+        def forbiddenReferences = [
+                'net/minecraft/gametest',
+                'RegisterGameTestsEvent',
+                'GameTestInstance',
+                'GameTestHelper',
+                'TEST_INSTANCE'
+        ]
+        def testClassPattern = java.util.regex.Pattern.compile('.*/[A-Za-z0-9_$]*Tests?([$][^/]*)?[.]class')
+        def testDirPattern = java.util.regex.Pattern.compile('(?i)(.*/)?tests?/.*')
+        def structurePattern = java.util.regex.Pattern.compile('data/[^/]+/structure/.*')
+        def scan = { File archive ->
+            def offences = []
+            new java.util.zip.ZipFile(archive).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    if (entry.directory) {
+                        return
+                    }
+                    def name = entry.name
+                    if (name.toLowerCase(Locale.ROOT).contains('gametest')) {
+                        offences.add(name + '  (entry name)')
+                    } else if (testDirPattern.matcher(name).matches()) {
+                        offences.add(name + '  (test directory)')
+                    } else if (testClassPattern.matcher(name).matches()) {
+                        offences.add(name + '  (test class name)')
+                    } else if (structurePattern.matcher(name).matches()) {
+                        offences.add(name + '  (gametest structure template)')
+                    } else if (name.endsWith('.class')) {
+                        def bytes = zip.getInputStream(entry).withCloseable { it.readAllBytes() }
+                        def text = new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1)
+                        def hit = forbiddenReferences.find { text.contains(it) }
+                        if (hit != null) {
+                            offences.add(name + '  (references ' + hit + ')')
+                        }
+                    }
+                }
+            }
+            return offences
+        }
+
+        def lines = []
+        def failures = []
+        archiveTasks.each { archiveTask ->
+            def archive = archiveTask.archiveFile.get().asFile
+            def offences = scan(archive)
+            if (offences.isEmpty()) {
+                lines.add('OK ' + archive.name + ': no test scaffolding')
+            } else {
+                lines.add('FAIL ' + archive.name)
+                offences.each { lines.add('  ' + it) }
+                failures.add(archive.name + ' ships test scaffolding:' + System.lineSeparator()
+                        + offences.collect { '  - ' + it }.join(System.lineSeparator()))
+            }
+        }
+        def stampFile = stamp.get().asFile
+        stampFile.parentFile.mkdirs()
+        stampFile.text = lines.join(System.lineSeparator()) + System.lineSeparator()
+        if (failures.isEmpty()) {
+            def names = archiveTasks.collect { it.archiveFile.get().asFile.name }.join(', ')
+            logger.lifecycle('verifyNoTestScaffoldingInJar: OK — ' + project.path + ' (' + names + ')')
+        } else {
+            throw new GradleException(failures.join(System.lineSeparator()))
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('verifyNoTestScaffoldingInJar')
+}
+
+processResources {
+    def expandProps = [
+            'version'                     : version,
+            'mod_version'                 : mod_version,
+            'group'                       : project.group,
+            'minecraft_version'           : minecraft_version,
+            'minecraft_version_range'     : minecraft_version_range,
+            'parchment_minecraft'         : parchment_minecraft,
+            'parchment_version'           : parchment_version,
+            'fabric_version'              : fabric_version,
+            'fabric_loader_version'       : fabric_loader_version,
+            'fabric_loader_min_version'   : fabric_loader_min_version,
+            'fcap_version'                : fcap_version,
+            'mod_name'                    : mod_name,
+            'mod_author'                  : mod_author,
+            'mod_authors'                 : mod_authors,
+            'mod_id'                      : mod_id,
+            'license'                     : license,
+            'mod_license'                 : mod_license,
+            'description'                 : mod_description,
+            'mod_description'             : mod_description,
+            'mod_group_id'                : mod_group_id,
+            'forge_version'               : forge_version,
+            'forge_loader_version_range'  : forge_loader_version_range,
+            'geckolib_version'            : geckolib_version,
+            'jei_version'                 : jei_version,
+            'emi_version'                 : emi_version,
+            'jade_forge_version'          : jade_forge_version,
+            'jade_fabric_version'         : jade_fabric_version,
+            'curios_version'              : curios_version,
+            'trinkets_version'            : trinkets_version,
+            'mixin_require'               : mixin_require,
+            'credits'                     : credits,
+            'java_version'                : java_version
+    ]
+
+    filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
+        expand expandProps
+    }
+    inputs.properties(expandProps)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifactId base.archivesName.get()
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url System.getenv('local_maven_url')
+        }
+    }
+}

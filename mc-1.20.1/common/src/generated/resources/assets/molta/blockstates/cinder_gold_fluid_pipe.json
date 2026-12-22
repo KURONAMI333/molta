@@ -1,0 +1,168 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_straight_x"
+      },
+      "when": {
+        "shape": "straight_x",
+        "windowed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_straight_y"
+      },
+      "when": {
+        "shape": "straight_y",
+        "windowed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_straight_z"
+      },
+      "when": {
+        "shape": "straight_z",
+        "windowed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_straight_x_windowed"
+      },
+      "when": {
+        "shape": "straight_x",
+        "windowed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_straight_y_windowed"
+      },
+      "when": {
+        "shape": "straight_y",
+        "windowed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_straight_z_windowed"
+      },
+      "when": {
+        "shape": "straight_z",
+        "windowed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_joint"
+      },
+      "when": {
+        "shape": "joint"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_arm_down"
+      },
+      "when": {
+        "down": "normal|extract",
+        "shape": "joint"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_extract_collar_down"
+      },
+      "when": {
+        "down": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_arm_up"
+      },
+      "when": {
+        "shape": "joint",
+        "up": "normal|extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_extract_collar_up"
+      },
+      "when": {
+        "up": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_arm_north"
+      },
+      "when": {
+        "north": "normal|extract",
+        "shape": "joint"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_extract_collar_north"
+      },
+      "when": {
+        "north": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_arm_south"
+      },
+      "when": {
+        "shape": "joint",
+        "south": "normal|extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_extract_collar_south"
+      },
+      "when": {
+        "south": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_arm_west"
+      },
+      "when": {
+        "shape": "joint",
+        "west": "normal|extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_extract_collar_west"
+      },
+      "when": {
+        "west": "extract"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_arm_east"
+      },
+      "when": {
+        "east": "normal|extract",
+        "shape": "joint"
+      }
+    },
+    {
+      "apply": {
+        "model": "molta:block/cinder_gold_fluid_pipe_extract_collar_east"
+      },
+      "when": {
+        "east": "extract"
+      }
+    }
+  ]
+}

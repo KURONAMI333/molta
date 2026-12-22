@@ -1,0 +1,32 @@
+{
+  "title": "Molta",
+  "icon": {
+    "id": "molta:engineers_manual"
+  },
+  "preset": "guidebook",
+  "theme": "forge",
+  "accent": "#E68B3C",
+  "order": 0,
+  "chapters": [
+    "tier1_steam",
+    "tier2_alloy",
+    "tier3_rare_metal",
+    "tier4_core",
+    "building"
+  ],
+  "backdrop": {
+    "blur": false,
+    "scrim": "#48000000"
+  },
+  "sounds": {
+    "open": "minecraft:item.book.page_turn",
+    "flip": "minecraft:item.book.page_turn",
+    "click": "minecraft:ui.button.click"
+  },
+  "features": {
+    "index_layout": "book_tree",
+    "page_layout": "spread",
+    "recipe_embeds": true,
+    "unread_marks": false
+  }
+}

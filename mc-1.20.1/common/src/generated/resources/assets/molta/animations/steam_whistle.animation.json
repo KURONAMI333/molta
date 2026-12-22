@@ -1,0 +1,126 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_whistle.deploy": {
+      "animation_length": 0.9,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.35": {
+          "effect": "molta:deploy_lock"
+        },
+        "0.75": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "base": {
+          "scale": {
+            "0.0": [
+              1,
+              0.1,
+              1
+            ],
+            "0.34": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "bell": {
+          "position": {
+            "0.0": [
+              0,
+              -6,
+              0
+            ],
+            "0.32": [
+              0,
+              -6,
+              0
+            ],
+            "0.84": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "0.0": [
+              0.85,
+              0.1,
+              0.85
+            ],
+            "0.32": [
+              0.85,
+              0.1,
+              0.85
+            ],
+            "0.84": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_whistle.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.steam_whistle.work": {
+      "loop": true,
+      "animation_length": 0.2,
+      "bones": {
+        "bell": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              0,
+              0.6,
+              0
+            ],
+            "0.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_whistle.overclock": {
+      "loop": true,
+      "animation_length": 0.2,
+      "bones": {
+        "bell": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              0,
+              0.6,
+              0
+            ],
+            "0.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

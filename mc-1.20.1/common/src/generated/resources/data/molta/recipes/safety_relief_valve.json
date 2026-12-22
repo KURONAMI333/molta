@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:cast_iron_plate"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "molta:copper_plate"
+    }
+  },
+  "pattern": [
+    " B ",
+    "BPB",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:safety_relief_valve"
+  }
+}

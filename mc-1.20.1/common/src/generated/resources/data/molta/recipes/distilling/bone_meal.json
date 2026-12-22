@@ -1,0 +1,18 @@
+{
+  "type": "molta:distilling",
+  "input_a": {
+    "item": "minecraft:bone"
+  },
+  "input_b": {
+    "item": "molta:sawdust"
+  },
+  "input_b_count": 1,
+  "input_fluid": {
+    "amount": 500,
+    "id": "minecraft:water"
+  },
+  "result_item": {
+    "count": 4,
+    "id": "minecraft:bone_meal"
+  }
+}

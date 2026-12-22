@@ -1,0 +1,15 @@
+{
+  "type": "molta:sawing",
+  "input": {
+    "item": "minecraft:acacia_log"
+  },
+  "output": {
+    "count": 6,
+    "id": "minecraft:acacia_planks"
+  },
+  "secondary_chance": 0.25,
+  "secondary_output": {
+    "count": 1,
+    "id": "molta:sawdust"
+  }
+}

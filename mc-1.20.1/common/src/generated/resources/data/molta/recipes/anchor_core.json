@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:tantalum_casing"
+    },
+    "G": {
+      "item": "molta:moltanium_gear"
+    },
+    "P": {
+      "item": "molta:moltanium_plate"
+    }
+  },
+  "pattern": [
+    "###",
+    "#G#",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:anchor_core"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.harvester_bot.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "brain_gear": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.harvester_bot.walk": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "brain_gear": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "wheel_fl": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "wheel_fr": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "wheel_bl": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "wheel_br": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              360,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.harvester_bot.harvest": {
+      "loop": false,
+      "animation_length": 0.4,
+      "bones": {
+        "brain_gear": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "shears": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -1.2,
+              0,
+              0
+            ],
+            "0.3": [
+              1.2,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

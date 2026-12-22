@@ -1,0 +1,149 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'idea'
+}
+
+mixin {
+    add(sourceSets.main, "molta.forge.refmap.json")
+    config("molta.forge.mixins.json")
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    validateAccessTransformers = false
+
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers = [at.absolutePath]
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach {
+            systemProperty 'mixin.env.remapRefMap', 'true'
+            systemProperty 'mixin.env.refMapRemappingFile', "${projectDir}/build/moddev/artifacts/intermediateToNamed.srg"
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    srcDir '../common/src/generated/resources'
+}
+
+processResources {
+    exclude 'molta.accesswidener'
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+def kgJarPath = rootProject.file(System.getenv('KG_JAR_FORGE') ?: '../../release-jars/kuronami_guide-2.2.0+forge-1.20.1.jar')
+if (!kgJarPath.exists()) {
+    throw new GradleException("Kuronami's Guide Forge jar not found: ${kgJarPath.absolutePath} (set KG_JAR_FORGE to override)")
+}
+// legacyforge の modImplementation は flatDir の FileCollectionDependency を deobf (SRG->named) しない。
+// 生 SRG のまま dev クラスパスに載ると KG の Mixin @Shadow が解決できず起動に失敗するため、
+// build/kg-maven にローカル Maven リポジトリを作り、外部モジュール依存として remap パイプラインに乗せる。
+def kgGroup = 'com.kuronami.guide'
+def kgArtifact = 'kuronami_guide'
+def kgVersion = kgJarPath.name.replaceFirst(/\.jar$/, '').replaceAll(/[^A-Za-z0-9._-]/, '-')
+def kgRepoDir = layout.buildDirectory.dir('kg-maven').get().asFile
+def kgModuleDir = new File(kgRepoDir, "${kgGroup.replace('.', '/')}/${kgArtifact}/${kgVersion}")
+def kgRepoJar = new File(kgModuleDir, "${kgArtifact}-${kgVersion}.jar")
+def kgRepoPom = new File(kgModuleDir, "${kgArtifact}-${kgVersion}.pom")
+if (!kgRepoJar.exists() || kgRepoJar.length() != kgJarPath.length() || kgRepoJar.lastModified() < kgJarPath.lastModified()) {
+    kgModuleDir.mkdirs()
+    kgRepoJar.bytes = kgJarPath.bytes
+}
+if (!kgRepoPom.exists()) {
+    kgRepoPom.text = """<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>${kgGroup}</groupId>
+  <artifactId>${kgArtifact}</artifactId>
+  <version>${kgVersion}</version>
+  <packaging>jar</packaging>
+</project>
+"""
+}
+
+repositories {
+    maven {
+        name = 'kgLocal'
+        url = kgRepoDir.toURI()
+    }
+}
+
+def licenseFile = rootProject.file('../LICENSE')
+
+dependencies {
+    modImplementation "${kgGroup}:${kgArtifact}:${kgVersion}"
+
+    modImplementation "software.bernie.geckolib:geckolib-forge-1.20.1:${geckolib_version}"
+
+    // Optional mod integrations: SRG Forge jars remapped via modCompileOnly.
+    modCompileOnly "mezz.jei:jei-1.20.1-forge:${jei_version}"
+    modCompileOnly "maven.modrinth:emi:${emi_version}+forge"
+    modCompileOnly "maven.modrinth:jade:${jade_forge_version}"
+    modCompileOnly "top.theillusivec4.curios:curios-forge:${curios_version}:api"
+
+    runtimeOnly 'org.jetbrains:annotations:24.1.0'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.jetbrains:annotations:24.1.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.withType(GenerateModuleMetadata).configureEach {
+    enabled = false
+}
+
+jar {
+    finalizedBy('reobfJar')
+    inputs.file(licenseFile)
+    archiveFileName.set("${mod_id}-forge-${minecraft_version}-${mod_version}.jar")
+    manifest.attributes([
+            "MixinConfigs": "molta.forge.mixins.json"
+    ])
+}
+
+tasks.named('reobfJar') {
+    archiveFileName.set("${mod_id}-forge-${minecraft_version}-${mod_version}.jar")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "molta:iron_plate"
+  },
+  "input_count": 4,
+  "result": {
+    "count": 1,
+    "id": "molta:iron_gear"
+  }
+}

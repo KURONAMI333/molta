@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "molta:cast_iron_plate"
+    },
+    "I": {
+      "item": "molta:cast_iron_ingot"
+    }
+  },
+  "pattern": [
+    "#I#",
+    "I I",
+    "#I#"
+  ],
+  "result": {
+    "count": 2,
+    "item": "molta:cast_iron_casing"
+  }
+}

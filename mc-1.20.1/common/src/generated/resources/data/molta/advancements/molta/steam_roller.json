@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/first_boiler",
+  "criteria": {
+    "has_steam_roller": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:steam_roller"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.steam_roller.description"
+    },
+    "icon": {
+      "item": "molta:steam_roller"
+    },
+    "title": {
+      "translate": "advancements.molta.steam_roller.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_steam_roller"
+    ]
+  ]
+}

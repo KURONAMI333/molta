@@ -1,0 +1,37 @@
+package com.kuronami.molta.registry.block;
+
+import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.blockentity.CinderGoldFluidPipeBlockEntity;
+import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+import javax.annotation.Nullable;
+
+/** Cinder gold fluid pipe: same seamless glass multipart/extract behaviour as cast iron, 2400 mB/t. */
+public class CinderGoldFluidPipeBlock extends CastIronFluidPipeBlock {
+
+    public CinderGoldFluidPipeBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new CinderGoldFluidPipeBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            BlockEntityType<T> type) {
+        if (level.isClientSide() || type != ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get()) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> ((FluidPipeBlockEntity) be).serverTick();
+    }
+}

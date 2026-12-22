@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "group": "cinder_gold_dust",
+  "ingredient": {
+    "item": "molta:cinder_gold_dust"
+  },
+  "result": "molta:cinder_gold_ingot"
+}

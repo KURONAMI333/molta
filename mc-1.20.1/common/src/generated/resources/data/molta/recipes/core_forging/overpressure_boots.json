@@ -1,0 +1,21 @@
+{
+  "type": "molta:core_forging",
+  "duration_ticks": 200,
+  "ingredients": [
+    {
+      "item": "molta:dwarven_boots"
+    },
+    {
+      "item": "molta:moltanium_ingot"
+    },
+    {
+      "item": "molta:tantalum_plate"
+    }
+  ],
+  "min_temp_k": 1600,
+  "result": {
+    "count": 1,
+    "id": "molta:overpressure_boots"
+  },
+  "steam_per_tick": 40
+}

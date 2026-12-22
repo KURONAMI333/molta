@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "molta:block/healing_mist_block"
+    }
+  }
+}

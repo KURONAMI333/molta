@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/water_and_pipes",
+  "criteria": {
+    "has_variable_tank": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:cast_iron_tank"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.variable_tank.description"
+    },
+    "icon": {
+      "item": "molta:cast_iron_tank"
+    },
+    "title": {
+      "translate": "advancements.molta.variable_tank.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_variable_tank"
+    ]
+  ]
+}

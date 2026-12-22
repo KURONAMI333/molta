@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:gears/invar"
+      }
+    }
+  ],
+  "type": "molta:casting",
+  "amount": 576,
+  "cast": {
+    "item": "molta:gear_cast"
+  },
+  "fluid": "forge:molten_invar",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "forge:gears/invar"
+}

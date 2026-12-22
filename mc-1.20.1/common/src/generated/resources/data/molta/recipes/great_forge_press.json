@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:tantalum_casing"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    },
+    "P": {
+      "item": "molta:moltanium_plate"
+    },
+    "R": {
+      "item": "molta:moltanium_gear"
+    }
+  },
+  "pattern": [
+    "###",
+    "GRG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:great_forge_press"
+  }
+}

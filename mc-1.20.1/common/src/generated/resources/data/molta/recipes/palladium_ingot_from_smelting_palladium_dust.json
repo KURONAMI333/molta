@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "group": "palladium_dust",
+  "ingredient": {
+    "item": "molta:palladium_dust"
+  },
+  "result": "molta:palladium_ingot"
+}

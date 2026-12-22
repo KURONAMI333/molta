@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "molta:block/riveted_cast_iron_plate_slab"
+    },
+    "type=double": {
+      "model": "molta:block/riveted_cast_iron_plate"
+    },
+    "type=top": {
+      "model": "molta:block/riveted_cast_iron_plate_slab_top"
+    }
+  }
+}

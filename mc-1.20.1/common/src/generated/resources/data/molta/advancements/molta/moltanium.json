@@ -1,0 +1,37 @@
+{
+  "parent": "molta:molta/magma_core",
+  "criteria": {
+    "has_moltanium": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:moltanium_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.moltanium.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "item": "molta:moltanium_ingot"
+    },
+    "title": {
+      "translate": "advancements.molta.moltanium.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_moltanium"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

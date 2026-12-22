@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:gears/aluminum"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "forge:gears/aluminum"
+  },
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_aluminum"
+  }
+}

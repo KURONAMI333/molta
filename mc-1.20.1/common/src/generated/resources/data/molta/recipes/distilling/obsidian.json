@@ -1,0 +1,14 @@
+{
+  "type": "molta:distilling",
+  "input_a": {
+    "item": "minecraft:cobblestone"
+  },
+  "input_fluid": {
+    "amount": 1000,
+    "id": "minecraft:lava"
+  },
+  "result_item": {
+    "count": 1,
+    "id": "minecraft:obsidian"
+  }
+}

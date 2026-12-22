@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:iron_horse_armor"
+  },
+  "output": {
+    "amount": 432,
+    "id": "molta:molten_iron"
+  }
+}

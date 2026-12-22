@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "molta:bronze_gear"
+    },
+    "C": {
+      "item": "molta:cinder_gold_gear"
+    },
+    "P": {
+      "item": "molta:cinder_gold_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "BRB",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:precision_gearwork"
+  }
+}

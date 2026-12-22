@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "molta:safety_relief_valve"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "molta:blocks/safety_relief_valve"
+}

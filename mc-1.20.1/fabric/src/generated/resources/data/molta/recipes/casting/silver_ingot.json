@@ -1,0 +1,17 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:ingots/silver"
+      ]
+    }
+  ],
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": {
+    "item": "molta:ingot_cast"
+  },
+  "fluid": "c:molten_silver",
+  "result_tag": "c:ingots/silver"
+}

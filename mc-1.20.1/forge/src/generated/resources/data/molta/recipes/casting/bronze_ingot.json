@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": {
+    "item": "molta:ingot_cast"
+  },
+  "fluid": "forge:molten_bronze",
+  "result": {
+    "count": 1,
+    "id": "molta:bronze_ingot"
+  }
+}

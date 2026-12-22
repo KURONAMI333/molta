@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "minecraft:deepslate_bricks"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "molta:cast_iron_ingot"
+    }
+  },
+  "pattern": [
+    "BB",
+    "CI"
+  ],
+  "result": {
+    "count": 4,
+    "item": "molta:forged_pillar"
+  }
+}

@@ -63,3 +63,8 @@ DESIGN_COMPILE.md
 
 fabric/runs/
 neoforge/runs/
+
+_work/
+mc-*/fabric/runs/
+mc-*/neoforge/runs/
+mc-*/forge/run/

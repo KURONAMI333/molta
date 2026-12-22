@@ -1,0 +1,37 @@
+{
+  "parent": "molta:molta/crucible_melter",
+  "criteria": {
+    "has_bronze_alloy": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:bronze_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.bronze_alloy.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "item": "molta:bronze_ingot"
+    },
+    "title": {
+      "translate": "advancements.molta.bronze_alloy.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_bronze_alloy"
+    ]
+  ],
+  "rewards": {
+    "experience": 80
+  }
+}

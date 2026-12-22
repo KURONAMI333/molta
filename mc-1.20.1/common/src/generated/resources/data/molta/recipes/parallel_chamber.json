@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": {
+      "item": "molta:cinder_gold_gear"
+    },
+    "P": {
+      "item": "molta:moltanium_plate"
+    },
+    "T": {
+      "item": "molta:tantalum_plate"
+    }
+  },
+  "pattern": [
+    "TPT",
+    "PGP",
+    "TPT"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:parallel_chamber"
+  }
+}

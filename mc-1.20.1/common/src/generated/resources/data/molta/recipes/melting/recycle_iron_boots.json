@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "minecraft:iron_boots"
+  },
+  "output": {
+    "amount": 288,
+    "id": "molta:molten_iron"
+  }
+}

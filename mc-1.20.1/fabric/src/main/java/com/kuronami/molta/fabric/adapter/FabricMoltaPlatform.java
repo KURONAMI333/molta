@@ -1,0 +1,210 @@
+package com.kuronami.molta.fabric.adapter;
+
+import com.kuronami.molta.network.MoltaNetwork;
+import com.kuronami.molta.platform.MoltaPlatform;
+import com.kuronami.molta.transfer.MoltaTransfer;
+import com.mojang.authlib.GameProfile;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.BiFunction;
+
+/**
+ * Fabric 1.21.1 implementation of {@link MoltaPlatform}.
+ */
+public final class FabricMoltaPlatform implements MoltaPlatform {
+
+    public static final FabricMoltaPlatform INSTANCE = new FabricMoltaPlatform();
+
+    private static final TagKey<Block> COMMON_ORES_TAG = TagKey.create(
+            Registries.BLOCK, new ResourceLocation("c", "ores"));
+
+    private FabricMoltaPlatform() {
+    }
+
+    @Override
+    public String getPlatformName() {
+        return "Fabric";
+    }
+
+    @Override
+    public boolean isModLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
+    }
+
+    @Override
+    public boolean isDevelopmentEnvironment() {
+        return FabricLoader.getInstance().isDevelopmentEnvironment();
+    }
+
+    @Override
+    public boolean isClientSideEnvironment() {
+        return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
+    }
+
+    @Override
+    public MoltaTransfer transfer() {
+        return FabricMoltaTransfer.INSTANCE;
+    }
+
+    @Override
+    public MoltaNetwork network() {
+        return FabricMoltaNetwork.INSTANCE;
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(
+            BiFunction<BlockPos, BlockState, T> factory, Block... blocks) {
+        return BlockEntityType.Builder.of(factory::apply, blocks).build(null);
+    }
+
+    @Override
+    public <T extends AbstractContainerMenu> MenuType<T> createBlockPosMenuType(
+            BlockPosMenuFactory<T> factory) {
+        return new ExtendedScreenHandlerType<>((id, inv, buf) -> factory.create(id, inv, buf.readBlockPos()));
+    }
+
+    @Override
+    public <T extends AbstractContainerMenu> MenuType<T> createIntMenuType(
+            IntMenuFactory<T> factory) {
+        return new ExtendedScreenHandlerType<>((id, inv, buf) -> factory.create(id, inv, buf.readVarInt()));
+    }
+
+    @Override
+    public CreativeModeTab.Builder createCreativeTabBuilder() {
+        return FabricItemGroup.builder();
+    }
+
+    @Override
+    public void openBlockMenu(ServerPlayer player, MenuProvider provider, BlockPos pos) {
+        player.openMenu(new ExtendedScreenHandlerFactory() {
+            @Override
+            public void writeScreenOpeningData(ServerPlayer serverPlayer, FriendlyByteBuf buf) {
+                buf.writeBlockPos(pos);
+            }
+
+            @Override
+            public Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            @Nullable
+            public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player p) {
+                return provider.createMenu(syncId, playerInventory, p);
+            }
+        });
+    }
+
+    @Override
+    public void openEntityMenu(ServerPlayer player, MenuProvider provider, int entityId) {
+        player.openMenu(new ExtendedScreenHandlerFactory() {
+            @Override
+            public void writeScreenOpeningData(ServerPlayer serverPlayer, FriendlyByteBuf buf) {
+                buf.writeVarInt(entityId);
+            }
+
+            @Override
+            public Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            @Nullable
+            public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player p) {
+                return provider.createMenu(syncId, playerInventory, p);
+            }
+        });
+    }
+
+    @Override
+    public void forceChunk(ServerLevel level, BlockPos ownerPos, int chunkX, int chunkZ, boolean add) {
+        AnchorCoreChunkSavedData.forceChunk(level, ownerPos, chunkX, chunkZ, add);
+    }
+
+    @Override
+    public ServerPlayer getFakePlayer(ServerLevel level, GameProfile profile) {
+        if (profile == null) {
+            return FakePlayer.get(level);
+        }
+        return FakePlayer.get(level, profile);
+    }
+
+    @Override
+    public boolean canBreakBlock(ServerLevel level, Player actor, BlockPos pos, BlockState state) {
+        return PlayerBlockBreakEvents.BEFORE.invoker()
+                .beforeBlockBreak(level, actor, pos, state, level.getBlockEntity(pos));
+    }
+
+    @Override
+    public TagKey<Block> commonOresBlockTag() {
+        return COMMON_ORES_TAG;
+    }
+
+    @Override
+    @Nullable
+    public ItemStack findAccessoryBacktank(Player player) {
+        if (!isModLoaded("trinkets")) {
+            return null;
+        }
+        return MoltaTrinketsCompat.findBacktank(player);
+    }
+
+    @Override
+    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
+        if (stack == null || stack.isEmpty()) {
+            return 0;
+        }
+        Integer burn = FuelRegistry.INSTANCE.get(stack.getItem());
+        return burn != null ? burn : 0;
+    }
+
+    @Override
+    public ItemStack getCraftingRemainingItem(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.getItem() instanceof net.fabricmc.fabric.api.item.v1.FabricItem fabricItem) {
+            return fabricItem.getRecipeRemainder(stack);
+        }
+        net.minecraft.world.item.Item remainder = stack.getItem().getCraftingRemainingItem();
+        return remainder != null ? new ItemStack(remainder) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean hasPersistentFlag(ServerPlayer player, String key) {
+        return MoltaPlayerFlagsSavedData.hasFlag(player, key);
+    }
+
+    @Override
+    public void setPersistentFlag(ServerPlayer player, String key) {
+        MoltaPlayerFlagsSavedData.setFlag(player, key);
+    }
+}

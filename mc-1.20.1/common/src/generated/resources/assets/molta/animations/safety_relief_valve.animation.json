@@ -1,0 +1,110 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.safety_relief_valve.deploy": {
+      "animation_length": 0.9,
+      "sound_effects": {
+        "0.05": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.45": {
+          "effect": "molta:deploy_lock"
+        },
+        "0.72": {
+          "effect": "molta:valve_turn"
+        }
+      },
+      "bones": {
+        "valve_base": {
+          "scale": {
+            "0.0": [
+              0.8,
+              0.6,
+              0.8
+            ],
+            "0.6": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.safety_relief_valve.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.safety_relief_valve.work": {
+      "loop": true,
+      "animation_length": 0.6,
+      "sound_effects": {
+        "0.10": {
+          "effect": "molta:relief_hiss"
+        }
+      },
+      "bones": {
+        "relief_spring": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              0,
+              1.6,
+              0
+            ],
+            "0.30": [
+              0,
+              0.8,
+              0
+            ],
+            "0.45": [
+              0,
+              1.5,
+              0
+            ],
+            "0.60": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.safety_relief_valve.overclock": {
+      "loop": true,
+      "animation_length": 0.4,
+      "sound_effects": {
+        "0.08": {
+          "effect": "molta:relief_hiss"
+        }
+      },
+      "bones": {
+        "relief_spring": {
+          "position": {
+            "0.0": [
+              0,
+              0.6,
+              0
+            ],
+            "0.2": [
+              0,
+              2.0,
+              0
+            ],
+            "0.4": [
+              0,
+              0.6,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

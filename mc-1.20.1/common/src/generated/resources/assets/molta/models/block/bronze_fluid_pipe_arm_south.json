@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#barrel"
+        },
+        "east": {
+          "rotation": 90,
+          "texture": "#barrel",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#barrel"
+        },
+        "up": {
+          "texture": "#barrel",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            3.0
+          ]
+        },
+        "west": {
+          "rotation": 90,
+          "texture": "#barrel",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            3.0
+          ]
+        }
+      },
+      "from": [
+        4,
+        4,
+        13
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "barrel": "molta:block/bronze_fluid_pipe",
+    "particle": "molta:block/bronze_fluid_pipe"
+  }
+}

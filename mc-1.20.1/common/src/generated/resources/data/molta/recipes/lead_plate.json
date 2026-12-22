@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "molta:lead_ingot"
+    },
+    {
+      "item": "molta:lead_ingot"
+    },
+    {
+      "item": "molta:smithing_hammer"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:lead_plate"
+  }
+}

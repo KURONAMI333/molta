@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:gears/zinc"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:gears/zinc"
+  },
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_zinc"
+  }
+}

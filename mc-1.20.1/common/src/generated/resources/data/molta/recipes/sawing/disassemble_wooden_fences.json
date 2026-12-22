@@ -1,0 +1,15 @@
+{
+  "type": "molta:sawing",
+  "input": {
+    "tag": "minecraft:wooden_fences"
+  },
+  "output": {
+    "count": 2,
+    "id": "minecraft:stick"
+  },
+  "secondary_chance": 1.0,
+  "secondary_output": {
+    "count": 1,
+    "id": "molta:sawdust"
+  }
+}

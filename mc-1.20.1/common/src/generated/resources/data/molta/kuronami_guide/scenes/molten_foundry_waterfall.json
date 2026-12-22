@@ -1,0 +1,20 @@
+{
+  "title": "Molten Foundry Waterfall",
+  "size": 7,
+  "scale": 1.05,
+  "height": 128,
+  "static": true,
+  "yaw": -35.0,
+  "pitch": 26.0,
+  "blocks": [
+    { "from": [0, 0, 0], "to": [6, 0, 4], "state": "minecraft:smooth_stone" },
+    { "pos": [1, 1, 2], "state": "minecraft:smooth_stone" },
+    { "pos": [1, 2, 2], "state": "molta:crucible_melter[facing=east,lit=true]" },
+    { "pos": [2, 2, 2], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=molten,lit=true]" },
+    { "pos": [3, 2, 2], "state": "molta:molten_spout[facing=east,pouring=true]" },
+    { "pos": [3, 1, 2], "state": "molta:molten_trough[east=open,west=wall,north=wall,south=wall,fluid_visual=molten,lit=true]" },
+    { "pos": [4, 1, 2], "state": "molta:molten_trough[east=open,west=open,north=wall,south=wall,fluid_visual=molten,lit=true]" },
+    { "pos": [5, 1, 2], "state": "molta:casting_stamper[facing=west]" }
+  ],
+  "steps": []
+}

@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "molta:palladium_gear"
+  },
+  "output": {
+    "amount": 576,
+    "id": "molta:molten_palladium"
+  }
+}

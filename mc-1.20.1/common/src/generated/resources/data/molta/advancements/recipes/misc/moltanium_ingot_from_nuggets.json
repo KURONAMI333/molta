@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_moltanium_nugget": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:moltanium_nugget"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "molta:moltanium_ingot_from_nuggets"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moltanium_nugget"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "molta:moltanium_ingot_from_nuggets"
+    ]
+  }
+}

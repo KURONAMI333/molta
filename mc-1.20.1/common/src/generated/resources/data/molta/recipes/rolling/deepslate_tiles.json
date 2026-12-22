@@ -1,0 +1,10 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "minecraft:deepslate_bricks"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:deepslate_tiles"
+  }
+}

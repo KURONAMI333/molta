@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:plates/nickel"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:plates/nickel"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_nickel"
+  }
+}

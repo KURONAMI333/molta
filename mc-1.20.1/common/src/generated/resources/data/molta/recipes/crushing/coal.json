@@ -1,0 +1,10 @@
+{
+  "type": "molta:crushing",
+  "input": {
+    "tag": "minecraft:coals"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "molta:coal_dust"
+  }
+}

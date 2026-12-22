@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 16,
+  "cast": {
+    "item": "molta:nugget_cast"
+  },
+  "fluid": "forge:molten_cast_iron",
+  "result": {
+    "count": 1,
+    "id": "molta:cast_iron_nugget"
+  }
+}

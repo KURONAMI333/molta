@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "molta:lead_plate"
+    },
+    "i": {
+      "item": "molta:lead_ingot"
+    }
+  },
+  "pattern": [
+    "P P",
+    " i ",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:lead_gear"
+  }
+}

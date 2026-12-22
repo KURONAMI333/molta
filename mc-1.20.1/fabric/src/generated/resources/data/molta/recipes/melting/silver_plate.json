@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:plates/silver"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:plates/silver"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_silver"
+  }
+}

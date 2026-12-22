@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "molta:cinder_gold_plate"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    " R ",
+    "BCB",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:drone_route_card"
+  }
+}

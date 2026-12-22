@@ -1,0 +1,19 @@
+{
+  "type": "molta:distilling",
+  "input_a": {
+    "item": "minecraft:rotten_flesh"
+  },
+  "input_a_count": 2,
+  "input_b": {
+    "item": "molta:sawdust"
+  },
+  "input_b_count": 2,
+  "input_fluid": {
+    "amount": 500,
+    "id": "minecraft:water"
+  },
+  "result_item": {
+    "count": 1,
+    "id": "minecraft:leather"
+  }
+}

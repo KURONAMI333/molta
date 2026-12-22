@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "molta:palladium_gear"
+    },
+    "P": {
+      "item": "molta:tantalum_plate"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "T": {
+      "item": "molta:tantalum_ingot"
+    }
+  },
+  "pattern": [
+    "TTT",
+    "PGP",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:steam_pile_hammer"
+  }
+}

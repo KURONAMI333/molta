@@ -1,0 +1,53 @@
+{
+  "values": [
+    "molta:sawdust",
+    "minecraft:wheat",
+    "minecraft:sugar_cane",
+    "minecraft:kelp",
+    "minecraft:moss_block",
+    "minecraft:moss_carpet",
+    "minecraft:vine",
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries",
+    "minecraft:bamboo",
+    "minecraft:cactus",
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom",
+    "minecraft:crimson_fungus",
+    "minecraft:warped_fungus",
+    "minecraft:potato",
+    "minecraft:carrot",
+    "minecraft:beetroot",
+    "minecraft:pumpkin",
+    "minecraft:melon_slice",
+    "minecraft:nether_wart",
+    "minecraft:cocoa_beans",
+    "minecraft:chorus_fruit",
+    "minecraft:seagrass",
+    "minecraft:lily_pad",
+    "minecraft:small_dripleaf",
+    "minecraft:big_dripleaf",
+    "minecraft:twisting_vines",
+    "minecraft:weeping_vines",
+    {
+      "id": "#minecraft:saplings",
+      "required": false
+    },
+    {
+      "id": "#minecraft:flowers",
+      "required": false
+    },
+    {
+      "id": "#minecraft:leaves",
+      "required": false
+    },
+    {
+      "id": "#c:seeds",
+      "required": false
+    },
+    {
+      "id": "#c:crops",
+      "required": false
+    }
+  ]
+}

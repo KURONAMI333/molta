@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": {
+    "item": "molta:plate_cast"
+  },
+  "fluid": "forge:molten_copper",
+  "result": {
+    "count": 1,
+    "id": "molta:copper_plate"
+  }
+}

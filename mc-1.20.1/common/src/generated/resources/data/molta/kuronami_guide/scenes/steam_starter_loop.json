@@ -1,0 +1,24 @@
+{
+  "title": "Starter Steam Loop",
+  "size": 7,
+  "scale": 0.95,
+  "height": 126,
+  "static": true,
+  "yaw": -35.0,
+  "pitch": 26.0,
+  "blocks": [
+    { "from": [0, 0, 0], "to": [6, 0, 3], "state": "minecraft:smooth_stone" },
+    { "pos": [0, 1, 1], "state": "minecraft:water" },
+    { "pos": [1, 1, 0], "state": "minecraft:water" },
+    { "pos": [1, 1, 1], "state": "molta:water_intake" },
+    { "pos": [2, 1, 1], "state": "molta:steam_boiler[facing=west,lit=true]" },
+    { "pos": [3, 1, 1], "state": "molta:cast_iron_fluid_pipe[west=normal,east=normal,shape=straight_x,windowed=true]" },
+    { "pos": [4, 1, 1], "state": "molta:steam_crusher[facing=west]" },
+    { "pos": [5, 1, 1], "state": "molta:cast_iron_tank[bottom=true,top=false,window=true]" },
+    { "pos": [5, 2, 1], "state": "molta:cast_iron_tank[bottom=false,top=false,window=true]" },
+    { "pos": [5, 3, 1], "state": "molta:cast_iron_tank[bottom=false,top=true,window=true]" },
+    { "pos": [3, 2, 1], "state": "molta:pressure_gauge[facing=south]" },
+    { "pos": [2, 1, 2], "state": "molta:copper_bellows[facing=north]" }
+  ],
+  "steps": []
+}

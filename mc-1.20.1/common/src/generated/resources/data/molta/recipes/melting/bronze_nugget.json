@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "molta:bronze_nugget"
+  },
+  "output": {
+    "amount": 16,
+    "id": "molta:molten_bronze"
+  }
+}

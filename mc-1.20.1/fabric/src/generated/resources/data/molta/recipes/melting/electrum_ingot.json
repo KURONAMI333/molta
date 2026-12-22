@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:ingots/electrum"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:ingots/electrum"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_electrum"
+  }
+}

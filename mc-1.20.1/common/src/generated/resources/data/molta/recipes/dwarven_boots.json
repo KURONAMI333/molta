@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "molta:bronze_plate"
+    },
+    "C": {
+      "item": "molta:cinder_gold_plate"
+    }
+  },
+  "pattern": [
+    "B B",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:dwarven_boots"
+  }
+}

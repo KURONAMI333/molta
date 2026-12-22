@@ -1,0 +1,20 @@
+{
+  "type": "molta:washing",
+  "bonus_byproduct_chance": 0.5,
+  "bonus_byproduct_nugget": {
+    "count": 3,
+    "id": "molta:lead_nugget"
+  },
+  "bonus_primary_chance": 1.0,
+  "bonus_primary_nugget": {
+    "count": 5,
+    "id": "molta:tin_nugget"
+  },
+  "input": {
+    "tag": "c:raw_materials/tin"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "molta:tin_dust"
+  }
+}

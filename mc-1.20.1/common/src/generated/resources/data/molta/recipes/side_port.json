@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_plate"
+    },
+    "N": {
+      "item": "molta:tin_nugget"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    "B B",
+    "NPN",
+    "B B"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:side_port"
+  }
+}

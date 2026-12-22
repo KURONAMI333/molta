@@ -1,0 +1,37 @@
+{
+  "parent": "molta:molta/bronze_alloy",
+  "criteria": {
+    "has_drone_logistics": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:steam_drone_port"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.drone_logistics.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "item": "molta:steam_drone_port"
+    },
+    "title": {
+      "translate": "advancements.molta.drone_logistics.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_drone_logistics"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

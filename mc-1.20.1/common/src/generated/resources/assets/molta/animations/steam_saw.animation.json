@@ -1,0 +1,356 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_saw.deploy": {
+      "animation_length": 1.35,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.32": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.82": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "bench": {
+          "scale": {
+            "0.0": [
+              1,
+              0.85,
+              1
+            ],
+            "0.14": [
+              1.03,
+              1.02,
+              1.03
+            ],
+            "0.28": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "blade": {
+          "position": {
+            "0.0": [
+              0,
+              -5,
+              0
+            ],
+            "0.45": [
+              0,
+              -5,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.85": [
+              0,
+              0,
+              0
+            ],
+            "1.30": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "blade_guard": {
+          "rotation": {
+            "0.0": [
+              -35,
+              0,
+              0
+            ],
+            "0.75": [
+              -35,
+              0,
+              0
+            ],
+            "1.10": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_saw.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.steam_saw.work": {
+      "loop": true,
+      "animation_length": 1.1,
+      "bones": {
+        "blade": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "feed_roller": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              -180,
+              0,
+              0
+            ]
+          }
+        },
+        "blade_guard": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              -6,
+              0,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "saw_piston": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              -1.6
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "saw_exhaust": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.495": [
+              0,
+              0.8,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -12
+            ],
+            "0.55": [
+              0,
+              0,
+              26
+            ],
+            "1.1": [
+              0,
+              0,
+              -12
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.55": {
+          "effect": "molta:steam_puff"
+        }
+      }
+    },
+    "animation.steam_saw.overclock": {
+      "loop": true,
+      "animation_length": 0.78,
+      "bones": {
+        "blade": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.78": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "flywheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.78": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "feed_roller": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.78": [
+              -180,
+              0,
+              0
+            ]
+          }
+        },
+        "blade_guard": {
+          "rotation": {
+            "0.0": [
+              -2,
+              0,
+              0
+            ],
+            "0.39": [
+              -10,
+              0,
+              0
+            ],
+            "0.78": [
+              -2,
+              0,
+              0
+            ]
+          }
+        },
+        "saw_piston": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.39": [
+              0,
+              0,
+              -1.8
+            ],
+            "0.78": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "saw_exhaust": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.39": [
+              0,
+              1.0,
+              0
+            ],
+            "0.78": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              18
+            ],
+            "0.39": [
+              0,
+              0,
+              42
+            ],
+            "0.78": [
+              0,
+              0,
+              18
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.39": {
+          "effect": "molta:steam_puff"
+        }
+      }
+    }
+  }
+}

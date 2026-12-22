@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "N": {
+      "item": "molta:cast_iron_nugget"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    }
+  },
+  "pattern": [
+    " C ",
+    "NTN",
+    " N "
+  ],
+  "result": {
+    "count": 4,
+    "item": "molta:brass_sconce"
+  }
+}

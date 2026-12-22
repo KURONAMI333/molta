@@ -1,0 +1,143 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.large_bronze_vault.deploy": {
+      "animation_length": 1.3,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.38": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.85": {
+          "effect": "molta:deploy_lock"
+        }
+      },
+      "bones": {
+        "vault_body": {
+          "position": {
+            "0.0": [
+              0,
+              -14,
+              0
+            ],
+            "0.52": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "vault_roof": {
+          "position": {
+            "0.0": [
+              0,
+              -18,
+              0
+            ],
+            "0.45": [
+              0,
+              -10,
+              0
+            ],
+            "0.90": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "vault_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.80": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              180
+            ]
+          }
+        }
+      }
+    },
+    "animation.large_bronze_vault.idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "vault_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.large_bronze_vault.work": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "vault_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              45
+            ],
+            "1.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.large_bronze_vault.overclock": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "vault_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              90
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

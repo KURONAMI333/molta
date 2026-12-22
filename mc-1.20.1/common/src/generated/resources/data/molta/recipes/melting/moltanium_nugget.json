@@ -1,0 +1,10 @@
+{
+  "type": "molta:melting",
+  "input": {
+    "item": "molta:moltanium_nugget"
+  },
+  "output": {
+    "amount": 16,
+    "id": "molta:molten_moltanium"
+  }
+}

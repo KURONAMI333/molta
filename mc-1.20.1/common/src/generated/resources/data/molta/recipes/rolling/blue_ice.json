@@ -1,0 +1,11 @@
+{
+  "type": "molta:rolling",
+  "input": {
+    "item": "minecraft:packed_ice"
+  },
+  "input_count": 4,
+  "result": {
+    "count": 1,
+    "id": "minecraft:blue_ice"
+  }
+}

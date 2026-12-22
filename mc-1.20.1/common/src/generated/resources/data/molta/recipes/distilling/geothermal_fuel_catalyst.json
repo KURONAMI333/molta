@@ -1,0 +1,19 @@
+{
+  "type": "molta:distilling",
+  "input_a": {
+    "item": "molta:coal_dust"
+  },
+  "input_a_count": 2,
+  "input_b": {
+    "item": "minecraft:magma_block"
+  },
+  "input_b_count": 1,
+  "input_fluid": {
+    "amount": 250,
+    "id": "molta:catalyst_oil"
+  },
+  "output_fluid": {
+    "amount": 500,
+    "id": "molta:geothermal_fuel"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "molta:cast_iron_grate"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "C C",
+    "GGG"
+  ],
+  "result": {
+    "count": 4,
+    "item": "molta:steam_vent_grate"
+  }
+}

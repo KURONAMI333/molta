@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "molta:bronze_casing"
+    },
+    "G": {
+      "item": "molta:cinder_gold_gear"
+    },
+    "I": {
+      "item": "molta:palladium_ingot"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "CIC",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:buggy_supercharger"
+  }
+}

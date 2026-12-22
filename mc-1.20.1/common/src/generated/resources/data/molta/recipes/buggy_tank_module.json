@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "molta:tantalum_plate"
+    },
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "D": {
+      "item": "molta:palladium_ingot"
+    },
+    "P": {
+      "item": "molta:bronze_plate"
+    },
+    "T": {
+      "item": "molta:cast_iron_tank"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BTB",
+    "ADA"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:buggy_tank_module"
+  }
+}

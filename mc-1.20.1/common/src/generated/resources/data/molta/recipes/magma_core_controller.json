@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:tantalum_casing"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    },
+    "P": {
+      "item": "molta:palladium_gear"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "GPG",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:magma_core_controller"
+  }
+}

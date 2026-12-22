@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "molta:bronze_nugget"
+    },
+    {
+      "item": "molta:bronze_nugget"
+    },
+    {
+      "item": "molta:bronze_nugget"
+    },
+    {
+      "item": "molta:bronze_nugget"
+    },
+    {
+      "item": "molta:bronze_nugget"
+    },
+    {
+      "item": "molta:bronze_nugget"
+    },
+    {
+      "item": "molta:bronze_nugget"
+    },
+    {
+      "item": "molta:bronze_nugget"
+    },
+    {
+      "item": "molta:bronze_nugget"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:bronze_ingot"
+  }
+}

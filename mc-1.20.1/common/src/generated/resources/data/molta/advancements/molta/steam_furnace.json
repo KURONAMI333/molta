@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/first_boiler",
+  "criteria": {
+    "has_steam_furnace": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:steam_furnace"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.steam_furnace.description"
+    },
+    "icon": {
+      "item": "molta:steam_furnace"
+    },
+    "title": {
+      "translate": "advancements.molta.steam_furnace.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_steam_furnace"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "molta:molta/high_pressure_boiler",
+  "criteria": {
+    "has_distillation_alembic": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "molta:distillation_alembic"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.molta.distillation_alembic.description"
+    },
+    "icon": {
+      "item": "molta:distillation_alembic"
+    },
+    "title": {
+      "translate": "advancements.molta.distillation_alembic.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_distillation_alembic"
+    ]
+  ]
+}

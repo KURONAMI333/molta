@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "G": {
+      "item": "molta:forged_glass"
+    },
+    "P": {
+      "item": "molta:cast_iron_plate"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "GPG",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:high_pressure_boiler_controller"
+  }
+}

@@ -1,0 +1,283 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_charging_stand.deploy": {
+      "animation_length": 1.1,
+      "sound_effects": {
+        "0.04": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.34": {
+          "effect": "molta:deploy_extend"
+        },
+        "0.84": {
+          "effect": "molta:deploy_lock"
+        },
+        "1.12": {
+          "effect": "molta:steam_puff"
+        }
+      },
+      "bones": {
+        "clamp_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              -25,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "clamp_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              25,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "valve_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.1": [
+              180,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_charging_stand.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -24
+            ],
+            "1.2": [
+              0,
+              0,
+              -18
+            ],
+            "2.4": [
+              0,
+              0,
+              -24
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_charging_stand.work": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "clamp_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              14,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "clamp_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              -14,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "coupler": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              -2.0,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "valve_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              12
+            ],
+            "0.6": [
+              0,
+              0,
+              36
+            ],
+            "1.2": [
+              0,
+              0,
+              12
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_charging_stand.overclock": {
+      "loop": true,
+      "animation_length": 0.85,
+      "bones": {
+        "clamp_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.416": [
+              0,
+              18,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "clamp_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.416": [
+              0,
+              -18,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "coupler": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.416": [
+              0,
+              -2.0,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "valve_wheel": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.85": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "gauge_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              24
+            ],
+            "0.416": [
+              0,
+              0,
+              44
+            ],
+            "0.85": [
+              0,
+              0,
+              24
+            ]
+          }
+        }
+      }
+    }
+  }
+}

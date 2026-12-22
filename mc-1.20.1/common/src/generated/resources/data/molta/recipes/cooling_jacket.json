@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "molta:cast_iron_casing"
+    },
+    "L": {
+      "item": "molta:palladium_plate"
+    },
+    "P": {
+      "item": "molta:palladium_ingot"
+    },
+    "T": {
+      "item": "molta:tantalum_plate"
+    }
+  },
+  "pattern": [
+    "#T#",
+    "TLT",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:cooling_jacket"
+  }
+}

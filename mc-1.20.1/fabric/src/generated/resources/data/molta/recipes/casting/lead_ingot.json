@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": {
+    "item": "molta:ingot_cast"
+  },
+  "fluid": "c:molten_lead",
+  "result": {
+    "count": 1,
+    "id": "molta:lead_ingot"
+  }
+}

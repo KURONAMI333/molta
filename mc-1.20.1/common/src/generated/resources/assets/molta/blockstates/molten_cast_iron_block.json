@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "molta:block/molten_cast_iron_block"
+    }
+  }
+}

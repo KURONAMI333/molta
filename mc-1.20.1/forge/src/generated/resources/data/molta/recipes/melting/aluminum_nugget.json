@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:nuggets/aluminum"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "forge:nuggets/aluminum"
+  },
+  "output": {
+    "amount": 16,
+    "id": "molta:molten_aluminum"
+  }
+}

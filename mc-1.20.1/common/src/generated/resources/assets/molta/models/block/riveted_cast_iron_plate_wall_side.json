@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_side",
+  "textures": {
+    "wall": "molta:block/riveted_cast_iron_plate"
+  }
+}
