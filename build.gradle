@@ -41,6 +41,7 @@ neoForge {
     }
 
     addModdingDependenciesTo sourceSets.gametest
+    addModdingDependenciesTo sourceSets.test
 
     mods {
         "${mod_id}" {
@@ -166,7 +167,7 @@ dependencies {
 
     // GeoVoxelShapeLoader reads model JSON with Gson, which the game
     // provides at runtime but ModDev does not put on the test classpath.
-    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation 'com.google.code.gson:gson:2.10.1'
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
