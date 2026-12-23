@@ -4,7 +4,7 @@
   "cast": {
     "item": "molta:ingot_cast"
   },
-  "fluid": "c:molten_cast_iron",
+  "fluid": "molta:molten_cast_iron",
   "result": {
     "count": 1,
     "id": "molta:cast_iron_ingot"

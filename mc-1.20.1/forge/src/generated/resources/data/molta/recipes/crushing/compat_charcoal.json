@@ -1,0 +1,23 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:dusts/charcoal"
+      }
+    }
+  ],
+  "type": "molta:crushing",
+  "input": {
+    "item": "minecraft:charcoal"
+  },
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "forge:dusts/charcoal"
+}

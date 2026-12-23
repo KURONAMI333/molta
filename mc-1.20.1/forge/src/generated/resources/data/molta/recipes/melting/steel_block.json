@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:storage_blocks/steel"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "forge:storage_blocks/steel"
+  },
+  "output": {
+    "amount": 1296,
+    "id": "molta:molten_steel"
+  }
+}

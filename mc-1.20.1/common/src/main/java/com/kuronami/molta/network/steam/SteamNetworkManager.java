@@ -549,7 +549,7 @@ public class SteamNetworkManager {
             return true;
         }
         if (member instanceof CopperValveBlockEntity valve) {
-            return valve.isOpen();
+            return valve.isPoolMember();
         }
         return member.getPoolRatedVolumeMb() > 0;
     }

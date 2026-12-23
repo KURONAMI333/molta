@@ -1,0 +1,55 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ores/uranium"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/uranium"
+          }
+        }
+      ]
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:and",
+      "values": [
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:ores/uranium"
+          ]
+        },
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:dusts/uranium"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "molta:crushing",
+  "input": {
+    "tag": "c:ores/uranium"
+  },
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_count": 2,
+  "result_tag": "c:dusts/uranium"
+}

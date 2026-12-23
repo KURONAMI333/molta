@@ -13,7 +13,7 @@
   "cast": {
     "item": "molta:gear_cast"
   },
-  "fluid": "forge:molten_steel",
+  "fluid": "molta:molten_steel",
   "preferred_namespaces": [
     "create",
     "immersiveengineering",

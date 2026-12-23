@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/nickel"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/nickel"
+          }
+        }
+      ]
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:and",
+      "values": [
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:raw_materials/nickel"
+          ]
+        },
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:dusts/nickel"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "molta:crushing",
+  "input": "#c:raw_materials/nickel",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "c:dusts/nickel",
+  "secondary_chance": 0.5,
+  "secondary_tag": "c:dusts/nickel"
+}

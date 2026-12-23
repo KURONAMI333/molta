@@ -18,6 +18,8 @@ public class SteamSawScreen extends AbstractSteamMachineScreen<SteamSawMenu> {
     private static final int ARROW_V = 52;
     private static final int ARROW_W = 23;
     private static final int ARROW_H = 17;
+    private static final int GHOST_SLOT_X = SteamSawMenu.GHOST_SLOT_X;
+    private static final int GHOST_SLOT_Y = SteamSawMenu.GHOST_SLOT_Y;
 
     public SteamSawScreen(SteamSawMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -63,6 +65,20 @@ public class SteamSawScreen extends AbstractSteamMachineScreen<SteamSawMenu> {
             drawArrow(guiGraphics, data.value(1), data.value(2));
         }
         renderPressureReadout(guiGraphics, menu.machine(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
+        drawGhostSlot(guiGraphics);
+        if (menu.getCarried().isEmpty()
+                && !menu.slots.get(SteamSawMenu.GHOST_SLOT_INDEX).hasItem()
+                && mouseX >= leftPos + GHOST_SLOT_X && mouseX < leftPos + GHOST_SLOT_X + 18
+                && mouseY >= topPos + GHOST_SLOT_Y && mouseY < topPos + GHOST_SLOT_Y + 18) {
+            queueTooltip(Component.translatable("gui.molta.saw.stonecutting_target"));
+        }
+    }
+
+    private void drawGhostSlot(GuiGraphicsExtractor guiGraphics) {
+        int x = leftPos + GHOST_SLOT_X - 1;
+        int y = topPos + GHOST_SLOT_Y - 1;
+        guiGraphics.fill(x, y, x + 18, y + 18, 0xFF2A2118);
+        guiGraphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF14181E);
     }
 
     private void drawArrow(GuiGraphicsExtractor guiGraphics, int progress, int effectiveTicks) {

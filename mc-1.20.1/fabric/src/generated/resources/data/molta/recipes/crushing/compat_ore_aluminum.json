@@ -1,0 +1,34 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:and",
+      "values": [
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:ores/aluminum"
+          ]
+        },
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:dusts/aluminum"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "molta:crushing",
+  "input": {
+    "tag": "c:ores/aluminum"
+  },
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_count": 2,
+  "result_tag": "c:dusts/aluminum"
+}

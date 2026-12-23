@@ -13,7 +13,7 @@
   "cast": {
     "item": "molta:plate_cast"
   },
-  "fluid": "forge:molten_electrum",
+  "fluid": "molta:molten_electrum",
   "preferred_namespaces": [
     "create",
     "immersiveengineering",

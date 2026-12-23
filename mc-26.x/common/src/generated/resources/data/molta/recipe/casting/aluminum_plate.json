@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:plates/aluminum"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:plates/aluminum"
+      ]
+    }
+  ],
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": "molta:plate_cast",
+  "fluid": "molta:molten_aluminum",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "c:plates/aluminum"
+}

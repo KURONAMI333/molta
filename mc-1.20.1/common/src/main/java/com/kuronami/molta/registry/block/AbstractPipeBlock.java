@@ -5,8 +5,11 @@ import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.blockentity.IPipeBlockedFaces;
+import com.kuronami.molta.registry.blockentity.ItemPipeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -221,6 +224,22 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         return InteractionResult.SUCCESS;
     }
 
+    /** Toggles round-robin routing on an item pipe's EXTRACT face (sneak + hammer). */
+    private InteractionResult toggleRoundRobin(Level level, BlockPos pos, ItemPipeBlockEntity pipe, Direction face) {
+        if (!level.isClientSide()) {
+            boolean on = pipe.toggleRoundRobin();
+            MoltaSoundCues.playValveTurn(level, pos, SoundSource.BLOCKS, 0.5F, on ? 1.12F : 0.92F);
+            if (level instanceof ServerLevel serverLevel) {
+                double cx = pos.getX() + 0.5 + face.getStepX() * 0.55;
+                double cy = pos.getY() + 0.5 + face.getStepY() * 0.55;
+                double cz = pos.getZ() + 0.5 + face.getStepZ() * 0.55;
+                serverLevel.sendParticles(on ? ParticleTypes.CRIT : ParticleTypes.SMOKE,
+                        cx, cy, cz, on ? 6 : 4, 0.12, 0.12, 0.12, 0.01);
+            }
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     public InteractionResult onHammerUse(UseOnContext ctx) {
         Level level = ctx.getLevel();
@@ -228,6 +247,12 @@ public abstract class AbstractPipeBlock extends Block implements IWrenchable {
         BlockState state = level.getBlockState(pos);
         Direction targetDir = resolveHammerTarget(level, pos, state, ctx);
         boolean sneaking = ctx.getPlayer() != null && ctx.getPlayer().isShiftKeyDown();
+        // Sneak on an already-EXTRACT item pipe face toggles round-robin routing.
+        if (sneaking && targetDir != null
+                && state.getValue(property(targetDir)) == PipeConnection.EXTRACT
+                && level.getBlockEntity(pos) instanceof ItemPipeBlockEntity pipe) {
+            return toggleRoundRobin(level, pos, pipe, targetDir);
+        }
         // Sneak + centred click (or sneak on a face with no arm target) flips the
         // glass window; every other click keeps the NORMAL / EXTRACT cycling below.
         if (sneaking && (isCentredClick(pos, ctx) || targetDir == null)) {

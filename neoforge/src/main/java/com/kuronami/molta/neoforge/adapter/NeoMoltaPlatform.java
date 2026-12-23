@@ -141,6 +141,19 @@ public final class NeoMoltaPlatform implements MoltaPlatform {
     }
 
     @Override
+    public boolean canPlaceBlock(ServerLevel level, Player actor, BlockPos pos,
+            net.minecraft.core.Direction face, BlockState placedAgainst) {
+        if (!level.mayInteract(actor, pos)) {
+            return false;
+        }
+        BlockEvent.EntityPlaceEvent placeEvent = new BlockEvent.EntityPlaceEvent(
+                net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(), level, pos),
+                placedAgainst, actor);
+        NeoForge.EVENT_BUS.post(placeEvent);
+        return !placeEvent.isCanceled();
+    }
+
+    @Override
     public TagKey<Block> commonOresBlockTag() {
         return Tags.Blocks.ORES;
     }

@@ -3,6 +3,7 @@ package com.kuronami.molta.registry.blockentity;
 import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.logic.MoltenTroughLogic;
+import com.kuronami.molta.logic.SpoutSurfaceLogic;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModParticles;
@@ -54,6 +55,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
     @Nullable
     private BlockPos targetPos;
     private int pourDistance;
+    private float targetSurfaceY = SpoutSurfaceLogic.FALLBACK_SURFACE_Y;
 
     public MoltenSpoutBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MOLTEN_SPOUT.get(), pos, state);
@@ -82,6 +84,11 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
 
     public int getPourDistance() {
         return pourDistance;
+    }
+
+    /** Block-relative surface height of the pour target last resolved on the server. */
+    public float getTargetSurfaceY() {
+        return targetSurfaceY;
     }
 
     public MoltenTroughLogic.TankState snapshot() {
@@ -138,6 +145,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
             remainingBatch = Math.min(tank.getFluidAmount(), MoltenTroughLogic.SPOUT_BATCH_THRESHOLD_MB);
             pouring = true;
             setPouringState(true);
+            updateTargetSurfaceY(lvl, found);
             MoltaSoundCues.playMoltenPour(lvl, worldPosition, SoundSource.BLOCKS, 0.50F, 1.0F);
             pourTick(found);
         }
@@ -202,17 +210,70 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
         if (filled > 0) {
             notifyFoundrySurgeReceiver(lvl, target);
         }
+        updateTargetSurfaceY(lvl, target);
         if (lvl instanceof ServerLevel serverLevel) {
+            float splashY = SpoutSurfaceLogic.splashWorldY(target.getY(), targetSurfaceY);
             serverLevel.sendParticles(ModParticles.MOLTEN_DROP.get(),
-                    target.getX() + 0.5, target.getY() + 1.05, target.getZ() + 0.5,
+                    target.getX() + 0.5, splashY, target.getZ() + 0.5,
                     2, 0.08, 0.05, 0.08, 0.0);
             serverLevel.sendParticles(ModParticles.FORGE_SPARK.get(),
-                    target.getX() + 0.5, target.getY() + 1.1, target.getZ() + 0.5,
+                    target.getX() + 0.5, splashY, target.getZ() + 0.5,
                     1, 0.15, 0.05, 0.15, 0.03);
         }
         if (remainingBatch <= 0 || tank.getFluidAmount() <= 0) {
             finishBatch();
         }
+    }
+
+    private void updateTargetSurfaceY(Level lvl, BlockPos target) {
+        float resolved = resolveTargetSurfaceY(lvl, target);
+        if (Math.abs(resolved - targetSurfaceY) >= 0.02f) {
+            targetSurfaceY = resolved;
+            setChanged();
+            if (!lvl.isClientSide) {
+                lvl.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            }
+        }
+    }
+
+    /**
+     * Block-relative fluid surface height of a pour target, resolving machine
+     * parts to their controller and matching each receiver's rendered fluid
+     * level. Unknown receivers fall back to their shape's top face.
+     */
+    public static float resolveTargetSurfaceY(Level lvl, BlockPos target) {
+        if (lvl == null || target == null || !lvl.isLoaded(target)) {
+            return SpoutSurfaceLogic.FALLBACK_SURFACE_Y;
+        }
+        BlockState targetState = lvl.getBlockState(target);
+        BlockPos controllerPos = target;
+        if (targetState.getBlock() instanceof MachinePartBlock) {
+            BlockPos master = MachineFootprint.masterPos(target, targetState);
+            if (lvl.isLoaded(master)) {
+                controllerPos = master;
+            }
+        }
+        BlockEntity be = lvl.getBlockEntity(controllerPos);
+        int deltaY = target.getY() - controllerPos.getY();
+        if (be instanceof MoltenTroughBlockEntity trough) {
+            return SpoutSurfaceLogic.troughSurfaceY(trough.getAmount(),
+                    MoltenTroughLogic.TROUGH_CAPACITY_MB);
+        }
+        if (be instanceof CastingStamperBlockEntity) {
+            return SpoutSurfaceLogic.castingStamperSurfaceY(deltaY);
+        }
+        if (be instanceof AlloyMixerBlockEntity) {
+            return SpoutSurfaceLogic.alloyMixerSurfaceY(deltaY);
+        }
+        if (be instanceof LargeBronzeTankBlockEntity tank) {
+            return SpoutSurfaceLogic.largeBronzeTankSurfaceY(tank.getFluidAmount(),
+                    LargeBronzeTankBlockEntity.CAPACITY_MB, deltaY);
+        }
+        if (be instanceof MoltenSpoutBlockEntity) {
+            return SpoutSurfaceLogic.chainedSpoutSurfaceY();
+        }
+        double shapeMaxY = targetState.getShape(lvl, target).max(Direction.Axis.Y);
+        return SpoutSurfaceLogic.fallbackSurfaceY(shapeMaxY);
     }
 
     private static void notifyFoundrySurgeReceiver(Level lvl, BlockPos target) {
@@ -387,6 +448,7 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
         }
         tag.putInt("RemainingBatch", remainingBatch);
         tag.putInt("TicksSinceInflow", Math.min(ticksSinceInflow, 100000));
+        tag.putFloat("PourSurfaceY", targetSurfaceY);
         if (pouring && targetPos != null) {
             tag.putLong("TargetPos", targetPos.asLong());
             tag.putInt("PourDistance", pourDistance);
@@ -403,6 +465,9 @@ public class MoltenSpoutBlockEntity extends BlockEntity {
         }
         remainingBatch = Math.max(0, tag.getInt("RemainingBatch"));
         ticksSinceInflow = tag.contains("TicksSinceInflow") ? tag.getInt("TicksSinceInflow") : 100000;
+        targetSurfaceY = tag.contains("PourSurfaceY")
+                ? tag.getFloat("PourSurfaceY")
+                : SpoutSurfaceLogic.FALLBACK_SURFACE_Y;
         if (tag.contains("TargetPos")) {
             targetPos = BlockPos.of(tag.getLong("TargetPos"));
             pourDistance = tag.getInt("PourDistance");

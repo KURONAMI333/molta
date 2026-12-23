@@ -554,7 +554,7 @@ class ProgressionInvariantsTest {
         members.put("c:ingots/bronze", List.of("molta:bronze_ingot"));
         members.put("c:ingots/cinder_gold", List.of("molta:cinder_gold_ingot"));
         for (String metal : ProgressionAuditPolicy.NATIVE_METALS) {
-            members.put("c:molten_" + metal, List.of("molta:molten_" + metal));
+            members.put("molta:molten_" + metal, List.of("molta:molten_" + metal));
         }
         return members;
     }

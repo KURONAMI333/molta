@@ -481,10 +481,20 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.SteamBreakerBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
+    public static final MoltaReg<com.kuronami.molta.registry.block.SteamPlacerBlock> STEAM_PLACER =
+            BLOCKS.registerBlock("steam_placer",
+                    com.kuronami.molta.registry.block.SteamPlacerBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
     public static final MoltaReg<com.kuronami.molta.registry.block.FluidBottlerBlock> FLUID_BOTTLER =
             BLOCKS.registerBlock("fluid_bottler",
                     com.kuronami.molta.registry.block.FluidBottlerBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion());
+
+    public static final MoltaReg<com.kuronami.molta.registry.block.SlagDrainBlock> SLAG_DRAIN =
+            BLOCKS.registerBlock("slag_drain",
+                    com.kuronami.molta.registry.block.SlagDrainBlock::new,
+                    metalProps(Blocks.IRON_BLOCK));
 
     public static final MoltaReg<com.kuronami.molta.registry.block.LargeBronzeVaultBlock> LARGE_BRONZE_VAULT =
             BLOCKS.registerBlock("large_bronze_vault",

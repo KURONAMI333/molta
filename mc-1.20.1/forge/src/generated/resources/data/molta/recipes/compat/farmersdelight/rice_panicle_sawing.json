@@ -1,0 +1,22 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "molta:sawing",
+  "input": {
+    "item": "farmersdelight:rice_panicle"
+  },
+  "output": {
+    "count": 1,
+    "id": "farmersdelight:rice"
+  },
+  "secondary_chance": 1.0,
+  "secondary_output": {
+    "count": 1,
+    "id": "farmersdelight:straw"
+  },
+  "ticks": 40
+}

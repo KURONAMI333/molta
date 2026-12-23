@@ -19,8 +19,8 @@
   "type": "molta:alloying",
   "amount_a": 144,
   "amount_b": 144,
-  "input_a": "c:molten_iron",
-  "input_b": "c:molten_cast_iron",
+  "input_a": "molta:molten_iron",
+  "input_b": "molta:molten_cast_iron",
   "output": {
     "amount": 288,
     "id": "molta:molten_steel"

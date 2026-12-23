@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:plates/invar"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:plates/invar"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": "#c:plates/invar",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_invar"
+  }
+}

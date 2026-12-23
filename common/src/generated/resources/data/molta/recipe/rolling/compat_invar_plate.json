@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/invar"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:plates/invar"
+          }
+        }
+      ]
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:and",
+      "values": [
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:ingots/invar"
+          ]
+        },
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:plates/invar"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "molta:rolling",
+  "input": {
+    "tag": "c:ingots/invar"
+  },
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "c:plates/invar"
+}

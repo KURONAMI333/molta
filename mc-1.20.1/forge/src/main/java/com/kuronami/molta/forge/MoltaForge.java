@@ -14,9 +14,9 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 @Mod(Molta.MODID)
 public final class MoltaForge {
@@ -27,7 +27,7 @@ public final class MoltaForge {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             MoltaClientPlatform.init(ForgeMoltaClientPlatform.INSTANCE);
         }
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, MoltaConfig.spec());
+        MoltaConfig.load(FMLPaths.CONFIGDIR.get());
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ForgeRegistryBridge.bootstrap(modEventBus);
         ForgeMoltaNetwork.registerPayloads();

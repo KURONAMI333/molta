@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/constantan"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:storage_blocks/constantan"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:storage_blocks/constantan"
+  },
+  "output": {
+    "amount": 1296,
+    "id": "molta:molten_constantan"
+  }
+}

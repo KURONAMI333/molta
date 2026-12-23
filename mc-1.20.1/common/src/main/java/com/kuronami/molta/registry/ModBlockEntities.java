@@ -40,6 +40,7 @@ import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
 import com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity;
 import com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.SidePortBlockEntity;
+import com.kuronami.molta.registry.blockentity.SlagDrainBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
@@ -48,6 +49,7 @@ import com.kuronami.molta.registry.blockentity.SteamCrusherBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamFurnaceBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamPlacerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamRollerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamSawBlockEntity;
@@ -219,9 +221,15 @@ public final class ModBlockEntities {
     public static final MoltaReg<BlockEntityType<SteamBreakerBlockEntity>> STEAM_BREAKER =
             BLOCK_ENTITY_TYPES.register("steam_breaker", () -> MoltaPlatform.get()
                     .createBlockEntityType(SteamBreakerBlockEntity::new, ModBlocks.STEAM_BREAKER.get()));
+    public static final MoltaReg<BlockEntityType<SteamPlacerBlockEntity>> STEAM_PLACER =
+            BLOCK_ENTITY_TYPES.register("steam_placer", () -> MoltaPlatform.get()
+                    .createBlockEntityType(SteamPlacerBlockEntity::new, ModBlocks.STEAM_PLACER.get()));
     public static final MoltaReg<BlockEntityType<FluidBottlerBlockEntity>> FLUID_BOTTLER =
             BLOCK_ENTITY_TYPES.register("fluid_bottler", () -> MoltaPlatform.get()
                     .createBlockEntityType(FluidBottlerBlockEntity::new, ModBlocks.FLUID_BOTTLER.get()));
+    public static final MoltaReg<BlockEntityType<SlagDrainBlockEntity>> SLAG_DRAIN =
+            BLOCK_ENTITY_TYPES.register("slag_drain", () -> MoltaPlatform.get()
+                    .createBlockEntityType(SlagDrainBlockEntity::new, ModBlocks.SLAG_DRAIN.get()));
     public static final MoltaReg<BlockEntityType<SteamScavengerDockBlockEntity>> STEAM_SCAVENGER_DOCK =
             BLOCK_ENTITY_TYPES.register("steam_scavenger_dock", () -> MoltaPlatform.get()
                     .createBlockEntityType(SteamScavengerDockBlockEntity::new, ModBlocks.STEAM_SCAVENGER_DOCK.get()));

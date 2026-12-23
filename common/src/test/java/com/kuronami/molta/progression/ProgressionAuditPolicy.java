@@ -66,24 +66,39 @@ public final class ProgressionAuditPolicy {
     public static final int BLOCK_MB = 1296;
 
     /**
-     * Documented exceptions to the molten value table. Empty is the rule: no
-     * item is worth more mB than its form says.
+     * Documented exceptions to the molten value table: non-metal binders
+     * (andesite) and cross-mod composite alloys whose ingot cost is 1 nugget
+     * (Create andesite alloy = 16 mB).
      */
-    public static final Map<String, Integer> MOLTEN_MB_EXCEPTIONS = Map.of();
+    public static final Map<String, Integer> MOLTEN_MB_EXCEPTIONS = Map.of(
+            "minecraft:andesite", 0,
+            "create:andesite_alloy", NUGGET_MB);
 
     /** Tags owned by other mods; recipes guarded by them sit outside the overworld audit. */
     public static final Set<String> EXTERNAL_COMPAT_TAGS = Set.of(
-            "c:dusts/aluminum", "c:dusts/nickel", "c:dusts/osmium", "c:dusts/silver", "c:dusts/zinc",
-            "c:gears/aluminum", "c:gears/nickel", "c:gears/osmium", "c:gears/silver", "c:gears/zinc",
+            "c:dusts/aluminum", "c:dusts/brass", "c:dusts/charcoal", "c:dusts/constantan",
+            "c:dusts/certus_quartz", "c:dusts/electrum", "c:dusts/ender_pearl", "c:dusts/fluorite",
+            "c:dusts/fluix", "c:dusts/invar", "c:dusts/nickel", "c:dusts/osmium", "c:dusts/silver",
+            "c:dusts/steel", "c:dusts/uranium", "c:dusts/zinc",
+            "c:flours/wheat",
+            "c:gems/certus_quartz", "c:gems/fluix", "c:gems/fluorite",
             "c:ingots/aluminum", "c:ingots/brass", "c:ingots/constantan", "c:ingots/electrum",
             "c:ingots/invar", "c:ingots/nickel", "c:ingots/osmium", "c:ingots/silver",
-            "c:ingots/steel", "c:ingots/zinc",
-            "c:nuggets/aluminum", "c:nuggets/nickel", "c:nuggets/osmium", "c:nuggets/silver",
-            "c:nuggets/zinc",
-            "c:plates/aluminum", "c:plates/nickel", "c:plates/osmium", "c:plates/silver",
-            "c:plates/zinc",
-            "c:storage_blocks/aluminum", "c:storage_blocks/nickel", "c:storage_blocks/osmium",
-            "c:storage_blocks/silver", "c:storage_blocks/zinc");
+            "c:ingots/steel", "c:ingots/uranium", "c:ingots/zinc",
+            "c:nuggets/aluminum", "c:nuggets/brass", "c:nuggets/constantan", "c:nuggets/electrum",
+            "c:nuggets/invar", "c:nuggets/nickel", "c:nuggets/osmium", "c:nuggets/silver",
+            "c:nuggets/steel", "c:nuggets/uranium", "c:nuggets/zinc",
+            "c:ores/aluminum", "c:ores/nickel", "c:ores/osmium", "c:ores/silver",
+            "c:ores/uranium", "c:ores/zinc",
+            "c:plates/aluminum", "c:plates/brass", "c:plates/constantan", "c:plates/electrum",
+            "c:plates/invar", "c:plates/nickel", "c:plates/osmium", "c:plates/silver",
+            "c:plates/steel", "c:plates/uranium", "c:plates/zinc",
+            "c:raw_materials/aluminum", "c:raw_materials/nickel", "c:raw_materials/osmium",
+            "c:raw_materials/silver", "c:raw_materials/uranium", "c:raw_materials/zinc",
+            "c:storage_blocks/aluminum", "c:storage_blocks/brass", "c:storage_blocks/constantan",
+            "c:storage_blocks/electrum", "c:storage_blocks/invar", "c:storage_blocks/nickel",
+            "c:storage_blocks/osmium", "c:storage_blocks/silver", "c:storage_blocks/steel",
+            "c:storage_blocks/zinc");
 
     /**
      * Reusable foundry tools: they are moulds and hammers, not consumed

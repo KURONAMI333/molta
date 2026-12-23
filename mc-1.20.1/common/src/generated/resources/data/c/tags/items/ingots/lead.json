@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:lead_ingot"
+    "molta:lead_ingot",
+    {
+      "id": "#c:lead_ingots",
+      "required": false
+    }
   ]
 }

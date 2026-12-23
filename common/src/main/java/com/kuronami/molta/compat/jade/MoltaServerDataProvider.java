@@ -45,6 +45,7 @@ import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
 import com.kuronami.molta.logic.MoltenTroughLogic;
 import com.kuronami.molta.registry.blockentity.SteamCrafterBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamPlacerBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -266,6 +267,10 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putString("kind", "steam_breaker");
             tag.putInt("steam", breaker.getSteamTank().getFluidAmount());
             tag.putInt("steam_capacity", SteamBreakerBlockEntity.CAPACITY_MB);
+        } else if (blockEntity instanceof SteamPlacerBlockEntity placer) {
+            tag.putString("kind", "steam_placer");
+            tag.putInt("steam", placer.getSteamTank().getFluidAmount());
+            tag.putInt("steam_capacity", SteamPlacerBlockEntity.CAPACITY_MB);
         } else if (blockEntity instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity dock) {
             tag.putString("kind", "steam_dock");
             tag.putInt("steam", dock.getSteamAmount());

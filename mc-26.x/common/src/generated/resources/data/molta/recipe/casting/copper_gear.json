@@ -2,7 +2,7 @@
   "type": "molta:casting",
   "amount": 576,
   "cast": "molta:gear_cast",
-  "fluid": "c:molten_copper",
+  "fluid": "molta:molten_copper",
   "result": {
     "count": 1,
     "id": "molta:copper_gear"

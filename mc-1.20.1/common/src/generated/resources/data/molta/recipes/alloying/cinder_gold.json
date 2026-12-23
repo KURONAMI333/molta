@@ -1,0 +1,11 @@
+{
+  "type": "molta:alloying",
+  "amount_a": 72,
+  "amount_b": 72,
+  "input_a": "molta:molten_copper",
+  "input_b": "molta:molten_gold",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_cinder_gold"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.steam_placer.deploy": {
+      "animation_length": 0.65,
+      "sound_effects": {
+        "0.05": {
+          "effect": "molta:deploy_anchor"
+        },
+        "0.4": {
+          "effect": "molta:deploy_lock"
+        }
+      },
+      "bones": {
+        "piston_ring": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              2
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "pusher_head": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              1.5
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_placer.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "pusher_head": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_placer.work": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "piston_ring": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.18": [
+              0,
+              0,
+              -1.5
+            ],
+            "0.35": [
+              0,
+              0,
+              -1.5
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "pusher_head": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.18": [
+              0,
+              0,
+              -2.5
+            ],
+            "0.35": [
+              0,
+              0,
+              -2.5
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.steam_placer.overclock": {
+      "loop": true,
+      "animation_length": 0.34,
+      "bones": {
+        "piston_ring": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              0,
+              -1.6
+            ],
+            "0.24": [
+              0,
+              0,
+              -1.6
+            ],
+            "0.34": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "pusher_head": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              0,
+              -2.7
+            ],
+            "0.24": [
+              0,
+              0,
+              -2.7
+            ],
+            "0.34": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "molta:sawing",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "farmersdelight"
+      ]
+    }
+  ],
+  "input": "farmersdelight:cabbage",
+  "output": {
+    "count": 2,
+    "id": "farmersdelight:cabbage_leaf"
+  },
+  "ticks": 30
+}

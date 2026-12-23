@@ -13,6 +13,13 @@
   "cast": {
     "item": "molta:ingot_cast"
   },
-  "fluid": "forge:molten_osmium",
+  "fluid": "molta:molten_osmium",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
   "result_tag": "forge:ingots/osmium"
 }

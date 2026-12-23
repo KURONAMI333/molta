@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:bronze_ingot"
+    "molta:bronze_ingot",
+    {
+      "id": "#c:bronze_ingots",
+      "required": false
+    }
   ]
 }

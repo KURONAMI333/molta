@@ -291,9 +291,8 @@ public class MoltaEndgameGameTests {
 
     @GameTest(template = "empty", templateNamespace = Molta.MODID, timeoutTicks = 40)
     public static void serverConfigSpecDefaultsMatchConstants(GameTestHelper helper) {
-        var spec = com.kuronami.molta.config.MoltaConfig.spec();
-        helper.assertTrue(spec != null, "MoltaConfig.spec() was null");
-        helper.assertTrue(spec.isLoaded(), "MoltaConfig SERVER spec did not load on server");
+        helper.assertTrue(com.kuronami.molta.config.MoltaConfig.isLoaded(),
+                "MoltaConfig did not load on server");
         java.util.Set<String> expectedKeys = java.util.Set.of(
                 "steamBoilerOutputPercent", "waterIntakeRateMbPerTick", "overpressureVentKnockback",
                 "anchorCoreEnabled", "anchorCoreChunkRadius",
@@ -301,16 +300,15 @@ public class MoltaEndgameGameTests {
                 "magmaCoreScramEnabled", "dwarvenOutpostAutomatonEnabled",
                 "automatonWorkSpeedPercent", "automatonMinerEnabled", "buggyDrillEnabled",
                 "coreForgingTimePercent", "tinOreEnabled", "leadOreEnabled");
-        var values = spec.getValues().valueMap();
+        var values = com.kuronami.molta.config.MoltaConfig.valuesSnapshot();
         helper.assertTrue(values.keySet().equals(expectedKeys),
                 "server config keys mismatch: " + values.keySet());
         for (var entry : values.entrySet()) {
             Object value = entry.getValue();
-            helper.assertTrue(value instanceof net.neoforged.neoforge.common.ModConfigSpec.IntValue
-                            || value instanceof net.neoforged.neoforge.common.ModConfigSpec.BooleanValue,
-                    "server config " + entry.getKey() + " must be an IntValue or BooleanValue, got " + value);
-            helper.assertTrue(!(value instanceof net.neoforged.neoforge.common.ModConfigSpec.DoubleValue),
-                    "server config " + entry.getKey() + " must not be a DoubleValue");
+            helper.assertTrue(value instanceof Integer || value instanceof Boolean,
+                    "server config " + entry.getKey() + " must be Integer or Boolean, got " + value);
+            helper.assertTrue(!(value instanceof Double) && !(value instanceof Float),
+                    "server config " + entry.getKey() + " must not be a raw float/double");
         }
         helper.assertTrue(com.kuronami.molta.config.MoltaConfig.steamBoilerOutputPercent() == 100,
                 "default boiler output percent mismatch");

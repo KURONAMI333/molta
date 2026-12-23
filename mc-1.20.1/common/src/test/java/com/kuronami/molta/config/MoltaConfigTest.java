@@ -1,12 +1,57 @@
 package com.kuronami.molta.config;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MoltaConfigTest {
+
+    @AfterEach
+    void resetAfterTest() {
+        MoltaConfig.resetDefaults();
+    }
+
+    @Test
+    void loadCreatesDefaultJsonAndClampsOverrides(@TempDir Path tempDir) throws Exception {
+        MoltaConfig.load(tempDir);
+        assertTrue(MoltaConfig.isLoaded());
+        Path file = tempDir.resolve(MoltaConfig.FILE_NAME);
+        assertTrue(Files.isRegularFile(file));
+        assertEquals(100, MoltaConfig.steamBoilerOutputPercent());
+
+        Files.writeString(file, """
+                {
+                  "steamBoilerOutputPercent": 999,
+                  "anchorCoreChunkRadius": -3,
+                  "anchorCoreEnabled": false,
+                  "waterIntakeRateMbPerTick": 32
+                }
+                """, StandardCharsets.UTF_8);
+        MoltaConfig.load(tempDir);
+        assertEquals(400, MoltaConfig.steamBoilerOutputPercent());
+        assertEquals(0, MoltaConfig.anchorCoreChunkRadius());
+        assertFalse(MoltaConfig.anchorCoreEnabled());
+        assertEquals(32, MoltaConfig.waterIntakeRateMbPerTick());
+        assertTrue(MoltaConfig.tinOreEnabled());
+    }
+
+    @Test
+    void corruptJsonFallsBackToDefaultsWithoutThrowing(@TempDir Path tempDir) throws Exception {
+        Path file = tempDir.resolve(MoltaConfig.FILE_NAME);
+        Files.writeString(file, "{not valid json", StandardCharsets.UTF_8);
+        assertDoesNotThrow(() -> MoltaConfig.load(tempDir));
+        assertTrue(MoltaConfig.isLoaded());
+        assertEquals(100, MoltaConfig.steamBoilerOutputPercent());
+    }
 
     @Test
     void safeGettersReturnDefaultsBeforeLoad() {

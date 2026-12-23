@@ -19,7 +19,7 @@
   "type": "molta:casting",
   "amount": 576,
   "cast": "molta:gear_cast",
-  "fluid": "c:molten_steel",
+  "fluid": "molta:molten_steel",
   "preferred_namespaces": [
     "create",
     "immersiveengineering",

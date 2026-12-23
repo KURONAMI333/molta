@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:bronze_plate"
+    "molta:bronze_plate",
+    {
+      "id": "#c:bronze_plates",
+      "required": false
+    }
   ]
 }

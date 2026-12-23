@@ -1,6 +1,7 @@
 package com.kuronami.molta.registry.blockentity;
 
 import com.kuronami.molta.entity.HarvesterBotEntity;
+import com.kuronami.molta.logic.CropHarvestLogic;
 import com.kuronami.molta.machine.IMoltaMachine;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineVisualState;
@@ -29,14 +30,24 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BambooStalkBlock;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChorusFlowerBlock;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FrostedIceBlock;
+import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.kuronami.molta.platform.MoltaPlatform;
@@ -55,6 +66,7 @@ import com.mojang.authlib.GameProfile;
 import javax.annotation.Nullable;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -160,28 +172,91 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
 
     /** True while the block is one of the mature crops the dock may harvest. */
     public static boolean isHarvestable(BlockState state) {
-        Block block = state.getBlock();
-        if (block instanceof CropBlock crop) {
-            return crop.isMaxAge(state);
-        }
-        if (block instanceof NetherWartBlock) {
-            return state.getValue(NetherWartBlock.AGE) >= 3;
-        }
-        if (block instanceof SweetBerryBushBlock) {
-            return state.getValue(SweetBerryBushBlock.AGE) >= 3;
-        }
-        return false;
+        return classify(state, false) != CropHarvestLogic.HarvestKind.NONE;
     }
 
     public boolean isHarvestable(ServerLevel serverLevel, BlockPos pos) {
-        return serverLevel.isLoaded(pos) && isHarvestable(serverLevel.getBlockState(pos));
+        if (!serverLevel.isLoaded(pos)) {
+            return false;
+        }
+        BlockState state = serverLevel.getBlockState(pos);
+        return classify(state, hasSameStalkBelow(serverLevel, pos, state.getBlock()))
+                != CropHarvestLogic.HarvestKind.NONE;
+    }
+
+    /**
+     * Translates the block state into {@link CropHarvestLogic} flags. Block
+     * entities, fluids and unsafe blocks are always rejected there.
+     */
+    private static CropHarvestLogic.HarvestKind classify(BlockState state, boolean hasSameStalkBelow) {
+        Block block = state.getBlock();
+        if (block instanceof CropBlock crop) {
+            boolean isExcluded = state.hasBlockEntity() || !state.getFluidState().isEmpty();
+            if (isExcluded) {
+                return CropHarvestLogic.HarvestKind.NONE;
+            }
+            return crop.isMaxAge(state)
+                    ? CropHarvestLogic.HarvestKind.CROP_REPLANT
+                    : CropHarvestLogic.HarvestKind.NONE;
+        }
+        IntegerProperty ageProperty = ageProperty(state);
+        boolean hasAge = ageProperty != null;
+        int ageValue = hasAge ? state.getValue(ageProperty) : 0;
+        int ageMax = hasAge ? Collections.max(ageProperty.getPossibleValues()) : 0;
+        boolean isKnownSpecial = block instanceof NetherWartBlock
+                || block instanceof SweetBerryBushBlock
+                || block instanceof CocoaBlock
+                || block instanceof SugarCaneBlock
+                || block instanceof BambooStalkBlock;
+        boolean isExcluded = block instanceof BaseFireBlock
+                || block instanceof LiquidBlock
+                || block instanceof GrowingPlantHeadBlock
+                || block instanceof ChorusFlowerBlock
+                || block instanceof FrostedIceBlock
+                || block instanceof TurtleEggBlock
+                || block instanceof net.minecraft.world.level.block.StemBlock
+                || block instanceof net.minecraft.world.level.block.AttachedStemBlock
+                || block instanceof net.minecraft.world.level.block.CactusBlock
+                || block instanceof net.minecraft.world.level.block.SaplingBlock
+                || block instanceof net.minecraft.world.level.block.BambooSaplingBlock
+                || (!isKnownSpecial
+                        && !(block instanceof net.minecraft.world.level.block.BushBlock)
+                        && !(block instanceof net.minecraft.world.level.block.BonemealableBlock));
+        return CropHarvestLogic.classify(
+                false,
+                block instanceof NetherWartBlock,
+                block instanceof SweetBerryBushBlock,
+                block instanceof CocoaBlock,
+                block instanceof SugarCaneBlock || block instanceof BambooStalkBlock,
+                hasSameStalkBelow,
+                state.hasBlockEntity(),
+                !state.getFluidState().isEmpty(),
+                isExcluded,
+                hasAge,
+                ageValue,
+                ageMax);
+    }
+
+    @Nullable
+    private static IntegerProperty ageProperty(BlockState state) {
+        if (state.getBlock().getStateDefinition().getProperty("age") instanceof IntegerProperty property) {
+            return property;
+        }
+        return null;
+    }
+
+    private static boolean hasSameStalkBelow(ServerLevel serverLevel, BlockPos pos, Block block) {
+        if (!(block instanceof SugarCaneBlock) && !(block instanceof BambooStalkBlock)) {
+            return false;
+        }
+        return serverLevel.isLoaded(pos.below()) && serverLevel.getBlockState(pos.below()).is(block);
     }
 
     /**
      * Harvests the mature crop at {@code pos}, replanting when a seed is
      * among the drops. Returns the remaining drops (possibly empty) on
-     * success, or {@code null} when the block is not harvestable or steam is
-     * insufficient.
+     * success, or {@code null} when the block is not harvestable, steam is
+     * insufficient or the block yields nothing.
      */
     @Nullable
     public List<ItemStack> harvestAt(ServerLevel serverLevel, BlockPos pos) {
@@ -189,30 +264,43 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
             return null;
         }
         BlockState state = serverLevel.getBlockState(pos);
-        if (!isHarvestable(state) || tank.getFluidAmount() < HARVEST_STEAM_MB) {
+        Block block = state.getBlock();
+        CropHarvestLogic.HarvestKind kind = classify(state,
+                hasSameStalkBelow(serverLevel, pos, block));
+        if (kind == CropHarvestLogic.HarvestKind.NONE || tank.getFluidAmount() < HARVEST_STEAM_MB) {
             return null;
         }
         if (isProtectedFromBreak(serverLevel, pos, state)) {
             return null;
         }
-        List<ItemStack> drops = new ArrayList<>();
-        Block block = state.getBlock();
-        if (block instanceof CropBlock crop) {
-            drops.addAll(Block.getDrops(state, serverLevel, pos, null));
-            boolean hasSeed = consumeOne(drops, crop.asItem());
-            BlockState next = hasSeed ? crop.getStateForAge(0) : Blocks.AIR.defaultBlockState();
-            serverLevel.setBlock(pos, next, Block.UPDATE_ALL);
-        } else if (block instanceof NetherWartBlock) {
-            drops.addAll(Block.getDrops(state, serverLevel, pos, null));
-            boolean hasSeed = consumeOne(drops, block.asItem());
-            BlockState next = hasSeed ? state.setValue(NetherWartBlock.AGE, 0) : Blocks.AIR.defaultBlockState();
-            serverLevel.setBlock(pos, next, Block.UPDATE_ALL);
-        } else if (block instanceof SweetBerryBushBlock) {
-            drops.add(new ItemStack(Items.SWEET_BERRIES, 2 + serverLevel.getRandom().nextInt(2)));
-            serverLevel.setBlock(pos, state.setValue(SweetBerryBushBlock.AGE, 1), Block.UPDATE_ALL);
-        } else {
+        List<ItemStack> drops = new ArrayList<>(Block.getDrops(state, serverLevel, pos, null));
+        if (drops.isEmpty()) {
             return null;
         }
+        BlockState next;
+        switch (kind) {
+            case CROP_REPLANT -> next = consumeOne(drops, block.asItem())
+                    ? ((CropBlock) block).getStateForAge(0)
+                    : Blocks.AIR.defaultBlockState();
+            case NETHER_WART -> next = consumeOne(drops, Items.NETHER_WART)
+                    ? state.setValue(NetherWartBlock.AGE, 0)
+                    : Blocks.AIR.defaultBlockState();
+            case SWEET_BERRY -> next = state.setValue(SweetBerryBushBlock.AGE, 1);
+            case COCOA -> next = consumeOne(drops, Items.COCOA_BEANS)
+                    ? state.setValue(CocoaBlock.AGE, 0)
+                    : Blocks.AIR.defaultBlockState();
+            case TOP_STALK -> next = Blocks.AIR.defaultBlockState();
+            case GENERIC_AGE_REPLANT -> {
+                IntegerProperty age = ageProperty(state);
+                next = age != null && consumeOne(drops, block.asItem())
+                        ? state.setValue(age, 0)
+                        : Blocks.AIR.defaultBlockState();
+            }
+            default -> {
+                return null;
+            }
+        }
+        serverLevel.setBlock(pos, next, Block.UPDATE_ALL);
         tank.drain(HARVEST_STEAM_MB, MoltaFluidHandler.FluidAction.EXECUTE);
         setChanged();
         drops.removeIf(ItemStack::isEmpty);

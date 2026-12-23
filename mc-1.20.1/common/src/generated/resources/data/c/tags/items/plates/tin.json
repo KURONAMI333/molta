@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:tin_plate"
+    "molta:tin_plate",
+    {
+      "id": "#c:tin_plates",
+      "required": false
+    }
   ]
 }

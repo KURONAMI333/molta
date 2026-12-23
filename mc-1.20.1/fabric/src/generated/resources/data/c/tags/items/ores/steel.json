@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:steel_ores",
+      "required": false
+    }
+  ]
+}

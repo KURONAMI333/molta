@@ -23,6 +23,7 @@ import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamPlacerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity;
@@ -142,6 +143,7 @@ public final class FabricMoltaEvents {
                 || be instanceof SafetyReliefValveBlockEntity
                 || be instanceof SteamBoilerBlockEntity
                 || be instanceof SteamBreakerBlockEntity
+                || be instanceof SteamPlacerBlockEntity
                 || be instanceof SteamChargingStandBlockEntity
                 || be instanceof SteamDronePortBlockEntity
                 || be instanceof SteamHarvesterDockBlockEntity
@@ -189,6 +191,8 @@ public final class FabricMoltaEvents {
             boiler.onLoad();
         } else if (be instanceof SteamBreakerBlockEntity breaker) {
             breaker.onLoad();
+        } else if (be instanceof SteamPlacerBlockEntity placer) {
+            placer.onLoad();
         } else if (be instanceof SteamChargingStandBlockEntity stand) {
             stand.onLoad();
         } else if (be instanceof SteamDronePortBlockEntity dronePort) {

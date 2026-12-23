@@ -160,11 +160,15 @@ public class MoltaJeiPlugin implements IModPlugin {
         }
         var registryAccess = level.registryAccess();
         registration.addRecipes(CRUSHING_TYPE,
-                MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.CRUSHING.get()));
+                MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.CRUSHING.get()).stream()
+                        .filter(holder -> !holder.value().hasUnresolvedOutput())
+                        .toList());
         registration.addRecipes(STEAM_SMELTING_TYPE,
                 MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.STEAM_SMELTING.get()));
         registration.addRecipes(ROLLING_TYPE,
-                MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.ROLLING.get()));
+                MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.ROLLING.get()).stream()
+                        .filter(holder -> !holder.value().hasUnresolvedOutput())
+                        .toList());
         registration.addRecipes(MELTING_TYPE,
                 MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.MELTING.get()).stream()
                         .filter(holder -> CompatMetalVisibility.isMeltingVisible(
@@ -180,12 +184,16 @@ public class MoltaJeiPlugin implements IModPlugin {
                         .filter(holder -> !holder.value().resolveResult(level).isEmpty())
                         .toList());
         registration.addRecipes(WASHING_TYPE,
-                MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.WASHING.get()));
+                MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.WASHING.get()).stream()
+                        .filter(holder -> !holder.value().hasUnresolvedOutput())
+                        .toList());
         List<RecipeHolder<SawingRecipe>> sawingRecipes = new ArrayList<>(
                 MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.SAWING.get()));
         sawingRecipes.addAll(DynamicSawingResolver.collectDynamicRecipeHolders(
                 MoltaClientRecipeCache.all(), level));
-        registration.addRecipes(SAWING_TYPE, sawingRecipes);
+        registration.addRecipes(SAWING_TYPE, sawingRecipes.stream()
+                .filter(holder -> !holder.value().hasUnresolvedOutput())
+                .toList());
         registration.addRecipes(DISTILLING_TYPE,
                 MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.DISTILLING.get()));
         registration.addRecipes(QUENCHING_TYPE,

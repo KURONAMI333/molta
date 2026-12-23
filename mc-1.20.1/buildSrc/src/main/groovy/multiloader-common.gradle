@@ -90,17 +90,6 @@ repositories {
             includeGroup('dev.emi')
         }
     }
-    maven {
-        name = 'Fuzs'
-        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
-        metadataSources {
-            mavenPom()
-            artifact()
-        }
-        content {
-            includeGroup('fuzs.forgeconfigapiport')
-        }
-    }
 }
 
 // Declare capabilities on the outgoing configurations so a loader project can
@@ -245,7 +234,6 @@ processResources {
             'fabric_version'              : fabric_version,
             'fabric_loader_version'       : fabric_loader_version,
             'fabric_loader_min_version'   : fabric_loader_min_version,
-            'fcap_version'                : fcap_version,
             'mod_name'                    : mod_name,
             'mod_author'                  : mod_author,
             'mod_authors'                 : mod_authors,

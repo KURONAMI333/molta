@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:nickel_ores",
+      "required": false
+    }
+  ]
+}

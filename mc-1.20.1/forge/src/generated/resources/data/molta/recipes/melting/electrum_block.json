@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:storage_blocks/electrum"
+      }
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "forge:storage_blocks/electrum"
+  },
+  "output": {
+    "amount": 1296,
+    "id": "molta:molten_electrum"
+  }
+}

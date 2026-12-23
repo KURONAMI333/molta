@@ -33,6 +33,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -139,6 +140,19 @@ public final class NeoMoltaPlatform implements MoltaPlatform {
         BreakBlockEvent breakEvent = new BreakBlockEvent(level, pos, state, actor);
         NeoForge.EVENT_BUS.post(breakEvent);
         return !breakEvent.isCanceled();
+    }
+
+    @Override
+    public boolean canPlaceBlock(ServerLevel level, Player actor, BlockPos pos,
+            net.minecraft.core.Direction face, BlockState placedAgainst) {
+        if (!level.mayInteract(actor, pos)) {
+            return false;
+        }
+        BlockEvent.EntityPlaceEvent placeEvent = new BlockEvent.EntityPlaceEvent(
+                net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(), level, pos),
+                placedAgainst, actor);
+        NeoForge.EVENT_BUS.post(placeEvent);
+        return !placeEvent.isCanceled();
     }
 
     @Override

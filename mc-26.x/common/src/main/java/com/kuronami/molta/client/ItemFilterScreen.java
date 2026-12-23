@@ -21,6 +21,12 @@ public class ItemFilterScreen extends AbstractSteamMachineScreen<ItemFilterMenu>
     private static final int TOGGLE_Y = 48;
     private static final int BUFFER_X = 80;
     private static final int BUFFER_Y = 47;
+    private static final int PRIORITY_TOGGLE_X = 100;
+    private static final int PRIORITY_TOGGLE_Y = 48;
+    private static final int STOCK_TOGGLE_X = 100;
+    private static final int STOCK_TOGGLE_Y = 63;
+    private static final int SMALL_TOGGLE_W = 12;
+    private static final int SMALL_TOGGLE_H = 12;
 
     public ItemFilterScreen(ItemFilterMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -50,10 +56,45 @@ public class ItemFilterScreen extends AbstractSteamMachineScreen<ItemFilterMenu>
         guiGraphics.text(font,
                 Component.translatable(whitelist ? "gui.molta.filter.whitelist" : "gui.molta.filter.blacklist"),
                 leftPos + TOGGLE_X + 18, topPos + TOGGLE_Y + 4, LABEL_COLOR, false);
+        int priority = menu.data() != null ? menu.data().value(1) : 0;
+        Component priorityLabel = priorityLabel(priority);
+        drawToggleSwitch(guiGraphics, PRIORITY_TOGGLE_X, PRIORITY_TOGGLE_Y, SMALL_TOGGLE_W, SMALL_TOGGLE_H,
+                priority > 0, mouseX, mouseY, priorityLabel);
+        guiGraphics.text(font, priorityLabel,
+                leftPos + PRIORITY_TOGGLE_X + 14, topPos + PRIORITY_TOGGLE_Y + 2, LABEL_COLOR, false);
+        int stockLimit = menu.data() != null ? menu.data().value(2) : 0;
+        Component stockLabel = stockLabel(stockLimit);
+        drawToggleSwitch(guiGraphics, STOCK_TOGGLE_X, STOCK_TOGGLE_Y, SMALL_TOGGLE_W, SMALL_TOGGLE_H,
+                stockLimit > 0, mouseX, mouseY, stockLabel);
+        guiGraphics.text(font, stockLabel,
+                leftPos + STOCK_TOGGLE_X + 14, topPos + STOCK_TOGGLE_Y + 2, LABEL_COLOR, false);
         if (mouseX >= leftPos + BUFFER_X && mouseX < leftPos + BUFFER_X + 16
                 && mouseY >= topPos + BUFFER_Y && mouseY < topPos + BUFFER_Y + 16) {
             queueTooltip(Component.translatable("tooltip.molta.buffer_slot"));
         }
+    }
+
+    private static Component priorityLabel(int priority) {
+        if (priority > 0) {
+            return Component.translatable("gui.molta.filter.priority_high");
+        }
+        if (priority < 0) {
+            return Component.translatable("gui.molta.filter.priority_low");
+        }
+        return Component.translatable("gui.molta.filter.priority_normal");
+    }
+
+    private static Component stockLabel(int stockLimit) {
+        if (stockLimit > 0) {
+            return Component.translatable("gui.molta.filter.stock_limit", stockLimit);
+        }
+        return Component.translatable("gui.molta.filter.stock_unlimited");
+    }
+
+    private boolean isOver(double mouseX, double mouseY, int relX, int relY, int width, int height) {
+        int x = leftPos + relX;
+        int y = topPos + relY;
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
 
     @Override
@@ -61,15 +102,27 @@ public class ItemFilterScreen extends AbstractSteamMachineScreen<ItemFilterMenu>
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        int x = leftPos + TOGGLE_X;
-        int y = topPos + TOGGLE_Y;
-        if (button == 0 && mouseX >= x && mouseX < x + 14 && mouseY >= y && mouseY < y + 14) {
-            if (minecraft != null && minecraft.gameMode != null) {
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ItemFilterMenu.BUTTON_TOGGLE_MODE);
-                playToggleClick();
+        if (button == 0) {
+            if (isOver(mouseX, mouseY, TOGGLE_X, TOGGLE_Y, 14, 14)) {
+                sendButton(ItemFilterMenu.BUTTON_TOGGLE_MODE);
+                return true;
             }
-            return true;
+            if (isOver(mouseX, mouseY, PRIORITY_TOGGLE_X, PRIORITY_TOGGLE_Y, SMALL_TOGGLE_W, SMALL_TOGGLE_H)) {
+                sendButton(ItemFilterMenu.BUTTON_CYCLE_PRIORITY);
+                return true;
+            }
+            if (isOver(mouseX, mouseY, STOCK_TOGGLE_X, STOCK_TOGGLE_Y, SMALL_TOGGLE_W, SMALL_TOGGLE_H)) {
+                sendButton(ItemFilterMenu.BUTTON_CYCLE_STOCK);
+                return true;
+            }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    private void sendButton(int id) {
+        if (minecraft != null && minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+            playToggleClick();
+        }
     }
 }

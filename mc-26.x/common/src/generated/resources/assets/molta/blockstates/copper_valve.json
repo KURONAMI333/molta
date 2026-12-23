@@ -1,33 +1,303 @@
 {
   "variants": {
-    "facing=east,open=false": {
-      "model": "molta:block/copper_valve_closed",
+    "facing=east,one_way=false,open=false,stage=0": {
+      "model": "molta:block/copper_valve_stage0",
       "y": 270
     },
-    "facing=east,open=true": {
-      "model": "molta:block/copper_valve_open",
+    "facing=east,one_way=false,open=false,stage=1": {
+      "model": "molta:block/copper_valve_stage0",
       "y": 270
     },
-    "facing=north,open=false": {
-      "model": "molta:block/copper_valve_closed",
+    "facing=east,one_way=false,open=false,stage=2": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 270
+    },
+    "facing=east,one_way=false,open=false,stage=3": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 270
+    },
+    "facing=east,one_way=false,open=false,stage=4": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 270
+    },
+    "facing=east,one_way=false,open=true,stage=0": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 270
+    },
+    "facing=east,one_way=false,open=true,stage=1": {
+      "model": "molta:block/copper_valve_stage1",
+      "y": 270
+    },
+    "facing=east,one_way=false,open=true,stage=2": {
+      "model": "molta:block/copper_valve_stage2",
+      "y": 270
+    },
+    "facing=east,one_way=false,open=true,stage=3": {
+      "model": "molta:block/copper_valve_stage3",
+      "y": 270
+    },
+    "facing=east,one_way=false,open=true,stage=4": {
+      "model": "molta:block/copper_valve_stage4",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=false,stage=0": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=false,stage=1": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=false,stage=2": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=false,stage=3": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=false,stage=4": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=true,stage=0": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=true,stage=1": {
+      "model": "molta:block/copper_valve_stage1_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=true,stage=2": {
+      "model": "molta:block/copper_valve_stage2_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=true,stage=3": {
+      "model": "molta:block/copper_valve_stage3_oneway",
+      "y": 270
+    },
+    "facing=east,one_way=true,open=true,stage=4": {
+      "model": "molta:block/copper_valve_stage4_oneway",
+      "y": 270
+    },
+    "facing=north,one_way=false,open=false,stage=0": {
+      "model": "molta:block/copper_valve_stage0",
       "y": 180
     },
-    "facing=north,open=true": {
-      "model": "molta:block/copper_valve_open",
+    "facing=north,one_way=false,open=false,stage=1": {
+      "model": "molta:block/copper_valve_stage0",
       "y": 180
     },
-    "facing=south,open=false": {
-      "model": "molta:block/copper_valve_closed"
+    "facing=north,one_way=false,open=false,stage=2": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 180
     },
-    "facing=south,open=true": {
-      "model": "molta:block/copper_valve_open"
+    "facing=north,one_way=false,open=false,stage=3": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 180
     },
-    "facing=west,open=false": {
-      "model": "molta:block/copper_valve_closed",
+    "facing=north,one_way=false,open=false,stage=4": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 180
+    },
+    "facing=north,one_way=false,open=true,stage=0": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 180
+    },
+    "facing=north,one_way=false,open=true,stage=1": {
+      "model": "molta:block/copper_valve_stage1",
+      "y": 180
+    },
+    "facing=north,one_way=false,open=true,stage=2": {
+      "model": "molta:block/copper_valve_stage2",
+      "y": 180
+    },
+    "facing=north,one_way=false,open=true,stage=3": {
+      "model": "molta:block/copper_valve_stage3",
+      "y": 180
+    },
+    "facing=north,one_way=false,open=true,stage=4": {
+      "model": "molta:block/copper_valve_stage4",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=false,stage=0": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=false,stage=1": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=false,stage=2": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=false,stage=3": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=false,stage=4": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=true,stage=0": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=true,stage=1": {
+      "model": "molta:block/copper_valve_stage1_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=true,stage=2": {
+      "model": "molta:block/copper_valve_stage2_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=true,stage=3": {
+      "model": "molta:block/copper_valve_stage3_oneway",
+      "y": 180
+    },
+    "facing=north,one_way=true,open=true,stage=4": {
+      "model": "molta:block/copper_valve_stage4_oneway",
+      "y": 180
+    },
+    "facing=south,one_way=false,open=false,stage=0": {
+      "model": "molta:block/copper_valve_stage0"
+    },
+    "facing=south,one_way=false,open=false,stage=1": {
+      "model": "molta:block/copper_valve_stage0"
+    },
+    "facing=south,one_way=false,open=false,stage=2": {
+      "model": "molta:block/copper_valve_stage0"
+    },
+    "facing=south,one_way=false,open=false,stage=3": {
+      "model": "molta:block/copper_valve_stage0"
+    },
+    "facing=south,one_way=false,open=false,stage=4": {
+      "model": "molta:block/copper_valve_stage0"
+    },
+    "facing=south,one_way=false,open=true,stage=0": {
+      "model": "molta:block/copper_valve_stage0"
+    },
+    "facing=south,one_way=false,open=true,stage=1": {
+      "model": "molta:block/copper_valve_stage1"
+    },
+    "facing=south,one_way=false,open=true,stage=2": {
+      "model": "molta:block/copper_valve_stage2"
+    },
+    "facing=south,one_way=false,open=true,stage=3": {
+      "model": "molta:block/copper_valve_stage3"
+    },
+    "facing=south,one_way=false,open=true,stage=4": {
+      "model": "molta:block/copper_valve_stage4"
+    },
+    "facing=south,one_way=true,open=false,stage=0": {
+      "model": "molta:block/copper_valve_stage0_oneway"
+    },
+    "facing=south,one_way=true,open=false,stage=1": {
+      "model": "molta:block/copper_valve_stage0_oneway"
+    },
+    "facing=south,one_way=true,open=false,stage=2": {
+      "model": "molta:block/copper_valve_stage0_oneway"
+    },
+    "facing=south,one_way=true,open=false,stage=3": {
+      "model": "molta:block/copper_valve_stage0_oneway"
+    },
+    "facing=south,one_way=true,open=false,stage=4": {
+      "model": "molta:block/copper_valve_stage0_oneway"
+    },
+    "facing=south,one_way=true,open=true,stage=0": {
+      "model": "molta:block/copper_valve_stage0_oneway"
+    },
+    "facing=south,one_way=true,open=true,stage=1": {
+      "model": "molta:block/copper_valve_stage1_oneway"
+    },
+    "facing=south,one_way=true,open=true,stage=2": {
+      "model": "molta:block/copper_valve_stage2_oneway"
+    },
+    "facing=south,one_way=true,open=true,stage=3": {
+      "model": "molta:block/copper_valve_stage3_oneway"
+    },
+    "facing=south,one_way=true,open=true,stage=4": {
+      "model": "molta:block/copper_valve_stage4_oneway"
+    },
+    "facing=west,one_way=false,open=false,stage=0": {
+      "model": "molta:block/copper_valve_stage0",
       "y": 90
     },
-    "facing=west,open=true": {
-      "model": "molta:block/copper_valve_open",
+    "facing=west,one_way=false,open=false,stage=1": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 90
+    },
+    "facing=west,one_way=false,open=false,stage=2": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 90
+    },
+    "facing=west,one_way=false,open=false,stage=3": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 90
+    },
+    "facing=west,one_way=false,open=false,stage=4": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 90
+    },
+    "facing=west,one_way=false,open=true,stage=0": {
+      "model": "molta:block/copper_valve_stage0",
+      "y": 90
+    },
+    "facing=west,one_way=false,open=true,stage=1": {
+      "model": "molta:block/copper_valve_stage1",
+      "y": 90
+    },
+    "facing=west,one_way=false,open=true,stage=2": {
+      "model": "molta:block/copper_valve_stage2",
+      "y": 90
+    },
+    "facing=west,one_way=false,open=true,stage=3": {
+      "model": "molta:block/copper_valve_stage3",
+      "y": 90
+    },
+    "facing=west,one_way=false,open=true,stage=4": {
+      "model": "molta:block/copper_valve_stage4",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=false,stage=0": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=false,stage=1": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=false,stage=2": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=false,stage=3": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=false,stage=4": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=true,stage=0": {
+      "model": "molta:block/copper_valve_stage0_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=true,stage=1": {
+      "model": "molta:block/copper_valve_stage1_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=true,stage=2": {
+      "model": "molta:block/copper_valve_stage2_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=true,stage=3": {
+      "model": "molta:block/copper_valve_stage3_oneway",
+      "y": 90
+    },
+    "facing=west,one_way=true,open=true,stage=4": {
+      "model": "molta:block/copper_valve_stage4_oneway",
       "y": 90
     }
   }

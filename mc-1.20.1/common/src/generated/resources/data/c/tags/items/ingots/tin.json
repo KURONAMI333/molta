@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:tin_ingot"
+    "molta:tin_ingot",
+    {
+      "id": "#c:tin_ingots",
+      "required": false
+    }
   ]
 }

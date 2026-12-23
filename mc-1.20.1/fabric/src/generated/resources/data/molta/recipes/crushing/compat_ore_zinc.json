@@ -1,0 +1,34 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:and",
+      "values": [
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:ores/zinc"
+          ]
+        },
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:dusts/zinc"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "molta:crushing",
+  "input": {
+    "tag": "c:ores/zinc"
+  },
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_count": 2,
+  "result_tag": "c:dusts/zinc"
+}

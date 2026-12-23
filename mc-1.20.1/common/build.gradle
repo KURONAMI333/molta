@@ -25,11 +25,6 @@ dependencies {
     // Kuronami's Guide 2.2.0 (Forge 1.20.1 release jar).
     compileOnly files(kgJar)
 
-    // Forge Config API Port v8 (1.20.1): supplies ForgeConfigSpec to vanilla common.
-    compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common:${fcap_version}"
-    compileOnly "com.electronwill.night-config:core:${night_config_version}"
-    compileOnly "com.electronwill.night-config:toml:${night_config_version}"
-
     // GeckoLib 4 has no separate common artifact for 1.20.1 (SRG Forge jar -> modCompileOnly).
     modCompileOnly "software.bernie.geckolib:geckolib-forge-1.20.1:${geckolib_version}"
     testCompileOnly "software.bernie.geckolib:geckolib-forge-1.20.1:${geckolib_version}"
@@ -48,8 +43,6 @@ dependencies {
     testImplementation 'com.google.code.gson:gson:2.10.1'
     testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junit_platform_version}"
-    testRuntimeOnly "com.electronwill.night-config:core:${night_config_version}"
-    testRuntimeOnly "com.electronwill.night-config:toml:${night_config_version}"
 }
 
 sourceSets {

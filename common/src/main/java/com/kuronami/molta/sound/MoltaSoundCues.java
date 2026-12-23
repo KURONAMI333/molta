@@ -31,6 +31,8 @@ public final class MoltaSoundCues {
     private static final SoundKit.CooldownTracker SONAR_COOLDOWN = new SoundKit.CooldownTracker();
     private static final SoundKit.CooldownTracker SHOCKWAVE_COOLDOWN = new SoundKit.CooldownTracker();
     private static final SoundKit.CooldownTracker ANCHOR_COOLDOWN = new SoundKit.CooldownTracker();
+    private static final SoundKit.CooldownTracker STEAM_OPEN_JET_COOLDOWN =
+            new SoundKit.CooldownTracker();
 
     private MoltaSoundCues() {
     }
@@ -51,9 +53,20 @@ public final class MoltaSoundCues {
         SONAR_COOLDOWN.clear();
         SHOCKWAVE_COOLDOWN.clear();
         ANCHOR_COOLDOWN.clear();
+        STEAM_OPEN_JET_COOLDOWN.clear();
     }
 
     // -- Tier 1 layered cues -------------------------------------------------
+
+    /** Valve turn cue using the standard block volume and source. */
+    public static void playValveTurn(Level level, BlockPos pos) {
+        playValveTurn(level, pos, 1.0F);
+    }
+
+    /** Valve turn cue whose pitch follows the valve opening stage. */
+    public static void playValveTurn(Level level, BlockPos pos, float basePitch) {
+        playValveTurn(level, pos, SoundSource.BLOCKS, 0.40F, basePitch);
+    }
 
     public static void playValveTurn(Level level, BlockPos pos, SoundSource source, float volume,
             float pitchCenter) {
@@ -250,6 +263,22 @@ public final class MoltaSoundCues {
         }
         SoundKit.play(level, pos, ModSounds.DEPLOY_ANCHOR.get(), source, volume, pitchCenter,
                 SoundKit.SPREAD_MECHANISM);
+    }
+
+    /**
+     * Steam jet escaping from an open pipe end: relief hiss with a thin steam puff layer on top.
+     * Shares its own cooldown gate (10 ticks per block, 4 ticks across the group).
+     */
+    public static void playSteamOpenJet(Level level, BlockPos pos, float volume, float pitch) {
+        if (!gate(STEAM_OPEN_JET_COOLDOWN, level, pos, "steam_open_jet", 10, 4)) {
+            return;
+        }
+        float safeVolume = Math.max(0.05F, Math.min(0.45F, volume));
+        float safePitch = Math.max(0.80F, Math.min(1.50F, pitch));
+        SoundKit.play(level, pos, ModSounds.RELIEF_HISS.get(), SoundSource.BLOCKS, safeVolume,
+                safePitch, SoundKit.SPREAD_MECHANISM);
+        SoundKit.play(level, pos, ModSounds.STEAM_PUFF.get(), SoundSource.BLOCKS,
+                safeVolume * 0.35F, safePitch * 1.05F, SoundKit.SPREAD_MECHANISM);
     }
 
     private static boolean gate(SoundKit.CooldownTracker tracker, Level level, BlockPos pos,

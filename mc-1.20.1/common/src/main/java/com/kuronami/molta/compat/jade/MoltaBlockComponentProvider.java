@@ -215,7 +215,7 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             }
         } else if ("molten_trough".equals(kind) || "molten_spout".equals(kind)) {
             addFluidLine(tooltip, data);
-        } else if ("steam_breaker".equals(kind)) {
+        } else if ("steam_breaker".equals(kind) || "steam_placer".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);
         } else if ("steam_dock".equals(kind) || "steam_harvester_dock".equals(kind)) {
             addSteam(tooltip, data, hideSteamPressure);

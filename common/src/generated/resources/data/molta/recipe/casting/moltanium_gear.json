@@ -4,7 +4,7 @@
   "cast": {
     "item": "molta:gear_cast"
   },
-  "fluid": "c:molten_moltanium",
+  "fluid": "molta:molten_moltanium",
   "result": {
     "count": 1,
     "id": "molta:moltanium_gear"

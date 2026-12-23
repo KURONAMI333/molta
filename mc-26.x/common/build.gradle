@@ -26,14 +26,12 @@ dependencies {
 
     compileOnly files(kgJarPath)
     compileOnly "maven.modrinth:geckolib:${geckolib_nf_mr}"
-    compileOnly "maven.modrinth:forge-config-api-port:${fcap_fab_mr}"
     compileOnly "maven.modrinth:jei:${jei_nf_mr}"
     compileOnly "maven.modrinth:jade:${jade_nf_mr}"
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testImplementation 'com.google.code.gson:gson:2.11.0'
     testImplementation "maven.modrinth:geckolib:${geckolib_nf_mr}"
-    testImplementation "maven.modrinth:forge-config-api-port:${fcap_fab_mr}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

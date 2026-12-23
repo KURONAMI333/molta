@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:plates/osmium"
+      }
+    }
+  ],
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": {
+    "item": "molta:plate_cast"
+  },
+  "fluid": "molta:molten_osmium",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "forge:plates/osmium"
+}

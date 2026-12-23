@@ -438,7 +438,7 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
     private void tickHarvest(ServerLevel serverLevel, SteamHarvesterDockBlockEntity dock, BlockPos target) {
         // Never touch anything that is not a mature crop: no logs, leaves or saplings.
         if (!serverLevel.isLoaded(target)
-                || !SteamHarvesterDockBlockEntity.isHarvestable(serverLevel.getBlockState(target))
+                || !dock.isHarvestable(serverLevel, target)
                 || isCropBlocked(target, serverLevel.getGameTime())) {
             setHarvestTarget(findNextCrop(serverLevel, dock));
             if (harvestTarget == null) {
@@ -677,7 +677,10 @@ public class HarvesterBotEntity extends PathfinderMob implements GeoEntity {
                 boolean nearCrop = ground.is(Blocks.FARMLAND)
                         || feetState.getBlock() instanceof CropBlock
                         || feetState.getBlock() instanceof NetherWartBlock
-                        || feetState.getBlock() instanceof SweetBerryBushBlock;
+                        || feetState.getBlock() instanceof SweetBerryBushBlock
+                        || feetState.is(Blocks.COCOA)
+                        || feetState.is(Blocks.SUGAR_CANE)
+                        || feetState.is(Blocks.BAMBOO);
                 if (nearCrop) {
                     return candidate;
                 }

@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:iron_plate"
+    "molta:iron_plate",
+    {
+      "id": "#c:iron_plates",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import com.kuronami.molta.logic.SpoutSurfaceLogic;
 import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -59,7 +60,7 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
         }
         int distance = Math.max(1, be.getPourDistance());
         float topY = 1.5F / 16.0F;
-        float bottomY = 1.0F - distance;
+        float bottomY = SpoutSurfaceLogic.streamBottomY(distance, resolveClientSurfaceY(be));
         float x0 = 6.0F / 16.0F;
         float x1 = 10.0F / 16.0F;
         float z0 = 6.0F / 16.0F;
@@ -93,6 +94,19 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
                 x0, z1, x0, z0, -1.0F, 0.0F, 0.0F);
         wall(poseState, consumer, sprite, red, green, blue, alpha, topY, bottomY, scroll,
                 x1, z0, x1, z1, 1.0F, 0.0F, 0.0F);
+    }
+
+    /**
+     * Recomputes the target's fluid surface on the client when the target
+     * chunk is loaded so the stream follows live fill changes; otherwise uses
+     * the server-synced value.
+     */
+    private static float resolveClientSurfaceY(MoltenSpoutBlockEntity be) {
+        if (be.getLevel() != null && be.getTargetPos() != null
+                && be.getLevel().isLoaded(be.getTargetPos())) {
+            return MoltenSpoutBlockEntity.resolveTargetSurfaceY(be.getLevel(), be.getTargetPos());
+        }
+        return be.getTargetSurfaceY();
     }
 
     private static float wrap(float value) {

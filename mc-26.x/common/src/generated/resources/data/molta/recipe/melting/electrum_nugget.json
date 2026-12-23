@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuggets/electrum"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:nuggets/electrum"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": "#c:nuggets/electrum",
+  "output": {
+    "amount": 16,
+    "id": "molta:molten_electrum"
+  }
+}

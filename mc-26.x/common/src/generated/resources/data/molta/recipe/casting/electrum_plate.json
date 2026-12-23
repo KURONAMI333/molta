@@ -19,7 +19,7 @@
   "type": "molta:casting",
   "amount": 144,
   "cast": "molta:plate_cast",
-  "fluid": "c:molten_electrum",
+  "fluid": "molta:molten_electrum",
   "preferred_namespaces": [
     "create",
     "immersiveengineering",

@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 576,
+  "cast": {
+    "item": "molta:gear_cast"
+  },
+  "fluid": "molta:molten_palladium",
+  "result": {
+    "count": 1,
+    "id": "molta:palladium_gear"
+  }
+}

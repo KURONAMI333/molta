@@ -1,6 +1,7 @@
 package com.kuronami.molta.fabric;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.config.MoltaConfig;
 import com.kuronami.molta.fabric.adapter.AnchorCoreChunkSavedData;
 import com.kuronami.molta.fabric.adapter.FabricMoltaEvents;
 import com.kuronami.molta.fabric.adapter.FabricMoltaNetwork;
@@ -13,6 +14,7 @@ import com.kuronami.molta.registry.ModRecipeSerializers;
 import com.kuronami.molta.transfer.MoltaTransfer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
@@ -31,7 +33,7 @@ public final class MoltaFabric implements ModInitializer {
         MoltaTransfer.init(FabricMoltaTransfer.INSTANCE);
         MoltaPlatform.init(FabricMoltaPlatform.INSTANCE);
 
-        MoltaFabricConfig.register();
+        MoltaConfig.load(FabricLoader.getInstance().getConfigDir());
 
         FabricRegistryBridge.bootstrap();
         AnchorCoreChunkSavedData.bootstrap();

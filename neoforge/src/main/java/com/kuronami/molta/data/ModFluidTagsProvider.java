@@ -24,6 +24,10 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
         return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", path));
     }
 
+    private static TagKey<Fluid> moltaTag(String path) {
+        return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("molta", path));
+    }
+
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(cTag("steam")).add(ModFluids.STEAM.get());
@@ -31,11 +35,13 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
         this.tag(ModFluidTags.BOILER_WATER)
                 .add(net.minecraft.world.level.material.Fluids.WATER,
                         net.minecraft.world.level.material.Fluids.FLOWING_WATER);
-        this.tag(TagKey.create(Registries.FLUID,
-                ResourceLocation.fromNamespaceAndPath("molta", "superheated_steam")))
+        this.tag(moltaTag("superheated_steam"))
                 .add(ModFluids.SUPERHEATED_STEAM.get());
+        // Keep Molta's 144 mB molten metals in a dedicated molta:molten_* tag so
+        // 90 mB smeltery mods (e.g. Tinkers' Construct) cannot form a 144 -> 90 mB
+        // infinite metal duplication loop over shared c:/forge: molten tags.
         for (String metal : ModBlocks.METALS) {
-            this.tag(cTag("molten_" + metal)).add(ModFluids.sourceFor(metal).get(),
+            this.tag(moltaTag("molten_" + metal)).add(ModFluids.sourceFor(metal).get(),
                     ModFluids.flowingFor(metal).get());
         }
         var troughFluids = this.tag(TagKey.create(Registries.FLUID,

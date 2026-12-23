@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:plates/steel"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:plates/steel"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": "#c:plates/steel",
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_steel"
+  }
+}

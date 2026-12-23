@@ -1,0 +1,37 @@
+{
+  "conditions": [
+    {
+      "type": "forge:and",
+      "values": [
+        {
+          "type": "forge:not",
+          "value": {
+            "type": "forge:tag_empty",
+            "tag": "forge:raw_materials/osmium"
+          }
+        },
+        {
+          "type": "forge:not",
+          "value": {
+            "type": "forge:tag_empty",
+            "tag": "forge:dusts/osmium"
+          }
+        }
+      ]
+    }
+  ],
+  "type": "molta:crushing",
+  "input": {
+    "tag": "forge:raw_materials/osmium"
+  },
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "forge:dusts/osmium",
+  "secondary_chance": 0.5,
+  "secondary_tag": "forge:dusts/osmium"
+}

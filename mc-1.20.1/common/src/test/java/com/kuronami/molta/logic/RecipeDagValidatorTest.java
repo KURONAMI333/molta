@@ -132,7 +132,7 @@ class RecipeDagValidatorTest {
         members.put("c:seeds", List.of("minecraft:wheat_seeds"));
         for (String metal : List.of("iron", "copper", "gold", "tin", "lead", "cast_iron",
                 "bronze", "cinder_gold", "tantalum", "palladium", "moltanium")) {
-            members.put("c:molten_" + metal, List.of("molta:molten_" + metal));
+            members.put("molta:molten_" + metal, List.of("molta:molten_" + metal));
         }
         for (String metal : WASH_METALS) {
             members.put("c:ingots/" + metal, List.of(ingotId(metal)));
@@ -451,5 +451,54 @@ class RecipeDagValidatorTest {
             return "[" + String.join("+", parts) + "]";
         }
         return String.valueOf(node);
+    }
+
+    @Test
+    void rollingRecipesHaveNoAmbiguousInputCollision() throws Exception {
+        List<String> collisions = new ArrayList<>();
+        int recipeCount = 0;
+        for (String loader : List.of("fabric", "forge")) {
+            Map<String, String> seen = new HashMap<>();
+            for (Path recipeRoot : recipeDirs("data/molta/recipes/rolling", loader)) {
+                try (var stream = Files.walk(recipeRoot)) {
+                    for (Path file : stream.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+                        Map<?, ?> obj = new com.google.gson.Gson().fromJson(
+                                Files.readString(file, StandardCharsets.UTF_8), Map.class);
+                        Object input = obj.containsKey("input") ? obj.get("input") : obj.get("ingredient");
+                        int count = obj.get("input_count") instanceof Number n ? n.intValue() : 1;
+                        String key = canonicalIngredient(input) + "x" + count;
+                        String rel = recipeRoot.relativize(file).toString();
+                        String prev = seen.putIfAbsent(key, rel);
+                        recipeCount++;
+                        if (prev != null) {
+                            collisions.add(loader + ":" + key + " -> " + prev + " vs " + rel);
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(recipeCount > 0, "rolling recipe directory not found");
+        assertTrue(collisions.isEmpty(), "Ambiguous rolling input collisions: " + collisions);
+    }
+
+    @Test
+    void meltingRecipesNeverUseExternalGearTags() throws Exception {
+        List<String> offenders = new ArrayList<>();
+        int recipeCount = 0;
+        for (String loader : List.of("fabric", "forge")) {
+            for (Path recipeRoot : recipeDirs("data/molta/recipes/melting", loader)) {
+                try (var stream = Files.walk(recipeRoot)) {
+                    for (Path file : stream.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+                        String content = Files.readString(file, StandardCharsets.UTF_8);
+                        recipeCount++;
+                        if (content.contains("c:gears/") || content.contains("forge:gears/")) {
+                            offenders.add(loader + ":" + recipeRoot.relativize(file).toString());
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(recipeCount > 0, "melting recipe directory not found");
+        assertTrue(offenders.isEmpty(), "Melting recipes must not melt external gear tags (4x IE dupe): " + offenders);
     }
 }

@@ -180,6 +180,19 @@ public final class FabricMoltaPlatform implements MoltaPlatform {
     }
 
     @Override
+    public boolean canPlaceBlock(ServerLevel level, Player actor, BlockPos pos,
+            net.minecraft.core.Direction face, BlockState placedAgainst) {
+        if (!level.mayInteract(actor, pos)) {
+            return false;
+        }
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), face, pos, false);
+        return net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(actor, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit)
+                != net.minecraft.world.InteractionResult.FAIL;
+    }
+
+    @Override
     public TagKey<Block> commonOresBlockTag() {
         return COMMON_ORES_TAG;
     }

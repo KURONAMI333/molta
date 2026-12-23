@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": {
+    "item": "molta:ingot_cast"
+  },
+  "fluid": "molta:molten_cinder_gold",
+  "result": {
+    "count": 1,
+    "id": "molta:cinder_gold_ingot"
+  }
+}

@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.block;
 
+import com.kuronami.molta.logic.ValveOpeningLogic;
 import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.api.IWrenchable;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader;
@@ -11,7 +12,10 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -26,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -38,12 +43,16 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
     public static final MapCodec<CopperValveBlock> CODEC = simpleCodec(CopperValveBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 4);
+    public static final BooleanProperty ONE_WAY = BooleanProperty.create("one_way");
 
     public CopperValveBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(OPEN, true));
+                .setValue(OPEN, true)
+                .setValue(STAGE, 4)
+                .setValue(ONE_WAY, false));
     }
 
     @Override
@@ -59,7 +68,7 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN);
+        builder.add(FACING, OPEN, STAGE, ONE_WAY);
     }
 
     @Nullable
@@ -125,10 +134,30 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
         return MoltaTransfer.get().findBlockFluid(level, neighbourPos, faceTowardValve) != null;
     }
 
-    private void toggle(Level level, BlockPos pos, BlockState state) {
-        boolean open = state.getValue(OPEN);
-        level.setBlock(pos, state.setValue(OPEN, !open), Block.UPDATE_ALL);
-        MoltaSoundCues.playValveTurn(level, pos, SoundSource.BLOCKS, 0.40F, 1.0F);
+    private void cycleStage(Level level, BlockPos pos, BlockState state) {
+        boolean powered = level.hasNeighborSignal(pos)
+                || (level.getBlockEntity(pos) instanceof CopperValveBlockEntity valve && valve.isPowered());
+        int newStage;
+        boolean newOpen;
+        if (powered) {
+            // Keep the saved redstone-closed state; only the stage selection advances.
+            newStage = ValveOpeningLogic.nextStage(state.getValue(STAGE));
+            newOpen = false;
+        } else {
+            int effective = ValveOpeningLogic.effectiveStage(state.getValue(OPEN), state.getValue(STAGE));
+            newStage = ValveOpeningLogic.nextStage(effective);
+            newOpen = newStage > 0;
+        }
+        level.setBlock(pos, state.setValue(STAGE, newStage).setValue(OPEN, newOpen), Block.UPDATE_ALL);
+        MoltaSoundCues.playValveTurn(level, pos, 0.78F + 0.07F * newStage);
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
+        }
+    }
+
+    private void toggleOneWay(Level level, BlockPos pos, BlockState state) {
+        level.setBlock(pos, state.setValue(ONE_WAY, !state.getValue(ONE_WAY)), Block.UPDATE_ALL);
+        MoltaSoundCues.playValveTurn(level, pos, 1.18F);
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
         }
@@ -148,17 +177,33 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
                     SteamNetworkManager.get(serverLevel).markTopologyChanged(serverLevel, pos);
                 }
             } else {
-                toggle(level, pos, state);
+                cycleStage(level, pos, state);
             }
         }
         return InteractionResult.SUCCESS;
     }
 
     @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (hand == InteractionHand.MAIN_HAND && stack.isEmpty() && player.isShiftKeyDown()) {
+            if (!level.isClientSide()) {
+                toggleOneWay(level, pos, state);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         if (!level.isClientSide()) {
-            toggle(level, pos, state);
+            if (player.isShiftKeyDown()) {
+                toggleOneWay(level, pos, state);
+            } else {
+                cycleStage(level, pos, state);
+            }
         }
         return InteractionResult.SUCCESS;
     }
@@ -182,6 +227,9 @@ public class CopperValveBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
             BlockEntityType<T> type) {
-        return null;
+        if (level.isClientSide() || type != ModBlockEntities.COPPER_VALVE.get()) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> ((CopperValveBlockEntity) be).serverTick();
     }
 }

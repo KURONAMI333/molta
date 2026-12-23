@@ -1,6 +1,7 @@
 package com.kuronami.molta.network.steam;
 
 import com.kuronami.molta.sound.MoltaSoundCues;
+import com.kuronami.molta.logic.PipeFlowDirectionLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic.PoolState;
 import com.kuronami.molta.config.MoltaConfig;
@@ -63,6 +64,11 @@ public class SteamSegment {
     private long tickDemandMb;
     private long lastTickSupplyMb;
     private long lastTickDemandMb;
+    private boolean lastFluidWasSteam;
+    private final Set<BlockPos> supplyPositions = new java.util.HashSet<>();
+    private final Set<BlockPos> demandPositions = new java.util.HashSet<>();
+    private Map<BlockPos, Integer> flowDirections = Map.of();
+    private boolean flowDirectionsDirty = true;
     private int reliefCapMbar;
     private int tickReliefCapMbar;
     private long lastWhistleTick = -SteamPressureNetworkLogic.WHISTLE_COOLDOWN_TICKS;
@@ -100,6 +106,8 @@ public class SteamSegment {
             this.superheated = false;
         }
         this.dirty = this.amountMb > 0;
+        this.lastFluidWasSteam = this.fluidTemplate.isEmpty()
+                ? false : isSteamFluid(this.fluidTemplate.getFluid());
     }
 
     public boolean isDirty() {
@@ -124,6 +132,7 @@ public class SteamSegment {
             long tickDemandMb,
             long lastTickSupplyMb,
             long lastTickDemandMb,
+            boolean lastFluidWasSteam,
             int reliefCapMbar,
             int tickReliefCapMbar,
             boolean dirty) {
@@ -144,6 +153,7 @@ public class SteamSegment {
                 tickDemandMb,
                 lastTickSupplyMb,
                 lastTickDemandMb,
+                lastFluidWasSteam,
                 reliefCapMbar,
                 tickReliefCapMbar,
                 dirty);
@@ -167,6 +177,7 @@ public class SteamSegment {
         this.tickDemandMb = snapshot.tickDemandMb();
         this.lastTickSupplyMb = snapshot.lastTickSupplyMb();
         this.lastTickDemandMb = snapshot.lastTickDemandMb();
+        this.lastFluidWasSteam = snapshot.lastFluidWasSteam();
         this.reliefCapMbar = snapshot.reliefCapMbar();
         this.tickReliefCapMbar = snapshot.tickReliefCapMbar();
         this.dirty = snapshot.dirty();
@@ -209,6 +220,7 @@ public class SteamSegment {
         this.ratedVolumeMb = sum;
         bumpShares();
         markDirtyAndInvalidateReliefCache();
+        flowDirectionsDirty = true;
     }
 
     public boolean contains(BlockPos pos) {
@@ -351,7 +363,7 @@ public class SteamSegment {
 
     /** True when a loaded relief valve sits on or directly beside a member cell.
      * Cached for 20 ticks and invalidated whenever the topology changes. */
-    private boolean hasReliefValve(ServerLevel serverLevel) {
+    public boolean hasReliefValve(ServerLevel serverLevel) {
         long now = serverLevel.getGameTime();
         if (reliefValveCacheValid && now - reliefValveCacheTick < 20L) {
             return cachedHasReliefValve;
@@ -423,12 +435,39 @@ public class SteamSegment {
         return lastTickDemandMb <= lastTickSupplyMb && (tickSupplyMb > 0 || tickDemandMb > 0);
     }
 
-    private long effectiveSupplyMb() {
+    private long pressureSupplyMb() {
         return useCurrentTickFlow() ? tickSupplyMb : lastTickSupplyMb;
     }
 
-    private long effectiveDemandMb() {
+    private long pressureDemandMb() {
         return useCurrentTickFlow() ? tickDemandMb : lastTickDemandMb;
+    }
+
+    /**
+     * Settled supply volume of the current or most recent tick, safe to read
+     * from packet handlers outside the tick where the raw tick counter is 0.
+     */
+    public long effectiveSupplyMb() {
+        return Math.max(tickSupplyMb, lastTickSupplyMb);
+    }
+
+    /** Settled demand volume of the current or most recent tick (see {@link #effectiveSupplyMb()}). */
+    public long effectiveDemandMb() {
+        return Math.max(tickDemandMb, lastTickDemandMb);
+    }
+
+    /** True when the last fluid this pool held (or still holds) was steam. */
+    public boolean wasSteam() {
+        return lastFluidWasSteam || compressibleSteam;
+    }
+
+    public boolean isSteamOrWasSteam() {
+        return wasSteam();
+    }
+
+    /** Stored (density-based) steam pressure in millibars, ignoring reported supply ratings. */
+    public int storedPressureMbar() {
+        return SteamPressureNetworkLogic.storedPressureMbar(amountMb, ratedVolumeMb, superheated);
     }
 
     private int effectiveReliefCapMbar() {
@@ -441,13 +480,13 @@ public class SteamSegment {
     /** Actually present network pressure in millibars (with relief cap). */
     public int pressureMbar() {
         return SteamPressureNetworkLogic.networkPressureMbar(amountMb, ratedVolumeMb, superheated,
-                supplyRatedMbar, effectiveSupplyMb(), effectiveDemandMb(), effectiveReliefCapMbar());
+                supplyRatedMbar, pressureSupplyMb(), pressureDemandMb(), effectiveReliefCapMbar());
     }
 
     /** Pressure before any relief-valve clamp: the raw supply/load pressure. */
     public int rawPressureMbar() {
         return SteamPressureNetworkLogic.networkPressureMbar(amountMb, ratedVolumeMb, superheated,
-                supplyRatedMbar, effectiveSupplyMb(), effectiveDemandMb(), 0);
+                supplyRatedMbar, pressureSupplyMb(), pressureDemandMb(), 0);
     }
 
     public double pressureBar() {
@@ -503,6 +542,66 @@ public class SteamSegment {
         if (amountMb > 0) {
             tickDemandMb += amountMb;
         }
+    }
+
+    /** A member cell where fluid enters this pool, used for pipe flow-direction display. */
+    public void recordSupplyPos(BlockPos pos) {
+        if (pos != null && supplyPositions.add(pos.immutable())) {
+            flowDirectionsDirty = true;
+        }
+    }
+
+    /** A member cell where fluid leaves this pool, used for pipe flow-direction display. */
+    public void recordDemandPos(BlockPos pos) {
+        if (pos != null && demandPositions.add(pos.immutable())) {
+            flowDirectionsDirty = true;
+        }
+    }
+
+    /** Direction ordinal (vanilla {@code Direction}) of fluid moving through {@code pos}, or -1. */
+    public int flowDirectionFor(BlockPos pos) {
+        if (flowDirectionsDirty) {
+            recomputeFlowDirections();
+        }
+        Integer dir = flowDirections.get(pos);
+        return dir == null ? -1 : dir;
+    }
+
+    private void recomputeFlowDirections() {
+        flowDirectionsDirty = false;
+        if (amountMb <= 0 || supplyPositions.isEmpty() || demandPositions.isEmpty()) {
+            flowDirections = Map.of();
+            return;
+        }
+        Set<PipeFlowDirectionLogic.Pos> members = new java.util.HashSet<>();
+        Map<PipeFlowDirectionLogic.Pos, BlockPos> reverse = new HashMap<>();
+        for (BlockPos pos : memberVolumes.keySet()) {
+            PipeFlowDirectionLogic.Pos p = new PipeFlowDirectionLogic.Pos(pos.getX(), pos.getY(), pos.getZ());
+            members.add(p);
+            reverse.put(p, pos);
+        }
+        Set<PipeFlowDirectionLogic.Pos> supplies = new java.util.HashSet<>();
+        for (BlockPos pos : supplyPositions) {
+            supplies.add(new PipeFlowDirectionLogic.Pos(pos.getX(), pos.getY(), pos.getZ()));
+        }
+        Set<PipeFlowDirectionLogic.Pos> demands = new java.util.HashSet<>();
+        for (BlockPos pos : demandPositions) {
+            demands.add(new PipeFlowDirectionLogic.Pos(pos.getX(), pos.getY(), pos.getZ()));
+        }
+        Map<PipeFlowDirectionLogic.Pos, Integer> computed =
+                PipeFlowDirectionLogic.computeFlowDirections(members, supplies, demands);
+        if (computed.isEmpty()) {
+            flowDirections = Map.of();
+            return;
+        }
+        Map<BlockPos, Integer> out = new HashMap<>();
+        for (Map.Entry<PipeFlowDirectionLogic.Pos, Integer> e : computed.entrySet()) {
+            BlockPos original = reverse.get(e.getKey());
+            if (original != null) {
+                out.put(original, e.getValue());
+            }
+        }
+        flowDirections = out;
     }
 
     /** A relief valve clamps the reported network pressure to its threshold for this tick. */
@@ -564,6 +663,14 @@ public class SteamSegment {
         lastTickDemandMb = tickDemandMb;
         tickSupplyMb = 0;
         tickDemandMb = 0;
+        if (amountMb <= 0 && (!supplyPositions.isEmpty() || !demandPositions.isEmpty())) {
+            supplyPositions.clear();
+            demandPositions.clear();
+            flowDirectionsDirty = true;
+        }
+        if (flowDirectionsDirty) {
+            recomputeFlowDirections();
+        }
     }
 
     public PoolState toPoolState() {
@@ -584,9 +691,12 @@ public class SteamSegment {
         }
         bumpShares();
         markDirtyAndInvalidateReliefCache();
+        flowDirectionsDirty = true;
     }
 
     private void clearFluidLock() {
+        // lastFluidWasSteam intentionally survives: an emptied steam pipe is
+        // still reported as a steam line (NO_STEAM instead of NO_DEMAND).
         fluidTemplate = MoltaFluidStack.EMPTY;
         compressibleSteam = false;
         superheated = false;
@@ -634,6 +744,7 @@ public class SteamSegment {
                 fluidTemplate = resource.copy();
                 compressibleSteam = steam;
                 superheated = sup;
+                lastFluidWasSteam = steam;
             }
             amountMb += accepted;
             bumpShares();

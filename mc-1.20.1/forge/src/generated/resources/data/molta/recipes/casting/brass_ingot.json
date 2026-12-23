@@ -13,7 +13,7 @@
   "cast": {
     "item": "molta:ingot_cast"
   },
-  "fluid": "forge:molten_brass",
+  "fluid": "molta:molten_brass",
   "preferred_namespaces": [
     "create",
     "immersiveengineering",

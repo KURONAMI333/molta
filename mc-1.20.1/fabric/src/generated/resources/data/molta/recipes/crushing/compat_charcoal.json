@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:dusts/charcoal"
+      ]
+    }
+  ],
+  "type": "molta:crushing",
+  "input": {
+    "item": "minecraft:charcoal"
+  },
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "c:dusts/charcoal"
+}

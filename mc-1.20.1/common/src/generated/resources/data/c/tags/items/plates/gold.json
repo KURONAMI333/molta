@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:gold_plate"
+    "molta:gold_plate",
+    {
+      "id": "#c:gold_plates",
+      "required": false
+    }
   ]
 }

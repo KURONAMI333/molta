@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:lead_block"
+    "molta:lead_block",
+    {
+      "id": "#c:lead_blocks",
+      "required": false
+    }
   ]
 }

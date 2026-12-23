@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:raw_lead"
+    "molta:raw_lead",
+    {
+      "id": "#c:raw_lead_ores",
+      "required": false
+    }
   ]
 }

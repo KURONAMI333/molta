@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:tin_block"
+    "molta:tin_block",
+    {
+      "id": "#c:tin_blocks",
+      "required": false
+    }
   ]
 }

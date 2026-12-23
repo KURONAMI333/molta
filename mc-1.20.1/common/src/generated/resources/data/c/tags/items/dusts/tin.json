@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:tin_dust"
+    "molta:tin_dust",
+    {
+      "id": "#c:tin_dusts",
+      "required": false
+    }
   ]
 }

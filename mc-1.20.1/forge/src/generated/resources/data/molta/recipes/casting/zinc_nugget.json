@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:nuggets/zinc"
+      }
+    }
+  ],
+  "type": "molta:casting",
+  "amount": 16,
+  "cast": {
+    "item": "molta:nugget_cast"
+  },
+  "fluid": "molta:molten_zinc",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "forge:nuggets/zinc"
+}

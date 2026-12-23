@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import com.kuronami.molta.logic.SpoutSurfaceLogic;
 import com.kuronami.molta.registry.blockentity.MoltenSpoutBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -33,6 +34,7 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
     public static class State extends BlockEntityRenderState {
         boolean visible;
         int distance;
+        float bottomY;
         Identifier fluidTexture;
         int red;
         int green;
@@ -62,6 +64,7 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
             return;
         }
         state.distance = Math.max(1, be.getPourDistance());
+        state.bottomY = SpoutSurfaceLogic.streamBottomY(state.distance, resolveClientSurfaceY(be));
         var visual = MoltaFluidVisuals.resolve(fluid);
         Identifier flowTex = visual.flowTexture();
         state.fluidTexture = flowTex != null ? flowTex : visual.stillTexture();
@@ -104,7 +107,7 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
             return;
         }
         float topY = 1.5F / 16.0F;
-        float bottomY = 1.0F - state.distance;
+        float bottomY = state.bottomY;
         float x0 = 6.0F / 16.0F;
         float x1 = 10.0F / 16.0F;
         float z0 = 6.0F / 16.0F;
@@ -128,6 +131,19 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
                     wall(pose, consumer, sprite, red, green, blue, alpha, topY, bottomY, state.scroll,
                             x1, z0, x1, z1, 1.0F, 0.0F, 0.0F);
                 });
+    }
+
+    /**
+     * Recomputes the target's fluid surface on the client when the target
+     * chunk is loaded so the stream follows live fill changes; otherwise uses
+     * the server-synced value.
+     */
+    private static float resolveClientSurfaceY(MoltenSpoutBlockEntity be) {
+        if (be.getLevel() != null && be.getTargetPos() != null
+                && be.getLevel().isLoaded(be.getTargetPos())) {
+            return MoltenSpoutBlockEntity.resolveTargetSurfaceY(be.getLevel(), be.getTargetPos());
+        }
+        return be.getTargetSurfaceY();
     }
 
     private static float wrap(float value) {

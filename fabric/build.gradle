@@ -31,11 +31,6 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
     modImplementation "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
-    modImplementation "maven.modrinth:forge-config-api-port:${fcap_modrinth_version}"
-    implementation 'com.electronwill.night-config:core:3.8.0'
-    implementation 'com.electronwill.night-config:toml:3.8.0'
-    runtimeOnly 'com.electronwill.night-config:core:3.8.0'
-    runtimeOnly 'com.electronwill.night-config:toml:3.8.0'
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 
     modCompileOnly files(kgFabricJar)

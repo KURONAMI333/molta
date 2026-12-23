@@ -1,6 +1,8 @@
+<p><iframe src="https://www.youtube.com/embed/7bUINSLRb6M" width="800" height="450" frameborder="0" allowfullscreen="allowfullscreen"></iframe></p>
+
 ## Early Preview Release (Work in Progress)
 
-> **This is a playable Preview (`0.1.0-preview`) of Molta.** All four eras are playable from start to finish, while polish, balance, and additional content continue to expand toward `1.0.0`.
+> **This is a playable Preview (`0.2.0-preview`) of Molta.** All four eras are playable from start to finish, while polish, balance, and additional content continue to expand toward `1.0.0`.
 
 Build steam-powered dwarven workshops that crush ores, melt and pour alloys through open troughs, automate logistics with bots and drones, and culminate in a superheated geothermal Magma Core.
 

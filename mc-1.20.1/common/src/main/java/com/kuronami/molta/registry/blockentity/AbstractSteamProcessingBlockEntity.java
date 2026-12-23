@@ -665,6 +665,25 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         }
     }
 
+    /** True when every output slot is filled to its stack limit. */
+    public boolean isOutputFull() {
+        int[] slots = outputSlots();
+        if (slots.length == 0) {
+            return false;
+        }
+        for (int slot : slots) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                return false;
+            }
+            int limit = Math.min(stack.getMaxStackSize(), inventory.getSlotLimit(slot));
+            if (stack.getCount() < limit) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** True when the full {@code stack} fits into the output slots (merge-aware). */
     protected boolean canFitInOutputs(ItemStack stack) {
         if (stack.isEmpty()) {

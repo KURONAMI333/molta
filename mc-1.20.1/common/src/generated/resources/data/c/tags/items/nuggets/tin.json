@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:tin_nugget"
+    "molta:tin_nugget",
+    {
+      "id": "#c:tin_nuggets",
+      "required": false
+    }
   ]
 }

@@ -2,12 +2,18 @@ package com.kuronami.molta.recipe;
 
 import com.google.gson.JsonObject;
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.TagOutputResolverLogic;
 import com.kuronami.molta.registry.ModRecipeSerializers;
 import com.kuronami.molta.registry.ModRecipeTypes;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -16,41 +22,88 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public class RollingRecipe implements Recipe<RollingRecipeInput> {
     private ResourceLocation id = new ResourceLocation(Molta.MODID, "rolling/unbound");
     private final Ingredient input;
     private final int inputCount;
     private final ItemStack result;
+    private final Optional<TagKey<Item>> resultTag;
+    private final int resultCount;
     private final int ticks;
+    private final List<String> preferredNamespaces;
 
     public RollingRecipe(Ingredient input, int inputCount, ItemStack result, int ticks) {
-        this.input = input == null ? Ingredient.EMPTY : input;
-        this.inputCount = Math.max(1, inputCount);
-        this.result = result == null ? ItemStack.EMPTY : result;
-        this.ticks = Math.max(1, ticks);
+        this(input, inputCount, result, Optional.empty(), 1, ticks, List.of());
     }
 
     public RollingRecipe(Ingredient input, int inputCount, ItemStack result) {
         this(input, inputCount, result, 60);
     }
 
-    public RollingRecipe(ResourceLocation id, Ingredient input, int inputCount, ItemStack result, int ticks) {
-        this(input, inputCount, result, ticks);
+    public RollingRecipe(Ingredient input, int inputCount, ItemStack result,
+            Optional<TagKey<Item>> resultTag, int resultCount, int ticks,
+            List<String> preferredNamespaces) {
+        this.input = input == null ? Ingredient.EMPTY : input;
+        this.inputCount = Math.max(1, inputCount);
+        this.result = result == null ? ItemStack.EMPTY : result.copy();
+        this.resultTag = resultTag == null ? Optional.empty() : resultTag;
+        this.resultCount = Math.max(1, resultCount);
+        this.ticks = Math.max(1, ticks);
+        this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+    }
+
+    public RollingRecipe(ResourceLocation id, Ingredient input, int inputCount, ItemStack result,
+            Optional<TagKey<Item>> resultTag, int resultCount, int ticks, List<String> preferredNamespaces) {
+        this(input, inputCount, result, resultTag, resultCount, ticks, preferredNamespaces);
         if (id != null) {
             this.id = id;
         }
     }
 
+    public RollingRecipe(ResourceLocation id, Ingredient input, int inputCount, ItemStack result, int ticks) {
+        this(id, input, inputCount, result, Optional.empty(), 1, ticks, List.of());
+    }
+
     @Override
     public boolean matches(RollingRecipeInput input, Level level) {
         ItemStack stack = input.item();
-        return !stack.isEmpty() && stack.getCount() >= inputCount && this.input.test(stack);
+        if (stack.isEmpty() || stack.getCount() < inputCount || !this.input.test(stack)) {
+            return false;
+        }
+        return !hasUnresolvedOutput();
+    }
+
+    /** Resolves the concrete result stack; empty when a result tag has no members in this level. */
+    public ItemStack resolveResult() {
+        if (!resultTag.isPresent()) {
+            return result.copy();
+        }
+        return resolveTag(resultTag.get(), preferredNamespaces, resultCount);
+    }
+
+    /** Resolves the concrete result stack via the item registry; empty when the tag has no members. */
+    public ItemStack resolveResult(RegistryAccess registries) {
+        if (!resultTag.isPresent()) {
+            return result.copy();
+        }
+        if (registries == null) {
+            return ItemStack.EMPTY;
+        }
+        return resolveResult();
+    }
+
+    /** True when the recipe uses a result tag that currently resolves to no item. */
+    public boolean hasUnresolvedOutput() {
+        return resultTag.isPresent() && resolveResult().isEmpty();
     }
 
     @Override
     public ItemStack assemble(RollingRecipeInput input, RegistryAccess registries) {
-        return result.copy();
+        return resolveResult(registries);
     }
 
     @Override
@@ -60,7 +113,7 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
 
     @Override
     public ItemStack getResultItem(RegistryAccess registries) {
-        return result;
+        return resolveResult(registries);
     }
 
     @Override
@@ -94,11 +147,46 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
     }
 
     public ItemStack getResult() {
-        return result;
+        return resolveResult();
+    }
+
+    public Optional<TagKey<Item>> getResultTag() {
+        return resultTag;
+    }
+
+    public int getResultCount() {
+        return resultCount;
+    }
+
+    public List<String> getPreferredNamespaces() {
+        return preferredNamespaces;
     }
 
     public int getTicks() {
         return ticks;
+    }
+
+    private static ItemStack resolveTag(TagKey<Item> tag, List<String> preferredNamespaces, int count) {
+        var holderSet = BuiltInRegistries.ITEM.getTag(tag);
+        if (holderSet.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        List<String> ids = new ArrayList<>();
+        List<Item> items = new ArrayList<>();
+        for (Holder<Item> holder : holderSet.get()) {
+            holder.unwrapKey().ifPresent(key -> {
+                ids.add(key.location().toString());
+                items.add(holder.value());
+            });
+        }
+        String chosen = TagOutputResolverLogic.selectPreferred(ids, preferredNamespaces);
+        if (chosen != null) {
+            int index = ids.indexOf(chosen);
+            if (index >= 0) {
+                return new ItemStack(items.get(index), Math.max(1, count));
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     public static class Serializer implements RecipeSerializer<RollingRecipe> {
@@ -108,8 +196,15 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
             Ingredient input = MoltaRecipeJsonHelper.ingredient(json, "input");
             int inputCount = MoltaRecipeJsonHelper.getInt(json, "input_count", 1);
             ItemStack result = MoltaRecipeJsonHelper.itemStack(json, "result");
+            ResourceLocation resultTagId = MoltaRecipeJsonHelper.optionalId(json, "result_tag");
+            Optional<TagKey<Item>> resultTag = resultTagId == null
+                    ? Optional.empty()
+                    : Optional.of(TagKey.create(Registries.ITEM, resultTagId));
+            int resultCount = MoltaRecipeJsonHelper.getInt(json, "result_count", 1);
             int ticks = MoltaRecipeJsonHelper.getInt(json, "ticks", 60);
-            return new RollingRecipe(recipeId, input, inputCount, result, ticks);
+            List<String> preferredNamespaces = MoltaRecipeJsonHelper.stringList(json, "preferred_namespaces");
+            return new RollingRecipe(recipeId, input, inputCount, result, resultTag, resultCount, ticks,
+                    preferredNamespaces);
         }
 
         @Override
@@ -117,8 +212,14 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
             Ingredient input = MoltaRecipeJsonHelper.readIngredient(buf);
             int inputCount = buf.readVarInt();
             ItemStack result = MoltaRecipeJsonHelper.readItemStack(buf);
+            Optional<TagKey<Item>> resultTag = buf.readBoolean()
+                    ? Optional.of(MoltaRecipeJsonHelper.readItemTag(buf))
+                    : Optional.empty();
+            int resultCount = buf.readVarInt();
             int ticks = buf.readVarInt();
-            return new RollingRecipe(recipeId, input, inputCount, result, ticks);
+            List<String> preferredNamespaces = MoltaRecipeJsonHelper.readStringList(buf);
+            return new RollingRecipe(recipeId, input, inputCount, result, resultTag, resultCount, ticks,
+                    preferredNamespaces);
         }
 
         @Override
@@ -126,7 +227,11 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
             MoltaRecipeJsonHelper.writeIngredient(buf, recipe.input);
             buf.writeVarInt(recipe.inputCount);
             MoltaRecipeJsonHelper.writeItemStack(buf, recipe.result);
+            buf.writeBoolean(recipe.resultTag.isPresent());
+            recipe.resultTag.ifPresent(tag -> MoltaRecipeJsonHelper.writeItemTag(buf, tag));
+            buf.writeVarInt(recipe.resultCount);
             buf.writeVarInt(recipe.ticks);
+            MoltaRecipeJsonHelper.writeStringList(buf, recipe.preferredNamespaces);
         }
     }
 }

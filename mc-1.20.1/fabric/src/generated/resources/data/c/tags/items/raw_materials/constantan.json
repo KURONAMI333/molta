@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:raw_constantan_ores",
+      "required": false
+    }
+  ]
+}

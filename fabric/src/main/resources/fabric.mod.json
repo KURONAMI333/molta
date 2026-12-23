@@ -39,7 +39,6 @@
     "depends": {
         "fabricloader": ">=${fabric_loader_min_version}",
         "fabric-api": "*",
-        "forgeconfigapiport": ">=21.1.0",
         "geckolib": ">=4.8.0",
         "kuronami_guide": ">=2.2.0 <3.0.0",
         "minecraft": "~1.21.1",

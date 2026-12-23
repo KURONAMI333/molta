@@ -38,7 +38,9 @@ import com.kuronami.molta.registry.block.SteamChargingStandBlock;
 import com.kuronami.molta.registry.block.SteamCrusherBlock;
 import com.kuronami.molta.registry.block.SteamFurnaceBlock;
 import com.kuronami.molta.registry.block.SteamCrafterBlock;
+import com.kuronami.molta.registry.block.SlagDrainBlock;
 import com.kuronami.molta.registry.block.SteamBreakerBlock;
+import com.kuronami.molta.registry.block.SteamPlacerBlock;
 import com.kuronami.molta.registry.block.FluidBottlerBlock;
 import com.kuronami.molta.registry.block.SteamPumpBlock;
 import com.kuronami.molta.registry.block.SteamRollerBlock;
@@ -57,6 +59,7 @@ import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamPlacerBlockEntity;
 import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
 import com.kuronami.molta.sound.MoltaSoundCues;
 import net.minecraft.core.BlockPos;
@@ -254,6 +257,8 @@ public final class HammerPickupHelper {
             clearInventory(machine.getInventory());
         } else if (be instanceof SteamBreakerBlockEntity breaker) {
             clearInventory(breaker.getInventory());
+        } else if (be instanceof SteamPlacerBlockEntity placer) {
+            clearInventory(placer.getInventory());
         } else if (be instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity dock) {
             clearInventory(dock.getInventory());
         } else if (be instanceof com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity dock) {
@@ -330,6 +335,7 @@ public final class HammerPickupHelper {
                 || block instanceof SteamChargingStandBlock
                 || block instanceof SteamCrafterBlock
                 || block instanceof SteamBreakerBlock
+                || block instanceof SteamPlacerBlock
                 || block instanceof MetalCrateBlock
                 || block instanceof FluidBottlerBlock
                 || block instanceof com.kuronami.molta.registry.block.SteamScavengerDockBlock
@@ -351,7 +357,8 @@ public final class HammerPickupHelper {
                 || block instanceof HeavyBlastDoorBlock
                 || block instanceof BlastDoorPartBlock
                 || block instanceof HighPressureBoilerControllerBlock
-                || block instanceof HpBoilerPartBlock;
+                || block instanceof HpBoilerPartBlock
+                || block instanceof SlagDrainBlock;
     }
 
     private static boolean isEligibleBlockEntity(BlockEntity be) {
@@ -366,6 +373,7 @@ public final class HammerPickupHelper {
                 || be instanceof MagmaCoreBlockEntity
                 || be instanceof SteamChargingStandBlockEntity
                 || be instanceof SteamBreakerBlockEntity
+                || be instanceof SteamPlacerBlockEntity
                 || be instanceof MetalCrateBlockEntity
                 || be instanceof com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity
                 || be instanceof com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity

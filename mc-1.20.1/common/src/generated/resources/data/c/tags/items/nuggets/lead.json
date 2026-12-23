@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:lead_nugget"
+    "molta:lead_nugget",
+    {
+      "id": "#c:lead_nuggets",
+      "required": false
+    }
   ]
 }

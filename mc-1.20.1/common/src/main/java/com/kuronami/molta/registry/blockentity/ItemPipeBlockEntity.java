@@ -1,5 +1,7 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.FilterStockLogic;
+import com.kuronami.molta.logic.RoundRobinCursorLogic;
 import com.kuronami.molta.logic.TubePathLogic;
 import com.kuronami.molta.network.ModNetworking;
 import com.kuronami.molta.registry.ModBlockEntities;
@@ -41,6 +43,8 @@ import com.kuronami.molta.transfer.BlockItemCache;
  */
 public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFaces {
     private int blockedMask;
+    private boolean roundRobin;
+    private int roundRobinCursor;
     public static final int MAX_NETWORK_NODES = 64;
     public static final int MAX_ITEMS_PER_RUN = 8;
     public static final int INTERVAL_TICKS = 10;
@@ -77,16 +81,41 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
         }
     }
 
+    public boolean isRoundRobin() {
+        return roundRobin;
+    }
+
+    public void setRoundRobin(boolean roundRobin) {
+        if (this.roundRobin != roundRobin) {
+            this.roundRobin = roundRobin;
+            setChanged();
+        }
+    }
+
+    /** Flips round-robin routing and returns the new state. */
+    public boolean toggleRoundRobin() {
+        setRoundRobin(!roundRobin);
+        return roundRobin;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.putInt("BlockedMask", blockedMask);
+        if (roundRobin) {
+            tag.putBoolean("RoundRobin", true);
+        }
+        if (roundRobinCursor > 0) {
+            tag.putInt("RoundRobinCursor", roundRobinCursor);
+        }
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
         blockedMask = tag.getInt("BlockedMask");
+        roundRobin = tag.getBoolean("RoundRobin");
+        roundRobinCursor = Math.max(0, tag.getInt("RoundRobinCursor"));
     }
 
     public void serverTick() {
@@ -113,7 +142,7 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
      * One reachable destination inventory: its handler, the arrival pipe
      * feeding it, and the direction steps from this pipe to that arrival pipe.
      */
-    public record Destination(MoltaItemHandler handler, BlockPos pipePos, byte[] dirSteps) {
+    public record Destination(MoltaItemHandler handler, BlockPos pipePos, byte[] dirSteps, int priority) {
     }
 
     private int extractAndRoute(ServerLevel serverLevel, MoltaItemHandler source, int budget) {
@@ -122,15 +151,17 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
         if (destinations.isEmpty()) {
             return 0;
         }
+        int[] priorities = prioritiesOf(destinations);
         Set<BlockPos> notified = new LinkedHashSet<>();
         for (int slot = 0; slot < source.getSlots() && moved < budget; slot++) {
             ItemStack simulated = source.extractItem(slot, budget - moved, true);
             if (simulated.isEmpty()) {
                 continue;
             }
+            int[] order = RoundRobinCursorLogic.orderedIndicesByPriority(priorities, roundRobinCursor, roundRobin);
             ItemStack remainder = simulated.copy();
-            for (Destination dest : destinations) {
-                remainder = MoltaTransfer.insertItem(dest.handler(), remainder, true);
+            for (int destIndex : order) {
+                remainder = MoltaTransfer.insertItem(destinations.get(destIndex).handler(), remainder, true);
                 if (remainder.isEmpty()) {
                     break;
                 }
@@ -144,15 +175,24 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
                 continue;
             }
             ItemStack left = extracted;
-            for (Destination dest : destinations) {
+            int lastUsed = -1;
+            for (int destIndex : order) {
+                Destination dest = destinations.get(destIndex);
                 int before = left.getCount();
                 left = MoltaTransfer.insertItem(dest.handler(), left, false);
-                if (left.getCount() < before && notified.add(dest.pipePos())) {
-                    notifyTubeTransit(serverLevel, dest, extracted);
+                if (left.getCount() < before) {
+                    lastUsed = destIndex;
+                    if (notified.add(dest.pipePos())) {
+                        notifyTubeTransit(serverLevel, dest, extracted);
+                    }
                 }
                 if (left.isEmpty()) {
                     break;
                 }
+            }
+            if (roundRobin && lastUsed >= 0) {
+                roundRobinCursor = RoundRobinCursorLogic.advanceCursor(roundRobinCursor, destinations.size(), lastUsed);
+                setChanged();
             }
             if (!left.isEmpty()) {
                 ItemEntity entity = new ItemEntity(serverLevel,
@@ -193,18 +233,63 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
         }
         BlockPos excluded = fromSide == null ? null : worldPosition.relative(fromSide).immutable();
         List<Destination> destinations = collectDestinationsWithPaths(serverLevel, excluded);
+        if (destinations.isEmpty()) {
+            return stack;
+        }
+        int[] order = RoundRobinCursorLogic.orderedIndicesByPriority(
+                prioritiesOf(destinations), roundRobinCursor, roundRobin);
         ItemStack remainder = stack;
-        for (Destination dest : destinations) {
+        int lastUsed = -1;
+        for (int destIndex : order) {
+            Destination dest = destinations.get(destIndex);
             int before = remainder.getCount();
             remainder = MoltaTransfer.insertItem(dest.handler(), remainder, simulate);
-            if (!simulate && remainder.getCount() < before) {
-                notifyTubeTransit(serverLevel, dest, stack);
+            if (remainder.getCount() < before) {
+                lastUsed = destIndex;
+                if (!simulate) {
+                    notifyTubeTransit(serverLevel, dest, stack);
+                }
             }
             if (remainder.isEmpty()) {
                 break;
             }
         }
+        if (!simulate && roundRobin && lastUsed >= 0) {
+            roundRobinCursor = RoundRobinCursorLogic.advanceCursor(roundRobinCursor, destinations.size(), lastUsed);
+            setChanged();
+        }
         return remainder;
+    }
+
+    /**
+     * Counts items matching {@code template} (item type only) in every NORMAL
+     * destination reachable through this pipe network, optionally skipping
+     * the neighbour on {@code excludedSide}.
+     */
+    public int countMatching(ItemStack template, @Nullable Direction excludedSide) {
+        if (template == null || template.isEmpty() || level == null || !(level instanceof ServerLevel serverLevel)) {
+            return 0;
+        }
+        BlockPos excluded = excludedSide == null ? null : worldPosition.relative(excludedSide).immutable();
+        int total = 0;
+        for (Destination dest : collectDestinationsWithPaths(serverLevel, excluded)) {
+            MoltaItemHandler handler = dest.handler();
+            for (int slot = 0; slot < handler.getSlots(); slot++) {
+                ItemStack stack = handler.getStackInSlot(slot);
+                if (!stack.isEmpty() && ItemStack.isSameItem(stack, template)) {
+                    total += stack.getCount();
+                }
+            }
+        }
+        return total;
+    }
+
+    private static int[] prioritiesOf(List<Destination> destinations) {
+        int[] priorities = new int[destinations.size()];
+        for (int i = 0; i < priorities.length; i++) {
+            priorities[i] = destinations.get(i).priority();
+        }
+        return priorities;
     }
 
     /** NORMAL-connected non-pipe inventories reachable through the pipe BFS, with their routes. */
@@ -221,6 +306,7 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
             @Nullable BlockPos excludedPos) {
         List<Destination> destinations = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
+        Set<BlockPos> seenTargets = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         Map<BlockPos, BlockPos> parent = new HashMap<>();
         BlockPos start = worldPosition.immutable();
@@ -248,15 +334,46 @@ public class ItemPipeBlockEntity extends BlockEntity implements IPipeBlockedFace
                         queue.add(neighborPos);
                     }
                 } else if (!neighborPos.equals(excludedPos)) {
+                    BlockPos targetKey = canonicalTargetPos(neighborPos, neighborState);
+                    if (!seenTargets.add(targetKey)) {
+                        continue;
+                    }
                     MoltaItemHandler handler = MoltaTransfer.get().findBlockItem(serverLevel, neighborPos, dir.getOpposite());
                     if (handler != null) {
+                        var be = serverLevel.getBlockEntity(neighborPos);
+                        int priority;
+                        if (be instanceof ItemFilterBlockEntity filter) {
+                            priority = filter.getPriority();
+                        } else if (be instanceof SlagDrainBlockEntity) {
+                            priority = FilterStockLogic.PRIORITY_OVERFLOW;
+                        } else {
+                            priority = FilterStockLogic.PRIORITY_NORMAL;
+                        }
                         destinations.add(new Destination(handler, pipePos.immutable(),
-                                reconstructPath(parent, start, pipePos)));
+                                reconstructPath(parent, start, pipePos), priority));
                     }
                 }
             }
         }
+        destinations.sort((a, b) -> Integer.compare(b.priority(), a.priority()));
         return destinations;
+    }
+
+    /**
+     * Normalizes a destination block position so two pipe faces touching the
+     * same inventory (including both halves of a double chest) count once.
+     */
+    private static BlockPos canonicalTargetPos(BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof net.minecraft.world.level.block.ChestBlock
+                && state.hasProperty(net.minecraft.world.level.block.ChestBlock.TYPE)) {
+            var type = state.getValue(net.minecraft.world.level.block.ChestBlock.TYPE);
+            if (type != net.minecraft.world.level.block.state.properties.ChestType.SINGLE) {
+                Direction connected = net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state);
+                BlockPos other = pos.relative(connected);
+                return pos.compareTo(other) <= 0 ? pos.immutable() : other.immutable();
+            }
+        }
+        return pos.immutable();
     }
 
     private static TubePathLogic.P toPure(BlockPos pos) {

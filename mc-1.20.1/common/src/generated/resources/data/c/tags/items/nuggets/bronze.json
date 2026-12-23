@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:bronze_nugget"
+    "molta:bronze_nugget",
+    {
+      "id": "#c:bronze_nuggets",
+      "required": false
+    }
   ]
 }

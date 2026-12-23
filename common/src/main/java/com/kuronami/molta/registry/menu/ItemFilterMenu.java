@@ -13,9 +13,11 @@ import com.kuronami.molta.transfer.MoltaSlot;
 
 public class ItemFilterMenu extends AbstractContainerMenu {
     public static final int BUTTON_TOGGLE_MODE = 0;
+    public static final int BUTTON_CYCLE_PRIORITY = 1;
+    public static final int BUTTON_CYCLE_STOCK = 2;
 
     private final ItemFilterBlockEntity filter;
-    private final IntSplitContainerData data = new IntSplitContainerData(1);
+    private final IntSplitContainerData data = new IntSplitContainerData(3);
 
     public ItemFilterMenu(int windowId, Inventory playerInventory, BlockPos pos) {
         this(windowId, playerInventory, resolveFilter(playerInventory, pos));
@@ -67,14 +69,28 @@ public class ItemFilterMenu extends AbstractContainerMenu {
             return;
         }
         data.setValue(0, filter.isWhitelist() ? 1 : 0);
+        data.setValue(1, filter.getPriority());
+        data.setValue(2, filter.getStockLimit());
     }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id == BUTTON_TOGGLE_MODE && filter != null) {
-            filter.toggleMode();
-            refreshFromFilter();
-            return true;
+        if (filter != null) {
+            if (id == BUTTON_TOGGLE_MODE) {
+                filter.toggleMode();
+                refreshFromFilter();
+                return true;
+            }
+            if (id == BUTTON_CYCLE_PRIORITY) {
+                filter.cyclePriority();
+                refreshFromFilter();
+                return true;
+            }
+            if (id == BUTTON_CYCLE_STOCK) {
+                filter.cycleStockLimit();
+                refreshFromFilter();
+                return true;
+            }
         }
         return super.clickMenuButton(player, id);
     }

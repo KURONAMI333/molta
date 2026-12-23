@@ -42,7 +42,6 @@
         "minecraft": "~1.20.1",
         "java": ">=${java_version}",
         "geckolib": ">=4.8.0",
-        "forgeconfigapiport": ">=8.0.0",
         "kuronami_guide": ">=2.2.0 <3.0.0"
     },
     "suggests": {

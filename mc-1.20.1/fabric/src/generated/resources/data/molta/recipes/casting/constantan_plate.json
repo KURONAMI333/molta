@@ -12,7 +12,7 @@
   "cast": {
     "item": "molta:plate_cast"
   },
-  "fluid": "c:molten_constantan",
+  "fluid": "molta:molten_constantan",
   "preferred_namespaces": [
     "create",
     "immersiveengineering",

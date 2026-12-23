@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:lead_dust"
+    "molta:lead_dust",
+    {
+      "id": "#c:lead_dusts",
+      "required": false
+    }
   ]
 }

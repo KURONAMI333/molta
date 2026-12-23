@@ -4,7 +4,7 @@
   "cast": {
     "item": "molta:plate_cast"
   },
-  "fluid": "c:molten_gold",
+  "fluid": "molta:molten_gold",
   "result": {
     "count": 1,
     "id": "molta:gold_plate"

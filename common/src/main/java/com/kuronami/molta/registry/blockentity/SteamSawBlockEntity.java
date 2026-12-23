@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.StonecuttingSelectionLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.DynamicSawingResolver;
@@ -11,9 +12,11 @@ import com.kuronami.molta.registry.ModRecipeTypes;
 import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.menu.SteamSawMenu;
+import com.kuronami.molta.transfer.MoltaItemInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -28,12 +31,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.block.state.BlockState;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
@@ -45,6 +51,8 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
 
     private final MachineAnimation<SteamSawBlockEntity> animation =
             new MachineAnimation<>(this, MachineAnimation.machineIdOf(this), this::isActive, this::visualStage);
+
+    private final MoltaItemInventory stonecuttingTarget = new MoltaItemInventory(1);
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
@@ -96,6 +104,10 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
         return getBlockState().getValue(SteamSawBlock.FACING);
     }
 
+    public MoltaItemInventory getStonecuttingTarget() {
+        return stonecuttingTarget;
+    }
+
     public int getProgress() {
         return progress;
     }
@@ -142,15 +154,28 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
             secondaryChance = sawingRecipe.getSecondaryChance();
             recipeTicks = sawingRecipe.getTicks();
         } else {
-            var stonecutting = level.getRecipeManager()
-                    .getRecipeFor(RecipeType.STONECUTTING, new SingleRecipeInput(input), level);
-            if (stonecutting.isEmpty()) {
+            List<RecipeHolder<StonecutterRecipe>> candidates = level.getRecipeManager()
+                    .getRecipesFor(RecipeType.STONECUTTING, new SingleRecipeInput(input), level);
+            if (candidates.isEmpty()) {
                 progress = 0;
                 effectiveTicks = BASE_TICKS;
                 setActive(false);
                 return;
             }
-            primary = stonecutting.get().value().assemble(new SingleRecipeInput(input), level.registryAccess());
+            List<String> resultIds = new ArrayList<>(candidates.size());
+            for (RecipeHolder<StonecutterRecipe> holder : candidates) {
+                resultIds.add(resultId(holder.value().getResultItem(level.registryAccess())));
+            }
+            ItemStack target = stonecuttingTarget.getStackInSlot(0);
+            String targetId = target.isEmpty() ? "" : resultId(target);
+            int selected = StonecuttingSelectionLogic.selectIndex(resultIds, targetId);
+            if (selected < 0) {
+                progress = 0;
+                effectiveTicks = BASE_TICKS;
+                setActive(false);
+                return;
+            }
+            primary = candidates.get(selected).value().assemble(new SingleRecipeInput(input), level.registryAccess());
             if (primary.isEmpty()) {
                 progress = 0;
                 effectiveTicks = BASE_TICKS;
@@ -196,6 +221,10 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
             }
             progress = 0;
         }
+    }
+
+    private static String resultId(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     @Override
@@ -244,6 +273,10 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
         super.saveAdditional(tag, provider);
         tag.putInt("Progress", progress);
         tag.putInt("EffectiveTicks", effectiveTicks);
+        ItemStack target = stonecuttingTarget.getStackInSlot(0);
+        if (!target.isEmpty()) {
+            tag.put("StonecuttingTarget", target.save(provider));
+        }
     }
 
     @Override
@@ -251,6 +284,10 @@ public class SteamSawBlockEntity extends AbstractSteamProcessingBlockEntity impl
         super.loadAdditional(tag, provider);
         progress = tag.getInt("Progress");
         effectiveTicks = tag.contains("EffectiveTicks") ? tag.getInt("EffectiveTicks") : BASE_TICKS;
+        if (tag.contains("StonecuttingTarget")) {
+            stonecuttingTarget.setStackInSlot(0,
+                    ItemStack.parse(provider, tag.get("StonecuttingTarget")).orElse(ItemStack.EMPTY));
+        }
         if (tag.contains("Deployed")) {
             animation.markDeployed();
         }

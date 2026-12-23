@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:iron_dust"
+    "molta:iron_dust",
+    {
+      "id": "#c:iron_dusts",
+      "required": false
+    }
   ]
 }

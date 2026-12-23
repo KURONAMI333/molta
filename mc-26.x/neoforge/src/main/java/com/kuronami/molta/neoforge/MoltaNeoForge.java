@@ -2,7 +2,6 @@ package com.kuronami.molta.neoforge;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.config.MoltaConfig;
-import com.kuronami.molta.neoforge.adapter.MoltaConfigRegistration;
 import com.kuronami.molta.neoforge.adapter.NeoMoltaClientPlatform;
 import com.kuronami.molta.neoforge.adapter.MoltaNeoForgeClientRegistration;
 import com.kuronami.molta.neoforge.adapter.NeoMoltaNetwork;
@@ -16,6 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
 
 @Mod(Molta.MODID)
 public final class MoltaNeoForge {
@@ -32,7 +32,7 @@ public final class MoltaNeoForge {
             MoltaClientPlatform.init(NeoMoltaClientPlatform.INSTANCE);
             MoltaNeoForgeClientRegistration.init(modEventBus);
         }
-        MoltaConfigRegistration.register(modContainer, MoltaConfig.spec());
+        MoltaConfig.load(FMLPaths.CONFIGDIR.get());
         NeoRegistryBridge.bootstrap(modEventBus);
         modEventBus.addListener(NeoMoltaNetwork::registerPayloads);
         Molta.LOGGER.info("Molta initialized (NeoForge)");

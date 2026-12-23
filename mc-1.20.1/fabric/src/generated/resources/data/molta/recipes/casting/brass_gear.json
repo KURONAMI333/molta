@@ -12,7 +12,7 @@
   "cast": {
     "item": "molta:gear_cast"
   },
-  "fluid": "c:molten_brass",
+  "fluid": "molta:molten_brass",
   "preferred_namespaces": [
     "create",
     "immersiveengineering",

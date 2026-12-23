@@ -78,7 +78,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CAST_IRON_CRATE.get(), ModBlocks.BRONZE_CRATE.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         pickaxe.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
-                ModBlocks.FLUID_BOTTLER.get());
+                ModBlocks.STEAM_PLACER.get(), ModBlocks.FLUID_BOTTLER.get(), ModBlocks.SLAG_DRAIN.get());
         pickaxe.add(ModBlocks.STEAM_SCAVENGER_DOCK.get(), ModBlocks.STEAM_HARVESTER_DOCK.get(),
                 ModBlocks.STEAM_DRONE_PORT.get());
         for (String metal : ModBlocks.METALS) {
@@ -106,7 +106,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.SUBTERRANEAN_BORE.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get(),
                 ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
-                ModBlocks.FLUID_BOTTLER.get());
+                ModBlocks.STEAM_PLACER.get(), ModBlocks.FLUID_BOTTLER.get(), ModBlocks.SLAG_DRAIN.get());
         this.tag(ModBlocks.PIPE_CONNECTABLE).add(ModBlocks.STEAM_SCAVENGER_DOCK.get(),
                 ModBlocks.STEAM_HARVESTER_DOCK.get(), ModBlocks.STEAM_DRONE_PORT.get());
 
@@ -155,7 +155,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get());
         needsIron.add(ModBlocks.STEAM_CRAFTER.get(), ModBlocks.STEAM_BREAKER.get(),
-                ModBlocks.FLUID_BOTTLER.get());
+                ModBlocks.STEAM_PLACER.get(), ModBlocks.FLUID_BOTTLER.get(), ModBlocks.SLAG_DRAIN.get());
         needsIron.add(ModBlocks.STEAM_SCAVENGER_DOCK.get(), ModBlocks.STEAM_HARVESTER_DOCK.get(),
                 ModBlocks.STEAM_DRONE_PORT.get());
 

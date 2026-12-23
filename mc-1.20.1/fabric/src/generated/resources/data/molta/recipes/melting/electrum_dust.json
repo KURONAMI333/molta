@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:dusts/electrum"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:dusts/electrum"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_electrum"
+  }
+}

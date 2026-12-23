@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import java.util.List;
 
 public class SteamSawScreen extends AbstractSteamMachineScreen<SteamSawMenu> {
     private static final ResourceLocation TEXTURE =
@@ -18,6 +19,8 @@ public class SteamSawScreen extends AbstractSteamMachineScreen<SteamSawMenu> {
     private static final int ARROW_V = 52;
     private static final int ARROW_W = 23;
     private static final int ARROW_H = 17;
+    private static final int GHOST_SLOT_X = SteamSawMenu.GHOST_SLOT_X;
+    private static final int GHOST_SLOT_Y = SteamSawMenu.GHOST_SLOT_Y;
 
     public SteamSawScreen(SteamSawMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -63,6 +66,24 @@ public class SteamSawScreen extends AbstractSteamMachineScreen<SteamSawMenu> {
             drawArrow(guiGraphics, data.value(1), data.value(2));
         }
         renderPressureReadout(guiGraphics, menu.machine(), menu.data() == null ? 0 : menu.data().value(0), mouseX, mouseY);
+        drawGhostSlot(guiGraphics);
+    }
+
+    private void drawGhostSlot(GuiGraphics guiGraphics) {
+        int x = leftPos + GHOST_SLOT_X - 1;
+        int y = topPos + GHOST_SLOT_Y - 1;
+        guiGraphics.fill(x, y, x + 18, y + 18, 0xFF2A2118);
+        guiGraphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF14181E);
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        super.renderTooltip(guiGraphics, mouseX, mouseY);
+        if (menu.getCarried().isEmpty() && hoveredSlot != null && !hoveredSlot.hasItem()
+                && hoveredSlot.x == GHOST_SLOT_X && hoveredSlot.y == GHOST_SLOT_Y) {
+            guiGraphics.renderComponentTooltip(font,
+                    List.of(Component.translatable("gui.molta.saw.stonecutting_target")), mouseX, mouseY);
+        }
     }
 
     private void drawArrow(GuiGraphics guiGraphics, int progress, int effectiveTicks) {

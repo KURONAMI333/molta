@@ -120,7 +120,6 @@ processResources {
             'fabric_version'               : fabric_version,
             'fabric_loader_version'        : fabric_loader_version,
             'fabric_loader_min_version'    : fabric_loader_min_version,
-            'fcap_version'                 : fcap_version,
             'mod_name'                     : mod_name,
             'mod_author'                   : mod_author,
             'mod_authors'                  : mod_authors,

@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "molta:quenching",
+  "input": {
+    "item": "minecraft:andesite"
+  },
+  "quench_fluid": {
+    "amount": 16,
+    "id": "molta:molten_zinc"
+  },
+  "result": {
+    "count": 1,
+    "id": "create:andesite_alloy"
+  },
+  "ticks": 60
+}

@@ -14,6 +14,7 @@ import com.kuronami.molta.data.ModItemTagsProvider;
 import com.kuronami.molta.data.ModLanguageProviderEn;
 import com.kuronami.molta.data.ModLanguageProviderJa;
 import com.kuronami.molta.data.ModLootTableProvider;
+import com.kuronami.molta.data.ModCompatJsonRecipeProvider;
 import com.kuronami.molta.data.ModRecipeProvider;
 import com.kuronami.molta.neoforge.adapter.NeoMoltaClientPlatform;
 import com.kuronami.molta.neoforge.adapter.NeoMoltaNetwork;
@@ -52,7 +53,7 @@ public final class MoltaNeoForge {
         if (FMLEnvironment.dist.isClient()) {
             MoltaClientPlatform.init(NeoMoltaClientPlatform.INSTANCE);
         }
-        modContainer.registerConfig(ModConfig.Type.SERVER, MoltaConfig.spec());
+        MoltaConfig.load(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
         NeoRegistryBridge.bootstrap(modEventBus);
         modEventBus.addListener(NeoMoltaNetwork::registerPayloads);
         modEventBus.addListener(this::gatherData);
@@ -79,6 +80,7 @@ public final class MoltaNeoForge {
                 new ModBiomeTagsProvider(output, lookup, Molta.MODID, existingFileHelper));
 
         generator.addProvider(event.includeServer(), new ModRecipeProvider(output, lookup));
+        generator.addProvider(event.includeServer(), new ModCompatJsonRecipeProvider(output));
         generator.addProvider(event.includeServer(), new ModDataMapProvider(output, lookup));
         generator.addProvider(event.includeServer(), new ModAdvancementProvider(output, lookup));
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.<ResourceKey<LootTable>>of(),

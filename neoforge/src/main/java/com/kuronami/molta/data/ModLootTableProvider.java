@@ -180,7 +180,9 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.LARGE_BRONZE_VAULT.get());
         dropSelf(ModBlocks.STEAM_CRAFTER.get());
         dropSelf(ModBlocks.STEAM_BREAKER.get());
+        dropSelf(ModBlocks.STEAM_PLACER.get());
         dropSelf(ModBlocks.FLUID_BOTTLER.get());
+        dropSelf(ModBlocks.SLAG_DRAIN.get());
         dropSelf(ModBlocks.STEAM_SCAVENGER_DOCK.get());
         dropSelf(ModBlocks.STEAM_HARVESTER_DOCK.get());
         dropSelf(ModBlocks.STEAM_DRONE_PORT.get());

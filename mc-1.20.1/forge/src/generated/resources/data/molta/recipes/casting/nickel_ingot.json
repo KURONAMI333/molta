@@ -13,6 +13,13 @@
   "cast": {
     "item": "molta:ingot_cast"
   },
-  "fluid": "forge:molten_nickel",
+  "fluid": "molta:molten_nickel",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
   "result_tag": "forge:ingots/nickel"
 }

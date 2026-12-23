@@ -36,11 +36,13 @@ import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
 import com.kuronami.molta.registry.blockentity.QuenchingBathBlockEntity;
 import com.kuronami.molta.registry.blockentity.SidePortBlockEntity;
+import com.kuronami.molta.registry.blockentity.SlagDrainBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamPlacerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPumpBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamScavengerDockBlockEntity;
 import com.kuronami.molta.registry.blockentity.SubterraneanRelayBlockEntity;
@@ -106,11 +108,13 @@ class MoltaHandlerRollbackContractTest {
             PressureRegulatorBlockEntity.class,
             QuenchingBathBlockEntity.class,
             SidePortBlockEntity.class,
+            SlagDrainBlockEntity.class,
             SteamBoilerBlockEntity.class,
             SteamBreakerBlockEntity.class,
             SteamChargingStandBlockEntity.class,
             SteamDronePortBlockEntity.class,
             SteamHarvesterDockBlockEntity.class,
+            SteamPlacerBlockEntity.class,
             SteamPumpBlockEntity.class,
             SteamScavengerDockBlockEntity.class,
             SubterraneanRelayBlockEntity.class,
@@ -169,7 +173,7 @@ class MoltaHandlerRollbackContractTest {
 
     @Test
     void all35CustomHandlerOwnersImplementSnapshotContract() throws Exception {
-        assertEquals(35, ALL_35_HANDLER_OWNER_CLASSES.size(), "expected 35 custom handler owner files");
+        assertEquals(37, ALL_35_HANDLER_OWNER_CLASSES.size(), "expected 37 custom handler owner files");
         List<String> missing = new ArrayList<>();
         int verifiedHandlers = 0;
 
@@ -225,14 +229,16 @@ class MoltaHandlerRollbackContractTest {
             FluidBottlerBlockEntity.class,
             ItemFilterBlockEntity.class,
             SidePortBlockEntity.class,
+            SlagDrainBlockEntity.class,
             SteamBreakerBlockEntity.class,
             SteamCrafterBlockEntity.class,
             SteamHarvesterDockBlockEntity.class,
+            SteamPlacerBlockEntity.class,
             SteamScavengerDockBlockEntity.class);
 
     @Test
     void allNineItemWrapperHandlersImplementSnapshotContract() throws Exception {
-        assertEquals(9, ITEM_WRAPPER_OWNER_CLASSES.size(), "expected 9 item wrapper owner classes");
+        assertEquals(11, ITEM_WRAPPER_OWNER_CLASSES.size(), "expected 11 item wrapper owner classes");
         for (Class<?> owner : ITEM_WRAPPER_OWNER_CLASSES) {
             List<Class<?>> handlerClasses = new ArrayList<>();
             for (Class<?> nested : owner.getDeclaredClasses()) {

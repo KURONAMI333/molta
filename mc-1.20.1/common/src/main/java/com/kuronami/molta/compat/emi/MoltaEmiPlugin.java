@@ -125,11 +125,13 @@ public class MoltaEmiPlugin implements EmiPlugin {
                         || (key instanceof Fluid fluid && hiddenFluids.contains(fluid));
             });
         }
-        recipeManager.getAllRecipesFor(ModRecipeTypes.CRUSHING.get())
+        recipeManager.getAllRecipesFor(ModRecipeTypes.CRUSHING.get()).stream()
+                .filter(recipe -> !recipe.hasUnresolvedOutput())
                 .forEach(recipe -> registry.addRecipe(new CrushingEmiRecipe(recipe)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.STEAM_SMELTING.get())
                 .forEach(recipe -> registry.addRecipe(new SteamSmeltingEmiRecipe(recipe)));
-        recipeManager.getAllRecipesFor(ModRecipeTypes.ROLLING.get())
+        recipeManager.getAllRecipesFor(ModRecipeTypes.ROLLING.get()).stream()
+                .filter(recipe -> !recipe.hasUnresolvedOutput())
                 .forEach(recipe -> registry.addRecipe(new RollingEmiRecipe(recipe)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.MELTING.get()).stream()
                 .filter(recipe -> registryAccess == null
@@ -142,12 +144,15 @@ public class MoltaEmiPlugin implements EmiPlugin {
         recipeManager.getAllRecipesFor(ModRecipeTypes.CASTING.get()).stream()
                 .filter(recipe -> emiLevel == null || !recipe.resolveResult(emiLevel).isEmpty())
                 .forEach(recipe -> registry.addRecipe(new CastingEmiRecipe(recipe)));
-        recipeManager.getAllRecipesFor(ModRecipeTypes.WASHING.get())
+        recipeManager.getAllRecipesFor(ModRecipeTypes.WASHING.get()).stream()
+                .filter(recipe -> !recipe.hasUnresolvedOutput())
                 .forEach(recipe -> registry.addRecipe(new WashingEmiRecipe(recipe)));
-        recipeManager.getAllRecipesFor(ModRecipeTypes.SAWING.get())
+        recipeManager.getAllRecipesFor(ModRecipeTypes.SAWING.get()).stream()
+                .filter(recipe -> !recipe.hasUnresolvedOutput())
                 .forEach(recipe -> registry.addRecipe(new SawingEmiRecipe(recipe)));
         if (registryAccess != null) {
-            DynamicSawingResolver.collectDynamicRecipeHolders(recipeManager, registryAccess, emiLevel)
+            DynamicSawingResolver.collectDynamicRecipeHolders(recipeManager, registryAccess, emiLevel).stream()
+                    .filter(recipe -> !recipe.hasUnresolvedOutput())
                     .forEach(recipe -> registry.addRecipe(new SawingEmiRecipe(recipe)));
         }
         recipeManager.getAllRecipesFor(ModRecipeTypes.DISTILLING.get())

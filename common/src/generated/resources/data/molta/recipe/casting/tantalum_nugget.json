@@ -4,7 +4,7 @@
   "cast": {
     "item": "molta:nugget_cast"
   },
-  "fluid": "c:molten_tantalum",
+  "fluid": "molta:molten_tantalum",
   "result": {
     "count": 1,
     "id": "molta:tantalum_nugget"

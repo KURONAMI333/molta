@@ -1,0 +1,17 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "molta:crushing",
+  "input": {
+    "item": "ae2:sky_stone_block"
+  },
+  "primary_output": {
+    "count": 1,
+    "id": "ae2:sky_dust"
+  },
+  "ticks": 100
+}

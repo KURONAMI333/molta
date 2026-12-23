@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.FilterStockLogic;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.block.ItemFilterBlock;
 import com.kuronami.molta.registry.menu.ItemFilterMenu;
@@ -41,6 +42,8 @@ public class ItemFilterBlockEntity extends BlockEntity {
     private final Map<Direction, BlockItemCache> caches =
             new EnumMap<>(Direction.class);
     private boolean whitelist = true;
+    private int priority = FilterStockLogic.PRIORITY_NORMAL;
+    private int stockLimit = 0;
     private final MoltaItemHandler bufferHandler = new BufferHandler();
 
     public ItemFilterBlockEntity(BlockPos pos, BlockState state) {
@@ -60,6 +63,100 @@ public class ItemFilterBlockEntity extends BlockEntity {
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    public int getPriority() {
+        return priority;
+    }
+
+    public int cyclePriority() {
+        priority = FilterStockLogic.cyclePriority(priority);
+        syncToClients();
+        return priority;
+    }
+
+    public int getStockLimit() {
+        return stockLimit;
+    }
+
+    public int cycleStockLimit() {
+        stockLimit = FilterStockLogic.cycleStockLimit(stockLimit);
+        syncToClients();
+        return stockLimit;
+    }
+
+    private void syncToClients() {
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** Stock of {@code template} in this filter's buffer plus all downstream storage. */
+    private int currentTargetStock(ItemStack template) {
+        if (template == null || template.isEmpty()) {
+            return 0;
+        }
+        int total = targetOnlyStock(template);
+        ItemStack buffered = inventory.getStackInSlot(BUFFER_SLOT);
+        if (!buffered.isEmpty() && ItemStack.isSameItem(buffered, template)) {
+            total += buffered.getCount();
+        }
+        return total;
+    }
+
+    /** Stock of {@code template} downstream of the filter, excluding its own buffer. */
+    private int targetOnlyStock(ItemStack template) {
+        if (template == null || template.isEmpty()) {
+            return 0;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return 0;
+        }
+        Direction facing = getBlockState().getValue(ItemFilterBlock.FACING);
+        if (serverLevel.getBlockEntity(worldPosition.relative(facing)) instanceof ItemPipeBlockEntity pipe) {
+            return pipe.countMatching(template, facing.getOpposite());
+        }
+        MoltaItemHandler output = neighborHandler(facing, serverLevel);
+        if (output == null) {
+            return 0;
+        }
+        int total = 0;
+        for (int slot = 0; slot < output.getSlots(); slot++) {
+            ItemStack stack = output.getStackInSlot(slot);
+            if (!stack.isEmpty() && ItemStack.isSameItem(stack, template)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    private int inputAllowance(ItemStack stack) {
+        if (stockLimit <= FilterStockLogic.STOCK_UNLIMITED) {
+            return stack.getCount();
+        }
+        return FilterStockLogic.allowedToInsert(currentTargetStock(stack), stockLimit, stack.getCount());
+    }
+
+    private int outputAllowance(ItemStack stack) {
+        if (stockLimit <= FilterStockLogic.STOCK_UNLIMITED) {
+            return stack.getCount();
+        }
+        return FilterStockLogic.allowedToInsert(targetOnlyStock(stack), stockLimit, stack.getCount());
+    }
+
+    private void returnToBuffer(ServerLevel serverLevel, ItemStack left) {
+        if (left.isEmpty()) {
+            return;
+        }
+        ItemStack unreturned = inventory.insertItem(BUFFER_SLOT, left, false);
+        if (!unreturned.isEmpty()) {
+            ItemEntity entity = new ItemEntity(serverLevel,
+                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+                    unreturned);
+            entity.setDefaultPickUpDelay();
+            serverLevel.addFreshEntity(entity);
         }
     }
 
@@ -136,30 +233,33 @@ public class ItemFilterBlockEntity extends BlockEntity {
             // Inline relay: push straight into the pipe network so a
             // downstream NORMAL inventory receives the item without the
             // downstream pipe needing an EXTRACT face.
-            ItemStack simulated = pipe.pushIntoNetwork(bufferedForPipe.copy(), facing.getOpposite(), true);
-            int insertable = bufferedForPipe.getCount() - simulated.getCount();
-            if (insertable > 0) {
-                ItemStack extracted = inventory.extractItem(BUFFER_SLOT, insertable, false);
-                ItemStack left = pipe.pushIntoNetwork(extracted, facing.getOpposite(), false);
-                if (!left.isEmpty()) {
-                    inventory.setStackInSlot(BUFFER_SLOT, left);
+            int allowed = outputAllowance(bufferedForPipe);
+            if (allowed > 0) {
+                ItemStack simulated = pipe.pushIntoNetwork(
+                        bufferedForPipe.copyWithCount(allowed), facing.getOpposite(), true);
+                int insertable = allowed - simulated.getCount();
+                if (insertable > 0) {
+                    ItemStack extracted = inventory.extractItem(BUFFER_SLOT, insertable, false);
+                    ItemStack left = pipe.pushIntoNetwork(extracted, facing.getOpposite(), false);
+                    returnToBuffer(serverLevel, left);
+                    setChanged();
                 }
-                setChanged();
             }
         }
         MoltaItemHandler output = neighborHandler(facing, serverLevel);
         if (output != null) {
             ItemStack buffered = inventory.getStackInSlot(BUFFER_SLOT);
             if (!buffered.isEmpty()) {
-                ItemStack remainder = MoltaTransfer.insertItem(output, buffered, true);
-                int insertable = buffered.getCount() - remainder.getCount();
-                if (insertable > 0) {
-                    ItemStack extracted = inventory.extractItem(BUFFER_SLOT, insertable, false);
-                    ItemStack left = MoltaTransfer.insertItem(output, extracted, false);
-                    if (!left.isEmpty()) {
-                        inventory.setStackInSlot(BUFFER_SLOT, left);
+                int allowed = outputAllowance(buffered);
+                if (allowed > 0) {
+                    ItemStack remainder = MoltaTransfer.insertItem(output, buffered.copyWithCount(allowed), true);
+                    int insertable = allowed - remainder.getCount();
+                    if (insertable > 0) {
+                        ItemStack extracted = inventory.extractItem(BUFFER_SLOT, insertable, false);
+                        ItemStack left = MoltaTransfer.insertItem(output, extracted, false);
+                        returnToBuffer(serverLevel, left);
+                        setChanged();
                     }
-                    setChanged();
                 }
             }
         }
@@ -176,8 +276,13 @@ public class ItemFilterBlockEntity extends BlockEntity {
             if (simulated.isEmpty() || !passes(simulated)) {
                 continue;
             }
-            ItemStack remainder = inventory.insertItem(BUFFER_SLOT, simulated, true);
-            int insertable = simulated.getCount() - remainder.getCount();
+            int allowed = inputAllowance(simulated);
+            if (allowed <= 0) {
+                continue;
+            }
+            ItemStack offer = simulated.copyWithCount(allowed);
+            ItemStack remainder = inventory.insertItem(BUFFER_SLOT, offer, true);
+            int insertable = allowed - remainder.getCount();
             if (insertable <= 0) {
                 continue;
             }
@@ -209,6 +314,8 @@ public class ItemFilterBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         tag.put("Inventory", inventory.serializeNBT());
         tag.putBoolean("Whitelist", whitelist);
+        tag.putInt("Priority", priority);
+        tag.putInt("StockLimit", stockLimit);
     }
 
     @Override
@@ -218,6 +325,8 @@ public class ItemFilterBlockEntity extends BlockEntity {
             inventory.deserializeNBT(tag.getCompound("Inventory"));
         }
         whitelist = tag.contains("Whitelist") ? tag.getBoolean("Whitelist") : true;
+        priority = FilterStockLogic.clampPriority(tag.getInt("Priority"));
+        stockLimit = FilterStockLogic.clampStockLimit(tag.getInt("StockLimit"));
     }
 
     @Override
@@ -249,7 +358,14 @@ public class ItemFilterBlockEntity extends BlockEntity {
             if (slot != 0 || !passes(stack)) {
                 return stack;
             }
-            return inventory.insertItem(BUFFER_SLOT, stack, simulate);
+            int allowed = inputAllowance(stack);
+            if (allowed <= 0) {
+                return stack;
+            }
+            ItemStack offer = stack.copyWithCount(allowed);
+            ItemStack remainder = inventory.insertItem(BUFFER_SLOT, offer, simulate);
+            int rejected = stack.getCount() - (allowed - remainder.getCount());
+            return rejected <= 0 ? ItemStack.EMPTY : stack.copyWithCount(rejected);
         }
 
         @Override
@@ -264,7 +380,13 @@ public class ItemFilterBlockEntity extends BlockEntity {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == 0 && passes(stack);
+            if (slot != 0 || !passes(stack)) {
+                return false;
+            }
+            if (stockLimit <= FilterStockLogic.STOCK_UNLIMITED) {
+                return true;
+            }
+            return !FilterStockLogic.isStockSatisfied(currentTargetStock(stack), stockLimit);
         }
 
         @Override

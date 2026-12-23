@@ -23,8 +23,10 @@ import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
 import com.kuronami.molta.registry.blockentity.SidePortBlockEntity;
+import com.kuronami.molta.registry.blockentity.SlagDrainBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamPlacerBlockEntity;
 import com.kuronami.molta.registry.blockentity.WaterIntakeBlockEntity;
 import com.kuronami.molta.transfer.MoltaFluidHandler;
 import com.kuronami.molta.transfer.MoltaFluidHandlerItem;
@@ -122,6 +124,12 @@ public final class ForgeModCapabilities {
         } else if (be instanceof SteamBreakerBlockEntity breaker) {
             fluidLookup = side -> breaker.externalFluidHandler();
             itemLookup = side -> breaker.externalItemHandler();
+        } else if (be instanceof SteamPlacerBlockEntity placer) {
+            fluidLookup = side -> placer.externalFluidHandler();
+            itemLookup = side -> placer.externalItemHandler();
+        } else if (be instanceof SlagDrainBlockEntity slagDrain) {
+            fluidLookup = side -> slagDrain.externalFluidHandler();
+            itemLookup = side -> slagDrain.externalItemHandler();
         } else if (be instanceof CoolingJacketBlockEntity jacket) {
             fluidLookup = side -> jacket.externalFluidHandler();
         } else if (be instanceof CopperPipeNozzleBlockEntity nozzle) {

@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:copper_dust"
+    "molta:copper_dust",
+    {
+      "id": "#c:copper_dusts",
+      "required": false
+    }
   ]
 }

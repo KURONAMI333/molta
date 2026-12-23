@@ -158,11 +158,15 @@ public class MoltaJeiPlugin implements IModPlugin {
         }
         var recipeManager = level.getRecipeManager();
         registration.addRecipes(CRUSHING_TYPE,
-                recipeManager.getAllRecipesFor(ModRecipeTypes.CRUSHING.get()));
+                recipeManager.getAllRecipesFor(ModRecipeTypes.CRUSHING.get()).stream()
+                        .filter(holder -> !holder.value().hasUnresolvedOutput())
+                        .toList());
         registration.addRecipes(STEAM_SMELTING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.STEAM_SMELTING.get()));
         registration.addRecipes(ROLLING_TYPE,
-                recipeManager.getAllRecipesFor(ModRecipeTypes.ROLLING.get()));
+                recipeManager.getAllRecipesFor(ModRecipeTypes.ROLLING.get()).stream()
+                        .filter(holder -> !holder.value().hasUnresolvedOutput())
+                        .toList());
         registration.addRecipes(MELTING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.MELTING.get()).stream()
                         .filter(holder -> CompatMetalVisibility.isMeltingVisible(
@@ -178,12 +182,16 @@ public class MoltaJeiPlugin implements IModPlugin {
                         .filter(holder -> !holder.value().resolveResult(level).isEmpty())
                         .toList());
         registration.addRecipes(WASHING_TYPE,
-                recipeManager.getAllRecipesFor(ModRecipeTypes.WASHING.get()));
+                recipeManager.getAllRecipesFor(ModRecipeTypes.WASHING.get()).stream()
+                        .filter(holder -> !holder.value().hasUnresolvedOutput())
+                        .toList());
         List<RecipeHolder<SawingRecipe>> sawingRecipes = new ArrayList<>(
                 recipeManager.getAllRecipesFor(ModRecipeTypes.SAWING.get()));
         sawingRecipes.addAll(DynamicSawingResolver.collectDynamicRecipeHolders(
                 recipeManager, level.registryAccess(), level));
-        registration.addRecipes(SAWING_TYPE, sawingRecipes);
+        registration.addRecipes(SAWING_TYPE, sawingRecipes.stream()
+                .filter(holder -> !holder.value().hasUnresolvedOutput())
+                .toList());
         registration.addRecipes(DISTILLING_TYPE,
                 recipeManager.getAllRecipesFor(ModRecipeTypes.DISTILLING.get()));
         registration.addRecipes(QUENCHING_TYPE,

@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:dusts/brass"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:dusts/brass"
+  },
+  "output": {
+    "amount": 144,
+    "id": "molta:molten_brass"
+  }
+}

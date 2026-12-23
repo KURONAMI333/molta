@@ -33,6 +33,8 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.conditions.AndCondition;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 import net.neoforged.neoforge.common.extensions.IRecipeOutputExtension;
@@ -1213,6 +1215,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
                 .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_PLACER.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModItems.PRECISION_GEARWORK.get())
+                .define('P', net.minecraft.world.level.block.Blocks.PISTON)
+                .pattern("#P#")
+                .pattern("#G#")
+                .pattern("###")
+                .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.FLUID_BOTTLER.get())
                 .define('#', ModBlocks.CAST_IRON_CASING.get())
                 .define('G', ModItems.PRECISION_GEARWORK.get())
@@ -1221,6 +1233,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("#G#")
                 .pattern("###")
                 .unlockedBy(getHasName(ModItems.PRECISION_GEARWORK.get()), has(ModItems.PRECISION_GEARWORK.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SLAG_DRAIN.get())
+                .define('#', ModBlocks.CAST_IRON_CASING.get())
+                .define('G', ModBlocks.CAST_IRON_GRATE.get())
+                .define('M', net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
+                .pattern("#G#")
+                .pattern("#M#")
+                .pattern("###")
+                .unlockedBy(getHasName(ModBlocks.CAST_IRON_GRATE.get()), has(ModBlocks.CAST_IRON_GRATE.get()))
                 .save(output);
 
         // Large bronze vault: bronze shell around a chest core, cast-iron base.
@@ -1370,6 +1392,34 @@ public class ModRecipeProvider extends RecipeProvider {
                 Items.RED_CONCRETE, null, null);
         washing(output, "black_concrete", Ingredient.of(Items.BLACK_CONCRETE_POWDER),
                 Items.BLACK_CONCRETE, null, null);
+
+        // Cross-mod industrial metals: raw ore washing (dust 1 + 5 nuggets, no byproduct).
+        for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium", "uranium")) {
+            washingCompat(output, "compat_" + metal + "_raw",
+                    "raw_materials/" + metal, "dusts/" + metal, "nuggets/" + metal);
+        }
+    }
+
+    private static ICondition allTagsNonEmpty(String... cTagPaths) {
+        List<ICondition> conds = new java.util.ArrayList<>(cTagPaths.length);
+        for (String path : cTagPaths) {
+            conds.add(new NotCondition(new TagEmptyCondition(
+                    ResourceLocation.fromNamespaceAndPath("c", path))));
+        }
+        return conds.size() == 1 ? conds.get(0) : new AndCondition(conds);
+    }
+
+    private static void washingCompat(RecipeOutput output, String name, String rawTagPath,
+            String dustTagPath, String nuggetTagPath) {
+        var recipe = new WashingRecipe(
+                Ingredient.of(itemTag(rawTagPath)),
+                ItemStack.EMPTY, Optional.of(itemTag(dustTagPath)), 1,
+                ItemStack.EMPTY, Optional.of(itemTag(nuggetTagPath)), 5, 1.0F,
+                ItemStack.EMPTY, Optional.empty(), 1, 0.0F,
+                1000, 100, TagOutputResolverLogic.DEFAULT_PREFERRED_NAMESPACES);
+        ((IRecipeOutputExtension) output).accept(
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washing/" + name),
+                recipe, null, allTagsNonEmpty(rawTagPath, dustTagPath, nuggetTagPath));
     }
 
     private static void sawing(RecipeOutput output, String name, ItemLike input, ItemLike outputItem) {
@@ -1487,6 +1537,57 @@ public class ModRecipeProvider extends RecipeProvider {
         crushing(output, "lilac", Items.LILAC, Items.MAGENTA_DYE, 4, null, 0, 0.0F);
         crushing(output, "rose_bush", Items.ROSE_BUSH, Items.RED_DYE, 4, null, 0, 0.0F);
         crushing(output, "peony", Items.PEONY, Items.PINK_DYE, 4, null, 0, 0.0F);
+
+        // Cross-mod industrial metals: raw ore (1 + 50% dust = 1.5x) & ore block (2 dust).
+        for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium", "uranium")) {
+            crushingCompat(output, "compat_raw_" + metal,
+                    Ingredient.of(itemTag("raw_materials/" + metal)),
+                    "dusts/" + metal, 1, "dusts/" + metal, 1, 0.5F,
+                    "raw_materials/" + metal, "dusts/" + metal);
+            crushingCompat(output, "compat_ore_" + metal,
+                    Ingredient.of(itemTag("ores/" + metal)),
+                    "dusts/" + metal, 2, null, 1, 0.0F,
+                    "ores/" + metal, "dusts/" + metal);
+        }
+
+        // Cross-mod 1:1 non-progression-skipping crushing (AE2 / Mekanism / Create).
+        crushingCompat(output, "compat_certus_quartz",
+                Ingredient.of(itemTag("gems/certus_quartz")),
+                "dusts/certus_quartz", 1, null, 1, 0.0F,
+                "gems/certus_quartz", "dusts/certus_quartz");
+        crushingCompat(output, "compat_fluix",
+                Ingredient.of(itemTag("gems/fluix")),
+                "dusts/fluix", 1, null, 1, 0.0F,
+                "gems/fluix", "dusts/fluix");
+        crushingCompat(output, "compat_ender_pearl",
+                Ingredient.of(Items.ENDER_PEARL),
+                "dusts/ender_pearl", 1, null, 1, 0.0F,
+                "dusts/ender_pearl");
+        crushingCompat(output, "compat_fluorite",
+                Ingredient.of(itemTag("gems/fluorite")),
+                "dusts/fluorite", 1, null, 1, 0.0F,
+                "gems/fluorite", "dusts/fluorite");
+        crushingCompat(output, "compat_charcoal",
+                Ingredient.of(Items.CHARCOAL),
+                "dusts/charcoal", 1, null, 1, 0.0F,
+                "dusts/charcoal");
+        crushingCompat(output, "compat_wheat_flour",
+                Ingredient.of(Items.WHEAT),
+                "flours/wheat", 1, "flours/wheat", 1, 0.5F,
+                "flours/wheat");
+    }
+
+    private static void crushingCompat(RecipeOutput output, String name, Ingredient input,
+            String primaryTagPath, int primaryCount, String secondaryTagPath, int secondaryCount,
+            float secondaryChance, String... requiredTagPaths) {
+        var recipe = new CrushingRecipe(
+                input, ItemStack.EMPTY, ItemStack.EMPTY, secondaryChance, 100,
+                Optional.of(itemTag(primaryTagPath)), primaryCount,
+                secondaryTagPath == null ? Optional.empty() : Optional.of(itemTag(secondaryTagPath)),
+                secondaryCount, TagOutputResolverLogic.DEFAULT_PREFERRED_NAMESPACES);
+        ((IRecipeOutputExtension) output).accept(
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "crushing/" + name),
+                recipe, null, allTagsNonEmpty(requiredTagPaths));
     }
 
     private static void buildRollingRecipes(RecipeOutput output) {
@@ -1528,6 +1629,23 @@ public class ModRecipeProvider extends RecipeProvider {
         rolling(output, "paper", Items.SUGAR_CANE, 1, Items.PAPER, 2);
         rolling(output, "andesite", Items.GRAVEL, 2, Items.ANDESITE, 1);
         rolling(output, "tuff", Items.COBBLED_DEEPSLATE, 2, Items.TUFF, 1);
+
+        // Cross-mod industrial metals: 1:1 plate rolling (rods excluded to avoid ingot input collision).
+        for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium", "uranium",
+                "brass", "electrum", "invar", "constantan", "steel")) {
+            rollingCompat(output, "compat_" + metal + "_plate", "ingots/" + metal, "plates/" + metal, 1);
+        }
+    }
+
+    private static void rollingCompat(RecipeOutput output, String name, String inputTagPath,
+            String resultTagPath, int resultCount) {
+        var recipe = new RollingRecipe(
+                Ingredient.of(itemTag(inputTagPath)), 1, ItemStack.EMPTY,
+                Optional.of(itemTag(resultTagPath)), resultCount, 60,
+                TagOutputResolverLogic.DEFAULT_PREFERRED_NAMESPACES);
+        ((IRecipeOutputExtension) output).accept(
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "rolling/" + name),
+                recipe, null, allTagsNonEmpty(inputTagPath, resultTagPath));
     }
 
     private static void rolling(RecipeOutput output, String name, ItemLike input, int inputCount,
@@ -1832,7 +1950,7 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private static TagKey<Fluid> fluidTag(String path) {
-        return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", path));
+        return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath(Molta.MODID, path));
     }
 
     private static TagKey<Item> itemTag(String path) {
@@ -1964,7 +2082,7 @@ public class ModRecipeProvider extends RecipeProvider {
         melting(output, "recycle_golden_boots", Ingredient.of(Items.GOLDEN_BOOTS), "gold", 288);
         melting(output, "recycle_golden_horse_armor", Ingredient.of(Items.GOLDEN_HORSE_ARMOR), "gold", 432);
 
-        // Compat metals: same six forms via common tags, only loaded while the tag is non-empty.
+        // Compat metals: five safe forms via common tags (gears omitted so 1-ingot press gears from IE cannot dupe 4x).
         for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium")) {
             meltingCompat(output, metal + "_ingot", Ingredient.of(itemTag("ingots/" + metal)), metal, 144,
                     "ingots/" + metal);
@@ -1974,16 +2092,22 @@ public class ModRecipeProvider extends RecipeProvider {
                     "dusts/" + metal);
             meltingCompat(output, metal + "_nugget", Ingredient.of(itemTag("nuggets/" + metal)), metal, 16,
                     "nuggets/" + metal);
-            meltingCompat(output, metal + "_gear", Ingredient.of(itemTag("gears/" + metal)), metal, 576,
-                    "gears/" + metal);
             meltingCompat(output, metal + "_block", Ingredient.of(itemTag("storage_blocks/" + metal)), metal, 1296,
                     "storage_blocks/" + metal);
         }
 
-        // Alloy metals (W4-1b): external ingots melt into the new molten fluids, only while the tag is non-empty.
+        // Alloy metals: five safe forms (gears omitted to avoid 1-ingot gear press dupes).
         for (String metal : List.of("brass", "electrum", "invar", "constantan", "steel")) {
             meltingCompat(output, metal + "_ingot", Ingredient.of(itemTag("ingots/" + metal)), metal, 144,
                     "ingots/" + metal);
+            meltingCompat(output, metal + "_plate", Ingredient.of(itemTag("plates/" + metal)), metal, 144,
+                    "plates/" + metal);
+            meltingCompat(output, metal + "_dust", Ingredient.of(itemTag("dusts/" + metal)), metal, 144,
+                    "dusts/" + metal);
+            meltingCompat(output, metal + "_nugget", Ingredient.of(itemTag("nuggets/" + metal)), metal, 16,
+                    "nuggets/" + metal);
+            meltingCompat(output, metal + "_block", Ingredient.of(itemTag("storage_blocks/" + metal)), metal, 1296,
+                    "storage_blocks/" + metal);
         }
     }
 
@@ -2098,17 +2222,11 @@ public class ModRecipeProvider extends RecipeProvider {
         casting(output, "moltanium_nugget", "moltanium", 16, ModItems.NUGGET_CAST.get(), ModItems.MOLTANIUM_NUGGET.get());
         casting(output, "moltanium_gear", "moltanium", 576, ModItems.GEAR_CAST.get(), ModItems.MOLTANIUM_GEAR.get());
 
-        // Compat metals: ingot only, resolved from the common ingot tag.
+        // Compat metals: ingot, plate, and nugget resolved from common tags.
         for (String metal : List.of("zinc", "silver", "nickel", "aluminum", "osmium")) {
-            var guardTag = itemTag("ingots/" + metal);
-            var recipe = new CastingRecipe(fluidTag("molten_" + metal), 144,
-                    Ingredient.of(ModItems.INGOT_CAST.get()), ItemStack.EMPTY,
-                    Optional.of(guardTag), 80);
-            var guard = new NotCondition(new TagEmptyCondition(
-                    ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal)));
-            ((IRecipeOutputExtension) output).accept(
-                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting/" + metal + "_ingot"),
-                    recipe, null, guard);
+            castingTag(output, metal + "_ingot", metal, 144, ModItems.INGOT_CAST.get(), "ingots/" + metal);
+            castingTag(output, metal + "_plate", metal, 144, ModItems.PLATE_CAST.get(), "plates/" + metal);
+            castingTag(output, metal + "_nugget", metal, 16, ModItems.NUGGET_CAST.get(), "nuggets/" + metal);
         }
 
         // W4-1b alloys: ingot/plate/gear resolved from common tags at runtime, only while the tag is non-empty.

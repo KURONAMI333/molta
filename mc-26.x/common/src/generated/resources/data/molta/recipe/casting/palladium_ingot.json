@@ -2,7 +2,7 @@
   "type": "molta:casting",
   "amount": 144,
   "cast": "molta:ingot_cast",
-  "fluid": "c:molten_palladium",
+  "fluid": "molta:molten_palladium",
   "result": {
     "count": 1,
     "id": "molta:palladium_ingot"

@@ -19,8 +19,8 @@
   "type": "molta:alloying",
   "amount_a": 72,
   "amount_b": 72,
-  "input_a": "c:molten_gold",
-  "input_b": "c:molten_silver",
+  "input_a": "molta:molten_gold",
+  "input_b": "molta:molten_silver",
   "output": {
     "amount": 144,
     "id": "molta:molten_electrum"

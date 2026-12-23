@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 16,
+  "cast": {
+    "item": "molta:nugget_cast"
+  },
+  "fluid": "molta:molten_palladium",
+  "result": {
+    "count": 1,
+    "id": "molta:palladium_nugget"
+  }
+}

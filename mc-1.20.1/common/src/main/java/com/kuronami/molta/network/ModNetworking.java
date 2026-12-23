@@ -1,8 +1,10 @@
 package com.kuronami.molta.network;
 
 import com.kuronami.molta.Molta;
+import com.kuronami.molta.logic.SteamDiagnosticsLogic;
 import com.kuronami.molta.platform.MoltaPlatform;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -115,18 +117,67 @@ public final class ModNetworking {
         }
     }
 
-    /** Goggles HUD telemetry (server to client): pressure snapshot for one block. */
+    /**
+     * Goggles HUD telemetry (server to client): pressure snapshot for one block.
+     * {@code valveFlags}: bits 0..2 = effective stage 0..4, bit 3 (0x08) = one-way,
+     * bit 4 (0x10) = copper valve, bits 5..6 = {@link Direction#get2DDataValue()}.
+     */
     public record GogglesTelemetryPayload(BlockPos pos, BlockPos requestedPos, float bar, float capBar,
             int bandOrdinal, int profileOrdinal, int steamMb, int capacityMb, boolean superheated,
             int drillLevel, boolean bedrockBand, int temperatureK, int scramTicks,
-            int fuelMb, int coolantMb, int waterMb) implements MoltaPacket {
+            int fuelMb, int coolantMb, int waterMb,
+            byte flowDirOrdinal, byte diagnosticOrdinal, float diagnosticParam,
+            byte valveFlags) implements MoltaPacket {
+
+        public static final byte VALVE_FLAG_ONE_WAY = 0x08;
+        public static final byte VALVE_FLAG_IS_VALVE = 0x10;
 
         /** Plain machine snapshot without core-thermal extras. */
         public GogglesTelemetryPayload(BlockPos pos, BlockPos requestedPos, float bar, float capBar,
                 int bandOrdinal, int profileOrdinal, int steamMb, int capacityMb, boolean superheated,
                 int drillLevel, boolean bedrockBand) {
             this(pos, requestedPos, bar, capBar, bandOrdinal, profileOrdinal, steamMb, capacityMb,
-                    superheated, drillLevel, bedrockBand, 0, 0, 0, 0, 0);
+                    superheated, drillLevel, bedrockBand, 0, 0, 0, 0, 0,
+                    (byte) -1, (byte) 0, 0.0F, (byte) 0);
+        }
+
+        /** Snapshot with core-thermal extras and no flow/diagnostic/valve data. */
+        public GogglesTelemetryPayload(BlockPos pos, BlockPos requestedPos, float bar, float capBar,
+                int bandOrdinal, int profileOrdinal, int steamMb, int capacityMb, boolean superheated,
+                int drillLevel, boolean bedrockBand, int temperatureK, int scramTicks,
+                int fuelMb, int coolantMb, int waterMb) {
+            this(pos, requestedPos, bar, capBar, bandOrdinal, profileOrdinal, steamMb, capacityMb,
+                    superheated, drillLevel, bedrockBand, temperatureK, scramTicks, fuelMb,
+                    coolantMb, waterMb, (byte) -1, (byte) 0, 0.0F, (byte) 0);
+        }
+
+        public boolean isValve() {
+            return (valveFlags & VALVE_FLAG_IS_VALVE) != 0;
+        }
+
+        public int valveStage() {
+            return valveFlags & 0x07;
+        }
+
+        public boolean valveOneWay() {
+            return (valveFlags & VALVE_FLAG_ONE_WAY) != 0;
+        }
+
+        public Direction valveFacing() {
+            return Direction.from2DDataValue((valveFlags >> 5) & 0x03);
+        }
+
+        public SteamDiagnosticsLogic.DiagnosticCode diagnosticCode() {
+            return SteamDiagnosticsLogic.DiagnosticCode.byOrdinal(diagnosticOrdinal);
+        }
+
+        /** Builds the valve flag byte for a copper valve snapshot. */
+        public static byte valveFlags(int effectiveStage, boolean oneWay, Direction facing) {
+            int flags = (Math.max(0, Math.min(4, effectiveStage)) & 0x07)
+                    | (oneWay ? VALVE_FLAG_ONE_WAY : 0)
+                    | VALVE_FLAG_IS_VALVE
+                    | ((facing.get2DDataValue() & 0x03) << 5);
+            return (byte) flags;
         }
 
         public static final MoltaPacket.Type TYPE =
@@ -155,6 +206,10 @@ public final class ModNetworking {
             buf.writeVarInt(fuelMb);
             buf.writeVarInt(coolantMb);
             buf.writeVarInt(waterMb);
+            buf.writeByte(flowDirOrdinal);
+            buf.writeByte(diagnosticOrdinal);
+            buf.writeFloat(diagnosticParam);
+            buf.writeByte(valveFlags);
         }
 
         public static GogglesTelemetryPayload decode(FriendlyByteBuf buf) {
@@ -174,7 +229,11 @@ public final class ModNetworking {
                     buf.readVarInt(),
                     buf.readVarInt(),
                     buf.readVarInt(),
-                    buf.readVarInt());
+                    buf.readVarInt(),
+                    buf.readByte(),
+                    buf.readByte(),
+                    buf.readFloat(),
+                    buf.readByte());
         }
     }
 

@@ -2,7 +2,7 @@
   "type": "molta:casting",
   "amount": 16,
   "cast": "molta:nugget_cast",
-  "fluid": "c:molten_palladium",
+  "fluid": "molta:molten_palladium",
   "result": {
     "count": 1,
     "id": "molta:palladium_nugget"

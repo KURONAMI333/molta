@@ -2,7 +2,7 @@
   "type": "molta:casting",
   "amount": 576,
   "cast": "molta:gear_cast",
-  "fluid": "c:molten_bronze",
+  "fluid": "molta:molten_bronze",
   "result": {
     "count": 1,
     "id": "molta:bronze_gear"

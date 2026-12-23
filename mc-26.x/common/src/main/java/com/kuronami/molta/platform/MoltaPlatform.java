@@ -78,6 +78,11 @@ public interface MoltaPlatform {
 
     boolean canBreakBlock(ServerLevel level, Player actor, BlockPos pos, BlockState state);
 
+    default boolean canPlaceBlock(ServerLevel level, Player actor, BlockPos pos,
+            net.minecraft.core.Direction face, BlockState placedAgainst) {
+        return level.mayInteract(actor, pos);
+    }
+
     // Tags & optional integrations
     TagKey<Block> commonOresBlockTag();
 

@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:flours/wheat"
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:flours/wheat"
+      ]
+    }
+  ],
+  "type": "molta:crushing",
+  "input": "minecraft:wheat",
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "result_tag": "c:flours/wheat",
+  "secondary_chance": 0.5,
+  "secondary_tag": "c:flours/wheat"
+}

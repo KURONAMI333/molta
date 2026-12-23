@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:bronze_dust"
+    "molta:bronze_dust",
+    {
+      "id": "#c:bronze_dusts",
+      "required": false
+    }
   ]
 }

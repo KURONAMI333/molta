@@ -34,11 +34,6 @@ if (!kgJar.exists()) {
 dependencies {
     compileOnly files(kgJar)
 
-    // Provides net.neoforged.neoforge.common.ModConfigSpec for MoltaConfig in pure-vanilla common.
-    compileOnly "maven.modrinth:forge-config-api-port:${fcap_modrinth_version}"
-    compileOnly 'com.electronwill.night-config:core:3.8.0'
-    compileOnly 'com.electronwill.night-config:toml:3.8.0'
-
     compileOnly "software.bernie.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}"
 
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
@@ -53,9 +48,6 @@ dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junit_platform_version}"
     testRuntimeOnly "software.bernie.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}"
-    testRuntimeOnly "maven.modrinth:forge-config-api-port:${fcap_modrinth_version}"
-    testRuntimeOnly 'com.electronwill.night-config:core:3.8.0'
-    testRuntimeOnly 'com.electronwill.night-config:toml:3.8.0'
 }
 
 tasks.named('test', Test) {

@@ -138,7 +138,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("large_bronze_vault");
         geoMachineItem("steam_crafter");
         geoMachineItem("steam_breaker");
+        geoMachineItem("steam_placer");
         geoMachineItem("fluid_bottler");
+        withExistingParent("slag_drain", modLoc("block/slag_drain"));
         for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
             basicItem(ModItems.distilledBucket(distilled).get());
         }

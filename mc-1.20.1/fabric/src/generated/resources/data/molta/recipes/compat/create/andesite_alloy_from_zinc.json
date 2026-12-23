@@ -1,0 +1,23 @@
+{
+  "type": "molta:quenching",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "input": {
+    "item": "minecraft:andesite"
+  },
+  "quench_fluid": {
+    "amount": 16,
+    "id": "molta:molten_zinc"
+  },
+  "result": {
+    "count": 1,
+    "id": "create:andesite_alloy"
+  },
+  "ticks": 60
+}

@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:gold_dust"
+    "molta:gold_dust",
+    {
+      "id": "#c:gold_dusts",
+      "required": false
+    }
   ]
 }

@@ -4,8 +4,11 @@ import com.kuronami.molta.network.steam.ISteamPoolMember;
 import com.kuronami.molta.network.steam.SteamNetworkManager;
 import com.kuronami.molta.network.steam.SteamSegment;
 import com.kuronami.molta.registry.ModBlockEntities;
+import com.kuronami.molta.registry.ModParticles;
 import com.kuronami.molta.logic.MoltenTroughLogic;
+import com.kuronami.molta.logic.OpenEndJetLogic;
 import com.kuronami.molta.logic.SteamPressureNetworkLogic;
+import com.kuronami.molta.sound.MoltaSoundCues;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.registry.block.AbstractPipeBlock;
 import com.kuronami.molta.registry.block.MachinePartBlock;
@@ -56,6 +59,11 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     private long lastSyncTick = -100L;
     private MoltaFluidStack visualFlowFluid = MoltaFluidStack.EMPTY;
     private int visualFlowTicks = 0;
+    private int flowDirOrdinal = -1;
+    private int flowDirTicks = 0;
+    private boolean openEndVenting = false;
+    private int lastSyncedFlowDir = -1;
+    private boolean lastSyncedVenting = false;
 
     public FluidPipeBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.FLUID_PIPE.get(), pos, state, MAX_FLOW_MB_PER_TICK);
@@ -142,6 +150,28 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         int amount = Math.max(300, Math.min(CAPACITY_MB, stack.getAmount()));
         this.visualFlowFluid = stack.copyWithAmount(amount);
         this.visualFlowTicks = 12;
+    }
+
+    /** Records the current flow direction (null or invalid clears it) for 12 ticks. */
+    public void recordFlowDirection(@Nullable Direction dir) {
+        int ordinal = dir == null ? -1 : dir.ordinal();
+        this.flowDirOrdinal = ordinal;
+        this.flowDirTicks = ordinal < 0 ? 0 : 12;
+    }
+
+    /** Direction the fluid is currently moving through this pipe, or -1 when idle. */
+    public int getFlowDirOrdinal() {
+        return flowDirOrdinal;
+    }
+
+    /** True while this dead-end steam pipe is venting into an open face. */
+    public boolean isVentingOpenEnd() {
+        return openEndVenting;
+    }
+
+    /** Mirror amount of the pipe pool share, used for the rendered liquid level. */
+    public int getTankAmountForRender() {
+        return tank.getFluidAmount();
     }
 
     public PipeConnection connection(Direction dir) {
@@ -282,12 +312,23 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
     }
 
     public void serverTick() {
+        if (flowDirTicks > 0) {
+            flowDirTicks--;
+            if (flowDirTicks == 0) {
+                flowDirOrdinal = -1;
+            }
+        }
         if (level == null || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
         SteamSegment segment = ensurePoolSegment();
         if (segment == null) {
+            openEndVenting = false;
             return;
+        }
+        if (flowDirTicks == 0) {
+            int derived = segment.flowDirectionFor(worldPosition);
+            flowDirOrdinal = derived >= 0 ? derived : -1;
         }
         syncMirrorFromPool();
         MoltaFluidStack share = segment.shareFor(worldPosition);
@@ -330,14 +371,16 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             int accepted = segment.fill(drained, MoltaFluidHandler.FluidAction.EXECUTE, budget);
             budget -= accepted;
             if (accepted > 0) {
+                segment.recordSupplyFlow(accepted);
+                segment.recordSupplyPos(worldPosition);
                 if (SteamSegment.isSteamFluid(drained.getFluid())) {
-                    segment.recordSupplyFlow(accepted);
                     if (!isBoilerSource(serverLevel, neighborPos)) {
                         segment.reportSupplyPressure(SteamPressureNetworkLogic.baseMbar(
                                 SteamSegment.isSuperheatedFluid(drained.getFluid())));
                     }
                 }
                 recordVisualFlow(drained);
+                recordFlowDirection(dir.getOpposite());
                 setChanged();
             }
         }
@@ -351,6 +394,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         // never drains itself empty into a boiler backflow.
         int remaining = (int) Math.min(maxFlowMbPerTick, segment.amountMb());
         int exits = 0;
+        boolean hasOverflowExit = false;
         for (Direction dir : Direction.values()) {
             if (connection(dir) != PipeConnection.NORMAL) {
                 continue;
@@ -358,6 +402,10 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             BlockPos neighborPos = worldPosition.relative(dir);
             if (!serverLevel.isLoaded(neighborPos)
                     || sameSegmentMember(serverLevel, neighborPos, segment)) {
+                continue;
+            }
+            if (serverLevel.getBlockEntity(neighborPos) instanceof SlagDrainBlockEntity) {
+                hasOverflowExit = true;
                 continue;
             }
             exits++;
@@ -369,7 +417,8 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             }
             BlockPos neighborPos = worldPosition.relative(dir);
             if (!serverLevel.isLoaded(neighborPos)
-                    || sameSegmentMember(serverLevel, neighborPos, segment)) {
+                    || sameSegmentMember(serverLevel, neighborPos, segment)
+                    || serverLevel.getBlockEntity(neighborPos) instanceof SlagDrainBlockEntity) {
                 continue;
             }
             MoltaFluidHandler dest = handler(dir, serverLevel);
@@ -392,12 +441,125 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             if (moved > 0) {
                 segment.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE, maxFlowMbPerTick);
                 segment.recordDemandFlow(moved);
+                segment.recordDemandPos(worldPosition);
                 recordVisualFlow(toMove.copyWithAmount(moved));
+                recordFlowDirection(dir);
                 remaining -= moved;
                 setChanged();
             }
         }
+        // Overflow drains only vent after normal exits and once the segment backs up past 75%.
+        if (hasOverflowExit && remaining > 0 && segment.amountMb() * 4L >= segment.maxAmountMb() * 3L) {
+            for (Direction dir : Direction.values()) {
+                if (remaining <= 0 || segment.amountMb() <= 0
+                        || connection(dir) != PipeConnection.NORMAL) {
+                    continue;
+                }
+                BlockPos neighborPos = worldPosition.relative(dir);
+                if (!serverLevel.isLoaded(neighborPos)
+                        || !(serverLevel.getBlockEntity(neighborPos) instanceof SlagDrainBlockEntity)) {
+                    continue;
+                }
+                MoltaFluidHandler dest = handler(dir, serverLevel);
+                if (dest == null) {
+                    continue;
+                }
+                MoltaFluidStack offer = segment.getFluid();
+                if (offer.isEmpty()) {
+                    break;
+                }
+                offer.setAmount((int) Math.min(remaining, segment.amountMb()));
+                int accepted = dest.fill(offer, MoltaFluidHandler.FluidAction.SIMULATE);
+                if (accepted <= 0) {
+                    continue;
+                }
+                MoltaFluidStack toMove = offer.copy();
+                toMove.setAmount(accepted);
+                int moved = dest.fill(toMove, MoltaFluidHandler.FluidAction.EXECUTE);
+                if (moved > 0) {
+                    segment.drain(moved, MoltaFluidHandler.FluidAction.EXECUTE, maxFlowMbPerTick);
+                    segment.recordDemandFlow(moved);
+                    segment.recordDemandPos(worldPosition);
+                    recordVisualFlow(toMove.copyWithAmount(moved));
+                    recordFlowDirection(dir);
+                    remaining -= moved;
+                    setChanged();
+                }
+            }
+        }
+        ventOpenEnd(serverLevel, segment);
         maybeSyncClient(serverLevel);
+    }
+
+    /**
+     * Dead-end steam pipes vent into the single open face once the segment
+     * passes half a bar. Purely visual and audio: no steam is consumed.
+     */
+    private void ventOpenEnd(ServerLevel serverLevel, SteamSegment segment) {
+        OpenEndJetLogic.JetSpec spec = OpenEndJetLogic.evaluate(
+                segment.pressureMbar(), segment.isSuperheated(), segment.isCompressibleSteam(),
+                (int) Math.min(Integer.MAX_VALUE, segment.amountMb()));
+        if (!spec.active()) {
+            openEndVenting = false;
+            return;
+        }
+        Direction[] dirs = Direction.values();
+        int connectedCount = 0;
+        for (Direction dir : dirs) {
+            if (connection(dir) != PipeConnection.NONE) {
+                connectedCount++;
+            }
+        }
+        if (connectedCount != 1) {
+            openEndVenting = false;
+            return;
+        }
+        boolean[] connected = new boolean[OpenEndJetLogic.DIRECTION_COUNT];
+        boolean[] blocked = new boolean[OpenEndJetLogic.DIRECTION_COUNT];
+        boolean[] neighborAir = new boolean[OpenEndJetLogic.DIRECTION_COUNT];
+        int connectedOrdinal = -1;
+        for (int i = 0; i < dirs.length; i++) {
+            Direction dir = dirs[i];
+            connected[i] = connection(dir) != PipeConnection.NONE;
+            blocked[i] = isFaceBlocked(dir);
+            if (connected[i]) {
+                connectedOrdinal = i;
+            }
+        }
+        int probeOrdinal = connectedOrdinal ^ 1;
+        if (!blocked[probeOrdinal]) {
+            BlockPos neighborPos = worldPosition.relative(dirs[probeOrdinal]);
+            neighborAir[probeOrdinal] = serverLevel.isLoaded(neighborPos)
+                    && serverLevel.getBlockState(neighborPos).isAir();
+        }
+        int openDirOrdinal = OpenEndJetLogic.findOpenEndOrdinal(connected, blocked, neighborAir);
+        if (openDirOrdinal < 0) {
+            openEndVenting = false;
+            return;
+        }
+        openEndVenting = true;
+        if (serverLevel.getGameTime() % spec.intervalTicks() != 0L) {
+            return;
+        }
+        Direction openDir = dirs[openDirOrdinal];
+        double baseX = worldPosition.getX() + 0.5 + openDir.getStepX() * 0.44;
+        double baseY = worldPosition.getY() + 0.5 + openDir.getStepY() * 0.44;
+        double baseZ = worldPosition.getZ() + 0.5 + openDir.getStepZ() * 0.44;
+        var rand = serverLevel.random;
+        double speed = spec.speed();
+        for (int i = 0; i < spec.particleCount(); i++) {
+            double jx = openDir.getAxis() == Direction.Axis.X ? 0.0 : (rand.nextDouble() - 0.5) * 0.10;
+            double jy = openDir.getAxis() == Direction.Axis.Y ? 0.0 : (rand.nextDouble() - 0.5) * 0.10;
+            double jz = openDir.getAxis() == Direction.Axis.Z ? 0.0 : (rand.nextDouble() - 0.5) * 0.10;
+            double vx = openDir.getStepX() * speed + (rand.nextDouble() - 0.5) * 0.025;
+            double vy = openDir.getStepY() * speed + (rand.nextDouble() - 0.5) * 0.025;
+            double vz = openDir.getStepZ() * speed + (rand.nextDouble() - 0.5) * 0.025;
+            // count == 0 sends (vx, vy, vz) as an exact directional jet velocity vector.
+            serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
+                    baseX + jx, baseY + jy, baseZ + jz, 0, vx, vy, vz, 1.0);
+        }
+        MoltaSoundCues.playSteamOpenJet(serverLevel, worldPosition,
+                spec.soundVolume(), spec.soundPitch());
     }
 
     private boolean sameSegmentMember(ServerLevel serverLevel, BlockPos neighborPos, SteamSegment own) {
@@ -446,7 +608,9 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         boolean typeChanged = current != lastSyncedFluid;
         boolean emptyChanged = (amount <= 0) != (lastSyncedAmount <= 0);
         boolean amountChanged = Math.abs(amount - lastSyncedAmount) >= 50;
-        if (!typeChanged && !emptyChanged && !amountChanged) {
+        boolean stateChanged = flowDirOrdinal != lastSyncedFlowDir
+                || openEndVenting != lastSyncedVenting;
+        if (!typeChanged && !emptyChanged && !amountChanged && !stateChanged) {
             return;
         }
         long now = serverLevel.getGameTime();
@@ -455,6 +619,8 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
         }
         lastSyncedFluid = current;
         lastSyncedAmount = amount;
+        lastSyncedFlowDir = flowDirOrdinal;
+        lastSyncedVenting = openEndVenting;
         lastSyncTick = now;
         BlockState state = getBlockState();
         serverLevel.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
@@ -493,6 +659,8 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             tag.put("PoolFluid", share.saveOptional());
             tag.putInt("PoolAmount", share.getAmount());
         }
+        tag.putByte("FlowDir", (byte) flowDirOrdinal);
+        tag.putBoolean("OpenEndVent", openEndVenting);
     }
 
     @Override
@@ -522,9 +690,15 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             visualFlowFluid = MoltaFluidStack.EMPTY;
             visualFlowTicks = 0;
         }
+        int savedFlowDir = tag.contains("FlowDir") ? tag.getByte("FlowDir") : -1;
+        flowDirOrdinal = savedFlowDir >= 0 && savedFlowDir <= 5 ? savedFlowDir : -1;
+        flowDirTicks = flowDirOrdinal >= 0 ? 12 : 0;
+        openEndVenting = tag.getBoolean("OpenEndVent");
         MoltaFluidStack rendered = getRenderFluid();
         lastSyncedFluid = rendered.isEmpty() ? null : rendered.getFluid();
         lastSyncedAmount = rendered.getAmount();
+        lastSyncedFlowDir = flowDirOrdinal;
+        lastSyncedVenting = openEndVenting;
         lastSyncTick = -100L;
     }
 
@@ -604,7 +778,10 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             if (segment != null) {
                 int filled = segment.fill(resource, action, maxFlowMbPerTick);
                 if (action.execute() && filled > 0) {
+                    segment.recordSupplyFlow(filled);
+                    segment.recordSupplyPos(worldPosition);
                     recordVisualFlow(resource.copyWithAmount(filled));
+                    recordFlowDirection(side != null ? side.getOpposite() : null);
                     notifyChanged();
                 }
                 return filled;
@@ -614,6 +791,7 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
             int filled = tank.fill(capped, action);
             if (action.execute() && filled > 0) {
                 recordVisualFlow(capped);
+                recordFlowDirection(side != null ? side.getOpposite() : null);
             }
             return filled;
         }
@@ -628,13 +806,19 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 MoltaFluidStack drained = segment.drain(resource, action, maxFlowMbPerTick);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
+                    segment.recordDemandPos(worldPosition);
+                    recordFlowDirection(side);
                     notifyChanged();
                 }
                 return drained;
             }
             MoltaFluidStack capped = resource.copy();
             capped.setAmount(Math.min(maxFlowMbPerTick, capped.getAmount()));
-            return tank.drain(capped, action);
+            MoltaFluidStack drained = tank.drain(capped, action);
+            if (action.execute() && !drained.isEmpty()) {
+                recordFlowDirection(side);
+            }
+            return drained;
         }
 
         @Override
@@ -647,11 +831,17 @@ public class FluidPipeBlockEntity extends BlockEntity implements IPipeBlockedFac
                 MoltaFluidStack drained = segment.drain(maxDrain, action, maxFlowMbPerTick);
                 if (action.execute() && !drained.isEmpty()) {
                     segment.recordDemandFlow(drained.getAmount());
+                    segment.recordDemandPos(worldPosition);
+                    recordFlowDirection(side);
                     notifyChanged();
                 }
                 return drained;
             }
-            return tank.drain(Math.min(maxFlowMbPerTick, maxDrain), action);
+            MoltaFluidStack drained = tank.drain(Math.min(maxFlowMbPerTick, maxDrain), action);
+            if (action.execute() && !drained.isEmpty()) {
+                recordFlowDirection(side);
+            }
+            return drained;
         }
 
         @Override

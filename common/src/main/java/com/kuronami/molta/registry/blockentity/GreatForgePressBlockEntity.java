@@ -35,6 +35,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.kuronami.molta.transfer.MoltaFluidStack;
@@ -200,6 +204,11 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
             setActive(false);
             return;
         }
+        SmithingMatch smithing = findSmithingMatch();
+        if (smithing != null) {
+            processSmithing(smithing);
+            return;
+        }
         Optional<RecipeHolder<RollingRecipe>> rolling = level.getRecipeManager()
                 .getRecipeFor(ModRecipeTypes.ROLLING.get(), new RollingRecipeInput(anchor), level);
         if (rolling.isPresent()) {
@@ -215,6 +224,111 @@ public class GreatForgePressBlockEntity extends AbstractSteamProcessingBlockEnti
         progress = 0;
         effectiveTicks = BASE_TICKS;
         setActive(false);
+    }
+
+    private record SmithingMatch(int templateSlot, int baseSlot, int additionSlot, int units, ItemStack result) {
+    }
+
+    private void processSmithing(SmithingMatch match) {
+        effectiveTicks = effectiveTicksFor(BASE_TICKS);
+        ItemStack batchOutput = match.result().copy();
+        batchOutput.setCount(batchOutput.getCount() * match.units());
+        if (!canFitInOutputs(batchOutput)) {
+            setActive(false);
+            return;
+        }
+        if (!hasImpactSteam(match.units())) {
+            setActive(false);
+            return;
+        }
+        progress++;
+        setActive(true);
+        if (progress >= effectiveTicks) {
+            if (!tryConsumeImpactSteam(match.units())) {
+                setActive(false);
+                return;
+            }
+            ItemStack remainder = insertIntoOutputs(batchOutput);
+            if (!remainder.isEmpty()) {
+                progress = effectiveTicks;
+                setActive(false);
+                return;
+            }
+            int perUnit = match.units();
+            consumeFromSlot(match.templateSlot(), perUnit);
+            consumeFromSlot(match.baseSlot(), perUnit);
+            consumeFromSlot(match.additionSlot(), perUnit);
+            MachineAtmosphere.burstStampImpact(level, worldPosition);
+            MoltaSoundCues.playStamperClang(level, worldPosition, SoundSource.BLOCKS, 0.55F, 0.75F);
+            burstImpactParticles();
+            progress = 0;
+        }
+    }
+
+    /**
+     * Finds the best smithing-transform recipe that fits three distinct
+     * non-empty input slots. Armor trims are not transforms and never match.
+     */
+    @Nullable
+    private SmithingMatch findSmithingMatch() {
+        if (level == null) {
+            return null;
+        }
+        SmithingMatch best = null;
+        for (RecipeHolder<SmithingRecipe> holder : level.getRecipeManager()
+                .getAllRecipesFor(RecipeType.SMITHING)) {
+            if (!(holder.value() instanceof SmithingTransformRecipe recipe)) {
+                continue;
+            }
+            for (int templateSlot = 0; templateSlot < INPUT_SLOTS; templateSlot++) {
+                ItemStack template = inventory.getStackInSlot(templateSlot);
+                if (template.isEmpty() || !recipe.isTemplateIngredient(template)) {
+                    continue;
+                }
+                for (int baseSlot = 0; baseSlot < INPUT_SLOTS; baseSlot++) {
+                    if (baseSlot == templateSlot) {
+                        continue;
+                    }
+                    ItemStack base = inventory.getStackInSlot(baseSlot);
+                    if (base.isEmpty() || !recipe.isBaseIngredient(base)) {
+                        continue;
+                    }
+                    for (int additionSlot = 0; additionSlot < INPUT_SLOTS; additionSlot++) {
+                        if (additionSlot == templateSlot || additionSlot == baseSlot) {
+                            continue;
+                        }
+                        ItemStack addition = inventory.getStackInSlot(additionSlot);
+                        if (addition.isEmpty() || !recipe.isAdditionIngredient(addition)) {
+                            continue;
+                        }
+                        SmithingRecipeInput input = new SmithingRecipeInput(template, base, addition);
+                        if (!recipe.matches(input, level)) {
+                            continue;
+                        }
+                        ItemStack result = recipe.assemble(input, level.registryAccess());
+                        if (result.isEmpty()) {
+                            continue;
+                        }
+                        int resultCount = Math.max(1, result.getCount());
+                        int maxByOutputStack = result.getMaxStackSize() / resultCount;
+                        if (maxByOutputStack <= 0) {
+                            continue;
+                        }
+                        int units = Math.min(Math.min(template.getCount(), Math.min(base.getCount(), addition.getCount())),
+                                Math.min(maxByOutputStack, INPUT_SLOTS));
+                        while (units > 0
+                                && (!canFitInOutputs(result.copyWithCount(resultCount * units))
+                                        || !hasImpactSteam(units))) {
+                            units--;
+                        }
+                        if (units > 0 && (best == null || units > best.units())) {
+                            best = new SmithingMatch(templateSlot, baseSlot, additionSlot, units, result);
+                        }
+                    }
+                }
+            }
+        }
+        return best;
     }
 
     private void processRolling(RollingRecipe recipe) {

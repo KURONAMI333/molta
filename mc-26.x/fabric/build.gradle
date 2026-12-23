@@ -46,7 +46,6 @@ dependencies {
     runtimeOnly files(kgJarPath)
 
     implementation "maven.modrinth:geckolib:${geckolib_fab_mr}"
-    implementation "maven.modrinth:forge-config-api-port:${fcap_fab_mr}"
     compileOnly "maven.modrinth:jei:${jei_fab_mr}"
     compileOnly "maven.modrinth:jade:${jade_fab_mr}"
 }

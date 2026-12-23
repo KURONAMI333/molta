@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "molta:cast_iron_casing",
+    "G": "molta:cast_iron_grate",
+    "M": "minecraft:magma_block"
+  },
+  "pattern": [
+    "#G#",
+    "#M#",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "molta:slag_drain"
+  }
+}

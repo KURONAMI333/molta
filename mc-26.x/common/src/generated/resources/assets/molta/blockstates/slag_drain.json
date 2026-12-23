@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "armed=false": {
+      "model": "molta:block/slag_drain"
+    },
+    "armed=true": {
+      "model": "molta:block/slag_drain_armed"
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "type": "molta:casting",
   "amount": 576,
   "cast": "molta:gear_cast",
-  "fluid": "c:molten_tantalum",
+  "fluid": "molta:molten_tantalum",
   "result": {
     "count": 1,
     "id": "molta:tantalum_gear"

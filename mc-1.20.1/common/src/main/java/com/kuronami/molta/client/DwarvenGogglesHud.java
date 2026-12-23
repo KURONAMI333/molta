@@ -2,11 +2,13 @@ package com.kuronami.molta.client;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.GogglesTargetContinuityLogic;
+import com.kuronami.molta.logic.SteamDiagnosticsLogic;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.network.ModNetworking;
 import com.kuronami.molta.registry.block.MachinePartBlock;
 import com.kuronami.molta.registry.blockentity.AbstractSteamProcessingBlockEntity;
 import com.kuronami.molta.registry.blockentity.CastIronTankBlockEntity;
+import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.HighPressureBoilerVentBlockEntity;
@@ -16,6 +18,7 @@ import com.kuronami.molta.registry.blockentity.MagmaCoreBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureDrumBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureGaugeBlockEntity;
 import com.kuronami.molta.registry.blockentity.PressureRegulatorBlockEntity;
+import com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
 import com.kuronami.molta.registry.blockentity.WasteHeatBoilerBlockEntity;
@@ -52,6 +55,15 @@ public final class DwarvenGogglesHud {
     public static final ResourceLocation LAYER_ID = new ResourceLocation(
             Molta.MODID, "goggles_hud");
     private static final int TEXT_COLOR = 0xFFE8DFC8;
+    /** Restrained brass gold for flow and one-way markers. */
+    private static final int FLOW_COLOR = 0xFFDDB66E;
+    private static final int VALVE_BAR_COLOR = 0xFFC69244;
+    private static final int DIAG_WARN = 0xFFE8C27A;
+    private static final int DIAG_WAIT = 0xFFC8B89A;
+    private static final int DIAG_CAPPED = 0xFF98B8D6;
+    private static final int DIAG_OVER = 0xFFE06A5A;
+    private static final int DIAG_PARCHMENT = 0xFFE8DFC8;
+    private static final int DIAG_RELIEF = 0xFFE2A24B;
     private static final int BAND_V_LOW = 58;
     private static final int BAND_STEP = 10;
 
@@ -244,7 +256,9 @@ public final class DwarvenGogglesHud {
                 || be instanceof WaterIntakeBlockEntity
                 || be instanceof MagmaCoreBlockEntity
                 || be instanceof com.kuronami.molta.registry.blockentity.LargeBronzeTankBlockEntity
-                || be instanceof com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity;
+                || be instanceof com.kuronami.molta.registry.blockentity.LargeBronzeVaultBlockEntity
+                || be instanceof CopperValveBlockEntity
+                || be instanceof SafetyReliefValveBlockEntity;
     }
 
     public static void render(GuiGraphics graphics) {
@@ -288,30 +302,80 @@ public final class DwarvenGogglesHud {
         String name = minecraft.level.getBlockState(namePos).getBlock().getName().getString();
 
         boolean magmaCore = data.temperatureK() > 0;
-        String value;
-        if (magmaCore) {
-            value = String.format(Locale.ROOT, "%,d K", data.temperatureK());
-            if (data.scramTicks() > 0) {
-                value += " / " + Component.translatable("tooltip.molta.scram").getString();
+        boolean isValve = data.isValve();
+        String flowText = "";
+        if (!magmaCore && data.flowDirOrdinal() >= 0 && data.flowDirOrdinal() < 6) {
+            Direction flowDir = Direction.from3DDataValue(data.flowDirOrdinal());
+            flowText = Component.translatable("gui.molta.goggles.flow",
+                    directionName(flowDir)).getString();
+        }
+
+        // Row 2: left side (value, or valve opening + one-way) and right side (steam, flow, pressure).
+        String leftText;
+        String leftSecond = null;
+        String[] rightTexts = new String[2];
+        int[] rightColors = new int[2];
+        int rightCount = 0;
+        if (isValve) {
+            int stage = Math.max(0, Math.min(4, data.valveStage()));
+            leftText = stage <= 0
+                    ? Component.translatable("gui.molta.goggles.valve.closed").getString()
+                    : Component.translatable("gui.molta.goggles.valve.open", stage * 25).getString();
+            if (data.valveOneWay()) {
+                leftSecond = Component.translatable("gui.molta.goggles.valve.one_way",
+                        directionName(data.valveFacing())).getString();
+            }
+            if (!flowText.isEmpty()) {
+                rightTexts[rightCount] = flowText;
+                rightColors[rightCount++] = FLOW_COLOR;
+            }
+            if (data.bar() > 0.0F) {
+                rightTexts[rightCount] = String.format(Locale.ROOT, "%.1f BAR", data.bar());
+                rightColors[rightCount++] = TEXT_COLOR;
             }
         } else {
-            value = String.format(Locale.ROOT, "%.1f BAR ×%.1f", data.bar(),
-                    com.kuronami.molta.logic.SteamPressureLogic.speedMultiplier(
-                            com.kuronami.molta.logic.SteamPressureLogic.classify(data.bar(),
-                                    com.kuronami.molta.logic.SteamPressureLogic.Profile.HEAVY,
-                                    data.superheated()),
-                            com.kuronami.molta.logic.SteamPressureLogic.Profile.HEAVY,
-                            data.bar(), data.superheated()));
-            if (data.capBar() > 0.0F) {
-                value += String.format(Locale.ROOT, " / %.1f", data.capBar());
+            if (magmaCore) {
+                leftText = String.format(Locale.ROOT, "%,d K", data.temperatureK());
+                if (data.scramTicks() > 0) {
+                    leftText += " / " + Component.translatable("tooltip.molta.scram").getString();
+                }
+            } else {
+                leftText = String.format(Locale.ROOT, "%.1f BAR ×%.1f", data.bar(),
+                        com.kuronami.molta.logic.SteamPressureLogic.speedMultiplier(
+                                com.kuronami.molta.logic.SteamPressureLogic.classify(data.bar(),
+                                        com.kuronami.molta.logic.SteamPressureLogic.Profile.HEAVY,
+                                        data.superheated()),
+                                com.kuronami.molta.logic.SteamPressureLogic.Profile.HEAVY,
+                                data.bar(), data.superheated()));
+                if (data.capBar() > 0.0F) {
+                    leftText += String.format(Locale.ROOT, " / %.1f", data.capBar());
+                }
+            }
+            String steam = data.capacityMb() > 0
+                    ? String.format(Locale.ROOT, "%,d mB", data.steamMb())
+                    : "";
+            if (!steam.isEmpty()) {
+                rightTexts[rightCount] = steam;
+                rightColors[rightCount++] = TEXT_COLOR;
+            }
+            if (!flowText.isEmpty()) {
+                rightTexts[rightCount] = flowText;
+                rightColors[rightCount++] = FLOW_COLOR;
             }
         }
-        String steam = data.capacityMb() > 0
-                ? String.format(Locale.ROOT, "%,d mB", data.steamMb())
-                : "";
-        int valueW = minecraft.font.width(value);
-        int steamW = steam.isEmpty() ? 0 : minecraft.font.width(steam);
-        int rowW = steamW > 0 ? valueW + 10 + steamW : valueW;
+        int leftW = minecraft.font.width(leftText);
+        if (leftSecond != null) {
+            leftW += 8 + minecraft.font.width(leftSecond);
+        }
+        int rightW = 0;
+        for (int i = 0; i < rightCount; i++) {
+            if (i > 0) {
+                rightW += 6;
+            }
+            rightW += minecraft.font.width(rightTexts[i]);
+        }
+        int row2W = leftW + (rightCount > 0 ? 8 + rightW : 0);
+
         String drillLine = null;
         int drillW = 0;
         if (data.drillLevel() > 0) {
@@ -322,14 +386,47 @@ public final class DwarvenGogglesHud {
             drillLine = Component.translatable("tooltip.molta.drill", drillName).getString()
                     + "  " + Component.translatable("tooltip.molta.bedrock_band",
                             Component.translatable(data.bedrockBand()
-                                    ? "tooltip.molta.yes" : "tooltip.molta.no")).getString();
+                                    ? "gui.molta.goggles.bedrock.in_band"
+                                    : "gui.molta.goggles.bedrock.out_of_band")).getString();
             drillW = minecraft.font.width(drillLine);
         }
-        int cardW = Math.max(128, Math.max(rowW + 16, drillW + 16));
+
+        SteamDiagnosticsLogic.DiagnosticCode diagCode = data.diagnosticCode();
+        // Line 2 already shows "Open XX%" on a valve; avoid repeating "Throttle XX%" on line 4.
+        if (data.isValve() && diagCode == SteamDiagnosticsLogic.DiagnosticCode.THROTTLED) {
+            diagCode = SteamDiagnosticsLogic.DiagnosticCode.NONE;
+        }
+        String diagLine = null;
+        int diagColor = TEXT_COLOR;
+        int diagW = 0;
+        if (diagCode != SteamDiagnosticsLogic.DiagnosticCode.NONE) {
+            String key = "gui.molta.goggles.diag." + diagCode.name().toLowerCase(Locale.ROOT);
+            diagLine = switch (diagCode) {
+                case THROTTLED -> Component.translatable(key, Math.round(data.diagnosticParam())).getString();
+                case LOW_PRESSURE, REGULATOR_CAPPED -> Component.translatable(key,
+                        String.format(Locale.ROOT, "%.1f", data.diagnosticParam())).getString();
+                default -> Component.translatable(key).getString();
+            };
+            diagColor = switch (diagCode) {
+                case VALVE_CLOSED, ONE_WAY_BLOCKED, LOW_PRESSURE, DOWNSTREAM_FULL -> DIAG_WARN;
+                case NO_STEAM, NO_DEMAND -> DIAG_WAIT;
+                case REGULATOR_CAPPED -> DIAG_CAPPED;
+                case OVERPRESSURE_NO_RELIEF -> DIAG_OVER;
+                case RELIEF_BLEEDING -> DIAG_RELIEF;
+                case THROTTLED, OPEN_END_VENTING -> DIAG_PARCHMENT;
+                default -> TEXT_COLOR;
+            };
+            diagW = minecraft.font.width(diagLine);
+        }
+
+        int cardW = Math.max(128, row2W + 16);
+        cardW = Math.max(cardW, drillW + 16);
+        cardW = Math.max(cardW, diagW + 24);
         blitHorizontalCard(graphics, x, y, 0, 0, cardW, 44);
-        if (drillLine != null) {
-            // Extend the card downwards so the drill line sits on the panel.
-            blitHorizontalCard(graphics, x, y + 40, 0, 22, cardW, 22);
+        // Extension card: each extra text row adds one 22px band so lines never collide.
+        int extraRows = (drillLine != null ? 1 : 0) + (diagLine != null ? 1 : 0);
+        for (int row = 0; row < extraRows; row++) {
+            blitHorizontalCard(graphics, x, y + 40 + row * 22, 0, 22, cardW, 22);
         }
 
         int nameAvail = cardW - (hasProfileIcon ? 28 : 16);
@@ -341,10 +438,18 @@ public final class DwarvenGogglesHud {
             graphics.blit(TEXTURE, x + cardW - 16, y + 4, 124, 48, 12, 12, 256, 256);
         }
 
-        graphics.drawString(minecraft.font, value, x + 8, y + 17, TEXT_COLOR, false);
-        if (!steam.isEmpty()) {
-            int steamX = x + cardW - 8 - steamW;
-            graphics.drawString(minecraft.font, steam, steamX, y + 17, TEXT_COLOR, false);
+        int row2Y = y + 17;
+        graphics.drawString(minecraft.font, leftText, x + 8, row2Y, TEXT_COLOR, false);
+        if (leftSecond != null) {
+            graphics.drawString(minecraft.font, leftSecond, x + 8 + minecraft.font.width(leftText) + 8,
+                    row2Y, FLOW_COLOR, false);
+        }
+        if (rightCount > 0) {
+            int cursor = x + cardW - 8 - rightW;
+            for (int i = 0; i < rightCount; i++) {
+                graphics.drawString(minecraft.font, rightTexts[i], cursor, row2Y, rightColors[i], false);
+                cursor += minecraft.font.width(rightTexts[i]) + 6;
+            }
         }
 
         int barX = x + 8;
@@ -367,10 +472,18 @@ public final class DwarvenGogglesHud {
             }
         } else {
             graphics.blit(TEXTURE, barX, barY, 0, 48, 96, 8, 256, 256);
-            fillW = Math.max(0, Math.min(96, Math.round(data.bar() / 12.0F * 96.0F)));
-            if (fillW > 0) {
-                int bandV = BAND_V_LOW + Math.max(0, Math.min(3, data.bandOrdinal())) * BAND_STEP;
-                graphics.blit(TEXTURE, barX, barY, 0, bandV, fillW, 8, 256, 256);
+            if (isValve) {
+                int stage = Math.max(0, Math.min(4, data.valveStage()));
+                fillW = Math.round(stage / 4.0F * 96.0F);
+                if (fillW > 0) {
+                    graphics.fill(barX, barY, barX + fillW, barY + 8, VALVE_BAR_COLOR);
+                }
+            } else {
+                fillW = Math.max(0, Math.min(96, Math.round(data.bar() / 12.0F * 96.0F)));
+                if (fillW > 0) {
+                    int bandV = BAND_V_LOW + Math.max(0, Math.min(3, data.bandOrdinal())) * BAND_STEP;
+                    graphics.blit(TEXTURE, barX, barY, 0, bandV, fillW, 8, 256, 256);
+                }
             }
         }
         if (!magmaCore) {
@@ -378,9 +491,21 @@ public final class DwarvenGogglesHud {
             graphics.blit(TEXTURE, needleX, barY - 1, 105, 48, 3, 10, 256, 256);
         }
 
+        int extraRow = 0;
         if (drillLine != null) {
-            graphics.drawString(minecraft.font, drillLine, x + 8, y + 46, TEXT_COLOR, false);
+            graphics.drawString(minecraft.font, drillLine, x + 8, y + 46 + extraRow * 22, TEXT_COLOR, false);
+            extraRow++;
         }
+        if (diagLine != null) {
+            int diagY = y + 46 + extraRow * 22;
+            // 4x4 brass indicator: warning / waiting / capped / overpressure / parchment.
+            graphics.fill(x + 8, diagY + 2, x + 12, diagY + 6, diagColor);
+            graphics.drawString(minecraft.font, diagLine, x + 16, diagY, TEXT_COLOR, false);
+        }
+    }
+
+    private static Component directionName(Direction dir) {
+        return Component.translatable("gui.molta.goggles.dir." + dir.getName());
     }
 
     /** 3-slice horizontal blit of the 128px goggles card so wide BAR + mB lines never collide. */

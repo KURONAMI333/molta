@@ -1,0 +1,18 @@
+{
+  "values": [
+    "molta:cast_iron_crate",
+    "molta:bronze_crate",
+    {
+      "id": "#c:shulker_boxes",
+      "required": false
+    },
+    {
+      "id": "#sophisticatedbackpacks:backpacks",
+      "required": false
+    },
+    {
+      "id": "#travelersbackpack:custom_travelers_backpack",
+      "required": false
+    }
+  ]
+}

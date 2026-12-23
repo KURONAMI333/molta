@@ -1,0 +1,17 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "molta:sawing",
+  "input": {
+    "item": "farmersdelight:cabbage"
+  },
+  "output": {
+    "count": 2,
+    "id": "farmersdelight:cabbage_leaf"
+  },
+  "ticks": 30
+}

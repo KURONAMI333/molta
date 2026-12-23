@@ -158,5 +158,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         this.tag(net.neoforged.neoforge.common.Tags.Items.GLASS_BLOCKS).add(ModItems.FORGED_GLASS.get());
         this.tag(net.neoforged.neoforge.common.Tags.Items.GLASS_BLOCKS_COLORLESS)
                 .add(ModItems.FORGED_GLASS.get());
+        this.tag(com.kuronami.molta.registry.blockentity.SlagDrainBlockEntity.SLAG_DRAIN_PROTECTED)
+                .add(ModItems.CAST_IRON_CRATE.get(), ModItems.BRONZE_CRATE.get())
+                .addOptionalTag(ResourceLocation.fromNamespaceAndPath("c", "shulker_boxes"))
+                .addOptionalTag(ResourceLocation.fromNamespaceAndPath("sophisticatedbackpacks", "backpacks"))
+                .addOptionalTag(ResourceLocation.fromNamespaceAndPath("travelersbackpack", "custom_travelers_backpack"));
     }
 }

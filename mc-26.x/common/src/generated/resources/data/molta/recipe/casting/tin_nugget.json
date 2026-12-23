@@ -2,7 +2,7 @@
   "type": "molta:casting",
   "amount": 16,
   "cast": "molta:nugget_cast",
-  "fluid": "c:molten_tin",
+  "fluid": "molta:molten_tin",
   "result": {
     "count": 1,
     "id": "molta:tin_nugget"

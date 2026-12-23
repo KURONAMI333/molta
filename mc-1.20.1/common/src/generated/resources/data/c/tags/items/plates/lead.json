@@ -1,5 +1,9 @@
 {
   "values": [
-    "molta:lead_plate"
+    "molta:lead_plate",
+    {
+      "id": "#c:lead_plates",
+      "required": false
+    }
   ]
 }

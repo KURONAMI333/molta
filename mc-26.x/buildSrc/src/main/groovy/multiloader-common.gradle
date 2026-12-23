@@ -25,11 +25,6 @@ repositories {
         content { includeGroup('mezz.jei') }
     }
     maven {
-        name = 'Fuzs Mod Resources'
-        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
-        content { includeGroup('fuzs.forgeconfigapiport') }
-    }
-    maven {
         name = 'Illusive Soulworks'
         url = 'https://maven.theillusivec4.top/'
         content { includeGroup('top.theillusivec4.curios') }

@@ -123,6 +123,14 @@ public final class NeoModCapabilities {
                 (be, side) -> adaptItem(be.handler(side)));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.FLUID_FILTER.get(),
                 (be, side) -> adaptFluid(be.handler(side)));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STEAM_PLACER.get(),
+                (be, side) -> adaptFluid(be.externalFluidHandler()));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STEAM_PLACER.get(),
+                (be, side) -> adaptItem(be.externalItemHandler()));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SLAG_DRAIN.get(),
+                (be, side) -> adaptItem(be.externalItemHandler()));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.SLAG_DRAIN.get(),
+                (be, side) -> adaptFluid(be.externalFluidHandler()));
         // Multi-cell proxy: expose the controller's handlers at part positions.
         event.registerBlock(Capabilities.FluidHandler.BLOCK,
                 (level, pos, state, be, side) -> machinePartFluidHandler(level, pos, state),

@@ -293,9 +293,13 @@ public final class ModItems {
     public static final MoltaReg<GeoMachineBlockItem> STEAM_BREAKER = ITEMS.registerItem("steam_breaker",
             props -> new GeoMachineBlockItem(ModBlocks.STEAM_BREAKER.get(), "steam_breaker", props),
             new Item.Properties());
+    public static final MoltaReg<GeoMachineBlockItem> STEAM_PLACER = ITEMS.registerItem("steam_placer",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_PLACER.get(), "steam_placer", props),
+            new Item.Properties());
     public static final MoltaReg<GeoMachineBlockItem> FLUID_BOTTLER = ITEMS.registerItem("fluid_bottler",
             props -> new GeoMachineBlockItem(ModBlocks.FLUID_BOTTLER.get(), "fluid_bottler", props),
             new Item.Properties());
+    public static final MoltaReg<BlockItem> SLAG_DRAIN = ITEMS.registerSimpleBlockItem(ModBlocks.SLAG_DRAIN);
     public static final MoltaReg<BlockItem> CINDER_GOLD_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.CINDER_GOLD_FLUID_PIPE);
     public static final MoltaReg<EngineersManualItem> ENGINEERS_MANUAL = ITEMS.registerItem("engineers_manual",
             EngineersManualItem::new, new Item.Properties().stacksTo(1));

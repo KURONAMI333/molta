@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:storage_blocks/invar"
+      ]
+    }
+  ],
+  "type": "molta:melting",
+  "input": {
+    "tag": "c:storage_blocks/invar"
+  },
+  "output": {
+    "amount": 1296,
+    "id": "molta:molten_invar"
+  }
+}

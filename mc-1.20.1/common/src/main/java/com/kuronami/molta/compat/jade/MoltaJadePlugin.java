@@ -49,6 +49,7 @@ import com.kuronami.molta.registry.block.SubterraneanRelayBlock;
 import com.kuronami.molta.registry.block.WasteHeatBoilerBlock;
 import com.kuronami.molta.registry.block.SteamCrafterBlock;
 import com.kuronami.molta.registry.block.SteamBreakerBlock;
+import com.kuronami.molta.registry.block.SteamPlacerBlock;
 import com.kuronami.molta.registry.blockentity.*;
 import com.kuronami.molta.registry.block.FluidBottlerBlock;
 import com.kuronami.molta.registry.block.SteamScavengerDockBlock;
@@ -113,6 +114,7 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, MoltenSpoutBlockEntity.class);
         registration.registerBlockDataProvider(provider, SteamCrafterBlockEntity.class);
         registration.registerBlockDataProvider(provider, SteamBreakerBlockEntity.class);
+        registration.registerBlockDataProvider(provider, SteamPlacerBlockEntity.class);
         registration.registerBlockDataProvider(provider, FluidBottlerBlockEntity.class);
         registration.registerBlockDataProvider(provider,
                 SteamScavengerDockBlockEntity.class);
@@ -174,6 +176,7 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, MoltenSpoutBlock.class);
         registration.registerBlockComponent(provider, SteamCrafterBlock.class);
         registration.registerBlockComponent(provider, SteamBreakerBlock.class);
+        registration.registerBlockComponent(provider, SteamPlacerBlock.class);
         registration.registerBlockComponent(provider, FluidBottlerBlock.class);
         registration.registerBlockComponent(provider, SteamScavengerDockBlock.class);
         registration.registerBlockComponent(provider, SteamHarvesterDockBlock.class);

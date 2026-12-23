@@ -547,10 +547,149 @@ def build_forge_recipe(recipe: dict[str, Any], stats: Stats) -> dict[str, Any]:
     return convert_to_forge_strings(out)
 
 
+def _neoforge_condition_to_fabric(cond: Any) -> dict[str, Any]:
+    if not isinstance(cond, dict):
+        raise ValueError(f"Unsupported NeoForge condition node: {cond!r}")
+    ctype = cond.get("type")
+    if ctype == "neoforge:not":
+        inner = cond.get("value")
+        if isinstance(inner, dict) and inner.get("type") == "neoforge:tag_empty":
+            tag = inner.get("tag")
+            if not isinstance(tag, str) or not tag:
+                raise ValueError(f"Invalid tag_empty condition: {cond!r}")
+            return {"condition": "fabric:tags_populated", "values": [tag]}
+        return {"condition": "fabric:not", "value": _neoforge_condition_to_fabric(inner)}
+    if ctype == "neoforge:mod_loaded":
+        modid = cond.get("modid")
+        if not isinstance(modid, str) or not modid:
+            raise ValueError(f"Invalid mod_loaded condition: {cond!r}")
+        return {"condition": "fabric:all_mods_loaded", "values": [modid]}
+    if ctype == "neoforge:and":
+        values = cond.get("values")
+        if not isinstance(values, list):
+            raise ValueError(f"Invalid and condition: {cond!r}")
+        return {
+            "condition": "fabric:and",
+            "values": [_neoforge_condition_to_fabric(v) for v in values],
+        }
+    if ctype == "neoforge:or":
+        values = cond.get("values")
+        if not isinstance(values, list):
+            raise ValueError(f"Invalid or condition: {cond!r}")
+        return {
+            "condition": "fabric:or",
+            "values": [_neoforge_condition_to_fabric(v) for v in values],
+        }
+    if ctype == "neoforge:tag_empty":
+        tag = cond.get("tag")
+        if not isinstance(tag, str) or not tag:
+            raise ValueError(f"Invalid tag_empty condition: {cond!r}")
+        return {
+            "condition": "fabric:not",
+            "value": {"condition": "fabric:tags_populated", "values": [tag]},
+        }
+    raise ValueError(f"Unsupported NeoForge condition for Fabric translation: {cond!r}")
+
+
+def neoforge_conditions_to_fabric(conditions: Any) -> list[dict[str, Any]]:
+    if not isinstance(conditions, list):
+        raise ValueError(f"neoforge:conditions must be a list: {conditions!r}")
+    return [_neoforge_condition_to_fabric(c) for c in conditions]
+
+
+def ensure_fabric_load_conditions(recipe: dict[str, Any]) -> bool:
+    """Populate fabric:load_conditions from neoforge:conditions when absent or stale."""
+    neo = recipe.get("neoforge:conditions")
+    if not neo:
+        return False
+    expected = neoforge_conditions_to_fabric(neo)
+    if recipe.get("fabric:load_conditions") == expected:
+        return False
+    # Place fabric:load_conditions right after neoforge:conditions for clean diffs.
+    rebuilt: dict[str, Any] = {}
+    for k, v in recipe.items():
+        if k == "fabric:load_conditions":
+            continue
+        rebuilt[k] = v
+        if k == "neoforge:conditions":
+            rebuilt["fabric:load_conditions"] = expected
+    recipe.clear()
+    recipe.update(rebuilt)
+    return True
+
+
+def sync_canonical_fabric_conditions(root: Path, dry_run: bool) -> tuple[int, int]:
+    recipe_root = root / "common" / "src" / "generated" / "resources" / "data" / MOD_ID / "recipe"
+    scanned = 0
+    updated = 0
+    if not recipe_root.exists():
+        return scanned, updated
+    for path in sorted(recipe_root.rglob("*.json")):
+        raw = load_json(path)
+        if not isinstance(raw, dict):
+            continue
+        scanned += 1
+        if ensure_fabric_load_conditions(raw):
+            updated += 1
+            if not dry_run:
+                path.write_text(json.dumps(raw, indent=2) + "\n", encoding="utf-8")
+    return scanned, updated
+
+
+FABRIC_1201_BRIDGE_METALS: tuple[str, ...] = (
+    "iron", "copper", "gold", "tin", "lead", "bronze",
+    "zinc", "silver", "nickel", "aluminum", "osmium", "uranium",
+    "brass", "electrum", "invar", "constantan", "steel",
+)
+FABRIC_1201_BRIDGE_KINDS: tuple[tuple[str, str], ...] = (
+    ("ingots", "{m}_ingots"),
+    ("raw_materials", "raw_{m}_ores"),
+    ("ores", "{m}_ores"),
+    ("dusts", "{m}_dusts"),
+    ("plates", "{m}_plates"),
+    ("nuggets", "{m}_nuggets"),
+    ("rods", "{m}_rods"),
+    ("storage_blocks", "{m}_blocks"),
+)
+
+
+def add_fabric_1201_c_tag_bridges(plans: dict[str, OutputPlan]) -> int:
+    """Bridge modern c:<kind>/<metal> tags to legacy Fabric v1 c:<metal>_<kind> tags."""
+    common_plan = plans["common"]
+    fabric_plan = plans["fabric"]
+    added = 0
+    for kind, legacy_tpl in FABRIC_1201_BRIDGE_KINDS:
+        for metal in FABRIC_1201_BRIDGE_METALS:
+            rel = Path("data") / "c" / "tags" / "items" / kind / f"{metal}.json"
+            legacy_ref = {"id": f"#c:{legacy_tpl.format(m=metal)}", "required": False}
+            if rel in common_plan.files:
+                existing = json.loads(common_plan.files[rel].decode("utf-8"))
+                values = existing.setdefault("values", [])
+                if legacy_ref not in values and legacy_ref["id"] not in values:
+                    values.append(legacy_ref)
+                    common_plan.files[rel] = (json.dumps(existing, indent=2) + "\n").encode("utf-8")
+                    added += 1
+            elif rel in fabric_plan.files:
+                existing = json.loads(fabric_plan.files[rel].decode("utf-8"))
+                values = existing.setdefault("values", [])
+                if legacy_ref not in values and legacy_ref["id"] not in values:
+                    values.append(legacy_ref)
+                    fabric_plan.files[rel] = (json.dumps(existing, indent=2) + "\n").encode("utf-8")
+                    added += 1
+            else:
+                payload = {"replace": False, "values": [legacy_ref]}
+                fabric_plan.add_json(rel, payload, "fabric-1201-c-tag-bridge")
+                added += 1
+    return added
+
+
 def build_fabric_recipe(recipe: dict[str, Any], stats: Stats) -> dict[str, Any]:
+    working = copy.deepcopy(recipe)
+    if "neoforge:conditions" in working and "fabric:load_conditions" not in working:
+        ensure_fabric_load_conditions(working)
     out = {
         key: copy.deepcopy(value)
-        for key, value in recipe.items()
+        for key, value in working.items()
         if key != "neoforge:conditions"
     }
     if "fabric:load_conditions" in out:
@@ -1011,6 +1150,7 @@ def plan_generated_data(
         raise ValueError(f"Unexpected data namespace: {rel}")
 
     add_c_tag_placeholders(plans, stats, missing_c_tags)
+    add_fabric_1201_c_tag_bridges(plans)
 
 
 def plan_loader_main_resources(
@@ -1330,6 +1470,8 @@ def plan_common_generated_resources_26x(
                 raw = load_json(path)
                 if not isinstance(raw, dict):
                     raise ValueError(f"Recipe root must be an object: {path}")
+                if "neoforge:conditions" in raw and "fabric:load_conditions" not in raw:
+                    ensure_fabric_load_conditions(raw)
                 converted = convert_recipe_ingredients_26x(raw, stats)
                 common_plan.add_json(rel, converted, label)
                 stats.recipes_stringified += 1
@@ -1752,8 +1894,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--target",
-        required=True,
+        required=False,
+        default=None,
         help="Target Minecraft band: 1.20.1 or 26.x",
+    )
+    parser.add_argument(
+        "--sync-canonical-fabric-conditions",
+        action="store_true",
+        help="Inject/refresh fabric:load_conditions from neoforge:conditions in 1.21.1 canonical generated recipes",
     )
     parser.add_argument(
         "--dry-run",
@@ -1774,15 +1922,25 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    root = args.root.resolve()
+    output_root = args.output_root.resolve() if args.output_root else root
+
+    if args.sync_canonical_fabric_conditions:
+        scanned, updated = sync_canonical_fabric_conditions(root, args.dry_run)
+        mode = "DRY-RUN" if args.dry_run else "UPDATED"
+        print(
+            f"Canonical fabric:load_conditions ({mode}): "
+            f"scanned={scanned} updated={updated}"
+        )
+        if args.target is None:
+            return 0
+
     if args.target not in {"1.20.1", "26.x"}:
         print(
             f"Unsupported target: {args.target} (expected 1.20.1 or 26.x)",
             file=sys.stderr,
         )
         return 2
-
-    root = args.root.resolve()
-    output_root = args.output_root.resolve() if args.output_root else root
 
     if args.target == "26.x":
         try:
