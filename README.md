@@ -7,7 +7,7 @@
 
 ## Overview
 
-> **Early Preview (`0.2.0-preview`):** All four eras are playable from start to finish while polish, balance, and additional content expand toward `1.0.0`.
+> **Early Preview (`0.3.0-preview`):** All four eras are playable from start to finish while polish, balance, and additional content expand toward `1.0.0`.
 > **Preview Trailer:** [Watch on YouTube](https://youtu.be/7bUINSLRb6M)
 
 Molta is a dwarven steam-and-molten-metal industrial mod organized into four progression eras:
@@ -21,7 +21,7 @@ An in-game **Engineer's Manual** (powered by Kuronami's Guide) provides the full
 
 ## Environment & Dependencies
 
-- **Minecraft:** 1.20.1 (Forge / Fabric), 1.21.1 (NeoForge / Fabric), 26.1.2–26.4 (NeoForge / Fabric)
+- **Minecraft:** 1.20.1 (Forge / Fabric), 1.21.1 (NeoForge / Fabric), 26.1.2–26.4.1 (NeoForge / Fabric)
 - **Required:** [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib), [Kuronami's Guide](https://www.curseforge.com/minecraft/mc-mods/kuronamis-guide)
 - **Optional Integrations:** JEI, EMI, Jade, Curios API, Trinkets
 

@@ -4,7 +4,7 @@ Build steam-powered dwarven factories, pour molten metals through open troughs, 
 
 <p align="center" style="text-align: center;"><iframe src="https://www.youtube.com/embed/7bUINSLRb6M" width="800" height="450" frameborder="0" allowfullscreen="allowfullscreen"></iframe></p>
 
-> **Early Preview (`0.2.0-preview`):** All four eras are playable from start to finish, while balance, polish, and additional content continue to expand toward `1.0.0`.
+> **Early Preview (`0.3.0-preview`):** All four eras are playable from start to finish, while balance, polish, and additional content continue to expand toward `1.0.0`.
 
 <p align="center" style="text-align: center;"><img src="https://media.forgecdn.net/attachments/description/1892154/description_cf80f39a-8829-4874-a0f7-e984951b49ad.png" width="680" alt="Steam & Pressure"></p>
 
