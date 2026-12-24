@@ -68,3 +68,6 @@ _work/
 mc-*/fabric/runs/
 mc-*/neoforge/runs/
 mc-*/forge/run/
+
+__pycache__/
+*.pyc

@@ -289,7 +289,8 @@ class ProgressionInvariantsTest {
             "molta:quenching", 3,
             "molta:melting", 2,
             "molta:alloying", 2,
-            "molta:casting", 2);
+            "molta:casting", 2,
+            "molta:steam_smelting", 1);
 
     /**
      * No item is gated behind a machine from a later era: when a recipe runs in

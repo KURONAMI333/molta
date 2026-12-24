@@ -117,6 +117,164 @@ ALL_PARTS_26X: tuple[str, ...] = OUTPUT_PARTS_26X + VERSION_PARTS_26X
 PACK_FORMAT_1201 = 15
 PACK_DESCRIPTION = "Molta"
 
+# Band-specific allowlists for external-mod item ids used by generated compat
+# recipes (data/molta/recipe/compat/**). A recipe id is accepted for a band
+# only when its namespace is one of the compat mods below and the full id is
+# listed for that band. 1.20.1 is the baseline; newer bands add ids that did not
+# exist in 1.20.1 (for example Refined Storage's quartz_enriched_copper).
+COMPAT_MOD_NAMESPACES: tuple[str, ...] = (
+    "create",
+    "ae2",
+    "farmersdelight",
+    "refinedstorage",
+    "mekanism",
+    "immersiveengineering",
+)
+
+_COMPAT_BASE_ITEM_IDS: dict[str, frozenset[str]] = {
+    "create": frozenset(
+        {
+            "create:andesite_alloy",
+            "create:zinc_ingot",
+            "create:brass_ingot",
+            "create:crushed_raw_iron",
+            "create:crushed_raw_gold",
+            "create:crushed_raw_copper",
+            "create:crushed_raw_zinc",
+            "create:experience_nugget",
+            "create:shaft",
+            "create:cogwheel",
+            "create:large_cogwheel",
+            "create:water_wheel",
+            "create:crushing_wheel",
+            "create:millstone",
+            "create:mechanical_press",
+            "create:mechanical_mixer",
+            "create:empty_blaze_burner",
+        }
+    ),
+    "ae2": frozenset(
+        {
+            "ae2:sky_stone_block",
+            "ae2:sky_dust",
+            "ae2:certus_quartz_crystal",
+            "ae2:certus_quartz_dust",
+            "ae2:fluix_crystal",
+            "ae2:fluix_dust",
+            "ae2:silicon",
+            "ae2:logic_processor",
+            "ae2:calculation_processor",
+            "ae2:engineering_processor",
+            "ae2:formation_core",
+            "ae2:annihilation_core",
+        }
+    ),
+    "farmersdelight": frozenset(
+        {
+            "farmersdelight:cabbage",
+            "farmersdelight:cabbage_leaf",
+            "farmersdelight:cabbage_seeds",
+            "farmersdelight:rice_panicle",
+            "farmersdelight:rice",
+            "farmersdelight:cooked_rice",
+            "farmersdelight:straw",
+            "farmersdelight:tomato",
+            "farmersdelight:tomato_sauce",
+            "farmersdelight:onion",
+            "farmersdelight:pie_crust",
+            "farmersdelight:wheat_dough",
+            "farmersdelight:rope",
+            "farmersdelight:canvas",
+            "farmersdelight:cutting_board",
+            "farmersdelight:stove",
+            "farmersdelight:cooking_pot",
+            "farmersdelight:skillet",
+        }
+    ),
+    "refinedstorage": frozenset(
+        {
+            "refinedstorage:quartz_enriched_iron",
+            "refinedstorage:quartz_enriched_iron_block",
+            "refinedstorage:silicon",
+            "refinedstorage:processor_binding",
+            "refinedstorage:processor_printing",
+            "refinedstorage:raw_processor",
+        }
+    ),
+    "mekanism": frozenset(
+        {
+            "mekanism:ingot_steel",
+            "mekanism:dust_steel",
+            "mekanism:ingot_osmium",
+            "mekanism:raw_osmium",
+            "mekanism:dust_osmium",
+            "mekanism:ingot_tin",
+            "mekanism:raw_tin",
+            "mekanism:dust_tin",
+            "mekanism:nugget_tin",
+            "mekanism:ingot_lead",
+            "mekanism:raw_lead",
+            "mekanism:dust_lead",
+            "mekanism:nugget_lead",
+            "mekanism:ingot_uranium",
+            "mekanism:dust_uranium",
+            "mekanism:dust_sulfur",
+        }
+    ),
+    "immersiveengineering": frozenset(
+        {
+            "immersiveengineering:ingot_steel",
+            "immersiveengineering:dust_steel",
+            "immersiveengineering:plate_steel",
+            "immersiveengineering:stick_steel",
+            "immersiveengineering:ingot_aluminum",
+            "immersiveengineering:dust_aluminum",
+            "immersiveengineering:plate_aluminum",
+            "immersiveengineering:ingot_lead",
+            "immersiveengineering:dust_lead",
+            "immersiveengineering:plate_lead",
+            "immersiveengineering:ingot_silver",
+            "immersiveengineering:dust_silver",
+            "immersiveengineering:plate_silver",
+            "immersiveengineering:ingot_nickel",
+            "immersiveengineering:dust_nickel",
+            "immersiveengineering:plate_nickel",
+            "immersiveengineering:ingot_uranium",
+            "immersiveengineering:dust_uranium",
+            "immersiveengineering:plate_uranium",
+            "immersiveengineering:ingot_constantan",
+            "immersiveengineering:ingot_electrum",
+            "immersiveengineering:dust_sulfur",
+            "immersiveengineering:coal_coke",
+            "immersiveengineering:dust_coke",
+            "immersiveengineering:wire_copper",
+            "immersiveengineering:wire_electrum",
+            "immersiveengineering:wire_aluminum",
+            "immersiveengineering:wire_steel",
+            "immersiveengineering:slag",
+        }
+    ),
+}
+
+_POST_1_20_1_COMPAT_ADDITIONS: dict[str, frozenset[str]] = {
+    "refinedstorage": frozenset({"refinedstorage:quartz_enriched_copper"}),
+}
+
+
+def _compat_allowlist(additions: dict[str, frozenset[str]] | None) -> dict[str, frozenset[str]]:
+    table = dict(_COMPAT_BASE_ITEM_IDS)
+    if additions:
+        for modid, ids in additions.items():
+            table[modid] = table.get(modid, frozenset()) | ids
+    return table
+
+
+COMPAT_ALLOWED_ITEM_IDS: dict[str, dict[str, frozenset[str]]] = {
+    "1.20.1": _compat_allowlist(None),
+    "1.21.1": _compat_allowlist(_POST_1_20_1_COMPAT_ADDITIONS),
+    "26.x": _compat_allowlist(_POST_1_20_1_COMPAT_ADDITIONS),
+}
+
 # 26.x Ingredient codec accepts only string ingredients ("ns:id" / "#ns:tag").
 # These recipe keys hold Ingredient values (a direct object, a list of
 # objects, or a map of pattern symbol -> object).
@@ -361,6 +519,58 @@ def is_1_21_only_vanilla_id(token: str) -> bool:
     if token in VANILLA_1_21_ONLY_IDS_1_20_1:
         return True
     return token.startswith(VANILLA_1_21_ONLY_PREFIXES_1_20_1)
+
+
+COMPAT_ID_RE = re.compile(r"^([a-z0-9_.-]+):([a-z0-9_./-]+)$")
+
+
+class CompatRecipeIdError(ValueError):
+    """Raised when a compat recipe references an external id not allowed in a band."""
+
+
+def validate_compat_recipe_ids(
+    recipe: Any, band: str, recipe_id: str = "<recipe>"
+) -> tuple[str, ...]:
+    """Validate every external-mod item id in a compat recipe against the band allowlist.
+
+    Returns the sorted external ids found. Raises CompatRecipeIdError with the
+    offending ids when any id is absent from the band's allowlist.
+    """
+    if band not in COMPAT_ALLOWED_ITEM_IDS:
+        raise ValueError(
+            f"Unknown Minecraft band {band!r}; expected one of {sorted(COMPAT_ALLOWED_ITEM_IDS)}"
+        )
+    allowed = COMPAT_ALLOWED_ITEM_IDS[band]
+    external_ids: set[str] = set()
+    for text in walk_string_values(recipe):
+        match = COMPAT_ID_RE.match(text)
+        if match and match.group(1) in COMPAT_MOD_NAMESPACES:
+            external_ids.add(text)
+    problems = sorted(
+        full_id
+        for full_id in external_ids
+        if full_id not in allowed.get(full_id.split(":", 1)[0], frozenset())
+    )
+    if problems:
+        raise CompatRecipeIdError(
+            f"compat recipe {recipe_id} uses external mod id(s) not allowed for MC {band}: "
+            + ", ".join(problems)
+        )
+    return tuple(sorted(external_ids))
+
+
+def validate_compat_recipes_dir(recipe_root: Path, band: str) -> int:
+    """Validate all JSON recipes under recipe_root/compat for one band; returns file count."""
+    compat_root = recipe_root / "compat"
+    if not compat_root.is_dir():
+        return 0
+    count = 0
+    for path in sorted(compat_root.rglob("*.json")):
+        raw = load_json(path)
+        rel = path.relative_to(recipe_root).as_posix()
+        validate_compat_recipe_ids(raw, band, rel)
+        count += 1
+    return count
 
 
 def rewrite_c_refs_to_forge(text: str) -> str:
@@ -1631,6 +1841,8 @@ def build_plans_26x(
         part: OutputPlan(part, generated_resources_root_26x(band_root, part))
         for part in OUTPUT_PARTS_26X
     }
+    validate_compat_recipes_dir(gen_root / "data" / MOD_ID / "recipe", "1.21.1")
+    validate_compat_recipes_dir(gen_root / "data" / MOD_ID / "recipe", "26.x")
     for part in VERSION_PARTS_26X:
         plans[part] = OutputPlan(part, version_resources_root_26x(band_root, part))
     stats = Stats26x()
@@ -1669,6 +1881,8 @@ def build_plans(
     data_root = gen_root / "data"
     if not data_root.is_dir():
         raise FileNotFoundError(f"Generated data directory not found: {data_root}")
+    validate_compat_recipes_dir(gen_root / "data" / MOD_ID / "recipe", "1.21.1")
+    validate_compat_recipes_dir(gen_root / "data" / MOD_ID / "recipe", "1.20.1")
     plan_generated_data(data_root, plans, stats, tracker)
 
     plans["common"].add_json(
