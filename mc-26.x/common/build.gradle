@@ -12,7 +12,7 @@ neoForge {
     addModdingDependenciesTo(sourceSets.test)
 }
 
-def kgJarPath = rootProject.file(System.getenv('KG_JAR_NEOFORGE') ?: "../../release-jars/kuronami_guide-2.2.0+neoforge-${minecraft_version}.jar")
+def kgJarPath = rootProject.file(System.getenv('KG_JAR_NEOFORGE') ?: "../../release-jars/kuronami_guide-${kg_version}+neoforge-${minecraft_version}.jar")
 if (!kgJarPath.exists()) {
     throw new GradleException("Kuronami's Guide NeoForge jar not found: ${kgJarPath.absolutePath}")
 }

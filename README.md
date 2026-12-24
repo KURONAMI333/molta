@@ -21,7 +21,7 @@ An in-game **Engineer's Manual** (powered by Kuronami's Guide) provides the full
 
 ## Environment & Dependencies
 
-- **Minecraft:** 1.20.1 (Forge / Fabric), 1.21.1 (NeoForge / Fabric), 26.1.2–26.3 (NeoForge / Fabric)
+- **Minecraft:** 1.20.1 (Forge / Fabric), 1.21.1 (NeoForge / Fabric), 26.1.2–26.4 (NeoForge / Fabric)
 - **Required:** [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib), [Kuronami's Guide](https://www.curseforge.com/minecraft/mc-mods/kuronamis-guide)
 - **Optional Integrations:** JEI, EMI, Jade, Curios API, Trinkets
 

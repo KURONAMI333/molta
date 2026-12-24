@@ -179,6 +179,7 @@ processResources {
             'fabric_loader_version'        : fabric_loader_version,
             'fabric_loader_min_version'    : fabric_loader_min_version,
             'geckolib_version'             : geckolib_version,
+            'kg_version'                   : kg_version,
     ]
 
     filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {

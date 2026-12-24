@@ -2,7 +2,7 @@
 
 ## 0.2.0-preview
 
-Piping diagnostics, full factory automation polish, cross-mod recipe compatibility, and lighter dependencies across Minecraft 1.20.1, 1.21.1, and 26.1.2–26.3 (Forge, NeoForge, and Fabric).
+Piping diagnostics, full factory automation polish, cross-mod recipe compatibility, and lighter dependencies across Minecraft 1.20.1, 1.21.1, and 26.1.2–26.4 (Forge, NeoForge, and Fabric).
 
 - **Copper Valve Throttle & One-Way Mode**: Right-click or hammer-click to step valve opening (0% / 25% / 50% / 75% / 100%); Shift+right-click to toggle one-way check valve mode with animated handle and directional ring feedback.
 - **Dwarven Goggles Pipe Diagnostics**: Subtle brass-toned flow direction indicators and concise one-line flow/bottleneck HUD diagnostics when looking at pipes and valves.

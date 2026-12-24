@@ -34,7 +34,7 @@
     "fabricloader": ">=${fabric_loader_min_version}",
     "fabric-api": "*",
     "geckolib": ">=5.5.0",
-    "kuronami_guide": ">=2.2.0 <3.0.0",
+    "kuronami_guide": ">=${kg_version} <3.0.0",
     "minecraft": "${fabric_minecraft_range}",
     "java": ">=${java_version}"
   }

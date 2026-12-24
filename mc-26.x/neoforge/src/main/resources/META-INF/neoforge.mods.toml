@@ -42,6 +42,6 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="kuronami_guide"
 type="required"
-versionRange="[2.2.0,3.0.0)"
+versionRange="[${kg_version},3.0.0)"
 ordering="AFTER"
 side="BOTH"
