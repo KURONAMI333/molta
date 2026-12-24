@@ -28,12 +28,12 @@ public final class MoltaNeoForge {
     public MoltaNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         MoltaTransfer.init(NeoMoltaTransfer.INSTANCE);
         MoltaPlatform.init(NeoMoltaPlatform.INSTANCE);
+        MoltaConfig.load(FMLPaths.CONFIGDIR.get());
+        NeoRegistryBridge.bootstrap(modEventBus);
         if (FMLEnvironment.getDist().isClient()) {
             MoltaClientPlatform.init(NeoMoltaClientPlatform.INSTANCE);
             MoltaNeoForgeClientRegistration.init(modEventBus);
         }
-        MoltaConfig.load(FMLPaths.CONFIGDIR.get());
-        NeoRegistryBridge.bootstrap(modEventBus);
         modEventBus.addListener(NeoMoltaNetwork::registerPayloads);
         Molta.LOGGER.info("Molta initialized (NeoForge)");
     }

@@ -7,12 +7,12 @@
         "LivingEntityFallMixin",
         "SmithingHammerRemainderMixin",
         "MetalCrateMaxStackMixin",
-        "ForgeTemperBreakSpeedMixin",
-        "FabricGeoMachineItemMixin",
-        "FabricGeoArmorMixin"
+        "ForgeTemperBreakSpeedMixin"
     ],
     "client": [
-        "CameraShakeMixin"
+        "CameraShakeMixin",
+        "FabricGeoMachineItemMixin",
+        "FabricGeoArmorMixin"
     ],
     "injectors": {
         "defaultRequire": 1

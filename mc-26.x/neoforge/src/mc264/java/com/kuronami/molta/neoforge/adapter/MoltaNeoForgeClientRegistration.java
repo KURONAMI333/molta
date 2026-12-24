@@ -5,7 +5,7 @@ import com.kuronami.molta.client.DwarvenGogglesHud;
 import com.kuronami.molta.client.MachineClient;
 import com.kuronami.molta.client.TankClient;
 import com.kuronami.molta.client.particle.ModParticleProviders;
-import net.minecraft.client.gui.screens.MenuScreens;
+import com.kuronami.molta.registry.bridge.MoltaReg;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -14,12 +14,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -28,6 +24,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
@@ -50,43 +47,38 @@ public final class MoltaNeoForgeClientRegistration {
         DependentDeferredRegister.ParticleProviders particleProviders =
                 DependentDeferredRegister.createParticleProviders(Molta.MODID);
 
-        entityRenderers.register(modEventBus);
-        blockEntityRenderers.register(modEventBus);
-        menuScreens.register(modEventBus);
-        particleProviders.register(modEventBus);
-
-        MachineClient.registerEntityRenderers(new MachineClient.EntityRendererRegistrar() {
+        MachineClient.registerEntityRendererRegs(new MachineClient.EntityRendererRegRegistrar() {
             @Override
-            public <T extends Entity> void register(EntityType<? extends T> type,
+            @SuppressWarnings("unchecked")
+            public <T extends Entity> void register(MoltaReg<EntityType<T>> type,
                     EntityRendererProvider<T> provider) {
-                Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-                entityRenderers.register(id.getPath(), () -> provider);
+                DeferredHolder<EntityType<?>, ? extends EntityType<? extends T>> holder =
+                        (DeferredHolder<EntityType<?>, ? extends EntityType<? extends T>>) (DeferredHolder<?, ?>) type.holder();
+                entityRenderers.registerRenderer(holder, provider);
             }
         });
-        MachineClient.BlockEntityRendererRegistrar berRegistrar =
-                new MachineClient.BlockEntityRendererRegistrar() {
+        MachineClient.BlockEntityRendererRegRegistrar berRegistrar =
+                new MachineClient.BlockEntityRendererRegRegistrar() {
                     @Override
+                    @SuppressWarnings("unchecked")
                     public <T extends BlockEntity, S extends BlockEntityRenderState> void register(
-                            BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider) {
-                        Identifier id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
-                        blockEntityRenderers.register(id.getPath(), () -> provider);
+                            MoltaReg<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider) {
+                        DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends T>> holder =
+                                (DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends T>>) (DeferredHolder<?, ?>) type.holder();
+                        blockEntityRenderers.registerRenderer(holder, provider);
                     }
                 };
-        MachineClient.registerBlockEntityRenderers(berRegistrar);
-        TankClient.registerRenderers(berRegistrar);
-        MachineClient.registerPlacementPreviews();
+        MachineClient.registerBlockEntityRendererRegs(berRegistrar);
+        TankClient.registerRendererRegs(berRegistrar);
 
-        MachineClient.registerMenuScreens(new MachineClient.MenuScreenRegistrar() {
+        MachineClient.registerMenuScreenRegs(new MachineClient.MenuScreenRegRegistrar() {
             @Override
+            @SuppressWarnings("unchecked")
             public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
-                    MenuType<? extends M> type, MachineClient.MenuScreenFactory<M, U> factory) {
-                Identifier id = BuiltInRegistries.MENU.getKey(type);
-                menuScreens.register(id.getPath(), () -> new MenuScreens.ScreenConstructor<M, U>() {
-                    @Override
-                    public U create(M menu, Inventory inventory, Component title) {
-                        return factory.create(menu, inventory, title);
-                    }
-                });
+                    MoltaReg<MenuType<M>> type, MachineClient.MenuScreenFactory<M, U> factory) {
+                DeferredHolder<MenuType<?>, MenuType<M>> holder =
+                        (DeferredHolder<MenuType<?>, MenuType<M>>) (DeferredHolder<?, ?>) type.holder();
+                menuScreens.registerScreen(holder, factory::create);
             }
         });
 
@@ -95,11 +87,22 @@ public final class MoltaNeoForgeClientRegistration {
             @SuppressWarnings("unchecked")
             public <T extends ParticleOptions> void register(Holder<? extends ParticleType<T>> type,
                     ModParticleProviders.SpriteParticleFactory<T> factory) {
+                Holder<?> unwrapped = type instanceof MoltaReg<?> reg ? reg.holder() : type;
                 DeferredHolder<ParticleType<?>, ? extends ParticleType<T>> holder =
-                        (DeferredHolder<ParticleType<?>, ? extends ParticleType<T>>) (DeferredHolder<?, ?>) type;
+                        (DeferredHolder<ParticleType<?>, ? extends ParticleType<T>>) (DeferredHolder<?, ?>) unwrapped;
                 particleProviders.registerSpriteRegistration(holder, sprites -> factory.create(sprites));
             }
         });
+
+        entityRenderers.register(modEventBus);
+        blockEntityRenderers.register(modEventBus);
+        menuScreens.register(modEventBus);
+        particleProviders.register(modEventBus);
+    }
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(MachineClient::registerPlacementPreviews);
     }
 
     @SubscribeEvent

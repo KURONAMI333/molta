@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1-preview
+
+Hotfix for Minecraft 26.x startup and world-join crashes, plus multiplayer protocol and dedicated-server hardening across all versions (1.20.1, 1.21.1, and 26.1.2–26.4.1).
+
+- **Fixed 26.x Custom Packet Decode Crash on World Join**: Corrected mismatched network field serialization order in Crushing and Sawing recipes on Minecraft 26.1.2–26.4.1 (Fabric and NeoForge), which previously caused `Failed to decode packet 'clientbound/minecraft:custom_payload'` disconnects when loading a world or joining a multiplayer session.
+- **Fixed NeoForge 26.4 / 26.4.1 Startup Crash**: Fixed client renderer, menu screen, particle provider, and placement preview registration order on NeoForge 26.4+ so Molta boots cleanly without `MoltaReg is not bound yet` errors during mod loading.
+- **Multiplayer Version Guard & Dedicated Server Fixes**: Bumped network protocol version to `2` on NeoForge and Forge so mismatched client/server mod versions fail cleanly during handshake (for multiplayer, make sure host and all players are updated to `0.3.1-preview`), moved client-only GeckoLib item/armor mixins into the `client` block on Fabric 1.20.1 for dedicated server safety, and added negative-count bounds checking to Sonar Highlight packet decoding.
+
 ## 0.3.0-preview
 
 Molten metallurgy expansion across Minecraft 1.20.1, 1.21.1, and 26.1.2–26.4.1 (Forge, NeoForge, and Fabric).

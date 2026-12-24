@@ -33,7 +33,7 @@ public final class ForgeMoltaNetwork implements MoltaNetwork {
 
     public static final ForgeMoltaNetwork INSTANCE = new ForgeMoltaNetwork();
 
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
     private static SimpleChannel channel;
 
     private ForgeMoltaNetwork() {

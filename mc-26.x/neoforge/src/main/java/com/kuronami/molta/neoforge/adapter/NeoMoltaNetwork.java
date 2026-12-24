@@ -33,7 +33,7 @@ public final class NeoMoltaNetwork implements MoltaNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar(Molta.MODID);
+        var registrar = event.registrar("2");
         registrar.playToClient(SonarHighlightPayload.TYPE, SonarHighlightPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> MoltaPacketHandlers.handleSonarHighlight(payload)));
         registrar.playToServer(ToggleGogglesPayload.TYPE, ToggleGogglesPayload.STREAM_CODEC,

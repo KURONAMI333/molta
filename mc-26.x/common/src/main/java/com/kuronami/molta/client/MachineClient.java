@@ -62,6 +62,7 @@ import com.kuronami.molta.machine.client.render.FluidBottlerRenderer;
 import com.kuronami.molta.registry.block.SteamCrafterBlock;
 import com.kuronami.molta.registry.block.FluidBottlerBlock;
 import com.kuronami.molta.registry.menu.ModMenus;
+import com.kuronami.molta.registry.bridge.MoltaReg;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -84,9 +85,20 @@ public final class MachineClient {
     }
 
     @FunctionalInterface
+    public interface EntityRendererRegRegistrar {
+        <T extends Entity> void register(MoltaReg<EntityType<T>> type, EntityRendererProvider<T> provider);
+    }
+
+    @FunctionalInterface
     public interface BlockEntityRendererRegistrar {
         <T extends BlockEntity, S extends BlockEntityRenderState> void register(
                 BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider);
+    }
+
+    @FunctionalInterface
+    public interface BlockEntityRendererRegRegistrar {
+        <T extends BlockEntity, S extends BlockEntityRenderState> void register(
+                MoltaReg<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider);
     }
 
     @FunctionalInterface
@@ -100,69 +112,95 @@ public final class MachineClient {
                 MenuType<? extends M> type, MenuScreenFactory<M, U> factory);
     }
 
+    @FunctionalInterface
+    public interface MenuScreenRegRegistrar {
+        <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+                MoltaReg<MenuType<M>> type, MenuScreenFactory<M, U> factory);
+    }
+
     private MachineClient() {
     }
 
     public static void registerEntityRenderers(EntityRendererRegistrar registrar) {
-        registrar.register(ModEntities.STEAM_BUGGY.get(), SteamBuggyRenderer::new);
-        registrar.register(ModEntities.STEAM_AUTOMATON.get(), SteamAutomatonRenderer::new);
-        registrar.register(ModEntities.SCAVENGER_BOT.get(), ScavengerBotRenderer::new);
-        registrar.register(ModEntities.HARVESTER_BOT.get(), HarvesterBotRenderer::new);
-        registrar.register(ModEntities.STEAM_DRONE.get(), SteamDroneRenderer::new);
+        registerEntityRendererRegs(new EntityRendererRegRegistrar() {
+            @Override
+            public <T extends Entity> void register(MoltaReg<EntityType<T>> type,
+                    EntityRendererProvider<T> provider) {
+                registrar.register(type.get(), provider);
+            }
+        });
+    }
+
+    public static void registerEntityRendererRegs(EntityRendererRegRegistrar registrar) {
+        registrar.register(ModEntities.STEAM_BUGGY, SteamBuggyRenderer::new);
+        registrar.register(ModEntities.STEAM_AUTOMATON, SteamAutomatonRenderer::new);
+        registrar.register(ModEntities.SCAVENGER_BOT, ScavengerBotRenderer::new);
+        registrar.register(ModEntities.HARVESTER_BOT, HarvesterBotRenderer::new);
+        registrar.register(ModEntities.STEAM_DRONE, SteamDroneRenderer::new);
     }
 
     public static void registerBlockEntityRenderers(BlockEntityRendererRegistrar registrar) {
-        registrar.register(ModBlockEntities.STEAM_BOILER.get(), SteamBoilerRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_CRUSHER.get(), SteamCrusherRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_FURNACE.get(), SteamFurnaceRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_ROLLER.get(), SteamRollerRenderer::new);
-        registrar.register(ModBlockEntities.HEAVY_BLAST_DOOR.get(), HeavyBlastDoorRenderer::new);
-        registrar.register(ModBlockEntities.COPPER_BELLOWS.get(), CopperBellowsRenderer::new);
-        registrar.register(ModBlockEntities.COPPER_PIPE_NOZZLE.get(), CopperPipeNozzleRenderer::new);
-        registrar.register(ModBlockEntities.CRUCIBLE_MELTER.get(), CrucibleMelterRenderer::new);
-        registrar.register(ModBlockEntities.ALLOY_MIXER.get(), AlloyMixerRenderer::new);
-        registrar.register(ModBlockEntities.CASTING_STAMPER.get(), CastingStamperRenderer::new);
-        registrar.register(ModBlockEntities.MAGMA_BOILER.get(), MagmaBoilerRenderer::new);
-        registrar.register(ModBlockEntities.WASTE_HEAT_BOILER.get(), WasteHeatBoilerRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_CHARGING_STAND.get(), SteamChargingStandRenderer::new);
-        registrar.register(ModBlockEntities.SIDE_PORT.get(), SidePortRenderer::new);
-        registrar.register(ModBlockEntities.ORE_WASHER.get(), OreWasherRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_SAW.get(), SteamSawRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_PUMP.get(), SteamPumpRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_WHISTLE.get(), SteamWhistleRenderer::new);
-        registrar.register(ModBlockEntities.DISTILLATION_ALEMBIC.get(), DistillationAlembicRenderer::new);
-        registrar.register(ModBlockEntities.QUENCHING_BATH.get(), QuenchingBathRenderer::new);
-        registrar.register(ModBlockEntities.COOLING_JACKET.get(), CoolingJacketRenderer::new);
-        registrar.register(ModBlockEntities.SUBTERRANEAN_BORE.get(), SubterraneanBoreRenderer::new);
-        registrar.register(ModBlockEntities.ANCHOR_CORE.get(), AnchorCoreRenderer::new);
-        registrar.register(ModBlockEntities.SUBTERRANEAN_RELAY.get(), SubterraneanRelayRenderer::new);
-        registrar.register(ModBlockEntities.GREAT_FORGE_PRESS.get(), GreatForgePressRenderer::new);
-        registrar.register(ModBlockEntities.PRESSURE_DRUM.get(), PressureDrumRenderer::new);
-        registrar.register(ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER.get(),
+        registerBlockEntityRendererRegs(new BlockEntityRendererRegRegistrar() {
+            @Override
+            public <T extends BlockEntity, S extends BlockEntityRenderState> void register(
+                    MoltaReg<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider) {
+                registrar.register(type.get(), provider);
+            }
+        });
+    }
+
+    public static void registerBlockEntityRendererRegs(BlockEntityRendererRegRegistrar registrar) {
+        registrar.register(ModBlockEntities.STEAM_BOILER, SteamBoilerRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_CRUSHER, SteamCrusherRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_FURNACE, SteamFurnaceRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_ROLLER, SteamRollerRenderer::new);
+        registrar.register(ModBlockEntities.HEAVY_BLAST_DOOR, HeavyBlastDoorRenderer::new);
+        registrar.register(ModBlockEntities.COPPER_BELLOWS, CopperBellowsRenderer::new);
+        registrar.register(ModBlockEntities.COPPER_PIPE_NOZZLE, CopperPipeNozzleRenderer::new);
+        registrar.register(ModBlockEntities.CRUCIBLE_MELTER, CrucibleMelterRenderer::new);
+        registrar.register(ModBlockEntities.ALLOY_MIXER, AlloyMixerRenderer::new);
+        registrar.register(ModBlockEntities.CASTING_STAMPER, CastingStamperRenderer::new);
+        registrar.register(ModBlockEntities.MAGMA_BOILER, MagmaBoilerRenderer::new);
+        registrar.register(ModBlockEntities.WASTE_HEAT_BOILER, WasteHeatBoilerRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_CHARGING_STAND, SteamChargingStandRenderer::new);
+        registrar.register(ModBlockEntities.SIDE_PORT, SidePortRenderer::new);
+        registrar.register(ModBlockEntities.ORE_WASHER, OreWasherRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_SAW, SteamSawRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_PUMP, SteamPumpRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_WHISTLE, SteamWhistleRenderer::new);
+        registrar.register(ModBlockEntities.DISTILLATION_ALEMBIC, DistillationAlembicRenderer::new);
+        registrar.register(ModBlockEntities.QUENCHING_BATH, QuenchingBathRenderer::new);
+        registrar.register(ModBlockEntities.COOLING_JACKET, CoolingJacketRenderer::new);
+        registrar.register(ModBlockEntities.SUBTERRANEAN_BORE, SubterraneanBoreRenderer::new);
+        registrar.register(ModBlockEntities.ANCHOR_CORE, AnchorCoreRenderer::new);
+        registrar.register(ModBlockEntities.SUBTERRANEAN_RELAY, SubterraneanRelayRenderer::new);
+        registrar.register(ModBlockEntities.GREAT_FORGE_PRESS, GreatForgePressRenderer::new);
+        registrar.register(ModBlockEntities.PRESSURE_DRUM, PressureDrumRenderer::new);
+        registrar.register(ModBlockEntities.HIGH_PRESSURE_BOILER_CONTROLLER,
                 HighPressureBoilerMonumentRenderer::new);
-        registrar.register(ModBlockEntities.SAFETY_RELIEF_VALVE.get(), SafetyReliefValveRenderer::new);
-        registrar.register(ModBlockEntities.MAGMA_CORE_CONTROLLER.get(), MagmaCoreRenderer::new);
-        registrar.register(ModBlockEntities.LARGE_BRONZE_TANK.get(),
+        registrar.register(ModBlockEntities.SAFETY_RELIEF_VALVE, SafetyReliefValveRenderer::new);
+        registrar.register(ModBlockEntities.MAGMA_CORE_CONTROLLER, MagmaCoreRenderer::new);
+        registrar.register(ModBlockEntities.LARGE_BRONZE_TANK,
                 com.kuronami.molta.machine.client.render.LargeBronzeTankRenderer::new);
-        registrar.register(ModBlockEntities.LARGE_BRONZE_VAULT.get(),
+        registrar.register(ModBlockEntities.LARGE_BRONZE_VAULT,
                 com.kuronami.molta.machine.client.render.LargeBronzeVaultRenderer::new);
-        registrar.register(ModBlockEntities.MOLTEN_TROUGH.get(), MoltenTroughRenderer::new);
-        registrar.register(ModBlockEntities.MOLTEN_SPOUT.get(), MoltenSpoutRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_CRAFTER.get(), SteamCrafterRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_BREAKER.get(), SteamBreakerRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_PLACER.get(),
+        registrar.register(ModBlockEntities.MOLTEN_TROUGH, MoltenTroughRenderer::new);
+        registrar.register(ModBlockEntities.MOLTEN_SPOUT, MoltenSpoutRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_CRAFTER, SteamCrafterRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_BREAKER, SteamBreakerRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_PLACER,
                 com.kuronami.molta.machine.client.render.SteamPlacerRenderer::new);
-        registrar.register(ModBlockEntities.FLUID_BOTTLER.get(), FluidBottlerRenderer::new);
-        registrar.register(ModBlockEntities.FLUID_PIPE.get(), FluidPipeRenderer::new);
-        registrar.register(ModBlockEntities.BRONZE_FLUID_PIPE.get(), FluidPipeRenderer::new);
-        registrar.register(ModBlockEntities.CINDER_GOLD_FLUID_PIPE.get(), FluidPipeRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_SCAVENGER_DOCK.get(),
+        registrar.register(ModBlockEntities.FLUID_BOTTLER, FluidBottlerRenderer::new);
+        registrar.register(ModBlockEntities.FLUID_PIPE, FluidPipeRenderer::new);
+        registrar.register(ModBlockEntities.BRONZE_FLUID_PIPE, FluidPipeRenderer::new);
+        registrar.register(ModBlockEntities.CINDER_GOLD_FLUID_PIPE, FluidPipeRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_SCAVENGER_DOCK,
                 com.kuronami.molta.machine.client.render.SteamScavengerDockRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_HARVESTER_DOCK.get(),
+        registrar.register(ModBlockEntities.STEAM_HARVESTER_DOCK,
                 com.kuronami.molta.machine.client.render.SteamHarvesterDockRenderer::new);
-        registrar.register(ModBlockEntities.STEAM_DRONE_PORT.get(),
+        registrar.register(ModBlockEntities.STEAM_DRONE_PORT,
                 com.kuronami.molta.machine.client.render.SteamDronePortRenderer::new);
-        registrar.register(ModBlockEntities.METAL_CRATE.get(), MetalCrateRenderer::new);
+        registrar.register(ModBlockEntities.METAL_CRATE, MetalCrateRenderer::new);
     }
 
     public static void registerPlacementPreviews() {
@@ -228,32 +266,42 @@ public final class MachineClient {
     }
 
     public static void registerMenuScreens(MenuScreenRegistrar registrar) {
-        registrar.register(ModMenus.STEAM_BOILER.get(), SteamBoilerScreen::new);
-        registrar.register(ModMenus.STEAM_CRUSHER.get(), SteamCrusherScreen::new);
-        registrar.register(ModMenus.STEAM_FURNACE.get(), SteamFurnaceScreen::new);
-        registrar.register(ModMenus.STEAM_ROLLER.get(), SteamRollerScreen::new);
-        registrar.register(ModMenus.CRUCIBLE_MELTER.get(), CrucibleMelterScreen::new);
-        registrar.register(ModMenus.ALLOY_MIXER.get(), AlloyMixerScreen::new);
-        registrar.register(ModMenus.CASTING_STAMPER.get(), CastingStamperScreen::new);
-        registrar.register(ModMenus.MAGMA_BOILER.get(), MagmaBoilerScreen::new);
-        registrar.register(ModMenus.ITEM_FILTER.get(), ItemFilterScreen::new);
-        registrar.register(ModMenus.FLUID_FILTER.get(), FluidFilterScreen::new);
-        registrar.register(ModMenus.ORE_WASHER.get(), OreWasherScreen::new);
-        registrar.register(ModMenus.STEAM_SAW.get(), SteamSawScreen::new);
-        registrar.register(ModMenus.STEAM_PUMP.get(), SteamPumpScreen::new);
-        registrar.register(ModMenus.HIGH_PRESSURE_BOILER.get(), HighPressureBoilerScreen::new);
-        registrar.register(ModMenus.DISTILLATION_ALEMBIC.get(), DistillationAlembicScreen::new);
-        registrar.register(ModMenus.QUENCHING_BATH.get(), QuenchingBathScreen::new);
-        registrar.register(ModMenus.SUBTERRANEAN_BORE.get(), SubterraneanBoreScreen::new);
-        registrar.register(ModMenus.MAGMA_CORE.get(), MagmaCoreScreen::new);
-        registrar.register(ModMenus.GREAT_FORGE_PRESS.get(), GreatForgePressScreen::new);
-        registrar.register(ModMenus.LARGE_BRONZE_VAULT.get(), LargeBronzeVaultScreen::new);
-        registrar.register(ModMenus.METAL_CRATE.get(), MetalCrateScreen::new);
-        registrar.register(ModMenus.STEAM_CRAFTER.get(), SteamCrafterScreen::new);
-        registrar.register(ModMenus.FLUID_BOTTLER.get(), FluidBottlerScreen::new);
-        registrar.register(ModMenus.STEAM_DOCK.get(), SteamDockScreen::new);
-        registrar.register(ModMenus.STEAM_HARVESTER_DOCK.get(), SteamHarvesterDockScreen::new);
-        registrar.register(ModMenus.STEAM_DRONE_PORT.get(), SteamDronePortScreen::new);
-        registrar.register(ModMenus.STEAM_AUTOMATON.get(), SteamAutomatonScreen::new);
+        registerMenuScreenRegs(new MenuScreenRegRegistrar() {
+            @Override
+            public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+                    MoltaReg<MenuType<M>> type, MenuScreenFactory<M, U> factory) {
+                registrar.register(type.get(), factory);
+            }
+        });
+    }
+
+    public static void registerMenuScreenRegs(MenuScreenRegRegistrar registrar) {
+        registrar.register(ModMenus.STEAM_BOILER, SteamBoilerScreen::new);
+        registrar.register(ModMenus.STEAM_CRUSHER, SteamCrusherScreen::new);
+        registrar.register(ModMenus.STEAM_FURNACE, SteamFurnaceScreen::new);
+        registrar.register(ModMenus.STEAM_ROLLER, SteamRollerScreen::new);
+        registrar.register(ModMenus.CRUCIBLE_MELTER, CrucibleMelterScreen::new);
+        registrar.register(ModMenus.ALLOY_MIXER, AlloyMixerScreen::new);
+        registrar.register(ModMenus.CASTING_STAMPER, CastingStamperScreen::new);
+        registrar.register(ModMenus.MAGMA_BOILER, MagmaBoilerScreen::new);
+        registrar.register(ModMenus.ITEM_FILTER, ItemFilterScreen::new);
+        registrar.register(ModMenus.FLUID_FILTER, FluidFilterScreen::new);
+        registrar.register(ModMenus.ORE_WASHER, OreWasherScreen::new);
+        registrar.register(ModMenus.STEAM_SAW, SteamSawScreen::new);
+        registrar.register(ModMenus.STEAM_PUMP, SteamPumpScreen::new);
+        registrar.register(ModMenus.HIGH_PRESSURE_BOILER, HighPressureBoilerScreen::new);
+        registrar.register(ModMenus.DISTILLATION_ALEMBIC, DistillationAlembicScreen::new);
+        registrar.register(ModMenus.QUENCHING_BATH, QuenchingBathScreen::new);
+        registrar.register(ModMenus.SUBTERRANEAN_BORE, SubterraneanBoreScreen::new);
+        registrar.register(ModMenus.MAGMA_CORE, MagmaCoreScreen::new);
+        registrar.register(ModMenus.GREAT_FORGE_PRESS, GreatForgePressScreen::new);
+        registrar.register(ModMenus.LARGE_BRONZE_VAULT, LargeBronzeVaultScreen::new);
+        registrar.register(ModMenus.METAL_CRATE, MetalCrateScreen::new);
+        registrar.register(ModMenus.STEAM_CRAFTER, SteamCrafterScreen::new);
+        registrar.register(ModMenus.FLUID_BOTTLER, FluidBottlerScreen::new);
+        registrar.register(ModMenus.STEAM_DOCK, SteamDockScreen::new);
+        registrar.register(ModMenus.STEAM_HARVESTER_DOCK, SteamHarvesterDockScreen::new);
+        registrar.register(ModMenus.STEAM_DRONE_PORT, SteamDronePortScreen::new);
+        registrar.register(ModMenus.STEAM_AUTOMATON, SteamAutomatonScreen::new);
     }
 }

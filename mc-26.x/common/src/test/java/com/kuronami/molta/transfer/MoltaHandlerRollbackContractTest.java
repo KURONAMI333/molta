@@ -139,9 +139,9 @@ class MoltaHandlerRollbackContractTest {
                 });
         MoltaTransfer.init(stubTransfer);
         bindIfUnbound(ModFluids.STEAM, Fluids.WATER);
-        bindIfUnbound(ModFluids.STEAM_FLOWING, Fluids.FLOWING_WATER);
+        bindIfUnbound(ModFluids.STEAM_FLOWING, Fluids.WATER);
         bindIfUnbound(ModFluids.SUPERHEATED_STEAM, Fluids.LAVA);
-        bindIfUnbound(ModFluids.SUPERHEATED_STEAM_FLOWING, Fluids.FLOWING_LAVA);
+        bindIfUnbound(ModFluids.SUPERHEATED_STEAM_FLOWING, Fluids.LAVA);
         bindBeIfUnbound(ModBlockEntities.CAST_IRON_TANK);
         bindBeIfUnbound(ModBlockEntities.WATER_INTAKE);
         bindBeIfUnbound(ModBlockEntities.STEAM_BOILER);

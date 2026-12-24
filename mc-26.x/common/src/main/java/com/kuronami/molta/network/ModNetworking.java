@@ -47,7 +47,7 @@ public final class ModNetworking {
                             buf.writeVarInt(payload.durationTicks());
                         },
                         buf -> {
-                            int count = Math.min(256, buf.readVarInt());
+                            int count = Math.max(0, Math.min(256, buf.readVarInt()));
                             List<BlockPos> positions = new ArrayList<>(count);
                             for (int i = 0; i < count; i++) {
                                 positions.add(BlockPos.STREAM_CODEC.decode(buf));

@@ -276,17 +276,20 @@ public class SawingRecipe implements Recipe<SawingRecipeInput> {
                     ByteBufCodecs.VAR_INT.encode(buf, r.byproductCount);
                     stringListStream().encode(buf, r.preferredNamespaces);
                 },
-                buf -> new SawingRecipe(
-                        Ingredient.CONTENTS_STREAM_CODEC.decode(buf),
-                        OPTIONAL_STACK_STREAM.decode(buf).orElse(null),
-                        OPTIONAL_STACK_STREAM.decode(buf).orElse(null),
-                        ByteBufCodecs.optional(itemTagStream()).decode(buf),
-                        ByteBufCodecs.VAR_INT.decode(buf),
-                        ByteBufCodecs.optional(itemTagStream()).decode(buf),
-                        ByteBufCodecs.VAR_INT.decode(buf),
-                        ByteBufCodecs.FLOAT.decode(buf),
-                        ByteBufCodecs.VAR_INT.decode(buf),
-                        stringListStream().decode(buf)));
+                buf -> {
+                    Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
+                    ItemStackTemplate output = OPTIONAL_STACK_STREAM.decode(buf).orElse(null);
+                    ItemStackTemplate secondaryOutput = OPTIONAL_STACK_STREAM.decode(buf).orElse(null);
+                    float secondaryChance = ByteBufCodecs.FLOAT.decode(buf);
+                    int ticks = ByteBufCodecs.VAR_INT.decode(buf);
+                    Optional<TagKey<Item>> resultTag = ByteBufCodecs.optional(itemTagStream()).decode(buf);
+                    int resultCount = ByteBufCodecs.VAR_INT.decode(buf);
+                    Optional<TagKey<Item>> byproductTag = ByteBufCodecs.optional(itemTagStream()).decode(buf);
+                    int byproductCount = ByteBufCodecs.VAR_INT.decode(buf);
+                    List<String> preferredNamespaces = stringListStream().decode(buf);
+                    return new SawingRecipe(input, output, secondaryOutput, resultTag, resultCount,
+                            byproductTag, byproductCount, secondaryChance, ticks, preferredNamespaces);
+                });
 
         public static RecipeSerializer<SawingRecipe> create() {
             return new RecipeSerializer<>(CODEC, STREAM_CODEC);
