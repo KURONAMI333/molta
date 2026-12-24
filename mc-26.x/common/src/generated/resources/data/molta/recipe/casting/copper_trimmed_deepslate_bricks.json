@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": "minecraft:deepslate_bricks",
+  "consume_cast": true,
+  "fluid": "molta:molten_copper",
+  "result": {
+    "count": 2,
+    "id": "molta:copper_trimmed_deepslate_bricks"
+  },
+  "ticks": 80
+}

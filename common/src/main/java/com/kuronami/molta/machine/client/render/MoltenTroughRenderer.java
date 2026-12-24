@@ -71,19 +71,19 @@ public class MoltenTroughRenderer implements BlockEntityRenderer<MoltenTroughBlo
         topQuad(poseState, consumer, sprite, red, green, blue, alpha, y,
                 3.0F / 16.0F, 3.0F / 16.0F, 13.0F / 16.0F, 13.0F / 16.0F, true, time * 0.015F);
         // Arms toward open sides, scrolling outward.
-        if (state.getValue(MoltenTroughBlock.NORTH) == MoltenTroughBlock.TroughSide.OPEN) {
+        if (state.getValue(MoltenTroughBlock.NORTH).allowsFlow()) {
             topQuad(poseState, consumer, sprite, red, green, blue, alpha, y,
                     3.0F / 16.0F, 0.0F, 13.0F / 16.0F, 3.0F / 16.0F, false, -time * 0.015F);
         }
-        if (state.getValue(MoltenTroughBlock.SOUTH) == MoltenTroughBlock.TroughSide.OPEN) {
+        if (state.getValue(MoltenTroughBlock.SOUTH).allowsFlow()) {
             topQuad(poseState, consumer, sprite, red, green, blue, alpha, y,
                     3.0F / 16.0F, 13.0F / 16.0F, 13.0F / 16.0F, 1.0F, false, time * 0.015F);
         }
-        if (state.getValue(MoltenTroughBlock.WEST) == MoltenTroughBlock.TroughSide.OPEN) {
+        if (state.getValue(MoltenTroughBlock.WEST).allowsFlow()) {
             topQuad(poseState, consumer, sprite, red, green, blue, alpha, y,
                     0.0F, 3.0F / 16.0F, 3.0F / 16.0F, 13.0F / 16.0F, true, -time * 0.015F);
         }
-        if (state.getValue(MoltenTroughBlock.EAST) == MoltenTroughBlock.TroughSide.OPEN) {
+        if (state.getValue(MoltenTroughBlock.EAST).allowsFlow()) {
             topQuad(poseState, consumer, sprite, red, green, blue, alpha, y,
                     13.0F / 16.0F, 3.0F / 16.0F, 1.0F, 13.0F / 16.0F, true, time * 0.015F);
         }

@@ -177,7 +177,8 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
                     "tooltip.molta.nozzle_mode_steam",
                     "tooltip.molta.nozzle_mode_superheated",
                     "tooltip.molta.nozzle_mode_growth",
-                    "tooltip.molta.nozzle_mode_healing"
+                    "tooltip.molta.nozzle_mode_healing",
+                    "tooltip.molta.nozzle_mode_molten"
             };
             int mode = data.getIntOr("mode", 0);
             Component modeName = mode >= 0 && mode < modes.length

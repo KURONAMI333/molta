@@ -40,9 +40,9 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import javax.annotation.Nullable;
 
 /**
- * Casting stamper: consumes molten fluid (never the cast) to stamp one
- * result item into the output slot at 16 mB/t steam. The molten tank is
- * fill-only from outside.
+ * Casting stamper: consumes molten fluid (and the cast itself when the recipe
+ * sets consume_cast, as in molten coating) to stamp results into the output
+ * slot at 16 mB/t steam. The molten tank is fill-only from outside.
  */
 public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntity implements GeoBlockEntity {
     public static final int BASE_STEAM_PER_TICK = 16;
@@ -78,6 +78,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         if (slot >= 2) {
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
         }
+        // Slot 0 accepts casts and molten-coating base items alike; slot 1 is the output.
         return true;
     }
 
@@ -215,6 +216,7 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
                 ? Math.max(1, (int) Math.round(baseEffective / 1.35D))
                 : baseEffective;
         int batch = Math.min(batchSize(), molten.getAmount() / Math.max(1, found.getAmount()));
+        batch = CastingRecipe.batchLimit(found.isConsumeCast(), batch, castStack.getCount());
         if (batch <= 0 || !canFitInOutputs(scaled(foundResult, batch))) {
             setActive(false);
             return;
@@ -233,6 +235,9 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
                 return;
             }
             moltenTank.drain(new MoltaFluidStack(molten.getFluid(), found.getAmount() * batch), MoltaFluidHandler.FluidAction.EXECUTE);
+            if (found.isConsumeCast()) {
+                consumeFromSlot(0, batch);
+            }
             consumeImpactSteamPulse(160);
             MoltaSoundCues.playStamperClang(level, worldPosition, SoundSource.BLOCKS, 0.50F, 1.0F);
             MachineAtmosphere.burstStampImpact(level, worldPosition);

@@ -4,6 +4,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import com.kuronami.molta.sound.MoltaSoundCues;
+import com.kuronami.molta.logic.MoltenCoatingLogic;
 import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
@@ -222,7 +223,8 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
         effectiveTicks = surged
                 ? Math.max(1, (int) Math.round(baseEffective / 1.35D))
                 : baseEffective;
-        int batch = Math.min(batchSize(), molten.getAmount() / Math.max(1, found.getAmount()));
+        int fluidBatch = Math.min(batchSize(), molten.getAmount() / Math.max(1, found.getAmount()));
+        int batch = MoltenCoatingLogic.batchLimit(found.isConsumeCast(), fluidBatch, castStack.getCount());
         if (batch <= 0 || !canFitInOutputs(scaled(foundResult, batch))) {
             setActive(false);
             return;
@@ -241,6 +243,9 @@ public class CastingStamperBlockEntity extends AbstractSteamProcessingBlockEntit
                 return;
             }
             moltenTank.drain(new MoltaFluidStack(molten.getFluid(), found.getAmount() * batch), MoltaFluidHandler.FluidAction.EXECUTE);
+            if (found.isConsumeCast()) {
+                consumeFromSlot(0, batch);
+            }
             consumeImpactSteamPulse(160);
             MoltaSoundCues.playStamperClang(level, worldPosition, SoundSource.BLOCKS, 0.50F, 1.0F);
             MachineAtmosphere.burstStampImpact(level, worldPosition);

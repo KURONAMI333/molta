@@ -1,0 +1,14 @@
+{
+  "type": "molta:casting",
+  "amount": 576,
+  "cast": {
+    "item": "molta:cast_iron_casing"
+  },
+  "consume_cast": true,
+  "fluid": "molta:molten_bronze",
+  "result": {
+    "count": 1,
+    "id": "molta:bronze_casing"
+  },
+  "ticks": 120
+}

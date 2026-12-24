@@ -11,6 +11,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -67,19 +69,27 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
     public static final int DEPLOY_TICKS = 18;
     public static final double STEAM_PUSH_SPEED = 0.45;
     public static final double SUPERHEATED_PUSH_SPEED = 0.65;
+    public static final int MOLTEN_RANGE = 5;
+    public static final float MOLTEN_DAMAGE = 4.0F;
+    public static final float MOLTEN_IGNITE_SECONDS = 4.0F;
+    public static final int MOLTEN_SLOWNESS_TICKS = 40;
 
     public enum Mode {
         BLAZE(4, ModFluids.GEOTHERMAL_FUEL, ModFluids.GEOTHERMAL_FUEL_FLOWING),
         STEAM(4, ModFluids.STEAM, ModFluids.STEAM_FLOWING),
         SUPERHEATED_STEAM(4, ModFluids.SUPERHEATED_STEAM, ModFluids.SUPERHEATED_STEAM_FLOWING),
         GROWTH_MIST(2, ModFluids.GROWTH_MIST, ModFluids.GROWTH_MIST_FLOWING),
-        HEALING_MIST(2, ModFluids.HEALING_MIST, ModFluids.HEALING_MIST_FLOWING);
+        HEALING_MIST(2, ModFluids.HEALING_MIST, ModFluids.HEALING_MIST_FLOWING),
+        MOLTEN_METAL(8, null, null);
 
         private final int costPerTick;
+        @Nullable
         private final Supplier<? extends Fluid> source;
+        @Nullable
         private final Supplier<? extends Fluid> flowing;
 
-        Mode(int costPerTick, Supplier<? extends Fluid> source, Supplier<? extends Fluid> flowing) {
+        Mode(int costPerTick, @Nullable Supplier<? extends Fluid> source,
+                @Nullable Supplier<? extends Fluid> flowing) {
             this.costPerTick = costPerTick;
             this.source = source;
             this.flowing = flowing;
@@ -89,7 +99,14 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
             return costPerTick;
         }
 
+        boolean isMolten() {
+            return source == null || flowing == null;
+        }
+
         boolean matches(Fluid fluid) {
+            if (isMolten()) {
+                return MoltenTroughBlockEntity.isHotFluid(new MoltaFluidStack(fluid, 1));
+            }
             return fluid == source.get() || fluid == flowing.get();
         }
     }
@@ -201,6 +218,21 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
             case SUPERHEATED_STEAM -> applySteam(server, facing, SUPERHEATED_RANGE, SUPERHEATED_PUSH_SPEED);
             case GROWTH_MIST -> applyGrowth(server, facing);
             case HEALING_MIST -> applyHealing(server, facing);
+            case MOLTEN_METAL -> {
+                List<BlockPos> cells = lineCellsUntilSolid(server, worldPosition, facing, MOLTEN_RANGE);
+                sendJetParticles(server, cells, ModParticles.MOLTEN_DROP.get());
+                if (tickCount % 3 == 0) {
+                    sendJetParticles(server, cells, ModParticles.FORGE_SPARK.get());
+                }
+                if (tickCount % JET_DAMAGE_INTERVAL == 0) {
+                    for (LivingEntity living : blazeTargets(server, cells, null)) {
+                        living.hurt(server.damageSources().lava(), MOLTEN_DAMAGE);
+                        living.igniteForSeconds(MOLTEN_IGNITE_SECONDS);
+                        living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+                                MOLTEN_SLOWNESS_TICKS, 0));
+                    }
+                }
+            }
         }
     }
 
@@ -252,6 +284,19 @@ public class CopperPipeNozzleBlockEntity extends BlockEntity implements GeoBlock
         List<BlockPos> cells = new ArrayList<>(range);
         for (int i = 1; i <= range; i++) {
             cells.add(origin.relative(facing, i));
+        }
+        return cells;
+    }
+
+    /** Cells straight ahead of {@code origin}, stopping before the first solid collision block. */
+    public static List<BlockPos> lineCellsUntilSolid(Level level, BlockPos origin, Direction facing, int range) {
+        List<BlockPos> cells = new ArrayList<>(range);
+        for (int i = 1; i <= range; i++) {
+            BlockPos pos = origin.relative(facing, i);
+            if (!level.isLoaded(pos) || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                break;
+            }
+            cells.add(pos);
         }
         return cells;
     }

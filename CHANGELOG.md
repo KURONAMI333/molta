@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0-preview
+
+Molten metallurgy expansion across Minecraft 1.20.1, 1.21.1, and 26.1.2–26.4.1 (Forge, NeoForge, and Fabric).
+
+- **Molten Coating in Casting Stamper**: Added `consume_cast` support to casting recipes along with 10 in-line molten coating recipes across Eras 2–4 (Cast Iron, Bronze, and Tantalum Casings, Cast Iron → Bronze → Cinder Gold pipe upgrades, Copper-Trimmed Deepslate Bricks, and Moltanium Tiles & Core Pillars), saving 25–55% metal while skipping plate rolling and crafting grids. Full JEI and EMI consumption indicators included.
+- **Redstone-Controlled Molten Trough Gates**: Hammer-placed gates on open Molten Troughs now lift automatically when powered by redstone (either trough on a shared joint opens both shutters), enabling automated foundry distribution and flow switching with dynamic capability checks and raised-gate visuals.
+- **Molten Metal Spraying (Copper Pipe Nozzle & Handheld Nozzle)**: Both the placed Copper Pipe Nozzle and the Handheld Nozzle now accept hot molten metals for short-range high-damage splash attacks (fire + slowness, non-destructive, respects entity protection and solid wall occlusion). Jade tooltips now display the Molten Metal nozzle mode.
+
 ## 0.2.0-preview
 
 Piping diagnostics, full factory automation polish, cross-mod recipe compatibility, and lighter dependencies across Minecraft 1.20.1, 1.21.1, and 26.1.2–26.4 (Forge, NeoForge, and Fabric).

@@ -170,6 +170,14 @@ public final class MoltenTroughLogic {
     }
 
     /**
+     * A trough gate opens while its own block is powered or, for a gate shared
+     * with an adjacent trough, while the neighbouring trough is powered.
+     */
+    public static boolean isRedstoneGateOpen(boolean selfPowered, boolean neighborTroughPowered) {
+        return selfPowered || neighborTroughPowered;
+    }
+
+    /**
      * A spout batch starts at the threshold, or with any residual amount
      * once inflow has been stale for {@link #SPOUT_STALE_TICKS}.
      */

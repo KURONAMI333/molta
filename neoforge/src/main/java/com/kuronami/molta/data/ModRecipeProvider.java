@@ -2235,6 +2235,28 @@ public class ModRecipeProvider extends RecipeProvider {
             castingTag(output, metal + "_plate", metal, 144, ModItems.PLATE_CAST.get(), "plates/" + metal);
             castingTag(output, metal + "_gear", metal, 576, ModItems.GEAR_CAST.get(), "gears/" + metal);
         }
+
+        // Pillar 2 molten coating: consume_cast recipes spray molten metal onto a base item.
+        castingCoating(output, "cast_iron_casing", "cast_iron", 432,
+                Items.POLISHED_DEEPSLATE, ModBlocks.CAST_IRON_CASING.get(), 1, 100);
+        castingCoating(output, "bronze_casing", "bronze", 576,
+                ModBlocks.CAST_IRON_CASING.get(), ModBlocks.BRONZE_CASING.get(), 1, 120);
+        castingCoating(output, "copper_trimmed_deepslate_bricks", "copper", 144,
+                Items.DEEPSLATE_BRICKS, ModBlocks.COPPER_TRIMMED_DEEPSLATE_BRICKS.get(), 2, 80);
+        castingCoating(output, "bronze_fluid_pipe", "bronze", 36,
+                ModBlocks.CAST_IRON_FLUID_PIPE.get(), ModBlocks.BRONZE_FLUID_PIPE.get(), 1, 40);
+        castingCoating(output, "bronze_item_pipe", "bronze", 24,
+                ModBlocks.CAST_IRON_ITEM_PIPE.get(), ModBlocks.BRONZE_ITEM_PIPE.get(), 1, 40);
+        castingCoating(output, "cinder_gold_fluid_pipe", "cinder_gold", 36,
+                ModBlocks.BRONZE_FLUID_PIPE.get(), ModBlocks.CINDER_GOLD_FLUID_PIPE.get(), 1, 50);
+        castingCoating(output, "tantalum_casing_from_tantalum", "tantalum", 432,
+                ModBlocks.CAST_IRON_CASING.get(), ModBlocks.TANTALUM_CASING.get(), 1, 120);
+        castingCoating(output, "tantalum_casing_from_palladium", "palladium", 432,
+                ModBlocks.CAST_IRON_CASING.get(), ModBlocks.TANTALUM_CASING.get(), 1, 120);
+        castingCoating(output, "moltanium_tiles", "moltanium", 288,
+                Items.POLISHED_BLACKSTONE, ModBlocks.MOLTANIUM_TILES.get(), 4, 100);
+        castingCoating(output, "moltanium_core_pillar", "moltanium", 144,
+                ModItems.CINDER_GOLD_INGOT.get(), ModBlocks.MOLTANIUM_CORE_PILLAR.get(), 2, 100);
     }
 
     private static void castingTag(RecipeOutput output, String name, String metal, int amount,
@@ -2254,6 +2276,14 @@ public class ModRecipeProvider extends RecipeProvider {
             ItemLike cast, ItemLike result) {
         var recipe = new CastingRecipe(fluidTag("molten_" + metal), amount,
                 Ingredient.of(cast), new ItemStack(result), 80);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting/" + name), recipe, null);
+    }
+
+    private static void castingCoating(RecipeOutput output, String name, String metal, int amount,
+            ItemLike cast, ItemLike result, int resultCount, int ticks) {
+        var recipe = new CastingRecipe(fluidTag("molten_" + metal), amount,
+                Ingredient.of(cast), new ItemStack(result, resultCount),
+                Optional.empty(), ticks, resultCount, List.of(), true);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "casting/" + name), recipe, null);
     }
 }

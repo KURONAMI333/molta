@@ -15,6 +15,14 @@
     },
     {
       "when": {
+        "north": "gate_open"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_gate_open"
+      }
+    },
+    {
+      "when": {
         "north": "gate"
       },
       "apply": {
@@ -27,6 +35,15 @@
       },
       "apply": {
         "model": "molta:block/molten_trough_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "gate_open"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_gate_open",
         "y": 90
       }
     },
@@ -50,6 +67,15 @@
     },
     {
       "when": {
+        "south": "gate_open"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_gate_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
         "south": "gate"
       },
       "apply": {
@@ -63,6 +89,15 @@
       },
       "apply": {
         "model": "molta:block/molten_trough_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "gate_open"
+      },
+      "apply": {
+        "model": "molta:block/molten_trough_gate_open",
         "y": 270
       }
     },
@@ -90,7 +125,7 @@
             "fluid_visual": "lava"
           },
           {
-            "north": "open"
+            "north": "open|gate_open"
           }
         ]
       },
@@ -105,7 +140,7 @@
             "fluid_visual": "lava"
           },
           {
-            "east": "open"
+            "east": "open|gate_open"
           }
         ]
       },
@@ -121,7 +156,7 @@
             "fluid_visual": "lava"
           },
           {
-            "south": "open"
+            "south": "open|gate_open"
           }
         ]
       },
@@ -137,7 +172,7 @@
             "fluid_visual": "lava"
           },
           {
-            "west": "open"
+            "west": "open|gate_open"
           }
         ]
       },
@@ -161,7 +196,7 @@
             "fluid_visual": "molten"
           },
           {
-            "north": "open"
+            "north": "open|gate_open"
           }
         ]
       },
@@ -176,7 +211,7 @@
             "fluid_visual": "molten"
           },
           {
-            "east": "open"
+            "east": "open|gate_open"
           }
         ]
       },
@@ -192,7 +227,7 @@
             "fluid_visual": "molten"
           },
           {
-            "south": "open"
+            "south": "open|gate_open"
           }
         ]
       },
@@ -208,7 +243,7 @@
             "fluid_visual": "molten"
           },
           {
-            "west": "open"
+            "west": "open|gate_open"
           }
         ]
       },

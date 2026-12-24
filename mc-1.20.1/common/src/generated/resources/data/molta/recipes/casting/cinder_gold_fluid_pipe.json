@@ -1,0 +1,14 @@
+{
+  "type": "molta:casting",
+  "amount": 36,
+  "cast": {
+    "item": "molta:bronze_fluid_pipe"
+  },
+  "consume_cast": true,
+  "fluid": "molta:molten_cinder_gold",
+  "result": {
+    "count": 1,
+    "id": "molta:cinder_gold_fluid_pipe"
+  },
+  "ticks": 50
+}

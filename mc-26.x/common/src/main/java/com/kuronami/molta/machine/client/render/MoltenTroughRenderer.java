@@ -83,10 +83,10 @@ public class MoltenTroughRenderer implements BlockEntityRenderer<MoltenTroughBlo
         state.blue = tint & 0xFF;
         state.alpha = alpha;
         state.time = be.getLevel() != null ? be.getLevel().getGameTime() + partialTick : partialTick;
-        state.northOpen = blockState.getValue(MoltenTroughBlock.NORTH) == MoltenTroughBlock.TroughSide.OPEN;
-        state.southOpen = blockState.getValue(MoltenTroughBlock.SOUTH) == MoltenTroughBlock.TroughSide.OPEN;
-        state.westOpen = blockState.getValue(MoltenTroughBlock.WEST) == MoltenTroughBlock.TroughSide.OPEN;
-        state.eastOpen = blockState.getValue(MoltenTroughBlock.EAST) == MoltenTroughBlock.TroughSide.OPEN;
+        state.northOpen = blockState.getValue(MoltenTroughBlock.NORTH).allowsFlow();
+        state.southOpen = blockState.getValue(MoltenTroughBlock.SOUTH).allowsFlow();
+        state.westOpen = blockState.getValue(MoltenTroughBlock.WEST).allowsFlow();
+        state.eastOpen = blockState.getValue(MoltenTroughBlock.EAST).allowsFlow();
         state.visible = true;
     }
 

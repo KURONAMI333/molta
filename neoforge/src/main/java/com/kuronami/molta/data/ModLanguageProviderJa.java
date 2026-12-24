@@ -335,6 +335,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("jei.molta.melting", "溶解");
         add("jei.molta.alloying", "合金");
         add("jei.molta.casting", "鋳造");
+        add("jei.molta.casting.consumes_input", "消費素材（浴びせ成型）");
         add("jei.molta.washing", "洗浄");
         add("jei.molta.sawing", "製材");
         add("jei.molta.distilling", "蒸留");
@@ -529,6 +530,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.nozzle_mode_superheated", "過熱蒸気");
         add("tooltip.molta.nozzle_mode_growth", "成長ミスト");
         add("tooltip.molta.nozzle_mode_healing", "回復ミスト");
+        add("tooltip.molta.nozzle_mode_molten", "溶融金属");
         add("config.jade.plugin_molta.entity_components", "Molta エンティティ");
         add("jade.molta.automaton_steam", "蒸気: %s / %s mB");
         add("jade.molta.automaton_role", "役割: %s");

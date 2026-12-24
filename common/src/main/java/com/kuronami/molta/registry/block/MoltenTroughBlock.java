@@ -44,14 +44,16 @@ import java.util.Map;
 import com.kuronami.molta.transfer.MoltaTransfer;
 /**
  * Open U-section trough for lava and molten metal. Each horizontal side
- * is WALL (closed), OPEN (auto-connected) or GATE (hammer-shut).
+ * is WALL (closed), OPEN (auto-connected), GATE (hammer-shut) or GATE_OPEN
+ * (a hammer-shut gate lifted by a redstone signal).
  */
 public class MoltenTroughBlock extends Block implements EntityBlock, IWrenchable {
 
     public enum TroughSide implements StringRepresentable {
         WALL("wall"),
         OPEN("open"),
-        GATE("gate");
+        GATE("gate"),
+        GATE_OPEN("gate_open");
 
         private final String name;
 
@@ -62,6 +64,14 @@ public class MoltenTroughBlock extends Block implements EntityBlock, IWrenchable
         @Override
         public String getSerializedName() {
             return name;
+        }
+
+        public boolean isGated() {
+            return this == GATE || this == GATE_OPEN;
+        }
+
+        public boolean allowsFlow() {
+            return this == OPEN || this == GATE_OPEN;
         }
     }
 
@@ -164,6 +174,13 @@ public class MoltenTroughBlock extends Block implements EntityBlock, IWrenchable
                 case EAST -> Block.box(13.5, 2, 3, 15.5, 9.5, 13);
                 case WEST -> Block.box(0.5, 2, 3, 2.5, 9.5, 13);
                 default -> Block.box(3, 2, 0.5, 13, 9.5, 2.5);
+            });
+            case GATE_OPEN -> parts.add(switch (dir) {
+                case NORTH -> Block.box(3, 7.0, 0.5, 13, 14.5, 2.5);
+                case SOUTH -> Block.box(3, 7.0, 13.5, 13, 14.5, 15.5);
+                case EAST -> Block.box(13.5, 7.0, 3, 15.5, 14.5, 13);
+                case WEST -> Block.box(0.5, 7.0, 3, 2.5, 14.5, 13);
+                default -> Block.box(3, 7.0, 0.5, 13, 14.5, 2.5);
             });
             case OPEN -> {
                 // No wall on an open side.
@@ -272,6 +289,16 @@ public class MoltenTroughBlock extends Block implements EntityBlock, IWrenchable
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof MoltenTroughBlockEntity trough) {
             trough.updateConnections();
+            trough.syncRedstoneGates();
+        }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState,
+            boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MoltenTroughBlockEntity trough) {
+            trough.syncRedstoneGates();
         }
     }
 

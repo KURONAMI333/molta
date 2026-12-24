@@ -18,8 +18,13 @@ public class CastingEmiRecipe extends MoltaEmiRecipe {
         super(MoltaCategories.CASTING, emiId("casting", recipe.getId()), CARD_W, CARD_H);
         this.recipe = recipe;
         inputs.add(fluidTag(recipe.getFluid(), recipe.getAmount()));
-        // The cast is reusable: register as catalyst only so EMI recipe tree does not mark it consumed.
-        catalysts.add(ing(recipe.getCast()));
+        if (recipe.isConsumeCast()) {
+            // Molten coating consumes the base item, so it is a real input.
+            inputs.add(ing(recipe.getCast()));
+        } else {
+            // The cast is reusable: register as catalyst only so EMI recipe tree does not mark it consumed.
+            catalysts.add(ing(recipe.getCast()));
+        }
         var level = Minecraft.getInstance() == null ? null : Minecraft.getInstance().level;
         var resolved = recipe.resolveResult(level);
         if (!resolved.isEmpty()) {
@@ -36,6 +41,9 @@ public class CastingEmiRecipe extends MoltaEmiRecipe {
         ItemStack[] items = recipe.getCast().getItems();
         if (items.length == 1) {
             EmiStack cast = EmiStack.of(items[0].copy());
+            if (recipe.isConsumeCast()) {
+                return cast;
+            }
             return cast.setRemainder(EmiStack.of(items[0].copy()));
         }
         return ing(recipe.getCast());
@@ -57,7 +65,7 @@ public class CastingEmiRecipe extends MoltaEmiRecipe {
     public void addWidgets(WidgetHolder widgets) {
         cardBackground(widgets);
         tank(widgets, fluidTag(recipe.getFluid(), recipe.getAmount()), 14, 6, recipe.getAmount());
-        slot(widgets, castSlot(), 44, 17).catalyst(true);
+        slot(widgets, castSlot(), 44, 17).catalyst(!recipe.isConsumeCast());
         slot(widgets, resultSlot(), 112, 17);
         arrow(widgets, 74, 17);
         footer(widgets, 16, false, recipe.getTicks(), true);

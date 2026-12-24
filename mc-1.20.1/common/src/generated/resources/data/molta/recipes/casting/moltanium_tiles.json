@@ -1,0 +1,15 @@
+{
+  "type": "molta:casting",
+  "amount": 288,
+  "cast": {
+    "item": "minecraft:polished_blackstone"
+  },
+  "consume_cast": true,
+  "fluid": "molta:molten_moltanium",
+  "result": {
+    "count": 4,
+    "id": "molta:moltanium_tiles"
+  },
+  "result_count": 4,
+  "ticks": 100
+}

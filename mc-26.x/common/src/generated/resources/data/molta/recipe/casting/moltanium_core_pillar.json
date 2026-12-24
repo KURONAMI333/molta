@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": "molta:cinder_gold_ingot",
+  "consume_cast": true,
+  "fluid": "molta:molten_moltanium",
+  "result": {
+    "count": 2,
+    "id": "molta:moltanium_core_pillar"
+  },
+  "ticks": 100
+}

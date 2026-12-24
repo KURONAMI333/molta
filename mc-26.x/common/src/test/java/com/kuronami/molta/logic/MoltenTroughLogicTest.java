@@ -129,6 +129,14 @@ class MoltenTroughLogicTest {
     }
 
     @Test
+    void redstoneGateOpensOnSelfOrSharedTroughSignal() {
+        assertFalse(MoltenTroughLogic.isRedstoneGateOpen(false, false));
+        assertTrue(MoltenTroughLogic.isRedstoneGateOpen(true, false));
+        assertTrue(MoltenTroughLogic.isRedstoneGateOpen(false, true));
+        assertTrue(MoltenTroughLogic.isRedstoneGateOpen(true, true));
+    }
+
+    @Test
     void spoutBatchStartsAtThresholdOrStaleResidual() {
         assertTrue(MoltenTroughLogic.shouldStartSpoutBatch(144, 0));
         assertTrue(MoltenTroughLogic.shouldStartSpoutBatch(288, 0));

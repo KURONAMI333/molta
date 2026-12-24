@@ -1,0 +1,12 @@
+{
+  "type": "molta:casting",
+  "amount": 432,
+  "cast": "molta:cast_iron_casing",
+  "consume_cast": true,
+  "fluid": "molta:molten_tantalum",
+  "result": {
+    "count": 1,
+    "id": "molta:tantalum_casing"
+  },
+  "ticks": 120
+}

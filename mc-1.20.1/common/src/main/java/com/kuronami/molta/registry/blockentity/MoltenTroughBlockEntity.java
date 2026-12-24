@@ -130,10 +130,12 @@ public class MoltenTroughBlockEntity extends BlockEntity {
     }
 
     /**
-     * Toggles a connected side between GATE and OPEN. Unconnected outer walls
-     * stay WALL so hammering an open-air wall never opens briefly and snaps shut.
-     * Adjacent troughs toggle both matching faces together so opening from either
-     * side stays open across connection ticks.
+     * Toggles a connected side between OPEN and a gated state. Unconnected outer
+     * walls stay WALL so hammering an open-air wall never opens briefly and snaps
+     * shut. Adjacent troughs toggle both matching faces together so opening from
+     * either side stays open across connection ticks. A gated face is GATE_OPEN
+     * while a redstone signal is present on it (or on the shared neighbouring
+     * trough) and GATE otherwise, so unpowered use stays identical to before.
      */
     public boolean toggleGate(Direction side) {
         Level lvl = level;
@@ -146,26 +148,105 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         BlockState state = getBlockState();
         var property = MoltenTroughBlock.propertyFor(side);
         BlockPos neighborPos = worldPosition.relative(side);
+        boolean selfPowered = lvl.hasNeighborSignal(worldPosition);
         if (lvl.getBlockEntity(neighborPos) instanceof MoltenTroughBlockEntity other) {
             Direction opposite = side.getOpposite();
             var otherProperty = MoltenTroughBlock.propertyFor(opposite);
-            boolean currentlyClosed = state.getValue(property) == MoltenTroughBlock.TroughSide.GATE
-                    || other.isGateClosed(opposite);
-            var next = currentlyClosed
-                    ? MoltenTroughBlock.TroughSide.OPEN : MoltenTroughBlock.TroughSide.GATE;
+            BlockState otherState = other.getBlockState();
+            boolean currentlyClosed = state.getValue(property).isGated()
+                    || otherState.getValue(otherProperty).isGated();
+            MoltenTroughBlock.TroughSide next;
+            if (currentlyClosed) {
+                next = MoltenTroughBlock.TroughSide.OPEN;
+            } else {
+                boolean open = MoltenTroughLogic.isRedstoneGateOpen(selfPowered,
+                        lvl.hasNeighborSignal(neighborPos));
+                next = open ? MoltenTroughBlock.TroughSide.GATE_OPEN : MoltenTroughBlock.TroughSide.GATE;
+            }
             lvl.setBlock(worldPosition, state.setValue(property, next),
                     net.minecraft.world.level.block.Block.UPDATE_ALL);
-            lvl.setBlock(neighborPos, other.getBlockState().setValue(otherProperty, next),
-                    net.minecraft.world.level.block.Block.UPDATE_ALL);
+            BlockState latestOther = other.getBlockState();
+            if (latestOther.getBlock() instanceof MoltenTroughBlock) {
+                lvl.setBlock(neighborPos, latestOther.setValue(otherProperty, next),
+                        net.minecraft.world.level.block.Block.UPDATE_ALL);
+            }
         } else {
             var current = state.getValue(property);
-            var next = current == MoltenTroughBlock.TroughSide.GATE
-                    ? MoltenTroughBlock.TroughSide.OPEN : MoltenTroughBlock.TroughSide.GATE;
+            MoltenTroughBlock.TroughSide next;
+            if (current.isGated()) {
+                next = MoltenTroughBlock.TroughSide.OPEN;
+            } else {
+                boolean open = MoltenTroughLogic.isRedstoneGateOpen(selfPowered, false);
+                next = open ? MoltenTroughBlock.TroughSide.GATE_OPEN : MoltenTroughBlock.TroughSide.GATE;
+            }
             lvl.setBlock(worldPosition, state.setValue(property, next),
                     net.minecraft.world.level.block.Block.UPDATE_ALL);
         }
         MoltaSoundCues.playHammerStrike(lvl, worldPosition, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.05F);
         return true;
+    }
+
+    /**
+     * Aligns this trough's gated sides with the current redstone signal.
+     * A gate shared with an adjacent trough opens while either trough is
+     * powered; a gate facing a spout, machine or tank opens on this trough's
+     * own signal. OPEN and WALL sides are never changed by redstone. Only a
+     * GATE to GATE_OPEN (or back) transition triggers a block update and a
+     * soft metallic slide cue.
+     */
+    public void syncRedstoneGates() {
+        Level lvl = level;
+        if (lvl == null || lvl.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        BlockState updated = state;
+        boolean selfPowered = lvl.hasNeighborSignal(worldPosition);
+        boolean changed = false;
+        boolean opened = false;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            var property = MoltenTroughBlock.propertyFor(dir);
+            var side = state.getValue(property);
+            if (!side.isGated()) {
+                continue;
+            }
+            BlockPos neighborPos = worldPosition.relative(dir);
+            boolean open;
+            if (lvl.getBlockEntity(neighborPos) instanceof MoltenTroughBlockEntity) {
+                open = MoltenTroughLogic.isRedstoneGateOpen(selfPowered, lvl.hasNeighborSignal(neighborPos));
+            } else if (isSideConnected(lvl, worldPosition, dir)) {
+                open = MoltenTroughLogic.isRedstoneGateOpen(selfPowered, false);
+            } else {
+                continue;
+            }
+            var next = open ? MoltenTroughBlock.TroughSide.GATE_OPEN : MoltenTroughBlock.TroughSide.GATE;
+            if (side != next) {
+                updated = updated.setValue(property, next);
+                changed = true;
+                opened = open;
+            }
+        }
+        if (changed) {
+            lvl.setBlock(worldPosition, updated, net.minecraft.world.level.block.Block.UPDATE_ALL);
+            MoltaSoundCues.playHammerStrike(lvl, worldPosition, net.minecraft.sounds.SoundSource.BLOCKS,
+                    0.35F, opened ? 1.25F : 0.90F);
+        }
+    }
+
+    /** True when {@code dir} faces a trough, a backing spout, or a fluid handler. */
+    private static boolean isSideConnected(Level lvl, BlockPos pos, Direction dir) {
+        BlockPos neighborPos = pos.relative(dir);
+        if (!lvl.isLoaded(neighborPos)) {
+            return false;
+        }
+        BlockState neighborState = lvl.getBlockState(neighborPos);
+        if (neighborState.getBlock() instanceof MoltenTroughBlock) {
+            return true;
+        }
+        if (neighborState.getBlock() instanceof MoltenSpoutBlock) {
+            return neighborState.getValue(MoltenSpoutBlock.FACING) == dir;
+        }
+        return MoltaTransfer.get().findBlockFluid(lvl, neighborPos, dir.getOpposite()) != null;
     }
 
     public void serverTick() {
@@ -398,7 +479,8 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         BlockState updated = state;
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             var property = MoltenTroughBlock.propertyFor(dir);
-            if (state.getValue(property) == MoltenTroughBlock.TroughSide.GATE) {
+            var side = state.getValue(property);
+            if (side.isGated()) {
                 continue;
             }
             BlockPos neighborPos = pos.relative(dir);
@@ -437,6 +519,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         if (!updated.equals(state)) {
             lvl.setBlock(worldPosition, updated, net.minecraft.world.level.block.Block.UPDATE_ALL);
         }
+        syncRedstoneGates();
     }
 
     private void damageEntitiesOnFluid() {
@@ -482,12 +565,17 @@ public class MoltenTroughBlockEntity extends BlockEntity {
         }
     }
 
-    /** External view: gated horizontal faces are closed, every other face delegates to the tank. */
+    /**
+     * External view: always returns a wrapper so cached fluid capabilities
+     * stay live across redstone/hammer gate toggles, while enforcing
+     * {@link #isGateClosed(Direction)} dynamically on every fill/drain call.
+     */
     public MoltaFluidHandler externalHandler(@Nullable Direction side) {
-        if (isGateClosed(side)) {
-            return null;
-        }
         return new MoltaFluidHandler() {
+            private boolean blocked() {
+                return side != null && side.getAxis().isHorizontal() && isGateClosed(side);
+            }
+
             @Override
             public int getTanks() {
                 return 1;
@@ -505,15 +593,12 @@ public class MoltenTroughBlockEntity extends BlockEntity {
 
             @Override
             public boolean isFluidValid(int t, MoltaFluidStack stack) {
-                return t == 0 && isHotFluid(stack) && tank.isFluidValid(t, stack);
+                return t == 0 && !blocked() && isHotFluid(stack) && tank.isFluidValid(t, stack);
             }
 
             @Override
             public int fill(MoltaFluidStack resource, FluidAction action) {
-                if (isGateClosed(side)) {
-                    return 0;
-                }
-                if (!isFluidValid(0, resource)) {
+                if (blocked() || !isFluidValid(0, resource)) {
                     return 0;
                 }
                 return tank.fill(resource, action);
@@ -521,7 +606,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
 
             @Override
             public MoltaFluidStack drain(MoltaFluidStack resource, FluidAction action) {
-                if (isGateClosed(side)) {
+                if (blocked()) {
                     return MoltaFluidStack.EMPTY;
                 }
                 return tank.drain(resource, action);
@@ -529,7 +614,7 @@ public class MoltenTroughBlockEntity extends BlockEntity {
 
             @Override
             public MoltaFluidStack drain(int maxDrain, FluidAction action) {
-                if (isGateClosed(side)) {
+                if (blocked()) {
                     return MoltaFluidStack.EMPTY;
                 }
                 return tank.drain(maxDrain, action);

@@ -64,5 +64,9 @@ public class CastingCategory extends AbstractRecipeCategory<RecipeHolder<Casting
     public void getTooltip(ITooltipBuilder tooltipBuilder, RecipeHolder<CastingRecipe> recipeHolder,
             IRecipeSlotsView slotsView, double mouseX, double mouseY) {
         card.addProfileTooltip(tooltipBuilder, true, false, mouseX, mouseY);
+        if (recipeHolder.value().isConsumeCast()
+                && mouseX >= 44 && mouseX < 62 && mouseY >= 17 && mouseY < 35) {
+            tooltipBuilder.add(Component.translatable("jei.molta.casting.consumes_input"));
+        }
     }
 }

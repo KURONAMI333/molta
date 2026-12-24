@@ -38,15 +38,22 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
     private final int ticks;
     private final int resultCount;
     private final List<String> preferredNamespaces;
+    private final boolean consumeCast;
 
     public CastingRecipe(TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result,
             Optional<TagKey<Item>> resultTag, int ticks) {
-        this(fluid, amount, cast, result, resultTag, ticks, 1, List.of());
+        this(fluid, amount, cast, result, resultTag, ticks, 1, List.of(), false);
     }
 
     public CastingRecipe(TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result,
             Optional<TagKey<Item>> resultTag, int ticks, int resultCount,
             List<String> preferredNamespaces) {
+        this(fluid, amount, cast, result, resultTag, ticks, resultCount, preferredNamespaces, false);
+    }
+
+    public CastingRecipe(TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result,
+            Optional<TagKey<Item>> resultTag, int ticks, int resultCount,
+            List<String> preferredNamespaces, boolean consumeCast) {
         this.fluid = fluid;
         this.amount = Math.max(1, amount);
         this.cast = cast == null ? Ingredient.EMPTY : cast;
@@ -55,6 +62,7 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
         this.ticks = Math.max(1, ticks);
         this.resultCount = Math.max(1, resultCount);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.consumeCast = consumeCast;
     }
 
     public CastingRecipe(TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result, int ticks) {
@@ -172,6 +180,15 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
         return preferredNamespaces;
     }
 
+    public boolean isConsumeCast() {
+        return consumeCast;
+    }
+
+    /** Batch cap: coating recipes (consume_cast) are limited by the base stack count. */
+    public static int batchLimit(boolean consumeCast, int batch, int castCount) {
+        return com.kuronami.molta.logic.MoltenCoatingLogic.batchLimit(consumeCast, batch, castCount);
+    }
+
     private static StreamCodec<RegistryFriendlyByteBuf, List<String>> stringListStream() {
         return StreamCodec.of(
                 (buf, list) -> buf.writeCollection(list == null ? List.of() : list,
@@ -195,7 +212,8 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
                 Codec.INT.optionalFieldOf("ticks", 80).forGetter(r -> r.ticks),
                 Codec.INT.optionalFieldOf("result_count", 1).forGetter(r -> r.resultCount),
                 Codec.STRING.listOf().optionalFieldOf("preferred_namespaces", List.of())
-                        .forGetter(r -> r.preferredNamespaces)
+                        .forGetter(r -> r.preferredNamespaces),
+                Codec.BOOL.optionalFieldOf("consume_cast", false).forGetter(r -> r.consumeCast)
         ).apply(instance, CastingRecipe::new));
 
         // StreamCodec.composite tops out at six fields here, so encode/decode manually in field order.
@@ -209,6 +227,7 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
                     ByteBufCodecs.VAR_INT.encode(buf, r.ticks);
                     ByteBufCodecs.VAR_INT.encode(buf, r.resultCount);
                     stringListStream().encode(buf, r.preferredNamespaces);
+                    ByteBufCodecs.BOOL.encode(buf, r.consumeCast);
                 },
                 buf -> new CastingRecipe(
                         AlloyingRecipe.fluidTagStream().decode(buf),
@@ -218,7 +237,8 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
                         ByteBufCodecs.optional(itemTagStream()).decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
-                        stringListStream().decode(buf)));
+                        stringListStream().decode(buf),
+                        ByteBufCodecs.BOOL.decode(buf)));
 
         @Override
         public MapCodec<CastingRecipe> codec() {

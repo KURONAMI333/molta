@@ -70,9 +70,25 @@ public final class ProgressionAuditPolicy {
      * (andesite) and cross-mod composite alloys whose ingot cost is 1 nugget
      * (Create andesite alloy = 16 mB).
      */
-    public static final Map<String, Integer> MOLTEN_MB_EXCEPTIONS = Map.of(
-            "minecraft:andesite", 0,
-            "create:andesite_alloy", NUGGET_MB);
+    public static final Map<String, Integer> MOLTEN_MB_EXCEPTIONS = Map.ofEntries(
+            Map.entry("minecraft:andesite", 0),
+            // Non-metal binder: polished deepslate is not meltable.
+            Map.entry("minecraft:polished_deepslate", 0),
+            Map.entry("minecraft:deepslate_bricks", 0),
+            Map.entry("minecraft:polished_blackstone", 0),
+            Map.entry("create:andesite_alloy", NUGGET_MB),
+            // Coating products conserve the sum of their ingredients' molten values.
+            Map.entry("molta:cast_iron_casing", 432),
+            Map.entry("molta:bronze_casing", 1008),
+            Map.entry("molta:tantalum_casing", 864),
+            Map.entry("molta:copper_trimmed_deepslate_bricks", 72),
+            Map.entry("molta:cast_iron_fluid_pipe", 54),
+            Map.entry("molta:cast_iron_item_pipe", 36),
+            Map.entry("molta:bronze_fluid_pipe", 54),
+            Map.entry("molta:bronze_item_pipe", 36),
+            Map.entry("molta:cinder_gold_fluid_pipe", 54),
+            Map.entry("molta:moltanium_tiles", 72),
+            Map.entry("molta:moltanium_core_pillar", STANDARD_MB));
 
     /** Tags owned by other mods; recipes guarded by them sit outside the overworld audit. */
     public static final Set<String> EXTERNAL_COMPAT_TAGS = Set.of(

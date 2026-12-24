@@ -337,6 +337,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("jei.molta.melting", "Melting");
         add("jei.molta.alloying", "Alloying");
         add("jei.molta.casting", "Casting");
+        add("jei.molta.casting.consumes_input", "Consumed (Molten Coating)");
         add("jei.molta.washing", "Washing");
         add("jei.molta.sawing", "Sawing");
         add("jei.molta.distilling", "Distilling");
@@ -530,6 +531,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.nozzle_mode_superheated", "Superheated Steam");
         add("tooltip.molta.nozzle_mode_growth", "Growth Mist");
         add("tooltip.molta.nozzle_mode_healing", "Healing Mist");
+        add("tooltip.molta.nozzle_mode_molten", "Molten Metal");
         add("config.jade.plugin_molta.entity_components", "Molta Entities");
         add("jade.molta.automaton_steam", "Steam: %s / %s mB");
         add("jade.molta.automaton_role", "Role: %s");

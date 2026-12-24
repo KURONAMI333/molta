@@ -38,15 +38,22 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
     private final int ticks;
     private final int resultCount;
     private final List<String> preferredNamespaces;
+    private final boolean consumeCast;
 
     public CastingRecipe(TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result,
             Optional<TagKey<Item>> resultTag, int ticks) {
-        this(fluid, amount, cast, result, resultTag, ticks, 1, List.of());
+        this(fluid, amount, cast, result, resultTag, ticks, 1, List.of(), false);
     }
 
     public CastingRecipe(TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result,
             Optional<TagKey<Item>> resultTag, int ticks, int resultCount,
             List<String> preferredNamespaces) {
+        this(fluid, amount, cast, result, resultTag, ticks, resultCount, preferredNamespaces, false);
+    }
+
+    public CastingRecipe(TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result,
+            Optional<TagKey<Item>> resultTag, int ticks, int resultCount,
+            List<String> preferredNamespaces, boolean consumeCast) {
         this.fluid = fluid;
         this.amount = Math.max(1, amount);
         this.cast = cast == null ? Ingredient.EMPTY : cast;
@@ -55,6 +62,7 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
         this.ticks = Math.max(1, ticks);
         this.resultCount = Math.max(1, resultCount);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.consumeCast = consumeCast;
     }
 
     public CastingRecipe(TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result, int ticks) {
@@ -62,8 +70,9 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
     }
 
     public CastingRecipe(ResourceLocation id, TagKey<Fluid> fluid, int amount, Ingredient cast, ItemStack result,
-            Optional<TagKey<Item>> resultTag, int ticks, int resultCount, List<String> preferredNamespaces) {
-        this(fluid, amount, cast, result, resultTag, ticks, resultCount, preferredNamespaces);
+            Optional<TagKey<Item>> resultTag, int ticks, int resultCount, List<String> preferredNamespaces,
+            boolean consumeCast) {
+        this(fluid, amount, cast, result, resultTag, ticks, resultCount, preferredNamespaces, consumeCast);
         if (id != null) {
             this.id = id;
         }
@@ -182,6 +191,15 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
         return preferredNamespaces;
     }
 
+    public boolean isConsumeCast() {
+        return consumeCast;
+    }
+
+    /** Batch cap: coating recipes (consume_cast) are limited by the base stack count. */
+    public static int batchLimit(boolean consumeCast, int batch, int castCount) {
+        return com.kuronami.molta.logic.MoltenCoatingLogic.batchLimit(consumeCast, batch, castCount);
+    }
+
     public static class Serializer implements RecipeSerializer<CastingRecipe> {
 
         @Override
@@ -197,8 +215,9 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
             int ticks = MoltaRecipeJsonHelper.getInt(json, "ticks", 80);
             int resultCount = MoltaRecipeJsonHelper.getInt(json, "result_count", 1);
             List<String> preferredNamespaces = MoltaRecipeJsonHelper.stringList(json, "preferred_namespaces");
+            boolean consumeCast = MoltaRecipeJsonHelper.getBoolean(json, "consume_cast", false);
             return new CastingRecipe(recipeId, fluid, amount, cast, result, resultTag, ticks,
-                    resultCount, preferredNamespaces);
+                    resultCount, preferredNamespaces, consumeCast);
         }
 
         @Override
@@ -213,8 +232,9 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
             int ticks = buf.readVarInt();
             int resultCount = buf.readVarInt();
             List<String> preferredNamespaces = MoltaRecipeJsonHelper.readStringList(buf);
+            boolean consumeCast = buf.readBoolean();
             return new CastingRecipe(recipeId, fluid, amount, cast, result, resultTag, ticks,
-                    resultCount, preferredNamespaces);
+                    resultCount, preferredNamespaces, consumeCast);
         }
 
         @Override
@@ -228,6 +248,7 @@ public class CastingRecipe implements Recipe<CastingRecipeInput> {
             buf.writeVarInt(recipe.ticks);
             buf.writeVarInt(recipe.resultCount);
             MoltaRecipeJsonHelper.writeStringList(buf, recipe.preferredNamespaces);
+            buf.writeBoolean(recipe.consumeCast);
         }
     }
 }

@@ -1,0 +1,14 @@
+{
+  "type": "molta:casting",
+  "amount": 432,
+  "cast": {
+    "item": "minecraft:polished_deepslate"
+  },
+  "consume_cast": true,
+  "fluid": "molta:molten_cast_iron",
+  "result": {
+    "count": 1,
+    "id": "molta:cast_iron_casing"
+  },
+  "ticks": 100
+}
