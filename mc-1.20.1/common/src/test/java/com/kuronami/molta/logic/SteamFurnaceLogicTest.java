@@ -20,11 +20,19 @@ class SteamFurnaceLogicTest {
     }
 
     @Test
-    void secondaryPresentAlwaysHoldsEvenWhenPrimaryHasVanillaRecipe() {
-        assertTrue(SteamFurnaceLogic.shouldHoldForTwoInput(true, 0, false));
+    void matchingSecondaryPairHoldsEvenWithoutGrace() {
         assertTrue(SteamFurnaceLogic.shouldHoldForTwoInput(true, 0, true));
         assertTrue(SteamFurnaceLogic.shouldHoldForTwoInput(
                 true, SteamFurnaceLogic.TWO_INPUT_GRACE_TICKS, true));
+    }
+
+    @Test
+    void unrelatedSecondaryDoesNotStallVanillaFallback() {
+        // When secondary does not pair with primary in any 2-input recipe (e.g. overflow ore),
+        // secondaryMatchesTwoInputPair is false and vanilla smelting proceeds immediately.
+        assertFalse(SteamFurnaceLogic.shouldHoldForTwoInput(false, 0, false));
+        assertFalse(SteamFurnaceLogic.shouldHoldForTwoInput(
+                false, SteamFurnaceLogic.TWO_INPUT_GRACE_TICKS, false));
     }
 
     @Test

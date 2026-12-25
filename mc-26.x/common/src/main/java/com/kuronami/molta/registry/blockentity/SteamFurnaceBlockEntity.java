@@ -16,6 +16,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -65,7 +66,25 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         if (slot >= 3) {
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
         }
+        if (slot == 1 && level instanceof ServerLevel) {
+            return isSecondaryRecipeIngredient(stack);
+        }
         return true;
+    }
+
+    private boolean isSecondaryRecipeIngredient(ItemStack stack) {
+        if (stack.isEmpty() || !(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        for (RecipeHolder<?> rawHolder : serverLevel.recipeAccess().getRecipes()) {
+            if (rawHolder.value() instanceof SteamSmeltingRecipe r
+                    && r.getSecondaryCount() > 0
+                    && r.getSecondaryIngredient() != null
+                    && r.getSecondaryIngredient().test(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -129,7 +148,7 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
         ItemStack primary = inventory.getStackInSlot(0);
         ItemStack secondary = inventory.getStackInSlot(1);
-        if (!secondary.isEmpty()) {
+        if (!secondary.isEmpty() && isSecondaryRecipeIngredient(secondary)) {
             twoInputGraceTicks = SteamFurnaceLogic.TWO_INPUT_GRACE_TICKS;
         } else if (twoInputGraceTicks > 0) {
             twoInputGraceTicks--;
@@ -183,14 +202,26 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         clearRecipePressureRequirement();
 
         // Hold instead of leaking the primary input into vanilla smelting while a
-        // secondary input is present or a pipe-fed two-input stack is refilling.
-        boolean primaryMatchesTwoInput = level instanceof net.minecraft.server.level.ServerLevel serverLevel
-                && serverLevel.recipeAccess().getRecipes().stream()
-                        .anyMatch(holder -> holder.value() instanceof SteamSmeltingRecipe s
-                                && s.getSecondaryCount() > 0
-                                && s.getPrimaryIngredient() != null
-                                && s.getPrimaryIngredient().test(primary));
-        if (SteamFurnaceLogic.shouldHoldForTwoInput(!secondary.isEmpty(),
+        // matching secondary input is present or a pipe-fed two-input stack is refilling.
+        boolean primaryMatchesTwoInput = false;
+        boolean secondaryMatchesPair = false;
+        if (level instanceof ServerLevel serverLevel) {
+            for (RecipeHolder<?> rawHolder : serverLevel.recipeAccess().getRecipes()) {
+                if (rawHolder.value() instanceof SteamSmeltingRecipe r
+                        && r.getSecondaryCount() > 0
+                        && r.getPrimaryIngredient() != null
+                        && r.getPrimaryIngredient().test(primary)) {
+                    primaryMatchesTwoInput = true;
+                    if (!secondary.isEmpty()
+                            && r.getSecondaryIngredient() != null
+                            && r.getSecondaryIngredient().test(secondary)) {
+                        secondaryMatchesPair = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if (SteamFurnaceLogic.shouldHoldForTwoInput(secondaryMatchesPair,
                 twoInputGraceTicks, primaryMatchesTwoInput)) {
             progress = 0;
             setActive(false);

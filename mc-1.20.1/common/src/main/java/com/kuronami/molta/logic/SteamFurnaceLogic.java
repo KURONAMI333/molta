@@ -22,15 +22,22 @@ public final class SteamFurnaceLogic {
      * Returns {@code true} when the furnace must wait instead of running the
      * vanilla smelting fallback.
      *
-     * @param secondaryNonEmpty            {@code true} when the secondary slot holds an item
+     * <p>Only holds when the secondary slot actually pairs with the primary
+     * slot in a two-input {@code molta:steam_smelting} recipe (e.g. waiting
+     * for sufficient item count), or during the post-craft grace window while
+     * a pipe-fed secondary stack is momentarily empty. Unrelated items in the
+     * secondary slot never stall vanilla smelting.
+     *
+     * @param secondaryMatchesTwoInputPair {@code true} when primary + secondary
+     *                                     match a two-input steam smelting recipe
      * @param twoInputGraceTicks           remaining grace ticks after a two-input craft
      * @param primaryMatchesTwoInputRecipe {@code true} when any two-input steam
      *                                     smelting recipe accepts the primary slot
      */
-    public static boolean shouldHoldForTwoInput(boolean secondaryNonEmpty,
+    public static boolean shouldHoldForTwoInput(boolean secondaryMatchesTwoInputPair,
             int twoInputGraceTicks,
             boolean primaryMatchesTwoInputRecipe) {
-        if (secondaryNonEmpty) {
+        if (secondaryMatchesTwoInputPair) {
             return true;
         }
         return twoInputGraceTicks > 0 && primaryMatchesTwoInputRecipe;

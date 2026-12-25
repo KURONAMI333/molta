@@ -62,7 +62,23 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         if (slot >= 3) {
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
         }
+        if (slot == 1 && level != null) {
+            return isSecondaryRecipeIngredient(stack);
+        }
         return true;
+    }
+
+    private boolean isSecondaryRecipeIngredient(ItemStack stack) {
+        if (stack.isEmpty() || level == null) {
+            return false;
+        }
+        for (SteamSmeltingRecipe r : level.getRecipeManager()
+                .getAllRecipesFor(ModRecipeTypes.STEAM_SMELTING.get())) {
+            if (r.getSecondaryCount() > 0 && r.getSecondaryIngredient().test(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -126,7 +142,7 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
         ItemStack primary = inventory.getStackInSlot(0);
         ItemStack secondary = inventory.getStackInSlot(1);
-        if (!secondary.isEmpty()) {
+        if (!secondary.isEmpty() && isSecondaryRecipeIngredient(secondary)) {
             twoInputGraceTicks = SteamFurnaceLogic.TWO_INPUT_GRACE_TICKS;
         } else if (twoInputGraceTicks > 0) {
             twoInputGraceTicks--;
@@ -179,11 +195,20 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         clearRecipePressureRequirement();
 
         // Hold instead of leaking the primary input into vanilla smelting while a
-        // secondary input is present or a pipe-fed two-input stack is refilling.
-        boolean primaryMatchesTwoInput = level.getRecipeManager()
-                .getAllRecipesFor(ModRecipeTypes.STEAM_SMELTING.get()).stream()
-                .anyMatch(r -> r.getSecondaryCount() > 0 && r.getPrimaryIngredient().test(primary));
-        if (SteamFurnaceLogic.shouldHoldForTwoInput(!secondary.isEmpty(),
+        // matching secondary input is present or a pipe-fed two-input stack is refilling.
+        boolean primaryMatchesTwoInput = false;
+        boolean secondaryMatchesPair = false;
+        for (SteamSmeltingRecipe r : level.getRecipeManager()
+                .getAllRecipesFor(ModRecipeTypes.STEAM_SMELTING.get())) {
+            if (r.getSecondaryCount() > 0 && r.getPrimaryIngredient().test(primary)) {
+                primaryMatchesTwoInput = true;
+                if (!secondary.isEmpty() && r.getSecondaryIngredient().test(secondary)) {
+                    secondaryMatchesPair = true;
+                    break;
+                }
+            }
+        }
+        if (SteamFurnaceLogic.shouldHoldForTwoInput(secondaryMatchesPair,
                 twoInputGraceTicks, primaryMatchesTwoInput)) {
             progress = 0;
             setActive(false);

@@ -32,6 +32,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -41,6 +42,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -94,6 +96,8 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
+    @Nullable
+    private ResourceKey<Recipe<?>> activeRecipeId;
     private SteamPressureLogic.PressureGate pressureGateState = SteamPressureLogic.PressureGate.OK;
     private float requiredMinBar;
     private float requiredMaxBar;
@@ -143,6 +147,30 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
         }
         if (slot >= 2 && slot <= 4) {
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
+        }
+        if (!(level instanceof ServerLevel serverLevel) || stack.isEmpty()) {
+            return true;
+        }
+        if (slot == PRIMARY_INPUT_SLOT) {
+            for (RecipeHolder<?> rawHolder : serverLevel.recipeAccess().getRecipes()) {
+                if (rawHolder.value() instanceof DigestingRecipe r
+                        && r.getInput() != null
+                        && r.getInput().test(stack)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (slot == SECONDARY_INPUT_SLOT) {
+            for (RecipeHolder<?> rawHolder : serverLevel.recipeAccess().getRecipes()) {
+                if (rawHolder.value() instanceof DigestingRecipe r
+                        && r.getSecondaryInputCount() > 0
+                        && r.getSecondaryInput().isPresent()
+                        && r.getSecondaryInput().get().test(stack)) {
+                    return true;
+                }
+            }
+            return false;
         }
         return true;
     }
@@ -274,19 +302,22 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
         DigestingRecipeInput recipeInput = new DigestingRecipeInput(
                 primaryIn.copy(), secondaryIn.copy(), inputFluidTank.getFluidInTank(0).copy());
 
+        RecipeHolder<?> matchedHolder = null;
         DigestingRecipe recipe = null;
         if (level instanceof ServerLevel serverLevel) {
             for (RecipeHolder<?> rawHolder : serverLevel.recipeAccess().getRecipes()) {
                 if (rawHolder.value() instanceof DigestingRecipe candidate
                         && candidate.matches(recipeInput, level)) {
+                    matchedHolder = rawHolder;
                     recipe = candidate;
                     break;
                 }
             }
         }
 
-        if (recipe == null) {
+        if (matchedHolder == null || recipe == null) {
             progress = 0;
+            activeRecipeId = null;
             effectiveTicks = BASE_TICKS;
             pressureGateState = SteamPressureLogic.PressureGate.OK;
             requiredMinBar = 0.0F;
@@ -295,6 +326,10 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
             setActive(false);
             return;
         }
+        if (activeRecipeId != null && !activeRecipeId.equals(matchedHolder.id())) {
+            progress = 0;
+        }
+        activeRecipeId = matchedHolder.id();
 
         requiredMinBar = recipe.getMinBar();
         requiredMaxBar = recipe.getMaxBar();
@@ -320,6 +355,8 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
                 || !canHoldSlotOutput(PRIMARY_OUTPUT_SLOT, batchPrimary)
                 || (checkSecondarySpace && !canHoldSlotOutput(SECONDARY_OUTPUT_SLOT, batchSecondary))
                 || !canHoldFluidOutput(batchOutFluid)) {
+            pressureGateState = SteamPressureLogic.PressureGate.OK;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
