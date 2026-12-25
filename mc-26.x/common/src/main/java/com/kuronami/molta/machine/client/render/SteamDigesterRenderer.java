@@ -28,7 +28,7 @@ public class SteamDigesterRenderer extends AbstractMoltaBlockRenderer<SteamDiges
     private static final float HATCH_LOCKED_RAD = 0.0F;
 
     public SteamDigesterRenderer(BlockEntityRendererProvider.Context context) {
-        super(context, "steam_digester", true, true, SteamDigesterBlock.FACING);
+        super(context, "steam_digester", false, true, SteamDigesterBlock.FACING);
     }
 
     @Override

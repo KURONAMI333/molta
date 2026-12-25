@@ -18,7 +18,6 @@ import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
  * Steam digester renderer: horizontal retort model with glow layer, live BAR
@@ -66,7 +65,6 @@ public class SteamDigesterRenderer extends GeoBlockRenderer<SteamDigesterBlockEn
 
     public SteamDigesterRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
-        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override

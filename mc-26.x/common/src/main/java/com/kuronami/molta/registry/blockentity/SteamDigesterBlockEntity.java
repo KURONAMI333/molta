@@ -521,6 +521,11 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
                 if (cellSet.contains(neighborPos)) {
                     continue;
                 }
+                SteamSegment neighborSeg = com.kuronami.molta.network.steam.SteamNetworkManager
+                        .get(serverLevel).getSegment(serverLevel, neighborPos);
+                if (neighborSeg != null && neighborSeg.isSteamOrWasSteam()) {
+                    continue;
+                }
                 String key = neighborPos.toString() + "|" + dir.getOpposite().getSerializedName();
                 BlockFluidCache cache = pushCaches.computeIfAbsent(key,
                         k -> MoltaTransfer.get().createFluidCache(serverLevel, neighborPos, dir.getOpposite()));
