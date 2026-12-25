@@ -11,8 +11,8 @@ import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -61,9 +61,19 @@ public class SteamDroneRenderer
         return Mth.rotLerp(partialTick, animatable.yRotO, animatable.getYRot());
     }
 
-    /** Render state that can carry GeckoLib render data for the drone. */
+    /** Render state keeping all GeckoLib data operations on a single map. */
     static class DroneRenderState extends EntityRenderState implements GeoRenderState {
-        private final Map<DataTicket<?>, Object> geckolibData = new HashMap<>();
+        private final Map<DataTicket<?>, Object> geckolibData = new Reference2ObjectOpenHashMap<>();
+
+        @Override
+        public <D> void addGeckolibData(DataTicket<D> dataTicket, D data) {
+            this.geckolibData.put(dataTicket, data);
+        }
+
+        @Override
+        public boolean hasGeckolibData(DataTicket<?> dataTicket) {
+            return this.geckolibData.containsKey(dataTicket);
+        }
 
         @Override
         public int getPackedLight() {
@@ -72,7 +82,7 @@ public class SteamDroneRenderer
 
         @Override
         public Map<DataTicket<?>, Object> getDataMap() {
-            return geckolibData;
+            return this.geckolibData;
         }
     }
 }

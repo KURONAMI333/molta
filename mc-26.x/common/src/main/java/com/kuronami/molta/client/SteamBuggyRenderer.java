@@ -18,6 +18,7 @@ import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -123,11 +124,21 @@ public class SteamBuggyRenderer
 
     /** Render state carrying the interpolated wheel angle and fitted modules. */
     static class BuggyRenderState extends EntityRenderState implements GeoRenderState {
-        private final Map<DataTicket<?>, Object> geckolibData = new HashMap<>();
+        private final Map<DataTicket<?>, Object> geckolibData = new Reference2ObjectOpenHashMap<>();
         float wheelRad;
         boolean hasDrill;
         boolean hasTank;
         boolean hasSonar;
+
+        @Override
+        public <D> void addGeckolibData(DataTicket<D> dataTicket, D data) {
+            this.geckolibData.put(dataTicket, data);
+        }
+
+        @Override
+        public boolean hasGeckolibData(DataTicket<?> dataTicket) {
+            return this.geckolibData.containsKey(dataTicket);
+        }
 
         @Override
         public int getPackedLight() {
@@ -136,7 +147,7 @@ public class SteamBuggyRenderer
 
         @Override
         public Map<DataTicket<?>, Object> getDataMap() {
-            return geckolibData;
+            return this.geckolibData;
         }
     }
 }

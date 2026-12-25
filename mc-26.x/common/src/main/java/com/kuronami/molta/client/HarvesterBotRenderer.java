@@ -10,8 +10,8 @@ import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -55,9 +55,19 @@ public class HarvesterBotRenderer extends GeoEntityRenderer<HarvesterBotEntity, 
         return new BotRenderState();
     }
 
-    /** Living render state that can carry GeckoLib render data. */
+    /** Living render state keeping all GeckoLib data operations on a single map. */
     static class BotRenderState extends LivingEntityRenderState implements GeoRenderState {
-        private final Map<DataTicket<?>, Object> geckolibData = new HashMap<>();
+        private final Map<DataTicket<?>, Object> geckolibData = new Reference2ObjectOpenHashMap<>();
+
+        @Override
+        public <D> void addGeckolibData(DataTicket<D> dataTicket, D data) {
+            this.geckolibData.put(dataTicket, data);
+        }
+
+        @Override
+        public boolean hasGeckolibData(DataTicket<?> dataTicket) {
+            return this.geckolibData.containsKey(dataTicket);
+        }
 
         @Override
         public int getPackedLight() {
@@ -66,7 +76,7 @@ public class HarvesterBotRenderer extends GeoEntityRenderer<HarvesterBotEntity, 
 
         @Override
         public Map<DataTicket<?>, Object> getDataMap() {
-            return geckolibData;
+            return this.geckolibData;
         }
     }
 }

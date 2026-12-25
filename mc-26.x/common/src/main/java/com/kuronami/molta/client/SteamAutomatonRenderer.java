@@ -14,8 +14,8 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -101,10 +101,20 @@ public class SteamAutomatonRenderer
 
     /** Living render state carrying the automaton's per-frame display data. */
     static class AutomatonRenderState extends LivingEntityRenderState implements GeoRenderState {
-        private final Map<DataTicket<?>, Object> geckolibData = new HashMap<>();
+        private final Map<DataTicket<?>, Object> geckolibData = new Reference2ObjectOpenHashMap<>();
         boolean dormant;
         boolean hasShield;
         float steamRatio;
+
+        @Override
+        public <D> void addGeckolibData(DataTicket<D> dataTicket, D data) {
+            this.geckolibData.put(dataTicket, data);
+        }
+
+        @Override
+        public boolean hasGeckolibData(DataTicket<?> dataTicket) {
+            return this.geckolibData.containsKey(dataTicket);
+        }
 
         @Override
         public int getPackedLight() {
@@ -113,7 +123,7 @@ public class SteamAutomatonRenderer
 
         @Override
         public Map<DataTicket<?>, Object> getDataMap() {
-            return geckolibData;
+            return this.geckolibData;
         }
     }
 }
