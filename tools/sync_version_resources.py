@@ -892,6 +892,33 @@ def add_fabric_1201_c_tag_bridges(plans: dict[str, OutputPlan]) -> int:
                 payload = {"replace": False, "values": [legacy_ref]}
                 fabric_plan.add_json(rel, payload, "fabric-1201-c-tag-bridge")
                 added += 1
+    # Fabric 1.20.1 fabric-convention-tags-v1 does not define c:seeds; populate
+    # vanilla seeds so plant_oil and catalyst_oil recipes work without other mods.
+    seeds_rel = Path("data") / "c" / "tags" / "items" / "seeds.json"
+    vanilla_seeds = [
+        "minecraft:wheat_seeds",
+        "minecraft:beetroot_seeds",
+        "minecraft:melon_seeds",
+        "minecraft:pumpkin_seeds",
+        "minecraft:torchflower_seeds",
+        "minecraft:pitcher_pod",
+    ]
+    if seeds_rel in common_plan.files:
+        existing = json.loads(common_plan.files[seeds_rel].decode("utf-8"))
+        values = existing.setdefault("values", [])
+        changed = False
+        for seed_id in vanilla_seeds:
+            if seed_id not in values:
+                values.append(seed_id)
+                changed = True
+        if changed:
+            common_plan.files[seeds_rel] = (json.dumps(existing, indent=2) + "\n").encode("utf-8")
+            added += 1
+    else:
+        fabric_plan.add_json(
+            seeds_rel, {"replace": False, "values": vanilla_seeds}, "fabric-1201-c-seeds"
+        )
+        added += 1
     return added
 
 

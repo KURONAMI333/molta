@@ -25,13 +25,13 @@ class ValidateCompatRecipeIdsTest(unittest.TestCase):
         files = sorted(COMPAT_ROOT.rglob("*.json"))
         self.assertEqual(
             len(files),
-            5,
-            f"expected the 5 current compat recipes (Create 2, AE2 1, FD 2), got {files}",
+            9,
+            f"expected the 9 current compat recipes (Create 6, AE2 1, FD 2), got {files}",
         )
         for band in BANDS:
             with self.subTest(band=band):
                 count = sync.validate_compat_recipes_dir(RECIPE_ROOT, band)
-                self.assertEqual(count, 5)
+                self.assertEqual(count, 9)
                 for path in files:
                     raw = sync.load_json(path)
                     rel = path.relative_to(RECIPE_ROOT).as_posix()
@@ -46,8 +46,19 @@ class ValidateCompatRecipeIdsTest(unittest.TestCase):
         self.assertIn("ae2:sky_stone_block", found)
         self.assertIn("ae2:sky_dust", found)
         self.assertIn("create:andesite_alloy", found)
+        self.assertIn("create:copper_casing", found)
+        self.assertIn("create:brass_casing", found)
         self.assertIn("farmersdelight:cabbage", found)
         self.assertIn("farmersdelight:rice", found)
+
+    def test_1_20_1_c_seeds_tag_contains_vanilla_seeds(self) -> None:
+        plans = {part: sync.OutputPlan(part, Path("/tmp")) for part in sync.OUTPUT_PARTS}
+        plans["common"].add_json(Path("data/c/tags/items/seeds.json"), {"values": []}, "test")
+        sync.add_fabric_1201_c_tag_bridges(plans)
+        raw = sync.json.loads(plans["common"].files[Path("data/c/tags/items/seeds.json")].decode("utf-8"))
+        self.assertIn("minecraft:wheat_seeds", raw["values"])
+        self.assertIn("minecraft:melon_seeds", raw["values"])
+        self.assertIn("minecraft:pumpkin_seeds", raw["values"])
 
     def test_1_20_1_rejects_id_only_present_in_newer_band(self) -> None:
         recipe = {

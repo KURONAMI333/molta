@@ -11,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -146,8 +147,13 @@ public class QuenchingRecipe implements Recipe<QuenchingRecipeInput> {
 
         private static StreamCodec<RegistryFriendlyByteBuf, Optional<TagKey<Fluid>>> fluidTagStream() {
             return StreamCodec.of(
-                    (buf, tag) -> buf.writeResourceLocation(tag.map(TagKey::location).orElse(null)),
-                    buf -> Optional.ofNullable(buf.readResourceLocation()).map(loc -> TagKey.create(Registries.FLUID, loc)));
+                    (buf, tag) -> {
+                        buf.writeBoolean(tag.isPresent());
+                        tag.ifPresent(t -> buf.writeResourceLocation(t.location()));
+                    },
+                    buf -> buf.readBoolean()
+                            ? Optional.of(TagKey.create(Registries.FLUID, buf.readResourceLocation()))
+                            : Optional.empty());
         }
 
         private final StreamCodec<RegistryFriendlyByteBuf, QuenchingRecipe> streamCodec = StreamCodec.of(

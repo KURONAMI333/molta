@@ -30,6 +30,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -93,6 +94,8 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
 
     private int progress;
     private int effectiveTicks = BASE_TICKS;
+    @Nullable
+    private ResourceLocation activeRecipeId;
     private SteamPressureLogic.PressureGate pressureGateState = SteamPressureLogic.PressureGate.OK;
     private float requiredMinBar;
     private float requiredMaxBar;
@@ -134,6 +137,29 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
         }
         if (slot >= 2 && slot <= 4) {
             return stack.is(ModItems.MACHINE_UPGRADE_MODULES);
+        }
+        if (level == null || stack.isEmpty()) {
+            return true;
+        }
+        if (slot == PRIMARY_INPUT_SLOT) {
+            for (RecipeHolder<DigestingRecipe> holder : level.getRecipeManager()
+                    .getAllRecipesFor(ModRecipeTypes.DIGESTING.get())) {
+                if (holder.value().getInput().test(stack)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (slot == SECONDARY_INPUT_SLOT) {
+            for (RecipeHolder<DigestingRecipe> holder : level.getRecipeManager()
+                    .getAllRecipesFor(ModRecipeTypes.DIGESTING.get())) {
+                DigestingRecipe r = holder.value();
+                if (r.getSecondaryInputCount() > 0 && r.getSecondaryInput().isPresent()
+                        && r.getSecondaryInput().get().test(stack)) {
+                    return true;
+                }
+            }
+            return false;
         }
         return true;
     }
@@ -265,17 +291,18 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
         DigestingRecipeInput recipeInput = new DigestingRecipeInput(
                 primaryIn.copy(), secondaryIn.copy(), inputFluidTank.getFluidInTank(0).copy());
 
-        DigestingRecipe recipe = null;
+        RecipeHolder<DigestingRecipe> matchedHolder = null;
         for (RecipeHolder<DigestingRecipe> holder : level.getRecipeManager()
                 .getAllRecipesFor(ModRecipeTypes.DIGESTING.get())) {
             if (holder.value().matches(recipeInput, level)) {
-                recipe = holder.value();
+                matchedHolder = holder;
                 break;
             }
         }
 
-        if (recipe == null) {
+        if (matchedHolder == null) {
             progress = 0;
+            activeRecipeId = null;
             effectiveTicks = BASE_TICKS;
             pressureGateState = SteamPressureLogic.PressureGate.OK;
             requiredMinBar = 0.0F;
@@ -284,6 +311,11 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
             setActive(false);
             return;
         }
+        if (activeRecipeId != null && !activeRecipeId.equals(matchedHolder.id())) {
+            progress = 0;
+        }
+        activeRecipeId = matchedHolder.id();
+        DigestingRecipe recipe = matchedHolder.value();
 
         requiredMinBar = recipe.getMinBar();
         requiredMaxBar = recipe.getMaxBar();
@@ -309,6 +341,8 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
                 || !canHoldSlotOutput(PRIMARY_OUTPUT_SLOT, batchPrimary)
                 || (checkSecondarySpace && !canHoldSlotOutput(SECONDARY_OUTPUT_SLOT, batchSecondary))
                 || !canHoldFluidOutput(batchOutFluid)) {
+            pressureGateState = SteamPressureLogic.PressureGate.OK;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
