@@ -218,6 +218,7 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
         if (recipe == null) {
             progress = 0;
             effectiveTicks = BASE_TICKS;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -233,6 +234,10 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
         MoltaFluidStack batchOutput = scaledFluid(recipe.getOutputFluid(), batch);
         ItemStack batchResult = scaled(recipe.getResult(), batch);
         if (batch <= 0 || !canHoldOutput(batchOutput) || !canHoldItemOutput(batchResult)) {
+            setActive(false);
+            return;
+        }
+        if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
             setActive(false);
             return;
         }

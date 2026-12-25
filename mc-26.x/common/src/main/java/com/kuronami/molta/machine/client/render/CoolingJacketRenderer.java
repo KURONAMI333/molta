@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Cooling jacket renderer: GeckoLib model, pipe sockets, and the steam
@@ -41,5 +42,10 @@ public class CoolingJacketRenderer extends AbstractMoltaBlockRenderer<CoolingJac
                     state.blockPos, state.facing, state.level, poseStack, collector);
             poseStack.popPose();
         }
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(CoolingJacketBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

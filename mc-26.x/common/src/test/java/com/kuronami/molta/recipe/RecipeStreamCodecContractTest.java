@@ -31,6 +31,7 @@ class RecipeStreamCodecContractTest {
             "CastingRecipe.java",
             "CoreForgingRecipe.java",
             "CrushingRecipe.java",
+            "DigestingRecipe.java",
             "DistillingRecipe.java",
             "MeltingRecipe.java",
             "QuenchingRecipe.java",
@@ -51,8 +52,25 @@ class RecipeStreamCodecContractTest {
             "ByteBufCodecs.VAR_INT",
             "stringListStream()");
 
-    /** Constructor argument order maps to decoded field positions (see CrushingRecipe / SawingRecipe constructors). */
+    /** Constructor argument order maps to decoded field positions (see SawingRecipe constructor). */
     private static final List<Integer> CRUSHING_SAWING_CONSTRUCTOR_MAPPING = List.of(0, 1, 2, 5, 6, 7, 8, 3, 4, 9);
+
+    private static final List<String> CRUSHING_FIELD_ORDER = List.of(
+            "Ingredient.CONTENTS_STREAM_CODEC",
+            "OPTIONAL_STACK_STREAM",
+            "OPTIONAL_STACK_STREAM",
+            "ByteBufCodecs.FLOAT",
+            "ByteBufCodecs.VAR_INT",
+            "ByteBufCodecs.optional(itemTagStream())",
+            "ByteBufCodecs.VAR_INT",
+            "ByteBufCodecs.optional(itemTagStream())",
+            "ByteBufCodecs.VAR_INT",
+            "stringListStream()",
+            "ByteBufCodecs.FLOAT",
+            "ByteBufCodecs.FLOAT");
+
+    /** Constructor argument order maps to decoded field positions (see CrushingRecipe constructor). */
+    private static final List<Integer> CRUSHING_CONSTRUCTOR_MAPPING = List.of(0, 1, 2, 5, 6, 7, 8, 3, 4, 9, 10, 11);
 
     @Test
     void allRecipeStreamCodecsHaveSymmetricFieldOrder() throws IOException {
@@ -88,7 +106,7 @@ class RecipeStreamCodecContractTest {
             }
             checked++;
         }
-        assertEquals(11, checked, "Expected all 11 mc-26.x recipe STREAM_CODECs to be covered");
+        assertEquals(12, checked, "Expected all 12 mc-26.x recipe STREAM_CODECs to be covered");
     }
 
     @Test
@@ -105,8 +123,12 @@ class RecipeStreamCodecContractTest {
             List<String> encodeTokens = codecTokens(args.get(0), "encode");
             List<String> decodeTokens = codecTokens(args.get(1), "decode");
 
-            assertEquals(CRUSHING_SAWING_FIELD_ORDER, encodeTokens, fileName + ": encode field order drifted");
-            assertEquals(CRUSHING_SAWING_FIELD_ORDER, decodeTokens, fileName + ": decode field order drifted");
+            boolean isCrushing = "CrushingRecipe.java".equals(fileName);
+            List<String> expectedOrder = isCrushing ? CRUSHING_FIELD_ORDER : CRUSHING_SAWING_FIELD_ORDER;
+            List<Integer> expectedMapping = isCrushing ? CRUSHING_CONSTRUCTOR_MAPPING : CRUSHING_SAWING_CONSTRUCTOR_MAPPING;
+
+            assertEquals(expectedOrder, encodeTokens, fileName + ": encode field order drifted");
+            assertEquals(expectedOrder, decodeTokens, fileName + ": decode field order drifted");
             assertEquals(
                     List.of("ByteBufCodecs.FLOAT", "ByteBufCodecs.VAR_INT",
                             "ByteBufCodecs.optional(itemTagStream())", "ByteBufCodecs.VAR_INT",
@@ -115,7 +137,7 @@ class RecipeStreamCodecContractTest {
                     decodeTokens.subList(3, 10),
                     fileName + ": decode must read FLOAT -> VAR_INT -> resultTag -> VAR_INT ->"
                             + " secondary/byproductTag -> VAR_INT -> preferredNamespaces");
-            assertEquals(CRUSHING_SAWING_CONSTRUCTOR_MAPPING, constructorArgumentFieldPositions(args.get(1), fileName),
+            assertEquals(expectedMapping, constructorArgumentFieldPositions(args.get(1), fileName),
                     fileName + ": decoded values must be passed to the constructor in the declared order");
         }
     }

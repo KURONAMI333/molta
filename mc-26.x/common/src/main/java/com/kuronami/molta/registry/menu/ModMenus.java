@@ -56,6 +56,9 @@ public final class ModMenus {
     public static final MoltaReg<MenuType<DistillationAlembicMenu>> DISTILLATION_ALEMBIC =
             MENUS.register("distillation_alembic", () -> MoltaPlatform.get().createBlockPosMenuType(DistillationAlembicMenu::new));
 
+    public static final MoltaReg<MenuType<SteamDigesterMenu>> STEAM_DIGESTER =
+            MENUS.register("steam_digester", () -> MoltaPlatform.get().createBlockPosMenuType(SteamDigesterMenu::new));
+
     public static final MoltaReg<MenuType<QuenchingBathMenu>> QUENCHING_BATH =
             MENUS.register("quenching_bath", () -> MoltaPlatform.get().createBlockPosMenuType(QuenchingBathMenu::new));
 

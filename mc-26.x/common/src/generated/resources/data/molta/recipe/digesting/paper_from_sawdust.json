@@ -1,0 +1,12 @@
+{
+  "type": "molta:digesting",
+  "input": "molta:sawdust",
+  "input_count": 4,
+  "input_fluid_mb": 250,
+  "input_fluid_tag": "minecraft:water",
+  "output_count": 4,
+  "output_item": {
+    "count": 4,
+    "id": "minecraft:paper"
+  }
+}

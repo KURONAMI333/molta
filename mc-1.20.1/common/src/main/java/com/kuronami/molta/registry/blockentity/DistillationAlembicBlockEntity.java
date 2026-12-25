@@ -212,6 +212,7 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
         if (recipe == null) {
             progress = 0;
             effectiveTicks = BASE_TICKS;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -227,6 +228,10 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
         MoltaFluidStack batchOutput = scaledFluid(recipe.getOutputFluid(), batch);
         ItemStack batchResult = scaled(recipe.getResult(), batch);
         if (batch <= 0 || !canHoldOutput(batchOutput) || !canHoldItemOutput(batchResult)) {
+            setActive(false);
+            return;
+        }
+        if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
             setActive(false);
             return;
         }
@@ -453,21 +458,22 @@ public class DistillationAlembicBlockEntity extends AbstractSteamProcessingBlock
 
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        Direction facing = this.getBlockState().getValue(DistillationAlembicBlock.FACING);
         int minX = pos.getX();
         int minY = pos.getY();
         int minZ = pos.getZ();
         int maxX = pos.getX();
         int maxY = pos.getY();
         int maxZ = pos.getZ();
-        for (Vec3i offset : DistillationAlembicBlock.FOOTPRINT.worldOffsets(facing)) {
-            minX = Math.min(minX, pos.getX() + offset.getX());
-            minY = Math.min(minY, pos.getY() + offset.getY());
-            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
-            maxX = Math.max(maxX, pos.getX() + offset.getX());
-            maxY = Math.max(maxY, pos.getY() + offset.getY());
-            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            for (Vec3i offset : DistillationAlembicBlock.FOOTPRINT.worldOffsets(dir)) {
+                minX = Math.min(minX, pos.getX() + offset.getX());
+                minY = Math.min(minY, pos.getY() + offset.getY());
+                minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+                maxX = Math.max(maxX, pos.getX() + offset.getX());
+                maxY = Math.max(maxY, pos.getY() + offset.getY());
+                maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+            }
         }
-        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(1.0);
     }
 }

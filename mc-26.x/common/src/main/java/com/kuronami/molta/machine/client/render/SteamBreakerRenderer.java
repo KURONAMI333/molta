@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Steam breaker renderer: GeckoLib model; facing rotation comes from the
@@ -31,5 +32,10 @@ public class SteamBreakerRenderer extends AbstractMoltaBlockRenderer<SteamBreake
         } else {
             super.adjustRenderPose(renderPassInfo);
         }
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(SteamBreakerBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

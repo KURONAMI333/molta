@@ -264,6 +264,36 @@ public class SteamDronePortRenderer extends GeoBlockRenderer<SteamDronePortBlock
 
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamDronePortBlockEntity be) {
-        return be.getRenderBoundingBox();
-    }
+        BlockPos pos = be.getBlockPos();
+        int minX = pos.getX();
+        int minY = pos.getY();
+        int minZ = pos.getZ();
+        int maxX = pos.getX();
+        int maxY = pos.getY();
+        int maxZ = pos.getZ();
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            for (Vec3i offset : SteamDronePortBlock.FOOTPRINT.worldOffsets(dir)) {
+                minX = Math.min(minX, pos.getX() + offset.getX());
+                minY = Math.min(minY, pos.getY() + offset.getY());
+                minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+                maxX = Math.max(maxX, pos.getX() + offset.getX());
+                maxY = Math.max(maxY, pos.getY() + offset.getY());
+                maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+            }
+        }
+        BlockPos target = be.getTargetPos();
+        if (target != null && pos.distSqr(target) <= SteamDronePortBlockEntity.SHORT_RANGE_MAX_DISTANCE
+                * SteamDronePortBlockEntity.SHORT_RANGE_MAX_DISTANCE) {
+            // Cover the whole short-range route so neither port's frame culls the drone in flight.
+            double routeMinX = Math.min(minX, target.getX() - 1.0);
+            double routeMinY = Math.min(minY, target.getY());
+            double routeMinZ = Math.min(minZ, target.getZ() - 1.0);
+            double routeMaxX = Math.max(maxX + 1.0, target.getX() + 2.0);
+            double routeMaxY = Math.max(maxY + 1.0, target.getY() + 1.0);
+            double routeMaxZ = Math.max(maxZ + 1.0, target.getZ() + 2.0);
+            // Low cruise alone peaks 6.4 blocks up (lift + arch), so inflate past that.
+            return new AABB(routeMinX, routeMinY, routeMinZ, routeMaxX, routeMaxY, routeMaxZ).inflate(8.0);
+        }
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(32.0);
+        }
 }

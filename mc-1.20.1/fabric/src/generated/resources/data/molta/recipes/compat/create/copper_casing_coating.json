@@ -1,0 +1,22 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": {
+    "tag": "c:stripped_logs"
+  },
+  "consume_cast": true,
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "fluid": "molta:molten_copper",
+  "result": {
+    "count": 1,
+    "id": "create:copper_casing"
+  },
+  "ticks": 80
+}

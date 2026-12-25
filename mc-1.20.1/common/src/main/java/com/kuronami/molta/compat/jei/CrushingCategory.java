@@ -39,6 +39,7 @@ public class CrushingCategory extends AbstractRecipeCategory<CrushingRecipe> {
         if (!recipe.getSecondaryOutput().isEmpty() && recipe.getSecondaryChance() > 0.0F) {
             MoltaJeiCard.text(guiGraphics, MoltaJeiCard.chanceText(recipe.getSecondaryChance()), 118, 32);
         }
+        card.drawPressureRequirement(guiGraphics, recipe.minBar(), recipe.maxBar());
         card.drawFooter(guiGraphics, 16, false, recipe.getTicks(), false);
     }
 

@@ -134,11 +134,11 @@ public class HighPressureBoilerMonumentRenderer
     public AABB getRenderBoundingBox(HighPressureBoilerBlockEntity be) {
         int height = be.getStructureHeight();
         if (height < HighPressureBoilerLogic.MIN_HEIGHT) {
-            return new AABB(be.getBlockPos()).inflate(0.5);
+            return new AABB(be.getBlockPos()).inflate(1.0);
         }
         BlockPos origin = be.getStructureOriginPos();
         return new AABB(origin.getX(), origin.getY(), origin.getZ(),
-                origin.getX() + 3, origin.getY() + height, origin.getZ() + 3).inflate(0.5);
+                origin.getX() + 3, origin.getY() + height, origin.getZ() + 3).inflate(1.0);
     }
 
     @Override

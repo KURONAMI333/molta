@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "molta:bronze_casing"
+    },
+    "G": {
+      "item": "molta:pressure_gauge"
+    },
+    "P": {
+      "item": "molta:bronze_fluid_pipe"
+    },
+    "T": {
+      "item": "molta:cast_iron_tank"
+    },
+    "V": {
+      "item": "molta:safety_relief_valve"
+    }
+  },
+  "pattern": [
+    "BVB",
+    "GTG",
+    "BPB"
+  ],
+  "result": {
+    "count": 1,
+    "item": "molta:steam_digester"
+  }
+}

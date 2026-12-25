@@ -1,0 +1,14 @@
+{
+  "type": "molta:quenching",
+  "input": "minecraft:obsidian",
+  "min_bar": 5.0,
+  "quench_fluid": {
+    "amount": 250,
+    "id": "molta:coolant_fluid"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:crying_obsidian"
+  },
+  "ticks": 120
+}

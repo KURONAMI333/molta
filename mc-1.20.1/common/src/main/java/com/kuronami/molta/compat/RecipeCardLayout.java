@@ -21,6 +21,8 @@ public final class RecipeCardLayout {
     public static final int FOOTER_ICON_Y = 54;
     /** Y of the footer text baseline row. */
     public static final int FOOTER_TEXT_Y = 55;
+    /** Y of the optional recipe pressure-window row, right-aligned just above the footer. */
+    public static final int PRESSURE_TEXT_Y = 45;
 
     private RecipeCardLayout() {
     }

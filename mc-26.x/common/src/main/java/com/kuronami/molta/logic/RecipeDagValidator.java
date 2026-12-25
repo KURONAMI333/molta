@@ -123,7 +123,8 @@ public final class RecipeDagValidator {
                 recordFluidAmount(map.get("output"), outputFluidAmounts);
             }
             case "molta:quenching" -> {
-                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, tagInputCounts, 1);
+                collectIngredientObject(map.get("input"), inputs, tagInputs, inputCounts, tagInputCounts,
+                        Math.max(1, asInt(map.get("input_count"), 1)));
                 collectFluidId(map.get("quench_fluid"), inputs, inputCounts);
                 recordFluidAmount(map.get("quench_fluid"), inputFluidAmounts);
             }
@@ -443,6 +444,8 @@ public final class RecipeDagValidator {
 
     private static final Set<String> MASS_FLOW_TYPES = Set.of(
             "molta:crushing", "molta:washing",
+            "create:crushing", "create:compacting", "create:milling",
+            "immersiveengineering:crusher", "ae2:crushing",
             "minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking",
             "minecraft:crafting_shaped", "minecraft:crafting_shapeless");
 

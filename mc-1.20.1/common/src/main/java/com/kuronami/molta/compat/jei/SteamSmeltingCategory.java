@@ -41,6 +41,7 @@ public class SteamSmeltingCategory extends AbstractRecipeCategory<SteamSmeltingR
             card.drawPlus(guiGraphics, 32, 19);
         }
         card.drawArrow(guiGraphics, 79, 17);
+        card.drawPressureRequirement(guiGraphics, recipe.minBar(), recipe.maxBar());
         card.drawFooter(guiGraphics, 12, false, recipe.getTicks(), false);
     }
 

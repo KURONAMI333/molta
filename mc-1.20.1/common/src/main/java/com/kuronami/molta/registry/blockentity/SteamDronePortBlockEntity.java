@@ -1503,20 +1503,21 @@ public class SteamDronePortBlockEntity extends BlockEntity implements GeoBlockEn
 
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        Direction facing = this.getBlockState().getValue(SteamDronePortBlock.FACING);
         int minX = pos.getX();
         int minY = pos.getY();
         int minZ = pos.getZ();
         int maxX = pos.getX();
         int maxY = pos.getY();
         int maxZ = pos.getZ();
-        for (Vec3i offset : SteamDronePortBlock.FOOTPRINT.worldOffsets(facing)) {
-            minX = Math.min(minX, pos.getX() + offset.getX());
-            minY = Math.min(minY, pos.getY() + offset.getY());
-            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
-            maxX = Math.max(maxX, pos.getX() + offset.getX());
-            maxY = Math.max(maxY, pos.getY() + offset.getY());
-            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            for (Vec3i offset : SteamDronePortBlock.FOOTPRINT.worldOffsets(dir)) {
+                minX = Math.min(minX, pos.getX() + offset.getX());
+                minY = Math.min(minY, pos.getY() + offset.getY());
+                minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+                maxX = Math.max(maxX, pos.getX() + offset.getX());
+                maxY = Math.max(maxY, pos.getY() + offset.getY());
+                maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+            }
         }
         BlockPos target = this.getTargetPos();
         if (target != null && pos.distSqr(target) <= SteamDronePortBlockEntity.SHORT_RANGE_MAX_DISTANCE

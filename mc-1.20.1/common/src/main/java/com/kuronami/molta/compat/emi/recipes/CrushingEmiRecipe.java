@@ -29,6 +29,7 @@ public class CrushingEmiRecipe extends MoltaEmiRecipe {
             }
         }
         arrow(widgets, 55, 17);
+        pressureRequirement(widgets, recipe.minBar(), recipe.maxBar());
         footer(widgets, 16, false, recipe.getTicks(), false);
     }
 }

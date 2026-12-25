@@ -28,8 +28,8 @@ import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
 import com.kuronami.molta.registry.block.MagmaCoreControllerBlock;
 import com.kuronami.molta.registry.block.AnchorCoreBlock;
-import com.kuronami.molta.registry.block.LargeBronzeVaultBlock;
-import com.kuronami.molta.registry.block.LargeBronzeTankBlock;
+import com.kuronami.molta.registry.block.LargeBronzeVaultBlockBase;
+import com.kuronami.molta.registry.block.LargeBronzeTankBlockBase;
 import com.kuronami.molta.registry.block.CoolingJacketBlock;
 import com.kuronami.molta.registry.block.CopperPipeNozzleBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
@@ -99,8 +99,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(provider, PressureDrumBlock.class);
         registration.registerBlockDataProvider(provider, PressureGaugeBlock.class);
         registration.registerBlockDataProvider(provider, PressureRegulatorBlock.class);
-        registration.registerBlockDataProvider(provider, LargeBronzeVaultBlock.class);
-        registration.registerBlockDataProvider(provider, LargeBronzeTankBlock.class);
+        registration.registerBlockDataProvider(provider, LargeBronzeVaultBlockBase.class);
+        registration.registerBlockDataProvider(provider, LargeBronzeTankBlockBase.class);
         registration.registerBlockDataProvider(provider, CoolingJacketBlock.class);
         registration.registerBlockDataProvider(provider, CopperPipeNozzleBlock.class);
         registration.registerBlockDataProvider(provider, SteamChargingStandBlock.class);
@@ -120,6 +120,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
                 com.kuronami.molta.registry.block.SteamHarvesterDockBlock.class);
         registration.registerBlockDataProvider(provider,
                 com.kuronami.molta.registry.block.SteamDronePortBlock.class);
+        registration.registerBlockDataProvider(provider,
+                com.kuronami.molta.registry.block.SteamDigesterBlock.class);
         var entityProvider = new MoltaEntityServerDataProvider();
         registration.registerEntityDataProvider(entityProvider, SteamAutomatonEntity.class);
         registration.registerEntityDataProvider(entityProvider, SteamBuggyEntity.class);
@@ -161,8 +163,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, PressureDrumBlock.class);
         registration.registerBlockComponent(provider, PressureGaugeBlock.class);
         registration.registerBlockComponent(provider, PressureRegulatorBlock.class);
-        registration.registerBlockComponent(provider, LargeBronzeVaultBlock.class);
-        registration.registerBlockComponent(provider, LargeBronzeTankBlock.class);
+        registration.registerBlockComponent(provider, LargeBronzeVaultBlockBase.class);
+        registration.registerBlockComponent(provider, LargeBronzeTankBlockBase.class);
         registration.registerBlockComponent(provider, CoolingJacketBlock.class);
         registration.registerBlockComponent(provider, CopperPipeNozzleBlock.class);
         registration.registerBlockComponent(provider, SteamChargingStandBlock.class);
@@ -182,6 +184,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
                 com.kuronami.molta.registry.block.SteamHarvesterDockBlock.class);
         registration.registerBlockComponent(provider,
                 com.kuronami.molta.registry.block.SteamDronePortBlock.class);
+        registration.registerBlockComponent(provider,
+                com.kuronami.molta.registry.block.SteamDigesterBlock.class);
         var entityProvider = new MoltaEntityComponentProvider();
         registration.registerEntityComponent(entityProvider, SteamAutomatonEntity.class);
         registration.registerEntityComponent(entityProvider, SteamBuggyEntity.class);

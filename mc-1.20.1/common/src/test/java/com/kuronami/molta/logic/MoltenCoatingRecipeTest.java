@@ -55,7 +55,15 @@ class MoltenCoatingRecipeTest {
             new Coating("moltanium_tiles", "moltanium", 288, "minecraft:polished_blackstone",
                     "molta:moltanium_tiles", 4, 100),
             new Coating("moltanium_core_pillar", "moltanium", 144, "molta:cinder_gold_ingot",
-                    "molta:moltanium_core_pillar", 2, 100));
+                    "molta:moltanium_core_pillar", 2, 100),
+            new Coating("golden_apple_coating", "gold", 576, "minecraft:apple",
+                    "minecraft:golden_apple", 1, 100),
+            new Coating("golden_carrot_coating", "gold", 96, "minecraft:carrot",
+                    "minecraft:golden_carrot", 1, 80),
+            new Coating("glistering_melon_coating", "gold", 96, "minecraft:melon_slice",
+                    "minecraft:glistering_melon_slice", 1, 80),
+            new Coating("lightning_rod_coating", "copper", 144, "minecraft:copper_ingot",
+                    "minecraft:lightning_rod", 1, 80));
 
     private static String readSource(String path) throws IOException {
         Path file = Path.of(path);
@@ -150,7 +158,7 @@ class MoltenCoatingRecipeTest {
         }
 
         assertEquals(EXPECTED_COATINGS.size(), consumeCastFiles.size(),
-                "expected exactly 10 molten coating recipes, found " + consumeCastFiles);
+                "expected exactly " + EXPECTED_COATINGS.size() + " molten coating recipes, found " + consumeCastFiles);
         for (Coating coating : EXPECTED_COATINGS) {
             assertTrue(consumeCastFiles.contains(coating.name() + ".json"),
                     "unexpected consume_cast recipe set: " + consumeCastFiles);

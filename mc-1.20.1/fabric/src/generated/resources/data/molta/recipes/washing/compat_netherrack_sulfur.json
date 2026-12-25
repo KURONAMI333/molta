@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:dusts/sulfur"
+      ]
+    }
+  ],
+  "type": "molta:washing",
+  "input": {
+    "item": "minecraft:netherrack"
+  },
+  "min_bar": 5.0,
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "primary_output_tag": "c:dusts/sulfur"
+}

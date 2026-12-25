@@ -1,0 +1,16 @@
+{
+  "type": "molta:distilling",
+  "input_a": "molta:coal_dust",
+  "input_a_count": 2,
+  "input_fluid": {
+    "amount": 250,
+    "id": "molta:plant_oil"
+  },
+  "input_fluid_tag": "c:plantoil",
+  "max_bar": 6.0,
+  "min_bar": 5.0,
+  "output_fluid": {
+    "amount": 1000,
+    "id": "molta:catalyst_oil"
+  }
+}

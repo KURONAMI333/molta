@@ -1,0 +1,15 @@
+{
+  "type": "molta:quenching",
+  "input": "minecraft:packed_ice",
+  "input_count": 2,
+  "min_bar": 5.0,
+  "quench_fluid": {
+    "amount": 500,
+    "id": "molta:coolant_fluid"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:blue_ice"
+  },
+  "ticks": 100
+}

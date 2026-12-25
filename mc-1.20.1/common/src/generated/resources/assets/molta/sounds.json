@@ -420,5 +420,20 @@
         "attenuation_distance": 20
       }
     ]
+  },
+  "digester_blowdown": {
+    "subtitle": "subtitles.molta.digester_blowdown",
+    "sounds": [
+      {
+        "name": "molta:digester_blowdown1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "molta:digester_blowdown2",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
   }
 }

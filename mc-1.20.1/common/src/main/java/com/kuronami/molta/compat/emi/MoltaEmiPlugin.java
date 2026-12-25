@@ -4,6 +4,7 @@ import com.kuronami.molta.compat.emi.recipes.AlloyingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.CastingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.CoreForgingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.CrushingEmiRecipe;
+import com.kuronami.molta.compat.emi.recipes.DigestingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.DistillingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.MeltingEmiRecipe;
 import com.kuronami.molta.compat.emi.recipes.QuenchingEmiRecipe;
@@ -54,6 +55,7 @@ public class MoltaEmiPlugin implements EmiPlugin {
         registry.addCategory(MoltaCategories.WASHING);
         registry.addCategory(MoltaCategories.SAWING);
         registry.addCategory(MoltaCategories.DISTILLING);
+        registry.addCategory(DigestingEmiRecipe.CATEGORY);
         registry.addCategory(MoltaCategories.QUENCHING);
         registry.addCategory(MoltaCategories.CORE_FORGING);
 
@@ -66,6 +68,7 @@ public class MoltaEmiPlugin implements EmiPlugin {
         registry.addWorkstation(MoltaCategories.WASHING, EmiStack.of(ModBlocks.ORE_WASHER.get()));
         registry.addWorkstation(MoltaCategories.SAWING, EmiStack.of(ModBlocks.STEAM_SAW.get()));
         registry.addWorkstation(MoltaCategories.DISTILLING, EmiStack.of(ModBlocks.DISTILLATION_ALEMBIC.get()));
+        registry.addWorkstation(DigestingEmiRecipe.CATEGORY, EmiStack.of(ModBlocks.STEAM_DIGESTER.get()));
         registry.addWorkstation(MoltaCategories.QUENCHING, EmiStack.of(ModBlocks.QUENCHING_BATH.get()));
         registry.addWorkstation(MoltaCategories.CORE_FORGING, EmiStack.of(ModBlocks.MAGMA_CORE_CONTROLLER.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.SMELTING, EmiStack.of(ModBlocks.STEAM_FURNACE.get()));
@@ -157,6 +160,9 @@ public class MoltaEmiPlugin implements EmiPlugin {
         }
         recipeManager.getAllRecipesFor(ModRecipeTypes.DISTILLING.get())
                 .forEach(recipe -> registry.addRecipe(new DistillingEmiRecipe(recipe)));
+        recipeManager.getAllRecipesFor(ModRecipeTypes.DIGESTING.get()).stream()
+                .filter(recipe -> !recipe.hasUnresolvedOutput())
+                .forEach(recipe -> registry.addRecipe(new DigestingEmiRecipe(recipe)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.QUENCHING.get())
                 .forEach(recipe -> registry.addRecipe(new QuenchingEmiRecipe(recipe)));
         recipeManager.getAllRecipesFor(ModRecipeTypes.CORE_FORGING.get())

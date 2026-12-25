@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import net.minecraft.resources.ResourceLocation;
@@ -33,5 +34,14 @@ public class CopperPipeNozzleRenderer extends GeoBlockRenderer<CopperPipeNozzleB
 
     public CopperPipeNozzleRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(CopperPipeNozzleBlockEntity blockEntity) {
+        return true;
+    }
+
+    public AABB getRenderBoundingBox(CopperPipeNozzleBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

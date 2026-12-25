@@ -32,6 +32,7 @@ import com.kuronami.molta.machine.client.render.SteamWhistleRenderer;
 import com.kuronami.molta.machine.client.render.CoolingJacketRenderer;
 import com.kuronami.molta.machine.client.render.DistillationAlembicRenderer;
 import com.kuronami.molta.machine.client.render.QuenchingBathRenderer;
+import com.kuronami.molta.machine.client.render.SteamDigesterRenderer;
 import com.kuronami.molta.machine.client.render.SubterraneanBoreRenderer;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.ModEntities;
@@ -55,6 +56,7 @@ import com.kuronami.molta.registry.block.SteamSawBlock;
 import com.kuronami.molta.registry.block.SteamPumpBlock;
 import com.kuronami.molta.registry.block.DistillationAlembicBlock;
 import com.kuronami.molta.registry.block.QuenchingBathBlock;
+import com.kuronami.molta.registry.block.SteamDigesterBlock;
 import com.kuronami.molta.registry.block.SubterraneanBoreBlock;
 import com.kuronami.molta.machine.client.render.SteamCrafterRenderer;
 import com.kuronami.molta.machine.client.render.SteamBreakerRenderer;
@@ -169,6 +171,7 @@ public final class MachineClient {
         registrar.register(ModBlockEntities.STEAM_PUMP, SteamPumpRenderer::new);
         registrar.register(ModBlockEntities.STEAM_WHISTLE, SteamWhistleRenderer::new);
         registrar.register(ModBlockEntities.DISTILLATION_ALEMBIC, DistillationAlembicRenderer::new);
+        registrar.register(ModBlockEntities.STEAM_DIGESTER, SteamDigesterRenderer::new);
         registrar.register(ModBlockEntities.QUENCHING_BATH, QuenchingBathRenderer::new);
         registrar.register(ModBlockEntities.COOLING_JACKET, CoolingJacketRenderer::new);
         registrar.register(ModBlockEntities.SUBTERRANEAN_BORE, SubterraneanBoreRenderer::new);
@@ -230,6 +233,8 @@ public final class MachineClient {
                 SteamPumpBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.DISTILLATION_ALEMBIC.get(), ModBlocks.DISTILLATION_ALEMBIC.get(),
                 DistillationAlembicBlock.FOOTPRINT);
+        MachinePlacementPreviewRenderer.register(ModItems.STEAM_DIGESTER.get(), ModBlocks.STEAM_DIGESTER.get(),
+                SteamDigesterBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.QUENCHING_BATH.get(), ModBlocks.QUENCHING_BATH.get(),
                 QuenchingBathBlock.FOOTPRINT);
         MachinePlacementPreviewRenderer.register(ModItems.SUBTERRANEAN_BORE.get(), ModBlocks.SUBTERRANEAN_BORE.get(),
@@ -291,6 +296,7 @@ public final class MachineClient {
         registrar.register(ModMenus.STEAM_PUMP, SteamPumpScreen::new);
         registrar.register(ModMenus.HIGH_PRESSURE_BOILER, HighPressureBoilerScreen::new);
         registrar.register(ModMenus.DISTILLATION_ALEMBIC, DistillationAlembicScreen::new);
+        registrar.register(ModMenus.STEAM_DIGESTER, SteamDigesterScreen::new);
         registrar.register(ModMenus.QUENCHING_BATH, QuenchingBathScreen::new);
         registrar.register(ModMenus.SUBTERRANEAN_BORE, SubterraneanBoreScreen::new);
         registrar.register(ModMenus.MAGMA_CORE, MagmaCoreScreen::new);

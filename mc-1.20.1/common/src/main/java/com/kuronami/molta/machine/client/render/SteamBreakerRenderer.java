@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -58,5 +59,14 @@ public class SteamBreakerRenderer extends GeoBlockRenderer<SteamBreakerBlockEnti
         } else {
             super.rotateBlock(facing, poseStack);
         }
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(SteamBreakerBlockEntity blockEntity) {
+        return true;
+    }
+
+    public AABB getRenderBoundingBox(SteamBreakerBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

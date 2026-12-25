@@ -7,6 +7,7 @@
     "molta:subterranean_bore",
     "molta:magma_core_controller",
     "molta:great_forge_press",
-    "molta:pressure_drum"
+    "molta:pressure_drum",
+    "molta:steam_digester"
   ]
 }

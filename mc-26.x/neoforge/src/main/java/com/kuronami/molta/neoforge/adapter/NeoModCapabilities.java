@@ -203,6 +203,10 @@ public final class NeoModCapabilities {
                 (be, side) -> adaptFluid(be.externalFluidHandler()));
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.DISTILLATION_ALEMBIC.get(),
                 (be, side) -> adaptItem(be.externalItemHandler()));
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.STEAM_DIGESTER.get(),
+                (be, side) -> adaptFluid(be.externalFluidHandler()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.STEAM_DIGESTER.get(),
+                (be, side) -> adaptItem(be.externalItemHandler()));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.QUENCHING_BATH.get(),
                 (be, side) -> adaptFluid(be.externalFluidHandler()));
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.QUENCHING_BATH.get(),

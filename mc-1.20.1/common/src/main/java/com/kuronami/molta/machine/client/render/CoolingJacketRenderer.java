@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
@@ -69,5 +70,14 @@ public class CoolingJacketRenderer extends GeoBlockRenderer<CoolingJacketBlockEn
         MachineSocketRenderer.render(MachineClientSockets.socketStore(), DETECTOR, "cooling_jacket",
                 animatable.getBlockPos(), facing, animatable.getLevel(), poseStack, bufferSource);
         poseStack.popPose();
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(CoolingJacketBlockEntity blockEntity) {
+        return true;
+    }
+
+    public AABB getRenderBoundingBox(CoolingJacketBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

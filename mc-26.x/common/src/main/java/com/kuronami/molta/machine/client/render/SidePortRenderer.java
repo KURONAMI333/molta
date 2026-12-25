@@ -32,6 +32,6 @@ public class SidePortRenderer extends AbstractMoltaBlockRenderer<SidePortBlockEn
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SidePortBlockEntity be) {
         BlockPos pos = be.getBlockPos();
-        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(0.5);
+        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(1.0);
     }
 }

@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.ModBlockEntities;
 import com.kuronami.molta.registry.blockentity.CopperBellowsBlockEntity;
@@ -34,5 +35,14 @@ public class CopperBellowsRenderer extends GeoBlockRenderer<CopperBellowsBlockEn
 
     public CopperBellowsRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(CopperBellowsBlockEntity blockEntity) {
+        return true;
+    }
+
+    public AABB getRenderBoundingBox(CopperBellowsBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

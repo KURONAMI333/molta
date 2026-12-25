@@ -288,9 +288,11 @@ class ProgressionInvariantsTest {
             "molta:core_forging", 4,
             "molta:distilling", 3,
             "molta:quenching", 3,
+            "molta:digesting", 2,
             "molta:melting", 2,
             "molta:alloying", 2,
-            "molta:casting", 2);
+            "molta:casting", 2,
+            "molta:steam_smelting", 1);
 
     /**
      * No item is gated behind a machine from a later era: when a recipe runs in
@@ -1058,6 +1060,15 @@ class ProgressionInvariantsTest {
                 "(?:registerBlock|registerStorageBlock|registerMetalBlock)\\(\\s*\"([a-z0-9_]+)\"").matcher(blocks);
         while (blockNames.find()) {
             names.add(blockNames.group(1));
+        }
+        String fluids = readSource("registry/ModFluids.java");
+        Matcher distilledList = Pattern.compile("DISTILLED\\s*=\\s*List\\.of\\(([^)]+)\\)", Pattern.DOTALL)
+                .matcher(fluids);
+        if (distilledList.find()) {
+            Matcher entry = Pattern.compile("\"([a-z0-9_]+)\"").matcher(distilledList.group(1));
+            while (entry.find()) {
+                names.add(entry.group(1) + "_bucket");
+            }
         }
         return names;
     }

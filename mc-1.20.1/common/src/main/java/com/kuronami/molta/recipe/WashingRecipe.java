@@ -43,6 +43,8 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
     private final int waterMb;
     private final int ticks;
     private final List<String> preferredNamespaces;
+    private final float minBar;
+    private final float maxBar;
 
     public WashingRecipe(Ingredient input, ItemStack primaryOutput, ItemStack bonusPrimaryNugget,
             float bonusPrimaryChance, ItemStack bonusByproductNugget, float bonusByproductChance,
@@ -64,6 +66,19 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
             float bonusPrimaryChance,
             ItemStack bonusByproductNugget, Optional<TagKey<Item>> bonusByproductNuggetTag, int bonusByproductNuggetCount,
             float bonusByproductChance, int waterMb, int ticks, List<String> preferredNamespaces) {
+        this(input, primaryOutput, primaryOutputTag, primaryOutputCount,
+                bonusPrimaryNugget, bonusPrimaryNuggetTag, bonusPrimaryNuggetCount, bonusPrimaryChance,
+                bonusByproductNugget, bonusByproductNuggetTag, bonusByproductNuggetCount, bonusByproductChance,
+                waterMb, ticks, preferredNamespaces, 0.0F, 0.0F);
+    }
+
+    public WashingRecipe(Ingredient input, ItemStack primaryOutput,
+            Optional<TagKey<Item>> primaryOutputTag, int primaryOutputCount,
+            ItemStack bonusPrimaryNugget, Optional<TagKey<Item>> bonusPrimaryNuggetTag, int bonusPrimaryNuggetCount,
+            float bonusPrimaryChance,
+            ItemStack bonusByproductNugget, Optional<TagKey<Item>> bonusByproductNuggetTag, int bonusByproductNuggetCount,
+            float bonusByproductChance, int waterMb, int ticks, List<String> preferredNamespaces,
+            float minBar, float maxBar) {
         this.input = input == null ? Ingredient.EMPTY : input;
         this.primaryOutput = primaryOutput == null ? ItemStack.EMPTY : primaryOutput.copy();
         this.primaryOutputTag = primaryOutputTag == null ? Optional.empty() : primaryOutputTag;
@@ -79,6 +94,8 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
         this.waterMb = Math.max(0, waterMb);
         this.ticks = Math.max(1, ticks);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.minBar = Math.max(0.0F, minBar);
+        this.maxBar = Math.max(0.0F, maxBar);
     }
 
     public WashingRecipe(ResourceLocation id, Ingredient input, ItemStack primaryOutput,
@@ -87,9 +104,21 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
             float bonusPrimaryChance,
             ItemStack bonusByproductNugget, Optional<TagKey<Item>> bonusByproductNuggetTag, int bonusByproductNuggetCount,
             float bonusByproductChance, int waterMb, int ticks, List<String> preferredNamespaces) {
+        this(id, input, primaryOutput, primaryOutputTag, primaryOutputCount, bonusPrimaryNugget, bonusPrimaryNuggetTag,
+                bonusPrimaryNuggetCount, bonusPrimaryChance, bonusByproductNugget, bonusByproductNuggetTag,
+                bonusByproductNuggetCount, bonusByproductChance, waterMb, ticks, preferredNamespaces, 0.0F, 0.0F);
+    }
+
+    public WashingRecipe(ResourceLocation id, Ingredient input, ItemStack primaryOutput,
+            Optional<TagKey<Item>> primaryOutputTag, int primaryOutputCount,
+            ItemStack bonusPrimaryNugget, Optional<TagKey<Item>> bonusPrimaryNuggetTag, int bonusPrimaryNuggetCount,
+            float bonusPrimaryChance,
+            ItemStack bonusByproductNugget, Optional<TagKey<Item>> bonusByproductNuggetTag, int bonusByproductNuggetCount,
+            float bonusByproductChance, int waterMb, int ticks, List<String> preferredNamespaces,
+            float minBar, float maxBar) {
         this(input, primaryOutput, primaryOutputTag, primaryOutputCount, bonusPrimaryNugget, bonusPrimaryNuggetTag,
                 bonusPrimaryNuggetCount, bonusPrimaryChance, bonusByproductNugget, bonusByproductNuggetTag,
-                bonusByproductNuggetCount, bonusByproductChance, waterMb, ticks, preferredNamespaces);
+                bonusByproductNuggetCount, bonusByproductChance, waterMb, ticks, preferredNamespaces, minBar, maxBar);
         if (id != null) {
             this.id = id;
         }
@@ -271,6 +300,14 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
         return preferredNamespaces;
     }
 
+    public float minBar() {
+        return minBar;
+    }
+
+    public float maxBar() {
+        return maxBar;
+    }
+
     private static ItemStack resolveTag(TagKey<Item> tag, List<String> preferredNamespaces, int count) {
         var holderSet = BuiltInRegistries.ITEM.getTag(tag);
         if (holderSet.isEmpty()) {
@@ -341,10 +378,12 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
             int waterMb = MoltaRecipeJsonHelper.getInt(json, "water_mb", 1000);
             int ticks = MoltaRecipeJsonHelper.getInt(json, "ticks", 100);
             List<String> preferredNamespaces = MoltaRecipeJsonHelper.stringList(json, "preferred_namespaces");
+            float minBar = MoltaRecipeJsonHelper.getFloat(json, "min_bar", 0.0F);
+            float maxBar = MoltaRecipeJsonHelper.getFloat(json, "max_bar", 0.0F);
             return new WashingRecipe(recipeId, input, primaryOutput, primaryOutputTag, primaryOutputCount,
                     bonusPrimaryNugget, bonusPrimaryNuggetTag, bonusPrimaryNuggetCount, bonusPrimaryChance,
                     bonusByproductNugget, bonusByproductNuggetTag, bonusByproductNuggetCount, bonusByproductChance,
-                    waterMb, ticks, preferredNamespaces);
+                    waterMb, ticks, preferredNamespaces, minBar, maxBar);
         }
 
         @Override
@@ -364,10 +403,12 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
             int waterMb = buf.readVarInt();
             int ticks = buf.readVarInt();
             List<String> preferredNamespaces = MoltaRecipeJsonHelper.readStringList(buf);
+            float minBar = buf.readFloat();
+            float maxBar = buf.readFloat();
             return new WashingRecipe(recipeId, input, primaryOutput, primaryOutputTag, primaryOutputCount,
                     bonusPrimaryNugget, bonusPrimaryNuggetTag, bonusPrimaryNuggetCount, bonusPrimaryChance,
                     bonusByproductNugget, bonusByproductNuggetTag, bonusByproductNuggetCount, bonusByproductChance,
-                    waterMb, ticks, preferredNamespaces);
+                    waterMb, ticks, preferredNamespaces, minBar, maxBar);
         }
 
         @Override
@@ -387,6 +428,8 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
             buf.writeVarInt(recipe.waterMb);
             buf.writeVarInt(recipe.ticks);
             MoltaRecipeJsonHelper.writeStringList(buf, recipe.preferredNamespaces);
+            buf.writeFloat(recipe.minBar);
+            buf.writeFloat(recipe.maxBar);
         }
     }
 }

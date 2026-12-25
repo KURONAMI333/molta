@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.logic.MoltenTroughLogic;
 import com.kuronami.molta.registry.block.MoltenTroughBlock;
 import com.kuronami.molta.registry.blockentity.MoltenTroughBlockEntity;
@@ -132,5 +133,14 @@ public class MoltenTroughRenderer implements BlockEntityRenderer<MoltenTroughBlo
                 .uv2(FULL_BRIGHT)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .normal(normal.x, normal.y, normal.z).endVertex();
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(MoltenTroughBlockEntity blockEntity) {
+        return true;
+    }
+
+    public AABB getRenderBoundingBox(MoltenTroughBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

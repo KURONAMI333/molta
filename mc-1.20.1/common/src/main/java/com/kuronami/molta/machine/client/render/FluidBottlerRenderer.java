@@ -91,6 +91,7 @@ public class FluidBottlerRenderer extends GeoBlockRenderer<FluidBottlerBlockEnti
 
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(FluidBottlerBlockEntity be) {
-        return be.getRenderBoundingBox();
-    }
+        BlockPos pos = be.getBlockPos();
+        return new AABB(pos).inflate(1.0);
+        }
 }

@@ -142,6 +142,7 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
             currentRecipe = null;
             progress = 0;
             effectiveTicks = BASE_TICKS;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -153,6 +154,7 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
             currentRecipe = null;
             progress = 0;
             effectiveTicks = BASE_TICKS;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -164,6 +166,10 @@ public class SteamCrusherBlockEntity extends AbstractSteamProcessingBlockEntity 
         // Do not start (or finish) unless the primary output fits.
         int batch = availableBatches(0, 1);
         if (batch <= 0 || !canFitInOutputs(scaled(recipe.getPrimaryOutput(), batch))) {
+            setActive(false);
+            return;
+        }
+        if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
             setActive(false);
             return;
         }

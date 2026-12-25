@@ -46,6 +46,7 @@ public class WashingEmiRecipe extends MoltaEmiRecipe {
             }
         }
         arrow(widgets, 55, 17);
+        pressureRequirement(widgets, recipe.minBar(), recipe.maxBar());
         footer(widgets, 20, false, recipe.getTicks(), true);
     }
 }

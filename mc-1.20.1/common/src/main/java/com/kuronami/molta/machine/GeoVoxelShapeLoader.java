@@ -17,8 +17,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -56,6 +58,7 @@ public final class GeoVoxelShapeLoader {
             "alloy_mixer",
             "anchor_core",
             "distillation_alembic",
+            "steam_digester",
             "magma_boiler",
             "ore_washer",
             "quenching_bath",
@@ -71,8 +74,18 @@ public final class GeoVoxelShapeLoader {
     public record BoxPx(double x0, double y0, double z0, double x1, double y1, double z1) {
     }
 
+    private record GeoCube(double ox, double oy, double oz, double sx, double sy, double sz,
+            double[] rotation, double[] pivot, List<AxisRotation> boneTransforms) {
+    }
+
     /** Rotations at or below this many degrees are treated as zero. */
     private static final double ROT_EPS = 1e-4;
+    /** Bone name tokens that identify the static body of a machine and are never excluded. */
+    private static final Set<String> FOUNDATION_BONE_TOKENS = Set.of(
+            "root", "body", "base", "frame", "housing", "chassis");
+    /** Animation name suffixes that represent a running/looping machine state. */
+    private static final Set<String> LOOP_ANIMATION_SUFFIXES = Set.of(
+            "idle", "idle_empty", "active", "work", "working", "run", "spin", "overclock");
     /** Rotated cubes longer than this many pixels are sliced along their long axis. */
     private static final double SLICE_THRESHOLD_PX = 6.0;
     /** Target thickness of one slice along a rotated cube's long axis. */
@@ -201,9 +214,6 @@ public final class GeoVoxelShapeLoader {
             return Optional.empty();
         }
 
-        record Cube(double ox, double oy, double oz, double sx, double sy, double sz,
-                double[] rotation, double[] pivot, List<AxisRotation> boneTransforms) {
-        }
         Map<String, JsonObject> bonesByName = new HashMap<>();
         for (JsonElement boneElement : first.getAsJsonArray("bones")) {
             if (boneElement.isJsonObject()) {
@@ -213,10 +223,40 @@ public final class GeoVoxelShapeLoader {
                 }
             }
         }
+        JsonObject animationRoot = readAnimation(machineId);
+        Set<String> staticBones = animationRoot == null
+                ? null : resolveStaticBoneNames(root, animationRoot);
+        List<GeoCube> cubes = collectGeoCubes(first, bonesByName, boneOffsets, staticBones);
+        if (cubes.isEmpty() && staticBones != null) {
+            // Safety valve: never produce an empty shape because every cube sat on a
+            // movable bone; fall back to every bone's cubes instead.
+            cubes = collectGeoCubes(first, bonesByName, boneOffsets, null);
+        }
+        if (cubes.isEmpty()) {
+            return Optional.empty();
+        }
+
+        // Two cells wide models are authored spanning two cells with the
+        // controller on the right cell; shift them back by half a model
+        // block (8 model units) so the controller cell lines up. Only the
+        // known two-wide machines are shifted, so 1x1 and 1x2 models that
+        // happen to use negative origins are left untouched.
+        double shiftRight = TWO_WIDE_RIGHT_SHIFTED.contains(machineId) ? 8.0 : 0.0;
+
+        List<BoxPx> boxes = new ArrayList<>(cubes.size());
+        for (GeoCube cube : cubes) {
+            boxes.addAll(cubeBoxesNorth(cube.ox(), cube.oy(), cube.oz(),
+                    cube.sx(), cube.sy(), cube.sz(),
+                    cube.rotation(), cube.pivot(), cube.boneTransforms(), shiftRight));
+        }
+        return Optional.of(List.copyOf(boxes));
+    }
+
+    private static List<GeoCube> collectGeoCubes(JsonObject geometry, Map<String, JsonObject> bonesByName,
+            Map<String, double[]> boneOffsets, Set<String> includedBones) {
         Map<String, List<AxisRotation>> boneTransformCache = new HashMap<>();
-        List<Cube> cubes = new ArrayList<>();
-        double minOx = Double.POSITIVE_INFINITY;
-        for (JsonElement boneElement : first.getAsJsonArray("bones")) {
+        List<GeoCube> cubes = new ArrayList<>();
+        for (JsonElement boneElement : geometry.getAsJsonArray("bones")) {
             if (!boneElement.isJsonObject()) {
                 continue;
             }
@@ -226,6 +266,10 @@ public final class GeoVoxelShapeLoader {
             // Dynamic visual-only aircraft/docked-robot/gyroscope bones must not become static block collision.
             if (boneName.startsWith("drone_") || boneName.startsWith("docked_bot")
                     || boneName.startsWith("gyro_")) {
+                continue;
+            }
+            if (includedBones != null && !boneName.isEmpty()
+                    && !includedBones.contains(boneName)) {
                 continue;
             }
             double[] offset = boneOffsets == null ? null : boneOffsets.get(boneName);
@@ -261,29 +305,245 @@ public final class GeoVoxelShapeLoader {
                 if (pivot != null && (dx != 0.0 || dy != 0.0 || dz != 0.0)) {
                     pivot = new double[]{pivot[0] + dx, pivot[1] + dy, pivot[2] + dz};
                 }
-                cubes.add(new Cube(origin[0] + dx, origin[1] + dy, origin[2] + dz,
+                cubes.add(new GeoCube(origin[0] + dx, origin[1] + dy, origin[2] + dz,
                         size[0], size[1], size[2], rotation, pivot, boneTransforms));
-                minOx = Math.min(minOx, origin[0]);
             }
         }
-        if (cubes.isEmpty()) {
-            return Optional.empty();
-        }
+        return cubes;
+    }
 
-        // Two cells wide models are authored spanning two cells with the
-        // controller on the right cell; shift them back by half a model
-        // block (8 model units) so the controller cell lines up. Only the
-        // known two-wide machines are shifted, so 1x1 and 1x2 models that
-        // happen to use negative origins are left untouched.
-        double shiftRight = TWO_WIDE_RIGHT_SHIFTED.contains(machineId) ? 8.0 : 0.0;
-
-        List<BoxPx> boxes = new ArrayList<>(cubes.size());
-        for (Cube cube : cubes) {
-            boxes.addAll(cubeBoxesNorth(cube.ox(), cube.oy(), cube.oz(),
-                    cube.sx(), cube.sy(), cube.sz(),
-                    cube.rotation(), cube.pivot(), cube.boneTransforms(), shiftRight));
+    private static JsonObject readAnimation(String machineId) {
+        JsonObject animation = readJson("/assets/molta/animations/" + machineId + ".animation.json");
+        if (animation != null) {
+            return animation;
         }
-        return Optional.of(List.copyOf(boxes));
+        // Multi-cell monument variants share one animation file named after the base id.
+        int marker = machineId.lastIndexOf("_h");
+        if (marker > 0 && marker + 2 < machineId.length()) {
+            boolean digitsOnly = true;
+            for (int i = marker + 2; i < machineId.length(); i++) {
+                if (!Character.isDigit(machineId.charAt(i))) {
+                    digitsOnly = false;
+                    break;
+                }
+            }
+            if (digitsOnly) {
+                return readJson("/assets/molta/animations/"
+                        + machineId.substring(0, marker) + ".animation.json");
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Pure helper: returns bone names that move (non-zero rotation or position
+     * keyframe) in a running/looping animation of {@code animationRoot}. A bone
+     * is excluded together with all of its descendant bones, unless the bone is
+     * a foundation bone (see {@link #FOUNDATION_BONE_TOKENS}). One-shot pose or
+     * deploy animations are ignored.
+     */
+    public static Set<String> movableBones(JsonObject geoRoot, JsonObject animationRoot) {
+        if (geoRoot == null || animationRoot == null) {
+            return Set.of();
+        }
+        JsonArray bonesArray = firstGeometryBones(geoRoot);
+        if (bonesArray == null) {
+            return Set.of();
+        }
+        Map<String, String> parentByBone = new LinkedHashMap<>();
+        for (JsonElement boneElement : bonesArray) {
+            if (!boneElement.isJsonObject()) {
+                continue;
+            }
+            JsonObject bone = boneElement.getAsJsonObject();
+            String name = boneName(bone);
+            if (!name.isEmpty()) {
+                parentByBone.put(name, boneParent(bone));
+            }
+        }
+        Map<String, List<String>> children = new HashMap<>();
+        for (Map.Entry<String, String> entry : parentByBone.entrySet()) {
+            String parent = entry.getValue();
+            if (parent != null && parentByBone.containsKey(parent)) {
+                children.computeIfAbsent(parent, ignored -> new ArrayList<>()).add(entry.getKey());
+            }
+        }
+        JsonElement animationsElement = animationRoot.get("animations");
+        if (animationsElement == null || !animationsElement.isJsonObject()) {
+            return Set.of();
+        }
+        Set<String> animated = new LinkedHashSet<>();
+        for (Map.Entry<String, JsonElement> animationEntry
+                : animationsElement.getAsJsonObject().entrySet()) {
+            if (!isLoopAnimationName(animationEntry.getKey())
+                    || !animationEntry.getValue().isJsonObject()) {
+                continue;
+            }
+            JsonElement animationBones = animationEntry.getValue().getAsJsonObject().get("bones");
+            if (animationBones == null || !animationBones.isJsonObject()) {
+                continue;
+            }
+            for (Map.Entry<String, JsonElement> boneEntry
+                    : animationBones.getAsJsonObject().entrySet()) {
+                if (!boneEntry.getValue().isJsonObject()) {
+                    continue;
+                }
+                JsonObject channels = boneEntry.getValue().getAsJsonObject();
+                if (hasNonZeroKeyframes(channels.get("rotation"))
+                        || hasNonZeroKeyframes(channels.get("position"))) {
+                    animated.add(boneEntry.getKey());
+                }
+            }
+        }
+        Set<String> excluded = new LinkedHashSet<>();
+        for (String name : animated) {
+            if (!parentByBone.containsKey(name) || isFoundationBone(name)) {
+                continue;
+            }
+            addBoneSubtree(name, children, excluded);
+        }
+        return Set.copyOf(excluded);
+    }
+
+    /**
+     * Pure helper: returns the bones with cubes that make up the static shape.
+     * Movable bones are removed; if that would remove every bone with cubes,
+     * all original bones are returned instead (never an empty selection).
+     */
+    public static Set<String> resolveStaticBoneNames(JsonObject geoRoot, JsonObject animationRoot) {
+        if (geoRoot == null) {
+            return Set.of();
+        }
+        JsonArray bonesArray = firstGeometryBones(geoRoot);
+        if (bonesArray == null) {
+            return Set.of();
+        }
+        Set<String> bonesWithCubes = new LinkedHashSet<>();
+        for (JsonElement boneElement : bonesArray) {
+            if (!boneElement.isJsonObject()) {
+                continue;
+            }
+            JsonObject bone = boneElement.getAsJsonObject();
+            if (!bone.has("cubes") || !bone.get("cubes").isJsonArray()
+                    || bone.getAsJsonArray("cubes").isEmpty()) {
+                continue;
+            }
+            String name = boneName(bone);
+            if (!name.isEmpty()) {
+                bonesWithCubes.add(name);
+            }
+        }
+        if (bonesWithCubes.isEmpty()) {
+            return Set.of();
+        }
+        Set<String> kept = new LinkedHashSet<>(bonesWithCubes);
+        kept.removeAll(movableBones(geoRoot, animationRoot));
+        if (kept.isEmpty()) {
+            return Set.copyOf(bonesWithCubes);
+        }
+        return Set.copyOf(kept);
+    }
+
+    private static JsonArray firstGeometryBones(JsonObject geoRoot) {
+        if (!geoRoot.has("minecraft:geometry") || !geoRoot.get("minecraft:geometry").isJsonArray()) {
+            return null;
+        }
+        JsonArray geometry = geoRoot.getAsJsonArray("minecraft:geometry");
+        if (geometry.isEmpty() || !geometry.get(0).isJsonObject()) {
+            return null;
+        }
+        JsonObject first = geometry.get(0).getAsJsonObject();
+        if (!first.has("bones") || !first.get("bones").isJsonArray()) {
+            return null;
+        }
+        return first.getAsJsonArray("bones");
+    }
+
+    private static String boneName(JsonObject bone) {
+        return bone.has("name") && bone.get("name").isJsonPrimitive()
+                ? bone.get("name").getAsString() : "";
+    }
+
+    private static String boneParent(JsonObject bone) {
+        return bone.has("parent") && bone.get("parent").isJsonPrimitive()
+                ? bone.get("parent").getAsString() : null;
+    }
+
+    private static boolean isLoopAnimationName(String animationName) {
+        if (animationName == null) {
+            return false;
+        }
+        int dot = animationName.lastIndexOf('.');
+        String suffix = (dot >= 0 ? animationName.substring(dot + 1) : animationName)
+                .toLowerCase(Locale.ROOT);
+        return LOOP_ANIMATION_SUFFIXES.contains(suffix);
+    }
+
+    private static boolean isFoundationBone(String boneName) {
+        for (String token : boneName.toLowerCase(Locale.ROOT).split("_")) {
+            if (FOUNDATION_BONE_TOKENS.contains(token)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void addBoneSubtree(String boneName, Map<String, List<String>> children,
+            Set<String> out) {
+        if (!out.add(boneName)) {
+            return;
+        }
+        List<String> childList = children.get(boneName);
+        if (childList == null) {
+            return;
+        }
+        for (String child : childList) {
+            addBoneSubtree(child, children, out);
+        }
+    }
+
+    private static boolean hasNonZeroKeyframes(JsonElement channel) {
+        if (channel == null || channel.isJsonNull()) {
+            return false;
+        }
+        if (channel.isJsonArray()) {
+            for (JsonElement component : channel.getAsJsonArray()) {
+                if (component.isJsonPrimitive() && component.getAsJsonPrimitive().isNumber()
+                        && Math.abs(component.getAsDouble()) > ROT_EPS) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (!channel.isJsonObject()) {
+            return false;
+        }
+        JsonObject object = channel.getAsJsonObject();
+        for (String key : List.of("pre", "post", "vector", "value")) {
+            if (object.has(key) && hasNonZeroKeyframes(object.get(key))) {
+                return true;
+            }
+        }
+        for (String axis : List.of("x", "y", "z")) {
+            JsonElement component = object.get(axis);
+            if (component != null && component.isJsonPrimitive()
+                    && component.getAsJsonPrimitive().isNumber()
+                    && Math.abs(component.getAsDouble()) > ROT_EPS) {
+                return true;
+            }
+        }
+        for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+            String key = entry.getKey();
+            if (key.equals("pre") || key.equals("post") || key.equals("vector")
+                    || key.equals("value") || key.equals("x") || key.equals("y")
+                    || key.equals("z") || key.equals("lerp_mode")) {
+                continue;
+            }
+            if (hasNonZeroKeyframes(entry.getValue())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

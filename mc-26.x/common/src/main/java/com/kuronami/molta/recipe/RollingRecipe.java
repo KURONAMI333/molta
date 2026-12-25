@@ -39,9 +39,11 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
     private final int resultCount;
     private final int ticks;
     private final List<String> preferredNamespaces;
+    private final float minBar;
+    private final float maxBar;
 
     public RollingRecipe(Ingredient input, int inputCount, ItemStack result, int ticks) {
-        this(input, inputCount, toTemplate(result), Optional.empty(), 1, ticks, List.of());
+        this(input, inputCount, toTemplate(result), Optional.empty(), 1, ticks, List.of(), 0.0F, 0.0F);
     }
 
     public RollingRecipe(Ingredient input, int inputCount, ItemStack result) {
@@ -49,7 +51,8 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
     }
 
     private RollingRecipe(@Nullable Ingredient input, int inputCount, @Nullable ItemStackTemplate result,
-            Optional<TagKey<Item>> resultTag, int resultCount, int ticks, List<String> preferredNamespaces) {
+            Optional<TagKey<Item>> resultTag, int resultCount, int ticks, List<String> preferredNamespaces,
+            float minBar, float maxBar) {
         this.input = input;
         this.inputCount = Math.max(1, inputCount);
         this.result = result;
@@ -57,6 +60,8 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
         this.resultCount = Math.max(1, resultCount);
         this.ticks = Math.max(1, ticks);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.minBar = Math.max(0.0F, minBar);
+        this.maxBar = Math.max(0.0F, maxBar);
     }
 
     @Nullable
@@ -182,6 +187,14 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
         return ticks;
     }
 
+    public float minBar() {
+        return minBar;
+    }
+
+    public float maxBar() {
+        return maxBar;
+    }
+
     private static StreamCodec<RegistryFriendlyByteBuf, List<String>> stringListStream() {
         return StreamCodec.of(
                 (buf, list) -> {
@@ -222,10 +235,12 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
                 Codec.INT.optionalFieldOf("result_count", 1).forGetter(r -> r.resultCount),
                 Codec.INT.optionalFieldOf("ticks", 60).forGetter(r -> r.ticks),
                 Codec.STRING.listOf().optionalFieldOf("preferred_namespaces", List.of())
-                        .forGetter(r -> r.preferredNamespaces)
-        ).apply(instance, (input, inputCount, result, resultTag, resultCount, ticks, preferredNamespaces) ->
+                        .forGetter(r -> r.preferredNamespaces),
+                Codec.FLOAT.optionalFieldOf("min_bar", 0.0F).forGetter(r -> r.minBar),
+                Codec.FLOAT.optionalFieldOf("max_bar", 0.0F).forGetter(r -> r.maxBar)
+        ).apply(instance, (input, inputCount, result, resultTag, resultCount, ticks, preferredNamespaces, minBar, maxBar) ->
                 new RollingRecipe(input, inputCount, result.orElse(null), resultTag, resultCount, ticks,
-                        preferredNamespaces)));
+                        preferredNamespaces, minBar, maxBar)));
 
         // StreamCodec.composite tops out at six fields in some targets, so encode/decode manually in field order.
         public static final StreamCodec<RegistryFriendlyByteBuf, RollingRecipe> STREAM_CODEC = StreamCodec.of(
@@ -237,6 +252,8 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
                     ByteBufCodecs.VAR_INT.encode(buf, r.resultCount);
                     ByteBufCodecs.VAR_INT.encode(buf, r.ticks);
                     stringListStream().encode(buf, r.preferredNamespaces);
+                    ByteBufCodecs.FLOAT.encode(buf, r.minBar);
+                    ByteBufCodecs.FLOAT.encode(buf, r.maxBar);
                 },
                 buf -> new RollingRecipe(
                         Ingredient.CONTENTS_STREAM_CODEC.decode(buf),
@@ -245,7 +262,9 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
                         ByteBufCodecs.optional(itemTagStream()).decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
-                        stringListStream().decode(buf)));
+                        stringListStream().decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf)));
 
         public static RecipeSerializer<RollingRecipe> create() {
             return new RecipeSerializer<>(CODEC, STREAM_CODEC);

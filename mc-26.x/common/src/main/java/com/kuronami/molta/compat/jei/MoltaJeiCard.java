@@ -116,6 +116,17 @@ public final class MoltaJeiCard {
         (precision ? badgePrecision : badgeHeavy).draw(guiGraphics, 136, RecipeCardLayout.FOOTER_ICON_Y);
     }
 
+    /** Pressure window row above the footer, right-aligned; hidden when the recipe has none. */
+    public void drawPressureRequirement(GuiGraphicsExtractor guiGraphics, float minBar, float maxBar) {
+        if (!SteamPressureLogic.hasPressureRequirement(minBar, maxBar)) {
+            return;
+        }
+        String label = SteamPressureLogic.formatPressureRequirement(minBar, maxBar);
+        var font = Minecraft.getInstance().font;
+        guiGraphics.text(font, label, RecipeCardLayout.rightAlignedX(font.width(label)),
+                RecipeCardLayout.PRESSURE_TEXT_Y, TEXT_COLOR);
+    }
+
     /** Core-forging footer: superheated steam, time, and the minimum core temperature. */
     public void drawForgeFooter(GuiGraphicsExtractor guiGraphics, int steamMbPerTick, int ticks, int minTempK) {
         var font = Minecraft.getInstance().font;

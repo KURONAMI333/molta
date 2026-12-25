@@ -56,6 +56,6 @@ public class FluidBottlerRenderer extends AbstractMoltaBlockRenderer<FluidBottle
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(FluidBottlerBlockEntity be) {
         BlockPos pos = be.getBlockPos();
-        return new AABB(pos).inflate(0.5);
+        return new AABB(pos).inflate(1.0);
     }
 }

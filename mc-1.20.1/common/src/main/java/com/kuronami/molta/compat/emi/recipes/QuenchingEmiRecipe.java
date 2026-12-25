@@ -26,6 +26,7 @@ public class QuenchingEmiRecipe extends MoltaEmiRecipe {
         }
         slot(widgets, stack(recipe.getResult()), 108, 17);
         arrow(widgets, 69, 17);
+        pressureRequirement(widgets, recipe.minBar(), recipe.maxBar());
         footer(widgets, 32, true, recipe.getTicks(), true);
     }
 }

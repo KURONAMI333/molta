@@ -199,6 +199,9 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
             tag.putInt("steam_capacity", AbstractSteamProcessingBlockEntity.STEAM_CAPACITY_MB);
             tag.putInt("bellows", processing.getBellowsCount());
             tag.putInt("progress_pct", 0);
+            tag.putString("pressure_gate", processing.getLastPressureGate().name());
+            tag.putFloat("required_min_bar", processing.getLastRequiredMinBar());
+            tag.putFloat("required_max_bar", processing.getLastRequiredMaxBar());
         } else if (blockEntity instanceof AnchorCoreBlockEntity anchor) {
             tag.putString("kind", "anchor");
             tag.putInt("steam", anchor.getSteamAmount());
@@ -327,6 +330,9 @@ public class MoltaServerDataProvider implements IServerDataProvider<BlockAccesso
         tag.putInt("bellows", processing.getBellowsCount());
         tag.putDouble("pressure_bar", processing.displayPressureBar());
         tag.putDouble("pressure_multiplier", processing.displayPressureMultiplier());
+        tag.putString("pressure_gate", processing.getLastPressureGate().name());
+        tag.putFloat("required_min_bar", processing.getLastRequiredMinBar());
+        tag.putFloat("required_max_bar", processing.getLastRequiredMaxBar());
         int progress = 0;
         int effectiveTicks = 0;
         if (processing instanceof SteamCrafterBlockEntity crafter) {

@@ -81,7 +81,8 @@ public class SidePortRenderer extends GeoBlockRenderer<SidePortBlockEntity> {
 
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SidePortBlockEntity be) {
-        return be.getRenderBoundingBox();
-    }
+        BlockPos pos = be.getBlockPos();
+        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(1.0);
+        }
 
 }

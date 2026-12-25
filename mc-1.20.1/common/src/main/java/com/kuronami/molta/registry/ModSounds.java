@@ -119,6 +119,9 @@ public final class ModSounds {
     public static final MoltaReg<SoundEvent> BELLOWS_PUFF_LAYER =
             SOUND_EVENTS.register("bellows_puff_layer", () -> SoundEvent.createVariableRangeEvent(
                     new ResourceLocation(Molta.MODID, "bellows_puff_layer")));
+    public static final MoltaReg<SoundEvent> DIGESTER_BLOWDOWN =
+            SOUND_EVENTS.register("digester_blowdown", () -> SoundEvent.createVariableRangeEvent(
+                    new ResourceLocation(Molta.MODID, "digester_blowdown")));
 
     private ModSounds() {
     }

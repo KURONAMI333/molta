@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
@@ -57,4 +58,13 @@ public class SafetyReliefValveRenderer extends GeoBlockRenderer<SafetyReliefValv
                 new MachineLoopSounds.LoopSpec(ModSounds.RELIEF_HISS.get(), 0.36F), null);
         }
 
+
+    @Override
+    public boolean shouldRenderOffScreen(SafetyReliefValveBlockEntity blockEntity) {
+        return true;
+    }
+
+    public AABB getRenderBoundingBox(SafetyReliefValveBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
+    }
 }

@@ -448,6 +448,12 @@ public final class ModBlocks {
                     com.kuronami.molta.registry.block.DistillationAlembicBlock::new,
                     metalProps(Blocks.IRON_BLOCK).noOcclusion());
 
+    public static final MoltaReg<com.kuronami.molta.registry.block.SteamDigesterBlock> STEAM_DIGESTER =
+            BLOCKS.registerBlock("steam_digester",
+                    com.kuronami.molta.registry.block.SteamDigesterBlock::new,
+                    metalProps(Blocks.IRON_BLOCK).noOcclusion()
+                            .pushReaction(com.kuronami.molta.compat.MoltaCompat.PUSH_IMMOVEABLE));
+
     public static final MoltaReg<com.kuronami.molta.registry.block.QuenchingBathBlock> QUENCHING_BATH =
             BLOCKS.registerBlock("quenching_bath",
                     com.kuronami.molta.registry.block.QuenchingBathBlock::new,

@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.blockentity.SteamPlacerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -56,5 +57,14 @@ public class SteamPlacerRenderer extends GeoBlockRenderer<SteamPlacerBlockEntity
         } else {
             super.rotateBlock(facing, poseStack);
         }
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(SteamPlacerBlockEntity blockEntity) {
+        return true;
+    }
+
+    public AABB getRenderBoundingBox(SteamPlacerBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

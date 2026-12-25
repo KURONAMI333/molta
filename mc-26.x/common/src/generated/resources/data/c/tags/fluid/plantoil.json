@@ -1,0 +1,9 @@
+{
+  "values": [
+    "molta:plant_oil",
+    {
+      "id": "molta:plant_oil_flowing",
+      "required": false
+    }
+  ]
+}

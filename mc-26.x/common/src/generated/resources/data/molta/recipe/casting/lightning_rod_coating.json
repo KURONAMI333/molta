@@ -1,0 +1,11 @@
+{
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": "minecraft:copper_ingot",
+  "consume_cast": true,
+  "fluid": "molta:molten_copper",
+  "result": {
+    "count": 1,
+    "id": "minecraft:lightning_rod"
+  }
+}

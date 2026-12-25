@@ -272,6 +272,9 @@ public final class ModItems {
     public static final MoltaReg<GeoMachineBlockItem> DISTILLATION_ALEMBIC = ITEMS.registerItem("distillation_alembic",
             props -> new GeoMachineBlockItem(ModBlocks.DISTILLATION_ALEMBIC.get(), "distillation_alembic", props),
             new Item.Properties());
+    public static final MoltaReg<GeoMachineBlockItem> STEAM_DIGESTER = ITEMS.registerItem("steam_digester",
+            props -> new GeoMachineBlockItem(ModBlocks.STEAM_DIGESTER.get(), "steam_digester", props),
+            new Item.Properties());
     public static final MoltaReg<GeoMachineBlockItem> QUENCHING_BATH = ITEMS.registerItem("quenching_bath",
             props -> new GeoMachineBlockItem(ModBlocks.QUENCHING_BATH.get(), "quenching_bath", props),
             new Item.Properties());

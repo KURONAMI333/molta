@@ -38,6 +38,8 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
     private final float secondaryChance;
     private final int ticks;
     private final List<String> preferredNamespaces;
+    private final float minBar;
+    private final float maxBar;
 
     public CrushingRecipe(Ingredient input, ItemStack primaryOutput, ItemStack secondaryOutput,
             float secondaryChance, int ticks) {
@@ -52,6 +54,14 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
     public CrushingRecipe(Ingredient input, ItemStack primaryOutput, ItemStack secondaryOutput,
             float secondaryChance, int ticks, Optional<TagKey<Item>> resultTag, int resultCount,
             Optional<TagKey<Item>> secondaryTag, int secondaryCount, List<String> preferredNamespaces) {
+        this(input, primaryOutput, secondaryOutput, secondaryChance, ticks, resultTag, resultCount,
+                secondaryTag, secondaryCount, preferredNamespaces, 0.0F, 0.0F);
+    }
+
+    public CrushingRecipe(Ingredient input, ItemStack primaryOutput, ItemStack secondaryOutput,
+            float secondaryChance, int ticks, Optional<TagKey<Item>> resultTag, int resultCount,
+            Optional<TagKey<Item>> secondaryTag, int secondaryCount, List<String> preferredNamespaces,
+            float minBar, float maxBar) {
         this.input = input == null ? Ingredient.EMPTY : input;
         this.primaryOutput = primaryOutput == null ? ItemStack.EMPTY : primaryOutput.copy();
         this.resultTag = resultTag == null ? Optional.empty() : resultTag;
@@ -62,13 +72,23 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
         this.secondaryChance = Math.max(0.0F, Math.min(1.0F, secondaryChance));
         this.ticks = Math.max(1, ticks);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.minBar = Math.max(0.0F, minBar);
+        this.maxBar = Math.max(0.0F, maxBar);
     }
 
     public CrushingRecipe(ResourceLocation id, Ingredient input, ItemStack primaryOutput, ItemStack secondaryOutput,
             float secondaryChance, int ticks, Optional<TagKey<Item>> resultTag, int resultCount,
             Optional<TagKey<Item>> secondaryTag, int secondaryCount, List<String> preferredNamespaces) {
+        this(id, input, primaryOutput, secondaryOutput, secondaryChance, ticks, resultTag, resultCount,
+                secondaryTag, secondaryCount, preferredNamespaces, 0.0F, 0.0F);
+    }
+
+    public CrushingRecipe(ResourceLocation id, Ingredient input, ItemStack primaryOutput, ItemStack secondaryOutput,
+            float secondaryChance, int ticks, Optional<TagKey<Item>> resultTag, int resultCount,
+            Optional<TagKey<Item>> secondaryTag, int secondaryCount, List<String> preferredNamespaces,
+            float minBar, float maxBar) {
         this(input, primaryOutput, secondaryOutput, secondaryChance, ticks, resultTag, resultCount,
-                secondaryTag, secondaryCount, preferredNamespaces);
+                secondaryTag, secondaryCount, preferredNamespaces, minBar, maxBar);
         if (id != null) {
             this.id = id;
         }
@@ -209,6 +229,14 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
         return preferredNamespaces;
     }
 
+    public float minBar() {
+        return minBar;
+    }
+
+    public float maxBar() {
+        return maxBar;
+    }
+
     private static ItemStack resolveTag(TagKey<Item> tag, List<String> preferredNamespaces, int count) {
         var holderSet = BuiltInRegistries.ITEM.getTag(tag);
         if (holderSet.isEmpty()) {
@@ -260,8 +288,10 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
             Optional<TagKey<Item>> secondaryTag = optionalItemTag(json, "secondary_tag");
             int secondaryCount = MoltaRecipeJsonHelper.getInt(json, "secondary_count", 1);
             List<String> preferredNamespaces = MoltaRecipeJsonHelper.stringList(json, "preferred_namespaces");
+            float minBar = MoltaRecipeJsonHelper.getFloat(json, "min_bar", 0.0F);
+            float maxBar = MoltaRecipeJsonHelper.getFloat(json, "max_bar", 0.0F);
             return new CrushingRecipe(recipeId, input, primaryOutput, secondaryOutput, secondaryChance, ticks,
-                    resultTag, resultCount, secondaryTag, secondaryCount, preferredNamespaces);
+                    resultTag, resultCount, secondaryTag, secondaryCount, preferredNamespaces, minBar, maxBar);
         }
 
         @Override
@@ -276,8 +306,10 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
             Optional<TagKey<Item>> secondaryTag = readOptionalItemTag(buf);
             int secondaryCount = buf.readVarInt();
             List<String> preferredNamespaces = MoltaRecipeJsonHelper.readStringList(buf);
+            float minBar = buf.readFloat();
+            float maxBar = buf.readFloat();
             return new CrushingRecipe(recipeId, input, primaryOutput, secondaryOutput, secondaryChance, ticks,
-                    resultTag, resultCount, secondaryTag, secondaryCount, preferredNamespaces);
+                    resultTag, resultCount, secondaryTag, secondaryCount, preferredNamespaces, minBar, maxBar);
         }
 
         @Override
@@ -292,6 +324,8 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
             writeOptionalItemTag(buf, recipe.secondaryTag);
             buf.writeVarInt(recipe.secondaryCount);
             MoltaRecipeJsonHelper.writeStringList(buf, recipe.preferredNamespaces);
+            buf.writeFloat(recipe.minBar);
+            buf.writeFloat(recipe.maxBar);
         }
     }
 }

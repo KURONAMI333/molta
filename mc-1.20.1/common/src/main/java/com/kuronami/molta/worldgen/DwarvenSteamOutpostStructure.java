@@ -2,10 +2,6 @@ package com.kuronami.molta.worldgen;
 
 import com.kuronami.molta.registry.ModStructures;
 import com.mojang.serialization.Codec;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
@@ -31,24 +27,6 @@ public class DwarvenSteamOutpostStructure extends Structure {
 
     @Override
     protected Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-        int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG,
-                context.heightAccessor(), context.randomState());
-        int oceanFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG,
-                context.heightAccessor(), context.randomState());
-        // Dry surface only: never generate under water, on lakes/rivers, or underground.
-        if (oceanFloorY < context.chunkGenerator().getSeaLevel() || surfaceY > oceanFloorY) {
-            return Optional.empty();
-        }
-        BlockPos origin = new BlockPos(centerX - 8, surfaceY - 1, centerZ - 7);
-        return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder -> {
-            Rotation rotation = Rotation.getRandom(context.random());
-            builder.addPiece(new DwarvenSteamOutpostPiece(
-                    context.structureTemplateManager(), origin, rotation));
-        });
+        return Optional.empty();
     }
 }

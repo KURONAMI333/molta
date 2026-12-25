@@ -1,0 +1,11 @@
+{
+  "type": "molta:casting",
+  "amount": 96,
+  "cast": "minecraft:melon_slice",
+  "consume_cast": true,
+  "fluid": "molta:molten_gold",
+  "result": {
+    "count": 1,
+    "id": "minecraft:glistering_melon_slice"
+  }
+}

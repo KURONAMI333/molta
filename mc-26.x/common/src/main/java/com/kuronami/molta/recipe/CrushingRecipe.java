@@ -42,11 +42,13 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
     private final float secondaryChance;
     private final int ticks;
     private final List<String> preferredNamespaces;
+    private final float minBar;
+    private final float maxBar;
 
     public CrushingRecipe(Ingredient input, ItemStack primaryOutput, ItemStack secondaryOutput,
             float secondaryChance, int ticks) {
         this(input, toTemplate(primaryOutput), toTemplate(secondaryOutput), Optional.empty(), 1,
-                Optional.empty(), 1, secondaryChance, ticks, List.of());
+                Optional.empty(), 1, secondaryChance, ticks, List.of(), 0.0F, 0.0F);
     }
 
     public CrushingRecipe(Ingredient input, ItemStack primaryOutput, ItemStack secondaryOutput, float secondaryChance) {
@@ -56,7 +58,7 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
     private CrushingRecipe(@Nullable Ingredient input, @Nullable ItemStackTemplate primaryOutput,
             @Nullable ItemStackTemplate secondaryOutput, Optional<TagKey<Item>> resultTag, int resultCount,
             Optional<TagKey<Item>> secondaryTag, int secondaryCount, float secondaryChance, int ticks,
-            List<String> preferredNamespaces) {
+            List<String> preferredNamespaces, float minBar, float maxBar) {
         this.input = input;
         this.primaryOutput = primaryOutput;
         this.secondaryOutput = secondaryOutput;
@@ -67,6 +69,8 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
         this.secondaryChance = Math.max(0.0F, Math.min(1.0F, secondaryChance));
         this.ticks = Math.max(1, ticks);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.minBar = Math.max(0.0F, minBar);
+        this.maxBar = Math.max(0.0F, maxBar);
     }
 
     @Nullable
@@ -211,6 +215,14 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
         return preferredNamespaces;
     }
 
+    public float minBar() {
+        return minBar;
+    }
+
+    public float maxBar() {
+        return maxBar;
+    }
+
     private static StreamCodec<RegistryFriendlyByteBuf, List<String>> stringListStream() {
         return StreamCodec.of(
                 (buf, list) -> {
@@ -256,12 +268,14 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
                 TagKey.codec(Registries.ITEM).optionalFieldOf("secondary_tag").forGetter(r -> r.secondaryTag),
                 Codec.INT.optionalFieldOf("secondary_count", 1).forGetter(r -> r.secondaryCount),
                 Codec.STRING.listOf().optionalFieldOf("preferred_namespaces", List.of())
-                        .forGetter(r -> r.preferredNamespaces)
+                        .forGetter(r -> r.preferredNamespaces),
+                Codec.FLOAT.optionalFieldOf("min_bar", 0.0F).forGetter(r -> r.minBar),
+                Codec.FLOAT.optionalFieldOf("max_bar", 0.0F).forGetter(r -> r.maxBar)
         ).apply(instance, (input, primaryOutput, secondaryOutput, secondaryChance, ticks,
-                resultTag, resultCount, secondaryTag, secondaryCount, preferredNamespaces) ->
+                resultTag, resultCount, secondaryTag, secondaryCount, preferredNamespaces, minBar, maxBar) ->
                 new CrushingRecipe(input, primaryOutput.orElse(null), secondaryOutput.orElse(null),
                         resultTag, resultCount, secondaryTag, secondaryCount, secondaryChance, ticks,
-                        preferredNamespaces)));
+                        preferredNamespaces, minBar, maxBar)));
 
         // StreamCodec.composite tops out at six fields in some targets, so encode/decode manually in field order.
         public static final StreamCodec<RegistryFriendlyByteBuf, CrushingRecipe> STREAM_CODEC = StreamCodec.of(
@@ -276,6 +290,8 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
                     ByteBufCodecs.optional(itemTagStream()).encode(buf, r.secondaryTag);
                     ByteBufCodecs.VAR_INT.encode(buf, r.secondaryCount);
                     stringListStream().encode(buf, r.preferredNamespaces);
+                    ByteBufCodecs.FLOAT.encode(buf, r.minBar);
+                    ByteBufCodecs.FLOAT.encode(buf, r.maxBar);
                 },
                 buf -> {
                     Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
@@ -288,8 +304,10 @@ public class CrushingRecipe implements Recipe<CrushingRecipeInput> {
                     Optional<TagKey<Item>> secondaryTag = ByteBufCodecs.optional(itemTagStream()).decode(buf);
                     int secondaryCount = ByteBufCodecs.VAR_INT.decode(buf);
                     List<String> preferredNamespaces = stringListStream().decode(buf);
+                    float minBar = ByteBufCodecs.FLOAT.decode(buf);
+                    float maxBar = ByteBufCodecs.FLOAT.decode(buf);
                     return new CrushingRecipe(input, primaryOutput, secondaryOutput, resultTag, resultCount,
-                            secondaryTag, secondaryCount, secondaryChance, ticks, preferredNamespaces);
+                            secondaryTag, secondaryCount, secondaryChance, ticks, preferredNamespaces, minBar, maxBar);
                 });
 
         public static RecipeSerializer<CrushingRecipe> create() {

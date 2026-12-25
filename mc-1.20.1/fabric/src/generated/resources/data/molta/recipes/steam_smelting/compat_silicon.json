@@ -1,0 +1,39 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:and",
+      "values": [
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:gems/quartz"
+          ]
+        },
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:silicon"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "molta:steam_smelting",
+  "min_bar": 5.0,
+  "preferred_namespaces": [
+    "ae2",
+    "refinedstorage",
+    "enderio",
+    "oritech"
+  ],
+  "primary_ingredient": {
+    "tag": "c:gems/quartz"
+  },
+  "result_count": 2,
+  "result_tag": "c:silicon",
+  "secondary_count": 1,
+  "secondary_ingredient": {
+    "item": "molta:coal_dust"
+  },
+  "ticks": 100
+}

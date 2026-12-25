@@ -91,6 +91,7 @@ public class SteamHarvesterDockRenderer extends GeoBlockRenderer<SteamHarvesterD
 
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamHarvesterDockBlockEntity be) {
-        return be.getRenderBoundingBox();
-    }
+        BlockPos pos = be.getBlockPos();
+        return new AABB(pos).inflate(1.0);
+        }
 }

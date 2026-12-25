@@ -32,8 +32,8 @@ class RecipeArrowCenteringTest {
     private static final int FRAME_RIGHT_OFFSET = 17;
 
     private static final Set<String> EXPECTED_LAYOUTS = Set.of(
-            "Alloying", "Casting", "CoreForging", "Crushing", "Distilling", "Melting",
-            "Quenching", "Rolling", "Sawing", "SteamSmelting", "Washing");
+            "Alloying", "Casting", "CoreForging", "Crushing", "Digesting", "Distilling",
+            "Melting", "Quenching", "Rolling", "Sawing", "SteamSmelting", "Washing");
 
     private static Path resolveProjectPath(String relative) {
         Path path = Path.of(relative);

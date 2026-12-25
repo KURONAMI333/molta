@@ -1,0 +1,15 @@
+{
+  "type": "molta:digesting",
+  "input": "#c:seeds",
+  "input_count": 4,
+  "max_bar": 6.0,
+  "output_fluid": {
+    "amount": 250,
+    "id": "molta:plant_oil"
+  },
+  "secondary_chance": 0.5,
+  "secondary_output": {
+    "count": 1,
+    "id": "molta:sawdust"
+  }
+}

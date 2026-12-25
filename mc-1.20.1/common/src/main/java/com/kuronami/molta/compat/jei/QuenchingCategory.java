@@ -41,6 +41,7 @@ public class QuenchingCategory extends AbstractRecipeCategory<QuenchingRecipe> {
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
         card.drawCard(guiGraphics);
         card.drawArrow(guiGraphics, 69, 17);
+        card.drawPressureRequirement(guiGraphics, recipe.minBar(), recipe.maxBar());
         card.drawFooter(guiGraphics, 32, true, recipe.getTicks(), true);
     }
 

@@ -34,6 +34,7 @@ public class RollingCategory extends AbstractRecipeCategory<RollingRecipe> {
             GuiGraphics guiGraphics, double mouseX, double mouseY) {
         card.drawCard(guiGraphics);
         card.drawArrow(guiGraphics, 60, 17);
+        card.drawPressureRequirement(guiGraphics, recipe.minBar(), recipe.maxBar());
         card.drawFooter(guiGraphics, 8, false, recipe.getTicks(), false);
     }
 

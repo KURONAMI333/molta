@@ -15,6 +15,7 @@ import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import com.kuronami.molta.registry.blockentity.CopperValveBlockEntity;
 import com.kuronami.molta.registry.blockentity.CrucibleMelterBlockEntity;
 import com.kuronami.molta.registry.blockentity.DistillationAlembicBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamDigesterBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidBottlerBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidFilterBlockEntity;
 import com.kuronami.molta.registry.blockentity.FluidPipeBlockEntity;
@@ -176,6 +177,9 @@ public final class ModBlockEntities {
     public static final MoltaReg<BlockEntityType<DistillationAlembicBlockEntity>> DISTILLATION_ALEMBIC =
             BLOCK_ENTITY_TYPES.register("distillation_alembic", () -> MoltaPlatform.get()
                     .createBlockEntityType(DistillationAlembicBlockEntity::new, ModBlocks.DISTILLATION_ALEMBIC.get()));
+    public static final MoltaReg<BlockEntityType<SteamDigesterBlockEntity>> STEAM_DIGESTER =
+            BLOCK_ENTITY_TYPES.register("steam_digester", () -> MoltaPlatform.get()
+                    .createBlockEntityType(SteamDigesterBlockEntity::new, ModBlocks.STEAM_DIGESTER.get()));
     public static final MoltaReg<BlockEntityType<QuenchingBathBlockEntity>> QUENCHING_BATH =
             BLOCK_ENTITY_TYPES.register("quenching_bath", () -> MoltaPlatform.get()
                     .createBlockEntityType(QuenchingBathBlockEntity::new, ModBlocks.QUENCHING_BATH.get()));

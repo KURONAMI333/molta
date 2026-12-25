@@ -772,10 +772,10 @@ public class HighPressureBoilerBlockEntity extends BlockEntity implements IMolta
     public AABB getRenderBoundingBox() {
         int height = this.getStructureHeight();
         if (height < HighPressureBoilerLogic.MIN_HEIGHT) {
-            return new AABB(this.getBlockPos()).inflate(0.5);
+            return new AABB(this.getBlockPos()).inflate(1.0);
         }
         BlockPos origin = this.getStructureOriginPos();
         return new AABB(origin.getX(), origin.getY(), origin.getZ(),
-                origin.getX() + 3, origin.getY() + height, origin.getZ() + 3).inflate(0.5);
+                origin.getX() + 3, origin.getY() + height, origin.getZ() + 3).inflate(1.0);
     }
 }

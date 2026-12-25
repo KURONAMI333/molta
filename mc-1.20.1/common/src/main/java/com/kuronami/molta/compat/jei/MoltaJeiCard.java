@@ -128,6 +128,17 @@ public final class MoltaJeiCard {
                 RecipeCardLayout.FOOTER_TEXT_Y, TEXT_COLOR, false);
     }
 
+    /** Pressure window row above the footer, right-aligned; hidden when the recipe has none. */
+    public void drawPressureRequirement(GuiGraphics guiGraphics, float minBar, float maxBar) {
+        if (!SteamPressureLogic.hasPressureRequirement(minBar, maxBar)) {
+            return;
+        }
+        String label = SteamPressureLogic.formatPressureRequirement(minBar, maxBar);
+        var font = Minecraft.getInstance().font;
+        guiGraphics.drawString(font, label, RecipeCardLayout.rightAlignedX(font.width(label)),
+                RecipeCardLayout.PRESSURE_TEXT_Y, TEXT_COLOR, false);
+    }
+
     /** Pure-number tooltip: the profile band range, only over the profile badge. */
     public void addProfileTooltip(ITooltipBuilder tooltipBuilder, boolean precision,
             boolean superheated, double mouseX, double mouseY) {

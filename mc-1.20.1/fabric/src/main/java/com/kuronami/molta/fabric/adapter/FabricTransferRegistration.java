@@ -126,6 +126,10 @@ public final class FabricTransferRegistration {
         ItemStorage.SIDED.registerForBlockEntity(
                 (be, side) -> adaptItem(be.externalItemHandler()), ModBlockEntities.DISTILLATION_ALEMBIC.get());
         FluidStorage.SIDED.registerForBlockEntity(
+                (be, side) -> adaptFluid(be.externalFluidHandler()), ModBlockEntities.STEAM_DIGESTER.get());
+        ItemStorage.SIDED.registerForBlockEntity(
+                (be, side) -> adaptItem(be.externalItemHandler()), ModBlockEntities.STEAM_DIGESTER.get());
+        FluidStorage.SIDED.registerForBlockEntity(
                 (be, side) -> adaptFluid(be.externalFluidHandler()), ModBlockEntities.QUENCHING_BATH.get());
         ItemStorage.SIDED.registerForBlockEntity(
                 (be, side) -> adaptItem(be.externalItemHandler()), ModBlockEntities.QUENCHING_BATH.get());

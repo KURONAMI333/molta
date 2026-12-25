@@ -1,10 +1,16 @@
 package com.kuronami.molta.machine;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.kuronami.molta.machine.GeoVoxelShapeLoader.BoxPx;
 import org.junit.jupiter.api.Test;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -458,5 +464,111 @@ class GeoVoxelShapeLoaderTest {
         assertEquals(27, cells, "magma_core_controller must occupy 27 cells");
         assertTrue(north.size() <= 320,
                 "magma_core_controller static box count should stay bounded: " + north.size());
+    }
+
+    @Test
+    void movableBonesExcludeLoopAnimatedPartsAndDescendantsButNotFoundationBones() {
+        JsonObject geo = JsonParser.parseString("""
+                {"minecraft:geometry":[{"bones":[
+                  {"name":"root"},
+                  {"name":"frame","parent":"root","cubes":[{"origin":[0,0,0],"size":[1,1,1]}]},
+                  {"name":"rotor","parent":"frame","cubes":[{"origin":[0,0,0],"size":[1,1,1]}]},
+                  {"name":"blade","parent":"rotor","cubes":[{"origin":[0,0,0],"size":[1,1,1]}]},
+                  {"name":"body","parent":"root","cubes":[{"origin":[0,0,0],"size":[1,1,1]}]},
+                  {"name":"arm","parent":"frame","cubes":[{"origin":[0,0,0],"size":[1,1,1]}]},
+                  {"name":"vault","parent":"root","cubes":[{"origin":[0,0,0],"size":[1,1,1]}]},
+                  {"name":"door_left","parent":"root","cubes":[{"origin":[0,0,0],"size":[1,1,1]}]},
+                  {"name":"gauge","parent":"frame","cubes":[{"origin":[0,0,0],"size":[1,1,1]}]}
+                ]}]}
+                """).getAsJsonObject();
+        JsonObject anim = JsonParser.parseString("""
+                {"animations":{
+                  "animation.test.work":{"loop":true,"bones":{
+                    "rotor":{"rotation":{"0.0":[0,0,0],"1.0":[0,360,0]}},
+                    "blade":{"position":{"0.0":[0,0,0],"0.5":[0,-2,0]}},
+                    "body":{"rotation":{"0.0":[0,0,0],"1.0":[0,10,0]}},
+                    "frame":{"position":{"0.0":[0,0,0],"1.0":[0,1,0]}},
+                    "arm":{"rotation":{"0.0":{"post":[0,0,0]},"1.0":{"post":[45,0,0]}}},
+                    "gauge":{"rotation":{"0.0":[0,0,0],"1.0":[0,0,0]}}
+                  }},
+                  "animation.test.deploy":{"bones":{
+                    "vault":{"position":{"0.0":[0,-6,0],"1.0":[0,0,0]}}
+                  }},
+                  "animation.test.opened":{"loop":true,"bones":{
+                    "door_left":{"position":{"0.0":[0,0,0],"1.0":[9,0,0]}}
+                  }}
+                }}
+                """).getAsJsonObject();
+
+        Set<String> movable = GeoVoxelShapeLoader.movableBones(geo, anim);
+        assertEquals(Set.of("rotor", "blade", "arm"), movable);
+
+        Set<String> staticBones = GeoVoxelShapeLoader.resolveStaticBoneNames(geo, anim);
+        assertEquals(Set.of("frame", "body", "vault", "door_left", "gauge"), staticBones);
+        assertEquals(Set.of("frame", "rotor", "blade", "body", "arm", "vault", "door_left", "gauge"),
+                GeoVoxelShapeLoader.resolveStaticBoneNames(geo, null));
+    }
+
+    @Test
+    void resolveStaticBoneNamesFallsBackToAllBonesWhenEveryBoneMoves() {
+        JsonObject geo = JsonParser.parseString("""
+                {"minecraft:geometry":[{"bones":[
+                  {"name":"root"},
+                  {"name":"spinner","parent":"root","cubes":[{"origin":[0,0,0],"size":[2,2,2]}]}
+                ]}]}
+                """).getAsJsonObject();
+        JsonObject anim = JsonParser.parseString("""
+                {"animations":{"animation.test.spin":{"loop":true,"bones":{
+                  "spinner":{"rotation":{"0.0":[0,0,0],"1.0":[0,0,360]}}
+                }}}}
+                """).getAsJsonObject();
+
+        assertEquals(Set.of("spinner"), GeoVoxelShapeLoader.movableBones(geo, anim));
+        assertEquals(Set.of("spinner"), GeoVoxelShapeLoader.resolveStaticBoneNames(geo, anim),
+                "empty result must fall back to all bones instead of an empty shape");
+    }
+
+    @Test
+    void realSteamFurnaceExcludesRunningPartsFromShape() {
+        JsonObject geo = readResource("/assets/molta/geckolib/models/steam_furnace.geo.json");
+        JsonObject anim = readResource("/assets/molta/geckolib/animations/steam_furnace.animation.json");
+        Set<String> movable = GeoVoxelShapeLoader.movableBones(geo, anim);
+        assertTrue(movable.containsAll(Set.of(
+                "draft_fan", "blower_piston", "damper_l", "damper_r",
+                "flapper_l", "flapper_r", "gauge_needle")), "unexpected movable set: " + movable);
+        assertFalse(movable.contains("hearth"));
+        assertFalse(movable.contains("vault"));
+        assertFalse(movable.contains("flue"));
+        assertFalse(movable.contains("root"));
+
+        List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth("steam_furnace");
+        assertFalse(north.isEmpty());
+        assertFalse(north.stream().anyMatch(box -> containsPoint(box, 1.5, 6.0, 8.0)),
+                "draft_fan box must not remain in the static steam furnace shape");
+    }
+
+    @Test
+    void realSteamWhistleKeepsStaticBaseAndDropsMovingBell() {
+        JsonObject geo = readResource("/assets/molta/geckolib/models/steam_whistle.geo.json");
+        JsonObject anim = readResource("/assets/molta/geckolib/animations/steam_whistle.animation.json");
+        Set<String> movable = GeoVoxelShapeLoader.movableBones(geo, anim);
+        assertTrue(movable.contains("bell"));
+        assertFalse(movable.contains("base"));
+        List<BoxPx> north = GeoVoxelShapeLoader.loadGeoBoxesNorth("steam_whistle");
+        assertFalse(north.isEmpty());
+        assertFalse(north.stream().anyMatch(box -> containsPoint(box, 8.0, 10.0, 10.0)),
+                "bell box must not remain in the static steam whistle shape");
+        assertTrue(north.stream().anyMatch(box -> containsPoint(box, 8.0, 1.0, 8.0)),
+                "static base must remain in the steam whistle shape");
+    }
+
+    private static JsonObject readResource(String path) {
+        try (InputStream in = GeoVoxelShapeLoader.class.getResourceAsStream(path)) {
+            assertTrue(in != null, "missing resource: " + path);
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+        } catch (Exception e) {
+            throw new AssertionError("failed to read " + path, e);
+        }
     }
 }

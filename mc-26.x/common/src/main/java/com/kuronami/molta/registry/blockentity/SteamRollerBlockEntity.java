@@ -131,6 +131,7 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
             currentRecipe = null;
             progress = 0;
             effectiveTicks = BASE_TICKS;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -142,6 +143,7 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
             currentRecipe = null;
             progress = 0;
             effectiveTicks = BASE_TICKS;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -152,6 +154,10 @@ public class SteamRollerBlockEntity extends AbstractSteamProcessingBlockEntity i
 
         int batch = availableBatches(0, recipe.getInputCount());
         if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
+            setActive(false);
+            return;
+        }
+        if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
             setActive(false);
             return;
         }

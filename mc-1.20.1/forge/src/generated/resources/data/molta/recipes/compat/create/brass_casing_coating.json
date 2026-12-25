@@ -1,0 +1,20 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "molta:casting",
+  "amount": 144,
+  "cast": {
+    "tag": "forge:stripped_logs"
+  },
+  "consume_cast": true,
+  "fluid": "molta:molten_brass",
+  "result": {
+    "count": 1,
+    "id": "create:brass_casing"
+  },
+  "ticks": 80
+}

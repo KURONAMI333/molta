@@ -14,10 +14,12 @@ import com.kuronami.molta.client.SteamSawScreen;
 import com.kuronami.molta.client.DistillationAlembicScreen;
 import com.kuronami.molta.client.QuenchingBathScreen;
 import com.kuronami.molta.client.SteamCrafterScreen;
+import com.kuronami.molta.client.SteamDigesterScreen;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.DigestingRecipe;
 import com.kuronami.molta.recipe.DynamicSawingResolver;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.MoltaClientRecipeCache;
@@ -89,6 +91,9 @@ public class MoltaJeiPlugin implements IModPlugin {
     public static final IRecipeHolderType<DistillingRecipe> DISTILLING_TYPE =
             IRecipeHolderType.create(
                     Identifier.fromNamespaceAndPath(Molta.MODID, "distilling"));
+    public static final IRecipeHolderType<DigestingRecipe> DIGESTING_TYPE =
+            IRecipeHolderType.create(
+                    Identifier.fromNamespaceAndPath(Molta.MODID, "digesting"));
     public static final IRecipeHolderType<QuenchingRecipe> QUENCHING_TYPE =
             IRecipeHolderType.create(
                     Identifier.fromNamespaceAndPath(Molta.MODID, "quenching"));
@@ -141,6 +146,10 @@ public class MoltaJeiPlugin implements IModPlugin {
                 new DistillingCategory(DISTILLING_TYPE,
                         Component.translatable("jei.molta.distilling"),
                         guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.DISTILLATION_ALEMBIC.get())),
+                        card),
+                new DigestingCategory(DIGESTING_TYPE,
+                        Component.translatable("jei.molta.digesting"),
+                        guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.STEAM_DIGESTER.get())),
                         card),
                 new QuenchingCategory(QUENCHING_TYPE,
                         Component.translatable("jei.molta.quenching"),
@@ -196,6 +205,10 @@ public class MoltaJeiPlugin implements IModPlugin {
                 .toList());
         registration.addRecipes(DISTILLING_TYPE,
                 MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.DISTILLING.get()));
+        registration.addRecipes(DIGESTING_TYPE,
+                MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.DIGESTING.get()).stream()
+                        .filter(holder -> !holder.value().hasUnresolvedOutput())
+                        .toList());
         registration.addRecipes(QUENCHING_TYPE,
                 MoltaClientRecipeCache.getAllOfType(ModRecipeTypes.QUENCHING.get()));
         registration.addRecipes(CORE_FORGING_TYPE,
@@ -234,6 +247,7 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addCraftingStation(WASHING_TYPE, ModBlocks.ORE_WASHER.get());
         registration.addCraftingStation(SAWING_TYPE, ModBlocks.STEAM_SAW.get());
         registration.addCraftingStation(DISTILLING_TYPE, ModBlocks.DISTILLATION_ALEMBIC.get());
+        registration.addCraftingStation(DIGESTING_TYPE, ModBlocks.STEAM_DIGESTER.get());
         registration.addCraftingStation(QUENCHING_TYPE, ModBlocks.QUENCHING_BATH.get());
         registration.addCraftingStation(CORE_FORGING_TYPE,
                 ModBlocks.MAGMA_CORE_CONTROLLER.get());
@@ -302,6 +316,7 @@ public class MoltaJeiPlugin implements IModPlugin {
         registration.addRecipeClickArea(OreWasherScreen.class, 73, 35, 23, 17, WASHING_TYPE);
         registration.addRecipeClickArea(SteamSawScreen.class, 68, 35, 23, 17, SAWING_TYPE);
         registration.addRecipeClickArea(DistillationAlembicScreen.class, 74, 36, 23, 17, DISTILLING_TYPE);
+        registration.addRecipeClickArea(SteamDigesterScreen.class, 74, 35, 23, 17, DIGESTING_TYPE);
         registration.addRecipeClickArea(QuenchingBathScreen.class, 74, 36, 23, 17, QUENCHING_TYPE);
         registration.addRecipeClickArea(SteamCrafterScreen.class, 86, 38, 23, 17, RecipeTypes.CRAFTING);
     }

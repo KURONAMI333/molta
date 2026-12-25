@@ -1,0 +1,16 @@
+{
+  "type": "molta:digesting",
+  "input": {
+    "item": "minecraft:rotten_flesh"
+  },
+  "input_count": 2,
+  "input_fluid_mb": 100,
+  "input_fluid_tag": "forge:plantoil",
+  "max_bar": 6.0,
+  "min_bar": 5.0,
+  "output_count": 2,
+  "output_item": {
+    "count": 2,
+    "id": "minecraft:leather"
+  }
+}

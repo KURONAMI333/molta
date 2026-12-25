@@ -28,6 +28,7 @@ public class SteamSmeltingEmiRecipe extends MoltaEmiRecipe {
         }
         slot(widgets, stack(recipe.getResult()), 116, 17);
         arrow(widgets, 79, 17);
+        pressureRequirement(widgets, recipe.minBar(), recipe.maxBar());
         footer(widgets, 12, false, recipe.getTicks(), false);
     }
 }

@@ -1,5 +1,6 @@
 package com.kuronami.molta.machine.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.item.DwarvenGogglesItem;
 import com.kuronami.molta.logic.PipeFluidLevelLogic;
 import com.kuronami.molta.network.steam.SteamSegment;
@@ -480,5 +481,14 @@ public class FluidPipeRenderer<T extends FluidPipeBlockEntity> implements BlockE
                 .uv2(light)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .normal(normal.x, normal.y, normal.z).endVertex();
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(T blockEntity) {
+        return true;
+    }
+
+    public AABB getRenderBoundingBox(T be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

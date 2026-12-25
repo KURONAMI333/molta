@@ -2,6 +2,7 @@ package com.kuronami.molta.registry.blockentity;
 
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
+import com.kuronami.molta.logic.SteamFurnaceLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
@@ -50,6 +51,7 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
 
     private int progress;
     private int effectiveTicks = VANILLA_FALLBACK_TICKS;
+    private int twoInputGraceTicks = 0;
 
     public SteamFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STEAM_FURNACE.get(), pos, state, 6);
@@ -124,8 +126,14 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
         ItemStack primary = inventory.getStackInSlot(0);
         ItemStack secondary = inventory.getStackInSlot(1);
+        if (!secondary.isEmpty()) {
+            twoInputGraceTicks = SteamFurnaceLogic.TWO_INPUT_GRACE_TICKS;
+        } else if (twoInputGraceTicks > 0) {
+            twoInputGraceTicks--;
+        }
         if (primary.isEmpty()) {
             progress = 0;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -140,6 +148,10 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
             int batch = Math.min(availableBatches(0, recipe.getPrimaryCount()),
                     availableBatches(1, recipe.getSecondaryCount()));
             if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
+                setActive(false);
+                return;
+            }
+            if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
                 setActive(false);
                 return;
             }
@@ -159,7 +171,22 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
                 consumeFromSlot(0, recipe.getPrimaryCount() * batch);
                 consumeFromSlot(1, recipe.getSecondaryCount() * batch);
                 progress = 0;
+                twoInputGraceTicks = SteamFurnaceLogic.TWO_INPUT_GRACE_TICKS;
             }
+            return;
+        }
+
+        clearRecipePressureRequirement();
+
+        // Hold instead of leaking the primary input into vanilla smelting while a
+        // secondary input is present or a pipe-fed two-input stack is refilling.
+        boolean primaryMatchesTwoInput = level.getRecipeManager()
+                .getAllRecipesFor(ModRecipeTypes.STEAM_SMELTING.get()).stream()
+                .anyMatch(r -> r.getSecondaryCount() > 0 && r.getPrimaryIngredient().test(primary));
+        if (SteamFurnaceLogic.shouldHoldForTwoInput(!secondary.isEmpty(),
+                twoInputGraceTicks, primaryMatchesTwoInput)) {
+            progress = 0;
+            setActive(false);
             return;
         }
 
@@ -252,21 +279,22 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
 
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        Direction facing = this.getBlockState().getValue(SteamFurnaceBlock.FACING);
         int minX = pos.getX();
         int minY = pos.getY();
         int minZ = pos.getZ();
         int maxX = pos.getX();
         int maxY = pos.getY();
         int maxZ = pos.getZ();
-        for (Vec3i offset : SteamFurnaceBlock.FOOTPRINT.worldOffsets(facing)) {
-            minX = Math.min(minX, pos.getX() + offset.getX());
-            minY = Math.min(minY, pos.getY() + offset.getY());
-            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
-            maxX = Math.max(maxX, pos.getX() + offset.getX());
-            maxY = Math.max(maxY, pos.getY() + offset.getY());
-            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            for (Vec3i offset : SteamFurnaceBlock.FOOTPRINT.worldOffsets(dir)) {
+                minX = Math.min(minX, pos.getX() + offset.getX());
+                minY = Math.min(minY, pos.getY() + offset.getY());
+                minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+                maxX = Math.max(maxX, pos.getX() + offset.getX());
+                maxY = Math.max(maxY, pos.getY() + offset.getY());
+                maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+            }
         }
-        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(1.0);
     }
 }

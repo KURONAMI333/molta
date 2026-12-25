@@ -1,5 +1,6 @@
 package com.kuronami.molta.logic;
 
+import com.google.gson.Gson;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -405,26 +406,174 @@ class RecipeDagValidatorTest {
         return String.valueOf(node);
     }
 
+    private static final List<String> MACHINE_RECIPE_TYPES = List.of(
+            "molta:crushing", "molta:sawing", "molta:washing", "molta:rolling",
+            "molta:steam_smelting", "molta:quenching", "molta:distilling",
+            "molta:casting", "molta:alloying");
+
     @Test
-    void rollingRecipesHaveNoAmbiguousInputCollision() throws Exception {
-        Path recipeRoot = generatedDir("data/molta/recipe/rolling");
-        assertTrue(Files.isDirectory(recipeRoot), "rolling recipe directory not found");
-        Map<String, String> seen = new HashMap<>();
+    void allMachineRecipesHaveNoAmbiguousInputCollision() throws Exception {
+        Path recipeRoot = generatedDir("data/molta/recipe");
+        assertTrue(Files.isDirectory(recipeRoot), "recipe directory not found: " + recipeRoot);
+        Gson gson = new Gson();
         List<String> collisions = new ArrayList<>();
-        try (var stream = Files.walk(recipeRoot)) {
-            for (Path file : stream.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
-                Map<?, ?> obj = new com.google.gson.Gson().fromJson(Files.readString(file), Map.class);
-                Object input = obj.containsKey("input") ? obj.get("input") : obj.get("ingredient");
-                int count = obj.get("input_count") instanceof Number n ? n.intValue() : 1;
-                String key = canonicalIngredient(input) + "x" + count;
+        int checked = 0;
+        for (String type : MACHINE_RECIPE_TYPES) {
+            Map<String, String> seen = new HashMap<>();
+            int typeCount = 0;
+            List<Path> files;
+            try (Stream<Path> stream = Files.walk(recipeRoot)) {
+                files = stream.filter(p -> p.toString().endsWith(".json")).sorted().toList();
+            }
+            for (Path file : files) {
+                Map<?, ?> obj = gson.fromJson(Files.readString(file, StandardCharsets.UTF_8), Map.class);
+                if (!type.equals(obj.get("type"))) {
+                    continue;
+                }
+                String key = machineInputSignature(type, obj);
                 String rel = recipeRoot.relativize(file).toString();
                 String prev = seen.putIfAbsent(key, rel);
                 if (prev != null) {
-                    collisions.add(key + " -> " + prev + " vs " + rel);
+                    collisions.add(type + " " + key + " -> " + prev + " vs " + rel);
                 }
+                typeCount++;
             }
+            assertTrue(typeCount > 0, "no recipes found for machine type " + type);
+            checked += typeCount;
         }
-        assertTrue(collisions.isEmpty(), "Ambiguous rolling input collisions: " + collisions);
+        assertTrue(collisions.isEmpty(),
+                "Ambiguous same-machine input collisions: " + collisions);
+        assertTrue(checked >= 250, "expected >= 250 machine recipes checked, got " + checked);
+    }
+
+    private static String machineInputSignature(String type, Map<?, ?> obj) {
+        return switch (type) {
+            case "molta:crushing", "molta:sawing", "molta:washing" ->
+                    "input=" + canonicalIngredient(obj.get("input"));
+            case "molta:rolling" -> {
+                Object input = obj.containsKey("input") ? obj.get("input") : obj.get("ingredient");
+                int count = obj.get("input_count") instanceof Number n ? n.intValue() : 1;
+                yield "input=" + canonicalIngredient(input) + "|count=" + count;
+            }
+            case "molta:steam_smelting" -> {
+                int secondaryCount = obj.get("secondary_count") instanceof Number n ? n.intValue() : 0;
+                String secondary = secondaryCount > 0
+                        ? canonicalIngredient(obj.get("secondary_ingredient"))
+                        : "none";
+                yield "primary=" + canonicalIngredient(obj.get("primary_ingredient"))
+                        + "|secondary=" + secondary;
+            }
+            case "molta:quenching" ->
+                    "input=" + canonicalIngredient(obj.get("input"))
+                            + "|fluid=" + fluidId(obj.get("quench_fluid"));
+            case "molta:casting" ->
+                    "fluid=" + obj.get("fluid") + "|cast=" + canonicalIngredient(obj.get("cast"));
+            case "molta:distilling" -> {
+                int bCount = obj.get("input_b_count") instanceof Number n ? n.intValue() : 0;
+                String inputB = bCount > 0 ? canonicalIngredient(obj.get("input_b")) : "none";
+                yield "a=" + canonicalIngredient(obj.get("input_a")) + "|b=" + inputB
+                        + "|fluid=" + fluidId(obj.get("input_fluid"));
+            }
+            case "molta:alloying" -> {
+                String a = String.valueOf(obj.get("input_a"));
+                String b = String.valueOf(obj.get("input_b"));
+                yield "a=" + (a.compareTo(b) <= 0 ? a : b) + "|b=" + (a.compareTo(b) <= 0 ? b : a);
+            }
+            default -> throw new IllegalArgumentException("not a machine recipe type: " + type);
+        };
+    }
+
+    private static String fluidId(Object node) {
+        if (node instanceof Map<?, ?> m && m.get("id") instanceof String id) {
+            return id;
+        }
+        return String.valueOf(node);
+    }
+
+    private static Map<String, List<String>> fixtureTagMembers() {
+        Map<String, List<String>> members = new HashMap<>(tagMembers());
+        members.put("c:dusts/coal", List.of("molta:coal_dust"));
+        members.put("c:gems/certus_quartz", List.of("ae2:certus_quartz_crystal"));
+        members.put("c:dusts/certus_quartz", List.of("ae2:certus_quartz_dust"));
+        return members;
+    }
+
+    private static Set<String> fixtureTrackedItems() {
+        Set<String> items = new java.util.TreeSet<>(trackedMetalItems());
+        items.addAll(List.of(
+                "minecraft:blaze_rod", "minecraft:blaze_powder",
+                "immersiveengineering:dust_sulfur",
+                "minecraft:coal", "minecraft:charcoal", "molta:coal_dust",
+                "ae2:certus_quartz_crystal", "ae2:certus_quartz_dust"));
+        return items;
+    }
+
+    private static List<RecipeDagValidator.Recipe> externalReverseConversionFixtures() {
+        List<RecipeDagValidator.Recipe> fixtures = new ArrayList<>();
+        // Immersive Engineering crusher: blaze rod -> 4 blaze powder (+ 50% sulfur dust).
+        fixtures.add(syntheticMassRecipe("fixture_ie_crusher_blaze_rod.json",
+                "immersiveengineering:crusher",
+                Map.of("minecraft:blaze_rod", 1), Map.of(),
+                Map.of("minecraft:blaze_powder", 4.0,
+                        "immersiveengineering:dust_sulfur", 0.5)));
+        // Create crushing/compacting: coal -> coal dust (via c:dusts/coal) -> coal.
+        fixtures.add(syntheticMassRecipe("fixture_create_crushing_coal.json",
+                "create:crushing",
+                Map.of("minecraft:coal", 1), Map.of(),
+                Map.of("molta:coal_dust", 1.0)));
+        fixtures.add(syntheticMassRecipe("fixture_create_compacting_coal.json",
+                "create:compacting",
+                Map.of(), Map.of("c:dusts/coal", 1),
+                Map.of("minecraft:coal", 1.0)));
+        // AE2 certus quartz crystal -> certus quartz dust 1:1.
+        fixtures.add(syntheticMassRecipe("fixture_ae2_quartz_crushing.json",
+                "ae2:crushing",
+                Map.of("ae2:certus_quartz_crystal", 1), Map.of(),
+                Map.of("ae2:certus_quartz_dust", 1.0)));
+        return fixtures;
+    }
+
+    @Test
+    void externalReverseConversionFixturesDoNotCreateProfitableCycles() throws IOException {
+        List<RecipeDagValidator.Recipe> recipes = new ArrayList<>(loadRecipes());
+        recipes.addAll(vanillaMetalStorageRecipes());
+        recipes.addAll(externalReverseConversionFixtures());
+        List<String> cycles = RecipeDagValidator.profitableConversionCycles(
+                recipes, fixtureTrackedItems(), fixtureTagMembers());
+        assertTrue(cycles.isEmpty(),
+                "external mod reverse conversion created a net-positive cycle: " + cycles);
+    }
+
+    @Test
+    void externalFixtureDetectorCatchesProfitableGain() throws IOException {
+        // Control: a fixture returning 2 crystals per dust must be flagged, proving
+        // the external fixtures above actually enter the conversion graph.
+        List<RecipeDagValidator.Recipe> recipes = new ArrayList<>(loadRecipes());
+        recipes.addAll(externalReverseConversionFixtures());
+        recipes.add(syntheticMassRecipe("fixture_ae2_reverse_dust_to_crystal.json",
+                "ae2:crushing",
+                Map.of("ae2:certus_quartz_dust", 1), Map.of(),
+                Map.of("ae2:certus_quartz_crystal", 2.0)));
+        List<String> cycles = RecipeDagValidator.profitableConversionCycles(
+                recipes, fixtureTrackedItems(), fixtureTagMembers());
+        assertFalse(cycles.isEmpty(), "detector must flag a profitable external reverse conversion");
+    }
+
+    @Test
+    void quenchingInputCountIsParsedWithDefaultOne() {
+        String template = """
+                {"type":"molta:quenching","input":{"item":"minecraft:iron_ingot"},
+                 "quench_fluid":{"id":"minecraft:water","amount":100},
+                 "result":{"id":"molta:iron_plate","count":1}}
+                """;
+        RecipeDagValidator.Recipe defaulted = RecipeDagValidator.parseRecipe("quench_default.json", template);
+        assertEquals(1, defaulted.inputCounts().get("minecraft:iron_ingot"),
+                "quenching input_count omitted must default to 1");
+        String counted = template.replace("\"type\":\"molta:quenching\",",
+                "\"type\":\"molta:quenching\",\"input_count\":2,");
+        RecipeDagValidator.Recipe withCount = RecipeDagValidator.parseRecipe("quench_two.json", counted);
+        assertEquals(2, withCount.inputCounts().get("minecraft:iron_ingot"),
+                "quenching input_count must be read from JSON");
     }
 
     @Test

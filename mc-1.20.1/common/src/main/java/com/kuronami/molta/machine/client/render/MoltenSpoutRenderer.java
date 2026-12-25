@@ -42,8 +42,11 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
 
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(MoltenSpoutBlockEntity be) {
-        return be.getRenderBoundingBox();
-    }
+        var pos = be.getBlockPos();
+        int drop = Math.max(1, be.getPourDistance());
+        return new AABB(pos.getX(), pos.getY() - drop, pos.getZ(),
+                pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0).inflate(1.0);
+        }
 
     @Override
     public void render(MoltenSpoutBlockEntity be, float partialTick, PoseStack pose,

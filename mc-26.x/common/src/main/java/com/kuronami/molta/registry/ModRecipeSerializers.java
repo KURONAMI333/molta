@@ -5,6 +5,7 @@ import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.DigestingRecipe;
 import com.kuronami.molta.recipe.DistillingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.QuenchingRecipe;
@@ -39,6 +40,8 @@ public final class ModRecipeSerializers {
             RECIPE_SERIALIZERS.register("sawing", SawingRecipe.Serializer::create);
     public static final MoltaReg<RecipeSerializer<DistillingRecipe>> DISTILLING =
             RECIPE_SERIALIZERS.register("distilling", DistillingRecipe.Serializer::create);
+    public static final MoltaReg<RecipeSerializer<DigestingRecipe>> DIGESTING =
+            RECIPE_SERIALIZERS.register("digesting", DigestingRecipe.Serializer::create);
     public static final MoltaReg<RecipeSerializer<QuenchingRecipe>> QUENCHING =
             RECIPE_SERIALIZERS.register("quenching", QuenchingRecipe.Serializer::create);
     public static final MoltaReg<RecipeSerializer<CoreForgingRecipe>> CORE_FORGING =

@@ -798,6 +798,6 @@ public class SteamHarvesterDockBlockEntity extends BlockEntity implements GeoBlo
 
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        return new AABB(pos).inflate(0.5);
+        return new AABB(pos).inflate(1.0);
     }
 }

@@ -32,6 +32,18 @@ public final class SteamPressureLogic {
         OVERPRESSURE
     }
 
+    /**
+     * Outcome of checking a machine's live pressure against a recipe's optional
+     * {@code minBar} / {@code maxBar} window ({@code <= 0} disables a bound).
+     */
+    public enum PressureGate {
+        OK,
+        TOO_LOW,
+        TOO_HIGH
+    }
+
+    private static final double PRESSURE_EPSILON = 1.0e-4;
+
     public static final double MAX_BAR = 12.0;
     public static final double BELLOWS_BAR_PER_UNIT = 0.85;
     /** Bellows counted toward BAR; matches the machine-wide bellows cap of 2. */
@@ -138,5 +150,38 @@ public final class SteamPressureLogic {
     /** Short label of the useful pressure span, shown on hover in the GUI and recipe viewers. */
     public static String rangeLabel(Profile profile, boolean superheated) {
         return String.format("%.1f-%.1f BAR", STARVED_BAR, OVERPRESSURE_BAR - 0.1);
+    }
+
+    /** True when a recipe specifies a lower bound, an upper bound, or both. */
+    public static boolean hasPressureRequirement(float minBar, float maxBar) {
+        return minBar > 0.0F || maxBar > 0.0F;
+    }
+
+    /**
+     * Checks live steam pressure against a recipe's optional {@code minBar} / {@code maxBar} window.
+     * Bounds {@code <= 0} are ignored so legacy recipes remain unrestricted.
+     */
+    public static PressureGate evaluateRecipePressure(double currentBar, float minBar, float maxBar) {
+        if (minBar > 0.0F && currentBar + PRESSURE_EPSILON < minBar) {
+            return PressureGate.TOO_LOW;
+        }
+        if (maxBar > 0.0F && currentBar - PRESSURE_EPSILON > maxBar) {
+            return PressureGate.TOO_HIGH;
+        }
+        return PressureGate.OK;
+    }
+
+    /** Human-readable BAR window for JEI and Jade badges (empty when unrestricted). */
+    public static String formatPressureRequirement(float minBar, float maxBar) {
+        if (minBar > 0.0F && maxBar > 0.0F) {
+            return String.format(java.util.Locale.ROOT, "%.1f-%.1f BAR", minBar, maxBar);
+        }
+        if (minBar > 0.0F) {
+            return String.format(java.util.Locale.ROOT, ">= %.1f BAR", minBar);
+        }
+        if (maxBar > 0.0F) {
+            return String.format(java.util.Locale.ROOT, "<= %.1f BAR", maxBar);
+        }
+        return "";
     }
 }

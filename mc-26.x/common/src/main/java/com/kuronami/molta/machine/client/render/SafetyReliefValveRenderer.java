@@ -6,6 +6,7 @@ import com.kuronami.molta.registry.ModSounds;
 import com.kuronami.molta.registry.block.SafetyReliefValveBlock;
 import com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Safety relief valve renderer: GeckoLib model; the venting phase comes
@@ -28,5 +29,10 @@ public class SafetyReliefValveRenderer extends AbstractMoltaBlockRenderer<Safety
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.single(animatable.isBleeding()),
                 new MachineLoopSounds.LoopSpec(ModSounds.RELIEF_HISS.get(), 0.36F), null);
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(SafetyReliefValveBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

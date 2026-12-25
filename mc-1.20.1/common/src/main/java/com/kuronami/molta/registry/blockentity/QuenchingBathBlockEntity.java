@@ -171,6 +171,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
         if (input.isEmpty()) {
             progress = 0;
             effectiveTicks = BASE_TICKS;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -193,6 +194,7 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
             }
             progress = 0;
             effectiveTicks = BASE_TICKS;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -203,6 +205,10 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
             batch = Math.min(batch, quenchFluidTank.getFluidAmount() / quenchPerBatch);
         }
         if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
+            setActive(false);
+            return;
+        }
+        if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
             setActive(false);
             return;
         }
@@ -555,21 +561,22 @@ public class QuenchingBathBlockEntity extends AbstractSteamProcessingBlockEntity
 
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        Direction facing = this.getBlockState().getValue(QuenchingBathBlock.FACING);
         int minX = pos.getX();
         int minY = pos.getY();
         int minZ = pos.getZ();
         int maxX = pos.getX();
         int maxY = pos.getY();
         int maxZ = pos.getZ();
-        for (Vec3i offset : QuenchingBathBlock.FOOTPRINT.worldOffsets(facing)) {
-            minX = Math.min(minX, pos.getX() + offset.getX());
-            minY = Math.min(minY, pos.getY() + offset.getY());
-            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
-            maxX = Math.max(maxX, pos.getX() + offset.getX());
-            maxY = Math.max(maxY, pos.getY() + offset.getY());
-            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            for (Vec3i offset : QuenchingBathBlock.FOOTPRINT.worldOffsets(dir)) {
+                minX = Math.min(minX, pos.getX() + offset.getX());
+                minY = Math.min(minY, pos.getY() + offset.getY());
+                minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+                maxX = Math.max(maxX, pos.getX() + offset.getX());
+                maxY = Math.max(maxY, pos.getY() + offset.getY());
+                maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+            }
         }
-        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(1.0);
     }
 }

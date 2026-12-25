@@ -1,0 +1,24 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:dusts/sulfur"
+      }
+    }
+  ],
+  "type": "molta:washing",
+  "input": {
+    "item": "minecraft:netherrack"
+  },
+  "min_bar": 5.0,
+  "preferred_namespaces": [
+    "create",
+    "immersiveengineering",
+    "mekanism",
+    "thermal",
+    "alltheores"
+  ],
+  "primary_output_tag": "forge:dusts/sulfur"
+}

@@ -89,6 +89,14 @@ class MoltenCoatingRecipeTest {
                 "minecraft:polished_blackstone", "molta:moltanium_tiles", 4, 100));
         map.put("moltanium_core_pillar", new Expected("molta:molten_moltanium", 144,
                 "molta:cinder_gold_ingot", "molta:moltanium_core_pillar", 2, 100));
+        map.put("golden_apple_coating", new Expected("molta:molten_gold", 576,
+                "minecraft:apple", "minecraft:golden_apple", 1, 100));
+        map.put("golden_carrot_coating", new Expected("molta:molten_gold", 96,
+                "minecraft:carrot", "minecraft:golden_carrot", 1, 80));
+        map.put("glistering_melon_coating", new Expected("molta:molten_gold", 96,
+                "minecraft:melon_slice", "minecraft:glistering_melon_slice", 1, 80));
+        map.put("lightning_rod_coating", new Expected("molta:molten_copper", 144,
+                "minecraft:copper_ingot", "minecraft:lightning_rod", 1, 80));
         return map;
     }
 
@@ -106,7 +114,8 @@ class MoltenCoatingRecipeTest {
             assertEquals(exp.amount(), obj.get("amount").getAsInt());
             assertEquals(exp.cast(), obj.get("cast").getAsString());
             assertTrue(obj.get("consume_cast").getAsBoolean());
-            assertEquals(exp.ticks(), obj.get("ticks").getAsInt());
+            int actualTicks = obj.has("ticks") ? obj.get("ticks").getAsInt() : 80;
+            assertEquals(exp.ticks(), actualTicks);
             JsonObject result = obj.getAsJsonObject("result");
             assertEquals(exp.result(), result.get("id").getAsString());
             assertEquals(exp.count(), result.get("count").getAsInt());

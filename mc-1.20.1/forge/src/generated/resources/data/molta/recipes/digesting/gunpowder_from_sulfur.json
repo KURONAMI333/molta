@@ -1,0 +1,27 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:dusts/sulfur"
+      }
+    }
+  ],
+  "type": "molta:digesting",
+  "input": {
+    "tag": "forge:dusts/sulfur"
+  },
+  "input_fluid_mb": 100,
+  "input_fluid_tag": "minecraft:water",
+  "min_bar": 6.5,
+  "output_count": 4,
+  "output_item": {
+    "count": 4,
+    "id": "minecraft:gunpowder"
+  },
+  "secondary_input": {
+    "item": "molta:coal_dust"
+  },
+  "secondary_input_count": 2
+}

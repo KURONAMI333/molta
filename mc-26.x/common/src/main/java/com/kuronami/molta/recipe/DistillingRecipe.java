@@ -7,9 +7,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -20,6 +22,7 @@ import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -38,15 +41,20 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
     private final MoltaFluidStack outputFluid;
     private final @Nullable ItemStackTemplate result;
     private final int ticks;
+    private final Optional<TagKey<Fluid>> inputFluidTag;
+    private final float minBar;
+    private final float maxBar;
 
     public DistillingRecipe(Ingredient inputA, int inputACount, Ingredient inputB, int inputBCount,
             MoltaFluidStack inputFluid, MoltaFluidStack outputFluid, ItemStack result, int ticks) {
-        this(inputA, inputACount, inputB, inputBCount, inputFluid, outputFluid, toTemplate(result), ticks);
+        this(inputA, inputACount, inputB, inputBCount, inputFluid, outputFluid, toTemplate(result), ticks,
+                Optional.empty(), 0.0F, 0.0F);
     }
 
     private DistillingRecipe(@Nullable Ingredient inputA, int inputACount, @Nullable Ingredient inputB, int inputBCount,
             MoltaFluidStack inputFluid, MoltaFluidStack outputFluid,
-            @Nullable ItemStackTemplate result, int ticks) {
+            @Nullable ItemStackTemplate result, int ticks,
+            Optional<TagKey<Fluid>> inputFluidTag, float minBar, float maxBar) {
         this.inputA = inputA;
         this.inputACount = Math.max(0, inputACount);
         this.inputB = inputB;
@@ -55,6 +63,9 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
         this.outputFluid = outputFluid == null ? MoltaFluidStack.EMPTY : outputFluid.copy();
         this.result = result;
         this.ticks = Math.max(1, ticks);
+        this.inputFluidTag = inputFluidTag == null ? Optional.empty() : inputFluidTag;
+        this.minBar = Math.max(0.0F, minBar);
+        this.maxBar = Math.max(0.0F, maxBar);
     }
 
     @Nullable
@@ -79,11 +90,13 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
             }
         }
         MoltaFluidStack fluid = input.fluid();
-        if (fluid.isEmpty() || !fluid.is(inputFluid.getFluid())
-                || fluid.getAmount() < inputFluid.getAmount()) {
+        if (fluid.isEmpty()) {
             return false;
         }
-        return true;
+        boolean fluidMatches = inputFluidTag.isPresent()
+                ? fluid.is(inputFluidTag.get())
+                : fluid.is(inputFluid.getFluid());
+        return fluidMatches && fluid.getAmount() >= inputFluid.getAmount();
     }
 
     @Override
@@ -166,6 +179,24 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
         return ticks;
     }
 
+    public Optional<TagKey<Fluid>> getInputFluidTag() {
+        return inputFluidTag;
+    }
+
+    public float minBar() {
+        return minBar;
+    }
+
+    public float maxBar() {
+        return maxBar;
+    }
+
+    private static StreamCodec<RegistryFriendlyByteBuf, TagKey<Fluid>> fluidTagStream() {
+        return StreamCodec.of(
+                (buf, tag) -> buf.writeIdentifier(tag.location()),
+                buf -> TagKey.create(Registries.FLUID, buf.readIdentifier()));
+    }
+
     public static final class Serializer {
         private static final StreamCodec<RegistryFriendlyByteBuf, Optional<ItemStackTemplate>> OPTIONAL_STACK_STREAM =
                 ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC);
@@ -180,10 +211,14 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                         .forGetter(r -> r.outputFluid),
                 ItemStackTemplate.CODEC.optionalFieldOf("result_item")
                         .forGetter(r -> Optional.ofNullable(r.result)),
-                Codec.INT.optionalFieldOf("ticks", 120).forGetter(r -> r.ticks)
-        ).apply(instance, (inputA, inputACount, inputB, inputBCount, inputFluid, outputFluid, result, ticks) ->
+                Codec.INT.optionalFieldOf("ticks", 120).forGetter(r -> r.ticks),
+                TagKey.codec(Registries.FLUID).optionalFieldOf("input_fluid_tag").forGetter(r -> r.inputFluidTag),
+                Codec.FLOAT.optionalFieldOf("min_bar", 0.0F).forGetter(r -> r.minBar),
+                Codec.FLOAT.optionalFieldOf("max_bar", 0.0F).forGetter(r -> r.maxBar)
+        ).apply(instance, (inputA, inputACount, inputB, inputBCount, inputFluid, outputFluid, result, ticks,
+                inputFluidTag, minBar, maxBar) ->
                 new DistillingRecipe(inputA, inputACount, inputB.orElse(null), inputBCount,
-                        inputFluid, outputFluid, result.orElse(null), ticks)));
+                        inputFluid, outputFluid, result.orElse(null), ticks, inputFluidTag, minBar, maxBar)));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, DistillingRecipe> STREAM_CODEC = StreamCodec.of(
                 (buf, r) -> {
@@ -195,6 +230,9 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                     MoltaFluidStack.OPTIONAL_STREAM_CODEC.encode(buf, r.outputFluid);
                     OPTIONAL_STACK_STREAM.encode(buf, Optional.ofNullable(r.result));
                     ByteBufCodecs.VAR_INT.encode(buf, r.ticks);
+                    ByteBufCodecs.optional(fluidTagStream()).encode(buf, r.inputFluidTag);
+                    ByteBufCodecs.FLOAT.encode(buf, r.minBar);
+                    ByteBufCodecs.FLOAT.encode(buf, r.maxBar);
                 },
                 buf -> new DistillingRecipe(
                         Ingredient.CONTENTS_STREAM_CODEC.decode(buf),
@@ -204,7 +242,10 @@ public class DistillingRecipe implements Recipe<DistillingRecipeInput> {
                         MoltaFluidStack.STREAM_CODEC.decode(buf),
                         MoltaFluidStack.OPTIONAL_STREAM_CODEC.decode(buf),
                         OPTIONAL_STACK_STREAM.decode(buf).orElse(null),
-                        ByteBufCodecs.VAR_INT.decode(buf)));
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.optional(fluidTagStream()).decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf)));
 
         public static RecipeSerializer<DistillingRecipe> create() {
             return new RecipeSerializer<>(CODEC, STREAM_CODEC);

@@ -35,6 +35,8 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
     private final int resultCount;
     private final int ticks;
     private final List<String> preferredNamespaces;
+    private final float minBar;
+    private final float maxBar;
 
     public RollingRecipe(Ingredient input, int inputCount, ItemStack result, int ticks) {
         this(input, inputCount, result, Optional.empty(), 1, ticks, List.of());
@@ -47,6 +49,12 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
     public RollingRecipe(Ingredient input, int inputCount, ItemStack result,
             Optional<TagKey<Item>> resultTag, int resultCount, int ticks,
             List<String> preferredNamespaces) {
+        this(input, inputCount, result, resultTag, resultCount, ticks, preferredNamespaces, 0.0F, 0.0F);
+    }
+
+    public RollingRecipe(Ingredient input, int inputCount, ItemStack result,
+            Optional<TagKey<Item>> resultTag, int resultCount, int ticks,
+            List<String> preferredNamespaces, float minBar, float maxBar) {
         this.input = input == null ? Ingredient.EMPTY : input;
         this.inputCount = Math.max(1, inputCount);
         this.result = result == null ? ItemStack.EMPTY : result.copy();
@@ -54,11 +62,19 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
         this.resultCount = Math.max(1, resultCount);
         this.ticks = Math.max(1, ticks);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.minBar = Math.max(0.0F, minBar);
+        this.maxBar = Math.max(0.0F, maxBar);
     }
 
     public RollingRecipe(ResourceLocation id, Ingredient input, int inputCount, ItemStack result,
             Optional<TagKey<Item>> resultTag, int resultCount, int ticks, List<String> preferredNamespaces) {
-        this(input, inputCount, result, resultTag, resultCount, ticks, preferredNamespaces);
+        this(id, input, inputCount, result, resultTag, resultCount, ticks, preferredNamespaces, 0.0F, 0.0F);
+    }
+
+    public RollingRecipe(ResourceLocation id, Ingredient input, int inputCount, ItemStack result,
+            Optional<TagKey<Item>> resultTag, int resultCount, int ticks, List<String> preferredNamespaces,
+            float minBar, float maxBar) {
+        this(input, inputCount, result, resultTag, resultCount, ticks, preferredNamespaces, minBar, maxBar);
         if (id != null) {
             this.id = id;
         }
@@ -166,6 +182,14 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
         return ticks;
     }
 
+    public float minBar() {
+        return minBar;
+    }
+
+    public float maxBar() {
+        return maxBar;
+    }
+
     private static ItemStack resolveTag(TagKey<Item> tag, List<String> preferredNamespaces, int count) {
         var holderSet = BuiltInRegistries.ITEM.getTag(tag);
         if (holderSet.isEmpty()) {
@@ -203,8 +227,10 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
             int resultCount = MoltaRecipeJsonHelper.getInt(json, "result_count", 1);
             int ticks = MoltaRecipeJsonHelper.getInt(json, "ticks", 60);
             List<String> preferredNamespaces = MoltaRecipeJsonHelper.stringList(json, "preferred_namespaces");
+            float minBar = MoltaRecipeJsonHelper.getFloat(json, "min_bar", 0.0F);
+            float maxBar = MoltaRecipeJsonHelper.getFloat(json, "max_bar", 0.0F);
             return new RollingRecipe(recipeId, input, inputCount, result, resultTag, resultCount, ticks,
-                    preferredNamespaces);
+                    preferredNamespaces, minBar, maxBar);
         }
 
         @Override
@@ -218,8 +244,10 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
             int resultCount = buf.readVarInt();
             int ticks = buf.readVarInt();
             List<String> preferredNamespaces = MoltaRecipeJsonHelper.readStringList(buf);
+            float minBar = buf.readFloat();
+            float maxBar = buf.readFloat();
             return new RollingRecipe(recipeId, input, inputCount, result, resultTag, resultCount, ticks,
-                    preferredNamespaces);
+                    preferredNamespaces, minBar, maxBar);
         }
 
         @Override
@@ -232,6 +260,8 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
             buf.writeVarInt(recipe.resultCount);
             buf.writeVarInt(recipe.ticks);
             MoltaRecipeJsonHelper.writeStringList(buf, recipe.preferredNamespaces);
+            buf.writeFloat(recipe.minBar);
+            buf.writeFloat(recipe.maxBar);
         }
     }
 }

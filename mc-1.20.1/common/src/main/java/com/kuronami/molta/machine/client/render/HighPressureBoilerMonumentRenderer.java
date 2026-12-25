@@ -121,8 +121,14 @@ public class HighPressureBoilerMonumentRenderer extends GeoBlockRenderer<HighPre
 
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(HighPressureBoilerBlockEntity be) {
-        return be.getRenderBoundingBox();
-    }
+        int height = be.getStructureHeight();
+        if (height < HighPressureBoilerLogic.MIN_HEIGHT) {
+            return new AABB(be.getBlockPos()).inflate(1.0);
+        }
+        BlockPos origin = be.getStructureOriginPos();
+        return new AABB(origin.getX(), origin.getY(), origin.getZ(),
+                origin.getX() + 3, origin.getY() + height, origin.getZ() + 3).inflate(1.0);
+        }
 
     @Override
     public int getViewDistance() {

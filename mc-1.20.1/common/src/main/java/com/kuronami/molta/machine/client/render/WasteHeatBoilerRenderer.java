@@ -88,7 +88,8 @@ public class WasteHeatBoilerRenderer extends GeoBlockRenderer<WasteHeatBoilerBlo
 
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(WasteHeatBoilerBlockEntity be) {
-        return be.getRenderBoundingBox();
-    }
+        BlockPos pos = be.getBlockPos();
+        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(1.0);
+        }
 
 }

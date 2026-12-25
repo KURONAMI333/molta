@@ -44,6 +44,7 @@ public class DistillingEmiRecipe extends MoltaEmiRecipe {
             slot(widgets, stack(recipe.getResult()), 98, 28);
         }
         arrow(widgets, 62, 17);
+        pressureRequirement(widgets, recipe.minBar(), recipe.maxBar());
         footer(widgets, 48, true, recipe.getTicks(), true);
     }
 }

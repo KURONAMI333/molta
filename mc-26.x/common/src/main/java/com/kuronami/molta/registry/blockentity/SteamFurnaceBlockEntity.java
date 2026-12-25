@@ -1,5 +1,6 @@
 package com.kuronami.molta.registry.blockentity;
 
+import com.kuronami.molta.logic.SteamFurnaceLogic;
 import com.kuronami.molta.machine.MachineAnimation;
 import com.kuronami.molta.machine.MachineFootprint;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
@@ -53,6 +54,7 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
 
     private int progress;
     private int effectiveTicks = VANILLA_FALLBACK_TICKS;
+    private int twoInputGraceTicks = 0;
 
     public SteamFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STEAM_FURNACE.get(), pos, state, 6);
@@ -127,8 +129,14 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
         ItemStack primary = inventory.getStackInSlot(0);
         ItemStack secondary = inventory.getStackInSlot(1);
+        if (!secondary.isEmpty()) {
+            twoInputGraceTicks = SteamFurnaceLogic.TWO_INPUT_GRACE_TICKS;
+        } else if (twoInputGraceTicks > 0) {
+            twoInputGraceTicks--;
+        }
         if (primary.isEmpty()) {
             progress = 0;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -144,6 +152,10 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
             int batch = Math.min(availableBatches(0, recipe.getPrimaryCount()),
                     availableBatches(1, recipe.getSecondaryCount()));
             if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
+                setActive(false);
+                return;
+            }
+            if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
                 setActive(false);
                 return;
             }
@@ -163,7 +175,25 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
                 consumeFromSlot(0, recipe.getPrimaryCount() * batch);
                 consumeFromSlot(1, recipe.getSecondaryCount() * batch);
                 progress = 0;
+                twoInputGraceTicks = SteamFurnaceLogic.TWO_INPUT_GRACE_TICKS;
             }
+            return;
+        }
+
+        clearRecipePressureRequirement();
+
+        // Hold instead of leaking the primary input into vanilla smelting while a
+        // secondary input is present or a pipe-fed two-input stack is refilling.
+        boolean primaryMatchesTwoInput = level instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && serverLevel.recipeAccess().getRecipes().stream()
+                        .anyMatch(holder -> holder.value() instanceof SteamSmeltingRecipe s
+                                && s.getSecondaryCount() > 0
+                                && s.getPrimaryIngredient() != null
+                                && s.getPrimaryIngredient().test(primary));
+        if (SteamFurnaceLogic.shouldHoldForTwoInput(!secondary.isEmpty(),
+                twoInputGraceTicks, primaryMatchesTwoInput)) {
+            progress = 0;
+            setActive(false);
             return;
         }
 
