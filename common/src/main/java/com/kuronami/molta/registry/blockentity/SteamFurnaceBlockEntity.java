@@ -134,6 +134,7 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
         }
         if (primary.isEmpty()) {
             progress = 0;
+            clearRecipePressureRequirement();
             setActive(false);
             return;
         }
@@ -148,6 +149,10 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
             int batch = Math.min(availableBatches(0, recipe.getPrimaryCount()),
                     availableBatches(1, recipe.getSecondaryCount()));
             if (batch <= 0 || !canFitInOutputs(scaled(recipe.getResult(), batch))) {
+                setActive(false);
+                return;
+            }
+            if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
                 setActive(false);
                 return;
             }
@@ -171,6 +176,8 @@ public class SteamFurnaceBlockEntity extends AbstractSteamProcessingBlockEntity 
             }
             return;
         }
+
+        clearRecipePressureRequirement();
 
         // Hold instead of leaking the primary input into vanilla smelting while a
         // secondary input is present or a pipe-fed two-input stack is refilling.

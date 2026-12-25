@@ -287,6 +287,7 @@ class ProgressionInvariantsTest {
             "molta:core_forging", 4,
             "molta:distilling", 3,
             "molta:quenching", 3,
+            "molta:digesting", 2,
             "molta:melting", 2,
             "molta:alloying", 2,
             "molta:casting", 2,
@@ -990,6 +991,9 @@ class ProgressionInvariantsTest {
                 "(?:registerBlock|registerStorageBlock|registerMetalBlock)\\(\\s*\"([a-z0-9_]+)\"").matcher(blocks);
         while (blockNames.find()) {
             names.add(blockNames.group(1));
+        }
+        for (String distilled : com.kuronami.molta.registry.ModFluids.DISTILLED) {
+            names.add(distilled + "_bucket");
         }
         return names;
     }

@@ -82,6 +82,7 @@
     "molta:magma_core_controller",
     "molta:distillation_alembic",
     "molta:quenching_bath",
+    "molta:steam_digester",
     "molta:cooling_jacket",
     "molta:subterranean_bore",
     "molta:large_bronze_vault",

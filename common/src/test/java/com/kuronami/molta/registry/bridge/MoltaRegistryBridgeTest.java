@@ -70,12 +70,12 @@ class MoltaRegistryBridgeTest {
         });
     }
 
-    // ---- MoltaFluidDef 28-fluid single source of truth ----
+    // ---- MoltaFluidDef 29-fluid single source of truth ----
 
     @Test
-    void allDefsHas28UniqueFluidsAnd56Handles() {
+    void allDefsHas29UniqueFluidsAnd58Handles() {
         List<MoltaFluidDef> defs = ModFluids.ALL_DEFS;
-        assertEquals(28, defs.size(), "Expected 2 steam + 5 distilled + 21 molten = 28 fluid definitions");
+        assertEquals(29, defs.size(), "Expected 2 steam + 6 distilled + 21 molten = 29 fluid definitions");
 
         Set<String> seenIds = new HashSet<>();
         Set<ResourceLocation> seenFluidHandles = new HashSet<>();
@@ -124,10 +124,10 @@ class MoltaRegistryBridgeTest {
         }
 
         assertEquals(2, steamCount);
-        assertEquals(5, distilledCount);
+        assertEquals(6, distilledCount);
         assertEquals(21, moltenCount);
-        assertEquals(26, placeableCount);
-        assertEquals(56, seenFluidHandles.size());
+        assertEquals(27, placeableCount);
+        assertEquals(58, seenFluidHandles.size());
     }
 
     @Test
@@ -330,7 +330,7 @@ class MoltaRegistryBridgeTest {
 
             @Override
             public void registerFluids(List<MoltaFluidDef> defs) {
-                assertEquals(28, defs.size());
+                assertEquals(29, defs.size());
                 order.add("fluids");
             }
 

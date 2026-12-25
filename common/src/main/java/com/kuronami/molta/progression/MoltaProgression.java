@@ -142,6 +142,7 @@ public final class MoltaProgression {
             new Entry("steam_placer", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 59),
             new Entry("fluid_bottler", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 60),
             new Entry("slag_drain", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 61),
+            new Entry("steam_digester", Category.MACHINES_AND_GEAR, Era.LV2_ALLOY, "tier2_alloy", 62),
             // ---- Machines, equipment and pipelines: era 3 ----
             new Entry("high_pressure_boiler_controller", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 51),
             new Entry("high_pressure_boiler_vent", Category.MACHINES_AND_GEAR, Era.LV3_RARE_METAL, "tier3_rare_metal", 52),

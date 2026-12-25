@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:gems/quartz"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:silicon"
+          }
+        }
+      ]
+    }
+  ],
+  "type": "molta:steam_smelting",
+  "min_bar": 5.0,
+  "preferred_namespaces": [
+    "ae2",
+    "refinedstorage",
+    "enderio",
+    "oritech"
+  ],
+  "primary_ingredient": {
+    "tag": "c:gems/quartz"
+  },
+  "result_count": 2,
+  "result_tag": "c:silicon",
+  "secondary_count": 1,
+  "secondary_ingredient": {
+    "item": "molta:coal_dust"
+  },
+  "ticks": 100
+}

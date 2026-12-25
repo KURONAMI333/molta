@@ -43,6 +43,8 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
     private final int waterMb;
     private final int ticks;
     private final List<String> preferredNamespaces;
+    private final float minBar;
+    private final float maxBar;
 
     public WashingRecipe(Ingredient input, ItemStack primaryOutput, ItemStack bonusPrimaryNugget,
             float bonusPrimaryChance, ItemStack bonusByproductNugget, float bonusByproductChance,
@@ -64,6 +66,19 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
             float bonusPrimaryChance,
             ItemStack bonusByproductNugget, Optional<TagKey<Item>> bonusByproductNuggetTag, int bonusByproductNuggetCount,
             float bonusByproductChance, int waterMb, int ticks, List<String> preferredNamespaces) {
+        this(input, primaryOutput, primaryOutputTag, primaryOutputCount,
+                bonusPrimaryNugget, bonusPrimaryNuggetTag, bonusPrimaryNuggetCount, bonusPrimaryChance,
+                bonusByproductNugget, bonusByproductNuggetTag, bonusByproductNuggetCount, bonusByproductChance,
+                waterMb, ticks, preferredNamespaces, 0.0F, 0.0F);
+    }
+
+    public WashingRecipe(Ingredient input, ItemStack primaryOutput,
+            Optional<TagKey<Item>> primaryOutputTag, int primaryOutputCount,
+            ItemStack bonusPrimaryNugget, Optional<TagKey<Item>> bonusPrimaryNuggetTag, int bonusPrimaryNuggetCount,
+            float bonusPrimaryChance,
+            ItemStack bonusByproductNugget, Optional<TagKey<Item>> bonusByproductNuggetTag, int bonusByproductNuggetCount,
+            float bonusByproductChance, int waterMb, int ticks, List<String> preferredNamespaces,
+            float minBar, float maxBar) {
         this.input = input == null ? Ingredient.EMPTY : input;
         this.primaryOutput = primaryOutput == null ? ItemStack.EMPTY : primaryOutput.copy();
         this.primaryOutputTag = primaryOutputTag == null ? Optional.empty() : primaryOutputTag;
@@ -79,6 +94,8 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
         this.waterMb = Math.max(0, waterMb);
         this.ticks = Math.max(1, ticks);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.minBar = Math.max(0.0F, minBar);
+        this.maxBar = Math.max(0.0F, maxBar);
     }
 
     @Override
@@ -267,6 +284,14 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
         return ItemStack.EMPTY;
     }
 
+    public float minBar() {
+        return minBar;
+    }
+
+    public float maxBar() {
+        return maxBar;
+    }
+
     private static StreamCodec<RegistryFriendlyByteBuf, List<String>> stringListStream() {
         return StreamCodec.of(
                 (buf, list) -> buf.writeCollection(list == null ? List.of() : list,
@@ -281,6 +306,13 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
     }
 
     public static class Serializer implements RecipeSerializer<WashingRecipe> {
+        private record PressureWindow(float minBar, float maxBar) {
+            private static final MapCodec<PressureWindow> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                    Codec.FLOAT.optionalFieldOf("min_bar", 0.0F).forGetter(PressureWindow::minBar),
+                    Codec.FLOAT.optionalFieldOf("max_bar", 0.0F).forGetter(PressureWindow::maxBar)
+            ).apply(instance, PressureWindow::new));
+        }
+
         private final MapCodec<WashingRecipe> codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(r -> r.input),
                 ItemStack.OPTIONAL_CODEC.optionalFieldOf("primary_output", ItemStack.EMPTY).forGetter(r -> r.primaryOutput),
@@ -297,8 +329,16 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
                 Codec.INT.optionalFieldOf("water_mb", 1000).forGetter(r -> r.waterMb),
                 Codec.INT.optionalFieldOf("ticks", 100).forGetter(r -> r.ticks),
                 Codec.STRING.listOf().optionalFieldOf("preferred_namespaces", List.of())
-                        .forGetter(r -> r.preferredNamespaces)
-        ).apply(instance, WashingRecipe::new));
+                        .forGetter(r -> r.preferredNamespaces),
+                PressureWindow.CODEC.forGetter(r -> new PressureWindow(r.minBar, r.maxBar))
+        ).apply(instance, (input, primaryOutput, primaryOutputTag, primaryOutputCount,
+                bonusPrimaryNugget, bonusPrimaryNuggetTag, bonusPrimaryNuggetCount, bonusPrimaryChance,
+                bonusByproductNugget, bonusByproductNuggetTag, bonusByproductNuggetCount, bonusByproductChance,
+                waterMb, ticks, preferredNamespaces, pressure) -> new WashingRecipe(
+                        input, primaryOutput, primaryOutputTag, primaryOutputCount,
+                        bonusPrimaryNugget, bonusPrimaryNuggetTag, bonusPrimaryNuggetCount, bonusPrimaryChance,
+                        bonusByproductNugget, bonusByproductNuggetTag, bonusByproductNuggetCount, bonusByproductChance,
+                        waterMb, ticks, preferredNamespaces, pressure.minBar(), pressure.maxBar())));
 
         // StreamCodec.composite tops out at six fields here, so encode/decode manually in field order.
         private final StreamCodec<RegistryFriendlyByteBuf, WashingRecipe> streamCodec = StreamCodec.of(
@@ -318,6 +358,8 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
                     ByteBufCodecs.VAR_INT.encode(buf, r.waterMb);
                     ByteBufCodecs.VAR_INT.encode(buf, r.ticks);
                     stringListStream().encode(buf, r.preferredNamespaces);
+                    ByteBufCodecs.FLOAT.encode(buf, r.minBar);
+                    ByteBufCodecs.FLOAT.encode(buf, r.maxBar);
                 },
                 buf -> new WashingRecipe(
                         Ingredient.CONTENTS_STREAM_CODEC.decode(buf),
@@ -334,7 +376,9 @@ public class WashingRecipe implements Recipe<WashingRecipeInput> {
                         ByteBufCodecs.FLOAT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
-                        stringListStream().decode(buf)));
+                        stringListStream().decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf)));
 
         @Override
         public MapCodec<WashingRecipe> codec() {

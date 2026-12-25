@@ -8,6 +8,7 @@ import com.kuronami.molta.registry.blockentity.SafetyReliefValveBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
@@ -51,5 +52,15 @@ public class SafetyReliefValveRenderer extends GeoBlockRenderer<SafetyReliefValv
         MachineLoopSounds.updateMachine(animatable,
                 MachineLoopSelection.single(animatable.isBleeding()),
                 new MachineLoopSounds.LoopSpec(ModSounds.RELIEF_HISS.get(), 0.36F), null);
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(SafetyReliefValveBlockEntity blockEntity) {
+        return true;
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(SafetyReliefValveBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

@@ -1,11 +1,13 @@
 package com.kuronami.molta.logic;
 
 import com.kuronami.molta.logic.SteamPressureLogic.Band;
+import com.kuronami.molta.logic.SteamPressureLogic.PressureGate;
 import com.kuronami.molta.logic.SteamPressureLogic.Profile;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SteamPressureLogicTest {
     private static final double EPS = 1e-9;
@@ -101,5 +103,54 @@ class SteamPressureLogicTest {
                 SteamPressureLogic.overdriveByproductBonus(8.9), 1e-6F);
         assertEquals(SteamPressureLogic.OVERDRIVE_BYPRODUCT_BONUS,
                 SteamPressureLogic.overdriveByproductBonus(11.5), 1e-6F);
+    }
+
+    @Test
+    void recipePressureWithoutBoundsIsAlwaysOk() {
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(0.0, 0.0F, 0.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(11.5, 0.0F, 0.0F));
+        assertFalse(SteamPressureLogic.hasPressureRequirement(0.0F, 0.0F));
+    }
+
+    @Test
+    void recipePressureLowerBoundOnlyRejectsLowPressure() {
+        assertTrue(SteamPressureLogic.hasPressureRequirement(1.0F, 0.0F));
+        assertEquals(PressureGate.TOO_LOW, SteamPressureLogic.evaluateRecipePressure(0.99, 1.0F, 0.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(1.0, 1.0F, 0.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(6.0, 1.0F, 0.0F));
+    }
+
+    @Test
+    void recipePressureUpperBoundOnlyRejectsHighPressure() {
+        assertTrue(SteamPressureLogic.hasPressureRequirement(0.0F, 3.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(0.5, 0.0F, 3.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(3.0, 0.0F, 3.0F));
+        assertEquals(PressureGate.TOO_HIGH, SteamPressureLogic.evaluateRecipePressure(3.01, 0.0F, 3.0F));
+    }
+
+    @Test
+    void recipePressureWindowChecksBothBounds() {
+        assertTrue(SteamPressureLogic.hasPressureRequirement(1.0F, 3.0F));
+        assertEquals(PressureGate.TOO_LOW, SteamPressureLogic.evaluateRecipePressure(0.9, 1.0F, 3.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(1.0, 1.0F, 3.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(2.0, 1.0F, 3.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(3.0, 1.0F, 3.0F));
+        assertEquals(PressureGate.TOO_HIGH, SteamPressureLogic.evaluateRecipePressure(3.2, 1.0F, 3.0F));
+    }
+
+    @Test
+    void recipePressureToleratesBoundaryEpsilon() {
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(0.99995, 1.0F, 3.0F));
+        assertEquals(PressureGate.TOO_LOW, SteamPressureLogic.evaluateRecipePressure(0.9998, 1.0F, 3.0F));
+        assertEquals(PressureGate.OK, SteamPressureLogic.evaluateRecipePressure(3.00005, 1.0F, 3.0F));
+        assertEquals(PressureGate.TOO_HIGH, SteamPressureLogic.evaluateRecipePressure(3.0002, 1.0F, 3.0F));
+    }
+
+    @Test
+    void formatPressureRequirementDescribesEachForm() {
+        assertEquals("1.0-3.0 BAR", SteamPressureLogic.formatPressureRequirement(1.0F, 3.0F));
+        assertEquals(">= 1.0 BAR", SteamPressureLogic.formatPressureRequirement(1.0F, 0.0F));
+        assertEquals("<= 3.0 BAR", SteamPressureLogic.formatPressureRequirement(0.0F, 3.0F));
+        assertEquals("", SteamPressureLogic.formatPressureRequirement(0.0F, 0.0F));
     }
 }

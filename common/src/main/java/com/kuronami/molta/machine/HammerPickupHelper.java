@@ -8,6 +8,7 @@ import com.kuronami.molta.registry.block.CastingStamperBlock;
 import com.kuronami.molta.registry.block.CopperValveBlock;
 import com.kuronami.molta.registry.block.CrucibleMelterBlock;
 import com.kuronami.molta.registry.block.DistillationAlembicBlock;
+import com.kuronami.molta.registry.block.SteamDigesterBlock;
 import com.kuronami.molta.registry.block.FluidFilterBlock;
 import com.kuronami.molta.registry.block.GreatForgePressBlock;
 import com.kuronami.molta.registry.block.HeavyBlastDoorBlock;
@@ -303,6 +304,7 @@ public final class HammerPickupHelper {
                 || block instanceof AlloyMixerBlock
                 || block instanceof CastingStamperBlock
                 || block instanceof DistillationAlembicBlock
+                || block instanceof SteamDigesterBlock
                 || block instanceof QuenchingBathBlock
                 || block instanceof GreatForgePressBlock
                 || block instanceof SubterraneanBoreBlock

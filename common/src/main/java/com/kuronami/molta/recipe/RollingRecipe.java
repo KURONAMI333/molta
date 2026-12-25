@@ -35,6 +35,8 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
     private final int resultCount;
     private final int ticks;
     private final List<String> preferredNamespaces;
+    private final float minBar;
+    private final float maxBar;
 
     public RollingRecipe(Ingredient input, int inputCount, ItemStack result, int ticks) {
         this(input, inputCount, result, Optional.empty(), 1, ticks, List.of());
@@ -47,6 +49,12 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
     public RollingRecipe(Ingredient input, int inputCount, ItemStack result,
             Optional<TagKey<Item>> resultTag, int resultCount, int ticks,
             List<String> preferredNamespaces) {
+        this(input, inputCount, result, resultTag, resultCount, ticks, preferredNamespaces, 0.0F, 0.0F);
+    }
+
+    public RollingRecipe(Ingredient input, int inputCount, ItemStack result,
+            Optional<TagKey<Item>> resultTag, int resultCount, int ticks,
+            List<String> preferredNamespaces, float minBar, float maxBar) {
         this.input = input == null ? Ingredient.EMPTY : input;
         this.inputCount = Math.max(1, inputCount);
         this.result = result == null ? ItemStack.EMPTY : result.copy();
@@ -54,6 +62,8 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
         this.resultCount = Math.max(1, resultCount);
         this.ticks = Math.max(1, ticks);
         this.preferredNamespaces = preferredNamespaces == null ? List.of() : List.copyOf(preferredNamespaces);
+        this.minBar = Math.max(0.0F, minBar);
+        this.maxBar = Math.max(0.0F, maxBar);
     }
 
     @Override
@@ -149,6 +159,14 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
         return ticks;
     }
 
+    public float minBar() {
+        return minBar;
+    }
+
+    public float maxBar() {
+        return maxBar;
+    }
+
     private static ItemStack resolveTag(TagKey<Item> tag, List<String> preferredNamespaces, int count) {
         var holderSet = BuiltInRegistries.ITEM.getTag(tag);
         if (holderSet.isEmpty()) {
@@ -194,7 +212,9 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
                 Codec.INT.optionalFieldOf("result_count", 1).forGetter(r -> r.resultCount),
                 Codec.INT.optionalFieldOf("ticks", 60).forGetter(r -> r.ticks),
                 Codec.STRING.listOf().optionalFieldOf("preferred_namespaces", List.of())
-                        .forGetter(r -> r.preferredNamespaces)
+                        .forGetter(r -> r.preferredNamespaces),
+                Codec.FLOAT.optionalFieldOf("min_bar", 0.0F).forGetter(r -> r.minBar),
+                Codec.FLOAT.optionalFieldOf("max_bar", 0.0F).forGetter(r -> r.maxBar)
         ).apply(instance, RollingRecipe::new));
 
         // StreamCodec.composite tops out at six fields here, so encode/decode manually in field order.
@@ -207,6 +227,8 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
                     ByteBufCodecs.VAR_INT.encode(buf, r.resultCount);
                     ByteBufCodecs.VAR_INT.encode(buf, r.ticks);
                     stringListStream().encode(buf, r.preferredNamespaces);
+                    ByteBufCodecs.FLOAT.encode(buf, r.minBar);
+                    ByteBufCodecs.FLOAT.encode(buf, r.maxBar);
                 },
                 buf -> new RollingRecipe(
                         Ingredient.CONTENTS_STREAM_CODEC.decode(buf),
@@ -215,7 +237,9 @@ public class RollingRecipe implements Recipe<RollingRecipeInput> {
                         ByteBufCodecs.optional(itemTagStream()).decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
-                        stringListStream().decode(buf)));
+                        stringListStream().decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf)));
 
         @Override
         public MapCodec<RollingRecipe> codec() {

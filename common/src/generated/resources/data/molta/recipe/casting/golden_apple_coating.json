@@ -1,0 +1,14 @@
+{
+  "type": "molta:casting",
+  "amount": 576,
+  "cast": {
+    "item": "minecraft:apple"
+  },
+  "consume_cast": true,
+  "fluid": "molta:molten_gold",
+  "result": {
+    "count": 1,
+    "id": "minecraft:golden_apple"
+  },
+  "ticks": 100
+}

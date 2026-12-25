@@ -71,7 +71,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         pickaxe.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
                 ModBlocks.HP_BOILER_PART.get());
         pickaxe.add(ModBlocks.MAGMA_CORE_CONTROLLER.get());
-        pickaxe.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
+        pickaxe.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(), ModBlocks.STEAM_DIGESTER.get());
         pickaxe.add(ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(),
                 ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
@@ -101,7 +101,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.ITEM_FILTER.get(), ModBlocks.FLUID_FILTER.get(), ModBlocks.STEAM_CHARGING_STAND.get(),
                 ModBlocks.STEAM_WHISTLE.get(),
                 ModBlocks.COPPER_PIPE_NOZZLE.get(),
-                ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(),
+                ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(), ModBlocks.STEAM_DIGESTER.get(),
                 ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(),
                 ModBlocks.CINDER_GOLD_FLUID_PIPE.get(),
@@ -149,7 +149,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         needsIron.add(ModBlocks.HIGH_PRESSURE_BOILER_CONTROLLER.get(), ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(),
                 ModBlocks.HP_BOILER_PART.get());
         needsIron.add(ModBlocks.MAGMA_CORE_CONTROLLER.get());
-        needsIron.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get());
+        needsIron.add(ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(), ModBlocks.STEAM_DIGESTER.get());
         needsIron.add(ModBlocks.COOLING_JACKET.get(),
                 ModBlocks.SUBTERRANEAN_BORE.get(),
                 ModBlocks.LARGE_BRONZE_VAULT.get(), ModBlocks.LARGE_BRONZE_TANK.get(),
@@ -188,14 +188,15 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.HP_BOILER_PART.get(), ModBlocks.MACHINE_PART.get(),
                         ModBlocks.SUBTERRANEAN_BORE.get(), ModBlocks.MAGMA_CORE_CONTROLLER.get(),
                         ModBlocks.GREAT_FORGE_PRESS.get(),
-                        ModBlocks.PRESSURE_DRUM.get());
+                        ModBlocks.PRESSURE_DRUM.get(),
+                        ModBlocks.STEAM_DIGESTER.get());
 
         this.tag(TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Molta.MODID, "waste_heat_sources")))
                 .add(ModBlocks.STEAM_CRUSHER.get(), ModBlocks.STEAM_FURNACE.get(), ModBlocks.STEAM_ROLLER.get(),
                         ModBlocks.CRUCIBLE_MELTER.get(), ModBlocks.ALLOY_MIXER.get(),
                         ModBlocks.CASTING_STAMPER.get(), ModBlocks.ORE_WASHER.get(), ModBlocks.STEAM_SAW.get(), ModBlocks.STEAM_PUMP.get(),
-                        ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(),
+                        ModBlocks.DISTILLATION_ALEMBIC.get(), ModBlocks.QUENCHING_BATH.get(), ModBlocks.STEAM_DIGESTER.get(),
                         ModBlocks.SUBTERRANEAN_BORE.get());
 
         this.tag(BlockTags.STAIRS).add(ModBlocks.RIVETED_CAST_IRON_PLATE_STAIRS.get());

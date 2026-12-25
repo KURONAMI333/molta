@@ -97,6 +97,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         geoMachineItem("steam_whistle");
         geoMachineItem("copper_pipe_nozzle");
         geoMachineItem("distillation_alembic");
+        geoMachineItem("steam_digester");
         geoMachineItem("quenching_bath");
         geoMachineItem("cooling_jacket");
         geoMachineItem("subterranean_bore");

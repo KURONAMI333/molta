@@ -75,6 +75,9 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
     /** Regulator cap rescanned every 10 server ticks (plus the first tick after load). */
     private double cachedRegulatorCapBar;
     private boolean regulatorCapScanned;
+    private SteamPressureLogic.PressureGate lastPressureGate = SteamPressureLogic.PressureGate.OK;
+    private float lastRequiredMinBar;
+    private float lastRequiredMaxBar;
     /** Real BAR last computed on the server and synced to clients (-1 = never synced). */
     private double syncedPressureBar = -1.0;
     private double lastSentPressureBar = -1.0;
@@ -333,6 +336,62 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
 
     public SteamPressureLogic.Band currentPressureBand() {
         return SteamPressureLogic.classify(currentPressureBar(), pressureProfile(), isSuperheatedSteam());
+    }
+
+    public SteamPressureLogic.PressureGate getLastPressureGate() {
+        return lastPressureGate;
+    }
+
+    public float getLastRequiredMinBar() {
+        return lastRequiredMinBar;
+    }
+
+    public float getLastRequiredMaxBar() {
+        return lastRequiredMaxBar;
+    }
+
+    /** Evaluates and records a recipe pressure window against the current real pressure. */
+    protected SteamPressureLogic.PressureGate evaluateRecipePressure(float minBar, float maxBar) {
+        this.lastRequiredMinBar = minBar;
+        this.lastRequiredMaxBar = maxBar;
+        this.lastPressureGate = SteamPressureLogic.evaluateRecipePressure(currentPressureBar(), minBar, maxBar);
+        return this.lastPressureGate;
+    }
+
+    protected void clearRecipePressureRequirement() {
+        this.lastPressureGate = SteamPressureLogic.PressureGate.OK;
+        this.lastRequiredMinBar = 0.0F;
+        this.lastRequiredMaxBar = 0.0F;
+    }
+
+    /**
+     * True when the recipe has no pressure window or the current pressure is inside it.
+     * Records the last gate for display and plays the overpressure wait cue when too high.
+     */
+    protected boolean passesRecipePressure(float minBar, float maxBar) {
+        if (!SteamPressureLogic.hasPressureRequirement(minBar, maxBar)) {
+            clearRecipePressureRequirement();
+            return true;
+        }
+        SteamPressureLogic.PressureGate gate = evaluateRecipePressure(minBar, maxBar);
+        if (gate == SteamPressureLogic.PressureGate.OK) {
+            return true;
+        }
+        if (gate == SteamPressureLogic.PressureGate.TOO_HIGH) {
+            emitOverpressureWarningTick();
+        }
+        return false;
+    }
+
+    /** Soft overpressure wait cue shared by all processing machines; no chat output. */
+    protected void emitOverpressureWarningTick() {
+        if (tickCount % 25 != 0 || !(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        serverLevel.playSound(null, worldPosition, ModSounds.RELIEF_HISS.get(), SoundSource.BLOCKS, 0.18F, 1.15F);
+        serverLevel.sendParticles(ModParticles.STEAM_JET.get(),
+                worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5,
+                2, 0.18, 0.12, 0.18, 0.02);
     }
 
     /**

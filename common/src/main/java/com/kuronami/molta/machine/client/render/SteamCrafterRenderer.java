@@ -99,21 +99,22 @@ public class SteamCrafterRenderer extends GeoBlockRenderer<SteamCrafterBlockEnti
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamCrafterBlockEntity be) {
         BlockPos pos = be.getBlockPos();
-        Direction facing = be.getBlockState().getValue(SteamCrafterBlock.FACING);
         int minX = pos.getX();
         int minY = pos.getY();
         int minZ = pos.getZ();
         int maxX = pos.getX();
         int maxY = pos.getY();
         int maxZ = pos.getZ();
-        for (Vec3i offset : SteamCrafterBlock.FOOTPRINT.worldOffsets(facing)) {
-            minX = Math.min(minX, pos.getX() + offset.getX());
-            minY = Math.min(minY, pos.getY() + offset.getY());
-            minZ = Math.min(minZ, pos.getZ() + offset.getZ());
-            maxX = Math.max(maxX, pos.getX() + offset.getX());
-            maxY = Math.max(maxY, pos.getY() + offset.getY());
-            maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            for (Vec3i offset : SteamCrafterBlock.FOOTPRINT.worldOffsets(dir)) {
+                minX = Math.min(minX, pos.getX() + offset.getX());
+                minY = Math.min(minY, pos.getY() + offset.getY());
+                minZ = Math.min(minZ, pos.getZ() + offset.getZ());
+                maxX = Math.max(maxX, pos.getX() + offset.getX());
+                maxY = Math.max(maxY, pos.getY() + offset.getY());
+                maxZ = Math.max(maxZ, pos.getZ() + offset.getZ());
+            }
         }
-        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(0.5);
+        return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(1.0);
     }
 }

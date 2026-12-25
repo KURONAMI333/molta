@@ -72,6 +72,6 @@ public class SteamScavengerDockRenderer extends GeoBlockRenderer<SteamScavengerD
     // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
     public AABB getRenderBoundingBox(SteamScavengerDockBlockEntity be) {
         BlockPos pos = be.getBlockPos();
-        return new AABB(pos).inflate(0.5);
+        return new AABB(pos).inflate(1.0);
     }
 }

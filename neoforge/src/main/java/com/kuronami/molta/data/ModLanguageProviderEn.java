@@ -44,6 +44,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("subtitles.molta.automaton_charge", "Steam golem charges");
         add("subtitles.molta.automaton_shovel", "Shovel scrapes");
         add("subtitles.molta.overpressure_vent", "Steam vents");
+        add("subtitles.molta.digester_blowdown", "Digester vents steam");
         add("subtitles.molta.shockwave_blast", "Shockwave blasts");
         add("key.categories.molta", "Molta");
         add("key.molta.steam_dash", "Steam Dash");
@@ -72,6 +73,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("fluid.molta.molten_moltanium", "Molten Moltanium");
         add("fluid.molta.superheated_steam", "Superheated Steam");
         add("fluid.molta.catalyst_oil", "Catalyst Oil");
+        add("fluid.molta.plant_oil", "Plant Oil");
         add("fluid.molta.coolant_fluid", "Coolant Fluid");
         add("fluid.molta.geothermal_fuel", "Geothermal Fuel");
         add("fluid.molta.growth_mist", "Growth Mist");
@@ -199,6 +201,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.TANTALUM_QUENCHED_DRILL.get(), "Tempered Tantalum Drill Head");
         add(ModItems.MOLTANIUM_DRILL.get(), "Moltanium Drill Head");
         add(ModItems.distilledBucket("catalyst_oil").get(), "Catalyst Oil Bucket");
+        add(ModItems.distilledBucket("plant_oil").get(), "Plant Oil Bucket");
         add(ModItems.distilledBucket("coolant_fluid").get(), "Coolant Fluid Bucket");
         add(ModItems.distilledBucket("geothermal_fuel").get(), "Geothermal Fuel Bucket");
         add(ModItems.distilledBucket("growth_mist").get(), "Growth Mist Bucket");
@@ -239,6 +242,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.moltenBlock("palladium").get(), "Molten Palladium");
         add(ModBlocks.moltenBlock("moltanium").get(), "Molten Moltanium");
         add(ModBlocks.distilledBlock("catalyst_oil").get(), "Catalyst Oil");
+        add(ModBlocks.distilledBlock("plant_oil").get(), "Plant Oil");
         add(ModBlocks.distilledBlock("coolant_fluid").get(), "Coolant Fluid");
         add(ModBlocks.distilledBlock("geothermal_fuel").get(), "Geothermal Fuel");
         add(ModBlocks.distilledBlock("growth_mist").get(), "Growth Mist");
@@ -313,6 +317,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "High Pressure Boiler Vent");
         add(ModBlocks.HP_BOILER_PART.get(), "High-Pressure Boiler Frame");
         add(ModBlocks.DISTILLATION_ALEMBIC.get(), "Distillation Alembic");
+        add(ModBlocks.STEAM_DIGESTER.get(), "Steam Digester");
         add(ModBlocks.QUENCHING_BATH.get(), "Quenching Bath");
         add(ModBlocks.COOLING_JACKET.get(), "Cooling Jacket");
         add(ModBlocks.SUBTERRANEAN_BORE.get(), "Subterranean Bore");
@@ -341,6 +346,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("jei.molta.washing", "Washing");
         add("jei.molta.sawing", "Sawing");
         add("jei.molta.distilling", "Distilling");
+        add("jei.molta.digesting", "Steam Digesting");
         add("jei.molta.quenching", "Quenching");
         add("jei.molta.core_forging", "Core Forging");
 
@@ -353,6 +359,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("emi.category.molta.washing", "Washing");
         add("emi.category.molta.sawing", "Sawing");
         add("emi.category.molta.distilling", "Distilling");
+        add("emi.category.molta.digesting", "Steam Digesting");
         add("emi.category.molta.quenching", "Quenching");
         add("emi.category.molta.core_forging", "Core Forging");
 
@@ -364,6 +371,10 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("tooltip.molta.nozzle.shots", "Uses %s mB per shot - %s shots left");
         add("tooltip.molta.pressure", "Pressure: %s BAR");
         add("tooltip.molta.pressure_boost", "Pressure: %s BAR ×%s");
+        add("tooltip.molta.pressure_too_low", "Pressure low (needs %s)");
+        add("tooltip.molta.pressure_too_high", "Pressure high (needs %s)");
+        add("gui.molta.pressure_gate.low", "LOW");
+        add("gui.molta.pressure_gate.high", "HIGH");
         add("tooltip.molta.fluid_line", "Fluid: %s (%s / %s mB)");
         add("tooltip.molta.relay_send", "Send");
         add("tooltip.molta.relay_receive", "Receive");

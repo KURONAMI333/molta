@@ -11,6 +11,7 @@
     "molta:steam_pump",
     "molta:distillation_alembic",
     "molta:quenching_bath",
+    "molta:steam_digester",
     "molta:subterranean_bore"
   ]
 }

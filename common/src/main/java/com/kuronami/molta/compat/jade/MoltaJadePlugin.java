@@ -120,6 +120,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
                 com.kuronami.molta.registry.block.SteamHarvesterDockBlock.class);
         registration.registerBlockDataProvider(provider,
                 com.kuronami.molta.registry.block.SteamDronePortBlock.class);
+        registration.registerBlockDataProvider(provider,
+                com.kuronami.molta.registry.block.SteamDigesterBlock.class);
         var entityProvider = new MoltaEntityServerDataProvider();
         registration.registerEntityDataProvider(entityProvider, SteamAutomatonEntity.class);
         registration.registerEntityDataProvider(entityProvider, SteamBuggyEntity.class);
@@ -182,6 +184,8 @@ public class MoltaJadePlugin implements IWailaPlugin {
                 com.kuronami.molta.registry.block.SteamHarvesterDockBlock.class);
         registration.registerBlockComponent(provider,
                 com.kuronami.molta.registry.block.SteamDronePortBlock.class);
+        registration.registerBlockComponent(provider,
+                com.kuronami.molta.registry.block.SteamDigesterBlock.class);
         var entityProvider = new MoltaEntityComponentProvider();
         registration.registerEntityComponent(entityProvider, SteamAutomatonEntity.class);
         registration.registerEntityComponent(entityProvider, SteamBuggyEntity.class);

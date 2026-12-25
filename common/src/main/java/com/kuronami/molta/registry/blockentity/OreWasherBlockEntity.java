@@ -184,6 +184,10 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
             setActive(false);
             return;
         }
+        if (!passesRecipePressure(recipe.minBar(), recipe.maxBar())) {
+            setActive(false);
+            return;
+        }
         if (!consumeSteam(steamPerTickFor(BASE_STEAM_PER_TICK))) {
             setActive(false);
             return;
@@ -275,6 +279,7 @@ public class OreWasherBlockEntity extends AbstractSteamProcessingBlockEntity imp
         progress = 0;
         waterConsumed = 0;
         effectiveTicks = BASE_TICKS;
+        clearRecipePressureRequirement();
         setActive(false);
     }
 

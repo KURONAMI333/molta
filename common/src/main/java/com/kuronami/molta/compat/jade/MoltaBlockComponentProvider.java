@@ -28,6 +28,7 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
         }
         String kind = data.getString("kind");
         boolean hideSteamPressure = wearingGoggles();
+        addPressureGate(tooltip, data);
         if ("boiler".equals(kind)) {
             tooltip.add(Component.translatable("tooltip.molta.water",
                     data.getInt("water"), data.getInt("water_capacity")));
@@ -240,6 +241,21 @@ public class MoltaBlockComponentProvider implements IBlockComponentProvider {
             Component mode = Component.translatable(data.getBoolean("auto")
                     ? "tooltip.molta.auto" : "tooltip.molta.manual");
             tooltip.add(Component.translatable("tooltip.molta.door", state, mode));
+        }
+    }
+
+    /** Recipe pressure window warning while the current pressure blocks processing. */
+    private static void addPressureGate(ITooltip tooltip, CompoundTag data) {
+        String gate = data.getString("pressure_gate");
+        if (gate.isEmpty() || "OK".equals(gate)) {
+            return;
+        }
+        String range = com.kuronami.molta.logic.SteamPressureLogic.formatPressureRequirement(
+                data.getFloat("required_min_bar"), data.getFloat("required_max_bar"));
+        if ("TOO_LOW".equals(gate)) {
+            tooltip.add(Component.translatable("tooltip.molta.pressure_too_low", range));
+        } else if ("TOO_HIGH".equals(gate)) {
+            tooltip.add(Component.translatable("tooltip.molta.pressure_too_high", range));
         }
     }
 

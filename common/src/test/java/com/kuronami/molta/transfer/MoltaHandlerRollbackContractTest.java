@@ -40,6 +40,7 @@ import com.kuronami.molta.registry.blockentity.SlagDrainBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBoilerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamBreakerBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamChargingStandBlockEntity;
+import com.kuronami.molta.registry.blockentity.SteamDigesterBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamDronePortBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamHarvesterDockBlockEntity;
 import com.kuronami.molta.registry.blockentity.SteamPlacerBlockEntity;
@@ -113,6 +114,7 @@ class MoltaHandlerRollbackContractTest {
             SteamBoilerBlockEntity.class,
             SteamBreakerBlockEntity.class,
             SteamChargingStandBlockEntity.class,
+            SteamDigesterBlockEntity.class,
             SteamDronePortBlockEntity.class,
             SteamHarvesterDockBlockEntity.class,
             SteamPlacerBlockEntity.class,
@@ -154,6 +156,7 @@ class MoltaHandlerRollbackContractTest {
         bindBeIfUnbound(ModBlockEntities.PRESSURE_REGULATOR);
         bindBeIfUnbound(ModBlockEntities.MOLTEN_SPOUT);
         bindBeIfUnbound(ModBlockEntities.MOLTEN_TROUGH);
+        bindBeIfUnbound(ModBlockEntities.STEAM_DIGESTER);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -175,7 +178,7 @@ class MoltaHandlerRollbackContractTest {
 
     @Test
     void all35CustomHandlerOwnersImplementSnapshotContract() throws Exception {
-        assertEquals(37, ALL_35_HANDLER_OWNER_CLASSES.size(), "expected 37 custom handler owner files");
+        assertEquals(38, ALL_35_HANDLER_OWNER_CLASSES.size(), "expected 38 custom handler owner files");
         List<String> missing = new ArrayList<>();
         int verifiedHandlers = 0;
 
@@ -689,5 +692,47 @@ class MoltaHandlerRollbackContractTest {
         budgetField.setInt(be, 100);
         handler.restoreSnapshot(snap);
         assertEquals(500, budgetField.getInt(be), "remainingTickBudget must be restored on abort");
+    }
+
+    @Test
+    void steamDigesterCombinedHandlerRollbackRestoresAllThreeTanksSilently() {
+        AtomicInteger changedCalls = new AtomicInteger();
+        SteamDigesterBlockEntity be = new SteamDigesterBlockEntity(BlockPos.ZERO, Blocks.FURNACE.defaultBlockState()) {
+            @Override
+            public void setChanged() {
+                changedCalls.incrementAndGet();
+            }
+
+            @Override
+            protected boolean isSteamTankFluid(MoltaFluidStack stack) {
+                return !stack.isEmpty() && stack.getFluid() == Fluids.LAVA;
+            }
+        };
+        be.getOutputTank().fill(new MoltaFluidStack(Fluids.WATER, 400), MoltaFluidHandler.FluidAction.EXECUTE);
+        changedCalls.set(0);
+        MoltaFluidHandler handler = be.externalFluidHandler();
+        assertEquals(3, handler.getTanks());
+
+        Object snap = handler.captureSnapshot();
+        assertEquals(300, handler.fill(new MoltaFluidStack(Fluids.LAVA, 300),
+                MoltaFluidHandler.FluidAction.EXECUTE));
+        assertEquals(200, handler.fill(new MoltaFluidStack(Fluids.WATER, 200),
+                MoltaFluidHandler.FluidAction.EXECUTE));
+        assertEquals(150, handler.drain(150, MoltaFluidHandler.FluidAction.EXECUTE).getAmount());
+        assertEquals(0, changedCalls.get(), "mutations inside open tx must defer setChanged");
+
+        handler.restoreSnapshot(snap);
+        assertEquals(0, be.getSteamTank().getFluidAmount());
+        assertEquals(0, be.getInputFluidTank().getFluidAmount());
+        assertEquals(400, be.getOutputTank().getFluidAmount());
+        assertEquals(0, changedCalls.get(), "abort must fire 0 setChanged notifications");
+
+        handler.captureSnapshot();
+        assertEquals(250, handler.fill(new MoltaFluidStack(Fluids.WATER, 250),
+                MoltaFluidHandler.FluidAction.EXECUTE));
+        assertEquals(0, changedCalls.get(), "commit must defer setChanged until onFinalCommit");
+        handler.onFinalCommit();
+        assertEquals(250, be.getInputFluidTank().getFluidAmount());
+        assertTrue(changedCalls.get() >= 1, "onFinalCommit must flush deferred notifications");
     }
 }

@@ -45,7 +45,7 @@ public class MoltenSpoutRenderer implements BlockEntityRenderer<MoltenSpoutBlock
         var pos = be.getBlockPos();
         int drop = Math.max(1, be.getPourDistance());
         return new AABB(pos.getX(), pos.getY() - drop, pos.getZ(),
-                pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0);
+                pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0).inflate(1.0);
     }
 
     @Override

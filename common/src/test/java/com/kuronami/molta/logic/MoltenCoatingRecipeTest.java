@@ -58,7 +58,15 @@ class MoltenCoatingRecipeTest {
             new Coating("moltanium_tiles", "moltanium", 288, "Items.POLISHED_BLACKSTONE",
                     "ModBlocks.MOLTANIUM_TILES.get()", 4, 100),
             new Coating("moltanium_core_pillar", "moltanium", 144, "ModItems.CINDER_GOLD_INGOT.get()",
-                    "ModBlocks.MOLTANIUM_CORE_PILLAR.get()", 2, 100));
+                    "ModBlocks.MOLTANIUM_CORE_PILLAR.get()", 2, 100),
+            new Coating("golden_apple_coating", "gold", 576, "Items.APPLE",
+                    "Items.GOLDEN_APPLE", 1, 100),
+            new Coating("golden_carrot_coating", "gold", 96, "Items.CARROT",
+                    "Items.GOLDEN_CARROT", 1, 80),
+            new Coating("glistering_melon_coating", "gold", 96, "Items.MELON_SLICE",
+                    "Items.GLISTERING_MELON_SLICE", 1, 80),
+            new Coating("lightning_rod_coating", "copper", 144, "Items.COPPER_INGOT",
+                    "Items.LIGHTNING_ROD", 1, 80));
 
     private static String readFirst(List<String> candidates) throws IOException {
         for (String candidate : candidates) {
@@ -197,7 +205,7 @@ class MoltenCoatingRecipeTest {
 
         List<List<String>> parsed = outputCalls(source, "castingCoating");
         assertEquals(EXPECTED_COATINGS.size(), parsed.size(),
-                "expected exactly 10 molten coating recipes");
+                "expected exactly " + EXPECTED_COATINGS.size() + " molten coating recipes");
 
         Map<String, Coating> actual = new LinkedHashMap<>();
         for (List<String> args : parsed) {

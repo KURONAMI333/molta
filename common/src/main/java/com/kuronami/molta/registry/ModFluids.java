@@ -47,9 +47,9 @@ public final class ModFluids {
     private static final List<MoltaFluidDef> DEFS_BUILDER = new ArrayList<>();
     private static final Map<String, MoltaFluidDef> DEF_BY_ID = new LinkedHashMap<>();
 
-    /** Distilled fluids produced by the distillation alembic (placeable liquids). */
+    /** Distilled fluids produced by the distillation alembic and steam digester (placeable liquids). */
     public static final List<String> DISTILLED = List.of(
-            "catalyst_oil", "coolant_fluid", "geothermal_fuel", "growth_mist", "healing_mist");
+            "catalyst_oil", "coolant_fluid", "geothermal_fuel", "growth_mist", "healing_mist", "plant_oil");
 
     // ---- Steam gases (2) ----
 
@@ -86,6 +86,10 @@ public final class ModFluids {
     public static final MoltaFluidDef HEALING_MIST_DEF = defineDistilled("healing_mist", 950, 300, 0, 0xFFE868A8);
     public static final MoltaReg<FlowingFluid> HEALING_MIST = HEALING_MIST_DEF.source();
     public static final MoltaReg<FlowingFluid> HEALING_MIST_FLOWING = HEALING_MIST_DEF.flowing();
+
+    public static final MoltaFluidDef PLANT_OIL_DEF = defineDistilled("plant_oil", 920, 300, 0, 0xFFD4A024);
+    public static final MoltaReg<FlowingFluid> PLANT_OIL = PLANT_OIL_DEF.source();
+    public static final MoltaReg<FlowingFluid> PLANT_OIL_FLOWING = PLANT_OIL_DEF.flowing();
 
     // ---- Molten metals (21) ----
 
@@ -280,6 +284,7 @@ public final class ModFluids {
             case "geothermal_fuel" -> GEOTHERMAL_FUEL;
             case "growth_mist" -> GROWTH_MIST;
             case "healing_mist" -> HEALING_MIST;
+            case "plant_oil" -> PLANT_OIL;
             default -> throw new IllegalArgumentException(name);
         };
     }
@@ -291,6 +296,7 @@ public final class ModFluids {
             case "geothermal_fuel" -> GEOTHERMAL_FUEL_FLOWING;
             case "growth_mist" -> GROWTH_MIST_FLOWING;
             case "healing_mist" -> HEALING_MIST_FLOWING;
+            case "plant_oil" -> PLANT_OIL_FLOWING;
             default -> throw new IllegalArgumentException(name);
         };
     }

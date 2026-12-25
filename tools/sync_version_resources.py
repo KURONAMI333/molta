@@ -135,6 +135,8 @@ _COMPAT_BASE_ITEM_IDS: dict[str, frozenset[str]] = {
     "create": frozenset(
         {
             "create:andesite_alloy",
+            "create:copper_casing",
+            "create:brass_casing",
             "create:zinc_ingot",
             "create:brass_ingot",
             "create:crushed_raw_iron",

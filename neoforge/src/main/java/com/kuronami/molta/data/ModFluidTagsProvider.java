@@ -32,6 +32,7 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(cTag("steam")).add(ModFluids.STEAM.get());
         this.tag(cTag("gaseous")).add(ModFluids.STEAM.get(), ModFluids.SUPERHEATED_STEAM.get());
+        this.tag(cTag("plantoil")).add(ModFluids.PLANT_OIL.get(), ModFluids.PLANT_OIL_FLOWING.get());
         this.tag(ModFluidTags.BOILER_WATER)
                 .add(net.minecraft.world.level.material.Fluids.WATER,
                         net.minecraft.world.level.material.Fluids.FLOWING_WATER);

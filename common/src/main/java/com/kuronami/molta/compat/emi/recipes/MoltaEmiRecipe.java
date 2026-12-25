@@ -11,6 +11,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -132,6 +133,16 @@ public abstract class MoltaEmiRecipe extends BasicEmiRecipe {
         widgets.addTexture(CARD_TEXTURE, 136, RecipeCardLayout.FOOTER_ICON_Y, 10, 10, precision ? 48 : 36, 72);
         widgets.addTooltipText(List.of(Component.literal(profileRange(precision, superheated))),
                 136, RecipeCardLayout.FOOTER_ICON_Y, 10, 10);
+    }
+
+    /** Pressure window row above the footer, right-aligned; hidden when the recipe has none. */
+    protected void pressureRequirement(WidgetHolder widgets, float minBar, float maxBar) {
+        if (!SteamPressureLogic.hasPressureRequirement(minBar, maxBar)) {
+            return;
+        }
+        String label = SteamPressureLogic.formatPressureRequirement(minBar, maxBar);
+        int width = Minecraft.getInstance().font.width(label);
+        text(widgets, label, RecipeCardLayout.rightAlignedX(width), RecipeCardLayout.PRESSURE_TEXT_Y);
     }
 
     protected static void text(WidgetHolder widgets, String value, int x, int y) {

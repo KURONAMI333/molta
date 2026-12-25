@@ -162,6 +162,7 @@ public class ModLootTableProvider extends BlockLootSubProvider {
         // Placeholder cells drop their original block via HpBoilerPartBlock.onRemove.
         add(ModBlocks.HP_BOILER_PART.get(), noDrop());
         dropSelf(ModBlocks.DISTILLATION_ALEMBIC.get());
+        dropSelf(ModBlocks.STEAM_DIGESTER.get());
         dropSelf(ModBlocks.QUENCHING_BATH.get());
         dropSelf(ModBlocks.COOLING_JACKET.get());
         dropSelf(ModBlocks.SUBTERRANEAN_BORE.get());

@@ -25,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.client.MoltaFluidVisuals;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import com.kuronami.molta.transfer.MoltaTransfer;
@@ -479,5 +480,15 @@ public class FluidPipeRenderer<T extends FluidPipeBlockEntity> implements BlockE
                 .setLight(light)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setNormal(normal.x, normal.y, normal.z);
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(T blockEntity) {
+        return true;
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(T be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

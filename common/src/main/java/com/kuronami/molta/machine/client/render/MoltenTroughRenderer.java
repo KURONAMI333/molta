@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.phys.AABB;
 import com.kuronami.molta.client.MoltaFluidVisuals;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 import org.joml.Vector3f;
@@ -132,5 +133,15 @@ public class MoltenTroughRenderer implements BlockEntityRenderer<MoltenTroughBlo
                 .setLight(FULL_BRIGHT)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setNormal(normal.x, normal.y, normal.z);
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(MoltenTroughBlockEntity blockEntity) {
+        return true;
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(MoltenTroughBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

@@ -5,6 +5,7 @@ import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.DigestingRecipe;
 import com.kuronami.molta.recipe.DistillingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.QuenchingRecipe;
@@ -50,6 +51,9 @@ public final class ModRecipeTypes {
     public static final MoltaReg<RecipeType<DistillingRecipe>> DISTILLING =
             RECIPE_TYPES.register("distilling", () -> simpleType(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "distilling")));
+    public static final MoltaReg<RecipeType<DigestingRecipe>> DIGESTING =
+            RECIPE_TYPES.register("digesting", () -> simpleType(
+                    ResourceLocation.fromNamespaceAndPath(Molta.MODID, "digesting")));
     public static final MoltaReg<RecipeType<QuenchingRecipe>> QUENCHING =
             RECIPE_TYPES.register("quenching", () -> simpleType(
                     ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching")));

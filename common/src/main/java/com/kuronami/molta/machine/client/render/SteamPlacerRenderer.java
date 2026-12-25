@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
@@ -56,5 +57,15 @@ public class SteamPlacerRenderer extends GeoBlockRenderer<SteamPlacerBlockEntity
         } else {
             super.rotateBlock(facing, poseStack);
         }
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(SteamPlacerBlockEntity blockEntity) {
+        return true;
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(SteamPlacerBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

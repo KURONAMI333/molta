@@ -3,6 +3,7 @@ package com.kuronami.molta.machine.client.render;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.registry.blockentity.CopperPipeNozzleBlockEntity;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
@@ -33,5 +34,15 @@ public class CopperPipeNozzleRenderer extends GeoBlockRenderer<CopperPipeNozzleB
 
     public CopperPipeNozzleRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {
         super(GEO_MODEL);
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(CopperPipeNozzleBlockEntity blockEntity) {
+        return true;
+    }
+
+    // NeoForge IBlockEntityRendererExtension hook (no @Override for pure-vanilla common compile).
+    public AABB getRenderBoundingBox(CopperPipeNozzleBlockEntity be) {
+        return new AABB(be.getBlockPos()).inflate(1.0);
     }
 }

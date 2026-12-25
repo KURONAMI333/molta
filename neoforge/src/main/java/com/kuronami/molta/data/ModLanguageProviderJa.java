@@ -43,6 +43,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("subtitles.molta.automaton_charge", "蒸気ゴーレムの補給音");
         add("subtitles.molta.automaton_shovel", "シャベルの当たる音");
         add("subtitles.molta.overpressure_vent", "過圧ベントの排気音");
+        add("subtitles.molta.digester_blowdown", "高圧蒸煮釜の排気音");
         add("subtitles.molta.shockwave_blast", "衝撃波の音");
         add("key.categories.molta", "Molta");
         add("key.molta.steam_dash", "蒸気ダッシュ");
@@ -71,6 +72,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("fluid.molta.molten_moltanium", "溶融モルタニウム");
         add("fluid.molta.superheated_steam", "過熱蒸気");
         add("fluid.molta.catalyst_oil", "触媒油");
+        add("fluid.molta.plant_oil", "植物油");
         add("fluid.molta.coolant_fluid", "冷却液");
         add("fluid.molta.geothermal_fuel", "地熱燃料");
         add("fluid.molta.growth_mist", "成長ミスト");
@@ -197,6 +199,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.TANTALUM_QUENCHED_DRILL.get(), "強化タンタルドリル");
         add(ModItems.MOLTANIUM_DRILL.get(), "モルタニウムドリル");
         add(ModItems.distilledBucket("catalyst_oil").get(), "触媒油入りバケツ");
+        add(ModItems.distilledBucket("plant_oil").get(), "植物油入りバケツ");
         add(ModItems.distilledBucket("coolant_fluid").get(), "冷却液入りバケツ");
         add(ModItems.distilledBucket("geothermal_fuel").get(), "地熱燃料入りバケツ");
         add(ModItems.distilledBucket("growth_mist").get(), "成長ミスト入りバケツ");
@@ -237,6 +240,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.moltenBlock("palladium").get(), "溶融パラジウム");
         add(ModBlocks.moltenBlock("moltanium").get(), "溶融モルタニウム");
         add(ModBlocks.distilledBlock("catalyst_oil").get(), "触媒油");
+        add(ModBlocks.distilledBlock("plant_oil").get(), "植物油");
         add(ModBlocks.distilledBlock("coolant_fluid").get(), "冷却液");
         add(ModBlocks.distilledBlock("geothermal_fuel").get(), "地熱燃料");
         add(ModBlocks.distilledBlock("growth_mist").get(), "成長ミスト");
@@ -311,6 +315,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.HIGH_PRESSURE_BOILER_VENT.get(), "高圧ボイラーベント");
         add(ModBlocks.HP_BOILER_PART.get(), "高圧ボイラー外殻");
         add(ModBlocks.DISTILLATION_ALEMBIC.get(), "蒸気蒸留器");
+        add(ModBlocks.STEAM_DIGESTER.get(), "高圧蒸煮釜");
         add(ModBlocks.QUENCHING_BATH.get(), "急冷強化槽");
         add(ModBlocks.COOLING_JACKET.get(), "冷却ジャケット");
         add(ModBlocks.SUBTERRANEAN_BORE.get(), "地下掘削機");
@@ -339,6 +344,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("jei.molta.washing", "洗浄");
         add("jei.molta.sawing", "製材");
         add("jei.molta.distilling", "蒸留");
+        add("jei.molta.digesting", "高圧蒸煮");
         add("jei.molta.quenching", "急冷強化");
         add("jei.molta.core_forging", "炉心鍛造");
 
@@ -351,6 +357,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("emi.category.molta.washing", "洗浄");
         add("emi.category.molta.sawing", "製材");
         add("emi.category.molta.distilling", "蒸留");
+        add("emi.category.molta.digesting", "高圧蒸煮");
         add("emi.category.molta.quenching", "急冷強化");
         add("emi.category.molta.core_forging", "炉心鍛造");
 
@@ -363,6 +370,10 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("tooltip.molta.nozzle.shots", "1発 %s mB 消費 - 残り %s 発");
         add("tooltip.molta.pressure", "圧力: %s BAR");
         add("tooltip.molta.pressure_boost", "圧力: %s BAR ×%s");
+        add("tooltip.molta.pressure_too_low", "圧力不足（必要: %s）");
+        add("tooltip.molta.pressure_too_high", "圧力過多（適正: %s）");
+        add("gui.molta.pressure_gate.low", "圧不足");
+        add("gui.molta.pressure_gate.high", "過圧");
         add("tooltip.molta.fluid_line", "流体: %s (%s / %s mB)");
         add("tooltip.molta.relay_send", "送信");
         add("tooltip.molta.relay_receive", "受信");

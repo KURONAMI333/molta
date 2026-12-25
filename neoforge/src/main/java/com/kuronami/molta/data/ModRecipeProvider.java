@@ -1,11 +1,14 @@
 package com.kuronami.molta.data;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.TagOutputResolverLogic;
 import com.kuronami.molta.recipe.AlloyingRecipe;
 import com.kuronami.molta.recipe.CastingRecipe;
 import com.kuronami.molta.recipe.CoreForgingRecipe;
 import com.kuronami.molta.recipe.CrushingRecipe;
+import com.kuronami.molta.recipe.DigestingRecipe;
 import com.kuronami.molta.recipe.MeltingRecipe;
 import com.kuronami.molta.recipe.RollingRecipe;
 import com.kuronami.molta.recipe.SteamSmeltingRecipe;
@@ -18,7 +21,10 @@ import com.kuronami.molta.registry.ModFluids;
 import com.kuronami.molta.registry.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +46,8 @@ import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 import net.neoforged.neoforge.common.extensions.IRecipeOutputExtension;
 import com.kuronami.molta.transfer.MoltaFluidStack;
 
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -47,6 +55,63 @@ import java.util.concurrent.CompletableFuture;
 public class ModRecipeProvider extends RecipeProvider {
     public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
+    }
+
+    @Override
+    protected CompletableFuture<?> run(CachedOutput cachedOutput, HolderLookup.Provider registries) {
+        List<CompletableFuture<?>> futures = new ArrayList<>();
+        futures.add(super.run(cachedOutput, registries));
+        // Create is absent from the datagen classpath, so emit Create coating compat JSONs directly.
+        futures.add(saveCompatCasting(cachedOutput, "compat/create/andesite_alloy_coating_iron",
+                "create", "molta:molten_iron", 16, "item", "minecraft:andesite",
+                "create:andesite_alloy", 1, 60));
+        futures.add(saveCompatCasting(cachedOutput, "compat/create/andesite_alloy_coating_zinc",
+                "create", "molta:molten_zinc", 16, "item", "minecraft:andesite",
+                "create:andesite_alloy", 1, 60));
+        futures.add(saveCompatCasting(cachedOutput, "compat/create/copper_casing_coating",
+                "create", "molta:molten_copper", 144, "tag", "c:stripped_logs",
+                "create:copper_casing", 1, 80));
+        futures.add(saveCompatCasting(cachedOutput, "compat/create/brass_casing_coating",
+                "create", "molta:molten_brass", 144, "tag", "c:stripped_logs",
+                "create:brass_casing", 1, 80));
+        return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+    }
+
+    private CompletableFuture<?> saveCompatCasting(CachedOutput cachedOutput, String relPath, String modId,
+            String fluidTag, int fluidMb, String castKey, String castValue,
+            String resultItem, int resultCount, int ticks) {
+        JsonObject root = new JsonObject();
+        JsonArray neo = new JsonArray();
+        JsonObject neoCond = new JsonObject();
+        neoCond.addProperty("type", "neoforge:mod_loaded");
+        neoCond.addProperty("modid", modId);
+        neo.add(neoCond);
+        root.add("neoforge:conditions", neo);
+
+        JsonArray fab = new JsonArray();
+        JsonObject fabCond = new JsonObject();
+        fabCond.addProperty("condition", "fabric:all_mods_loaded");
+        JsonArray mods = new JsonArray();
+        mods.add(modId);
+        fabCond.add("values", mods);
+        fab.add(fabCond);
+        root.add("fabric:load_conditions", fab);
+
+        root.addProperty("type", "molta:casting");
+        root.addProperty("fluid", fluidTag);
+        root.addProperty("amount", fluidMb);
+        JsonObject cast = new JsonObject();
+        cast.addProperty(castKey, castValue);
+        root.add("cast", cast);
+        root.addProperty("consume_cast", true);
+        JsonObject result = new JsonObject();
+        result.addProperty("id", resultItem);
+        result.addProperty("count", resultCount);
+        root.add("result", result);
+        root.addProperty("ticks", ticks);
+
+        Path path = this.recipePathProvider.json(ResourceLocation.fromNamespaceAndPath(Molta.MODID, relPath));
+        return DataProvider.saveStable(cachedOutput, root, path);
     }
 
     @Override
@@ -1277,6 +1342,18 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModItems.CINDER_GOLD_INGOT.get()), has(ModItems.CINDER_GOLD_INGOT.get()))
                 .save(output);
 
+        // Steam digester (Era 2): bronze-clad autoclave with relief valve, gauges, tank, and bronze pipe.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.STEAM_DIGESTER.get())
+                .define('B', ModBlocks.BRONZE_CASING.get())
+                .define('V', ModBlocks.SAFETY_RELIEF_VALVE.get())
+                .define('G', ModBlocks.PRESSURE_GAUGE.get())
+                .define('T', ModBlocks.CAST_IRON_TANK.get())
+                .define('P', ModBlocks.BRONZE_FLUID_PIPE.get())
+                .pattern("BVB")
+                .pattern("GTG")
+                .pattern("BPB")
+                .unlockedBy(getHasName(ModBlocks.BRONZE_CASING.get()), has(ModBlocks.BRONZE_CASING.get()))
+                .save(output);
 
         buildWashingRecipes(output);
         buildSawingRecipes(output);
@@ -1287,6 +1364,7 @@ public class ModRecipeProvider extends RecipeProvider {
         buildAlloyingRecipes(output);
         buildCastingRecipes(output);
         buildDistillingRecipes(output);
+        buildDigestingRecipes(output);
         buildQuenchingRecipes(output);
         buildCoreForgingRecipes(output);
     }
@@ -1398,6 +1476,18 @@ public class ModRecipeProvider extends RecipeProvider {
             washingCompat(output, "compat_" + metal + "_raw",
                     "raw_materials/" + metal, "dusts/" + metal, "nuggets/" + metal);
         }
+
+        // Cross-mod sulfur extraction from netherrack (no input collision in washing).
+        WashingRecipe netherrackSulfur = new WashingRecipe(
+                Ingredient.of(Items.NETHERRACK),
+                ItemStack.EMPTY, Optional.of(itemTag("dusts/sulfur")), 1,
+                ItemStack.EMPTY, Optional.empty(), 1, 0.0F,
+                ItemStack.EMPTY, Optional.empty(), 1, 0.0F,
+                1000, 100, TagOutputResolverLogic.DEFAULT_PREFERRED_NAMESPACES,
+                5.0F, 0.0F);
+        ((IRecipeOutputExtension) output).accept(
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "washing/compat_netherrack_sulfur"),
+                netherrackSulfur, null, allTagsNonEmpty("dusts/sulfur"));
     }
 
     private static ICondition allTagsNonEmpty(String... cTagPaths) {
@@ -1668,6 +1758,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 new ItemStack(Items.CHARCOAL, 2), 80);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID,
                 "steam_smelting/sawdust_charcoal"), briquetteToCharcoal, null);
+
+        SteamSmeltingRecipe compatSilicon = new SteamSmeltingRecipe(
+                Ingredient.of(itemTag("gems/quartz")), 1,
+                Ingredient.of(ModItems.COAL_DUST.get()), 1,
+                ItemStack.EMPTY,
+                Optional.of(itemTag("silicon")), 2,
+                List.of("ae2", "refinedstorage", "enderio", "oritech"),
+                100, 5.0F, 0.0F);
+        ((IRecipeOutputExtension) output).accept(
+                ResourceLocation.fromNamespaceAndPath(Molta.MODID, "steam_smelting/compat_silicon"),
+                compatSilicon, null, allTagsNonEmpty("gems/quartz", "silicon"));
     }
 
     private static void crushing(RecipeOutput output, String name, ItemLike input,
@@ -1704,6 +1805,14 @@ public class ModRecipeProvider extends RecipeProvider {
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "distilling/" + name), recipe, null);
     }
 
+    private static void distillingTagged(RecipeOutput output, String name, Ingredient inputA, int inputACount,
+            Ingredient inputB, int inputBCount, MoltaFluidStack inputFluid, Optional<TagKey<Fluid>> inputFluidTag,
+            MoltaFluidStack outputFluid, ItemStack result, int ticks, float minBar, float maxBar) {
+        DistillingRecipe recipe = new DistillingRecipe(inputA, inputACount, inputB, inputBCount,
+                inputFluid, outputFluid, result, ticks, inputFluidTag, minBar, maxBar);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "distilling/" + name), recipe, null);
+    }
+
     private static void buildDistillingRecipes(RecipeOutput output) {
         MoltaFluidStack water500 = new MoltaFluidStack(net.minecraft.world.level.material.Fluids.WATER, 500);
         MoltaFluidStack catalyst250 = new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 250);
@@ -1711,6 +1820,13 @@ public class ModRecipeProvider extends RecipeProvider {
         distilling(output, "catalyst_oil", Ingredient.of(ItemTags.COALS), 2,
                 Ingredient.of(itemTag("seeds")), 4, water500,
                 new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 500), 120);
+        distillingTagged(output, "catalyst_oil_from_plant_oil",
+                Ingredient.of(ModItems.COAL_DUST.get()), 2,
+                Ingredient.EMPTY, 0,
+                new MoltaFluidStack(ModFluids.PLANT_OIL.get(), 250),
+                Optional.of(cFluidTag("plantoil")),
+                new MoltaFluidStack(ModFluids.CATALYST_OIL.get(), 1000),
+                ItemStack.EMPTY, 120, 5.0F, 6.0F);
         // Industrial coolant: lapis mineral salt + lead dust thermal additive in water.
         distilling(output, "coolant_fluid", Ingredient.of(Items.LAPIS_LAZULI), 1,
                 Ingredient.of(ModItems.LEAD_DUST.get()), 1, water500,
@@ -1779,9 +1895,78 @@ public class ModRecipeProvider extends RecipeProvider {
                 MoltaFluidStack.EMPTY, new ItemStack(Items.ENDER_PEARL), 120);
     }
 
+    private static void digesting(RecipeOutput output, String name,
+            Ingredient input, int inputCount,
+            Optional<Ingredient> secondaryInput, int secondaryInputCount,
+            Optional<TagKey<Fluid>> inputFluidTag, int inputFluidMb,
+            float minBar, float maxBar,
+            ItemStack outputItem, ItemStack secondaryOutput, float secondaryChance,
+            MoltaFluidStack outputFluid, ICondition... conditions) {
+        DigestingRecipe recipe = new DigestingRecipe(
+                input, inputCount,
+                secondaryInput, secondaryInputCount,
+                inputFluidTag, inputFluidMb,
+                minBar, maxBar, 400,
+                outputItem, Optional.empty(), Math.max(1, outputItem.getCount()),
+                secondaryOutput, Optional.empty(), Math.max(1, secondaryOutput.getCount()), secondaryChance,
+                outputFluid, List.of(), 100);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Molta.MODID, "digesting/" + name);
+        if (conditions.length > 0) {
+            ((IRecipeOutputExtension) output).accept(id, recipe, null, conditions);
+        } else {
+            output.accept(id, recipe, null);
+        }
+    }
+
+    private static void buildDigestingRecipes(RecipeOutput output) {
+        digesting(output, "plant_oil_from_seeds",
+                Ingredient.of(itemTag("seeds")), 4,
+                Optional.empty(), 0,
+                Optional.empty(), 0,
+                3.0F, 6.0F,
+                ItemStack.EMPTY, new ItemStack(ModItems.SAWDUST.get()), 0.5F,
+                new MoltaFluidStack(ModFluids.PLANT_OIL.get(), 250));
+        digesting(output, "paper_from_sawdust",
+                Ingredient.of(ModItems.SAWDUST.get()), 4,
+                Optional.empty(), 0,
+                Optional.of(FluidTags.WATER), 250,
+                3.0F, 0.0F,
+                new ItemStack(Items.PAPER, 4), ItemStack.EMPTY, 0.0F,
+                MoltaFluidStack.EMPTY);
+        digesting(output, "leather_from_rotten_flesh",
+                Ingredient.of(Items.ROTTEN_FLESH), 2,
+                Optional.empty(), 0,
+                Optional.of(cFluidTag("plantoil")), 100,
+                5.0F, 6.0F,
+                new ItemStack(Items.LEATHER, 2), ItemStack.EMPTY, 0.0F,
+                MoltaFluidStack.EMPTY);
+        digesting(output, "slime_ball_from_bone",
+                Ingredient.of(Items.BONE), 2,
+                Optional.empty(), 0,
+                Optional.of(FluidTags.WATER), 250,
+                5.0F, 0.0F,
+                new ItemStack(Items.SLIME_BALL, 2), ItemStack.EMPTY, 0.0F,
+                MoltaFluidStack.EMPTY);
+        digesting(output, "gunpowder_from_sulfur",
+                Ingredient.of(itemTag("dusts/sulfur")), 1,
+                Optional.of(Ingredient.of(ModItems.COAL_DUST.get())), 2,
+                Optional.of(FluidTags.WATER), 100,
+                6.5F, 0.0F,
+                new ItemStack(Items.GUNPOWDER, 4), ItemStack.EMPTY, 0.0F,
+                MoltaFluidStack.EMPTY,
+                allTagsNonEmpty("dusts/sulfur"));
+    }
+
     private static void quenching(RecipeOutput output, String name, Ingredient input, MoltaFluidStack quenchFluid,
             ItemStack result, int ticks) {
         QuenchingRecipe recipe = new QuenchingRecipe(input, 1, quenchFluid, result, ticks);
+        output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching/" + name), recipe, null);
+    }
+
+    private static void quenching(RecipeOutput output, String name, Ingredient input, int inputCount,
+            MoltaFluidStack quenchFluid, ItemStack result, int ticks, float minBar, float maxBar) {
+        QuenchingRecipe recipe = new QuenchingRecipe(input, inputCount, quenchFluid, result, ticks,
+                Optional.empty(), minBar, maxBar);
         output.accept(ResourceLocation.fromNamespaceAndPath(Molta.MODID, "quenching/" + name), recipe, null);
     }
 
@@ -1795,6 +1980,19 @@ public class ModRecipeProvider extends RecipeProvider {
                 Ingredient.of(ModItems.PALLADIUM_INGOT.get()),
                 new MoltaFluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
                 new ItemStack(ModItems.PALLADIUM_PLATE.get(), 1), 90);
+        // Era 3 high-value coolant quenching (5.0 BAR minimum).
+        quenching(output, "crying_obsidian",
+                Ingredient.of(Items.OBSIDIAN), 1,
+                new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(), 250),
+                new ItemStack(Items.CRYING_OBSIDIAN, 1), 120, 5.0F, 0.0F);
+        quenching(output, "packed_ice",
+                Ingredient.of(Items.ICE), 2,
+                new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(), 250),
+                new ItemStack(Items.PACKED_ICE, 1), 80, 5.0F, 0.0F);
+        quenching(output, "blue_ice",
+                Ingredient.of(Items.PACKED_ICE), 2,
+                new MoltaFluidStack(ModFluids.COOLANT_FLUID.get(), 500),
+                new ItemStack(Items.BLUE_ICE, 1), 100, 5.0F, 0.0F);
     }
 
     private static void coreForging(RecipeOutput output, String name, List<Ingredient> ingredients,
@@ -1951,6 +2149,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
     private static TagKey<Fluid> fluidTag(String path) {
         return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath(Molta.MODID, path));
+    }
+
+    private static TagKey<Fluid> cFluidTag(String path) {
+        return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", path));
     }
 
     private static TagKey<Item> itemTag(String path) {
@@ -2257,6 +2459,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 Items.POLISHED_BLACKSTONE, ModBlocks.MOLTANIUM_TILES.get(), 4, 100);
         castingCoating(output, "moltanium_core_pillar", "moltanium", 144,
                 ModItems.CINDER_GOLD_INGOT.get(), ModBlocks.MOLTANIUM_CORE_PILLAR.get(), 2, 100);
+        // Vanilla food and copper coatings (consume_cast=true).
+        castingCoating(output, "golden_apple_coating", "gold", 576,
+                Items.APPLE, Items.GOLDEN_APPLE, 1, 100);
+        castingCoating(output, "golden_carrot_coating", "gold", 96,
+                Items.CARROT, Items.GOLDEN_CARROT, 1, 80);
+        castingCoating(output, "glistering_melon_coating", "gold", 96,
+                Items.MELON_SLICE, Items.GLISTERING_MELON_SLICE, 1, 80);
+        castingCoating(output, "lightning_rod_coating", "copper", 144,
+                Items.COPPER_INGOT, Items.LIGHTNING_ROD, 1, 80);
     }
 
     private static void castingTag(RecipeOutput output, String name, String metal, int amount,

@@ -58,6 +58,7 @@ public final class GeoVoxelShapeLoader {
             "alloy_mixer",
             "anchor_core",
             "distillation_alembic",
+            "steam_digester",
             "magma_boiler",
             "ore_washer",
             "quenching_bath",
