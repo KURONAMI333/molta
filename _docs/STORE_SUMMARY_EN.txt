@@ -1,1 +1,1 @@
-Build steam-powered dwarven factories, pour molten metals through open troughs, run autonomous bots and drones, and forge Moltanium in geothermal cores.
+A dwarven steam and metallurgy tech mod with pressure piping, open-channel molten casting, steam bots, and geothermal multiblocks.
