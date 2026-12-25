@@ -36,7 +36,7 @@ public class SteamDigesterRenderer extends AbstractMoltaBlockRenderer<SteamDiges
         state.active = animatable.isActive();
         state.bellowsCount = animatable.getBellowsCount();
         state.customFloat = (float) SteamDigesterLogic.needleAngleRad(
-                animatable.displayPressureBar(), SteamPressureLogic.MAX_BAR);
+                animatable.displayPressureBar(), 9.0);
     }
 
     @Override
@@ -45,7 +45,7 @@ public class SteamDigesterRenderer extends AbstractMoltaBlockRenderer<SteamDiges
         MoltaBlockRenderState renderState = renderPassInfo.renderState();
         float needleRad = renderState.customFloat;
         float hatchRot = renderState.active ? HATCH_LOCKED_RAD : HATCH_OPEN_RAD;
-        snapshots.ifPresent("gauge_needle", snapshot -> snapshot.setRotZ(needleRad));
+        snapshots.ifPresent("gauge_needle", snapshot -> snapshot.setRotZ(-needleRad));
         snapshots.ifPresent("hatch_door", snapshot -> snapshot.setRotY(hatchRot));
         super.adjustModelBonesForRender(renderPassInfo, snapshots);
     }

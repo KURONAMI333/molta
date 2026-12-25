@@ -352,9 +352,13 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
         pressureGateState = gate;
         if (gate != SteamPressureLogic.PressureGate.OK) {
             setActive(false);
-            if (level instanceof ServerLevel serverLevel
-                    && SteamDigesterLogic.shouldTriggerReliefHiss(gate, tickCount)) {
-                emitReliefSteam(serverLevel);
+            if (level instanceof ServerLevel serverLevel && gate == SteamPressureLogic.PressureGate.TOO_HIGH) {
+                if (tickCount % 10 == 0) {
+                    emitOverpressureJet(serverLevel);
+                }
+                if (SteamDigesterLogic.shouldTriggerReliefHiss(gate, tickCount)) {
+                    emitReliefSteam(serverLevel);
+                }
             }
             return;
         }
@@ -366,6 +370,12 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
 
         progress++;
         setActive(true);
+        if (tickCount % 6 == 0 && level instanceof ServerLevel serverLevel) {
+            BlockPos chimney = chimneyPos();
+            serverLevel.sendParticles(ModParticles.STEAM_WISP.get(),
+                    chimney.getX() + 0.5, chimney.getY() + 1.05, chimney.getZ() + 0.5,
+                    2, 0.10, 0.08, 0.10, 0.03);
+        }
         if (progress >= effectiveTicks) {
             if (!batchOutFluid.isEmpty()) {
                 int filled = outputTank.fill(batchOutFluid, MoltaFluidHandler.FluidAction.EXECUTE);
@@ -465,10 +475,21 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
             double cy = chimney.getY() + 1.05;
             double cz = chimney.getZ() + 0.5;
             serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy, cz,
-                    10, 0.18, 0.12, 0.18, 0.05);
+                    14, 0.16, 0.18, 0.16, 0.07);
             serverLevel.sendParticles(ModParticles.STEAM_JET.get(), cx, cy, cz,
-                    8, 0.15, 0.18, 0.15, 0.08);
+                    12, 0.14, 0.22, 0.14, 0.10);
         }
+    }
+
+    private void emitOverpressureJet(ServerLevel serverLevel) {
+        BlockPos chimney = chimneyPos();
+        double cx = chimney.getX() + 0.5;
+        double cy = chimney.getY() + 1.05;
+        double cz = chimney.getZ() + 0.5;
+        serverLevel.sendParticles(ModParticles.STEAM_JET.get(), cx, cy, cz,
+                3, 0.12, 0.16, 0.12, 0.06);
+        serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy, cz,
+                1, 0.08, 0.10, 0.08, 0.04);
     }
 
     private void emitReliefSteam(ServerLevel serverLevel) {
@@ -480,9 +501,7 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
     }
 
     private BlockPos chimneyPos() {
-        Direction facing = machineFacing();
-        Direction right = facing.getClockWise();
-        return worldPosition.offset(right.getStepX(), 1, right.getStepZ());
+        return worldPosition.above();
     }
 
     @Nullable

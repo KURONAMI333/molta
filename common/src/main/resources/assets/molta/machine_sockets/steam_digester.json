@@ -29,10 +29,10 @@
       "up": 1,
       "back": 0,
       "faces": {
-        "front": 7.0,
-        "back": 7.0,
-        "left": 8.0,
-        "up": 8.0
+        "front": 5.0,
+        "back": 5.0,
+        "left": 7.0,
+        "up": 6.0
       }
     },
     {
@@ -40,8 +40,8 @@
       "up": 1,
       "back": 0,
       "faces": {
-        "front": 6.0,
-        "back": 6.0,
+        "front": 5.0,
+        "back": 5.0,
         "right": 5.0,
         "up": 2.0
       }
