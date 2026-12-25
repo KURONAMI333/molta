@@ -500,7 +500,9 @@ public class SteamDigesterBlockEntity extends AbstractSteamProcessingBlockEntity
     }
 
     private BlockPos chimneyPos() {
-        return worldPosition.above();
+        Direction facing = machineFacing();
+        Direction right = facing.getClockWise();
+        return worldPosition.offset(right.getStepX(), 1, right.getStepZ());
     }
 
     @Nullable

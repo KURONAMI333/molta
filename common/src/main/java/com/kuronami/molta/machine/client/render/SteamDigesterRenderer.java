@@ -2,7 +2,6 @@ package com.kuronami.molta.machine.client.render;
 
 import com.kuronami.molta.Molta;
 import com.kuronami.molta.logic.SteamDigesterLogic;
-import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -57,7 +56,7 @@ public class SteamDigesterRenderer extends GeoBlockRenderer<SteamDigesterBlockEn
             super.setCustomAnimations(animatable, instanceId, state);
             float needleRad = (float) SteamDigesterLogic.needleAngleRad(
                     animatable.displayPressureBar(), 9.0);
-            getBone("gauge_needle").ifPresent(bone -> bone.setRotZ(-needleRad));
+            getBone("gauge_needle").ifPresent(bone -> bone.setRotZ(needleRad));
             float hatchRot = animatable.isActive() ? HATCH_LOCKED_RAD : HATCH_OPEN_RAD;
             getBone("hatch_door").ifPresent(bone -> bone.setRotY(hatchRot));
         }

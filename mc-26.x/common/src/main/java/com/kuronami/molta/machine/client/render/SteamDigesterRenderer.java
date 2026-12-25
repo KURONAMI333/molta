@@ -3,7 +3,6 @@ package com.kuronami.molta.machine.client.render;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.kuronami.molta.logic.SteamDigesterLogic;
-import com.kuronami.molta.logic.SteamPressureLogic;
 import com.kuronami.molta.machine.client.sound.MachineLoopSelection;
 import com.kuronami.molta.machine.client.sound.MachineLoopSounds;
 import com.kuronami.molta.registry.ModSounds;
@@ -45,7 +44,7 @@ public class SteamDigesterRenderer extends AbstractMoltaBlockRenderer<SteamDiges
         MoltaBlockRenderState renderState = renderPassInfo.renderState();
         float needleRad = renderState.customFloat;
         float hatchRot = renderState.active ? HATCH_LOCKED_RAD : HATCH_OPEN_RAD;
-        snapshots.ifPresent("gauge_needle", snapshot -> snapshot.setRotZ(-needleRad));
+        snapshots.ifPresent("gauge_needle", snapshot -> snapshot.setRotZ(needleRad));
         snapshots.ifPresent("hatch_door", snapshot -> snapshot.setRotY(hatchRot));
         super.adjustModelBonesForRender(renderPassInfo, snapshots);
     }
