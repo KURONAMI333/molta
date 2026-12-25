@@ -20,6 +20,25 @@
       ]
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:and",
+      "values": [
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:gems/quartz"
+          ]
+        },
+        {
+          "condition": "fabric:tags_populated",
+          "values": [
+            "c:silicon"
+          ]
+        }
+      ]
+    }
+  ],
   "type": "molta:steam_smelting",
   "min_bar": 5.0,
   "preferred_namespaces": [

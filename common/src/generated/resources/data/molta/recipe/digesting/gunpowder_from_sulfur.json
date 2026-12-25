@@ -8,6 +8,14 @@
       }
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "c:dusts/sulfur"
+      ]
+    }
+  ],
   "type": "molta:digesting",
   "input": {
     "tag": "c:dusts/sulfur"
