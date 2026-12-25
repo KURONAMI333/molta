@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2-preview
+
+Targeted rendering hotfix for Minecraft 26.1.2–26.4.1 (NeoForge and Fabric). Minecraft 1.20.1 and 1.21.1 are unaffected and remain on `0.3.1-preview`.
+
+- **Fixed 26.x Entity and Machine Rendering Crash**: Unified GeckoLib render-state map reads and writes across Molta's custom entity and block entity render states on GeckoLib 5.x so all Molta entities (Steam Buggy, Steam Automaton, Scavenger Bot, Harvester Bot, Steam Drone) and GeckoLib machines render cleanly without `NullPointerException` in `AnimationProcessor.extractControllerStates`.
+
 ## 0.3.1-preview
 
 Hotfix for Minecraft 26.x startup and world-join crashes, plus multiplayer protocol and dedicated-server hardening across all versions (1.20.1, 1.21.1, and 26.1.2–26.4.1).
