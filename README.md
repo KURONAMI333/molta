@@ -1,16 +1,16 @@
 # Molta
 
-> Build steam-powered dwarven factories, pour molten metals through open troughs, run autonomous bots and drones, and forge Moltanium in geothermal cores.
+> A steam and molten metallurgy tech mod with pressure piping, open-channel casting, steam bots, and geothermal multiblocks.
 
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All_Rights_Reserved-red.svg)](LICENSE)
 [![CurseForge](https://img.shields.io/badge/CurseForge-molta-F16436)](https://www.curseforge.com/minecraft/mc-mods/molta)
 
 ## Overview
 
-> **Early Preview (`0.3.0-preview`):** All four eras are playable from start to finish while polish, balance, and additional content expand toward `1.0.0`.
+> **Early Preview:** All four eras are playable from start to finish while polish, balance, and additional machines continue to expand toward 1.0.
 > **Preview Trailer:** [Watch on YouTube](https://youtu.be/7bUINSLRb6M)
 
-Molta is a dwarven steam-and-molten-metal industrial mod organized into four progression eras:
+Molta is a steam-and-molten-metal industrial tech mod organized into four progression eras:
 
 1. **Era 1 — Steam:** Water Intakes, Cast Iron Boilers, pressure pipes, valves, gauges, Steam Crushers, Furnaces, Rollers, and Cast Iron Tanks and Crates.
 2. **Era 2 — Alloy:** Crucible Melters, Alloy Mixers, open Molten Troughs and Spouts, Casting Stampers, Ore Washers, Steam Crafters, Harvester/Scavenger Bots, Steam Drone Ports, Steam Golems, Steam Buggies, and Bronze Crates/Tanks/Vaults.

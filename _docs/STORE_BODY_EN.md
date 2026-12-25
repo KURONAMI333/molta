@@ -1,6 +1,6 @@
-<p align="center" style="text-align: center;"><img src="https://media.forgecdn.net/attachments/description/1892154/description_c18c71dd-75bd-4ff1-922d-1277376d3095.jpg" width="840" alt="Molta — Dwarven Steam, Molten Metallurgy and Automation"></p>
+<p align="center" style="text-align: center;"><img src="https://media.forgecdn.net/attachments/description/1892154/description_c18c71dd-75bd-4ff1-922d-1277376d3095.jpg" width="840" alt="Molta — Steam, Molten Metallurgy and Automation"></p>
 
-Molta is a dwarven industrial tech mod built around steam pressure, open-channel molten metal casting, and mechanical automation. Progression runs through four eras (**Steam**, **Alloy**, **Rare Metal**, and **Magma Core**), using physical steam lines and pouring troughs instead of generic energy cables.
+Molta is an industrial tech mod built around steam pressure, open-channel molten metal casting, and mechanical automation. Progression runs through four eras (**Steam**, **Alloy**, **Rare Metal**, and **Magma Core**), using physical steam lines and pouring troughs instead of generic energy cables.
 
 <p align="center" style="text-align: center;"><iframe src="https://www.youtube.com/embed/7bUINSLRb6M" width="800" height="450" frameborder="0" allowfullscreen="allowfullscreen"></iframe></p>
 
@@ -10,7 +10,7 @@ Molta is a dwarven industrial tech mod built around steam pressure, open-channel
 
 <p align="center" style="text-align: center;"><img src="https://media.forgecdn.net/attachments/description/1892154/description_b173f25b-9780-4c82-9b0b-1dbf05c44033.png" width="840" alt="3D showcase of Molta Steam Boiler, Steam Crusher, Steam Roller, and Steam Crafter"></p>
 
-Boilers (Cast Iron, Magma, Waste Heat, and the multiblock High-Pressure Boiler) supply steam through tiered pipes with throttling valves, gauges, and relief valves. Dwarven Goggles show live pressure and flow across connected lines. On the logistics side, Molta adds the Steam Crafter, Steam Saw, Steam Breaker, Steam Placer, Slag Drain, priority and round-robin item pipes, and 6-way metal crates with front item displays.
+Boilers (Cast Iron, Magma, Waste Heat, and the multiblock High-Pressure Boiler) supply steam through tiered pipes with throttling valves, gauges, and relief valves. Pressure goggles show live pressure and flow across connected lines. On the logistics side, Molta adds the Steam Crafter, Steam Saw, Steam Breaker, Steam Placer, Slag Drain, priority and round-robin item pipes, and 6-way metal crates with front item displays.
 
 ## Open-Channel Metallurgy
 

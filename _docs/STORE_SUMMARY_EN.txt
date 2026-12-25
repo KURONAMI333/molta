@@ -1,1 +1,1 @@
-A dwarven steam and metallurgy tech mod with pressure piping, open-channel molten casting, steam bots, and geothermal multiblocks.
+A steam and molten metallurgy tech mod with pressure piping, open-channel casting, steam bots, and geothermal multiblocks.
