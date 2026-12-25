@@ -2,9 +2,9 @@
 
 Molta is an industrial tech mod built around steam pressure, open-channel molten metal casting, and mechanical automation. Progression runs through four eras (**Steam**, **Alloy**, **Rare Metal**, and **Magma Core**), using physical steam lines and pouring troughs instead of generic energy cables.
 
-<p align="center" style="text-align: center;"><iframe src="https://www.youtube.com/embed/7bUINSLRb6M" width="800" height="450" frameborder="0" allowfullscreen="allowfullscreen"></iframe></p>
+> **Early Preview (Work in Progress):** Molta is still in active development toward 1.0. All four eras are playable, while machines, recipes, balance, and progression are still being expanded and may change between updates.
 
-> **Early Preview:** All four eras are playable from start to finish. Balance, polish, and additional machines are still in active development toward 1.0.
+<p align="center" style="text-align: center;"><iframe src="https://www.youtube.com/embed/7bUINSLRb6M" width="800" height="450" frameborder="0" allowfullscreen="allowfullscreen"></iframe></p>
 
 ## Steam & Pressure
 

@@ -7,7 +7,7 @@
 
 ## Overview
 
-> **Early Preview:** All four eras are playable from start to finish while polish, balance, and additional machines continue to expand toward 1.0.
+> **Early Preview (Work in Progress):** Molta is still in active development toward 1.0. All four eras are playable, while machines, recipes, balance, and progression continue to evolve between updates.
 > **Preview Trailer:** [Watch on YouTube](https://youtu.be/7bUINSLRb6M)
 
 Molta is a steam-and-molten-metal industrial tech mod organized into four progression eras:

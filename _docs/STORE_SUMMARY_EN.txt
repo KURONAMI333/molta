@@ -1,1 +1,1 @@
-A steam and molten metallurgy tech mod with pressure piping, open-channel casting, steam bots, and geothermal multiblocks.
+[Early Preview] A steam and molten metallurgy tech mod with pressure piping, open-channel casting, steam bots, and geothermal multiblocks.
