@@ -126,9 +126,9 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModItems.DRONE_ROUTE_CARD.get(), "Drone Route Designator");
         add(ModItems.PORTABLE_STEAM_BOILER.get(), "Portable Steam Boiler");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "Seismic Sonar Hammer");
-        add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Dwarven Goggles Helmet");
-        add(ModItems.DWARVEN_GREAVES.get(), "Dwarven Greaves");
-        add(ModItems.DWARVEN_BOOTS.get(), "Dwarven Boots");
+        add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "Engineer's Goggles Helmet");
+        add(ModItems.DWARVEN_GREAVES.get(), "Foundry Greaves");
+        add(ModItems.DWARVEN_BOOTS.get(), "Foundry Boots");
         add(ModItems.OVERPRESSURE_GOGGLES_HELMET.get(), "Overpressure Goggles Helmet");
         add(ModItems.OVERPRESSURE_CHESTPLATE.get(), "Overpressure Chestplate");
         add(ModItems.OVERPRESSURE_LEGGINGS.get(), "Overpressure Steam Leggings");
@@ -274,7 +274,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add(ModBlocks.GILDED_FORGE_TILES_SLAB.get(), "Gilded Forge Tile Slab");
         add(ModBlocks.BRASS_SCONCE.get(), "Cinder Gold Wall Sconce");
         add(ModBlocks.STEAM_VENT_GRATE.get(), "Steam Vent Grate");
-        add(ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), "Carved Dwarven Keystone");
+        add(ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), "Carved Foundry Keystone");
         add(ModBlocks.WATER_INTAKE.get(), "Water Intake");
         add(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "Cast Iron Fluid Pipe");
         add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "Cast Iron Item Pipe");
@@ -443,7 +443,7 @@ public class ModLanguageProviderEn extends LanguageProvider {
         add("advancements.molta.steam_backtank.title", "Power on Your Back");
         add("advancements.molta.steam_backtank.description", "Wear a Steam Backtank to feed steam-powered gear");
         add("advancements.molta.steam_buggy.title", "Wheels in the Deep");
-        add("advancements.molta.steam_buggy.description", "Ride out in a Dwarven Steam Buggy");
+        add("advancements.molta.steam_buggy.description", "Ride out in a Steam Buggy");
         add("advancements.molta.high_pressure_boiler.title", "Redline Pressure");
         add("advancements.molta.high_pressure_boiler.description", "Build a High Pressure Boiler to generate superheated steam");
         add("advancements.molta.distillation_alembic.title", "Every Last Drop");

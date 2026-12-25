@@ -114,8 +114,8 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.STEAM_BACKTANK.get(), "蒸気バックタンク");
         add(ModItems.STEAM_GRAPPLE.get(), "蒸気グラップル");
         add(ModItems.HANDHELD_NOZZLE.get(), "手持ち蒸気ノズル");
-        add(ModItems.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
-        add(ModEntities.STEAM_BUGGY.get(), "ドワーフ蒸気バギー");
+        add(ModItems.STEAM_BUGGY.get(), "蒸気バギー");
+        add(ModEntities.STEAM_BUGGY.get(), "蒸気バギー");
         add(ModItems.STEAM_AUTOMATON_CORE.get(), "蒸気ゴーレム");
         add(ModEntities.STEAM_AUTOMATON.get(), "蒸気ゴーレム");
         add(ModEntities.SCAVENGER_BOT.get(), "回収ロボ");
@@ -124,9 +124,9 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModItems.DRONE_ROUTE_CARD.get(), "ドローン航路指定器");
         add(ModItems.PORTABLE_STEAM_BOILER.get(), "携帯蒸気ボイラー");
         add(ModItems.SEISMIC_SONAR_HAMMER.get(), "鉱脈ソナーハンマー");
-        add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "ドワーフのゴーグルヘルメット");
-        add(ModItems.DWARVEN_GREAVES.get(), "ドワーフレギンス");
-        add(ModItems.DWARVEN_BOOTS.get(), "ドワーフブーツ");
+        add(ModItems.DWARVEN_GOGGLES_HELMET.get(), "技師のゴーグルヘルメット");
+        add(ModItems.DWARVEN_GREAVES.get(), "鋳造技師のレギンス");
+        add(ModItems.DWARVEN_BOOTS.get(), "鋳造技師のブーツ");
         add(ModItems.OVERPRESSURE_GOGGLES_HELMET.get(), "過圧ゴーグルヘルメット");
         add(ModItems.OVERPRESSURE_CHESTPLATE.get(), "過圧チェストプレート");
         add(ModItems.OVERPRESSURE_LEGGINGS.get(), "過圧レギンス");
@@ -272,7 +272,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add(ModBlocks.GILDED_FORGE_TILES_SLAB.get(), "鍛冶タイルのハーフブロック");
         add(ModBlocks.BRASS_SCONCE.get(), "赤金の壁掛けランタン");
         add(ModBlocks.STEAM_VENT_GRATE.get(), "蒸気ベント格子");
-        add(ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), "模様入りのドワーフ要石");
+        add(ModBlocks.CARVED_DWARVEN_KEYSTONE.get(), "模様入りの鋳造要石");
         add(ModBlocks.WATER_INTAKE.get(), "吸水口");
         add(ModBlocks.CAST_IRON_FLUID_PIPE.get(), "黒鉄流体パイプ");
         add(ModBlocks.CAST_IRON_ITEM_PIPE.get(), "黒鉄アイテムパイプ");
@@ -442,7 +442,7 @@ public class ModLanguageProviderJa extends LanguageProvider {
         add("advancements.molta.steam_backtank.title", "背中が推進器");
         add("advancements.molta.steam_backtank.description", "蒸気バックタンクを背負い、蒸気道具へ力を送る");
         add("advancements.molta.steam_buggy.title", "地底を駆ける車輪");
-        add("advancements.molta.steam_buggy.description", "ドワーフ蒸気バギーに乗り、地下を疾走する");
+        add("advancements.molta.steam_buggy.description", "蒸気バギーに乗り、地下を疾走する");
         add("advancements.molta.high_pressure_boiler.title", "圧力計を振り切れ");
         add("advancements.molta.high_pressure_boiler.description", "高圧ボイラーを築き、過熱蒸気を生み出す");
         add("advancements.molta.distillation_alembic.title", "一滴も逃さない");
