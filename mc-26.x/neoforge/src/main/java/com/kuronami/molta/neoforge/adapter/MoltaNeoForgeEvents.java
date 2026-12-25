@@ -69,6 +69,7 @@ public final class MoltaNeoForgeEvents {
                 ModRecipeTypes.WASHING.get(),
                 ModRecipeTypes.SAWING.get(),
                 ModRecipeTypes.DISTILLING.get(),
+                ModRecipeTypes.DIGESTING.get(),
                 ModRecipeTypes.QUENCHING.get(),
                 ModRecipeTypes.CORE_FORGING.get());
     }

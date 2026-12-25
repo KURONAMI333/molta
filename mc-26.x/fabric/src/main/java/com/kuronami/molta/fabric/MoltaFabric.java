@@ -58,6 +58,7 @@ public final class MoltaFabric implements ModInitializer {
         RecipeSynchronization.synchronizeRecipeSerializer(ModRecipeSerializers.WASHING.get());
         RecipeSynchronization.synchronizeRecipeSerializer(ModRecipeSerializers.SAWING.get());
         RecipeSynchronization.synchronizeRecipeSerializer(ModRecipeSerializers.DISTILLING.get());
+        RecipeSynchronization.synchronizeRecipeSerializer(ModRecipeSerializers.DIGESTING.get());
         RecipeSynchronization.synchronizeRecipeSerializer(ModRecipeSerializers.QUENCHING.get());
         RecipeSynchronization.synchronizeRecipeSerializer(ModRecipeSerializers.CORE_FORGING.get());
     }

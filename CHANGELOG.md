@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0-preview
+
+Steam Digester, pressure-band engineering, curated alternative recipes, cross-mod compat, and multiblock rendering fixes across Minecraft 1.20.1, 1.21.1, and 26.1.2–26.4.1 (Forge, NeoForge, and Fabric).
+
+- **New Machine — Steam Digester (Era 2)**: A 2×2×1 horizontal autoclave with a panoramic amber sight glass, live pressure dial and rotating flywheel, and an end-of-cycle steam blowdown vent. Processes seeds into **Plant Oil** (`molta:plant_oil` / `#c:plantoil`), sawdust into paper, rotten flesh into leather, bone meal into slimeballs, and sulfur mixtures into gunpowder. Plant Oil can also be distilled into Catalyst Oil.
+- **Pressure-Band Engineering**: Added recipe pressure windows (`min_bar` / `max_bar`) across Molta's steam machines with JEI, EMI, and Jade readouts. Machines vent steam jets and pause cleanly on overpressure rather than silently failing or spamming chat. Also fixed a Cycle 1 pressure flicker when steam pipes first fill a machine's internal tank.
+- **Curated Vanilla Alternative Routes & Cross-Mod Compatibility**: Added molten-coating recipes for Golden Apples, Golden Carrots, Glistering Melons, and Lightning Rods, quenching recipes for Packed Ice, Blue Ice, and Crying Obsidian, plus 2-layer cross-mod integrations (tagged silicon and sulfur routes, plus Create casing and Andesite Alloy molten-coating recipes that appear only when Create is installed).
+- **Multiblock Culling & Rendering Fixes**: Expanded render bounding boxes across all 40 machine renderers (covering all four facings) so multiblock machines no longer blink or vanish when the controller block leaves the screen edge.
+- **Worldgen & Naming Polish**: Disabled new worldgen for the placeholder outpost structure (existing worlds remain fully compatible), and updated several display names to match Molta's steam-metallurgy theme without changing any registry IDs.
+
 ## 0.3.2-preview
 
 Targeted rendering hotfix for Minecraft 26.1.2–26.4.1 (NeoForge and Fabric). Minecraft 1.20.1 and 1.21.1 are unaffected and remain on `0.3.1-preview`.
