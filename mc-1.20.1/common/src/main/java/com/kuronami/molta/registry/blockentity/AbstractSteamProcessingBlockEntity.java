@@ -324,6 +324,13 @@ public abstract class AbstractSteamProcessingBlockEntity extends BlockEntity imp
         SteamSegment segment = adjacentPoolSegment();
         if (segment != null) {
             double bar = segment.pressureBar();
+            if (bar <= 0.0 && steamTank.getFluidAmount() > 0) {
+                bar = SteamPressureLogic.computeBar(steamTank.getFluidAmount(), steamCapacityMb,
+                        isSuperheatedSteam(), bellowsCount, cachedRegulatorCapBar);
+                if (segment.effectiveSupplyMb() > 0 && segment.supplyRatedMbar() > 0) {
+                    bar = Math.max(bar, segment.supplyRatedMbar() / 1000.0);
+                }
+            }
             if (cachedRegulatorCapBar > 0.0) {
                 bar = Math.min(bar, cachedRegulatorCapBar);
             }
